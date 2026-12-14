@@ -1,0 +1,42 @@
+# AGENTS — ARTY engineering rules
+
+Áp dụng cho mọi AI Coding Agent và contributor. MUST = bắt buộc; SHOULD = ưu tiên. Đây là tài liệu điều hành dự án, không phải quyền để tự ý triển khai production.
+
+## 1. Read-before-write / continuity
+- Bắt đầu tại [START-HERE](START-HERE.md). Dùng [STATUS](docs/STATUS.md) để tìm đúng SPEC hiện tại và [CONVENTIONS](docs/CONVENTIONS.md) cho cấu trúc, Git, đặt tên và bàn giao. Xem cả các thay đổi đã stage và file chưa được Git theo dõi.
+- MUST đọc README, PRD, ARCHITECTURE, DESIGN, DECISIONS, STATUS, UI-REVIEW khi có UI, SPEC active và SPEC phụ thuộc. Xem git status/diff, bảo toàn thay đổi người dùng.
+- PRD quyết định phạm vi; ARCHITECTURE/ADR quyết định kỹ thuật; DESIGN quyết định trải nghiệm; SPEC quyết định hành vi và test. STATUS là trạng thái thực tế, không thay đổi yêu cầu. Nếu xung đột, dừng phần bị ảnh hưởng, ghi blocker và đề xuất ADR; không tự chọn nguồn thuận tiện.
+- Một SPEC active tại một thời điểm. Nêu input/output, dependency, test plan, phạm vi file trước khi sửa. Không tạo feature ngoài SPEC; không sửa unrelated code.
+- Không tự chuyển phase, cài paid service, deploy, publish store, gửi dữ liệu thật, xóa dữ liệu production, thay model/stack hoặc thay đổi quota/billing nếu chưa được duyệt.
+
+## 2. Implementation standards
+- Python FastAPI async cho I/O. Tách thao tác chặn như SDK storage đồng bộ hoặc băm mật khẩu sang thread pool có giới hạn hoặc worker. SQLAlchemy session riêng cho mỗi request/task, migration bằng Alembic. Không auto-create production schema.
+- API không chạy video/AI nặng; job state ở PostgreSQL; outbox/reconciliation, idempotency, bounded workers, timeouts, retry và quota. Không hứa exactly-once. Queue payload chỉ IDs, không raw video hoặc token.
+- Flutter layer feature-first; Riverpod, go_router, Dio, Drift. Native frame processing; không raw frame/Base64 xuyên channel, inference không ở UI thread, release decoder/camera, lazy load model. Không dùng WebView cho UI chính.
+- Domain logic không import FastAPI/Celery/UI; schema versioned, adapters thay được. Không tạo microservice mới khi chưa có ADR và số đo. Không mặc định Rust/Go/Bun.
+- Lock deps và checksum model, kiểm tra license code và weights, ghi nguồn. Không thêm dependency có thể tránh bằng standard library nếu không cần. Đừng đổi lockfile không liên quan.
+- Dữ liệu thật không seed, fixture synthetic hoặc có consent/license; test Gemini, auth, storage qua fake adapters mặc định. Không dùng key production cho test.
+
+## 3. UI preview và duyệt giao diện
+- SPEC-001 thiết lập Flutter Web UI Preview dùng `device_preview`, mở được trong Brave bằng `web-server`, có Hot Reload, preset iPhone/Android/tablet, xoay màn hình, Light/Dark, English/Vietnamese và cỡ chữ.
+- Preview phải có debug-only screen gallery, dữ liệu mẫu cho trạng thái loading/empty/error/success và lối mở nhanh. Chỉ dùng dữ liệu synthetic và fake adapters.
+- LAN preview chỉ phục vụ mạng nội bộ, có URL và QR để mở trên iPhone. Không expose port ra Internet hoặc gửi secrets/dữ liệu khách vào preview.
+- Gọi `DevicePreview.enable(enabled: kDebugMode)` hoặc cấu hình tương đương kiểm tra được. Device Preview, gallery và toolbar phải bị tắt trong release production. Kiểm tra release build để chứng minh.
+- Mọi SPEC làm thay đổi UI phải theo `docs/UI-REVIEW.md`, ghi lệnh/URL preview và lưu screenshot thật dưới `tests/evidence/SPEC-NNN/ui/`. Trạng thái UI chờ owner duyệt phải được ghi trong STATUS. Chỉ DONE sau khi owner duyệt UI và các acceptance khác đạt.
+
+## 4. AI accuracy and privacy
+- LLM không là nguồn số liệu đo; không invent timestamps, góc, tốc độ, điểm, danh tính, kỹ thuật. Chỉ metric có evidence/units/coverage/version; thiếu dữ liệu trả unknown/null, không 0.
+- Tách observation, interpretation, suggestion; dùng rubric đã được HLV duyệt, lưu version, không bật scoring/lỗi chưa đủ quality gate. Không chẩn đoán y tế. Không đánh đồng similarity với trình độ.
+- Video mặc định private; scope owner mọi query và object key; validate real media; deny SSRF (không fetch URL tùy ý); sandbox FFmpeg, limit CPU/RAM/time/disk. Không log PII, auth token, signed URL hoặc raw media.
+- Provider calls cần consent/phù hợp điều khoản, budget/quota; không gửi video khách vào free tier chưa được phê duyệt. Không quảng cáo AI chính xác tuyệt đối.
+
+## 5. Testing / definition of done
+- Viết test cho happy path, invalid input, authorization, failure/retry, cancellation, concurrency và regressions phù hợp SPEC. Đo thực, không fabricate pass, latency, FPS hoặc accuracy. Tests không gọi AI thật mặc định.
+- Backend: pytest, pytest-asyncio, Ruff, Pyright; frontend: flutter analyze/test/integration_test; load: Locust. Lệnh chính xác do SPEC-001 khóa trong README. Test không chạy được => NOT RUN/BLOCKED và lý do.
+- Evidence: `tests/evidence/SPEC-NNN/` chứa report markdown với commit, ngày, môi trường, commands, expected/actual, artifact path, lỗi và giới hạn; SPEC có UI phải kèm screenshot và hướng dẫn preview theo `docs/UI-REVIEW.md`. Không commit video cá nhân hoặc secrets.
+- DONE chỉ sau mọi acceptance pass hoặc ngoại lệ được owner duyệt rõ; triển khai xong nhưng chưa review = IN_REVIEW. Không lách test để đạt pass. Không ghi thành công chỉ vì tạo file.
+
+## 6. Handoff sau mỗi session
+Theo [mẫu bằng chứng](tests/EVIDENCE-TEMPLATE.md) khi triển khai. Cập nhật phần đầu, dòng SPEC và lịch sử trong [STATUS](docs/STATUS.md) cùng lúc. Mỗi SPEC dẫn về dòng trạng thái tương ứng. Tránh sao chép tiến độ vào INDEX, README hoặc tiêu đề SPEC.
+
+Cập nhật STATUS: SPEC, trạng thái, commit, việc hoàn thành, test thực tế, blocker, next action. DECISIONS chỉ thay đổi bằng ADR có bối cảnh, options, hậu quả, trigger và owner approval; ADR proposed không override baseline. Giữ nguyên mã F/B/SPEC; thêm scope qua change request, không renumber. Tóm tắt cuối: files changed, tests run/pass/fail/not run, assumptions, next step. Không tự xóa lịch sử quyết định.
