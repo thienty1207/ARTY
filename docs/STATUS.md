@@ -1,10 +1,10 @@
 # ARTY — Status / Continuation
 
-**15/12/2026 · Phase 1 (PoC) · Chưa có SPEC đang triển khai.**
+**15/12/2026 · Phase 1 (PoC) · [SPEC-001 · Foundation](specs/SPEC-001-FOUNDATION.md) đang ở trạng thái `PLANNED`.** Chưa có SPEC nào đang triển khai.
 
-**Bước kế tiếp** là [SPEC-001 · Foundation](specs/SPEC-001-FOUNDATION.md), không phụ thuộc SPEC khác. Khi owner giao triển khai, kiểm tra Docker Compose với container Linux, đối chiếu Python 3.12 và 3.14 cùng thư viện video và xác minh Flutter trước khi khóa phiên bản. S001 dùng adapter giả lập, chưa cần dịch vụ trả phí hoặc tài khoản store.
+**Bàn giao hiện tại** · Claude Code nhận quyền sửa checkout để triển khai trọn S001. Trong phạm vi này, Claude được sửa mã và tài liệu, chạy build và kiểm thử, lưu bằng chứng, commit, push để chạy CI và dùng GitHub CLI theo [quy ước Git](CONVENTIONS.md#git-và-bàn-giao). Chỉ một agent sửa checkout tại một thời điểm. Owner tự chọn mức effort. Duyệt UI và nghiệm thu S001 là hai quyết định riêng của owner.
 
-**Bàn giao hiện tại** · Codex đã kết thúc phần cập nhật tài liệu. Claude Code tiếp nhận để đọc và đối chiếu. Chưa giao quyền sửa checkout cho phiên tiếp theo.
+**Bước kế tiếp** · S001 không phụ thuộc SPEC nào khác. Claude đối chiếu Git theo [START-HERE](../START-HERE.md) và [AGENTS](../AGENTS.md). Khi bắt đầu triển khai, chuyển S001 sang `IN_PROGRESS` và lập [báo cáo](../tests/EVIDENCE-TEMPLATE.md). Trước khi khóa phiên bản, so sánh Python 3.12 và 3.14 trong container Linux và kiểm tra Flutter. Trên Windows, chỉ giữ Python 3.14.11 trong `uv` theo lựa chọn của owner.
 
 **Tiến độ** 0/26 SPEC DONE, 0/50 chức năng và 0/6 nghiệp vụ đã được kiểm chứng. Repo đang ở giai đoạn tài liệu. Chưa có ứng dụng chạy được, CI, ảnh nghiệm thu, số đo hiệu năng hay kết quả kiểm chứng model.
 
@@ -45,7 +45,7 @@ A UI SPEC may be DONE only when UI review is APPROVED and other acceptance crite
 ## SPEC tracker
 | ID | Phase | SPEC | State | Tests | Evidence/commit | UI review |
 |---|---:|---|---|---|---|---|
-| S001 | 1 | <a name="s001"></a>[FOUNDATION](specs/SPEC-001-FOUNDATION.md) | PLANNED | NOT RUN | [Đã kiểm tra công cụ, chưa chạy app](#handoff-log) | NOT STARTED |
+| S001 | 1 | <a name="s001"></a>[FOUNDATION](specs/SPEC-001-FOUNDATION.md) | PLANNED | NOT RUN | [Bàn giao cho Claude Code, đã kiểm tra công cụ](#handoff-log) | NOT STARTED |
 | S002 | 1 | <a name="s002"></a>[VIDEO-INPUT](specs/SPEC-002-VIDEO-INPUT.md) | PLANNED | NOT RUN | — | NOT STARTED |
 | S003 | 1 | <a name="s003"></a>[POSE-MOTION](specs/SPEC-003-POSE-MOTION.md) | PLANNED | NOT RUN | — | N/A |
 | S004 | 1 | <a name="s004"></a>[MOTION-COMPARISON](specs/SPEC-004-MOTION-COMPARISON.md) | PLANNED | NOT RUN | — | NOT STARTED |
@@ -73,7 +73,8 @@ A UI SPEC may be DONE only when UI review is APPROVED and other acceptance crite
 | S026 | 5 | <a name="s026"></a>[SCALE-READINESS](specs/SPEC-026-SCALE-READINESS.md) | PLANNED | NOT RUN | — | N/A |
 
 ## Known blockers / unresolved decisions
-- Ngày 15/12/2026, máy Windows đã có Flutter 3.50.3, Dart 3.14.3 và Android SDK với Build Tools 36.0.0. Các giấy phép Android SDK đã được chấp nhận. Máy đã cấu hình trình giả lập API 37, nhưng ADB không thấy thiết bị kết nối lúc kiểm tra. Chưa tìm thấy Docker CLI trên PATH. Cần xác minh Docker Compose và container Linux cho backend trước khi chạy các dịch vụ của S001.
+- Ngày 15/12/2026, máy Windows đã có Flutter 3.50.3, Dart 3.14.3, Android SDK Build Tools 36.0.0 và trình giả lập API 37. Đã chấp nhận giấy phép Android SDK. ADB chưa thấy thiết bị kết nối lúc kiểm tra.
+- Khi rà soát bàn giao, WSL 2 báo `docker-desktop` ở trạng thái `Stopped` dù Docker Engine vẫn phản hồi trên `desktop-linux`. Cần xác minh bằng cách chạy các dịch vụ S001 qua Compose. Chưa chạy thử thư viện trong Linux. Kiểm tra cả phụ thuộc gián tiếp để chỉ có một gói cung cấp `cv2` theo [SPEC-001](specs/SPEC-001-FOUNDATION.md).
 - [ADR-021](DECISIONS.md#adr-021) settles auth in FastAPI/PostgreSQL. S001 uses a fake adapter. Configure email delivery, session lifetimes and recovery limits in S007. Firebase remains excluded.
 - S003 still needs a Python/native comparison and owner decision under ADR-010. Choosing FastAPI for the server does not decide where pose estimation runs on each device.
 - Check macOS/Xcode signing access and whether the Google Play account is subject to closed testing early. See [S015](specs/SPEC-015-MVP-RELEASE-GATE.md).
@@ -96,3 +97,4 @@ A UI SPEC may be DONE only when UI review is APPROVED and other acceptance crite
 | 15/12/2026 | No active SPEC. Installed Flutter stable 3.50.3 with Dart 3.14.3 at `C:\src\flutter`; added `C:\src\flutter\bin` to the user PATH. | `flutter --version`, `dart --version` and `flutter doctor -v` run on Windows 11. Flutter/Dart pass; Android SDK and Chrome are unavailable, Edge is detected, and the Visual Studio C++ workload components are incomplete. `adb` and Docker are not on PATH. App build NOT RUN; no app scaffold exists. | Restart the terminal to load PATH. Continue S001 compatibility checks; configure Android SDK before Android builds. Flutter web-server preview can use Edge or Brave. |
 | 15/12/2026 | Owner completed Android Studio and Android SDK setup after the prior environment check. Flutter stable 3.50.3/Dart 3.14.3 remain available; Android Studio 2026.2.3.6 and Android SDK Build Tools 36.0.0 are installed, and one API 37 emulator is configured. | `flutter doctor -v`: Android toolchain PASS and all Android licenses accepted. `adb.exe` version 1.0.41 is present (not on PATH); `adb devices -l` reports no connected device. `flutter devices` detects Windows/Edge; `flutter emulators` lists Medium Phone API 37. Chrome is not detected; Visual Studio C++ components are incomplete for Windows desktop only. App build/tests NOT RUN because no app scaffold exists. | Root and frontend READMEs remain accurate; they defer runnable app commands until S001 creates the scaffold. Continue S001 compatibility and local environment checks; start the emulator when Android runtime testing begins. |
 | 15/12/2026 | Codex · Chưa có SPEC active. Owner duyệt quy tắc phối hợp trong AGENTS.md, docs/CONVENTIONS.md và docs/STATUS.md. | Rà soát tại `main` / `7e740fb` cùng thay đổi Android chưa commit lúc đó. Đã đối chiếu 42 file Markdown gồm 1 bản bàn giao riêng, 26 SPEC, 56 mã F/B và 73 mã nghiệm thu. Build và test app NOT RUN vì chưa có khung ứng dụng. | Claude Code đọc quy tắc và đối chiếu Git, chưa nhận quyền sửa. Bản bàn giao riêng giữ local. Chờ owner giao S001, cần kiểm tra Docker Compose cho backend. |
+| 15/12/2026 | Codex chỉ cập nhật `docs/STATUS.md` để bàn giao quyền sửa cho Claude Code trong phạm vi S001. Chưa có mã ứng dụng. | Lúc kiểm tra trên `main` / `290206d`, chỉ `docs/STATUS.md` có thay đổi chưa commit trong các file Git theo dõi. Giữ riêng `ARTY_CODEX_CLAUDE_HANDOFF.md` ngoài Git. Đã kiểm tra WSL 2, Docker Desktop 4.103.0, Engine 29.10.2 (`linux/amd64`), Compose 5.8.1 và Python 3.14.11 do `uv` quản lý. GitHub CLI 2.106.1 truy cập được repo khi gọi `gh.exe` bằng đường dẫn đầy đủ. | Claude kiểm tra lại Docker, chạy bước 1 của S001 và ghi kết quả thực tế. Build ứng dụng, CI và S001-T01 đến S001-T07 đều `NOT RUN` vì chưa triển khai. |
