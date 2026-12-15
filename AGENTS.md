@@ -40,3 +40,11 @@
 Theo [mẫu bằng chứng](tests/EVIDENCE-TEMPLATE.md) khi triển khai. Cập nhật phần đầu, dòng SPEC và lịch sử trong [STATUS](docs/STATUS.md) cùng lúc. Mỗi SPEC dẫn về dòng trạng thái tương ứng. Tránh sao chép tiến độ vào INDEX, README hoặc tiêu đề SPEC.
 
 Cập nhật STATUS: SPEC, trạng thái, commit, việc hoàn thành, test thực tế, blocker, next action. DECISIONS chỉ thay đổi bằng ADR có bối cảnh, options, hậu quả, trigger và owner approval; ADR proposed không override baseline. Giữ nguyên mã F/B/SPEC; thêm scope qua change request, không renumber. Tóm tắt cuối: files changed, tests run/pass/fail/not run, assumptions, next step. Không tự xóa lịch sử quyết định.
+
+## 7. Phối hợp giữa Codex và Claude Code
+
+- Cả hai agent dùng chung quy trình SPEC, tiêu chí nghiệm thu và bằng chứng. Trước khi tiếp quản, đọc [START-HERE](START-HERE.md), [STATUS](docs/STATUS.md) và đối chiếu Git theo [quy ước bàn giao](docs/CONVENTIONS.md). Chỉ một agent được sửa cùng checkout tại một thời điểm.
+- Ưu tiên chỉ dẫn hiện tại của owner và tài liệu trong checkout theo mục 1. Nếu lịch sử chat, bộ nhớ tự động, bản tóm tắt hoặc graph đã cũ, kiểm tra lại nguồn gốc trước khi dùng.
+- Dùng Graphify Hosted khi cần tra cứu quan hệ trong mã nguồn. Đối chiếu commit đã index với HEAD và kiểm tra phạm vi index. Đọc trực tiếp trong checkout các SPEC, ADR, file chưa được index và thay đổi local.
+- Matt Pocock Skills hỗ trợ kỹ thuật. Theo dõi tiến độ duy nhất trong `docs/STATUS.md`, đọc yêu cầu tại `docs/specs/` và quyết định tại `docs/DECISIONS.md`. Chỉ tạo tracker riêng, đăng issue, đổi quy tắc dự án hoặc đổi nơi lưu ADR khi owner yêu cầu rõ.
+- Skill không tự cấp quyền commit, push, merge, giao việc cho agent khác, deploy hoặc mở rộng phạm vi. Nếu output rút gọn thiếu dữ liệu nghiệm thu, lấy lại output gốc và lọc thông tin nhạy cảm trước khi ghi bằng chứng.

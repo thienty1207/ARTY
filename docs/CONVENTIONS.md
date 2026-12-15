@@ -35,7 +35,13 @@
 ## Git và bàn giao
 
 1. Trước khi sửa, kiểm tra đúng repo và nhánh bằng `git rev-parse --show-toplevel`, `git status --short --branch`, `git diff` và `git diff --cached`. Xem riêng file chưa được theo dõi. Giữ nguyên công việc khác trong checkout.
-2. Khi cần nhánh mới, ưu tiên `codex/spec-001-foundation` hoặc `codex/docs-handoff` theo nội dung. Nếu owner đã chỉ định nhánh, theo yêu cầu đó. Không bắt buộc tạo nhánh hoặc PR cho mọi việc.
+2. Khi tiếp quản, giữ nhánh hiện có trừ khi owner chỉ định khác. Nếu cần nhánh mới, dùng prefix phù hợp với agent và môi trường, ví dụ `codex/spec-001-foundation` hoặc `claude/spec-001-foundation`. Không bắt buộc tạo nhánh hoặc PR cho mọi việc.
 3. Stage đúng file thuộc thay đổi. Đọc diff đã stage trước khi commit. Ưu tiên thông điệp ngắn nêu phạm vi và kết quả, ví dụ `docs: clarify SPEC handoff` hoặc `feat(S001): add health endpoints`.
 4. Khi được giao mở PR, mặc định tạo bản nháp. Nêu SPEC, thay đổi, bằng chứng, UI và điểm còn vướng. Chỉ push, merge hoặc phát hành trong phạm vi owner giao. Sau khi push, đối chiếu commit trên nhánh đích.
 5. Dùng [mẫu báo cáo](../tests/EVIDENCE-TEMPLATE.md) và cập nhật [STATUS](STATUS.md). Ghi commit của code được kiểm tra. Nếu còn thay đổi local, ghi rõ phần chưa commit. Không dùng commit gốc để chứng minh một thay đổi chưa có trong commit đó.
+
+## Phối hợp giữa các AI
+
+- Mỗi checkout chỉ có một agent được ghi thay đổi tại một thời điểm. Trước khi bàn giao, agent đang sửa dừng ghi và nêu rõ trong [STATUS](STATUS.md#handoff-log) phạm vi file, phần còn dở và quyền sửa đã được chuyển cho ai. Khi chỉ được giao đọc, báo kết quả trong phiên làm việc.
+- Agent tiếp quản đối chiếu bàn giao với nhánh, HEAD, thay đổi đã stage, chưa stage và file chưa được theo dõi theo bước 1 ở trên. Nếu chưa rõ ai đang sửa hoặc có thay đổi ngoài phạm vi bàn giao, làm rõ trước khi ghi vào phần liên quan. Không tự reset, restore, stash hoặc dọn thay đổi của người dùng hay agent khác.
+- Khi owner cho phép làm song song, mỗi agent dùng worktree và nhánh riêng. Thống nhất trước phạm vi file, người tích hợp và người cập nhật STATUS. Chỉ một SPEC được triển khai tại một thời điểm.
