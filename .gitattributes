@@ -1,0 +1,10 @@
+# Keep line endings stable across Windows hosts and Linux containers/CI.
+# Docker builds read the working copy, so CRLF in .python-version, uv.lock or *.sh would break them.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
