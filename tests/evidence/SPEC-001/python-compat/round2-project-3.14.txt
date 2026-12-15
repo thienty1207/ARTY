@@ -1,0 +1,39 @@
+[notice] To update, run: pip install --upgrade pip
+=== lock + sync on Python 3.14.11
+Using CPython 3.14.11 interpreter at: /usr/local/bin/python3.14
+Resolved 73 packages in 4.59s
+ + uvicorn==0.57.0
+ + vine==5.1.0
+ + wcwidth==0.9.6
+av                     19.1.0
+dtaidistance           2.5.1
+matplotlib             3.11.2
+mediapipe              1.4.0
+numpy                  2.5.5
+opencv-python-headless 5.1.0.95
+scipy                  1.18.1
+sounddevice            0.5.6
+--- cv2 providers (dist names providing cv2)
+['opencv-python-headless']
+--- import smoke
+OK   fastapi 0.168.1
+OK   celery 5.7.0
+OK   sqlalchemy 2.1.10
+OK   asyncpg 0.32.0
+OK   alembic 1.20.1
+OK   psycopg 3.3.10
+OK   redis 8.2.1
+OK   structlog 26.1.0
+OK   httpx 0.29.0
+OK   cv2 5.1.0
+OK   av 19.1.0
+OK   numpy 2.5.5
+OK   scipy 1.18.1
+OK   dtaidistance 2.5.1
+OK   mediapipe 1.4.0
+OK   mediapipe.tasks.python.vision.PoseLandmarker: True
+--- uv.lock copy-out
+total 176
+drwxrwxrwx 1 root root   4096 Dec 15 19:06 .
+drwxr-xr-x 1 root root   4096 Dec 15 19:02 ..
+-rw-r--r-- 1 root root 173790 Dec 15 19:06 uv.lock.3.14

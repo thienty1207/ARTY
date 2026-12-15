@@ -1,0 +1,57 @@
+=== CPython 3.14.11 x86_64 glibc/os: Debian GNU/Linux 13 (trixie)
+[notice] To update, run: pip install --upgrade pip
+uv 0.13.15 (x86_64-unknown-linux-gnu)
+/w/probe.sh: 85: /v/bin/activate: OSTYPE: parameter not set
+--- A: API+Celery only
+ + uvicorn==0.57.0
+ + vine==5.1.0
+ + wcwidth==0.9.6
+exit=0
+--- B: video libs, resolved together with API set
+ + opencv-contrib-python==5.1.0.95
+ + opencv-python-headless==5.1.0.95
+ + packaging==26.4
+ + pillow==13.0.0
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + scipy==1.18.1
+ + sounddevice==0.5.6
+exit=0
+--- installed key versions
+alembic                1.20.1
+asyncpg                0.32.0
+av                     19.1.0
+celery                 5.7.0
+dtaidistance           2.5.1
+fastapi                0.168.1
+httpx                  0.29.0
+matplotlib             3.11.2
+mediapipe              1.4.0
+numpy                  2.5.5
+psycopg                3.3.10
+pydantic               2.14.4
+redis                  8.2.1
+scipy                  1.18.1
+sqlalchemy             2.1.10
+structlog              26.1.0
+uvicorn                0.57.0
+--- cv2 providers
+opencv-contrib-python  5.1.0.95
+opencv-python-headless 5.1.0.95
+--- import smoke
+OK   fastapi 0.168.1
+OK   celery 5.7.0
+OK   sqlalchemy 2.1.10
+OK   asyncpg 0.32.0
+OK   alembic 1.20.1
+OK   psycopg 3.3.10
+OK   redis 8.2.1
+OK   structlog 26.1.0
+OK   httpx 0.29.0
+FAIL mediapipe ImportError libxcb.so.1: cannot open shared object file: No such file or directory
+OK   av 19.1.0
+FAIL cv2 ImportError libxcb.so.1: cannot open shared object file: No such file or directory
+OK   numpy 2.5.5
+OK   scipy 1.18.1
+OK   dtaidistance 2.5.1
+dtw C ext: True
