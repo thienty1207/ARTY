@@ -48,3 +48,17 @@ Cập nhật STATUS: SPEC, trạng thái, commit, việc hoàn thành, test th�
 - Dùng Graphify Hosted khi cần tra cứu quan hệ trong mã nguồn. Đối chiếu commit đã index với HEAD và kiểm tra phạm vi index. Đọc trực tiếp trong checkout các SPEC, ADR, file chưa được index và thay đổi local.
 - Matt Pocock Skills hỗ trợ kỹ thuật. Theo dõi tiến độ duy nhất trong `docs/STATUS.md`, đọc yêu cầu tại `docs/specs/` và quyết định tại `docs/DECISIONS.md`. Chỉ tạo tracker riêng, đăng issue, đổi quy tắc dự án hoặc đổi nơi lưu ADR khi owner yêu cầu rõ.
 - Skill không tự cấp quyền commit, push, merge, giao việc cho agent khác, deploy hoặc mở rộng phạm vi. Nếu output rút gọn thiếu dữ liệu nghiệm thu, lấy lại output gốc và lọc thông tin nhạy cảm trước khi ghi bằng chứng.
+
+## Agent skills
+
+### Issue tracker
+
+ARTY theo dõi tiến độ duy nhất trong `docs/STATUS.md`. Tra SPEC và tiêu chí nghiệm thu theo [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
+
+### Triage labels
+
+Dùng [5 nhãn mặc định](docs/agents/triage-labels.md) để phân loại đề xuất. Giữ riêng trạng thái SPEC và duyệt UI.
+
+### Domain docs
+
+ARTY dùng chung một bộ thuật ngữ (single-context) cho Flutter và FastAPI. Tra thuật ngữ và ADR theo [docs/agents/domain.md](docs/agents/domain.md).
