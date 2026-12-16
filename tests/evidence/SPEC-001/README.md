@@ -268,7 +268,7 @@ Với `tdd`, các seam dùng là seam công khai đã có của dự án: router
 
 ## Giới hạn và việc chỉ owner xác nhận được
 
-- **T04**: PASS, owner xác nhận sau khi thử trên iPhone 17 Pro Max thật. **T07** cần owner xem ảnh và preview rồi duyệt; chưa có nên SPEC chưa DONE.
+- **T04**: PASS, owner xác nhận sau khi thử trên iPhone 17 Pro Max thật. **T07**: PASS, owner duyệt UI ngày 16/12/2026. SPEC-001 đã `DONE`.
 - Kiểm chứng trên một máy Windows và runner Ubuntu của GitHub; chưa thử trên máy hoàn toàn mới. `latency_ms` của worker là một lần đo, không phải benchmark.
 - Chỉ build web. APK và iOS chưa build ở CI (cần Android SDK, macOS runner; ngoài phạm vi đã làm). Font Inter chưa đóng gói, app dùng font mặc định của Flutter Web, khác với DESIGN (đề xuất, chưa chốt).
 - `frontend/README.md` đã được cập nhật đúng hiện trạng theo cho phép của owner (trước đó còn ghi "No code generated yet").
@@ -277,6 +277,7 @@ Với `tdd`, các seam dùng là seam công khai đã có của dự án: router
 
 ## Bàn giao
 
+- **Phiên bản Python: 3.14** (owner chốt 16/12/2026, đo thực tế CPython 3.14.11 trong image `python:3.14-slim`; `pyproject.toml` khóa `>=3.14,<3.15`, `.python-version` là `3.14`). **Đã bỏ 3.12** theo quyết định của owner; em **chưa chạy** bộ dependency video trên 3.12 nên không có số đo so sánh. Lý do trong ARCHITECTURE: 3.12 chỉ còn bản vá bảo mật, 3.14 nằm trong dải MediaPipe công bố.
 - Bước 1–5 đã làm. T01–T07 đều PASS (T01, T04, T05, T06 có giới hạn ghi ở trên). Owner xác nhận T04 và T07 ngày 16/12/2026.
 - Sau bước 5, owner yêu cầu rà soát thêm; kết quả ở mục "Rà soát bằng skill `code-review`". Cổng chất lượng đã chạy lại sau các sửa.
 - SPEC-001 chuyển sang `IN_REVIEW`, sau đó `DONE` khi owner xác nhận T04 và T07 PASS (16/12/2026); trạng thái UI `APPROVED`. Chưa bắt đầu SPEC-002 (chờ owner cho phép).

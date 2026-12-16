@@ -13,7 +13,7 @@ Fast MVP, mobile-first (iOS/Android), mượt và nhẹ, local-first khi thiết
 | UI | Custom Widgets, CustomPainter, fl_chart, Riverpod, go_router, dio | `device_preview` cho debug UI Preview; intl, flutter_svg, lucide icons nếu cần; json_serializable |
 | Device storage | SQLite + Drift, flutter_secure_storage | path_provider, permission_handler, share_plus, gal |
 | Media | camera, image_picker, video_player | AVFoundation/VideoToolbox (Swift), Media3/MediaCodec/MediaExtractor (Kotlin), Pigeon |
-| Môi trường Python | uv, pyproject.toml, uv.lock | 3.12 và 3.14 là ứng viên. S001 khóa phiên bản sau khi kiểm tra tương thích trên Linux. |
+| Môi trường Python | uv, pyproject.toml, uv.lock | **Python 3.14** (đo 3.14.11 trên Linux, `requires-python = ">=3.14,<3.15"`). Đã bỏ 3.12 theo quyết định của owner ngày 16/12/2026. |
 | API | FastAPI + Uvicorn | Pydantic, pydantic-settings, HTTPX, Structlog |
 | Data | PostgreSQL + SQLAlchemy 2 + asyncpg + Alembic | Worker sync session dùng psycopg nếu cần; pool riêng, không chia session qua process |
 | Auth | ARTY tự quản lý trong FastAPI + PostgreSQL theo [ADR-021](DECISIONS.md#adr-021) | Email và mật khẩu, xác minh, khôi phục, phiên có thể thu hồi. S001 dùng fake adapter, S007 triển khai thật. Không dùng Firebase. |
@@ -28,7 +28,7 @@ Fast MVP, mobile-first (iOS/Android), mượt và nhẹ, local-first khi thiết
 
 S001 ghi `uv.lock`, Flutter lockfile, phiên bản SDK và danh sách license cho thành phần thực sự sử dụng. Ghi nguồn, license và checksum của model khi SPEC liên quan chọn model. MVP dùng Flutter và Python với thư viện có sẵn theo [ADR-022](DECISIONS.md#adr-022). Không thêm mã ứng dụng Go/Rust/Bun, Redis cluster, Kubernetes, Kafka, vector DB hay hệ thống microservices trong MVP. Công cụ và thư viện đóng gói sẵn có thể dùng Rust bên trong.
 
-S001 đối chiếu [vòng đời CPython](https://devguide.python.org/versions/) với [hỗ trợ Python của MediaPipe](https://developers.google.com/edge/mediapipe/solutions/setup_python). Tại thời điểm rà soát 15/12/2026, 3.12 chỉ nhận bản vá bảo mật, 3.14 còn nhận bản sửa lỗi và nằm trong dải MediaPipe công bố. Ưu tiên 3.14 nếu bộ thư viện của ARTY tương thích trên môi trường đích. Ghi lựa chọn thực tế trong [S001](specs/SPEC-001-FOUNDATION.md).
+S001 đối chiếu [vòng đời CPython](https://devguide.python.org/versions/) với [hỗ trợ Python của MediaPipe](https://developers.google.com/edge/mediapipe/solutions/setup_python). Tại thời điểm rà soát 15/12/2026, 3.12 chỉ nhận bản vá bảo mật, 3.14 còn nhận bản sửa lỗi và nằm trong dải MediaPipe công bố. Kết quả: owner chọn 3.14 (đo CPython 3.14.11) và bỏ 3.12 ngày 16/12/2026; thư viện video của ARTY import được trong image worker 3.14, xem [báo cáo S001](../tests/evidence/SPEC-001/README.md). 3.12 không được thử.
 
 ## 3. System context / deployment
 ```mermaid
