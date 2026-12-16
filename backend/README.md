@@ -21,3 +21,37 @@ Use Pyright strict, Ruff and pytest in CI. Start debugging with the response's `
 [ADR-021](../docs/DECISIONS.md#adr-021) assigns email verification, account recovery and revocable sessions to ARTY in FastAPI/PostgreSQL. S001 uses a fake session adapter. Real authentication starts in S007.
 
 Flutter UI Preview uses fake backend/provider adapters and synthetic data by default. Do not point the preview at production services or credentials. Preview run and review requirements are in [UI-REVIEW](../docs/UI-REVIEW.md).
+
+## Run, test and troubleshoot (S001)
+
+Commands run from the repository root unless a folder is named. They were run on Windows 11 with Docker Desktop (Linux containers), `uv` 0.13.15 and CPython 3.14. Use `--` in PowerShell exactly as written.
+
+| Goal | Command |
+|---|---|
+| Install the locked environment for host tools | `uv sync --locked` (in `backend/`) |
+| Start the development stack (API, worker, PostgreSQL, Redis) | `docker compose up -d --build` |
+| Stop it, keep the data | `docker compose stop` (start again with `docker compose start`) |
+| Stop and remove containers, keep the data volumes | `docker compose down` |
+| Check it | `curl -i http://127.0.0.1:8000/healthz` and `/readyz` (ports are published on `127.0.0.1` only) |
+| Run the API on the host without Docker | `uv run uvicorn app.main:create_app --factory --no-access-log` (in `backend/`, needs PostgreSQL and Redis) |
+| Run every backend quality gate in a disposable stack | `uv run --no-project python scripts/test_backend.py` |
+| Run only some tests there | `uv run --no-project python scripts/test_backend.py -- tests/unit -k logging` |
+| Unit and process tests on the host | `uv run pytest -m "not integration"` (in `backend/`) |
+| Smoke the development Compose file in a throwaway project | `uv run --no-project python scripts/smoke_backend_stack.py` |
+| Prove tests cannot touch development data | `uv run --no-project python scripts/verify_test_isolation.py` |
+
+`--no-access-log` matters when you start Uvicorn yourself: its own access log prints the raw request target, query string included. The app also disables that logger when it starts, so the flag is a second layer, not the only one.
+
+### Tests never share data with development
+
+`compose.yaml` is the development stack. Tests use `compose.test.yaml`, started only by `scripts/test_backend.py`: its own project (`arty-test-<random>`), network, PostgreSQL in `tmpfs`, Redis without persistence, its own Celery queue (`arty-test`), no named volume and no fixed host port. Every run creates a new random `ARTY_SANDBOX_TOKEN`, writes it into the new database (`ALTER DATABASE ... SET arty.sandbox_token`) and uses it as the Redis password, and removes only its own project afterwards.
+
+Destructive steps (`alembic downgrade`, `alembic stamp` backwards, `--purge`, and the integration tests themselves) go through `app/core/safety.py`. A target is accepted only if **all** of these agree: `ARTY_ENVIRONMENT=test`; a sandbox token of at least 32 characters; the address is not the development default; the database name starts with `arty_test`; the database contains the marker equal to the token; for Redis, the password equals the token and persistence is off. A name or one variable is never enough. Upgrades (what the `migrate` service runs) stay allowed anywhere. A bare `pytest` on the host stops before the first test with exit code 2 if integration tests would run against anything else; use `-m "not integration"` or the script above.
+
+### Finding a request in the logs
+
+1. Every response carries `X-Request-ID`; error bodies repeat it as `error.request_id`.
+2. `docker compose logs api worker | findstr <request_id>` (PowerShell) or `grep <request_id>` shows its lines as JSON. `request.completed` has `method`, `status`, `duration_ms`, `route` (the registered template such as `/users/{user_id}`, or `(unmatched)`), `module` and `error_code` when there was one. A crash adds `request.unhandled_exception` with the exception types and where they were raised (relative file, line, function).
+3. Logs never contain query strings, concrete paths, headers, exception messages, notes, source lines, locals, task arguments or task results. For a Celery failure the line keeps `task_id`, `task_name` and `error_type`.
+
+Limits: text that your own code puts into a log field or the `event` is only scrubbed by pattern (bearer tokens, URL query strings and passwords, absolute paths), which cannot catch every secret in free text. Keep sensitive values out of log calls. Output that bypasses logging (a process crash printed by the interpreter, `print`) is not filtered.
