@@ -25,6 +25,8 @@ from app.tools.runtime_check import Check
 # Timestamps in milliseconds. Uneven spacing makes the clip variable frame rate on purpose.
 TICKS_MS = [0, 33, 84, 124, 170]
 VFR_TICKS_MS = [0, 40, 120, 160, 400]
+FRAME_LEVEL_STEP = 40  # frame N is a flat grey of N * FRAME_LEVEL_STEP, so order survives codecs
+FRAME_SIZE = (96, 64)  # width, height of the synthetic clips
 CV2_PROVIDER = "opencv-python-headless"
 VERSION_DISTRIBUTIONS = {
     "mediapipe": "mediapipe",
@@ -142,7 +144,7 @@ def _encode(
     with av.open(target, mode="w", format=container) as output:
         stream = output.add_stream(encoder, rate=25)
         codec = stream.codec_context
-        codec.width, codec.height = 96, 64
+        codec.width, codec.height = FRAME_SIZE
         codec.pix_fmt = pix_fmt
         codec.time_base = Fraction(1, 1000)
         codec.thread_count = 1
@@ -153,7 +155,7 @@ def _encode(
         if rotation is not None:
             stream.set_display_rotation(rotation)
         for index, tick in enumerate(ticks):
-            array = np.full((64, 96, 3), index * 40, np.uint8)
+            array = np.full((FRAME_SIZE[1], FRAME_SIZE[0], 3), index * FRAME_LEVEL_STEP, np.uint8)
             frame = av.VideoFrame.from_ndarray(array, format="rgb24")
             frame.pts, frame.time_base = tick, Fraction(1, 1000)
             output.mux(stream.encode(frame))
@@ -173,6 +175,12 @@ def _decode(data: bytes) -> dict[str, Any]:
             "rotation": frames[0].rotation if frames else None,
             "pix_fmt": frames[0].format.name if frames else None,
             "codec": media.streams.video[0].codec_context.name,
+            "size": (
+                media.streams.video[0].codec_context.width,
+                media.streams.video[0].codec_context.height,
+            ),
+            "video_streams": len(media.streams.video),
+            "container": media.format.name,
         }
 
 
@@ -185,9 +193,21 @@ def _codec_roundtrip(
     if decoded["pix_fmt"] != pix_fmt:
         raise AssertionError(f"pixel format {decoded['pix_fmt']} != {pix_fmt}")
     for index, mean in enumerate(decoded["means"]):
-        if abs(mean - index * 40) > 5:
-            raise AssertionError(f"frame {index} mean {mean:.1f}, expected about {index * 40}")
-    return {"codec": decoded["codec"], "timestamps_ms": decoded["times"], "pix_fmt": pix_fmt}
+        expected = index * FRAME_LEVEL_STEP
+        if abs(mean - expected) > 5:
+            raise AssertionError(f"frame {index} mean {mean:.1f}, expected about {expected}")
+    if decoded["video_streams"] != 1 or decoded["size"] != FRAME_SIZE:
+        raise AssertionError(
+            f"container has {decoded['video_streams']} video streams of size {decoded['size']}, "
+            f"expected 1 of {FRAME_SIZE}"
+        )
+    return {
+        "codec": decoded["codec"],
+        "container": decoded["container"],
+        "size": list(decoded["size"]),
+        "timestamps_ms": decoded["times"],
+        "pix_fmt": pix_fmt,
+    }
 
 
 def pyav_variable_frame_rate() -> dict[str, object]:

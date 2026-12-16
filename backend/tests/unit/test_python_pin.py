@@ -1,8 +1,9 @@
-"""The interpreter version is one owner decision (CPython 3.14.11), pinned in three places.
+"""The interpreter version is one owner decision (CPython 3.14.11), pinned in four places.
 
 ``.python-version`` drives uv, the Dockerfile ``PYTHON_VERSION`` build argument picks the base
-image, and ``requires-python`` is the compatibility range. They must agree, and the interpreter
-that runs the tests must be the pinned one, so a CI runner or image on another patch fails loudly
+image, ``requires-python`` is the compatibility range, and the CI workflow sets ``PYTHON_VERSION``
+and ``UV_PYTHON`` for host steps. They must agree, and the interpreter that runs the tests must be
+the pinned one, so a CI runner or image on another patch fails loudly
 instead of passing on whatever Python it happened to have.
 """
 
@@ -26,6 +27,18 @@ def _dockerfile_argument() -> str:
     )
     assert match is not None, "Dockerfile has no ARG PYTHON_VERSION"
     return match.group(1)
+
+
+CI_WORKFLOW = BACKEND.parent / ".github" / "workflows" / "ci.yml"
+
+
+@pytest.mark.skipif(not CI_WORKFLOW.exists(), reason="the CI workflow is not part of this image")
+def test_ci_workflow_uses_the_same_pin() -> None:
+    text = CI_WORKFLOW.read_text("utf-8")
+    for name in ("PYTHON_VERSION", "UV_PYTHON"):
+        match = re.search(rf'^\s*{name}:\s*"?([\d.]+)"?\s*$', text, re.MULTILINE)
+        assert match is not None, f"ci.yml does not set {name}"
+        assert match.group(1) == PINNED, f"ci.yml {name} is {match.group(1)}, pin is {PINNED}"
 
 
 def test_pin_is_a_full_patch_version() -> None:

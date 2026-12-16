@@ -14,6 +14,7 @@ import importlib.util
 import json
 import subprocess
 import sys
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -22,6 +23,8 @@ pytestmark = pytest.mark.skipif(
     importlib.util.find_spec("mediapipe") is None,
     reason="video libraries are only installed with the 'worker' extra",
 )
+
+PINNED = (Path(__file__).resolve().parents[2] / ".python-version").read_text("utf-8").strip()
 
 REQUIRED = (
     "python_version",
@@ -93,6 +96,6 @@ def test_only_one_distribution_provides_cv2(gate: tuple[int, dict[str, Any]]) ->
 
 def test_the_report_carries_library_versions(gate: tuple[int, dict[str, Any]]) -> None:
     _, report = gate
-    assert report["python"] == "3.14.11"
+    assert report["python"] == PINNED
     for name in ("mediapipe", "opencv", "av", "numpy", "scipy", "dtaidistance"):
         assert report["versions"][name], name

@@ -8,13 +8,15 @@ proves nothing. The report is plain JSON and ``exit_code`` maps it to a process 
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import NotRequired, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 MAX_ERROR_LENGTH = 300
 
+Status = Literal["PASS", "FAIL", "INFO"]
+
 
 class CheckResult(TypedDict):
-    status: str  # "PASS" | "FAIL" | "INFO"
+    status: Status
     detail: NotRequired[object]
     error: NotRequired[str]
 
@@ -33,18 +35,21 @@ class Check:
 
 
 def _describe(error: Exception) -> str:
+    # The message is kept (truncated) because it names the missing library or failed operation,
+    # which is the whole point of a gate. The checks run on synthetic data inside an image, so
+    # paths in a message are container paths, not user data.
     return f"{type(error).__name__}: {error}"[:MAX_ERROR_LENGTH]
 
 
 def run_checks(checks: list[Check]) -> Report:
     results: dict[str, CheckResult] = {}
-    summary = {"PASS": 0, "FAIL": 0, "INFO": 0}
+    summary: dict[str, int] = {"PASS": 0, "FAIL": 0, "INFO": 0}
     for check in checks:
         try:
             results[check.name] = {"status": "PASS", "detail": check.run()}
             summary["PASS"] += 1
         except Exception as error:  # a gate reports every failure instead of stopping at the first
-            status = "FAIL" if check.required else "INFO"
+            status: Status = "FAIL" if check.required else "INFO"
             results[check.name] = {"status": status, "error": _describe(error)}
             summary[status] += 1
     return {"ok": bool(checks) and summary["FAIL"] == 0, "checks": results, "summary": summary}

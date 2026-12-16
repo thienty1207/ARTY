@@ -67,8 +67,10 @@ jobs:
           uv run --no-project python scripts/verify_image_lock.py arty-ci-worker:local --group worker
           uv run --no-project python scripts/audit_native_libs.py arty-ci-api:local --fail-on-missing
           uv run --no-project python scripts/audit_native_libs.py arty-ci-worker:local --fail-on-missing
-      - name: Independent worker smoke (Codex audit script, synthetic data, no network)
-        run: uv run --no-project python -B tests/evidence/SPEC-001/runtime-audit/arty_worker_smoke.py arty-ci-worker:local
+      - name: Images run CPython 3.14.11 (fails on any other version)
+        run: |
+          docker run --rm --pull never --entrypoint python arty-ci-api:local -m app.tools.check_python_version --expect "$PYTHON_VERSION"
+          docker run --rm --pull never --entrypoint python arty-ci-worker:local -m app.tools.check_python_version --expect "$PYTHON_VERSION"
 
   backend-isolation:
     name: Backend test isolation (a simulated dev stack must survive a test run)

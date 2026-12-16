@@ -73,7 +73,7 @@ services:
       - -c
       - ruff check . && ruff format --check . && pyright && pytest -ra
 
-  # The real worker image (no dev tools): proves the video libraries import there.
+  # The real worker image (no dev tools): runs the functional video gate there (real operations, not imports).
   worker-libs:
     profiles: ["worker-image"]
     image: arty-test-worker:local

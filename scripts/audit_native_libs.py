@@ -93,6 +93,11 @@ def main() -> int:
         with open(options.output, "w", encoding="utf-8") as handle:
             handle.write(text + "\n")
     print(text)
+    if (
+        report["elf_files"] == 0
+    ):  # a scan that found nothing proves nothing (wrong --venv, empty image)
+        print(f"no ELF files found under {options.venv}: nothing was audited", file=sys.stderr)
+        return 1
     return 1 if options.fail_on_missing and unexpected else 0
 
 
