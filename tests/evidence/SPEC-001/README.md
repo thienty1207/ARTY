@@ -3,7 +3,7 @@
 | Mục | Nội dung |
 |---|---|
 | Ngày, giờ và múi giờ | 16/12/2026, khoảng 01:53–02:40 (giờ máy owner, UTC+7) |
-| Phiên bản được kiểm tra | Nhánh `main`, commit `9d76e36` (mã backend ở `2f05ae4`, `.gitattributes` ở `9d76e36`). Chạy trên working copy sạch, không có thay đổi chưa commit ngoài thư mục `tests/evidence/` này. |
+| Phiên bản được kiểm tra | Nhánh `main`, commit `9d76e36` (mã backend ở `2f05ae4`, `.gitattributes` ở `9d76e36`); sửa lỗi log ở `597850c` (xem mục riêng). Chạy trên working copy sạch, không có thay đổi chưa commit ngoài thư mục `tests/evidence/` này. |
 | Phạm vi | Hạ tầng S001 (enabler, không tính vào 50+6). **Đã làm: bước 1–3** (công cụ, khởi tạo local, backend). **Chưa làm: bước 4** (app shell Flutter, UI Preview) **và bước 5** (CI, release smoke, ảnh, duyệt UI). |
 | Môi trường | Windows 11 Pro 10.0.26300, AMD Ryzen 5 5500U, RAM 15,3 GB. uv 0.13.15, Docker Engine 29.10.2 (`linux/amd64`) + Compose 5.8.1. Kiểm tra backend trong container `python:3.14-slim` (Debian 13, CPython 3.14.11). Flutter 3.50.3 / Dart 3.14.3 đã có trên host nhưng chưa dùng trong phiên này. |
 | Dữ liệu và dịch vụ | Dữ liệu tổng hợp. Fake adapter cho Gemini và phiên ARTY. PostgreSQL 18 và Redis 8 chạy local trong Compose. Không secret, không dịch vụ trả phí, không Firebase, không Rust. |
@@ -56,6 +56,26 @@ Bằng chứng thô: [`python-compat/`](python-compat/) (chạy trong container 
 - Image `dev` thiếu `libatomic1` nên Pyright (Node do gói tự tải) không chạy được. Đã cài thư viện và tải sẵn Node lúc build.
 - Test hợp đồng OpenAPI không thấy file hợp đồng trong container. Compose gắn `tests/contract` vào container `check` (chỉ đọc) và test đọc đường dẫn từ biến `ARTY_OPENAPI_CONTRACT`.
 - Ruff: 12 lỗi tự sửa được (thứ tự import), 6 lỗi sửa tay; Pyright: 3 lỗi sửa. `.gitattributes` ép LF vì Docker đọc working copy trên Windows.
+
+### Sửa lỗi log exception chứa dữ liệu nhạy cảm (commit `597850c`)
+
+Vấn đề do Codex báo, em kiểm tra lại độc lập: khi request gặp exception ngoài dự kiến, `request.unhandled_exception` ghi `exc_info=True` và bộ `structlog.ExceptionRenderer` đưa nguyên văn `exc_value` vào log, cả của exception gốc trong chuỗi `raise ... from ...`. `redact_sensitive` chỉ che được khóa nhạy cảm và chuỗi dạng `Bearer`/query ký sẵn, không che được bí mật nằm trong văn bản tự do. Log còn chứa đường dẫn tuyệt đối trên máy.
+
+| Việc | Lệnh, thư mục chạy | Kết quả |
+|---|---|---|
+| Tái hiện trước khi sửa (dữ liệu giả: `FAKE-TOKEN-abc123`, `fake.person@example.com`, `4111-FAKE-CARD`) | Script tạm gọi route ném `RuntimeError(...) from ValueError(...)` qua `TestClient` (thư mục `backend/`, không commit) | Log chứa email, token và số thẻ giả; có `D:\...` đường dẫn tuyệt đối. Chỉ chữ ký trong URL bị che |
+| Sau khi sửa, cùng kịch bản | như trên | Không còn chuỗi giả nào trong log; có `request_id`, `exc_type`, loại exception của cả chuỗi và vị trí (file tương đối, dòng, hàm) |
+| Đột biến (cố ý ghi `str(exc)`) | Sửa tạm `logging.py`, chạy `uv run pytest tests/unit/test_logging.py`, rồi hoàn lại | 4 test mới **fail** như mong đợi; hoàn lại thì 8/8 đạt |
+| Ruff, format, Pyright strict trên host | `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright` (thư mục `backend/`) | Sạch, 0 lỗi |
+| pytest đơn vị trên host Windows | `uv run pytest -m "not integration"` | **29 passed, 2 skipped** |
+| Cổng đầy đủ trên Linux | `docker compose --profile check run --build --rm check` (gốc repo) | Ruff đạt, format đạt, Pyright 0 lỗi, pytest **37 passed** (gồm 6 test tích hợp) |
+
+Cách sửa: thay `ExceptionRenderer` bằng `render_safe_exception` trong `backend/app/core/logging.py`. Log chỉ giữ `exception` là danh sách `{type, frames[{file,line,function}], relation}` (tối đa 8 exception trong chuỗi, 40 khung gần nhất), không có thông báo, `__notes__`, dòng mã nguồn hay biến cục bộ. Đường dẫn được rút về dạng tương đối (`app/...`, `site-packages/...` hoặc tên file). `SafeFormatter` áp dụng cùng quy tắc cho log của thư viện qua `logging` chuẩn. Test mới (`backend/tests/unit/test_logging.py`, chỉ dùng dữ liệu giả): đường 500 qua middleware (phản hồi, `request_id` khớp header, log `request.completed` status 500), exception có chuỗi `from`, ghi chú, vòng lặp context, `ExceptionGroup`, log của thư viện chuẩn.
+
+**Chưa kiểm chứng (NOT RUN) và giới hạn:**
+- Dòng lỗi riêng của Celery khi tác vụ thất bại (`Task ... raised unexpected: <repr của exception>`) có khả năng chứa chuỗi hiển thị của exception trong chính câu thông báo, không đi qua `formatException`. Chưa đo vì S001 chưa có tác vụ nào có thể ném lỗi; cần kiểm tra khi S009 thêm tác vụ thật.
+- Mã gọi tự đưa `str(exc)` vào trường log hoặc vào câu `event` vẫn lọt qua; quy tắc này chưa có kiểm tra tĩnh.
+- Log của uvicorn (access log) không thuộc phạm vi lần sửa này.
 
 ### Giới hạn và việc chưa kiểm chứng
 
