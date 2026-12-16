@@ -82,7 +82,7 @@ def test_request_log_has_request_id_and_never_logs_query_string(
     completed = [line for line in lines if line["event"] == "request.completed"]
     assert completed, "request.completed was not logged"
     assert completed[-1]["request_id"] == response.headers["x-request-id"]
-    assert completed[-1]["path"] == "/healthz"
+    assert completed[-1]["route"] == "/healthz"  # the route template, never the raw path
     assert "super-secret-token" not in json.dumps(lines)
 
 

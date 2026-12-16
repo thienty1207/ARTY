@@ -35,7 +35,9 @@ COPY app ./app
 COPY migrations ./migrations
 USER arty
 EXPOSE 8000
-CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+# The request middleware logs method, status, duration and request ID; uvicorn's own access log
+# would print the raw request target (query string), so it is off here and in configure_logging.
+CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
 
 FROM runtime AS worker
 COPY --from=worker-venv /opt/venv /opt/venv

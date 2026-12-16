@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.core.request_context import REQUEST_ID_HEADER, get_request_id
+from app.core.request_context import REQUEST_ID_HEADER, get_request_id, record_error_code
 
 
 class ErrorBody(BaseModel):
@@ -50,6 +50,7 @@ def error_response(
     headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     """Build the envelope with the current request ID, also echoed in ``X-Request-ID``."""
+    record_error_code(code)
     request_id = get_request_id()
     envelope = ErrorEnvelope(
         error=ErrorBody(code=code, message=message, retryable=retryable, request_id=request_id)
