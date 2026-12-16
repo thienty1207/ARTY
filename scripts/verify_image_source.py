@@ -6,9 +6,13 @@
 `verify_image_lock.py` proves an image's dependencies match uv.lock; it cannot see stale application
 code. This hashes every file the Dockerfile target copies (see app/tools/image_source.py) inside the
 image and in backend/, and fails on any missing, unexpected or changed file, on an empty comparison,
-or when Docker cannot answer. The hashing code is sent into the container on stdin, so it works on
-an old image that does not contain it. The container has no network, a read-only filesystem and no
-mounts, and is removed on exit.
+or when Docker cannot answer. It first checks the image's `io.arty.image-target` label against
+--target, independent of the hashes: a superset image (dev, or a worker with extra files) hashes
+clean for a smaller target, so only the label can tell them apart. A missing label fails too.
+Failures are named: target-mismatch, target-missing, source-mismatch (docker failure exits earlier;
+dependency mismatches are reported by verify_image_lock.py). The hashing code is sent into the
+container on stdin, so it works on an old image that does not contain it. The container has no
+network, a read-only filesystem and no mounts, and is removed on exit.
 """
 
 import argparse
@@ -17,6 +21,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "backend"
@@ -43,7 +48,7 @@ def docker(args: list[str], stdin: str | None = None) -> subprocess.CompletedPro
     )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("image")
     parser.add_argument("--target", required=True, choices=("api", "worker", "dev"))
@@ -56,14 +61,32 @@ def main() -> int:
         action="store_true",
         help="also fail when files differ only in line endings (CI checkouts are LF)",
     )
-    options = parser.parse_args()
+    options = parser.parse_args(argv)
 
     module = load_module()
-    info = docker(["image", "inspect", options.image, "--format", "{{.Id}}|{{.Size}}"])
+    info = docker(
+        [
+            "image",
+            "inspect",
+            options.image,
+            "--format",
+            '{{.Id}}|{{.Size}}|{{json (index .Config "Labels")}}',
+        ]
+    )
     if info.returncode != 0:
-        print(f"image {options.image} not found: {info.stderr.strip()[:200]}", file=sys.stderr)
+        print(
+            f"docker failure: image {options.image} could not be inspected: "
+            f"{info.stderr.strip()[:200]}",
+            file=sys.stderr,
+        )
         return 1
-    image_id, _, size = info.stdout.strip().partition("|")
+    image_id, _, rest = info.stdout.strip().partition("|")
+    size, _, labels_json = rest.partition("|")
+    try:
+        labels = json.loads(labels_json or "null")
+    except json.JSONDecodeError:
+        labels = None
+    target = module.check_target(options.target, labels if isinstance(labels, dict) else None)
 
     run = docker(
         [
@@ -86,7 +109,10 @@ def main() -> int:
         stdin=MODULE.read_text(encoding="utf-8"),
     )
     if run.returncode != 0:
-        print(f"could not read the image source: {run.stderr.strip()[:300]}", file=sys.stderr)
+        print(
+            f"docker failure: could not read the image source: {run.stderr.strip()[:300]}",
+            file=sys.stderr,
+        )
         return 1
     try:
         actual = json.loads(run.stdout.strip().splitlines()[-1])
@@ -95,15 +121,41 @@ def main() -> int:
         return 1
 
     expected = module.snapshot(options.source, options.target)
+    compared: dict[str, Any] = module.compare(expected, actual)
     report = {
         "image": options.image,
         "image_id": image_id[:19],
         "image_bytes": int(size) if size.isdigit() else None,
         "target": options.target,
-        **module.compare(expected, actual),
+        "target_label": target["actual"],
+        **compared,
     }
-    if options.strict_eol and report["eol_only"]:
-        report["ok"] = False
+    source_ok = bool(report["ok"]) and not (options.strict_eol and report["eol_only"])
+    failures = [str(target["failure"])] if target["failure"] else []
+    if not source_ok:
+        failures.append("source-mismatch")
+    report["failures"] = failures
+    report["ok"] = not failures
+    if target["failure"] == "target-mismatch":
+        print(
+            f"target mismatch: the image is labelled '{target['actual']}', expected "
+            f"'{options.target}' (the file comparison alone cannot tell them apart)",
+            file=sys.stderr,
+        )
+    elif target["failure"] == "target-missing":
+        print(
+            f"missing target metadata: the image has no io.arty.image-target label; it predates "
+            f"the label or was built without it. Rebuild it as target '{options.target}'",
+            file=sys.stderr,
+        )
+    if not source_ok:
+        counts = ", ".join(
+            f"{key} {len(compared[key])}" for key in ("missing", "unexpected", "changed")
+        )
+        print(
+            f"source mismatch: the image files differ from the working tree ({counts})",
+            file=sys.stderr,
+        )
     text = json.dumps(report, indent=2)
     if options.output:
         Path(options.output).write_text(text + "\n", encoding="utf-8")

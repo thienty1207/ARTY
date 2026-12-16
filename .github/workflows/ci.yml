@@ -75,6 +75,21 @@ jobs:
           if uv run --no-project python scripts/verify_image_source.py arty-ci-worker:local --target worker --source "$RUNNER_TEMP/backend-changed" > /dev/null; then
             echo "verify_image_source.py accepted an image that differs from the source tree"; exit 1
           fi
+          # Negative proofs for target identity: matching files are not enough, the image must be built
+          # for the target it is checked as. Each of these must exit non-zero with its own reason.
+          if uv run --no-project python scripts/verify_image_source.py arty-ci-api:local --target worker 2> "$RUNNER_TEMP/t1.txt" > /dev/null; then
+            echo "an api image was accepted as the worker target"; exit 1
+          fi
+          grep -q "target mismatch: the image is labelled 'api', expected 'worker'" "$RUNNER_TEMP/t1.txt"
+          if uv run --no-project python scripts/verify_image_source.py arty-ci-worker:local --target api 2> "$RUNNER_TEMP/t2.txt" > /dev/null; then
+            echo "a worker image was accepted as the api target"; exit 1
+          fi
+          grep -q "target mismatch: the image is labelled 'worker', expected 'api'" "$RUNNER_TEMP/t2.txt"
+          # An image that carries no target label at all (here: the unmodified base image) is not a pass.
+          if uv run --no-project python scripts/verify_image_source.py "python:${PYTHON_VERSION}-slim" --target api 2> "$RUNNER_TEMP/t3.txt" > /dev/null; then
+            echo "an image without target metadata was accepted"; exit 1
+          fi
+          grep -q "missing target metadata" "$RUNNER_TEMP/t3.txt"
       - name: Images run CPython 3.14.11 (fails on any other version)
         run: |
           docker run --rm --pull never --entrypoint python arty-ci-api:local -m app.tools.check_python_version --expect "$PYTHON_VERSION"

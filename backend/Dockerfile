@@ -36,6 +36,7 @@ ENV ARTY_UID=${ARTY_UID}
 WORKDIR /app
 
 FROM runtime AS api
+LABEL io.arty.image-target="api"
 COPY --from=api-venv /opt/venv /opt/venv
 COPY alembic.ini ./
 COPY app ./app
@@ -56,6 +57,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 FROM runtime-video AS worker
+LABEL io.arty.image-target="worker"
 COPY --from=worker-venv /opt/venv /opt/venv
 COPY app ./app
 USER arty
@@ -65,6 +67,7 @@ CMD ["celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=
 
 # Test image: run as root so tools can write caches; never deployed.
 FROM runtime-video AS dev
+LABEL io.arty.image-target="dev"
 # pyright (PyPI) runs on a Node runtime it downloads; Node needs libatomic1, which slim lacks.
 # Warm the download at build time so quality gates do not depend on the network at run time.
 RUN apt-get update \

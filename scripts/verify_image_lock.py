@@ -119,7 +119,10 @@ def main() -> int:
         check=False,
     )
     if inspected.returncode != 0:
-        raise SystemExit(f"image {options.image!r} not found: {inspected.stderr.strip()}")
+        raise SystemExit(
+            f"docker failure: image {options.image!r} could not be inspected: "
+            f"{inspected.stderr.strip()}"
+        )
     image_id, size = inspected.stdout.strip().split("|")
     ran = subprocess.run(
         [
@@ -132,7 +135,9 @@ def main() -> int:
         check=False,
     )
     if ran.returncode != 0:
-        raise SystemExit(f"could not list packages in the image:\n{ran.stderr.strip()[-600:]}")
+        raise SystemExit(
+            f"docker failure: could not list packages in the image:\n{ran.stderr.strip()[-600:]}"
+        )
     facts = json.loads(ran.stdout.strip().splitlines()[-1])
     installed = {normalize(name): version for name, version in facts["installed"].items()}
     expected = locked(options.group, facts["environment"])
@@ -161,6 +166,12 @@ def main() -> int:
     if options.output:
         Path(options.output).write_text(text + "\n", encoding="utf-8")
     print(text)
+    if not report["ok"]:
+        print(
+            f"dependency mismatch: the image does not match uv.lock for group {options.group} "
+            f"(missing {len(missing)}, wrong {len(wrong)}, unexpected {len(unexpected)})",
+            file=sys.stderr,
+        )
     return 0 if report["ok"] else 1
 
 

@@ -19,6 +19,7 @@ compare equal, and files that differ only by line endings are listed separately.
 import hashlib
 import json
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 TARGETS: dict[str, tuple[str, ...]] = {
@@ -27,6 +28,11 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "dev": (".",),
 }
 EXCLUDED_DIRS = {"__pycache__", ".pytest_cache", ".ruff_cache", ".pyright", ".venv"}
+
+# Set by `LABEL` in the final stage of each target in backend/Dockerfile. Source hashes cannot tell
+# a smaller target from a bigger one (they only read the directories of the requested target), so
+# an image also has to name the target it was built for. Repository tags are never trusted.
+TARGET_LABEL = "io.arty.image-target"
 
 
 def is_runtime_file(relative: Path) -> bool:
@@ -78,6 +84,19 @@ def compare(expected: dict[str, list[str]], actual: dict[str, list[str]]) -> dic
         "eol_only": eol_only,
         "ok": bool(expected) and bool(actual) and not (missing or unexpected or changed),
     }
+
+
+def check_target(expected: str, labels: Mapping[str, str] | None) -> dict[str, object]:
+    """Does the image name the target it is checked as? Independent of any file hash.
+
+    ``failure`` is ``None``, ``"target-missing"`` (an image from before the label existed, or
+    none at all; never a pass) or ``"target-mismatch"`` (the label names another target).
+    """
+    actual = (labels or {}).get(TARGET_LABEL) or None
+    failure = (
+        None if actual == expected else ("target-missing" if actual is None else "target-mismatch")
+    )
+    return {"ok": failure is None, "failure": failure, "expected": expected, "actual": actual}
 
 
 if __name__ == "__main__":
