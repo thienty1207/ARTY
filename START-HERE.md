@@ -2,7 +2,7 @@
 
 ARTY giúp người tập bóng đá so sánh động tác của mình với video tham chiếu, xem bằng chứng đúng thời điểm và theo dõi tiến bộ. Bản thử đầu tiên tập trung vào **hai clip dứt điểm cơ bản**, mỗi clip có một người toàn thân, góc quay tương đương. Khi dữ liệu không đủ, trả về lý do thay vì tự suy diễn.
 
-**Điểm tiếp tục duy nhất là [STATUS](docs/STATUS.md).** Đọc phần đầu, dòng SPEC tương ứng và bàn giao gần nhất. Lịch sử cho biết quyết định tại thời điểm ghi. Khi có bản mới, dùng tài liệu trong checkout hiện tại thay cho bản chụp, bộ nhớ cá nhân hoặc cuộc trò chuyện cũ.
+**Điểm tiếp tục duy nhất là [STATUS](docs/STATUS.md).** Đọc phần đầu, dòng SPEC tương ứng và [nhật ký bàn giao](docs/STATUS.md#handoff-log) từ lần tiếp nhận trước tới dòng cuối. Mở các bằng chứng được dẫn và đối chiếu danh sách file với Git. Lịch sử cho biết quyết định tại thời điểm ghi. Khi có bản mới, dùng tài liệu trong checkout hiện tại thay cho bản chụp, bộ nhớ cá nhân hoặc cuộc trò chuyện cũ.
 
 ## Nhận việc trong một phiên mới
 
@@ -30,6 +30,8 @@ ARTY giúp người tập bóng đá so sánh động tác của mình với vid
 - **[S015](docs/specs/SPEC-015-MVP-RELEASE-GATE.md)** kiểm tra điều kiện phát hành. Bản xem trong Brave hoặc iPhone qua LAN chỉ chứng minh hành vi web. Cần bằng chứng riêng cho ứng dụng native.
 
 ## Kết phiên
+
+Ghi từng file đã thay đổi và bằng chứng ngoài Git vào [nhật ký bàn giao](docs/STATUS.md#handoff-log). Khi chuyển việc, kèm danh sách này và đường dẫn nhật ký trong prompt cho agent tiếp theo theo [AGENTS §6](AGENTS.md#6-handoff-sau-mỗi-session).
 
 Ghi kết quả thật vào báo cáo của SPEC theo [mẫu](tests/EVIDENCE-TEMPLATE.md). Cập nhật phần đầu, dòng theo dõi và lịch sử bàn giao trong [STATUS](docs/STATUS.md) cùng lúc. Nếu phiên chỉ sửa tài liệu, ghi phạm vi rà soát và lý do chưa chạy app. Giữ nguyên trạng thái triển khai. Để lại một bước kế tiếp cụ thể mà người mới có thể làm ngay.
 

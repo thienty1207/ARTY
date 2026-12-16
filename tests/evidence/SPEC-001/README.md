@@ -275,6 +275,33 @@ Với `tdd`, các seam dùng là seam công khai đã có của dự án: router
 - `device_preview` dùng bản vá cục bộ cho tới khi upstream phát hành bản build được trên Flutter 3.50.
 - Nút bật thanh công cụ (48 px, chỉ ở bản debug) che một phần góc trên bên phải màn hình.
 
+<a name="codex-runtime-20261216"></a>
+## Kiểm tra worker sau nghiệm thu · Codex Astra
+
+Ngày 16/12/2026 lúc 15:32 (UTC+7), checkout `main` tại `073f1b7`, Docker Linux x86_64, image local `arty-test-worker:local` (ID `d4f2c3febaa8`), UID 10001, CPython 3.14.11, MediaPipe 1.4.0. Đây là kiểm tra bổ sung sau T01–T07. Xem [nhật ký bàn giao](../../../docs/STATUS.md#codex-s001-runtime-20261216).
+
+Codex tạo hai file gốc bên ngoài repo. Trên máy của owner, có thể tìm theo hai tên file dưới `%USERPROFILE%\.codex\visualizations\2026\12\13`. Dùng các bản sao trong checkout để chạy lại trên máy khác. SHA-256 của mỗi bản sao khớp với file gốc tại thời điểm chép, trước khi Git chuẩn hóa ký tự xuống dòng.
+
+- [arty_worker_smoke.py](runtime-audit/arty_worker_smoke.py) chạy bằng Python trên host và kiểm tra image Docker đã có trên máy. Container dùng dữ liệu tổng hợp, tắt mạng, không gắn volume và tự xóa khi thoát.
+- [arty_worker_before.json](runtime-audit/arty_worker_before.json) lưu kết quả trước khi sửa. Giữ nguyên file này. Ghi kết quả sau sửa vào file riêng kèm commit, ID image và exit code.
+
+Từ thư mục gốc ARTY, kiểm tra đúng image rồi chạy bằng PowerShell.
+
+```powershell
+docker image inspect arty-test-worker:local --format '{{.Id}}'
+uv run --no-project --python 3.14.11 python -B tests/evidence/SPEC-001/runtime-audit/arty_worker_smoke.py arty-test-worker:local
+$LASTEXITCODE
+```
+
+| Hạng mục | Kết quả tại thời điểm kiểm tra |
+|---|---|
+| Chạy lại từ bản sao | Exit 1, JSON khớp kết quả gốc. 10 PASS, 1 FAIL, 1 INFO. Sau khi sửa, mong đợi exit 0 và mục `mediapipe` PASS. |
+| 10 PASS | Python, ảnh OpenCV/NumPy/PyAV, SciPy, DTW bản C, 5 tổ hợp video và từ chối file giả. MP4/MOV với H.264 và HEVC, thêm MOV HEVC 10-bit. Kiểm tra mốc 0, 33, 84, 124, 170 ms và metadata xoay 90°. |
+| 1 FAIL | Import thành công nhưng `mp.Image` lỗi khi nạp `libEGL.so.1`. Kiểm tra riêng bằng `ldd` cho thấy `libmediapipe.so` thiếu cả `libGLESv2.so.2`. Thêm `libegl1` và `libgles2` vào container tạm đã giúp tạo và đọc lại ảnh. Image gốc vẫn cần sửa rồi chạy lại. |
+| 1 INFO | `sounddevice` thiếu PortAudio. ARTY chưa dùng thu phát âm thanh. Hai lệnh `ffmpeg` và `ffprobe` cũng chưa có trong image, các bài video dùng PyAV. |
+
+Chưa kiểm tra inference bằng model, clip camera thật, HDR hay hiển thị xoay trên thiết bị. Kiểm tra Android riêng cho thấy máy có Platform 37.0, thiếu Platform 36 và NDK 28.2.13676358 mà Flutter SDK tham chiếu. Chưa build APK hoặc iOS. Trên bản sao tạm của frontend, phân tích mã sạch và 26 test đạt. Không có thay đổi UI.
+
 ## Bàn giao
 
 - **Phiên bản Python: 3.14** (owner chốt 16/12/2026, đo thực tế CPython 3.14.11 trong image `python:3.14-slim`; `pyproject.toml` khóa `>=3.14,<3.15`, `.python-version` là `3.14`). **Đã bỏ 3.12** theo quyết định của owner; em **chưa chạy** bộ dependency video trên 3.12 nên không có số đo so sánh. Lý do trong ARCHITECTURE: 3.12 chỉ còn bản vá bảo mật, 3.14 nằm trong dải MediaPipe công bố.

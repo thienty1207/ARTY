@@ -37,13 +37,18 @@
 - DONE chỉ sau mọi acceptance pass hoặc ngoại lệ được owner duyệt rõ; triển khai xong nhưng chưa review = IN_REVIEW. Không lách test để đạt pass. Không ghi thành công chỉ vì tạo file.
 
 ## 6. Handoff sau mỗi session
+
+**Mỗi đợt thay đổi phải có một dòng trong [Handoff log](docs/STATUS.md#handoff-log)** trước khi trả quyền sửa, kể cả khi chỉ sửa tài liệu hoặc tạo script, báo cáo hay bằng chứng ngoài checkout. Liệt kê từng file thêm, sửa, đổi tên hoặc xóa và lý do. Với file ngoài Git, ghi cách tìm an toàn và nơi có bản sao dùng chung nếu có. Khi chỉ được đọc checkout, gửi danh sách cho agent giữ quyền ghi để bổ sung vào nhật ký.
+
+Trong prompt bàn giao cho Claude Code hoặc Codex, dẫn tới dòng nhật ký tương ứng và nhắc lại từng đường dẫn cùng mục đích, kết quả kiểm tra, việc còn mở và trạng thái commit/push. Đối chiếu cả file chưa được Git theo dõi. Không đưa bí mật, tên tài khoản máy hay đường dẫn riêng tư vào Git.
+
 Theo [mẫu bằng chứng](tests/EVIDENCE-TEMPLATE.md) khi triển khai. Cập nhật phần đầu, dòng SPEC và lịch sử trong [STATUS](docs/STATUS.md) cùng lúc. Mỗi SPEC dẫn về dòng trạng thái tương ứng. Tránh sao chép tiến độ vào INDEX, README hoặc tiêu đề SPEC.
 
 Cập nhật STATUS: SPEC, trạng thái, commit, việc hoàn thành, test thực tế, blocker, next action. DECISIONS chỉ thay đổi bằng ADR có bối cảnh, options, hậu quả, trigger và owner approval; ADR proposed không override baseline. Giữ nguyên mã F/B/SPEC; thêm scope qua change request, không renumber. Tóm tắt cuối: files changed, tests run/pass/fail/not run, assumptions, next step. Không tự xóa lịch sử quyết định.
 
 ## 7. Phối hợp giữa Codex và Claude Code
 
-- Cả hai agent dùng chung quy trình SPEC, tiêu chí nghiệm thu và bằng chứng. Trước khi tiếp quản, đọc [START-HERE](START-HERE.md), [STATUS](docs/STATUS.md) và đối chiếu Git theo [quy ước bàn giao](docs/CONVENTIONS.md). Chỉ một agent được sửa cùng checkout tại một thời điểm.
+- Cả hai agent dùng chung quy trình SPEC, tiêu chí nghiệm thu và bằng chứng. Trước khi tiếp quản, đọc [START-HERE](START-HERE.md), phần đầu [STATUS](docs/STATUS.md), các dòng [Handoff log](docs/STATUS.md#handoff-log) kể từ lần bàn giao trước và bằng chứng liên quan. Sau đó đối chiếu Git theo [quy ước bàn giao](docs/CONVENTIONS.md). Chỉ một agent được sửa cùng checkout tại một thời điểm.
 - Ưu tiên chỉ dẫn hiện tại của owner và tài liệu trong checkout theo mục 1. Nếu lịch sử chat, bộ nhớ tự động, bản tóm tắt hoặc graph đã cũ, kiểm tra lại nguồn gốc trước khi dùng.
 - Dùng Graphify Hosted khi cần tra cứu quan hệ trong mã nguồn. Đối chiếu commit đã index với HEAD và kiểm tra phạm vi index. Đọc trực tiếp trong checkout các SPEC, ADR, file chưa được index và thay đổi local.
 - Matt Pocock Skills hỗ trợ kỹ thuật. Theo dõi tiến độ duy nhất trong `docs/STATUS.md`, đọc yêu cầu tại `docs/specs/` và quyết định tại `docs/DECISIONS.md`. Chỉ tạo tracker riêng, đăng issue, đổi quy tắc dự án hoặc đổi nơi lưu ADR khi owner yêu cầu rõ.

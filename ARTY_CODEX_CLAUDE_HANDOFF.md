@@ -10,7 +10,7 @@
 
 Matt Pocock Skills 1.3.1 đã được xác minh bật ở phạm vi user, với đủ 27 skill. Cấu hình riêng cho ARTY đã hoàn tất. Claude Code đọc hướng dẫn repo từ `AGENTS.md`; cấu hình cụ thể ở `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md` và `docs/agents/domain.md`. Xem `docs/STATUS.md` để biết trạng thái checkout và bước tiếp theo. Không cần chạy lại `/setup-matt-pocock-skills`.
 
-Các mục dưới đây mô tả bàn giao và nhiệm vụ audit ban đầu ngày 15/12/2026. Dòng `chưa setup` và giới hạn `READ-ONLY` áp dụng cho nhiệm vụ audit cũ, đã kết thúc. Claude kiểm tra checkout và `docs/STATUS.md` trước khi tiếp tục S001. Tài liệu setup mới đang là thay đổi local chưa commit.
+Các mục dưới đây là hồ sơ của đợt rà soát ngày 15/12/2026 đã kết thúc. Để nhận việc hiện tại, Claude Code và Codex đọc [START-HERE](START-HERE.md), [nhật ký bàn giao mới nhất](docs/STATUS.md#handoff-log) và bằng chứng liên quan. Ghi thay đổi mới tại cùng nhật ký theo [AGENTS §6](AGENTS.md#6-handoff-sau-mỗi-session).
 
 ## 1. Yêu cầu từ owner
 
