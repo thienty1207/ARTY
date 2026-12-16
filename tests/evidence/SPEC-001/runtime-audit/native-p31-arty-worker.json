@@ -1,0 +1,15 @@
+{
+  "image": "arty-worker:latest",
+  "image_id": "sha256:34df769f2bd1",
+  "image_bytes": 1511070172,
+  "python": "3.14.11",
+  "machine": "x86_64",
+  "uid": 10001,
+  "elf_files": 265,
+  "static_elf": 4,
+  "problem_count": 0,
+  "problems": [],
+  "missing": {},
+  "allowed": [],
+  "unexpected_missing": []
+}

@@ -1,5 +1,5 @@
 // Manual acceptance run against the REAL registration (real Crystal image, ARTY development database).
-//   node test/e2e-real.mjs <project-root> <server-name>
+//   node test/e2e-real.mjs <project-root> <server-name> [expected-database]   (default: arty)
 // Two launcher sessions speak MCP over stdio. Only SELECT/EXPLAIN plus DDL/DML on one object that this
 // script creates and drops (p3_probe_<random>). Prints no credential and no row data beyond identity.
 import { spawn } from "node:child_process";
@@ -8,10 +8,11 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { LABELS, projectId, runDocker } from "../lib.mjs";
 
-const [root, name] = process.argv.slice(2);
+const [root, name, expectedDb = "arty"] = process.argv.slice(2);
 const LAUNCH = join(fileURLToPath(new URL("..", import.meta.url)), "launch.mjs");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const id = projectId(root);
+const expectedDbRe = new RegExp(`\\b${expectedDb.replace(/[^\w-]/g, "")}\\b`);
 const containers = () => runDocker(["ps", "--filter", `label=${LABELS.project}=${id}`, "--format", "{{.Names}}"]).stdout.split(/\r?\n/).filter(Boolean);
 
 class Session {
@@ -55,8 +56,8 @@ try {
   const infoB = await b.init();
   check(containers().length === 2, "session B started; both containers alive (B did not remove A's)");
   const ident = await a.sql("select current_database() as db, current_user as usr, current_setting('server_version') as v");
-  check(/arty/.test(ident), `A identity: ${ident.replace(/\s+/g, " ").slice(0, 120)}`);
-  check(/arty/.test(await b.sql("select current_database()")), "B answers after A did: both sessions work");
+  check(expectedDbRe.test(ident), `A identity: ${ident.replace(/\s+/g, " ").slice(0, 120)}`);
+  check(expectedDbRe.test(await b.sql("select current_database()")), "B answers after A did: both sessions work");
 
   await a.sql(`create table ${probe} (id int primary key, note text)`);
   await b.sql(`insert into ${probe} values (1, 'synthetic'), (2, 'synthetic')`);
@@ -74,7 +75,7 @@ try {
   await a.stop();
   await sleep(1500);
   check(containers().length === 1, "session A ended: only A's container removed");
-  check(/arty/.test(await b.sql("select current_database()")), "session B still answers after A ended");
+  check(expectedDbRe.test(await b.sql("select current_database()")), "session B still answers after A ended");
 } catch (e) {
   console.log(`FAIL  ${e.message}`); process.exitCode = 1;
 } finally {

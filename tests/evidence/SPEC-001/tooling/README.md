@@ -153,3 +153,73 @@ Rà `dc3952e...HEAD` bằng hai sub-agent chỉ đọc (Standards, Spec). Em ki�
 | Nút toolbar xuất hiện chậm một khung hình là thay đổi UI | Ghi nhận ở STATUS cho Owner xem lại theo UI-REVIEW; chưa duyệt lại |
 | Test Dart chỉ khoá "chip chưa có ở khung hình đầu", không khoá cơ chế focus | **Chấp nhận**, đã mô tả trung thực trong điều tra |
 | `isom`/`qt` gắn với brand PyAV ghi cho fixture tổng hợp | Chấp nhận (đã ghi chú trong mã) |
+
+# Prompt 3.1: bản vá sửa lỗi cuối (Claude Code, 16/12/2026)
+
+Phạm vi: sửa các lỗi Codex Astra tìm thấy khi kiểm chứng độc lập Prompt 3. Không đổi kiến trúc, stack, phiên bản Python/Flutter,
+quyền DB (`--access-mode=unrestricted`, role `arty` giữ nguyên), model hay effort. Không bắt đầu SPEC-002; SPEC-001 giữ `DONE`, UI `APPROVED`.
+Đường dẫn ngoài Git viết theo `%USERPROFILE%` và `%LOCALAPPDATA%`. Bản sao trong [postgres-mcp/](postgres-mcp/) trùng byte với bản đang chạy
+(không có khác biệt do khử thông tin riêng; credential, URI và tên tài khoản không nằm trong Git).
+
+## Bảng kết quả
+
+| Mã | Phát hiện | Tái hiện | Nguyên nhân gốc | Sửa | Test âm | Trạng thái |
+|---|---|---|---|---|---|---|
+| P31-01 | Môi trường PowerShell | Mô phỏng: module `Microsoft.PowerShell.Security` mới hơn nhưng không nạp được đặt trong `PSModulePath` thừa kế làm `ConvertTo-SecureString` lỗi "module could not be loaded". Môi trường thật của Codex không có trong máy này | Cả ba lệnh `powershell.exe` (`windowsLauncherStart`, `dpapiProtect`, `dpapiUnprotect`) truyền `{...process.env}`, nên `PSModulePath` của tiến trình cha (edition khác) lọt xuống Windows PowerShell | `powershellEnv()` bỏ `PSModulePath` (mọi kiểu chữ) chỉ trong môi trường tiến trình con; biến toàn cục, user/machine, profile, registry, DPAPI không đổi | Đột biến (giữ lại biến) làm 2 test đỏ; khôi phục byte-đúng | PASS cho cơ chế mô phỏng; LIMITED: chưa chạy bằng môi trường thật của Codex |
+| P31-02 | Tương thích DPAPI | như trên | như trên | Lỗi phân loại: `executable`, `module-load`, `dpapi-encrypt`, `dpapi-decrypt`, `permission`, `timeout`; thông điệp chỉ từ bảng cố định, stderr không bao giờ được chép | test `failures are told apart`, credential hỏng, credential trống, credential ghi theo cách cũ vẫn giải mã được | PASS |
+| P31-03 | Danh tính endpoint lúc khởi động | `launch.mjs` chỉ so khớp gốc dự án, tên, cổng, database | Việc chứng minh endpoint chỉ nằm trong `register.mjs` | `verifyEndpoint`, `metadataProblem`, `passwordOf` chuyển vào `lib.mjs` dùng chung (register và launch cùng gọi); launcher kiểm gốc dự án, metadata, host, cổng, database, **user**, Compose project và service, truy vấn có kiểm mật khẩu, trước khi chạy container; tìm container theo nhãn Compose, không theo ID | 22 test integration thật (DB dừng, dựng lại, thư mục khác, sai cổng/user/database/service, thiếu hoặc hỏng metadata, metadata của dự án khác, credential hỏng); không có thông điệp chứa mật khẩu; đột biến bỏ `verifyEndpoint` làm test treo (launcher không từ chối) | PASS |
+| P31-04 | Rollback đăng ký | `register.mjs` đổi tên credential rồi metadata ở hai bước riêng | Không có hoàn tác sau bước cuối | Hoàn tác theo thứ tự ngược (metadata, credential, mục MCP); bước cuối kiểm credential giải mã khớp metadata; nếu chính hoàn tác lỗi thì báo "rollback is INCOMPLETE", không báo thành công | 7 test (rename thứ hai lỗi, đăng ký không xác minh được, credential-metadata lệch, hoàn tác lỗi, DB không chạy, `-Check`), mật khẩu synthetic cần mã hoá URL | PASS |
+| P31-05 | Đích image Docker | `verify_image_source.py arty-api:latest --target worker` exit 0; `arty-test-check:local --target api` exit 0 (Codex chạy) | `snapshot()` chỉ đọc thư mục của target được hỏi, image thừa vẫn qua | Nhãn `io.arty.image-target` ở stage cuối `api`, `worker`, `dev`; script so nhãn với `--target` trước và độc lập với băm; thiếu nhãn là `missing target metadata`; chẩn đoán tách: target mismatch, missing target metadata, source mismatch, dependency mismatch (`verify_image_lock.py`), docker failure | 31 test; ma trận thật [runtime-audit/target_matrix_p31.txt](../runtime-audit/target_matrix_p31.txt); 3 bước âm mới trong CI | PASS (CI: xem Handoff log) |
+| P31-06 | Tài liệu workflow toàn cục | `dev-workflow.md` ghi `register.ps1 -Name ...` thiếu tham số bắt buộc | Tài liệu cũ | Viết lại mục 2 (ngoài Git): phát hiện, khởi động đúng service, `-Check`, đăng ký, kiểm tra, bảng thông điệp, dự án không có PostgreSQL hoặc Compose, giới hạn thật; thêm `detect.mjs` chỉ-đọc | 15 test cho `detect.mjs`; chạy thật trên dự án synthetic (bên dưới) | PASS cho phần chạy được; hướng dẫn cho Claude vẫn là chỉ dẫn, không tự động hoá khởi tạo |
+| P31-07 | Đăng ký tự động | Dự án synthetic Compose (service `database`, `.env` có mật khẩu chứa ký tự đặc biệt) | | Quy trình đúng như tài liệu | `-Check` -> `absent`; đăng ký -> `added`; chạy lại -> `unchanged`; một khoá dự án duy nhất; ARTY không đổi (băm credential và metadata trùng, vẫn `Connected`); không in credential; e2e MCP thật 9/9 trên DB synthetic; dọn sạch container, mạng, credential, đăng ký | PASS |
+| P31-08 | Context7 | Một cặp `resolve-library-id` + `query-docs` (Docker Compose, nội dung chung, không dữ liệu ARTY) | | | | PASS: kết nối và xác thực hoạt động, tài liệu truy xuất thật; LIMITED về phiên bản: tài liệu là v2.40.3, Compose cài là 5.8.1 |
+| P31-09 | Quyền Playwright | Claude Code không có lệnh đánh giá hay chạy thử khớp quy tắc quyền (`claude --help` chỉ có cờ cho phép/bỏ qua) | | | | **LIMITED — Configuration reviewed, runtime permission matching not independently verified.** Không dùng phiên lồng nhau hay thao tác nhạy cảm để thử |
+| P31-10 | Brave | Codex Astra đo (không phải Claude) | | | | Ghi trong [hasize-investigation.md](../ui/hasize-investigation.md); Safari iOS chưa chạy lại |
+
+Điều tra phụ phát hiện trong lúc làm (đều sửa): URI `127.0.0.1` do `detect.mjs` tạo không dùng được trong container MCP (loopback là chính container);
+image không có nhãn nào làm `{{.Config.Labels}}` lỗi mẫu và bị báo nhầm là lỗi Docker.
+
+## Kiểm chứng cuối
+
+| Hạng mục | Kết quả |
+|---|---|
+| Launcher: unit + vòng đời + PowerShell + danh tính endpoint + `detect` | 82 PASS, 0 FAIL ([unit-tests-output.txt](postgres-mcp/unit-tests-output.txt)) |
+| Launcher: integration với Docker và `claude mcp` thật | 22 PASS ([integration-tests-output.txt](postgres-mcp/integration-tests-output.txt)) |
+| MCP thật trên DB `arty` (hai phiên, DDL/DML trên bảng `p3_probe_*` rồi xoá) | 9 PASS, 0 FAIL ([e2e-real-arty-output.txt](postgres-mcp/e2e-real-arty-output.txt)); không còn container `pgmcp-*` |
+| Ruff, Ruff format, Pyright (trong image dev) | sạch, 0 lỗi |
+| pytest trong Docker (`scripts/test_backend.py`) | 190 passed, 16 skipped (các test dùng `scripts/` hoặc Docker chỉ chạy trên host và CI) |
+| pytest trên host (`-m "not integration"`) | 177 passed, 9 skipped |
+| Cổng video | 19 PASS, 0 FAIL, 2 INFO (FFmpeg và PortAudio không cài, đúng thiết kế) |
+| `smoke_backend_stack.py` | 13/13 |
+| `verify_test_isolation.py` | 17/17; volume `arty_db-data`, `arty_redis-data` không đổi |
+| Smoke worker (`arty_worker_smoke.py`) | exit 0 ([arty_worker_after_p31.json](../runtime-audit/arty_worker_after_p31.json)) |
+| 5 image (`arty-api`, `arty-migrate`, `arty-worker`, `arty-test-worker`, `arty-test-check`): nguồn `--strict-eol`, khoá, thư viện native, Python 3.14.11 | 20/20 PASS (`*-p31-*.json`) |
+| Ma trận đích: 5 cặp đúng PASS; 10 cặp sai FAIL do target-mismatch; image cũ không nhãn FAIL "missing target metadata"; đúng nhãn nhưng lệch nguồn FAIL "source mismatch" | như dự kiến, [target_matrix_p31.txt](../runtime-audit/target_matrix_p31.txt) |
+| Frontend | không đổi mã; dùng lại bằng chứng Prompt 3 (27 test, quét release) |
+
+## Rà soát bằng skill `code-review` (hai trục, sub-agent chỉ đọc)
+
+Đã xác minh từng phát hiện trước khi sửa.
+
+| Trục | Phát hiện | Xử lý |
+|---|---|---|
+| Standards | `detect.mjs --uri` có thể in mật khẩu ra terminal | sửa: từ chối khi stdout là TTY (`mayPrintUri`) |
+| Standards | `register.mjs` ghép `e.message` thô vào thông điệp | sửa: dùng `e.code ?? e.name` |
+| Standards | mã chết (`void label`), `workingDirMatches` luôn true | xoá |
+| Standards | test 5432 đặt tên quá đà; `detect` thiếu test `isRunning`/`readCompose` | sửa tên, thêm ca cổng 5432 thật và test cho hai hàm |
+| Standards | hàng `parametrize` trùng | xoá |
+| Spec | không có test "credential cũ vẫn dùng được" | thêm: credential ghi bằng môi trường kế thừa như trước vẫn giải mã |
+| Spec | rollback nuốt lỗi hoàn tác, vẫn báo "rolled back" | sửa: đếm bước hoàn tác lỗi, báo INCOMPLETE; có test |
+| Spec | lỗi đọc giờ khởi động không lộ loại lỗi | sửa: `onError(kind)`; launcher log loại lỗi |
+| Spec | `passwordOf` ném `URIError` làm launcher đổ stack | sửa: thông báo rõ, exit 2 |
+| Cả hai | tách `endpoint.mjs`, enum cho mã lỗi, `detect.mjs` ngoài yêu cầu, bước `compose up` trong tài liệu | giữ nguyên: đánh giá thiết kế, không phải lỗi; `detect.mjs` chỉ đọc và cần để quy trình chạy được |
+
+## Giới hạn còn lại
+
+- Môi trường PowerShell thật của Codex không tái tạo được trên máy này; kiểm chứng bằng module giả không nạp được trong `PSModulePath`. Codex nên chạy lại launcher đã đăng ký từ môi trường của mình.
+- Launcher xác minh endpoint từ trong container (nhãn Compose, `docker port`, `psql`), không kết nối qua `host:port` mà MCP sẽ dùng. `hostname -i` trả nhiều địa chỉ trên container nhiều mạng có thể gây báo "credential" nhầm.
+- CI chứng minh đích api và worker; cặp Dev/Dev và Migrate(API)/API chỉ có trong bằng chứng cục bộ và test Python (CI không dựng image dev).
+- Tệp `.prev` của credential còn lại sau đăng ký và rollback (đã mã hoá DPAPI). DB phát triển không chạy thì launcher dừng trước khi dọn container mồ côi của chính dự án đó.
+- Chạy `launch.mjs` rồi đóng stdin ngay có thể để lại một container `Created`; lần khởi động sau dọn nó (tồn tại từ trước).
+- Quyền Playwright: LIMITED như bảng. Safari iOS và thời điểm nút toolbar trễ một khung hình: chờ Owner xác nhận riêng.
+

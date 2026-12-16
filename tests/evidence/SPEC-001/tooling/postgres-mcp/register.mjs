@@ -12,11 +12,12 @@ import { randomBytes } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  canonicalProjectRoot, describeUri, dpapiProtect, dpapiUnprotect, metaFile, projectId, runCommand,
+  EndpointError, canonicalProjectRoot, describeUri, dpapiProtect, dpapiUnprotect, endpointProblem, metaFile, metadataProblem,
+  passwordOf, projectId, runCommand, verifyEndpoint,
   runDocker, secretDir, secretFile, validateServerName,
 } from "./lib.mjs";
 
-const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "host.docker.internal"]);
+export { endpointProblem };
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 // ------------------------------------------------------------------ pure helpers (unit-tested)
@@ -40,45 +41,12 @@ export function findRegistrations(claudeJson, root, name, canon = (p) => canonic
   }
   return found;
 }
-/** The endpoint must be loopback/Docker-host and name a database. Returns an error or null. */
-export function endpointProblem(endpoint) {
-  if (!LOOPBACK_HOSTS.has(endpoint.host)) return `host ${endpoint.host} is not a local development endpoint`;
-  if (!endpoint.database) return "the URI names no database";
-  if (!endpoint.user) return "the URI names no user";
-  return null;
-}
-
 // ------------------------------------------------------------------ steps
 class Refusal extends Error {}
 const refuse = (m) => { throw new Refusal(m); };
 
-function proveEndpoint({ endpoint, password, composeProject, service, nativeRoot }) {
-  if (!composeProject || !service) refuse("cannot verify the endpoint: --compose-project and --service are required");
-  const problem = endpointProblem(endpoint);
-  if (problem) refuse(problem);
-  const fmt = '{{.ID}}\t{{.State}}\t{{.Status}}\t{{.Label "com.docker.compose.project.working_dir"}}';
-  const ls = runDocker(["ps", "--filter", `label=com.docker.compose.project=${composeProject}`,
-    "--filter", `label=com.docker.compose.service=${service}`, "--format", fmt]);
-  if (ls.error || ls.status !== 0) refuse("docker is not answering; the endpoint cannot be verified");
-  const rows = ls.stdout.split(/\r?\n/).filter(Boolean).map((l) => l.split("\t"));
-  if (rows.length !== 1) refuse(`expected exactly one running ${composeProject}/${service} container, found ${rows.length}`);
-  const [id, state, status, workingDir] = rows[0];
-  if (state !== "running" || /unhealthy|starting/.test(status)) refuse(`container is ${state} (${status})`);
-  let sameProject = false;
-  try { sameProject = canonicalProjectRoot(workingDir) === canonicalProjectRoot(nativeRoot); } catch { /* not a local folder */ }
-  if (!sameProject) refuse("the container belongs to a different project folder than --project-root");
-  const ports = runDocker(["port", id, "5432/tcp"]);
-  const published = ports.stdout.split(/\r?\n/).map((l) => /:(\d+)$/.exec(l.trim())?.[1]).filter(Boolean).map(Number);
-  if (ports.status !== 0 || !published.includes(endpoint.port)) refuse(`the container does not publish port ${endpoint.port}`);
-  // Connect through the container's own non-loopback address: the stock image trusts 127.0.0.1, which
-  // would accept any password, whereas other addresses require the real one.
-  const q = runDocker(["exec", "-e", "PGPASSWORD", id, "sh", "-c", 'exec psql -h "$(hostname -i)" -U "$0" -d "$1" -tAc "$2"',
-    endpoint.user, endpoint.database, "select current_database() || '|' || current_user || '|' || current_setting('server_version')"],
-  { env: { ...process.env, PGPASSWORD: password } });
-  if (q.status !== 0) refuse("the credential does not open the database inside that container");
-  const [database, user, version] = q.stdout.trim().split("|");
-  if (database !== endpoint.database || user !== endpoint.user) refuse("the server reports a different database or user than the URI");
-  return { containerId: id.slice(0, 12), database, user, version, workingDirMatches: true };
+function proveEndpoint(input) {
+  try { return verifyEndpoint(input); } catch (e) { if (e instanceof EndpointError) refuse(e.message); throw e; }
 }
 
 function icaclsRestrict(dir) {
@@ -94,8 +62,18 @@ function claude(args, cwd) {
 }
 
 // ------------------------------------------------------------------ main
-export function register(options, env = process.env) {
+/**
+ * Registers one server for one project. Credential, metadata and the MCP entry change together or not at
+ * all: every step that succeeded is undone if a later one fails (a failed rename, an unverifiable
+ * registration, a credential that does not match its metadata). `deps` lets tests inject faults.
+ */
+export function register(options, env = process.env, deps = {}) {
   const { name, projectRoot, uriEnv, composeProject, service, fromLegacy, check } = options;
+  const docker = deps.docker ?? runDocker;
+  const run = deps.claude ?? claude;
+  const protect = deps.dpapiProtect ?? dpapiProtect;
+  const unprotect = deps.dpapiUnprotect ?? dpapiUnprotect;
+  const fsx = { renameSync, copyFileSync, rmSync, ...deps.fs };
   const nameError = validateServerName(name);
   if (nameError) refuse(nameError);
   if (!projectRoot) refuse("--project-root is required");
@@ -107,14 +85,13 @@ export function register(options, env = process.env) {
   if (fromLegacy) {
     const legacy = join(base ?? join(env.LOCALAPPDATA ?? "", "ClaudeMcpSecrets"), `${name}.dpapi`);
     if (!existsSync(legacy)) refuse("no legacy credential file for this server name");
-    uri = dpapiUnprotect(readFileSync(legacy, "utf8"));
+    uri = unprotect(readFileSync(legacy, "utf8"));
   } else {
     uri = env[uriEnv ?? "P2_DB_URI"];
   }
   if (!uri || !/^postgres(ql)?:\/\//.test(uri)) refuse("no PostgreSQL URI was supplied");
   const endpoint = describeUri(uri);
-  const password = new URL(uri).password;
-  const proof = proveEndpoint({ endpoint, password, composeProject, service, nativeRoot });
+  const proof = proveEndpoint({ endpoint, password: passwordOf(uri), composeProject, service, nativeRoot, docker });
 
   const claudeJsonPath = join(env.USERPROFILE ?? "", ".claude.json");
   const claudeJson = JSON.parse(readFileSync(claudeJsonPath, "utf8"));
@@ -129,47 +106,76 @@ export function register(options, env = process.env) {
   const state = registered.length === 0 ? "absent" : registered.length === 1 && sameRegistration(registered[0].entry, desired) ? "same" : "different";
   if (check) return { ...summary, mode: "check", registration: state };
 
+  const undo = [];
+  /** Runs every undo step, even after one fails; returns how many failed. */
+  const rollback = () => { let failed = 0; for (const step of undo.reverse()) { try { step(); } catch { failed += 1; } } return failed; };
+
   // 1. stage the credential next to its final location (not yet visible to the launcher)
   const dir = secretDir(id, base);
   mkdirSync(dir, { recursive: true });
   icaclsRestrict(dir);
   const suffix = randomBytes(4).toString("hex");
-  const stagedSecret = `${secretFile(id, name, base)}.tmp-${suffix}`;
-  const stagedMeta = `${metaFile(id, name, base)}.tmp-${suffix}`;
-  const discard = () => { rmSync(stagedSecret, { force: true }); rmSync(stagedMeta, { force: true }); };
+  const finalSecret = secretFile(id, name, base);
+  const finalMeta = metaFile(id, name, base);
+  const stagedSecret = `${finalSecret}.tmp-${suffix}`;
+  const stagedMeta = `${finalMeta}.tmp-${suffix}`;
+  const discard = () => { fsx.rmSync(stagedSecret, { force: true }); fsx.rmSync(stagedMeta, { force: true }); };
   try {
-    writeFileSync(stagedSecret, dpapiProtect(uri), "ascii");
+    writeFileSync(stagedSecret, protect(uri), "ascii");
     writeFileSync(stagedMeta, JSON.stringify({
       launcher: 2, projectId: id, name, environment: summary.environment, endpoint: summary.endpoint,
       compose: { project: composeProject, service }, verifiedAt: new Date().toISOString(),
     }, null, 2));
 
-    // 2. register in local scope (idempotent; rollback on failure)
+    // 2. register in local scope (idempotent)
     let action = "unchanged";
     const cwd = registered[0]?.key ?? registrations[0]?.key ?? nativeRoot;
     if (state !== "same") {
       const previous = registered[0]?.entry;
       if (registered.length > 1) refuse("the server is registered under more than one project key; resolve that by hand");
       if (previous) {
-        const rm = claude(["mcp", "remove", "--scope", "local", name], cwd);
+        const rm = run(["mcp", "remove", "--scope", "local", name], cwd);
         if (!rm.ok) refuse(`could not replace the old registration: ${rm.out}`);
       }
-      const add = claude(["mcp", "add", "--scope", "local", name, "--", desired.command, ...desired.args], cwd);
+      const add = run(["mcp", "add", "--scope", "local", name, "--", desired.command, ...desired.args], cwd);
       if (!add.ok) {
-        if (previous) claude(["mcp", "add-json", "--scope", "local", name, JSON.stringify(previous)], cwd);
+        if (previous) run(["mcp", "add-json", "--scope", "local", name, JSON.stringify(previous)], cwd);
         refuse(`claude mcp add failed${previous ? " (the previous registration was restored)" : ""}: ${add.out}`);
       }
+      undo.push(() => {
+        run(["mcp", "remove", "--scope", "local", name], cwd);
+        if (previous) run(["mcp", "add-json", "--scope", "local", name, JSON.stringify(previous)], cwd);
+      });
       action = previous ? "replaced" : "added";
     }
 
-    // 3. verify the registration as written, then commit the credential
+    // 3. verify the registration as written
     const after = findRegistrations(JSON.parse(readFileSync(claudeJsonPath, "utf8")), nativeRoot, name).filter((r) => r.entry);
     if (after.length !== 1 || !sameRegistration(after[0].entry, desired)) refuse("the registration could not be verified after writing");
-    const finalSecret = secretFile(id, name, base);
-    if (existsSync(finalSecret)) copyFileSync(finalSecret, `${finalSecret}.prev`);
-    renameSync(stagedSecret, finalSecret);
-    renameSync(stagedMeta, metaFile(id, name, base));
+
+    // 4. commit credential and metadata as a pair, keeping the previous pair for rollback and as a backup
+    for (const file of [finalSecret, finalMeta]) {
+      const had = existsSync(file);
+      if (had) fsx.copyFileSync(file, `${file}.prev`);
+      undo.push(() => { if (had) fsx.copyFileSync(`${file}.prev`, file); else fsx.rmSync(file, { force: true }); });
+    }
+    fsx.renameSync(stagedSecret, finalSecret);
+    fsx.renameSync(stagedMeta, finalMeta);
+
+    // 5. what the launcher will read must agree with itself: decrypt it and compare with the metadata
+    const stored = describeUri(unprotect(readFileSync(finalSecret, "ascii")));
+    let storedMeta;
+    try { storedMeta = JSON.parse(readFileSync(finalMeta, "utf8")); } catch { /* reported below */ }
+    const disagreement = metadataProblem(storedMeta, { id, name, endpoint: stored });
+    if (disagreement) refuse(`the stored credential and metadata do not agree after writing (${disagreement})`);
     return { ...summary, mode: "register", registration: action, registrationKeys: after.map((r) => r.key) };
+  } catch (e) {
+    const failed = rollback();
+    if (failed > 0) {
+      throw new Refusal(`registration failed (${e instanceof Refusal ? e.message : e.code ?? e.name}) and the rollback is INCOMPLETE (${failed} step(s) could not be undone); run register.ps1 -Check and compare before trusting this registration`);
+    }
+    if (e instanceof Refusal) throw e;
+    throw new Refusal(`registration failed and was rolled back (${e.code ?? e.name})`);
   } finally {
     discard();
   }

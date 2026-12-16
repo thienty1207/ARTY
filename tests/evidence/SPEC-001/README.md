@@ -455,3 +455,12 @@ Context7 gọi thật (có giới hạn về khớp phiên bản); quy tắc quy
 - SPEC-001 chuyển sang `IN_REVIEW`, sau đó `DONE` khi owner xác nhận T04 và T07 PASS (16/12/2026); trạng thái UI `APPROVED`. Chưa bắt đầu SPEC-002 (chờ owner cho phép).
 - Bước kế tiếp: owner cho phép bắt đầu SPEC-002. Việc tồn đọng đã ghi ở mục giới hạn và rà soát (digest ảnh Docker, font Inter chờ ADR-017, vùng che đường dẫn trong log, test toolbar với controller thật, bản debug iPhone tải đầu chậm).
 - Phiên làm việc đầu tiên có hai phiên Claude Code cùng sửa một checkout trong khoảng 01:53–02:10. Phiên thứ hai (PID 16108) đã được dừng theo chỉ đạo của owner. Các file nó tạo đã được rà soát, sửa và kiểm chứng như trên.
+
+## Bản vá cuối cho lỗi Codex phát hiện ở Prompt 3 (Prompt 3.1) · Claude Code
+
+Báo cáo: [tooling/README.md](tooling/README.md#prompt-31-bản-vá-sửa-lỗi-cuối-claude-code-16122026). Tóm tắt: launcher PostgreSQL MCP chạy PowerShell
+con không kế thừa `PSModulePath` và phân loại lỗi; xác minh lại danh tính endpoint (gồm user, Compose project và service) mỗi lần khởi động; đăng ký
+có hoàn tác (104 test, 9/9 MCP thật); mỗi image mang nhãn `io.arty.image-target` và `verify_image_source.py` từ chối đích sai (ma trận
+[runtime-audit/target_matrix_p31.txt](runtime-audit/target_matrix_p31.txt)); quy trình đăng ký trong `dev-workflow.md` đã chạy thật trên dự án synthetic.
+Quyền Playwright vẫn LIMITED; kết quả Brave do Codex Astra đo ([ui/hasize-investigation.md](ui/hasize-investigation.md)); Safari iOS chưa chạy lại.
+

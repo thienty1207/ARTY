@@ -24,7 +24,19 @@ Hướng dẫn chọn công cụ cho agent và contributor. **Không công cụ 
 Launcher và script đăng ký nằm ngoài Git, trong `%USERPROFILE%\.claude\tools\postgres-mcp\`; bản sao đã khử thông tin riêng, test và kết quả chạy ở [tests/evidence/SPEC-001/tooling/](../../tests/evidence/SPEC-001/tooling/README.md).
 
 - Mỗi dự án có credential DPAPI và metadata riêng (`%LOCALAPPDATA%\ClaudeMcpSecrets\<projectId>\`); `projectId` lấy từ đường dẫn gốc chuẩn hoá. Launcher từ chối chạy nếu thiếu `--project-root`, nếu thư mục làm việc nằm ngoài gốc dự án hoặc nếu thiếu credential của chính dự án đó. Không có credential dự phòng.
-- Đăng ký (`register.ps1 -Name ... -ComposeProject ... -Service ...`) chứng minh endpoint trước khi ghi: đúng một container Compose đang chạy, `working_dir` khớp gốc dự án, đúng cổng, đúng database và user. Chạy lại được và có `-Check` chỉ kiểm tra.
+- Đăng ký chứng minh endpoint trước khi ghi: đúng một container Compose đang chạy, `working_dir` khớp gốc dự án, đúng cổng, đúng database và user. Chạy lại được và có `-Check` chỉ kiểm tra. Cú pháp đúng (cả ba tham số đầu bắt buộc):
+
+  ```powershell
+  .\register.ps1 `
+    -Name postgres-<project>-dev `
+    -ComposeProject <compose-project> `
+    -Service <database-service> `
+    -ProjectRoot <canonical-project-root>
+  ```
+
+  `detect.mjs` (chỉ đọc) tìm Compose project, service PostgreSQL, cổng, database và user từ `docker compose config --format json`; quy trình đầy đủ ở `%USERPROFILE%\.claude\docs\dev-workflow.md` mục 2. Credential, metadata và đăng ký được ghi cùng nhau và hoàn tác nếu một bước sau thất bại.
+- **Mỗi lần khởi động** launcher chứng minh lại endpoint (gốc dự án, metadata, host, cổng, database, user, Compose project và service, truy vấn có kiểm tra mật khẩu). Container được tìm theo nhãn Compose, không theo ID, nên service dựng lại vẫn qua. DB chưa chạy hay không xác minh được thì launcher dừng với lý do rõ; không chuyển sang endpoint khác, không dùng PostgreSQL Windows cổng 5432 và không xoá hay sửa credential lẫn đăng ký.
+- PowerShell con của launcher chạy không có `PSModulePath` thừa kế (chỉ trong tiến trình con; biến môi trường toàn cục, profile và DPAPI giữ nguyên). Lỗi được phân loại: không chạy được `powershell.exe`, không nạp được module, mã hoá DPAPI, giải mã DPAPI, bị từ chối quyền, quá thời gian.
 - Mỗi phiên có container và nhãn riêng. Launcher chỉ dọn container mồ côi của cùng dự án và cùng server khi tiến trình chủ đã chết; không chắc thì giữ. Nhiều phiên Claude trên cùng dự án không giết nhau.
 - Phiên Claude Code mở trước khi launcher được sửa cần `/mcp` kết nối lại hoặc khởi động lại.
 

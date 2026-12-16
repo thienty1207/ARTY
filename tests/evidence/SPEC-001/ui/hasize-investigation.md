@@ -68,8 +68,30 @@ Hiệu ứng nhìn thấy: nút xuất hiện chậm một khung hình (ảnh `h
   Test này khoá cơ chế, không tái hiện sự kiện của engine web (không có trong `flutter test`).
 - Phép đo thật: vòng phản hồi trên ARTY, trước sửa 4/4 lỗi, sau sửa 0/5 lỗi. `flutter analyze` sạch, `flutter test` 27/27.
 
+## Kiểm tra độc lập trên Brave (do Codex Astra thực hiện, không phải Claude)
+
+Kết quả dưới đây do **Codex Astra** đo độc lập và được Owner chuyển lại trong prompt bàn giao (Prompt 3.1).
+Claude **không** chạy phép đo này và không có artifact thô của nó trong checkout; ghi lại nguyên văn những gì được báo.
+
+Môi trường theo báo cáo của Codex: frontend build từ Git, profile tạm (không dùng profile cá nhân), cửa sổ 1280x800,
+`navigator.brave.isBrave()` trả về `true`.
+
+| Revision | Lần chạy | Cảnh báo `hasSize` | Cảnh báo `didChangeViewFocus` | Ý nghĩa |
+|---|---|---|---|---|
+| `5d49061^` (trước sửa) | 3 | 3/3 | 3/3 | tái hiện lỗi trên Brave |
+| `0e6821c` (sau sửa, HEAD của Prompt 3) | 3 | 0/3 | 0/3 | lỗi không còn trên Brave |
+
+Kết hợp với phép đo của Claude trên Chromium headless-shell 1259 (trước sửa 4/4, sau sửa 0/5), cơ chế sửa
+(mount nút toolbar sau khung hình đầu) hiệu quả trên cả hai trình duyệt Chromium. Không thay đổi mã trong Prompt 3.1.
+
+**Safari iOS không được chạy lại sau sửa. Không có kết luận PASS cho Safari.**
+
+Về duyệt UI: phê duyệt UI hiện có của Owner áp dụng cho phần Owner đã duyệt. Việc nút toolbar xuất hiện chậm
+một khung hình (xem mục Sửa) là thay đổi nhỏ do Prompt 3 đưa vào; nếu Owner chưa xác nhận riêng thời điểm này thì
+việc đó vẫn cần Owner xác nhận riêng theo `docs/UI-REVIEW.md`. Claude không tự coi nó là đã duyệt.
+
 ## Giới hạn
 
 - Một tìm kiếm web không thấy issue upstream trùng khớp (chưa xác nhận là có hay không). Chưa mở issue.
-- Chỉ đo trên Chromium headless-shell 1259 (Flutter 3.50.3). Brave và Safari iOS chưa chạy lại sau sửa.
+- Phép đo của Claude chỉ trên Chromium headless-shell 1259 (Flutter 3.50.3). Brave: xem mục trên (Codex Astra). Safari iOS chưa chạy lại sau sửa.
 - Việc nút toolbar xuất hiện chậm một khung hình là thay đổi UI rất nhỏ ở khu vực đã duyệt; Owner có thể xem lại theo `docs/UI-REVIEW.md`.

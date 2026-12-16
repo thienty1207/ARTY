@@ -9,6 +9,11 @@
 //                 %LOCALAPPDATA%\ClaudeMcpSecrets\<project-id>\<server-name>.dpapi (current Windows
 //                 account). There is NO fallback to any other project's or any older flat file.
 //                 It reaches the container through `-e DATABASE_URI` (by name), never a command line.
+//  * Endpoint   - at every start the endpoint is proven again to be THIS project's development database
+//                 (project root, metadata, host, port, database, user, Compose project and service, a
+//                 password-checked query; containers are found by Compose labels, never by id). On any
+//                 failure the launcher stops with a reason; it never tries another endpoint and never
+//                 deletes or edits the credential or the registration.
 //  * Lifecycle  - every launcher gets a unique session id and container name. On exit it removes only
 //                 its own container. At start it removes only containers of the same project AND
 //                 server whose launcher process is provably gone (or whose pid was reused). Anything
@@ -17,8 +22,9 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import {
-  LABELS, describeUri, dpapiUnprotect, isInside, metaFile, ownStartStamp, projectId, reapOrphans,
-  runDocker, secretFile, validateServerName, windowsLauncherStart,
+  EndpointError, LABELS, PowerShellError, canonicalProjectRoot, describeUri, dpapiUnprotect, isInside, metaFile,
+  metadataProblem, ownStartStamp, passwordOf, projectId, reapOrphans, runDocker, secretFile, validateServerName,
+  verifyEndpoint, windowsLauncherStart,
 } from "./lib.mjs";
 
 const log = (m) => process.stderr.write(`postgres-mcp launcher: ${m}\n`);
@@ -47,20 +53,35 @@ const metaPath = metaFile(id, name);
 if (!existsSync(secretPath) || !existsSync(metaPath)) fail(`no private connection stored for ${name} in this project`);
 let meta;
 try { meta = JSON.parse(readFileSync(metaPath, "utf8")); } catch { fail("connection metadata is unreadable"); }
-if (meta.projectId !== id || meta.name !== name) fail("connection metadata belongs to another project or server");
+if (meta?.projectId !== id || meta?.name !== name) fail("connection metadata belongs to another project or server");
 
 let uri;
-try { uri = dpapiUnprotect(readFileSync(secretPath, "utf8")); } catch { fail("could not decrypt the stored connection for this Windows account"); }
+try { uri = dpapiUnprotect(readFileSync(secretPath, "utf8")); } catch (e) {
+  fail(e instanceof PowerShellError ? `could not decrypt the stored connection: ${e.message}` : "could not read the stored connection");
+}
 let endpoint;
 try { endpoint = describeUri(uri); } catch (e) { fail(`stored value is not a PostgreSQL URI (${e.message})`); }
-if (endpoint.port !== meta.endpoint?.port || endpoint.database !== meta.endpoint?.database) {
-  fail("stored connection no longer matches the verified endpoint; run register.ps1 again");
+const mismatch = metadataProblem(meta, { id, name, endpoint });
+if (mismatch) fail(mismatch);
+
+// ---- the endpoint must be this project's own development database, right now. No other endpoint is tried.
+let password;
+try { password = passwordOf(uri); } catch { fail("the stored connection has an unreadable password encoding; run register.ps1 again"); }
+try {
+  verifyEndpoint({
+    endpoint, password, composeProject: meta.compose.project, service: meta.compose.service,
+    nativeRoot: canonicalProjectRoot(root),
+  });
+} catch (e) {
+  if (e instanceof EndpointError) fail(`development database not verified (${e.code}): ${e.message}. The stored connection was kept; start the database or run register.ps1 again`);
+  throw e;
 }
 
 // ---- lifecycle
 const sessionId = randomUUID();
-const startStamp = ownStartStamp();
-if (startStamp === undefined) log("could not read this launcher's start time; its container will not be auto-reaped by others");
+let startFailure = "unknown";
+const startStamp = ownStartStamp(undefined, (kind) => { startFailure = kind; });
+if (startStamp === undefined) log(`could not read this launcher's start time (${startFailure}); its container will not be auto-reaped by others`);
 
 const pidAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
 const launcherStartFor = (pids) => {

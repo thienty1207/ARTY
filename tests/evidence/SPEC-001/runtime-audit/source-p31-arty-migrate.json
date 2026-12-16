@@ -1,0 +1,15 @@
+{
+  "image": "arty-migrate:latest",
+  "image_id": "sha256:2f89aef4c15e",
+  "image_bytes": 311320443,
+  "target": "api",
+  "target_label": "api",
+  "expected_files": 36,
+  "image_files": 36,
+  "missing": [],
+  "unexpected": [],
+  "changed": [],
+  "eol_only": [],
+  "ok": true,
+  "failures": []
+}

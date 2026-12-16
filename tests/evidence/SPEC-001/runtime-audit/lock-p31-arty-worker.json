@@ -1,0 +1,13 @@
+{
+  "image": "arty-worker:latest",
+  "image_id": "sha256:34df769f2bd1",
+  "image_bytes": 1511070172,
+  "group": "worker",
+  "python": "3.14.11",
+  "locked_packages": 59,
+  "installed_packages": 59,
+  "missing": [],
+  "wrong": [],
+  "unexpected": [],
+  "ok": true
+}

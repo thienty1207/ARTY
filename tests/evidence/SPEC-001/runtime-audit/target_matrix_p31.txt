@@ -1,0 +1,27 @@
+# Image target identity matrix (Prompt 3.1) - 2026-12-16T12:57:38Z - HEAD 0e6821c + working tree
+# columns: image | checked as | exit | target label | first diagnostic
+arty-api:latest 249c0f12166c
+arty-migrate:latest 2f89aef4c15e
+arty-test-check:local f2a7b724c6a7
+arty-test-worker:local 3e1132f8e03e
+arty-worker:latest 34df769f2bd1
+arty-api:latest          as api    exit=0 label=api     
+arty-api:latest          as worker exit=1 label=api     target mismatch: the image is labelled 'api', expected 'worker' (the file comparison alone canno
+arty-api:latest          as dev    exit=1 label=api     target mismatch: the image is labelled 'api', expected 'dev' (the file comparison alone cannot t
+arty-migrate:latest      as api    exit=0 label=api     
+arty-migrate:latest      as worker exit=1 label=api     target mismatch: the image is labelled 'api', expected 'worker' (the file comparison alone canno
+arty-migrate:latest      as dev    exit=1 label=api     target mismatch: the image is labelled 'api', expected 'dev' (the file comparison alone cannot t
+arty-worker:latest       as api    exit=1 label=worker  target mismatch: the image is labelled 'worker', expected 'api' (the file comparison alone canno
+arty-worker:latest       as worker exit=0 label=worker  
+arty-worker:latest       as dev    exit=1 label=worker  target mismatch: the image is labelled 'worker', expected 'dev' (the file comparison alone canno
+arty-test-worker:local   as api    exit=1 label=worker  target mismatch: the image is labelled 'worker', expected 'api' (the file comparison alone canno
+arty-test-worker:local   as worker exit=0 label=worker  
+arty-test-worker:local   as dev    exit=1 label=worker  target mismatch: the image is labelled 'worker', expected 'dev' (the file comparison alone canno
+arty-test-check:local    as api    exit=1 label=dev     target mismatch: the image is labelled 'dev', expected 'api' (the file comparison alone cannot t
+arty-test-check:local    as worker exit=1 label=dev     target mismatch: the image is labelled 'dev', expected 'worker' (the file comparison alone canno
+arty-test-check:local    as dev    exit=0 label=dev     
+# expected PASS (exit 0): api/api migrate/api worker/worker test-worker/worker test-check/dev; every other row exit 1
+# image without the label, kept (never deleted):
+arty-smoke-fac90a92-migrate:latest as api    exit=1 missing target metadata: the image has no io.arty.image-target label; it predates the label or w
+# correct target label but changed source file (CI negative proof, same check on a temp copy of backend/):
+arty-worker:latest                 as worker exit=1 source mismatch: the image files differ from the working tree (missing 0, unexpected 0, changed 

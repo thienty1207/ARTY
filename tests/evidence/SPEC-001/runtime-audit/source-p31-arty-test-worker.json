@@ -1,0 +1,15 @@
+{
+  "image": "arty-test-worker:local",
+  "image_id": "sha256:e7dc9d802137",
+  "image_bytes": 1511070189,
+  "target": "worker",
+  "target_label": "worker",
+  "expected_files": 32,
+  "image_files": 32,
+  "missing": [],
+  "unexpected": [],
+  "changed": [],
+  "eol_only": [],
+  "ok": true,
+  "failures": []
+}
