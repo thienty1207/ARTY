@@ -4,10 +4,10 @@
 |---|---|
 | Ngày, giờ và múi giờ | 16/12/2026, khoảng 01:53–02:40 (giờ máy owner, UTC+7) |
 | Phiên bản được kiểm tra | Nhánh `main`. Backend: `2b55ef4`, `d9aeab8`, `1b744e4`. Flutter, preview, CI: `f04e37e`, `5cac736`, `7100c0c`; ghi bằng chứng ở `21e6abd`. Đợt rà soát `code-review` nằm ở commit tiếp theo trên `main` (xem STATUS). Các lần chạy cục bộ dùng working copy trùng các commit đó. |
-| Phạm vi | Hạ tầng S001 (enabler, không tính vào 50+6). **Đã làm: bước 1–5** (công cụ, khởi tạo local, backend, app shell Flutter và UI Preview, CI, release smoke, README). **Chưa có:** owner duyệt UI (T07). T04 đã được owner xác nhận PASS. |
+| Phạm vi | Hạ tầng S001 (enabler, không tính vào 50+6). **Đã làm: bước 1–5** (công cụ, khởi tạo local, backend, app shell Flutter và UI Preview, CI, release smoke, README). Owner đã xác nhận T04 và T07 PASS. |
 | Môi trường | Windows 11 Pro 10.0.26300, AMD Ryzen 5 5500U, RAM 15,3 GB. uv 0.13.15, Docker Engine 29.10.2 (`linux/amd64`) + Compose 5.8.1. Kiểm tra backend trong container `python:3.14-slim` (Debian 13, CPython 3.14.11). Flutter 3.50.3 (stable) / Dart 3.14.3 tại `C:\src\flutter`; Brave (Chromium 159.0.8154.59) điều khiển bằng `playwright-core`. CI: `ubuntu-latest` (Docker Compose v2, uv 0.13.15, Flutter 3.50.3). |
 | Dữ liệu và dịch vụ | Dữ liệu tổng hợp. Fake adapter cho Gemini và phiên ARTY. PostgreSQL 18 và Redis 8 chạy local trong Compose. Không secret, không dịch vụ trả phí, không Firebase, không Rust. |
-| Trạng thái SPEC | `IN_REVIEW` (xem [STATUS](../../../docs/STATUS.md#s001)) |
+| Trạng thái SPEC | `DONE` từ 16/12/2026, owner xác nhận T01–T07 PASS (xem [STATUS](../../../docs/STATUS.md#s001)) |
 
 ## Kết quả từng tiêu chí
 
@@ -21,7 +21,7 @@ Mỗi dòng được đánh giá theo đúng câu chữ của [SPEC-001](../../.
 | S001-T04 | — | Mở qua LAN từ iPhone, helper đưa URL và QR | Helper `scripts/preview.ps1 -Lan` đã in URL LAN riêng và mã QR (`-DryRun`, không bind port). Owner **báo đã mở được trên iPhone thật** (16/12/2026, iPhone 17 Pro Max do owner báo, Safari iOS 26.6.1 theo user-agent trong log): bản release (cổng 8081) hiện màn hình chủ, bản debug (cổng 8080) hiện sau 3,9 s ở lần mở thứ hai, xem mục "Mở trên iPhone". Em chưa tự chụp được bằng iPhone | PASS (giới hạn) | **Owner xác nhận PASS ngày 16/12/2026** (iPhone 17 Pro Max, Safari iOS 26.6.1). Giới hạn: chỉ một iPhone thật; bản debug lần tải đầu chậm hơn 45 s (xem "Mở trên iPhone"). PASS này **không** có nghĩa app chỉ hỗ trợ máy đó: yêu cầu responsive cho nhiều cỡ màn hình vẫn áp dụng ở mọi SPEC UI |
 | S001-T05 | Thanh công cụ trong app, qua Brave | Đổi iPhone/Android/tablet, hướng, Light/Dark, English/Vietnamese, cỡ chữ; layout cập nhật; preset và trạng thái mẫu chạy | 19 ảnh chụp từ app đang chạy, mỗi ảnh có metadata; thiết bị: iPhone SE, iPhone 16, Pixel 10, iPad Air 11" (dọc và ngang); Light/Dark; en/vi; cỡ chữ 200%; 4 trạng thái mẫu ở hai bộ theme/locale | PASS (có giới hạn) | Mục "Ảnh chụp" và [`logs/t05-state-through-toolbar.json`](logs/t05-state-through-toolbar.json): hai bộ đếm giữ nguyên qua 12 lần đổi toolbar (thiết bị, hướng, theme, cỡ chữ, ngôn ngữ). Giới hạn: toolbar chỉ kiểm bằng Brave, chưa có test tự động với controller thật; Galaxy S25 và Galaxy Tab S11 có trong thanh công cụ nhưng chưa chụp; Device Preview không mô phỏng camera, hiệu năng, hành vi native |
 | S001-T06 | `flutter build web --release`; `scripts/check_release_build.py`; mở bản release bằng Brave | Release không có toolbar, gallery, mock routes, Device Preview | Quét 9 dấu hiệu chỉ có ở mã debug: **0 lần xuất hiện** ở release (câu "Master the art of football." có mặt làm đối chứng), cả 9 có mặt ở bản debug; trên Brave, release không có khung thiết bị, không có nút preview, `#/__preview/gallery` và `#/__preview/state/error` hiện "Page not found" | PASS | [`logs/release-scan.txt`](logs/release-scan.txt), [`logs/release-browser-smoke.json`](logs/release-browser-smoke.json), `ui/release-*.png`; CI chạy cùng bộ quét. Giới hạn: chỉ kiểm tra bản web; chưa build APK/IPA |
-| S001-T07 | — | Ảnh thật được lưu; owner duyệt UI | Ảnh thật đã lưu ở `ui/`. **Owner chưa duyệt** | NOT PASS | Trạng thái UI: PENDING OWNER REVIEW. Chỉ DONE sau khi owner duyệt |
+| S001-T07 | — | Ảnh thật được lưu; owner duyệt UI | Ảnh thật đã lưu ở `ui/`. **Owner duyệt UI ngày 16/12/2026** ("pass hết", sau khi xem preview trên Brave và thử trên iPhone 17 Pro Max) | PASS | Trạng thái UI: APPROVED. Duyệt này áp dụng cho màn hình chủ, gallery và các trạng thái của SPEC-001; mọi SPEC UI sau vẫn phải responsive nhiều cỡ máy và qua duyệt riêng
 
 ## Backend (bước 1–3)
 
@@ -277,8 +277,8 @@ Với `tdd`, các seam dùng là seam công khai đã có của dự án: router
 
 ## Bàn giao
 
-- Bước 1–5 đã làm. T01, T02, T03, T04, T05, T06 PASS (T01, T04, T05, T06 có giới hạn ghi ở trên); **T07 NOT PASS** vì owner chưa duyệt UI.
+- Bước 1–5 đã làm. T01–T07 đều PASS (T01, T04, T05, T06 có giới hạn ghi ở trên). Owner xác nhận T04 và T07 ngày 16/12/2026.
 - Sau bước 5, owner yêu cầu rà soát thêm; kết quả ở mục "Rà soát bằng skill `code-review`". Cổng chất lượng đã chạy lại sau các sửa.
-- SPEC-001 chuyển sang `IN_REVIEW`, trạng thái UI `PENDING OWNER REVIEW`. Không đánh dấu DONE, không bắt đầu SPEC-002.
-- Bước kế tiếp cho owner: chạy `scripts\preview.ps1`, xem ảnh trong `ui/`, thử trên iPhone (T04) rồi duyệt hoặc ghi phản hồi UI. Sau đó cập nhật STATUS.
+- SPEC-001 chuyển sang `IN_REVIEW`, sau đó `DONE` khi owner xác nhận T04 và T07 PASS (16/12/2026); trạng thái UI `APPROVED`. Chưa bắt đầu SPEC-002 (chờ owner cho phép).
+- Bước kế tiếp: owner cho phép bắt đầu SPEC-002. Việc tồn đọng đã ghi ở mục giới hạn và rà soát (digest ảnh Docker, font Inter chờ ADR-017, vùng che đường dẫn trong log, test toolbar với controller thật, bản debug iPhone tải đầu chậm).
 - Phiên làm việc đầu tiên có hai phiên Claude Code cùng sửa một checkout trong khoảng 01:53–02:10. Phiên thứ hai (PID 16108) đã được dừng theo chỉ đạo của owner. Các file nó tạo đã được rà soát, sửa và kiểm chứng như trên.
