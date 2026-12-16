@@ -3,23 +3,25 @@
 | Mục | Nội dung |
 |---|---|
 | Ngày, giờ và múi giờ | 16/12/2026, khoảng 01:53–02:40 (giờ máy owner, UTC+7) |
-| Phiên bản được kiểm tra | Nhánh `main`, commit `9d76e36` (mã backend ở `2f05ae4`, `.gitattributes` ở `9d76e36`); sửa lỗi log ở `597850c` (xem mục riêng). Chạy trên working copy sạch, không có thay đổi chưa commit ngoài thư mục `tests/evidence/` này. |
-| Phạm vi | Hạ tầng S001 (enabler, không tính vào 50+6). **Đã làm: bước 1–3** (công cụ, khởi tạo local, backend). **Chưa làm: bước 4** (app shell Flutter, UI Preview) **và bước 5** (CI, release smoke, ảnh, duyệt UI). |
-| Môi trường | Windows 11 Pro 10.0.26300, AMD Ryzen 5 5500U, RAM 15,3 GB. uv 0.13.15, Docker Engine 29.10.2 (`linux/amd64`) + Compose 5.8.1. Kiểm tra backend trong container `python:3.14-slim` (Debian 13, CPython 3.14.11). Flutter 3.50.3 / Dart 3.14.3 đã có trên host nhưng chưa dùng trong phiên này. |
+| Phiên bản được kiểm tra | Nhánh `main`. Backend: `2b55ef4`, `d9aeab8`, `1b744e4`, ghi bằng chứng ở `b3c13ad`. Flutter, preview, CI: `f04e37e`, `5cac736`, `7100c0c`. CI chạy ở `7100c0c`; commit ghi báo cáo này nằm trong lịch sử STATUS. Các lần chạy cục bộ dùng working copy trùng các commit đó (kiểm tra thêm trên bản clone mới của `7100c0c`). |
+| Phạm vi | Hạ tầng S001 (enabler, không tính vào 50+6). **Đã làm: bước 1–5** (công cụ, khởi tạo local, backend, app shell Flutter và UI Preview, CI, release smoke, README). **Chưa có:** thử trên iPhone thật (T04) và owner duyệt UI (T07). |
+| Môi trường | Windows 11 Pro 10.0.26300, AMD Ryzen 5 5500U, RAM 15,3 GB. uv 0.13.15, Docker Engine 29.10.2 (`linux/amd64`) + Compose 5.8.1. Kiểm tra backend trong container `python:3.14-slim` (Debian 13, CPython 3.14.11). Flutter 3.50.3 (stable) / Dart 3.14.3 tại `C:\src\flutter`; Brave (Chromium 159.0.8154.59) điều khiển bằng `playwright-core`. CI: `ubuntu-latest` (Docker Compose v2, uv 0.13.15, Flutter 3.50.3). |
 | Dữ liệu và dịch vụ | Dữ liệu tổng hợp. Fake adapter cho Gemini và phiên ARTY. PostgreSQL 18 và Redis 8 chạy local trong Compose. Không secret, không dịch vụ trả phí, không Firebase, không Rust. |
 | Trạng thái SPEC | `IN_PROGRESS` (xem [STATUS](../../../docs/STATUS.md#s001)) |
 
 ## Kết quả từng tiêu chí
 
-| ID | Lệnh hoặc bước thao tác và thư mục chạy | Mong đợi | Thực tế | Kết quả | Bằng chứng hoặc lý do |
+Mỗi dòng được đánh giá theo đúng câu chữ của [SPEC-001](../../../docs/specs/SPEC-001-FOUNDATION.md), không suy ra từ số lượng test.
+
+| ID | Lệnh hoặc bước thao tác và thư mục chạy | Mong đợi | Thực tế | Kết quả | Bằng chứng hoặc giới hạn |
 |---|---|---|---|---|---|
-| S001-T01 | Phần backend: `docker compose --profile check run --build --rm check` (gốc repo) | API, worker, DB chạy; Pyright strict, Ruff, pytest đạt; tra lỗi bằng request ID; app shell chạy; CI đạt | Phần backend đạt (xem mục "Backend"). Chưa có app shell. Chưa có CI. | NOT RUN | Chỉ một phần T01 đã được kiểm chứng. T01 chưa thể PASS khi thiếu app shell và CI. |
-| S001-T02 | — | CI chạy với fake adapters, không gọi dịch vụ trả phí, không secret | Chưa có `.github/workflows/`. Ở local, test đơn vị chặn mạng bằng fixture `no_network` và đạt. | NOT RUN | Cần workflow CI (bước 5). |
-| S001-T03 | — | `web-server` + Brave, Hot Reload | Chưa tạo app Flutter | NOT RUN | Bước 4 |
-| S001-T04 | — | Mở qua LAN từ iPhone, URL và QR | Chưa tạo app Flutter | NOT RUN | Bước 4. Cần iPhone thật cùng Wi-Fi. |
-| S001-T05 | — | Đổi preset, theme, locale, cỡ chữ | Chưa tạo app Flutter | NOT RUN | Bước 4 |
-| S001-T06 | — | Release không có toolbar, gallery, mock routes | Chưa tạo app Flutter | NOT RUN | Bước 4–5 |
-| S001-T07 | — | Screenshot thật và owner duyệt UI | Chưa có UI | NOT RUN | Bước 4–5, cần owner |
+| S001-T01 | Bản clone mới của `7100c0c` rồi làm theo README gốc: `uv sync --locked`, Ruff, `pytest`; `docker compose up` qua `scripts/smoke_backend_stack.py`; `flutter pub get/analyze/test/build web`; tra `request_id`; CI | API, worker, DB và app shell chạy; có Pyright strict, Ruff, pytest, cách tra `request_id`; CI đạt | Smoke 13/13 (API, worker, DB, Redis, tra `request_id`); app shell chạy trên Brave; Pyright 0 lỗi, Ruff sạch, 94 passed (Linux) và 73 passed, 1 skipped (host); clone mới: sync, Ruff, 73 passed, `flutter analyze` sạch, 20 test Flutter, hai bản build web đạt; **CI run `49698390761` xanh cả ba job** | PASS (có giới hạn) | Giới hạn: "môi trường sạch" là bản clone mới và runner Ubuntu mới của GitHub, chưa phải một máy vật lý khác; Docker Compose trong clone mới chỉ chạy trên CI. [`logs/`](logs/), CI: https://github.com/thienty1207/ARTY/actions/runs/49698390761 |
+| S001-T02 | `.github/workflows/ci.yml` | CI chạy với fake adapters, không gọi dịch vụ trả phí, không secret | Workflow không dùng `secrets.*` hay khóa API (0 lần xuất hiện), quyền `contents: read`; test dùng fake adapter và fixture `no_network` chặn mạng; Redis/PostgreSQL là dịch vụ tạm trong Compose | PASS | Actions ghim theo SHA. CI xanh ở trên |
+| S001-T03 | `flutter run -d web-server --web-port 8099` (cổng 8099 để không đụng 8080), Brave qua `playwright-core`, `r` và `R` gửi vào stdin | App shell mở được; Hot Reload hoạt động; SDK, lệnh, giới hạn được ghi | Xem "Hot Reload" bên dưới: sửa nguồn `build A` → `build B`, Hot Reload giữ hai bộ đếm (3 và 3), Hot Restart và refresh trình duyệt đưa về 0 | PASS | [`ui/hot-reload-result.json`](ui/hot-reload-result.json), `ui/hot-*.png`. Giới hạn: `web-server` hỗ trợ debug giới hạn; Hot Reload kiểm chứng trên Brave/Chromium 159, chưa trên Safari của iPhone |
+| S001-T04 | — | Mở qua LAN từ iPhone, helper đưa URL và QR | Helper `scripts/preview.ps1 -Lan` đã in URL LAN riêng và mã QR (`-DryRun`, không bind port). **Chưa mở từ iPhone thật** và chưa chạy bind `0.0.0.0` để tránh hộp thoại Windows Firewall khi owner không có mặt | NOT PASS | Cần iPhone cùng Wi-Fi và quyết định của owner về hộp thoại Firewall. Cách làm ở mục "Mở trên iPhone" |
+| S001-T05 | Thanh công cụ trong app, qua Brave | Đổi iPhone/Android/tablet, hướng, Light/Dark, English/Vietnamese, cỡ chữ; layout cập nhật; preset và trạng thái mẫu chạy | 19 ảnh chụp từ app đang chạy, mỗi ảnh có metadata; thiết bị: iPhone SE, iPhone 16, Pixel 10, iPad Air 11" (dọc và ngang); Light/Dark; en/vi; cỡ chữ 200%; 4 trạng thái mẫu ở hai bộ theme/locale | PASS (có giới hạn) | Mục "Ảnh chụp". Giới hạn: Galaxy S25 và Galaxy Tab S11 có trong thanh công cụ nhưng chưa chụp; Device Preview không mô phỏng camera, hiệu năng, hành vi native |
+| S001-T06 | `flutter build web --release`; `scripts/check_release_build.py`; mở bản release bằng Brave | Release không có toolbar, gallery, mock routes, Device Preview | Quét 9 dấu hiệu chỉ có ở mã debug: **0 lần xuất hiện** ở release (câu "Master the art of football." có mặt làm đối chứng), cả 9 có mặt ở bản debug; trên Brave, release không có khung thiết bị, không có nút preview, `#/__preview/gallery` và `#/__preview/state/error` hiện "Page not found" | PASS | [`logs/release-scan.txt`](logs/release-scan.txt), [`logs/release-browser-smoke.json`](logs/release-browser-smoke.json), `ui/release-*.png`; CI chạy cùng bộ quét. Giới hạn: chỉ kiểm tra bản web; chưa build APK/IPA |
+| S001-T07 | — | Ảnh thật được lưu; owner duyệt UI | Ảnh thật đã lưu ở `ui/`. **Owner chưa duyệt** | NOT PASS | Trạng thái UI: PENDING OWNER REVIEW. Chỉ DONE sau khi owner duyệt |
 
 ## Backend (bước 1–3)
 
@@ -134,14 +136,88 @@ Các test đọc **toàn bộ** stdout và stderr (JSON lẫn text thuần) bằ
 - Chưa kiểm tra `docker compose up` trên máy sạch hoàn toàn (volume và image luôn có sẵn từ các lần chạy trước trên máy này).
 - Chưa viết hướng dẫn chạy từ máy sạch trong README gốc (SPEC yêu cầu ở bước 5).
 
-## Giao diện
+## Flutter app shell và UI Preview (bước 4)
 
-| Mục | Nội dung |
-|---|---|
-| Trạng thái UI | NOT STARTED |
+**Phiên bản:** Flutter 3.50.3 stable, Dart 3.14.3; Riverpod 3, go_router 18, `device_preview` 3.0.0 (đã vá, xem dưới), `intl`, `qr`. Cấu trúc theo tính năng: `lib/core` (theme, router, preview), `lib/shared` (StateView), `lib/features/shell`, `lib/features/preview` (chỉ debug), `lib/l10n` (en, vi). Không Firebase, không khóa/secret, không WebView; token màu và khoảng cách theo [DESIGN](../../../docs/DESIGN.md).
+
+**Lệnh và URL đã dùng:** `scripts\preview.ps1` (hoặc `flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8080` từ `frontend/`), mở `http://localhost:8080` trong Brave. Các lần kiểm chứng tự động dùng cổng 8099 (Hot Reload), bản build debug phục vụ tĩnh tại `127.0.0.1:8098` (ảnh) và bản release tại `127.0.0.1:8097`; các cổng chỉ nghe ở `127.0.0.1` và mọi tiến trình do phiên này khởi chạy đã được dừng.
+
+**`device_preview` 3.0.0 và Flutter 3.50:** gói 3.0.0 không build được vì `PlatformDispatcher` có thêm `resetInternalState()` (upstream issue #306; bản sửa PR #301 chưa được merge ngày 16/12/2026). Đã đặt bản sao `lib/` cùng giấy phép MIT trong `frontend/third_party/device_preview` với đúng một dòng ủy quyền `host.resetInternalState()` như PR đó, ghi ở [PATCH.md](../../../frontend/third_party/device_preview/PATCH.md) kèm điều kiện gỡ. Không dùng fork của người lạ làm phụ thuộc lúc build. Bản 3.0.0 không còn thanh công cụ trong app (chỉ có panel DevTools), nên thanh công cụ trong app là mã của dự án, điều khiển `DevicePreview.maybeController`.
+
+**Test Flutter:** `flutter analyze` không có vấn đề; `flutter test` 20 test đạt (shell, hai ngôn ngữ và dự phòng ngôn ngữ, token sáng/tối, không tràn ở cỡ chữ 200% trên 4 kích thước màn hình, trang không tìm thấy, gallery, 4 trạng thái, probe, nút công cụ, semantics). Test không cần dịch vụ ngoài.
+
+**Lỗi tìm ra khi kiểm chứng và đã sửa:**
+
+| Lỗi | Phát hiện bằng | Cách sửa |
+|---|---|---|
+| Màn hình chủ tràn 752 px ở cỡ chữ 200% trên 320x568 (Column không cuộn) | test "lays out without overflow at 200% text" | `SingleChildScrollView` + `LayoutBuilder`; test chạy 4 kích thước |
+| Gallery luôn hiện success dù chọn loading/empty/error (provider ở scope gốc không bị ghi đè trong `ProviderScope` lồng) | test các trạng thái loading/empty/error | provider `family` theo kịch bản, không dùng scope lồng |
+| Nút bật thanh công cụ gộp semantics với cả trang (hộp 393x852; trình đọc màn hình đọc cả trang cùng nhãn) | thăm dò cây semantics trong Brave, rồi test hồi quy | `Semantics(container: true, excludeSemantics: true)`; thêm `container: true` cho tiêu đề và QR; bỏ `container` thì test fail ("Actual: 390.0") |
+| Chọn cỡ chữ bằng thanh trượt báo "No Overlay widget found" (panel nằm trên Navigator) | ảnh chụp thật có chữ lỗi đỏ | thay bằng chip 80/100/130/160/200% và Auto; script chụp ảnh dừng nếu thấy chữ lỗi của Flutter |
+| Nhãn nút cỡ chữ bị ngắt dòng ("Aut o") | ảnh chụp thật | dùng `ChoiceChip` trong `Wrap` |
+
+### Hot Reload (T03)
+
+Lệnh: `flutter run -d web-server --web-hostname localhost --web-port 8099` trong `frontend/`; Brave (Chromium 159.0.8154.59) điều khiển bằng `playwright-core`. Màn hình **State probe** có một bộ đếm trong `State` của widget và một bộ đếm Riverpod. Nguồn được sửa từ `'build A'` thành `'build B'` rồi gửi `r` vào `flutter run` (sau đó khôi phục nguồn, `git status` sạch). Đã chạy hai lần (một lần trước và một lần sau các sửa lỗi ở trên); kết quả trùng.
+
+| Bước | Nhãn nguồn | Bộ đếm widget | Bộ đếm Riverpod |
+|---|---|---|---|
+| Mở màn hình | build A | 0 | 0 |
+| Bấm 3 lần | build A | 3 | 3 |
+| **Hot Reload (`r`)** sau khi sửa nguồn | **build B** | **3** | **3** |
+| **Hot Restart (`R`)** | build B | **0** | **0** |
+| Bấm 2 lần rồi **refresh trình duyệt** | build B | 2 → **0** | 2 → **0** |
+
+Hot Reload áp dụng thay đổi nguồn và **giữ nguyên state**; Hot Restart và refresh trình duyệt xóa state. Dữ liệu thô: [`ui/hot-reload-result.json`](ui/hot-reload-result.json); ảnh `ui/hot-1-before-reload.png`, `hot-2-after-hot-reload.png`, `hot-3-after-hot-restart.png`. Giới hạn: kiểm chứng trên Brave, không phải Safari; `web-server` hỗ trợ debug giới hạn.
+
+### Ảnh chụp (T05, T07)
+
+Mọi ảnh chụp từ app **đang chạy** (bản debug) trong Brave bằng cách bấm thanh công cụ của app, dữ liệu synthetic ("SYNTHETIC-DEMO"), khung thiết bị do Device Preview vẽ. Metadata từng ảnh ở [`ui/metadata.json`](ui/metadata.json). Không ảnh nào chứa địa chỉ mạng riêng (bản build không truyền `ARTY_PREVIEW_LAN_URL`).
+
+| Ảnh | Màn hình | Thiết bị | Hướng | Theme | Ngôn ngữ | Trạng thái |
+|---|---|---|---|---|---|---|
+| [`toolbar-open-iphone16-portrait-light-en-home.png`](ui/toolbar-open-iphone16-portrait-light-en-home.png) | home + preview toolbar | iPhone 16 (auto on wide window) | portrait | light | en | success |
+| [`home-iphone16-portrait-light-en.png`](ui/home-iphone16-portrait-light-en.png) | home | iPhone 16 | portrait | light | en | success |
+| [`home-iphone16-portrait-dark-vi.png`](ui/home-iphone16-portrait-dark-vi.png) | home | iPhone 16 | portrait | dark | vi | success |
+| [`home-iphonese-portrait-dark-vi.png`](ui/home-iphonese-portrait-dark-vi.png) | home | iPhone SE (3rd gen) | portrait | dark | vi | success |
+| [`home-iphonese-landscape-dark-vi.png`](ui/home-iphonese-landscape-dark-vi.png) | home | iPhone SE (3rd gen) | landscape | dark | vi | success |
+| [`home-pixel10-portrait-light-en.png`](ui/home-pixel10-portrait-light-en.png) | home | Pixel 10 | portrait | light | en | success |
+| [`home-ipadair11-portrait-light-en.png`](ui/home-ipadair11-portrait-light-en.png) | home | iPad Air 11" (M2) | portrait | light | en | success |
+| [`home-ipadair11-landscape-light-en.png`](ui/home-ipadair11-landscape-light-en.png) | home | iPad Air 11" (M2) | landscape | light | en | success |
+| [`gallery-iphone16-portrait-light-en.png`](ui/gallery-iphone16-portrait-light-en.png) | preview gallery (debug only) | iPhone 16 | portrait | light | en | success |
+| [`state-loading-iphone16-portrait-light-en.png`](ui/state-loading-iphone16-portrait-light-en.png) | state scenario: loading | iPhone 16 | portrait | light | en | loading |
+| [`state-empty-iphone16-portrait-light-en.png`](ui/state-empty-iphone16-portrait-light-en.png) | state scenario: empty | iPhone 16 | portrait | light | en | empty |
+| [`state-error-iphone16-portrait-light-en.png`](ui/state-error-iphone16-portrait-light-en.png) | state scenario: error | iPhone 16 | portrait | light | en | error |
+| [`state-success-iphone16-portrait-light-en.png`](ui/state-success-iphone16-portrait-light-en.png) | state scenario: success | iPhone 16 | portrait | light | en | success |
+| [`state-loading-iphone16-portrait-dark-vi.png`](ui/state-loading-iphone16-portrait-dark-vi.png) | state scenario: loading | iPhone 16 | portrait | dark | vi | loading |
+| [`state-empty-iphone16-portrait-dark-vi.png`](ui/state-empty-iphone16-portrait-dark-vi.png) | state scenario: empty | iPhone 16 | portrait | dark | vi | empty |
+| [`state-error-iphone16-portrait-dark-vi.png`](ui/state-error-iphone16-portrait-dark-vi.png) | state scenario: error | iPhone 16 | portrait | dark | vi | error |
+| [`state-success-iphone16-portrait-dark-vi.png`](ui/state-success-iphone16-portrait-dark-vi.png) | state scenario: success | iPhone 16 | portrait | dark | vi | success |
+| [`notfound-iphone16-portrait-dark-vi.png`](ui/notfound-iphone16-portrait-dark-vi.png) | not found | iPhone 16 | portrait | dark | vi | error |
+| [`home-iphone16-portrait-light-en-text200.png`](ui/home-iphone16-portrait-light-en-text200.png) | home at 200% text | iPhone 16 | portrait | light | en | success · 200% |
+
+Ảnh bản release (không có khung thiết bị, thanh công cụ hay gallery): [`ui/release-home-desktop-1100x940.png`](ui/release-home-desktop-1100x940.png), [`ui/release-gallery-route-is-not-found.png`](ui/release-gallery-route-is-not-found.png).
+
+### Mở trên iPhone (T04, chưa thực hiện)
+
+1. Máy chạy Flutter và iPhone cùng Wi-Fi. Chạy `scripts\preview.ps1 -Lan`; script in `http://<IP-LAN>:8080` và mã QR trong terminal; gallery trong app hiển thị cùng URL/QR ở thẻ "Open on a phone".
+2. Khi Windows hỏi quyền cho Flutter/Dart, chỉ chọn mạng **Private**. Script không đổi Firewall, không mở port trên router.
+3. Quét QR bằng camera iPhone hoặc gõ URL vào Safari. Ghi ngày, kiểu máy, iOS và kết quả vào mục này. Nhấn `q` khi xong.
+
+Đã kiểm tra: phần in URL/QR bằng `-DryRun` (không bind port); QR dùng cùng thư viện `qr` với thẻ trong app. Chưa kiểm tra: chạy thật ở `0.0.0.0`, truy cập từ máy khác, độ đọc được của QR bằng camera iPhone.
+
+## Giới hạn và việc chỉ owner xác nhận được
+
+- **T04** cần iPhone thật. **T07** cần owner xem ảnh và preview rồi duyệt; chưa có nên SPEC chưa DONE.
+- Kiểm chứng trên một máy Windows và runner Ubuntu của GitHub; chưa thử trên máy hoàn toàn mới. `latency_ms` của worker là một lần đo, không phải benchmark.
+- Chỉ build web. APK và iOS chưa build ở CI (cần Android SDK, macOS runner; ngoài phạm vi đã làm). Font Inter chưa đóng gói, app dùng font mặc định của Flutter Web, khác với DESIGN (đề xuất, chưa chốt).
+- `frontend/README.md` vẫn ghi "No code generated yet" vì owner yêu cầu giữ nguyên file này; cần owner xác nhận có cập nhật sau.
+- `device_preview` dùng bản vá cục bộ cho tới khi upstream phát hành bản build được trên Flutter 3.50.
+- Nút bật thanh công cụ (48 px, chỉ ở bản debug) che một phần góc trên bên phải màn hình.
 
 ## Bàn giao
 
-- Bước 1–3 (công cụ, khởi tạo local, backend) có bằng chứng ở trên. Bước 4 (app shell Flutter, UI Preview) và bước 5 (CI, release smoke, ảnh, README chạy từ máy sạch) **chưa làm**. T01–T07 chưa có ID nào PASS.
-- Bước kế tiếp: tạo `frontend/` bằng Flutter 3.50.3 (xác nhận Hot Reload trên web-server), `device_preview` với `enabled: kDebugMode`, gallery debug, helper URL LAN và QR; sau đó `.github/workflows/` và README.
-- Phiên làm việc này có hai phiên Claude Code cùng sửa một checkout trong khoảng 01:53–02:10. Phiên thứ hai (PID 16108) đã được dừng theo chỉ đạo của owner. Các file nó tạo đã được rà soát, sửa và kiểm chứng như trên.
+- Bước 1–5 đã làm. T01, T02, T03, T05, T06 PASS (T01, T05, T06 có giới hạn ghi ở trên); **T04 và T07 NOT PASS** vì cần iPhone thật và owner duyệt UI.
+- SPEC-001 chuyển sang `IN_REVIEW`, trạng thái UI `PENDING OWNER REVIEW`. Không đánh dấu DONE, không bắt đầu SPEC-002.
+- Bước kế tiếp cho owner: chạy `scripts\preview.ps1`, xem ảnh trong `ui/`, thử trên iPhone (T04) rồi duyệt hoặc ghi phản hồi UI. Sau đó cập nhật STATUS.
+- Phiên làm việc đầu tiên có hai phiên Claude Code cùng sửa một checkout trong khoảng 01:53–02:10. Phiên thứ hai (PID 16108) đã được dừng theo chỉ đạo của owner. Các file nó tạo đã được rà soát, sửa và kiểm chứng như trên.

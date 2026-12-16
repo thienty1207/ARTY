@@ -44,22 +44,40 @@ Theo [ADR-022](docs/DECISIONS.md#adr-022), ưu tiên thư viện đáp ứng yê
 | Duyệt thiết kế | [DESIGN](docs/DESIGN.md) · [UI-REVIEW](docs/UI-REVIEW.md) |
 | Tra cứu theo thư mục | [Frontend](frontend/README.md) · [Backend](backend/README.md) · [Tests](tests/README.md) · [Mẫu nghiệm thu](tests/EVIDENCE-TEMPLATE.md) |
 
-## UI Preview (được thiết lập trong SPEC-001)
-Mục tiêu là xem app Flutter trên Brave bằng Flutter Web, đổi nhanh preset thiết bị iPhone/Android/tablet, xoay màn hình, Light/Dark, tiếng Anh/Việt và cỡ chữ. Preview có màn hình mẫu cho các trạng thái loading, empty, error và success, dùng dữ liệu synthetic.
-
-Sau khi SPEC-001 tạo Flutter app, chạy từ thư mục app:
+## UI Preview (SPEC-001)
+Xem app Flutter trên Brave bằng Flutter Web: thanh công cụ nổi trong app đổi preset thiết bị (iPhone SE/16, Pixel 10, Galaxy S25, iPad Air 11", Galaxy Tab S11), xoay dọc/ngang, Light/Dark, English/Tiếng Việt và cỡ chữ 80–200%. Màn hình gallery có các trạng thái loading, empty, error và success dùng dữ liệu synthetic với fake repository. Trạng thái UI chờ owner duyệt nằm trong [STATUS](docs/STATUS.md).
 
 ```powershell
-flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8080
+scripts\preview.ps1            # Brave trên máy này, http://localhost:8080
+scripts\preview.ps1 -Lan       # thêm iPhone/Android cùng Wi-Fi: in URL LAN và mã QR
+scripts\preview.ps1 -Lan -DryRun   # chỉ in URL, QR và lệnh; không chạy gì, không mở port
 ```
 
-Mở URL localhost do Flutter in ra trong Brave. Trên iPhone cùng Wi-Fi, mở `http://<IP-LAN-của-máy-chạy-Flutter>:8080` hoặc quét QR của preview helper. Nếu không truy cập được, cho phép Flutter qua Windows Firewall trên mạng Private. Tắt server khi không review. Không dùng port này như server production.
+Lệnh tương đương chạy trực tiếp từ `frontend/` là `flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8080` (SDK đã kiểm chứng: Flutter 3.50.3 / Dart 3.14.3). Trong cửa sổ đó: `r` = Hot Reload (giữ state), `R` = Hot Restart (xóa state), `q` = thoát. Refresh trình duyệt cũng xóa state. Màn hình Preview gallery → "State probe" có hai bộ đếm dùng để tự kiểm tra điều này; bằng chứng đã chạy nằm ở [báo cáo S001](tests/evidence/SPEC-001/README.md).
 
-Web Hot Reload cần Flutter 3.35 trở lên. Flutter `web-server` hỗ trợ debug giới hạn, vì vậy SPEC-001 phải kiểm chứng Hot Reload trực tiếp trên Brave và ghi phiên bản SDK đã chốt. Device Preview là mô phỏng layout, safe area, platform, orientation, brightness, locale và text scale. Nó không mô phỏng camera, hiệu năng, decoder hay hành vi native. Mở trên iPhone qua LAN là bản web chạy trong browser. Kiểm thử native vẫn cần thiết bị thật.
+- Chế độ mặc định chỉ nghe ở `localhost`. `-Lan` nghe ở `0.0.0.0` và chỉ in địa chỉ IP riêng (10.x, 172.16–31.x, 192.168.x) của máy. Script không mở port trên router, không đổi Windows Firewall và không đưa gì lên Internet. Nếu Windows hỏi quyền cho Flutter/Dart, chỉ chọn mạng Private. Nhấn `q` khi review xong. Không commit URL LAN hoặc mã QR, không chụp màn hình có thẻ LAN.
+- Preview chỉ có trong bản debug. Bản release không chứa Device Preview, thanh công cụ, gallery, route `/__preview/...` hay dữ liệu mẫu; kiểm tra bằng `scripts/check_release_build.py` (xem bên dưới) và CI.
+- Device Preview mô phỏng kích thước, safe area, hướng, độ sáng, ngôn ngữ và cỡ chữ. Nó không mô phỏng camera, hiệu năng, decoder hay hành vi native, nên bản web trên iPhone không thay cho kiểm thử app native trên thiết bị thật.
+- `device_preview` 3.0.0 chưa build được trên Flutter 3.50, nên bản vá một dòng của upstream được đặt trong `frontend/third_party/device_preview` ([lý do và khi nào gỡ](frontend/third_party/device_preview/PATCH.md)).
 
-Thanh preview chỉ xuất hiện trong debug. Release production phải không có Device Preview, screen gallery hoặc preview controls. Mỗi SPEC làm đổi UI lưu ảnh thật và hướng dẫn chạy preview trong `tests/evidence/SPEC-NNN/ui/`, rồi chờ owner duyệt trước khi đánh dấu DONE. Quy trình chi tiết ở [UI-REVIEW](docs/UI-REVIEW.md).
+Mỗi SPEC làm đổi UI lưu ảnh thật và hướng dẫn chạy preview trong `tests/evidence/SPEC-NNN/ui/`, rồi chờ owner duyệt trước khi đánh dấu DONE. Quy trình chi tiết ở [UI-REVIEW](docs/UI-REVIEW.md).
 
-## Getting started — sau SPEC-001
-Yêu cầu dự kiến gồm Git, Flutter stable + Android SDK, uv, Docker Compose và FFmpeg/FFprobe. S001 chọn phiên bản Python sau khi đối chiếu 3.12 và 3.14 với thư viện video trên Linux. Build iOS cần macOS/Xcode hoặc macOS cloud runner và signing. Android-first testing không có nghĩa bỏ hỗ trợ iOS.
+## Getting started (đã kiểm chứng trong SPEC-001)
+Yêu cầu: Git, [uv](https://docs.astral.sh/uv/) (đã dùng 0.13.15, tự tải CPython 3.14 theo `backend/uv.lock`), Docker Desktop hoặc Docker Engine có Compose v2 (Linux containers), Flutter stable 3.50.3 (thêm `flutter\bin` vào `PATH`) và Brave hoặc Chrome để xem preview. FFmpeg không cần cho S001. Build iOS cần macOS/Xcode và signing nên chưa nằm trong S001. Không cần GPU, domain, server hay API key: test dùng fake adapters và dữ liệu synthetic. Không commit credentials hoặc video khách hàng.
 
-SPEC-001 phải tạo lockfiles, env example, scripts chạy local, migrations, CI và hướng dẫn lệnh thực tế tại đây. Chưa có các file đó nên không cung cấp lệnh giả định là chạy được. Không cần mua GPU, domain, server hoặc API key để chạy test doubles. Không commit credentials/video khách hàng. Chi phí production, phí store và AI phải được owner duyệt.
+| Việc | Lệnh (từ thư mục gốc, trừ khi ghi khác) |
+|---|---|
+| Cài môi trường backend khóa theo lockfile | `uv sync --locked` (trong `backend/`) |
+| Chạy stack phát triển: API, worker, PostgreSQL, Redis | `docker compose up -d --build` |
+| Kiểm tra | `curl -i http://127.0.0.1:8000/healthz`, `/readyz` (port chỉ mở trên `127.0.0.1`) |
+| Dừng, giữ dữ liệu / chạy lại | `docker compose stop` / `docker compose start` |
+| Gỡ container, giữ volume dữ liệu | `docker compose down` (không dùng `-v` nếu muốn giữ dữ liệu) |
+| Tất cả cổng chất lượng backend trong stack tạm | `uv run --no-project python scripts/test_backend.py` |
+| Stack phát triển có chạy đúng không (project tạm) | `uv run --no-project python scripts/smoke_backend_stack.py` |
+| Test không đụng dữ liệu phát triển | `uv run --no-project python scripts/verify_test_isolation.py` |
+| Flutter: phân tích, test | `flutter pub get`, `flutter analyze`, `flutter test` (trong `frontend/`) |
+| Flutter: build web debug và release | `flutter build web --debug --output build/web-debug` và `flutter build web --release --output build/web-release` |
+| Bản release không có preview | `python scripts/check_release_build.py --release frontend/build/web-release --debug frontend/build/web-debug` |
+| Xem app | `scripts\preview.ps1` |
+
+Tra một request lỗi: mọi response có header `X-Request-ID` (lỗi lặp lại ở `error.request_id`); chạy `docker compose logs api worker | findstr <request_id>` (PowerShell) hoặc `grep` để lấy các dòng JSON của request đó. Chi tiết, giới hạn của bộ lọc log và cách chạy API ngoài Docker ở [backend/README](backend/README.md). CI chạy các lệnh trên ở [.github/workflows/ci.yml](.github/workflows/ci.yml).

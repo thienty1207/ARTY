@@ -1,0 +1,73 @@
+{
+  "browser": "Brave (Chromium 159)",
+  "url": "http://127.0.0.1:8097/ (static release build)",
+  "checks": {
+    "homeHasProduct": true,
+    "homeNoToolbarButton": true,
+    "homeNoGalleryLink": true,
+    "galleryRouteIsNotFound": true,
+    "galleryNoGalleryTitle": true,
+    "stateRouteIsNotFound": true,
+    "noSyntheticData": true
+  },
+  "home": [
+    {
+      "role": null,
+      "label": "ARTYMaster the art of football.Foundation shell. Features arrive with later spec"
+    },
+    {
+      "role": null,
+      "label": "ARTYMaster the art of football.Foundation shell. Features arrive with later spec"
+    },
+    {
+      "role": null,
+      "label": "ARTYMaster the art of football.Foundation shell. Features arrive with later spec"
+    },
+    {
+      "role": null,
+      "label": "ARTYMaster the art of football.Foundation shell. Features arrive with later spec"
+    },
+    {
+      "role": "group",
+      "label": "ARTYMaster the art of football.Foundation shell. Features arrive with later spec"
+    },
+    {
+      "role": null,
+      "label": "Master the art of football."
+    },
+    {
+      "role": null,
+      "label": "Foundation shell. Features arrive with later specifications."
+    }
+  ],
+  "gallery": [
+    {
+      "role": null,
+      "label": "Page not foundThis address does not exist in the app.Back to home"
+    },
+    {
+      "role": null,
+      "label": "Page not foundThis address does not exist in the app.Back to home"
+    },
+    {
+      "role": null,
+      "label": "Page not foundThis address does not exist in the app.Back to home"
+    },
+    {
+      "role": null,
+      "label": "Page not foundThis address does not exist in the app.Back to home"
+    },
+    {
+      "role": null,
+      "label": "Page not found"
+    },
+    {
+      "role": null,
+      "label": "This address does not exist in the app."
+    },
+    {
+      "role": "button",
+      "label": "Back to home"
+    }
+  ]
+}

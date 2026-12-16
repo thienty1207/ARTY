@@ -1,0 +1,174 @@
+[
+  {
+    "file": "toolbar-open-iphone16-portrait-light-en-home.png",
+    "screen": "home + preview toolbar",
+    "device": "iPhone 16 (auto on wide window)",
+    "orientation": "portrait",
+    "theme": "light",
+    "locale": "en",
+    "state": "success"
+  },
+  {
+    "file": "home-iphone16-portrait-light-en.png",
+    "screen": "home",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "light",
+    "locale": "en",
+    "state": "success"
+  },
+  {
+    "file": "home-iphone16-portrait-dark-vi.png",
+    "screen": "home",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "dark",
+    "locale": "vi",
+    "state": "success"
+  },
+  {
+    "file": "home-iphonese-portrait-dark-vi.png",
+    "screen": "home",
+    "device": "iPhone SE (3rd gen)",
+    "orientation": "portrait",
+    "theme": "dark",
+    "locale": "vi",
+    "state": "success"
+  },
+  {
+    "file": "home-iphonese-landscape-dark-vi.png",
+    "screen": "home",
+    "device": "iPhone SE (3rd gen)",
+    "orientation": "landscape",
+    "theme": "dark",
+    "locale": "vi",
+    "state": "success"
+  },
+  {
+    "file": "home-pixel10-portrait-light-en.png",
+    "screen": "home",
+    "device": "Pixel 10",
+    "orientation": "portrait",
+    "theme": "light",
+    "locale": "en",
+    "state": "success"
+  },
+  {
+    "file": "home-ipadair11-portrait-light-en.png",
+    "screen": "home",
+    "device": "iPad Air 11\" (M2)",
+    "orientation": "portrait",
+    "theme": "light",
+    "locale": "en",
+    "state": "success"
+  },
+  {
+    "file": "home-ipadair11-landscape-light-en.png",
+    "screen": "home",
+    "device": "iPad Air 11\" (M2)",
+    "orientation": "landscape",
+    "theme": "light",
+    "locale": "en",
+    "state": "success"
+  },
+  {
+    "file": "gallery-iphone16-portrait-light-en.png",
+    "screen": "preview gallery (debug only)",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "light",
+    "locale": "en",
+    "state": "success"
+  },
+  {
+    "file": "state-loading-iphone16-portrait-light-en.png",
+    "screen": "state scenario: loading",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "light",
+    "locale": "en",
+    "state": "loading"
+  },
+  {
+    "file": "state-empty-iphone16-portrait-light-en.png",
+    "screen": "state scenario: empty",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "light",
+    "locale": "en",
+    "state": "empty"
+  },
+  {
+    "file": "state-error-iphone16-portrait-light-en.png",
+    "screen": "state scenario: error",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "light",
+    "locale": "en",
+    "state": "error"
+  },
+  {
+    "file": "state-success-iphone16-portrait-light-en.png",
+    "screen": "state scenario: success",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "light",
+    "locale": "en",
+    "state": "success"
+  },
+  {
+    "file": "state-loading-iphone16-portrait-dark-vi.png",
+    "screen": "state scenario: loading",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "dark",
+    "locale": "vi",
+    "state": "loading"
+  },
+  {
+    "file": "state-empty-iphone16-portrait-dark-vi.png",
+    "screen": "state scenario: empty",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "dark",
+    "locale": "vi",
+    "state": "empty"
+  },
+  {
+    "file": "state-error-iphone16-portrait-dark-vi.png",
+    "screen": "state scenario: error",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "dark",
+    "locale": "vi",
+    "state": "error"
+  },
+  {
+    "file": "state-success-iphone16-portrait-dark-vi.png",
+    "screen": "state scenario: success",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "dark",
+    "locale": "vi",
+    "state": "success"
+  },
+  {
+    "file": "notfound-iphone16-portrait-dark-vi.png",
+    "screen": "not found",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "dark",
+    "locale": "vi",
+    "state": "error"
+  },
+  {
+    "file": "home-iphone16-portrait-light-en-text200.png",
+    "screen": "home at 200% text",
+    "device": "iPhone 16",
+    "orientation": "portrait",
+    "theme": "light",
+    "locale": "en",
+    "state": "success",
+    "textScale": "200%"
+  }
+]

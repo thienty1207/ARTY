@@ -1,0 +1,44 @@
+{
+  "results": {
+    "initial": {
+      "label": "Source label: build A\nWidget state count: 0\nRiverpod state count: 0\nIncrement both\nHot Reload keeps both counts. Hot Restart or a browser refresh resets them. Show preview toolbarBackState probeSource label: build AWidget state count: 0Riverpod state count: 0Increment bothHot Reload keeps both counts. Hot Restart or a browser refresh resets them. ",
+      "local": "Widget state count: 0",
+      "provider": "Riverpod state count: 0"
+    },
+    "afterClicks": {
+      "label": "Source label: build A\nWidget state count: 3\nRiverpod state count: 3\nIncrement both\nHot Reload keeps both counts. Hot Restart or a browser refresh resets them. Show preview toolbarBackState probeSource label: build AWidget state count: 3Riverpod state count: 3Increment bothHot Reload keeps both counts. Hot Restart or a browser refresh resets them. ",
+      "local": "Widget state count: 3",
+      "provider": "Riverpod state count: 3"
+    },
+    "afterHotReload": {
+      "label": "Source label: build B\nWidget state count: 3\nRiverpod state count: 3\nIncrement both\nHot Reload keeps both counts. Hot Restart or a browser refresh resets them. Show preview toolbarBackState probeSource label: build BWidget state count: 3Riverpod state count: 3Increment bothHot Reload keeps both counts. Hot Restart or a browser refresh resets them. ",
+      "local": "Widget state count: 3",
+      "provider": "Riverpod state count: 3"
+    },
+    "afterHotRestart": {
+      "label": "Source label: build B\nWidget state count: 0\nRiverpod state count: 0\nIncrement both\nHot Reload keeps both counts. Hot Restart or a browser refresh resets them. Show preview toolbarBackState probeSource label: build BWidget state count: 0Riverpod state count: 0Increment bothHot Reload keeps both counts. Hot Restart or a browser refresh resets them. ",
+      "local": "Widget state count: 0",
+      "provider": "Riverpod state count: 0"
+    },
+    "beforeRefresh": {
+      "label": "Source label: build B\nWidget state count: 2\nRiverpod state count: 2\nIncrement both\nHot Reload keeps both counts. Hot Restart or a browser refresh resets them. Show preview toolbarBackState probeSource label: build BWidget state count: 2Riverpod state count: 2Increment bothHot Reload keeps both counts. Hot Restart or a browser refresh resets them. ",
+      "local": "Widget state count: 2",
+      "provider": "Riverpod state count: 2"
+    },
+    "afterRefresh": {
+      "label": "Source label: build B\nWidget state count: 0\nRiverpod state count: 0\nIncrement both\nHot Reload keeps both counts. Hot Restart or a browser refresh resets them. Show preview toolbarBackState probeSource label: build BWidget state count: 0Riverpod state count: 0Increment bothHot Reload keeps both counts. Hot Restart or a browser refresh resets them. ",
+      "local": "Widget state count: 0",
+      "provider": "Riverpod state count: 0"
+    }
+  },
+  "log": [
+    "flutter web-server is up",
+    "brave: 159.0.8154.59",
+    "initial: {\"label\":\"Source label: build A\\nWidget state count: 0\\nRiverpod state count: 0\\nIncrement both\\nHot Reload keeps both counts. Hot Restart or a browser refresh resets them. Show preview toolbarBackState probeSource label: build AWidget state count: 0Riverpod state count: 0Increment bothHot Reload keeps both counts. Hot Restart or a browser refresh resets them. \",\"local\":\"Widget state count: 0\",\"provider\":\"Riverpod state count: 0\"}",
+    "after 3 clicks: {\"label\":\"Source label: build A\\nWidget state count: 3\\nRiverpod state count: 3\\nIncrement both\\nHot Reload keeps both counts. Hot Restart or a browser refresh resets them. Show preview toolbarBackState probeSource label: build AWidget state count: 3Riverpod state count: 3Increment bothHot Reload keeps both counts. Hot Restart or a browser refresh resets them. \",\"local\":\"Widget state count: 3\",\"provider\":\"Riverpod state count: 3\"}",
+    "after HOT RELOAD: {\"label\":\"Source label: build B\\nWidget state count: 3\\nRiverpod state count: 3\\nIncrement both\\nHot Reload keeps both counts. Hot Restart or a browser refresh resets them. Show preview toolbarBackState probeSource label: build BWidget state count: 3Riverpod state count: 3Increment bothHot Reload keeps both counts. Hot Restart or a browser refresh resets them. \",\"local\":\"Widget state count: 3\",\"provider\":\"Riverpod state count: 3\"}",
+    "after HOT RESTART: {\"label\":\"Source label: build B\\nWidget state count: 0\\nRiverpod state count: 0\\nIncrement both\\nHot Reload keeps both counts. Hot Restart or a browser refresh resets them. Show preview toolbarBackState probeSource label: build BWidget state count: 0Riverpod state count: 0Increment bothHot Reload keeps both counts. Hot Restart or a browser refresh resets them. \",\"local\":\"Widget state count: 0\",\"provider\":\"Riverpod state count: 0\"}",
+    "before refresh: {\"label\":\"Source label: build B\\nWidget state count: 2\\nRiverpod state count: 2\\nIncrement both\\nHot Reload keeps both counts. Hot Restart or a browser refresh resets them. Show preview toolbarBackState probeSource label: build BWidget state count: 2Riverpod state count: 2Increment bothHot Reload keeps both counts. Hot Restart or a browser refresh resets them. \",\"local\":\"Widget state count: 2\",\"provider\":\"Riverpod state count: 2\"}",
+    "after BROWSER REFRESH: {\"label\":\"Source label: build B\\nWidget state count: 0\\nRiverpod state count: 0\\nIncrement both\\nHot Reload keeps both counts. Hot Restart or a browser refresh resets them. Show preview toolbarBackState probeSource label: build BWidget state count: 0Riverpod state count: 0Increment bothHot Reload keeps both counts. Hot Restart or a browser refresh resets them. \",\"local\":\"Widget state count: 0\",\"provider\":\"Riverpod state count: 0\"}"
+  ]
+}
