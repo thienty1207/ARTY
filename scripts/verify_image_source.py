@@ -1,7 +1,7 @@
 """Check that a backend image contains exactly the application source of the working tree.
 
     uv run --no-project python scripts/verify_image_source.py IMAGE \
-        --target api|worker|dev [--output FILE]
+        --target api|worker|dev [--output FILE] [--source DIR] [--strict-eol]
 
 `verify_image_lock.py` proves an image's dependencies match uv.lock; it cannot see stale application
 code. This hashes every file the Dockerfile target copies (see app/tools/image_source.py) inside the
@@ -27,7 +27,7 @@ def load_module():
     spec = importlib.util.spec_from_file_location("image_source", MODULE)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    sys.modules["image_source"] = module  # dataclass-free, but keeps tracebacks readable
+    sys.modules["image_source"] = module
     spec.loader.exec_module(module)
     return module
 
@@ -48,6 +48,14 @@ def main() -> int:
     parser.add_argument("image")
     parser.add_argument("--target", required=True, choices=("api", "worker", "dev"))
     parser.add_argument("--output")
+    parser.add_argument(
+        "--source", type=Path, default=BACKEND, help="tree to compare with (default: backend/)"
+    )
+    parser.add_argument(
+        "--strict-eol",
+        action="store_true",
+        help="also fail when files differ only in line endings (CI checkouts are LF)",
+    )
     options = parser.parse_args()
 
     module = load_module()
@@ -86,7 +94,7 @@ def main() -> int:
         print("the image returned no readable file list", file=sys.stderr)
         return 1
 
-    expected = module.snapshot(BACKEND, options.target)
+    expected = module.snapshot(options.source, options.target)
     report = {
         "image": options.image,
         "image_id": image_id[:19],
@@ -94,6 +102,8 @@ def main() -> int:
         "target": options.target,
         **module.compare(expected, actual),
     }
+    if options.strict_eol and report["eol_only"]:
+        report["ok"] = False
     text = json.dumps(report, indent=2)
     if options.output:
         Path(options.output).write_text(text + "\n", encoding="utf-8")

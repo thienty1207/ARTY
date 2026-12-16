@@ -114,8 +114,8 @@ def test_missing_container_metadata_fails_clearly() -> None:
 
 
 def test_brand_padding_is_ignored_but_a_look_alike_is_not() -> None:
-    assert verify(decoded(brand="qt  "))  # padded as stored
-    assert verify(decoded(brand="qt"))  # unpadded
+    for brand in ("qt  ", "qt"):  # padded as stored, and unpadded
+        assert verify(decoded(brand=brand))["container"]["major_brand"] == "qt"
     with pytest.raises(AssertionError, match="major_brand"):
         verify(decoded(brand="qt2"))
 
@@ -143,7 +143,7 @@ def test_wrong_stream_count_fails() -> None:
 def test_frames_out_of_order_fail() -> None:
     data = decoded()
     data["means"] = list(reversed(data["means"]))
-    with pytest.raises(AssertionError, match="frame"):
+    with pytest.raises(AssertionError, match=r"frame \d+ mean"):
         verify(data)
 
 

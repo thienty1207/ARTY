@@ -20,7 +20,7 @@ Trạng thái dùng: PASS, FAIL, LIMITED, NOT RUN, PENDING VERIFICATION, BLOCKED
 | P3-08 | Khởi tạo project tự động | PASS một phần, xem mục riêng | mục khởi tạo dưới đây |
 | P3-09 | Đồng bộ tài liệu | PASS | STATUS và các README |
 | P3-10 | Hồi quy cuối | PASS | mục Hồi quy |
-| P3-11 | GitHub và CI | xem dòng Handoff log và mục K của báo cáo bàn giao | |
+| P3-11 | GitHub và CI | xem dòng Handoff log trong `docs/STATUS.md` | |
 
 ## P3-01, P3-02: launcher PostgreSQL MCP (ngoài Git)
 
@@ -70,20 +70,20 @@ thiếu metadata, brand giống nhưng khác, timestamp, pix_fmt, kích thước
 ## P3-04: image khớp mã nguồn
 
 `scripts/verify_image_source.py IMAGE --target api|worker|dev` băm mọi file runtime trong image và so với `backend/` (CRLF→LF cho file
-văn bản, nhị phân byte đúng), báo thiếu/thừa/đổi/chỉ-khác-EOL, từ chối so sánh rỗng. CI chạy cho image api và worker sau bước build.
+văn bản, nhị phân byte đúng), báo thiếu/thừa/đổi/chỉ-khác-EOL, từ chối so sánh rỗng. CI chạy cho image api và worker sau bước build, với `--strict-eol` (checkout CI là LF, nên khác biệt chỉ ở EOL cũng là lỗi; trên máy Windows chế độ mặc định chỉ liệt kê). Bước CI cuối còn chạy **bằng chứng âm tính**: so sánh với bản sao `backend/` bị sửa một file phải thoát 1 (đã chạy cục bộ: `changed: app/__init__.py`, exit 1). Image dev không được CI dựng, nên chỉ kiểm cục bộ.
 
 | Image | ID | Mã nguồn | Lock | ELF thiếu thư viện | UID |
 |---|---|---|---|---|---|
 | `arty-api:latest` (trước, cũ) | `88493c7fe80c` | **FAIL**: `runtime_check.py`, `video_checks.py` đổi, thiếu `image_source.py` | | | |
 | `arty-worker:latest` (trước, cũ) | `bc4d18ea4799` | **FAIL**: như trên | | | |
-| `arty-api:latest` | `e496eb831694` | 36/36 PASS | 39/39 | 0 / 33 | 10001 |
-| `arty-migrate:latest` | `f829e0bf69fe` | 36/36 PASS | 39/39 | 0 / 33 | 10001 |
-| `arty-worker:latest` | `ffe096c8c2d5` | 32/32 PASS | 59/59 | 0 / 265 | 10001 |
+| `arty-api:latest` | `ca66f3c9bcd1` | 36/36 PASS | 39/39 | 0 / 33 | 10001 (`--expect-uid`) |
+| `arty-migrate:latest` | `c037b44a09e7` | 36/36 PASS | 39/39 | 0 / 33 | 10001 (`--expect-uid`) |
+| `arty-worker:latest` | `e2a85f34dee9` | 32/32 PASS | 59/59 | 0 / 265 | 10001 (gate `asserted: true` và `--expect-uid`) |
 | `arty-test-worker:local` | `bed134a2f378` | 32/32 PASS | | | |
 | `arty-test-check:local` (dev) | `25f551cf9d79` | 77/77 PASS | 71/71 | 0 / 266 | 0 (root, theo thiết kế) |
 
-UID: Dockerfile đặt `ARTY_EXPECTED_UID=10001` ở stage worker; cổng video có kiểm tra `runtime_uid` (worker thật: `asserted: true`);
-image dev không khai báo nên chỉ báo cáo. `audit_native_libs.py` dùng `app/tools/ldd_report.py`: ldd thoát khác 0, in rỗng hoặc
+UID: Dockerfile dùng một `ARG ARTY_UID=10001` cho cả `useradd` và `ARTY_EXPECTED_UID` của stage worker; cổng video có kiểm tra `runtime_uid` (worker thật: `asserted: true`);
+image dev không khai báo nên chỉ báo cáo. `audit_native_libs.py --expect-uid 10001` kiểm UID của image api, migrate và worker (CI chạy cho api và worker; negative: `--expect-uid 0` trên image api thoát 1). `audit_native_libs.py` dùng `app/tools/ldd_report.py`: ldd thoát khác 0, in rỗng hoặc
 dòng lạ bị coi là lỗi của chính cuộc kiểm tra, không còn tính là sạch; exit 1 cả khi không có `--fail-on-missing`.
 Smoke của Codex (`arty_worker_smoke.py`): 11 PASS, 0 FAIL, 1 INFO. Không xoá image cũ nào.
 
@@ -119,7 +119,7 @@ máy chủ fixture đã dừng bằng PID của chính nó. Ba thư mục `playw
 | Kiểm tra | Kết quả |
 |---|---|
 | Ruff check/format, Pyright (backend, scripts) | sạch, 0 lỗi |
-| `pytest -m "not integration"` trên host | 138 passed, 9 skipped (9 cần extra `worker`, chạy trong image) |
+| `pytest -m "not integration"` trên host | 146 passed, 9 skipped (9 cần extra `worker`, chạy trong image) |
 | `scripts/test_backend.py` (Linux) | 174 passed, 1 skipped; cổng video 19 PASS, 0 FAIL, 2 INFO |
 | `smoke_backend_stack.py` | 13/13 |
 | `verify_test_isolation.py` | 17/17, volume `arty_*` không đổi |
@@ -132,3 +132,24 @@ Chuỗi công cụ (phiên bản đo ngày 16/12/2026): Claude Code 2.1.348, RTK
 Node 26.15.0, Playwright CLI 0.1.26, Flutter 3.50.3, Dart 3.14.3, Pyright 1.1.414, Ruff 0.17.7.
 Hook `PreToolUse` cho `Bash`, status line kiểu `command`, năm plugin bật (context7, dart-and-flutter, graphify, mattpocock-skills, pyright-lsp).
 Graphify: chỉ mục ở `073f1b7`, cũ hơn HEAD `dc3952e` lúc đo (index phía máy chủ, không tự làm mới được từ đây).
+
+## Rà soát bằng skill `code-review` (hai trục, sub-agent chỉ đọc)
+
+Rà `dc3952e...HEAD` bằng hai sub-agent chỉ đọc (Standards, Spec). Em kiểm lại từng phát hiện trong mã trước khi sửa.
+
+| Phát hiện | Xử lý |
+|---|---|
+| Thiếu dòng Handoff log và STATUS | Đã thêm (commit tài liệu cuối) |
+| Test UID tautological (`"0" in error`) | Sửa: so khớp toàn bộ thông điệp |
+| Test UID sai định dạng chỉ kiểm `ok is False` | Sửa: kiểm thông điệp nêu `ARTY_EXPECTED_UID` |
+| `assert verify(...)` luôn đúng, pattern `"frame"` lỏng | Sửa: kiểm `major_brand` trả về, pattern `frame \d+ mean` |
+| UID 10001 lặp ở hai chỗ trong Dockerfile | Sửa: một `ARG ARTY_UID` |
+| Không có kiểm UID cho api/migrate | Sửa: `audit_native_libs.py --expect-uid`, CI chạy |
+| Không có bằng chứng âm tính trong CI | Sửa: `--source` và bước CI phải thấy exit 1 |
+| Chuẩn hoá CRLF che giấu khác biệt EOL | Sửa: `--strict-eol` cho CI (mặc định vẫn lỏng trên Windows vì checkout là CRLF) |
+| `line_is_static`, chú thích sai ở `verify_image_source.py` | Gộp, xoá |
+| NamedTuple thay cho `list[str]`, `dict[str, object]` (Primitive Obsession); trùng mẫu gửi module vào container giữa hai script | **Không sửa** (judgement call, ngoài phạm vi sửa lỗi) |
+| `except A, B:` (PEP 758) khó đọc | **Không sửa**: là đầu ra của `ruff format` trên Python 3.14 đã ghim |
+| Nút toolbar xuất hiện chậm một khung hình là thay đổi UI | Ghi nhận ở STATUS cho Owner xem lại theo UI-REVIEW; chưa duyệt lại |
+| Test Dart chỉ khoá "chip chưa có ở khung hình đầu", không khoá cơ chế focus | **Chấp nhận**, đã mô tả trung thực trong điều tra |
+| `isom`/`qt` gắn với brand PyAV ghi cho fixture tổng hợp | Chấp nhận (đã ghi chú trong mã) |

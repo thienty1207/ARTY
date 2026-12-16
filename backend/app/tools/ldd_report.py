@@ -38,8 +38,4 @@ def interpret_ldd(returncode: int, stdout: str, stderr: str) -> dict[str, object
             missing.append(found.group("name"))
         elif not _VDSO.match(line) and problem is None:
             problem = f"unparsed ldd line: {line[:60]}"
-    return {"missing": missing, "problem": problem, "static": line_is_static(lines)}
-
-
-def line_is_static(lines: list[str]) -> bool:
-    return lines == ["statically linked"]
+    return {"missing": missing, "problem": problem, "static": lines == ["statically linked"]}

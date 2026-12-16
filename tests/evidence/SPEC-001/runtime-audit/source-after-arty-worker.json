@@ -1,7 +1,7 @@
 {
   "image": "arty-worker:latest",
-  "image_id": "sha256:ffe096c8c2d5",
-  "image_bytes": 1511064560,
+  "image_id": "sha256:e2a85f34dee9",
+  "image_bytes": 1511064886,
   "target": "worker",
   "expected_files": 32,
   "image_files": 32,

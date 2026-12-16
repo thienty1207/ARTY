@@ -29,7 +29,10 @@ ENV ARTY_PYTHON_VERSION=${PYTHON_VERSION} \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:$PATH"
-RUN useradd --system --uid 10001 --create-home arty
+ARG ARTY_UID=10001
+RUN useradd --system --uid ${ARTY_UID} --create-home arty
+# Inherited by later stages, so the worker can declare the uid it must run as.
+ENV ARTY_UID=${ARTY_UID}
 WORKDIR /app
 
 FROM runtime AS api
@@ -57,7 +60,7 @@ COPY --from=worker-venv /opt/venv /opt/venv
 COPY app ./app
 USER arty
 # The video gate (app.tools.check_video_libs) fails if the worker does not run as this user.
-ENV ARTY_EXPECTED_UID=10001
+ENV ARTY_EXPECTED_UID=${ARTY_UID}
 CMD ["celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=INFO"]
 
 # Test image: run as root so tools can write caches; never deployed.

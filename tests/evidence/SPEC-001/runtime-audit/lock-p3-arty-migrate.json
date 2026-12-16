@@ -1,7 +1,7 @@
 {
   "image": "arty-migrate:latest",
-  "image_id": "sha256:f829e0bf69fe",
-  "image_bytes": 311314999,
+  "image_id": "sha256:c037b44a09e7",
+  "image_bytes": 311315166,
   "group": "api",
   "python": "3.14.11",
   "locked_packages": 39,

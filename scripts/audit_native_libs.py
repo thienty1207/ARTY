@@ -3,6 +3,7 @@
 Usage:
     python scripts/audit_native_libs.py IMAGE [--venv /opt/venv] [--allow LIB ...]
                                               [--output FILE.json] [--fail-on-missing]
+                                              [--expect-uid N]
 
 Runs ``ldd`` over every ELF file under the venv inside a throwaway container (no network, no
 mounts, read-only root) as the image's own user, and lists each missing library with the files
@@ -95,6 +96,11 @@ def main() -> int:
     parser.add_argument("--allow", nargs="*", default=[], help="missing libraries to accept")
     parser.add_argument("--output")
     parser.add_argument("--fail-on-missing", action="store_true")
+    parser.add_argument(
+        "--expect-uid",
+        type=int,
+        help="fail unless the image runs as this uid (api and worker: 10001)",
+    )
     options = parser.parse_args()
 
     report = audit(options.image, options.venv)
@@ -109,6 +115,9 @@ def main() -> int:
     print(text)
     if report["problem_count"]:  # a failed ldd is a failed audit, with or without --fail-on-missing
         print(f"{report['problem_count']} ELF files could not be audited", file=sys.stderr)
+        return 1
+    if options.expect_uid is not None and report["uid"] != options.expect_uid:
+        print(f"image runs as uid {report['uid']}, expected {options.expect_uid}", file=sys.stderr)
         return 1
     if report["elf_files"] == 0:  # a scan that found nothing proves nothing
         print(f"no ELF files found under {options.venv}: nothing was audited", file=sys.stderr)

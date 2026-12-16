@@ -138,8 +138,7 @@ def test_a_worker_running_as_another_user_than_the_image_declares_fails(
     report = run_checks([Check("runtime_uid", video_checks.runtime_uid)])
     assert report["ok"] is False
     error = report["checks"]["runtime_uid"].get("error", "")
-    assert "10001" in error
-    assert "0" in error
+    assert error == "RuntimeError: running as uid 0, the image declares uid 10001"
 
 
 def test_the_declared_uid_passes(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -168,3 +167,4 @@ def test_a_malformed_declared_uid_fails(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setenv("ARTY_EXPECTED_UID", "arty")
     report = run_checks([Check("runtime_uid", video_checks.runtime_uid)])
     assert report["ok"] is False
+    assert "ARTY_EXPECTED_UID" in report["checks"]["runtime_uid"].get("error", "")

@@ -65,10 +65,16 @@ jobs:
           docker build -q --target worker -t arty-ci-worker:local backend
           uv run --no-project python scripts/verify_image_lock.py arty-ci-api:local --group api
           uv run --no-project python scripts/verify_image_lock.py arty-ci-worker:local --group worker
-          uv run --no-project python scripts/audit_native_libs.py arty-ci-api:local --fail-on-missing
-          uv run --no-project python scripts/audit_native_libs.py arty-ci-worker:local --fail-on-missing
-          uv run --no-project python scripts/verify_image_source.py arty-ci-api:local --target api
-          uv run --no-project python scripts/verify_image_source.py arty-ci-worker:local --target worker
+          uv run --no-project python scripts/audit_native_libs.py arty-ci-api:local --fail-on-missing --expect-uid 10001
+          uv run --no-project python scripts/audit_native_libs.py arty-ci-worker:local --fail-on-missing --expect-uid 10001
+          uv run --no-project python scripts/verify_image_source.py arty-ci-api:local --target api --strict-eol
+          uv run --no-project python scripts/verify_image_source.py arty-ci-worker:local --target worker --strict-eol
+          # Negative proof: the same check must FAIL against a tree with one changed file.
+          cp -r backend "$RUNNER_TEMP/backend-changed"
+          echo "# changed" >> "$RUNNER_TEMP/backend-changed/app/__init__.py"
+          if uv run --no-project python scripts/verify_image_source.py arty-ci-worker:local --target worker --source "$RUNNER_TEMP/backend-changed" > /dev/null; then
+            echo "verify_image_source.py accepted an image that differs from the source tree"; exit 1
+          fi
       - name: Images run CPython 3.14.11 (fails on any other version)
         run: |
           docker run --rm --pull never --entrypoint python arty-ci-api:local -m app.tools.check_python_version --expect "$PYTHON_VERSION"
