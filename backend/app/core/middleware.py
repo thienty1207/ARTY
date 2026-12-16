@@ -50,7 +50,8 @@ class RequestContextMiddleware:
         try:
             await self.app(scope, receive, send_with_id)
         except Exception as exc:
-            # Log type and location only: the message and locals may contain personal data.
+            # exc_info is rendered by logging.render_safe_exception: exception types and
+            # raise locations only, never the message, notes, source lines or locals.
             _log.error(
                 "request.unhandled_exception",
                 exc_type=type(exc).__name__,
