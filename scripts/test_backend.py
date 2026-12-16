@@ -4,7 +4,8 @@
     python scripts/test_backend.py -- tests/unit -k log   # only pytest, with these arguments
 
 Every run gets a random sandbox token and a unique Compose project name, and removes only that
-project afterwards (``down -v``). It never touches compose.yaml, the ``arty`` project or its volumes.
+project afterwards (``down -v``). It never touches compose.yaml, the ``arty`` project or its
+volumes.
 Standard library only.
 """
 
@@ -30,9 +31,15 @@ def compose(project: str, *args: str, token: str, check: bool = False) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    parser.add_argument("pytest_args", nargs="*", help="after `--`: run only pytest with these arguments")
-    parser.add_argument("--skip-worker-image", action="store_true", help="skip the worker-image import check")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawTextHelpFormatter
+    )
+    parser.add_argument(
+        "pytest_args", nargs="*", help="after `--`: run only pytest with these arguments"
+    )
+    parser.add_argument(
+        "--skip-worker-image", action="store_true", help="skip the worker-image import check"
+    )
     options = parser.parse_args()
 
     token = secrets.token_hex(24)
@@ -46,7 +53,14 @@ def main() -> int:
         status = compose(project, *run, token=token)
         if status == 0 and not options.pytest_args and not options.skip_worker_image:
             status = compose(
-                project, "--profile", "worker-image", "run", "--rm", "--build", "-T", "worker-libs",
+                project,
+                "--profile",
+                "worker-image",
+                "run",
+                "--rm",
+                "--build",
+                "-T",
+                "worker-libs",
                 token=token,
             )
     finally:

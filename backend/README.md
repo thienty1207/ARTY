@@ -1,6 +1,6 @@
 # ARTY backend
 
-The MVP uses one Python project for FastAPI and Celery, with separate processes and shared domain types. No code or infrastructure has been provisioned. [SPEC-001](../docs/specs/SPEC-001-FOUNDATION.md) sets up Linux containers via Docker Compose on Windows, pins dependencies and documents the local commands.
+The MVP uses one Python project for FastAPI and Celery, with separate processes and shared domain types. The S001 backend skeleton (FastAPI, Celery, Alembic, PostgreSQL, Redis, Compose) exists and runs; see "Run, test and troubleshoot (S001)" below. [SPEC-001](../docs/specs/SPEC-001-FOUNDATION.md) sets up Linux containers via Docker Compose on Windows, pins dependencies and documents the local commands.
 
 ## Python environment
 
