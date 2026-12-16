@@ -1,25 +1,25 @@
-✔ A and B register the SAME server name without sharing or overwriting credentials (6507.6643ms)
-✔ registering B again did not touch A's credential file (hash unchanged) (961.6502ms)
-✔ re-registering the same project is idempotent: unchanged, one entry, no duplicate (942.435ms)
-✔ a refused registration keeps the previous credential and registration (340.1823ms)
-✔ project A cannot register B's database (container belongs to another folder) (103.0671ms)
-✔ a project without a database is refused and nothing is created (82.5002ms)
-✔ an endpoint that is not verifiable (no compose identity) is refused (0.5845ms)
-✔ a non-local host and a production-looking name are refused (0.6788ms)
-✔ the registration is persistent: read back from ~/.claude.json and checked again (357.3707ms)
-✔ --check never writes (351.2193ms)
-✔ two sessions of one project and one session of another run side by side; exits clean up only their own (9543.6612ms)
-✔ a launcher for a project that never registered this name refuses, with no fallback credential (138.8438ms)
-✔ a launcher started from outside its project root refuses (64.7231ms)
-✔ the old flat-file registration form is refused instead of guessed at (58.8585ms)
-✔ launch: the database is not running -> a clear refusal, credential and registration kept, no fallback (3415.7395ms)
-✔ launch: the service was recreated (new container id, same labels) -> still verified (5008.2596ms)
-✔ launch: the endpoint now belongs to another project folder -> refused (6330.2532ms)
-✔ launch: the database is published on a different port than the stored one -> refused (6477.5202ms)
-✔ launch: wrong user, wrong database, wrong compose service in the metadata -> refused, nothing started (3805.548ms)
-✔ launch: metadata missing, or credential and metadata out of sync -> refused (2342.1443ms)
-✔ launch: a damaged credential is a DPAPI decrypt failure and is not echoed (2417.4392ms)
-✔ the ARTY development database container was never touched (183.0607ms)
+✔ A and B register the SAME server name without sharing or overwriting credentials (7531.5743ms)
+✔ registering B again did not touch A's credential file (hash unchanged) (941.9747ms)
+✔ re-registering the same project is idempotent: unchanged, one entry, no duplicate (945.3225ms)
+✔ a refused registration keeps the previous credential and registration (358.3516ms)
+✔ project A cannot register B's database (container belongs to another folder) (103.7435ms)
+✔ a project without a database is refused and nothing is created (84.0985ms)
+✔ an endpoint that is not verifiable (no compose identity) is refused (0.6025ms)
+✔ a non-local host and a production-looking name are refused (0.6992ms)
+✔ the registration is persistent: read back from ~/.claude.json and checked again (361.4146ms)
+✔ --check never writes (357.421ms)
+✔ two sessions of one project and one session of another run side by side; exits clean up only their own (9626.3603ms)
+✔ a launcher for a project that never registered this name refuses, with no fallback credential (143.9816ms)
+✔ a launcher started from outside its project root refuses (59.6515ms)
+✔ the old flat-file registration form is refused instead of guessed at (61.2245ms)
+✔ launch: the database is not running -> a clear refusal, credential and registration kept, no fallback (3464.6206ms)
+✔ launch: the service was recreated (new container id, same labels) -> still verified (5210.9364ms)
+✔ launch: the endpoint now belongs to another project folder -> refused (6379.2785ms)
+✔ launch: the database is published on a different port than the stored one -> refused (6583.6753ms)
+✔ launch: wrong user, wrong database, wrong compose service in the metadata -> refused, nothing started (3879.3126ms)
+✔ launch: metadata missing, or credential and metadata out of sync -> refused (2386.4232ms)
+✔ launch: a damaged credential is a DPAPI decrypt failure and is not echoed (2432.617ms)
+✔ the ARTY development database container was never touched (176.2446ms)
 ℹ tests 22
 ℹ suites 0
 ℹ pass 22
@@ -27,4 +27,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 55621.4327
+ℹ duration_ms 57404.2423

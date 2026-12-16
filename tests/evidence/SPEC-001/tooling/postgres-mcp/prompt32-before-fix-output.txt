@@ -1,0 +1,26 @@
+# BEFORE the Prompt 3.2 fixes (register.mjs and powershell-env.test.mjs as of e117928), run against the new tests
+## rollback.test.mjs against the old register.mjs
+ℹ fail 10
+ℹ pass 4
+ℹ tests 14
+✔ 1. a successful registration writes entry, credential and metadata (107.6123ms)
+✔ 2. a refusal before anything is written leaves an existing registration untouched (89.8503ms)
+✔ 3. add fails and the old entry is restored and VERIFIED: say so, and the old entry is really back (162.4828ms)
+✔ a rollback that really worked still reports 'rolled back', and the old entry, credential and metadata are all back (177.6099ms)
+✖ 10. several rollback steps fail: every independent step is still tried and all failures are counted (170.3073ms)
+✖ 11. a CLI that says ok but did not restore the old entry is caught by reading the registration back (161.249ms)
+✖ 11b. no previous entry, and a CLI that says ok to the rollback's remove but leaves the new entry in place, is caught too (82.651ms)
+✖ 12. neither the credential nor the CLI's own output reaches an error message (328.4811ms)
+✖ 4. add fails and the restore (add-json) returns ok=false: INCOMPLETE, never 'restored' (161.3674ms)
+✖ 5. add fails and the restore throws: INCOMPLETE (161.7693ms)
+✖ 6. a later step fails and the rollback's `remove` returns ok=false: INCOMPLETE (175.6849ms)
+✖ 7. a later step fails and the rollback's `add-json` returns ok=false: INCOMPLETE (the old entry is gone) (172.4683ms)
+✖ 8. the credential rename fails and the entry rollback fails: INCOMPLETE (164.6599ms)
+✖ 9. the metadata rename fails and the entry rollback fails: INCOMPLETE; credential and metadata themselves are restored (171.923ms)
+✖ failing tests:
+
+## the old powershell-env.test.mjs with a parent process whose PSModulePath is incompatible (the Codex situation)
+ℹ fail 1
+ℹ pass 10
+ℹ tests 11
+✖ a credential written the old way (plain inherited environment, as before this change) still decrypts (339.8639ms)

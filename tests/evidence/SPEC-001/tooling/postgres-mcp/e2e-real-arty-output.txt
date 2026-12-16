@@ -7,4 +7,4 @@ PASS  DDL + DML visible across both sessions (2 synthetic rows)
 PASS  session A ended: only A's container removed
 PASS  session B still answers after A ended
 PASS  no launcher container left after both sessions ended
-probe table p3_probe_271f78 dropped
+probe table p3_probe_a6b701 dropped

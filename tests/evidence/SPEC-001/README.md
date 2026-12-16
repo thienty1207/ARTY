@@ -463,4 +463,3 @@ con không kế thừa `PSModulePath` và phân loại lỗi; xác minh lại da
 có hoàn tác (104 test, 9/9 MCP thật); mỗi image mang nhãn `io.arty.image-target` và `verify_image_source.py` từ chối đích sai (ma trận
 [runtime-audit/target_matrix_p31.txt](runtime-audit/target_matrix_p31.txt)); quy trình đăng ký trong `dev-workflow.md` đã chạy thật trên dự án synthetic.
 Quyền Playwright vẫn LIMITED; kết quả Brave do Codex Astra đo ([ui/hasize-investigation.md](ui/hasize-investigation.md)); Safari iOS chưa chạy lại.
-

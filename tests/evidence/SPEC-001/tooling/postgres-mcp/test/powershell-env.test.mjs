@@ -83,12 +83,51 @@ test("an empty credential is a DPAPI decrypt failure", () => {
   assert.throws(() => dpapiUnprotect("   "), (e) => e instanceof PowerShellError && e.kind === "dpapi-decrypt");
 });
 
-test("a credential written the old way (plain inherited environment, as before this change) still decrypts", () => {
+/**
+ * A DPAPI payload exactly as the previous launcher wrote it: the same PowerShell script, a plain `spawnSync`.
+ * Deliberately NOT built with powershellEnv() or dpapiProtect(), so "old format still decrypts" cannot
+ * pass just because the new code agrees with itself. Only this fixture's own child environment is
+ * cleaned of PSModulePath (inline, here), so the fixture works whatever module path the parent inherited;
+ * the process environment, the user's profile and the registry are not touched.
+ */
+function legacyPayload(secret) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== "psmodulepath"));
   const written = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
     "ConvertTo-SecureString $env:OLD_PLAIN -AsPlainText -Force | ConvertFrom-SecureString"],
-  { encoding: "utf8", windowsHide: true, env: { ...process.env, OLD_PLAIN: SECRET } });
-  assert.equal(written.status, 0);
-  assert.equal(dpapiUnprotect(written.stdout.trim()), SECRET);
+  { encoding: "utf8", windowsHide: true, env: { ...env, OLD_PLAIN: secret } });
+  assert.equal(written.status, 0, "the legacy fixture itself could not be created (not a test of the implementation)");
+  assert.match(written.stdout.trim(), /^[0-9a-f]{100,}$/i);
+  return written.stdout.trim();
+}
+
+test("legacy payload: a credential written the old way still decrypts with the new implementation", () => {
+  const blob = legacyPayload(SECRET);
+  assert.equal(dpapiUnprotect(blob), SECRET);
+});
+
+test("legacy payload: it also decrypts when the parent process inherited an incompatible module path", () => {
+  const root = brokenModuleRoot();
+  try {
+    const blob = legacyPayload(SECRET); // made before the broken path is in place, as an old file on disk would be
+    withPsModulePath(`${root};${process.env.PSModulePath ?? ""}`, () => assert.equal(dpapiUnprotect(blob), SECRET));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("legacy payload: the fixture works whatever module path the parent inherited", () => {
+  const root = brokenModuleRoot();
+  try {
+    withPsModulePath(`${root};${process.env.PSModulePath ?? ""}`, () => assert.ok(legacyPayload("another synthetic value").length > 100));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("the payload the new code writes is a normal DPAPI payload an old, plain PowerShell can read", () => {
+  const blob = dpapiProtect(SECRET);
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== "psmodulepath"));
+  const read = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
+    "[System.Net.NetworkCredential]::new('', (ConvertTo-SecureString $env:OLD_BLOB.Trim())).Password"],
+  { encoding: "utf8", windowsHide: true, env: { ...env, OLD_BLOB: blob } });
+  assert.equal(read.status, 0);
+  assert.equal(read.stdout.replace(/\r?\n$/, ""), SECRET);
 });
 
 test("a failure to read start times reaches the caller with its kind, not just 'unknown'", () => {
