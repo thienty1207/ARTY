@@ -18,7 +18,7 @@ Mỗi dòng được đánh giá theo đúng câu chữ của [SPEC-001](../../.
 | S001-T01 | Bản clone mới của `7100c0c` rồi làm theo README gốc: `uv sync --locked`, Ruff, `pytest`; `docker compose up` qua `scripts/smoke_backend_stack.py`; `flutter pub get/analyze/test/build web`; tra `request_id`; CI | API, worker, DB và app shell chạy; có Pyright strict, Ruff, pytest, cách tra `request_id`; CI đạt | Smoke 13/13 (API, worker, DB, Redis, tra `request_id`); app shell chạy trên Brave; Pyright 0 lỗi, Ruff sạch, 94 passed (Linux) và 73 passed, 1 skipped (host); clone mới: sync, Ruff, 73 passed, `flutter analyze` sạch, 20 test Flutter, hai bản build web đạt; **CI run `49698390761` xanh cả ba job** | PASS (có giới hạn) | Giới hạn: "môi trường sạch" là bản clone mới và runner Ubuntu mới của GitHub, chưa phải một máy vật lý khác; Docker Compose trong clone mới chỉ chạy trên CI. [`logs/`](logs/), CI: https://github.com/thienty1207/ARTY/actions/runs/49698390761 |
 | S001-T02 | `.github/workflows/ci.yml` | CI chạy với fake adapters, không gọi dịch vụ trả phí, không secret | Workflow không dùng `secrets.*` hay khóa API (0 lần xuất hiện), quyền `contents: read`; test dùng fake adapter và fixture `no_network` chặn mạng; Redis/PostgreSQL là dịch vụ tạm trong Compose | PASS | Actions ghim theo SHA. CI xanh ở trên |
 | S001-T03 | `flutter run -d web-server --web-port 8099` (cổng 8099 để không đụng 8080), Brave qua `playwright-core`, `r` và `R` gửi vào stdin | App shell mở được; Hot Reload hoạt động; SDK, lệnh, giới hạn được ghi | Xem "Hot Reload" bên dưới: sửa nguồn `build A` → `build B`, Hot Reload giữ hai bộ đếm (3 và 3), Hot Restart và refresh trình duyệt đưa về 0 | PASS | [`ui/hot-reload-result.json`](ui/hot-reload-result.json), `ui/hot-*.png`. Giới hạn: `web-server` hỗ trợ debug giới hạn; Hot Reload kiểm chứng trên Brave/Chromium 159, chưa trên Safari của iPhone |
-| S001-T04 | — | Mở qua LAN từ iPhone, helper đưa URL và QR | Helper `scripts/preview.ps1 -Lan` đã in URL LAN riêng và mã QR (`-DryRun`, không bind port). Owner **báo đã mở được trên iPhone thật** (16/12/2026, Safari iOS 26.6.1 theo user-agent trong log; chưa ghi kiểu máy): bản release (cổng 8081) hiện màn hình chủ, bản debug (cổng 8080) hiện sau 3,9 s ở lần mở thứ hai, xem mục "Mở trên iPhone". Em chưa tự chụp được bằng iPhone | NOT PASS | Chờ owner xác nhận (ngày, kiểu máy, iOS) để ghi PASS; em không tự đánh dấu. Cách làm ở mục "Mở trên iPhone" |
+| S001-T04 | — | Mở qua LAN từ iPhone, helper đưa URL và QR | Helper `scripts/preview.ps1 -Lan` đã in URL LAN riêng và mã QR (`-DryRun`, không bind port). Owner **báo đã mở được trên iPhone thật** (16/12/2026, iPhone 17 Pro Max do owner báo, Safari iOS 26.6.1 theo user-agent trong log): bản release (cổng 8081) hiện màn hình chủ, bản debug (cổng 8080) hiện sau 3,9 s ở lần mở thứ hai, xem mục "Mở trên iPhone". Em chưa tự chụp được bằng iPhone | NOT PASS | Đã có ngày, kiểu máy (iPhone 17 Pro Max) và iOS (26.6.1); chờ owner nói rõ chốt PASS, em không tự đánh dấu. Cách làm ở mục "Mở trên iPhone" |
 | S001-T05 | Thanh công cụ trong app, qua Brave | Đổi iPhone/Android/tablet, hướng, Light/Dark, English/Vietnamese, cỡ chữ; layout cập nhật; preset và trạng thái mẫu chạy | 19 ảnh chụp từ app đang chạy, mỗi ảnh có metadata; thiết bị: iPhone SE, iPhone 16, Pixel 10, iPad Air 11" (dọc và ngang); Light/Dark; en/vi; cỡ chữ 200%; 4 trạng thái mẫu ở hai bộ theme/locale | PASS (có giới hạn) | Mục "Ảnh chụp" và [`logs/t05-state-through-toolbar.json`](logs/t05-state-through-toolbar.json): hai bộ đếm giữ nguyên qua 12 lần đổi toolbar (thiết bị, hướng, theme, cỡ chữ, ngôn ngữ). Giới hạn: toolbar chỉ kiểm bằng Brave, chưa có test tự động với controller thật; Galaxy S25 và Galaxy Tab S11 có trong thanh công cụ nhưng chưa chụp; Device Preview không mô phỏng camera, hiệu năng, hành vi native |
 | S001-T06 | `flutter build web --release`; `scripts/check_release_build.py`; mở bản release bằng Brave | Release không có toolbar, gallery, mock routes, Device Preview | Quét 9 dấu hiệu chỉ có ở mã debug: **0 lần xuất hiện** ở release (câu "Master the art of football." có mặt làm đối chứng), cả 9 có mặt ở bản debug; trên Brave, release không có khung thiết bị, không có nút preview, `#/__preview/gallery` và `#/__preview/state/error` hiện "Page not found" | PASS | [`logs/release-scan.txt`](logs/release-scan.txt), [`logs/release-browser-smoke.json`](logs/release-browser-smoke.json), `ui/release-*.png`; CI chạy cùng bộ quét. Giới hạn: chỉ kiểm tra bản web; chưa build APK/IPA |
 | S001-T07 | — | Ảnh thật được lưu; owner duyệt UI | Ảnh thật đã lưu ở `ui/`. **Owner chưa duyệt** | NOT PASS | Trạng thái UI: PENDING OWNER REVIEW. Chỉ DONE sau khi owner duyệt |
@@ -198,13 +198,13 @@ Mọi ảnh chụp từ app **đang chạy** (bản debug) trong Brave bằng c�
 
 Ảnh bản release (không có khung thiết bị, thanh công cụ hay gallery): [`ui/release-home-desktop-1100x940.png`](ui/release-home-desktop-1100x940.png), [`ui/release-gallery-route-is-not-found.png`](ui/release-gallery-route-is-not-found.png).
 
-### Mở trên iPhone (T04, owner đã thử, chờ xác nhận)
+### Mở trên iPhone (T04, owner đã thử, chờ owner chốt PASS)
 
 1. Máy chạy Flutter và iPhone cùng Wi-Fi. Chạy `scripts\preview.ps1 -Lan`; script in `http://<IP-LAN>:8080` và mã QR trong terminal; gallery trong app hiển thị cùng URL/QR ở thẻ "Open on a phone".
 2. Khi Windows hỏi quyền cho Flutter/Dart, chỉ chọn mạng **Private**. Script không đổi Firewall, không mở port trên router.
 3. Quét QR bằng camera iPhone hoặc gõ URL vào Safari. Ghi ngày, kiểu máy, iOS và kết quả vào mục này. Nhấn `q` khi xong.
 
-**Kết quả thực tế (16/12/2026, owner thử trên iPhone, Safari iOS 26.6.1; log do owner chép lại):**
+**Kết quả thực tế (16/12/2026, owner thử trên iPhone 17 Pro Max, Safari iOS 26.6.1; log do owner chép lại):**
 
 | Quan sát | Số đo / kết quả |
 |---|---|
@@ -268,7 +268,7 @@ Với `tdd`, các seam dùng là seam công khai đã có của dự án: router
 
 ## Giới hạn và việc chỉ owner xác nhận được
 
-- **T04**: owner đã thử trên iPhone thật nhưng chưa xác nhận kiểu máy và chưa ghi PASS. **T07** cần owner xem ảnh và preview rồi duyệt; chưa có nên SPEC chưa DONE.
+- **T04**: owner đã thử trên iPhone 17 Pro Max thật; chờ owner chốt PASS. **T07** cần owner xem ảnh và preview rồi duyệt; chưa có nên SPEC chưa DONE.
 - Kiểm chứng trên một máy Windows và runner Ubuntu của GitHub; chưa thử trên máy hoàn toàn mới. `latency_ms` của worker là một lần đo, không phải benchmark.
 - Chỉ build web. APK và iOS chưa build ở CI (cần Android SDK, macOS runner; ngoài phạm vi đã làm). Font Inter chưa đóng gói, app dùng font mặc định của Flutter Web, khác với DESIGN (đề xuất, chưa chốt).
 - `frontend/README.md` đã được cập nhật đúng hiện trạng theo cho phép của owner (trước đó còn ghi "No code generated yet").
