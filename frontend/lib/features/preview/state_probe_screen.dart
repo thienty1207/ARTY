@@ -1,5 +1,7 @@
 import 'package:arty/core/theme/app_theme.dart';
+import 'package:arty/features/preview/preview_routes.dart';
 import 'package:arty/features/preview/preview_scenarios.dart';
+import 'package:arty/features/preview/preview_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,10 +25,11 @@ class _StateProbeScreenState extends ConsumerState<StateProbeScreen> {
   Widget build(BuildContext context) {
     final providerCount = ref.watch(probeCounterProvider);
     final text = Theme.of(context).textTheme;
+    final strings = PreviewStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        leading: BackButton(onPressed: () => context.go('/__preview/gallery')),
-        title: const Text('State probe'),
+        leading: BackButton(onPressed: () => context.go(kPreviewGalleryPath)),
+        title: Text(strings.probeTitle),
       ),
       body: SafeArea(
         child: Padding(
@@ -35,17 +38,17 @@ class _StateProbeScreenState extends ConsumerState<StateProbeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Source label: $_buildLabel',
+                strings.probeLabel(_buildLabel),
                 key: const Key('probe-label'),
                 style: text.titleMedium,
               ),
               const SizedBox(height: Space.l),
               Text(
-                'Widget state count: $_localCount',
+                strings.probeWidgetCount(_localCount),
                 key: const Key('probe-local'),
               ),
               Text(
-                'Riverpod state count: $providerCount',
+                strings.probeRiverpodCount(providerCount),
                 key: const Key('probe-provider'),
               ),
               const SizedBox(height: Space.l),
@@ -55,13 +58,10 @@ class _StateProbeScreenState extends ConsumerState<StateProbeScreen> {
                   setState(() => _localCount++);
                   ref.read(probeCounterProvider.notifier).increment();
                 },
-                child: const Text('Increment both'),
+                child: Text(strings.probeIncrement),
               ),
               const SizedBox(height: Space.l),
-              Text(
-                'Hot Reload keeps both counts. Hot Restart or a browser refresh resets them.',
-                style: text.bodySmall,
-              ),
+              Text(strings.probeHelp, style: text.bodySmall),
             ],
           ),
         ),

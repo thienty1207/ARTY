@@ -1,5 +1,6 @@
 import 'package:arty/core/theme/app_theme.dart';
 import 'package:arty/features/preview/preview_routes.dart';
+import 'package:arty/features/preview/preview_strings.dart';
 import 'package:device_preview/device_preview.dart';
 import 'package:device_preview/presets.dart';
 import 'package:go_router/go_router.dart';
@@ -43,6 +44,9 @@ class _PreviewToolbarHostState extends State<PreviewToolbarHost> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = PreviewStrings.of(context);
+    final accent = Theme.of(context).colorScheme.primary;
+    final onAccent = Theme.of(context).colorScheme.onPrimary;
     return Stack(
       children: [
         Positioned.fill(child: widget.child),
@@ -59,11 +63,9 @@ class _PreviewToolbarHostState extends State<PreviewToolbarHost> {
                     container: true,
                     button: true,
                     excludeSemantics: true,
-                    label: _open
-                        ? 'Hide preview toolbar'
-                        : 'Show preview toolbar',
+                    label: _open ? strings.hideToolbar : strings.showToolbar,
                     child: Material(
-                      color: const Color(0xFF22C55E),
+                      color: accent,
                       shape: const StadiumBorder(),
                       child: InkWell(
                         customBorder: const StadiumBorder(),
@@ -83,14 +85,14 @@ class _PreviewToolbarHostState extends State<PreviewToolbarHost> {
                                 Icon(
                                   _open ? Icons.close : Icons.tune,
                                   size: 22,
-                                  color: const Color(0xFF101820),
+                                  color: onAccent,
                                 ),
                                 if (_open) ...[
                                   const SizedBox(width: Space.xs),
-                                  const Text(
-                                    'Close',
+                                  Text(
+                                    strings.close,
                                     style: TextStyle(
-                                      color: Color(0xFF101820),
+                                      color: onAccent,
                                       fontWeight: FontWeight.w700,
                                       fontSize: 13,
                                     ),
@@ -148,9 +150,9 @@ class _Panel extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: controller == null
-            ? const Padding(
-                padding: EdgeInsets.all(Space.l),
-                child: Text('Device Preview is not active in this build.'),
+            ? Padding(
+                padding: const EdgeInsets.all(Space.l),
+                child: Text(PreviewStrings.of(context).notActive),
               )
             : ListenableBuilder(
                 listenable: controller,
@@ -176,6 +178,7 @@ class _PanelBody extends StatelessWidget {
     final brightness = simulation?.platformBrightness;
     final language = simulation?.locales?.firstOrNull?.languageCode;
     final text = Theme.of(context).textTheme;
+    final strings = PreviewStrings.of(context);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(Space.m),
@@ -183,14 +186,14 @@ class _PanelBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Device', style: text.labelLarge),
+          Text(strings.device, style: text.labelLarge),
           const SizedBox(height: Space.xs),
           Wrap(
             spacing: Space.s,
             runSpacing: Space.xs,
             children: [
               ChoiceChip(
-                label: const Text('This screen'),
+                label: Text(strings.thisScreen),
                 selected: presetId == null,
                 onSelected: (_) => controller.reset(),
               ),
@@ -204,18 +207,18 @@ class _PanelBody extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Space.m),
-          Text('Orientation', style: text.labelLarge),
+          Text(strings.orientation, style: text.labelLarge),
           const SizedBox(height: Space.xs),
           SegmentedButton<Orientation>(
             showSelectedIcon: false,
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: Orientation.portrait,
-                label: Text('Portrait'),
+                label: Text(strings.portrait),
               ),
               ButtonSegment(
                 value: Orientation.landscape,
-                label: Text('Landscape'),
+                label: Text(strings.landscape),
               ),
             ],
             selected: {orientation},
@@ -224,14 +227,17 @@ class _PanelBody extends StatelessWidget {
                 : (value) => controller.setOrientation(value.first),
           ),
           const SizedBox(height: Space.m),
-          Text('Theme', style: text.labelLarge),
+          Text(strings.theme, style: text.labelLarge),
           const SizedBox(height: Space.xs),
           SegmentedButton<Brightness?>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: null, label: Text('System')),
-              ButtonSegment(value: Brightness.light, label: Text('Light')),
-              ButtonSegment(value: Brightness.dark, label: Text('Dark')),
+            segments: [
+              ButtonSegment(value: null, label: Text(strings.system)),
+              ButtonSegment(
+                value: Brightness.light,
+                label: Text(strings.light),
+              ),
+              ButtonSegment(value: Brightness.dark, label: Text(strings.dark)),
             ],
             selected: {brightness},
             onSelectionChanged: (value) => controller.update(
@@ -239,12 +245,12 @@ class _PanelBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Space.m),
-          Text('Language', style: text.labelLarge),
+          Text(strings.language, style: text.labelLarge),
           const SizedBox(height: Space.xs),
           SegmentedButton<String?>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: null, label: Text('System')),
+            segments: [
+              ButtonSegment(value: null, label: Text(strings.system)),
               ButtonSegment(value: 'en', label: Text('English')),
               ButtonSegment(value: 'vi', label: Text('Tiếng Việt')),
             ],
@@ -256,7 +262,7 @@ class _PanelBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Space.m),
-          Text('Text size', style: text.labelLarge),
+          Text(strings.textSize, style: text.labelLarge),
           const SizedBox(height: Space.xs),
           // Buttons, not a Slider: this panel sits above the Navigator, so there is no Overlay.
           Wrap(
@@ -264,7 +270,7 @@ class _PanelBody extends StatelessWidget {
             runSpacing: Space.xs,
             children: [
               ChoiceChip(
-                label: const Text('Auto'),
+                label: Text(strings.auto),
                 selected: simulation?.textScaleFactor == null,
                 onSelected: (_) =>
                     controller.update((s) => s.copyWith(textScaleFactor: null)),
@@ -287,7 +293,7 @@ class _PanelBody extends StatelessWidget {
               FilledButton.tonalIcon(
                 onPressed: () => router.go(kPreviewGalleryPath),
                 icon: const Icon(Icons.dashboard_customize_outlined),
-                label: const Text('Gallery'),
+                label: Text(strings.gallery),
               ),
             ],
           ),

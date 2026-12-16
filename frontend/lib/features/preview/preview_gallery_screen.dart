@@ -2,6 +2,7 @@ import 'package:arty/core/preview/preview_config.dart';
 import 'package:arty/core/theme/app_theme.dart';
 import 'package:arty/features/preview/preview_routes.dart';
 import 'package:arty/features/preview/preview_scenarios.dart';
+import 'package:arty/features/preview/preview_strings.dart';
 import 'package:arty/features/preview/qr_view.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,49 +14,43 @@ class PreviewGalleryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final strings = PreviewStrings.of(context);
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => context.go('/')),
-        title: const Text('Preview gallery'),
+        title: Text(strings.galleryTitle),
       ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(Space.l),
           children: [
-            Text(
-              'Debug build only. Synthetic data and fake adapters; no real service is called.',
-              style: text.bodyMedium,
-            ),
+            Text(strings.galleryIntro, style: text.bodyMedium),
             const SizedBox(height: Space.l),
-            const _Section('Screens'),
+            _Section(strings.sectionScreens),
+            _Tile(strings.tileHome, Icons.home_outlined, () => context.go('/')),
             _Tile(
-              'Home (app shell)',
-              Icons.home_outlined,
-              () => context.go('/'),
-            ),
-            _Tile(
-              'Not found',
+              strings.tileNotFound,
               Icons.report_gmailerrorred_outlined,
               () => context.go('/__preview/missing-example'),
             ),
             const SizedBox(height: Space.l),
-            const _Section('States'),
+            _Section(strings.sectionStates),
             for (final scenario in PreviewScenario.values)
-              _Tile('State · ${scenario.name}', switch (scenario) {
+              _Tile(strings.stateTitle(scenario), switch (scenario) {
                 PreviewScenario.loading => Icons.hourglass_empty,
                 PreviewScenario.empty => Icons.inbox_outlined,
                 PreviewScenario.error => Icons.error_outline,
                 PreviewScenario.success => Icons.check_circle_outline,
               }, () => context.go(previewStatePath(scenario))),
             const SizedBox(height: Space.l),
-            const _Section('Tools'),
+            _Section(strings.sectionTools),
             _Tile(
-              'State probe (Hot Reload check)',
+              strings.tileProbe,
               Icons.bolt_outlined,
               () => context.go(kPreviewProbePath),
             ),
             const SizedBox(height: Space.l),
-            const _Section('Open on a phone (same Wi-Fi)'),
+            _Section(strings.sectionPhone),
             const _LanCard(),
           ],
         ),
@@ -108,6 +103,7 @@ class _LanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasUrl = kPreviewLanUrl.isNotEmpty;
+    final strings = PreviewStrings.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(Space.l),
@@ -115,23 +111,16 @@ class _LanCard extends StatelessWidget {
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Scan with the phone camera, or type the address.',
-                  ),
+                  Text(strings.lanScan),
                   const SizedBox(height: Space.m),
                   Center(child: QrView(data: kPreviewLanUrl)),
                   const SizedBox(height: Space.m),
                   SelectableText(kPreviewLanUrl),
                   const SizedBox(height: Space.s),
-                  const Text(
-                    'Local network only. Never expose this port to the Internet.',
-                  ),
+                  Text(strings.lanLocalOnly),
                 ],
               )
-            : const Text(
-                'No LAN address was passed. Start the preview with scripts/preview.ps1 to show '
-                'the address and QR code here.',
-              ),
+            : Text(strings.lanNone),
       ),
     );
   }

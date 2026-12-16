@@ -2,7 +2,6 @@ import 'package:arty/core/preview/preview_config.dart';
 import 'package:arty/core/theme/app_theme.dart';
 import 'package:arty/features/preview/preview_entry.dart';
 import 'package:arty/l10n/generated/app_localizations.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// S001 app shell: the brand and a note that features arrive later. No product action exists yet,
@@ -59,13 +58,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                         if (kPreviewEnabled) ...[
                           const SizedBox(height: Space.xl),
-                          FilledButton.icon(
-                            onPressed: () => context.go(kPreviewGalleryPath),
-                            icon: const Icon(
-                              Icons.dashboard_customize_outlined,
-                            ),
-                            label: const Text('Preview gallery (debug only)'),
-                          ),
+                          previewGalleryLink(context),
                         ],
                       ],
                     ),

@@ -1,5 +1,7 @@
 import 'package:arty/core/theme/app_theme.dart';
+import 'package:arty/features/preview/preview_routes.dart';
 import 'package:arty/features/preview/preview_scenarios.dart';
+import 'package:arty/features/preview/preview_strings.dart';
 import 'package:arty/l10n/generated/app_localizations.dart';
 import 'package:arty/shared/widgets/state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,8 +18,8 @@ class StateScenarioScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: BackButton(onPressed: () => context.go('/__preview/gallery')),
-        title: Text('State · ${scenario.name}'),
+        leading: BackButton(onPressed: () => context.go(kPreviewGalleryPath)),
+        title: Text(PreviewStrings.of(context).stateTitle(scenario)),
       ),
       body: SafeArea(child: _SampleItemsView(scenario: scenario)),
     );

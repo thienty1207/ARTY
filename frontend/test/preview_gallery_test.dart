@@ -129,4 +129,14 @@ void main() {
     expect(node.label, 'ARTY');
     handle.dispose();
   });
+
+  testWidgets(
+    'an unknown state name is "not found", never a misleading success',
+    (tester) async {
+      await pumpArty(tester);
+      await open(tester, '/__preview/state/sucess'); // typo on purpose
+      expect(find.text('Page not found'), findsOneWidget);
+      expect(find.text('Ready'), findsNothing);
+    },
+  );
 }

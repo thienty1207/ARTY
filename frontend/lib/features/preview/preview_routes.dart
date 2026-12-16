@@ -1,3 +1,4 @@
+import 'package:arty/core/router/app_router.dart' show NotFoundScreen;
 import 'package:arty/features/preview/preview_gallery_screen.dart';
 import 'package:arty/features/preview/preview_scenarios.dart';
 import 'package:arty/features/preview/state_probe_screen.dart';
@@ -22,10 +23,11 @@ List<RouteBase> buildPreviewRoutes() => [
     path: '/__preview/state/:scenario',
     builder: (context, state) {
       final name = state.pathParameters['scenario'];
-      final scenario = PreviewScenario.values.firstWhere(
-        (candidate) => candidate.name == name,
-        orElse: () => PreviewScenario.success,
-      );
+      // An unknown name must not silently show some other state.
+      final scenario = PreviewScenario.values
+          .where((candidate) => candidate.name == name)
+          .firstOrNull;
+      if (scenario == null) return const NotFoundScreen();
       return StateScenarioScreen(scenario: scenario);
     },
   ),

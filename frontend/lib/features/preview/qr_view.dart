@@ -1,3 +1,4 @@
+import 'package:arty/features/preview/preview_strings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr/qr.dart';
 
@@ -18,7 +19,7 @@ class QrView extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      label: 'QR code for the preview address',
+      label: PreviewStrings.of(context).qrLabel,
       image: true,
       child: SizedBox.square(
         dimension: size,
