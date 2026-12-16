@@ -64,6 +64,10 @@ ARTY theo dõi tiến độ duy nhất trong `docs/STATUS.md`. Tra SPEC và tiê
 
 Dùng [5 nhãn mặc định](docs/agents/triage-labels.md) để phân loại đề xuất. Giữ riêng trạng thái SPEC và duyệt UI.
 
+### Developer tooling
+
+Chọn Context7, Playwright CLI, PostgreSQL MCP, Graphify và Dart & Flutter MCP theo [docs/agents/developer-tooling.md](docs/agents/developer-tooling.md). Đây là công cụ hỗ trợ, không phải điều kiện để build hoặc chạy ARTY. Không ghi credential vào Git hay báo cáo.
+
 ### Domain docs
 
 ARTY dùng chung một bộ thuật ngữ (single-context) cho Flutter và FastAPI. Tra thuật ngữ và ADR theo [docs/agents/domain.md](docs/agents/domain.md).
