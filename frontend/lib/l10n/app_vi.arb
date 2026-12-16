@@ -1,0 +1,18 @@
+{
+  "@@locale": "vi",
+  "appTitle": "ARTY",
+  "homeTagline": "Làm chủ nghệ thuật bóng đá.",
+  "homeFoundationNote": "Khung nền tảng. Các tính năng sẽ có ở những SPEC sau.",
+  "notFoundTitle": "Không tìm thấy trang",
+  "notFoundBody": "Địa chỉ này không có trong ứng dụng.",
+  "goHome": "Về trang chủ",
+  "stateLoadingTitle": "Đang tải",
+  "stateLoadingBody": "Vui lòng chờ một chút.",
+  "stateEmptyTitle": "Chưa có gì ở đây",
+  "stateEmptyBody": "Chọn clip ngắn để bắt đầu.",
+  "stateErrorTitle": "Không thể hoàn thành",
+  "stateErrorBody": "Có sự cố ở phía chúng tôi. Hãy thử lại.",
+  "stateRetry": "Thử lại",
+  "stateSuccessTitle": "Sẵn sàng",
+  "stateSuccessBody": "{count, plural, other{{count} mục}}"
+}

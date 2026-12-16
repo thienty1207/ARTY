@@ -1,0 +1,14 @@
+name: device_preview
+description: >-
+  Vendored copy of device_preview 3.0.0 with one added method so it compiles on Flutter 3.50.
+  See PATCH.md. Remove this directory when upstream publishes a release that builds on 3.50.
+version: 3.0.0
+publish_to: none
+
+environment:
+  sdk: '>=3.8.0 <4.0.0'
+  flutter: '>=3.47.0'
+
+dependencies:
+  flutter:
+    sdk: flutter

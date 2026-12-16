@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "appTitle": "ARTY",
+  "homeTagline": "Master the art of football.",
+  "@homeTagline": {"description": "Brand tagline shown on the home screen"},
+  "homeFoundationNote": "Foundation shell. Features arrive with later specifications.",
+  "@homeFoundationNote": {"description": "Explains that the S001 shell has no product features yet"},
+  "notFoundTitle": "Page not found",
+  "notFoundBody": "This address does not exist in the app.",
+  "goHome": "Back to home",
+  "stateLoadingTitle": "Loading",
+  "stateLoadingBody": "Please wait a moment.",
+  "stateEmptyTitle": "Nothing here yet",
+  "stateEmptyBody": "Add a short clip to begin.",
+  "stateErrorTitle": "Could not complete",
+  "stateErrorBody": "Something went wrong on our side. Try again.",
+  "stateRetry": "Try again",
+  "stateSuccessTitle": "Ready",
+  "stateSuccessBody": "{count, plural, =1{1 item} other{{count} items}}",
+  "@stateSuccessBody": {"placeholders": {"count": {"type": "int"}}}
+}
