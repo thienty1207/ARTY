@@ -18,34 +18,48 @@ import argparse
 import json
 import subprocess
 import sys
+from pathlib import Path
+
+LDD_MODULE = Path(__file__).resolve().parents[1] / "backend" / "app" / "tools" / "ldd_report.py"
 
 # Runs inside the image with its Python. Reads magic bytes, so file names do not decide what is ELF.
 INSIDE_IMAGE = r"""
 import json, os, platform, subprocess, sys
 root = sys.argv[1]
-elf, missing = 0, {}
+elf, static, missing, problems = 0, 0, {}, []
 for directory, _, names in os.walk(root):
     for name in names:
         path = os.path.join(directory, name)
         if os.path.islink(path) or not os.path.isfile(path):
             continue
+        relative = os.path.relpath(path, root)
         try:
             with open(path, "rb") as handle:
                 if handle.read(4) != b"\x7fELF":
                     continue
         except OSError:
+            problems.append({"file": relative, "problem": "could not be read"})
             continue
         elf += 1
-        out = subprocess.run(["ldd", path], capture_output=True, text=True, timeout=60).stdout
-        for line in out.splitlines():
-            if "not found" in line:
-                library = line.split("=>")[0].strip()
-                missing.setdefault(library, []).append(os.path.relpath(path, root))
+        try:
+            run = subprocess.run(["ldd", path], capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            problems.append({"file": relative, "problem": type(error).__name__})
+            continue
+        result = interpret_ldd(run.returncode, run.stdout, run.stderr)
+        static += 1 if result["static"] else 0
+        if result["problem"]:
+            problems.append({"file": relative, "problem": result["problem"]})
+        for library in result["missing"]:
+            missing.setdefault(library, []).append(relative)
 print(json.dumps({
     "python": platform.python_version(),
     "machine": platform.machine(),
     "uid": os.getuid(),
     "elf_files": elf,
+    "static_elf": static,
+    "problem_count": len(problems),
+    "problems": problems[:20],
     "missing": {k: sorted(v) for k, v in sorted(missing.items())},
 }))
 """
@@ -66,7 +80,7 @@ def audit(image: str, venv: str) -> dict[str, object]:
         *("run", "--rm", "-i", "--pull", "never", "--network", "none", "--read-only"),
         *("--tmpfs", "/tmp:rw,size=64m", "--memory", "1g", "--cpus", "2"),  # noqa: S108 (container path)
         *("--entrypoint", "python", image, "-B", "-", venv),
-        stdin=INSIDE_IMAGE,
+        stdin=LDD_MODULE.read_text(encoding="utf-8") + "\n" + INSIDE_IMAGE,
     )
     if completed.returncode != 0:
         raise SystemExit(f"audit failed inside {image!r}:\n{completed.stderr.strip()[-600:]}")
@@ -93,9 +107,10 @@ def main() -> int:
         with open(options.output, "w", encoding="utf-8") as handle:
             handle.write(text + "\n")
     print(text)
-    if (
-        report["elf_files"] == 0
-    ):  # a scan that found nothing proves nothing (wrong --venv, empty image)
+    if report["problem_count"]:  # a failed ldd is a failed audit, with or without --fail-on-missing
+        print(f"{report['problem_count']} ELF files could not be audited", file=sys.stderr)
+        return 1
+    if report["elf_files"] == 0:  # a scan that found nothing proves nothing
         print(f"no ELF files found under {options.venv}: nothing was audited", file=sys.stderr)
         return 1
     return 1 if options.fail_on_missing and unexpected else 0

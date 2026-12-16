@@ -1,0 +1,18 @@
+{
+  "image": "arty-worker:latest",
+  "image_id": "sha256:bc4d18ea4799",
+  "image_bytes": 1510984291,
+  "target": "worker",
+  "expected_files": 31,
+  "image_files": 30,
+  "missing": [
+    "app/tools/image_source.py"
+  ],
+  "unexpected": [],
+  "changed": [
+    "app/tools/runtime_check.py",
+    "app/tools/video_checks.py"
+  ],
+  "eol_only": [],
+  "ok": false
+}

@@ -1,0 +1,13 @@
+{
+  "image": "arty-worker:latest",
+  "image_id": "sha256:ffe096c8c2d5",
+  "image_bytes": 1511064560,
+  "target": "worker",
+  "expected_files": 32,
+  "image_files": 32,
+  "missing": [],
+  "unexpected": [],
+  "changed": [],
+  "eol_only": [],
+  "ok": true
+}

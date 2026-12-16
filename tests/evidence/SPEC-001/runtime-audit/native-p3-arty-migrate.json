@@ -1,0 +1,15 @@
+{
+  "image": "arty-migrate:latest",
+  "image_id": "sha256:f829e0bf69fe",
+  "image_bytes": 311314999,
+  "python": "3.14.11",
+  "machine": "x86_64",
+  "uid": 10001,
+  "elf_files": 33,
+  "static_elf": 0,
+  "problem_count": 0,
+  "problems": [],
+  "missing": {},
+  "allowed": [],
+  "unexpected_missing": []
+}

@@ -59,7 +59,7 @@ jobs:
         run: uv run --no-project python scripts/test_backend.py
       - name: Stack smoke on a throwaway Compose project (health, readiness, logs, worker, OpenAPI, Redis stop/recover)
         run: uv run --no-project python scripts/smoke_backend_stack.py
-      - name: Images match uv.lock and have no unresolved shared libraries
+      - name: Images match uv.lock and the source tree, and have no unresolved shared libraries
         run: |
           docker build -q --target api -t arty-ci-api:local backend
           docker build -q --target worker -t arty-ci-worker:local backend
@@ -67,6 +67,8 @@ jobs:
           uv run --no-project python scripts/verify_image_lock.py arty-ci-worker:local --group worker
           uv run --no-project python scripts/audit_native_libs.py arty-ci-api:local --fail-on-missing
           uv run --no-project python scripts/audit_native_libs.py arty-ci-worker:local --fail-on-missing
+          uv run --no-project python scripts/verify_image_source.py arty-ci-api:local --target api
+          uv run --no-project python scripts/verify_image_source.py arty-ci-worker:local --target worker
       - name: Images run CPython 3.14.11 (fails on any other version)
         run: |
           docker run --rm --pull never --entrypoint python arty-ci-api:local -m app.tools.check_python_version --expect "$PYTHON_VERSION"

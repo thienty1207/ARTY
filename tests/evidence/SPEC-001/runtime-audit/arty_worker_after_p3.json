@@ -1,0 +1,140 @@
+{
+  "python": "3.14.11",
+  "uid": 10001,
+  "commands": {
+    "ffmpeg": false,
+    "ffprobe": false
+  },
+  "checks": {
+    "python": {
+      "status": "PASS",
+      "detail": "3.14.11"
+    },
+    "image": {
+      "status": "PASS",
+      "detail": {
+        "cv2": "5.1.0",
+        "numpy": "2.5.5",
+        "av": "19.1.0"
+      }
+    },
+    "scipy": {
+      "status": "PASS",
+      "detail": "1.18.1"
+    },
+    "dtw": {
+      "status": "PASS",
+      "detail": {
+        "version": "2.5.1",
+        "native_path": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      }
+    },
+    "mp4_libx264": {
+      "status": "PASS",
+      "detail": {
+        "timestamps_ms": [
+          0,
+          33,
+          84,
+          124,
+          170
+        ],
+        "rotation_metadata": 90,
+        "pix_fmt": "yuv420p"
+      }
+    },
+    "mp4_libx265": {
+      "status": "PASS",
+      "detail": {
+        "timestamps_ms": [
+          0,
+          33,
+          84,
+          124,
+          170
+        ],
+        "rotation_metadata": 90,
+        "pix_fmt": "yuv420p"
+      }
+    },
+    "mov_libx264": {
+      "status": "PASS",
+      "detail": {
+        "timestamps_ms": [
+          0,
+          33,
+          84,
+          124,
+          170
+        ],
+        "rotation_metadata": 90,
+        "pix_fmt": "yuv420p"
+      }
+    },
+    "mov_libx265": {
+      "status": "PASS",
+      "detail": {
+        "timestamps_ms": [
+          0,
+          33,
+          84,
+          124,
+          170
+        ],
+        "rotation_metadata": 90,
+        "pix_fmt": "yuv420p"
+      }
+    },
+    "mov_hevc_10bit": {
+      "status": "PASS",
+      "detail": {
+        "timestamps_ms": [
+          0,
+          33,
+          84,
+          124,
+          170
+        ],
+        "rotation_metadata": 90,
+        "pix_fmt": "yuv420p10le"
+      }
+    },
+    "bad_input": {
+      "status": "PASS",
+      "detail": "rejected"
+    },
+    "mediapipe": {
+      "status": "PASS",
+      "detail": [
+        "1.4.0",
+        "PoseLandmarker",
+        "image round trip only"
+      ]
+    },
+    "optional_audio": {
+      "status": "INFO",
+      "error": "OSError: PortAudio library not found"
+    }
+  }
+}

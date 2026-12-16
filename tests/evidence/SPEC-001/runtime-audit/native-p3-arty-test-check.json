@@ -1,0 +1,15 @@
+{
+  "image": "arty-test-check:local",
+  "image_id": "sha256:25f551cf9d79",
+  "image_bytes": 1913315026,
+  "python": "3.14.11",
+  "machine": "x86_64",
+  "uid": 0,
+  "elf_files": 266,
+  "static_elf": 4,
+  "problem_count": 0,
+  "problems": [],
+  "missing": {},
+  "allowed": [],
+  "unexpected_missing": []
+}

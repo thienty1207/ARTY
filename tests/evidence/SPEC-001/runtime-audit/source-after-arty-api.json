@@ -1,0 +1,13 @@
+{
+  "image": "arty-api:latest",
+  "image_id": "sha256:e496eb831694",
+  "image_bytes": 311314995,
+  "target": "api",
+  "expected_files": 36,
+  "image_files": 36,
+  "missing": [],
+  "unexpected": [],
+  "changed": [],
+  "eol_only": [],
+  "ok": true
+}

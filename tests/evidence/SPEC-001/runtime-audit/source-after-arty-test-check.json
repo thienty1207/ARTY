@@ -1,0 +1,13 @@
+{
+  "image": "arty-test-check:local",
+  "image_id": "sha256:25f551cf9d79",
+  "image_bytes": 1913315026,
+  "target": "dev",
+  "expected_files": 77,
+  "image_files": 77,
+  "missing": [],
+  "unexpected": [],
+  "changed": [],
+  "eol_only": [],
+  "ok": true
+}
