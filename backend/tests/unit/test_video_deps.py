@@ -28,6 +28,7 @@ PINNED = (Path(__file__).resolve().parents[2] / ".python-version").read_text("ut
 
 REQUIRED = (
     "python_version",
+    "runtime_uid",
     "mediapipe_image",
     "opencv_operations",
     "opencv_single_provider",
@@ -99,3 +100,40 @@ def test_the_report_carries_library_versions(gate: tuple[int, dict[str, Any]]) -
     assert report["python"] == PINNED
     for name in ("mediapipe", "opencv", "av", "numpy", "scipy", "dtaidistance"):
         assert report["versions"][name], name
+
+
+# The three false positives an independent review reproduced: a "MOV HEVC" check that was handed
+# MOV H.264, MP4 HEVC or MP4 H.264 bytes still passed because only pixels and times were compared.
+@pytest.mark.parametrize(
+    ("actual_container", "actual_encoder", "needle"),
+    [
+        ("mov", "libx264", "expected hevc"),
+        ("mp4", "libx265", "expected 'qt'"),
+        ("mp4", "libx264", "expected hevc"),
+    ],
+)
+def test_the_mov_hevc_check_rejects_other_real_encodings(
+    monkeypatch: pytest.MonkeyPatch, actual_container: str, actual_encoder: str, needle: str
+) -> None:
+    from app.tools import video_checks
+    from app.tools.runtime_check import Check, exit_code, run_checks
+
+    real_encode = vars(video_checks)["_encode"]
+
+    def other_encoding(_container: str, _encoder: str, **options: Any) -> bytes:
+        return real_encode(actual_container, actual_encoder, **options)
+
+    monkeypatch.setattr(video_checks, "_encode", other_encoding)
+    report = run_checks([Check("pyav_mov_hevc", video_checks.pyav_mov_hevc)])
+    assert report["ok"] is False
+    assert exit_code(report) == 1
+    assert needle in report["checks"]["pyav_mov_hevc"].get("error", "")
+
+
+def test_the_mov_hevc_check_reports_what_it_found_when_the_encoding_is_right() -> None:
+    from app.tools import video_checks
+
+    detail = video_checks.pyav_mov_hevc()
+    assert detail["codec"] == {"expected": "hevc", "actual": "hevc"}
+    assert detail["container"]["major_brand"] == "qt"  # type: ignore[index]
+    assert detail["size"] == list(video_checks.FRAME_SIZE)

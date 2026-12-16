@@ -13,6 +13,7 @@ import importlib
 import importlib.metadata as metadata
 import io
 import math
+import os
 import shutil
 from fractions import Fraction
 from itertools import pairwise
@@ -27,6 +28,13 @@ TICKS_MS = [0, 33, 84, 124, 170]
 VFR_TICKS_MS = [0, 40, 120, 160, 400]
 FRAME_LEVEL_STEP = 40  # frame N is a flat grey of N * FRAME_LEVEL_STEP, so order survives codecs
 FRAME_SIZE = (96, 64)  # width, height of the synthetic clips
+CODEC_BY_ENCODER = {"libx264": "h264", "libx265": "hevc"}
+# PyAV reports one demuxer name for MP4 and MOV ("mov,mp4,m4a,3gp,3g2,mj2"), so the container
+# is told apart by its major_brand. These are the brands of the synthetic fixtures ARTY writes,
+# not a rule for files in the wild: other MP4 brands (mp42, M4V ...) are valid. Brands are
+# stored padded to four characters ("qt  ").
+
+BRAND_BY_CONTAINER = {"mp4": "isom", "mov": "qt"}
 CV2_PROVIDER = "opencv-python-headless"
 VERSION_DISTRIBUTIONS = {
     "mediapipe": "mediapipe",
@@ -68,6 +76,29 @@ def python_version() -> str:
     if problem is not None:
         raise RuntimeError(problem)
     return platform.python_version()
+
+
+def current_uid() -> int | None:
+    """The numeric user id of this process, or None on platforms without one (Windows hosts)."""
+    getuid = getattr(os, "getuid", None)
+    return int(getuid()) if getuid is not None else None
+
+
+def runtime_uid() -> dict[str, object]:
+    """Compare the running user with the uid the image declares in ``ARTY_EXPECTED_UID``.
+
+    The worker image declares 10001 (the ``arty`` user). The dev image runs as root on purpose and
+    declares nothing, so there the uid is reported but not asserted.
+    """
+    declared = os.environ.get("ARTY_EXPECTED_UID")
+    uid = current_uid()
+    if declared is None:
+        return {"uid": uid, "expected": None, "asserted": False}
+    if not declared.isdecimal():
+        raise RuntimeError(f"ARTY_EXPECTED_UID is {declared!r}, not a number")
+    if uid != int(declared):
+        raise RuntimeError(f"running as uid {uid}, the image declares uid {declared}")
+    return {"uid": uid, "expected": int(declared), "asserted": True}
 
 
 def mediapipe_image() -> list[str]:
@@ -181,13 +212,34 @@ def _decode(data: bytes) -> dict[str, Any]:
             ),
             "video_streams": len(media.streams.video),
             "container": media.format.name,
+            "brand": media.metadata.get("major_brand"),
         }
 
 
-def _codec_roundtrip(
-    container: str, encoder: str, *, ticks: list[int] = TICKS_MS, pix_fmt: str = "yuv420p"
+def verify_decoded(
+    decoded: dict[str, Any],
+    *,
+    container: str,
+    encoder: str,
+    ticks: list[int],
+    pix_fmt: str,
 ) -> dict[str, object]:
-    decoded = _decode(_encode(container, encoder, ticks=ticks, pix_fmt=pix_fmt))
+    """Compare what a decode reported with how the fixture was written; raise AssertionError."""
+    expected_codec = CODEC_BY_ENCODER[encoder]
+    expected_brand = BRAND_BY_CONTAINER[container]
+    brand = decoded.get("brand")
+    actual_brand = brand.strip() if isinstance(brand, str) else None
+    identity: list[str] = []
+    if decoded["codec"] != expected_codec:
+        identity.append(f"codec {decoded['codec']} != expected {expected_codec} ({encoder})")
+    if actual_brand is None:
+        identity.append(f"container reports no major_brand, expected {expected_brand!r}")
+    elif actual_brand != expected_brand:
+        identity.append(
+            f"major_brand {actual_brand!r} != expected {expected_brand!r} ({container})"
+        )
+    if identity:
+        raise AssertionError("; ".join(identity))
     if decoded["times"] != ticks:
         raise AssertionError(f"timestamps {decoded['times']} != {ticks}")
     if decoded["pix_fmt"] != pix_fmt:
@@ -202,12 +254,29 @@ def _codec_roundtrip(
             f"expected 1 of {FRAME_SIZE}"
         )
     return {
-        "codec": decoded["codec"],
-        "container": decoded["container"],
+        "codec": {"expected": expected_codec, "actual": decoded["codec"]},
+        "container": {
+            "expected": container,
+            "demuxer": decoded["container"],
+            "major_brand": actual_brand,
+        },
         "size": list(decoded["size"]),
         "timestamps_ms": decoded["times"],
-        "pix_fmt": pix_fmt,
+        "pix_fmt": decoded["pix_fmt"],
     }
+
+
+def _codec_roundtrip(
+    container: str, encoder: str, *, ticks: list[int] = TICKS_MS, pix_fmt: str = "yuv420p"
+) -> dict[str, object]:
+    decoded = _decode(_encode(container, encoder, ticks=ticks, pix_fmt=pix_fmt))
+    return verify_decoded(
+        decoded, container=container, encoder=encoder, ticks=ticks, pix_fmt=pix_fmt
+    )
+
+
+def pyav_mov_hevc() -> dict[str, object]:
+    return _codec_roundtrip("mov", "libx265")
 
 
 def pyav_variable_frame_rate() -> dict[str, object]:
@@ -324,6 +393,7 @@ def audio_portaudio() -> str:
 def video_checks() -> list[Check]:
     return [
         Check("python_version", python_version),
+        Check("runtime_uid", runtime_uid),
         Check("mediapipe_image", mediapipe_image),
         Check("opencv_operations", opencv_operations),
         Check("opencv_single_provider", opencv_single_provider),
@@ -331,7 +401,7 @@ def video_checks() -> list[Check]:
         Check("pyav_mp4_h264", lambda: _codec_roundtrip("mp4", "libx264")),
         Check("pyav_mp4_hevc", lambda: _codec_roundtrip("mp4", "libx265")),
         Check("pyav_mov_h264", lambda: _codec_roundtrip("mov", "libx264")),
-        Check("pyav_mov_hevc", lambda: _codec_roundtrip("mov", "libx265")),
+        Check("pyav_mov_hevc", pyav_mov_hevc),
         Check(
             "pyav_mov_hevc_10bit",
             lambda: _codec_roundtrip("mov", "libx265", pix_fmt="yuv420p10le"),

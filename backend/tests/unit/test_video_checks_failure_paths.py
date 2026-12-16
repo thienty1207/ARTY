@@ -45,7 +45,8 @@ def test_a_required_library_that_is_missing_fails_the_gate(
     monkeypatch.setattr(video_checks, "_load", broken_loader)
     report = run_checks(video_checks.video_checks())
     required = {c.name for c in video_checks.video_checks() if c.required}
-    for name in required - {"python_version", "opencv_single_provider"}:
+    independent_of_libraries = {"python_version", "opencv_single_provider", "runtime_uid"}
+    for name in required - independent_of_libraries:
         assert report["checks"][name]["status"] == "FAIL", name
     assert report["ok"] is False
     assert exit_code(report) == 1
@@ -127,3 +128,43 @@ def test_missing_ffmpeg_tools_and_portaudio_are_information_not_failures(
 def test_the_optional_checks_are_marked_optional_and_the_rest_required() -> None:
     optional = {c.name for c in video_checks.video_checks() if not c.required}
     assert optional == {"ffmpeg_executables", "audio_portaudio"}
+
+
+def test_a_worker_running_as_another_user_than_the_image_declares_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ARTY_EXPECTED_UID", "10001")
+    monkeypatch.setattr(video_checks, "current_uid", lambda: 0)
+    report = run_checks([Check("runtime_uid", video_checks.runtime_uid)])
+    assert report["ok"] is False
+    error = report["checks"]["runtime_uid"].get("error", "")
+    assert "10001" in error
+    assert "0" in error
+
+
+def test_the_declared_uid_passes(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ARTY_EXPECTED_UID", "10001")
+    monkeypatch.setattr(video_checks, "current_uid", lambda: 10001)
+    report = run_checks([Check("runtime_uid", video_checks.runtime_uid)])
+    assert report["ok"] is True
+    assert report["checks"]["runtime_uid"].get("detail") == {
+        "uid": 10001,
+        "expected": 10001,
+        "asserted": True,
+    }
+
+
+def test_an_image_that_declares_no_uid_is_reported_not_assumed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The dev image runs as root on purpose; the gate must not force the worker's user on it."""
+    monkeypatch.delenv("ARTY_EXPECTED_UID", raising=False)
+    monkeypatch.setattr(video_checks, "current_uid", lambda: 0)
+    detail = video_checks.runtime_uid()
+    assert detail == {"uid": 0, "expected": None, "asserted": False}
+
+
+def test_a_malformed_declared_uid_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ARTY_EXPECTED_UID", "arty")
+    report = run_checks([Check("runtime_uid", video_checks.runtime_uid)])
+    assert report["ok"] is False

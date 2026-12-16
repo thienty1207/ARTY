@@ -1,0 +1,26 @@
+[
+ {
+  "produced": "correct: MOV HEVC",
+  "verdict": "PASS",
+  "gate_exit_code": 0,
+  "error": null
+ },
+ {
+  "produced": "wrong codec: MOV H.264",
+  "verdict": "PASS",
+  "gate_exit_code": 0,
+  "error": null
+ },
+ {
+  "produced": "wrong container: MP4 HEVC",
+  "verdict": "PASS",
+  "gate_exit_code": 0,
+  "error": null
+ },
+ {
+  "produced": "wrong codec and container: MP4 H.264",
+  "verdict": "PASS",
+  "gate_exit_code": 0,
+  "error": null
+ }
+]

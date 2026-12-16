@@ -56,6 +56,8 @@ FROM runtime-video AS worker
 COPY --from=worker-venv /opt/venv /opt/venv
 COPY app ./app
 USER arty
+# The video gate (app.tools.check_video_libs) fails if the worker does not run as this user.
+ENV ARTY_EXPECTED_UID=10001
 CMD ["celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=INFO"]
 
 # Test image: run as root so tools can write caches; never deployed.

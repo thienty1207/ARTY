@@ -1,0 +1,26 @@
+[
+ {
+  "produced": "correct: MOV HEVC",
+  "verdict": "PASS",
+  "gate_exit_code": 0,
+  "error": null
+ },
+ {
+  "produced": "wrong codec: MOV H.264",
+  "verdict": "FAIL",
+  "gate_exit_code": 1,
+  "error": "AssertionError: codec h264 != expected hevc (libx265)"
+ },
+ {
+  "produced": "wrong container: MP4 HEVC",
+  "verdict": "FAIL",
+  "gate_exit_code": 1,
+  "error": "AssertionError: major_brand 'isom' != expected 'qt' (mov)"
+ },
+ {
+  "produced": "wrong codec and container: MP4 H.264",
+  "verdict": "FAIL",
+  "gate_exit_code": 1,
+  "error": "AssertionError: codec h264 != expected hevc (libx265); major_brand 'isom' != expected 'qt' (mov)"
+ }
+]
