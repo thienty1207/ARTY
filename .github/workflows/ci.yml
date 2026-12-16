@@ -18,6 +18,10 @@ concurrency:
 env:
   FLUTTER_VERSION: "3.50.3"
   UV_VERSION: "0.13.15"
+  # The owner pinned CPython 3.14.11 (backend/.python-version). UV_PYTHON makes every uv command,
+  # including `uv run --no-project` from the repository root (which does not read that file), use it.
+  PYTHON_VERSION: "3.14.11"
+  UV_PYTHON: "3.14.11"
 
 jobs:
   backend:
@@ -34,6 +38,10 @@ jobs:
       - name: uv sync --locked
         working-directory: backend
         run: uv sync --locked
+      - name: Interpreter is CPython 3.14.11 (fails on any other version)
+        run: |
+          uv run --no-project python backend/app/tools/check_python_version.py --expect "$PYTHON_VERSION"
+          cd backend && uv run python -m app.tools.check_python_version --expect "$PYTHON_VERSION"
       - name: Ruff (lint and format) on the host
         working-directory: backend
         run: |
@@ -51,6 +59,16 @@ jobs:
         run: uv run --no-project python scripts/test_backend.py
       - name: Stack smoke on a throwaway Compose project (health, readiness, logs, worker, OpenAPI, Redis stop/recover)
         run: uv run --no-project python scripts/smoke_backend_stack.py
+      - name: Images match uv.lock and have no unresolved shared libraries
+        run: |
+          docker build -q --target api -t arty-ci-api:local backend
+          docker build -q --target worker -t arty-ci-worker:local backend
+          uv run --no-project python scripts/verify_image_lock.py arty-ci-api:local --group api
+          uv run --no-project python scripts/verify_image_lock.py arty-ci-worker:local --group worker
+          uv run --no-project python scripts/audit_native_libs.py arty-ci-api:local --fail-on-missing
+          uv run --no-project python scripts/audit_native_libs.py arty-ci-worker:local --fail-on-missing
+      - name: Independent worker smoke (Codex audit script, synthetic data, no network)
+        run: uv run --no-project python -B tests/evidence/SPEC-001/runtime-audit/arty_worker_smoke.py arty-ci-worker:local
 
   backend-isolation:
     name: Backend test isolation (a simulated dev stack must survive a test run)
@@ -61,6 +79,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
+      - name: Interpreter is CPython 3.14.11 (fails on any other version)
+        run: uv run --no-project python backend/app/tools/check_python_version.py --expect "$PYTHON_VERSION"
       - name: Isolation verification
         run: uv run --no-project python scripts/verify_test_isolation.py
 
@@ -79,7 +99,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter --version
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - name: Formatting (generated localization files excluded)
         run: dart format --output=none --set-exit-if-changed lib/main.dart lib/app.dart lib/core lib/features lib/shared test tool
       - run: flutter analyze
