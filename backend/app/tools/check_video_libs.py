@@ -1,54 +1,26 @@
-"""Import every video/pose library for real and report which distribution provides ``cv2``.
+"""Run the functional video-runtime gate and print one JSON report.
 
 Run inside the worker image:  python -m app.tools.check_video_libs
-Prints one JSON object and exits 0 only if everything imports and exactly one distribution
-provides ``cv2`` (SPEC-001 §3). This imports the libraries; it does not only look for them.
+
+Exit 0 only when every *required* check passes. Optional capabilities (FFmpeg command-line tools,
+PortAudio) are reported as INFO and never fail the gate. Synthetic data only: no model download,
+no network, no GPU, no real video (see ``app.tools.video_checks``).
 """
 
-import importlib
-import importlib.metadata as metadata
 import json
+import platform
 import sys
 
-MODULES = ("av", "cv2", "numpy", "scipy", "dtaidistance", "mediapipe")
+from app.tools.runtime_check import exit_code, run_checks
+from app.tools.video_checks import library_versions, video_checks
 
 
-def cv2_providers() -> list[str]:
-    names = {
-        str(dist.metadata["Name"])
-        for dist in metadata.distributions()
-        if any(str(path).startswith("cv2/") for path in (dist.files or []))
-    }
-    return sorted(names)
-
-
-def check() -> dict[str, object]:
-    report: dict[str, object] = {"python": sys.version.split()[0], "imports": {}}
-    imports: dict[str, str] = {}
-    failures: list[str] = []
-    for name in MODULES:
-        try:
-            module = importlib.import_module(name)
-            imports[name] = str(getattr(module, "__version__", "unknown"))
-        except Exception as exc:  # report the type only; messages may carry local paths
-            imports[name] = f"FAILED {type(exc).__name__}"
-            failures.append(name)
-    report["imports"] = imports
-    try:
-        vision = importlib.import_module("mediapipe.tasks.python.vision")
-        report["pose_landmarker"] = hasattr(vision, "PoseLandmarker")
-    except Exception as exc:
-        report["pose_landmarker"] = f"FAILED {type(exc).__name__}"
-        failures.append("mediapipe.tasks.python.vision")
-    providers = cv2_providers()
-    report["cv2_providers"] = providers
-    report["ok"] = not failures and providers == ["opencv-python-headless"]
-    if failures:
-        report["failed"] = failures
-    return report
+def main() -> int:
+    report = run_checks(video_checks())
+    output = {"python": platform.python_version(), "versions": library_versions(), **report}
+    print(json.dumps(output))
+    return exit_code(report)
 
 
 if __name__ == "__main__":
-    result = check()
-    print(json.dumps(result))
-    sys.exit(0 if result["ok"] else 1)
+    sys.exit(main())

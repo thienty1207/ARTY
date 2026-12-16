@@ -1,14 +1,20 @@
-"""Worker-image check: the video libraries really import and exactly one provider owns ``cv2``.
+"""Worker-image gate: the video libraries really work, not only import.
 
-The imports run in a child process so a native crash or a missing shared library fails this test
+The check runs in a child process so a native crash or a missing shared library fails this test
 instead of taking down the test session. The same module is run against the real worker image by
-``compose.test.yaml`` (service ``worker-libs``).
+``compose.test.yaml`` (service ``worker-libs``). It uses synthetic data only: no model download,
+no network, no GPU.
+
+History: MediaPipe 1.4.0 imported fine while ``mp.Image`` raised ``OSError: libEGL.so.1`` in the
+image, and the earlier import-only gate reported OK. Every required check below therefore performs
+a real operation on a library, and a required failure makes the whole gate fail.
 """
 
 import importlib.util
 import json
 import subprocess
 import sys
+from typing import Any
 
 import pytest
 
@@ -17,18 +23,76 @@ pytestmark = pytest.mark.skipif(
     reason="video libraries are only installed with the 'worker' extra",
 )
 
+REQUIRED = (
+    "python_version",
+    "mediapipe_image",
+    "opencv_operations",
+    "opencv_single_provider",
+    "pyav_frame_roundtrip",
+    "pyav_mp4_h264",
+    "pyav_mp4_hevc",
+    "pyav_mov_h264",
+    "pyav_mov_hevc",
+    "pyav_mov_hevc_10bit",
+    "pyav_variable_frame_rate",
+    "pyav_rotation_metadata",
+    "pyav_rejects_invalid_input",
+    "numpy_operations",
+    "scipy_operations",
+    "dtaidistance_native",
+    "dtaidistance_alignment_path",
+    "dtaidistance_multidimensional",
+)
 
-def test_video_libraries_import_and_cv2_has_one_provider() -> None:
+
+@pytest.fixture(scope="module")
+def gate() -> tuple[int, dict[str, Any]]:
     completed = subprocess.run(
         [sys.executable, "-m", "app.tools.check_video_libs"],
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=180,
         check=False,
     )
     report = json.loads(completed.stdout.strip().splitlines()[-1])
-    assert report["cv2_providers"] == ["opencv-python-headless"], report
-    assert all(not v.startswith("FAILED") for v in report["imports"].values()), report
-    assert report["pose_landmarker"] is True, report
+    return completed.returncode, report
+
+
+def test_the_gate_passes_and_exits_zero(gate: tuple[int, dict[str, Any]]) -> None:
+    code, report = gate
+    failures = {n: c for n, c in report["checks"].items() if c["status"] == "FAIL"}
+    assert not failures, failures
     assert report["ok"] is True
-    assert completed.returncode == 0
+    assert code == 0
+
+
+def test_every_required_runtime_check_is_present_and_passes(
+    gate: tuple[int, dict[str, Any]],
+) -> None:
+    _, report = gate
+    missing = [name for name in REQUIRED if name not in report["checks"]]
+    assert not missing, f"the gate no longer checks: {missing}"
+    not_passing = {
+        n: report["checks"][n] for n in REQUIRED if report["checks"][n]["status"] != "PASS"
+    }
+    assert not not_passing, not_passing
+
+
+def test_optional_capabilities_are_reported_but_never_fail_the_gate(
+    gate: tuple[int, dict[str, Any]],
+) -> None:
+    _, report = gate
+    for name in ("ffmpeg_executables", "audio_portaudio"):
+        assert report["checks"][name]["status"] in {"PASS", "INFO"}, report["checks"][name]
+
+
+def test_only_one_distribution_provides_cv2(gate: tuple[int, dict[str, Any]]) -> None:
+    _, report = gate
+    assert report["checks"]["opencv_single_provider"]["detail"] == ["opencv-python-headless"]
+
+
+def test_the_report_carries_library_versions(gate: tuple[int, dict[str, Any]]) -> None:
+    _, report = gate
+    assert report["python"] == "3.14.11"
+    for name in ("mediapipe", "opencv", "av", "numpy", "scipy", "dtaidistance"):
+        assert report["versions"][name], name
