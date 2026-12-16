@@ -223,3 +223,63 @@ image không có nhãn nào làm `{{.Config.Labels}}` lỗi mẫu và bị báo 
 - Chạy `launch.mjs` rồi đóng stdin ngay có thể để lại một container `Created`; lần khởi động sau dọn nó (tồn tại từ trước).
 - Quyền Playwright: LIMITED như bảng. Safari iOS và thời điểm nút toolbar trễ một khung hình: chờ Owner xác nhận riêng.
 
+# Prompt 3.2: bản vá hai lỗi cuối (Claude Code, 16/12/2026)
+
+Phạm vi: chỉ hai lỗi Codex Astra tìm thấy khi kiểm chứng độc lập Prompt 3.1, cộng dọn khoảng trắng bằng chứng. Không đổi backend, Dockerfile, Flutter, CI,
+quyền DB (`--access-mode=unrestricted`, role `arty`), model hay effort. Không bắt đầu SPEC-002.
+
+## Kết quả Codex Astra đã xác minh (chuyển giao qua prompt của Owner, Claude không tự chạy lại phần môi trường của Codex)
+
+PostgreSQL MCP chạy trực tiếp trong môi trường PowerShell thật của Codex không cần workaround, `PSModulePath` của tiến trình cha giữ nguyên; hai launcher chạy
+đồng thời (mỗi launcher 9 tool, đúng database `arty`), dừng A không ảnh hưởng B, dừng cả hai còn 0 container thử nghiệm; ma trận image 5 đúng PASS, 10 sai bị từ chối,
+image không nhãn bị từ chối; quy trình `dev-workflow.md` mục 2 trên dự án Compose synthetic (absent, added, unchanged, same; Connected; không trùng; đã dọn);
+Windows 177 passed/9 skipped/20 deselected; CI Docker 190 passed/16 skipped; smoke 13/13; cách ly 17/17; `main` và `headSha` CI `49807798986` khớp; volume dev còn nguyên.
+Điều này đóng giới hạn "môi trường PowerShell thật của Codex chưa được chạy lại" của Prompt 3.1.
+
+## Bảng kết quả
+
+| Mã | Phát hiện | Tái hiện | Nguyên nhân gốc | Sửa | Test âm (trước, sau) | Trạng thái |
+|---|---|---|---|---|---|---|
+| P32-01 | Rollback đăng ký MCP có thể báo thành công giả | Codex tái hiện bằng fault injection; Claude tái hiện lại bằng 14 test mới trên `register.mjs` cũ: 10 FAIL, 4 PASS ([prompt32-before-fix-output.txt](postgres-mcp/prompt32-before-fix-output.txt)). Ca A: `add` lỗi rồi `add-json` khôi phục `ok=false` mà vẫn báo "previous registration was restored"; ca B: rename credential lỗi, undo `add-json` `ok=false` mà vẫn báo "rolled back (EIO)"; entry cũ thực tế đã mất | `claude()` trả `{ok,out}` thay vì ném lỗi; `rollback()` chỉ đếm bước ném ngoại lệ; đường "add lỗi" gọi `add-json` không kiểm `.ok`; bước undo của entry không kiểm `.ok` và không đối chiếu kết quả | Một hàm `restoreEntry` dùng cho cả hai đường: kiểm `.ok` của `remove` và `add-json`, coi ngoại lệ của CLI là `ok=false`, rồi đọc lại `~/.claude.json` và so với entry trước (một CLI nói "ok" mà không làm cũng bị bắt). Chỉ khi đọc lại khớp mới được nói "restored and verified". Lỗi không đưa đầu ra CLI vào thông báo. Mọi bước undo độc lập vẫn được thử; thất bại ghi `rollback is INCOMPLETE (N step(s))` | 14/14 sau sửa | PASS |
+| P32-02 | Test "legacy DPAPI" thất bại trong Codex | Claude tái hiện: chạy test cũ với tiến trình cha có `PSModulePath` không tương thích, 1 FAIL / 10 PASS | Fixture tự tạo payload cũ bằng Windows PowerShell kế thừa `PSModulePath` không tương thích, nên hỏng ở `assert.equal(written.status, 0)` trước khi kiểm tra mã giải mã | Fixture `legacyPayload()` độc lập với mã đang test (không dùng `powershellEnv`/`dpapiProtect`): đúng script của bản cũ, môi trường con của chính fixture bỏ `PSModulePath` (viết ngay trong test). Tách thành 4 test: payload cũ giải mã được; giải mã được khi cha có module không tương thích; fixture hoạt động với mọi `PSModulePath`; payload do mã mới ghi đọc được bằng PowerShell thường. Không skip, không đổi `PSModulePath`/profile/registry toàn cục, không xoá test về module không tương thích | 14/14 ở ba kiểu môi trường cha: thường, không có `PSModulePath`, `PSModulePath` không tương thích | PASS |
+| P32-03 | Khoảng trắng thừa trong bằng chứng | `git diff --check 0e6821c...e117928` | dòng trống cuối file và khoảng trắng cuối dòng | Cắt khoảng trắng, giữ một xuống dòng cuối; nội dung không đổi (diff chỉ vài dòng) | `git diff --check` sạch | PASS |
+
+Ghi chú test 11b: lần viết đầu của tôi sai (một `add-json` thật sau `remove` giả đã khôi phục đúng nên không có gì để bắt); đã đổi sang kịch bản không có entry cũ, nơi chỉ `remove` giả mới để entry mới ở lại.
+
+## 12 ca hồi quy yêu cầu ([rollback.test.mjs](postgres-mcp/test/rollback.test.mjs), mỗi test một thư mục dự án và kho credential riêng, không phụ thuộc thứ tự)
+
+| Ca | Test |
+|---|---|
+| 1 | `1. a successful registration ...` |
+| 2 | `2. a refusal before anything is written leaves an existing registration untouched` (dùng thêm test cũ trong `endpoint-identity.test.mjs`) |
+| 3 | `3. add fails and the old entry is restored and VERIFIED` |
+| 4 | `4. ... add-json returns ok=false: INCOMPLETE` |
+| 5 | `5. ... the restore throws: INCOMPLETE` |
+| 6 | `6. ... the rollback's remove returns ok=false` |
+| 7 | `7. ... the rollback's add-json returns ok=false` |
+| 8 | `8. the credential rename fails and the entry rollback fails` |
+| 9 | `9. the metadata rename fails and the entry rollback fails` (credential và metadata vẫn được khôi phục) |
+| 10 | `10. several rollback steps fail` (đếm đủ 3 bước, mọi bước độc lập vẫn được thử) |
+| 11 | `11.` và `11b.` (đọc lại registration bắt CLI "nói dối") |
+| 12 | `12. neither the credential nor the CLI's own output reaches an error message` (CLI in một chuỗi giả, mật khẩu, URI mã hoá) |
+
+Tất cả dùng mật khẩu synthetic cần mã hoá URL, `claude` giả sửa một `.claude.json` tạm và Docker giả; không có fault injection trên đăng ký thật của ARTY.
+
+## Kiểm chứng
+
+| Hạng mục | Kết quả |
+|---|---|
+| Launcher, unit/vòng đời/PowerShell/danh tính endpoint/rollback/detect | 99 PASS, 0 FAIL ([unit-tests-output.txt](postgres-mcp/unit-tests-output.txt)) |
+| Launcher, integration với Docker và `claude mcp` thật | 22 PASS ([integration-tests-output.txt](postgres-mcp/integration-tests-output.txt)) |
+| Toàn bộ 121 test chạy lại khi tiến trình cha có `PSModulePath` không tương thích (giống Codex) | 121 PASS, 0 FAIL, 0 skipped |
+| MCP thật trên DB `arty` | 9 PASS, 0 FAIL ([e2e-real-arty-output.txt](postgres-mcp/e2e-real-arty-output.txt)): hai phiên, danh tính `arty`/`arty` (PostgreSQL 18.7), EXPLAIN, DDL+DML trên bảng `p3_probe_*` rồi xoá, 0 container sau khi kết thúc |
+| Đăng ký ARTY | `claude mcp get`: Connected, Local config, `--project-root D:\Working\ARTY postgres-arty-dev --access-mode=unrestricted`; một khoá dự án duy nhất, không có bản user-scope; `register.ps1 -FromLegacy -Check`: `registration=same`, `unrestricted`, `localhost:15432/arty` user `arty`; băm credential và metadata không đổi |
+| Bản sao trong Git | khớp byte với launcher đang chạy (`cmp` mọi file) |
+| Backend, Docker, Flutter, CI | không đổi mã trong Prompt 3.2, không chạy lại (kết quả Prompt 3.1 và của Codex ở trên vẫn là bằng chứng hiện hành) |
+
+## Giới hạn còn lại
+
+- Rollback chỉ kiểm được trạng thái trong `~/.claude.json` và hai file credential; không có cách độc lập để biết Claude Code đang chạy đã nạp lại entry hay chưa (cần `/mcp` hoặc mở lại như mọi đăng ký).
+- Các giới hạn khác của Prompt 3.1 còn nguyên (launcher xác minh từ trong container; CI chỉ chứng minh đích api và worker; tệp `.prev`; Safari iOS; quyền Playwright LIMITED; Graphify chậm commit).
+- Thời điểm nút toolbar trễ một khung hình: Owner chưa xác nhận riêng nếu chưa làm; không đổi.
+
