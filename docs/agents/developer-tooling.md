@@ -4,9 +4,9 @@ Hướng dẫn chọn công cụ cho agent và contributor. **Không công cụ 
 
 | Cần | Công cụ | Quy tắc dùng | Khi không có |
 |---|---|---|---|
-| Tài liệu thư viện ngoài, API, cảnh báo deprecated | Context7 | Xem phiên bản thật trong `backend/pyproject.toml`, `backend/uv.lock`, `frontend/pubspec.lock` trước. Lấy tài liệu đúng phiên bản nếu có. Không gửi mã riêng, dữ liệu, secret hay video. Kết quả Context7 không chứng minh tương thích runtime; vẫn cần import và test chức năng (xem [S001](../../tests/evidence/SPEC-001/README.md)). | Tài liệu chính thức của thư viện |
-| Kiểm tra giao diện web, ảnh chụp, console, mạng, viewport | `playwright-cli` | Dùng dữ liệu synthetic và hồ sơ trình duyệt tạm, đóng phiên khi xong. Chromium không chứng minh Brave; viewport giả lập không chứng minh thiết bị thật. Flutter Web cần bật semantics trước khi đọc cây (`flt-semantics-placeholder`); phần vẽ canvas không có DOM. | `flutter test`, `integration_test`, Brave thủ công theo [UI-REVIEW](../UI-REVIEW.md) |
-| Kiểm tra DB phát triển, SQL, EXPLAIN, migration | PostgreSQL MCP, máy chủ `postgres-arty-dev` | Chỉ trỏ tới service `db` của Compose project `arty` (host `127.0.0.1:15432`, database `arty`). Không dùng cho DB test của `compose.test.yaml`, production hay project khác. Đổi schema chính thức vẫn qua Alembic. Dùng bảng thử tên `mcp_probe_<hex>` và dọn sau khi thử. | `docker compose exec db psql`, test backend theo README |
+| Tài liệu thư viện ngoài, API, cảnh báo deprecated | Context7 | Xem phiên bản thật trong `backend/pyproject.toml`, `backend/uv.lock`, `frontend/pubspec.lock` trước. Lấy tài liệu đúng phiên bản nếu có; Context7 thường chỉ có bản gần nhất hoặc bản hiện hành, nên đọc dòng "Version note" trong kết quả và đối chiếu mã đã cài. Kiểm kết quả trả về có đúng chủ đề, không chỉ tin điểm benchmark. Không gửi mã riêng, dữ liệu, secret hay video. Kết quả Context7 không chứng minh tương thích runtime; vẫn cần import và test chức năng (xem [S001](../../tests/evidence/SPEC-001/README.md)). | Tài liệu chính thức của thư viện |
+| Kiểm tra giao diện web, ảnh chụp, console, mạng, viewport | `playwright-cli` | Dùng dữ liệu synthetic và hồ sơ trình duyệt tạm, đóng phiên khi xong. Playwright chạy Chromium headless-shell với hồ sơ tạm cô lập, không phải Brave. Quy tắc quyền toàn cục hỏi trước khi chạy `run-code`, `state-load`, `state-save`, `upload`, `attach`, kể cả khi có cờ phiên (`playwright-cli -s=<phiên> run-code`); đây không phải ranh giới bảo mật. Chromium không chứng minh Brave; viewport giả lập không chứng minh thiết bị thật. Flutter Web cần bật semantics trước khi đọc cây (`flt-semantics-placeholder`); phần vẽ canvas không có DOM. | `flutter test`, `integration_test`, Brave thủ công theo [UI-REVIEW](../UI-REVIEW.md) |
+| Kiểm tra DB phát triển, SQL, EXPLAIN, migration | PostgreSQL MCP, máy chủ `postgres-arty-dev` | Chỉ trỏ tới service `db` của Compose project `arty` (host `127.0.0.1:15432`, database `arty`). Launcher nhận `--project-root` và credential riêng theo dự án; xem mục dưới. Không dùng cho DB test của `compose.test.yaml`, production hay project khác. Đổi schema chính thức vẫn qua Alembic. Dùng bảng thử tên `mcp_probe_<hex>` và dọn sau khi thử. | `docker compose exec db psql`, test backend theo README |
 | Phân tích Flutter, widget, hot reload | Dart & Flutter MCP, `flutter analyze/test` | Playwright bổ sung kiểm tra trình duyệt, không thay thế. | `flutter` CLI |
 | Quan hệ trong mã, ảnh hưởng thay đổi | Graphify | Đối chiếu `commitSha` với `HEAD`; đọc file hiện tại khi graph cũ hoặc thiếu. | `rg`, đọc trực tiếp |
 | Kiểu Python | Pyright (LSP hoặc CLI) | Theo cấu hình strict của backend. | `uv run pyright` |
@@ -18,6 +18,15 @@ Hướng dẫn chọn công cụ cho agent và contributor. **Không công cụ 
 - Mỗi project dùng máy chủ MCP riêng `postgres-<project>-dev` (hoặc `-test`). Không tự nối DB production, staging hay DB của project khác.
 - Quyền SQL ở chế độ không giới hạn chỉ áp dụng cho DB phát triển hoặc test đã xác minh và công việc được giao. Không dùng nó để đổi hay xóa dữ liệu nghiệp vụ ngoài phạm vi, và không bỏ qua migration.
 - Role `arty` trong DB phát triển là superuser do image `postgres` tạo; `pg_stat_statements` có sẵn nhưng chưa nạp và `hypopg` chưa có, nên `get_top_queries` và gợi ý index là `LIMITED`. Không cài extension hay khởi động lại DB chỉ vì lý do đó.
+
+## Launcher PostgreSQL MCP và cách ly theo dự án
+
+Launcher và script đăng ký nằm ngoài Git, trong `%USERPROFILE%\.claude\tools\postgres-mcp\`; bản sao đã khử thông tin riêng, test và kết quả chạy ở [tests/evidence/SPEC-001/tooling/](../../tests/evidence/SPEC-001/tooling/README.md).
+
+- Mỗi dự án có credential DPAPI và metadata riêng (`%LOCALAPPDATA%\ClaudeMcpSecrets\<projectId>\`); `projectId` lấy từ đường dẫn gốc chuẩn hoá. Launcher từ chối chạy nếu thiếu `--project-root`, nếu thư mục làm việc nằm ngoài gốc dự án hoặc nếu thiếu credential của chính dự án đó. Không có credential dự phòng.
+- Đăng ký (`register.ps1 -Name ... -ComposeProject ... -Service ...`) chứng minh endpoint trước khi ghi: đúng một container Compose đang chạy, `working_dir` khớp gốc dự án, đúng cổng, đúng database và user. Chạy lại được và có `-Check` chỉ kiểm tra.
+- Mỗi phiên có container và nhãn riêng. Launcher chỉ dọn container mồ côi của cùng dự án và cùng server khi tiến trình chủ đã chết; không chắc thì giữ. Nhiều phiên Claude trên cùng dự án không giết nhau.
+- Phiên Claude Code mở trước khi launcher được sửa cần `/mcp` kết nối lại hoặc khởi động lại.
 
 ## Quy trình kiểm chứng và dự phòng
 

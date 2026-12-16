@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: A and B register the SAME server name without sharing or overwriting credentials
+ok 1 - A and B register the SAME server name without sharing or overwriting credentials
+  ---
+  duration_ms: 5991.8096
+  type: 'test'
+  ...
+# Subtest: registering B again did not touch A's credential file (hash unchanged)
+ok 2 - registering B again did not touch A's credential file (hash unchanged)
+  ---
+  duration_ms: 684.7341
+  type: 'test'
+  ...
+# Subtest: re-registering the same project is idempotent: unchanged, one entry, no duplicate
+ok 3 - re-registering the same project is idempotent: unchanged, one entry, no duplicate
+  ---
+  duration_ms: 685.2999
+  type: 'test'
+  ...
+# Subtest: a refused registration keeps the previous credential and registration
+ok 4 - a refused registration keeps the previous credential and registration
+  ---
+  duration_ms: 351.9387
+  type: 'test'
+  ...
+# Subtest: project A cannot register B's database (container belongs to another folder)
+ok 5 - project A cannot register B's database (container belongs to another folder)
+  ---
+  duration_ms: 105.7524
+  type: 'test'
+  ...
+# Subtest: a project without a database is refused and nothing is created
+ok 6 - a project without a database is refused and nothing is created
+  ---
+  duration_ms: 82.3053
+  type: 'test'
+  ...
+# Subtest: an endpoint that is not verifiable (no compose identity) is refused
+ok 7 - an endpoint that is not verifiable (no compose identity) is refused
+  ---
+  duration_ms: 0.6167
+  type: 'test'
+  ...
+# Subtest: a non-local host and a production-looking name are refused
+ok 8 - a non-local host and a production-looking name are refused
+  ---
+  duration_ms: 0.6507
+  type: 'test'
+  ...
+# Subtest: the registration is persistent: read back from ~/.claude.json and checked again
+ok 9 - the registration is persistent: read back from ~/.claude.json and checked again
+  ---
+  duration_ms: 344.6036
+  type: 'test'
+  ...
+# Subtest: --check never writes
+ok 10 - --check never writes
+  ---
+  duration_ms: 355.0371
+  type: 'test'
+  ...
+# Subtest: two sessions of one project and one session of another run side by side; exits clean up only their own
+ok 11 - two sessions of one project and one session of another run side by side; exits clean up only their own
+  ---
+  duration_ms: 8528.8796
+  type: 'test'
+  ...
+# Subtest: a launcher for a project that never registered this name refuses, with no fallback credential
+ok 12 - a launcher for a project that never registered this name refuses, with no fallback credential
+  ---
+  duration_ms: 142.188
+  type: 'test'
+  ...
+# Subtest: a launcher started from outside its project root refuses
+ok 13 - a launcher started from outside its project root refuses
+  ---
+  duration_ms: 63.5127
+  type: 'test'
+  ...
+# Subtest: the old flat-file registration form is refused instead of guessed at
+ok 14 - the old flat-file registration form is refused instead of guessed at
+  ---
+  duration_ms: 59.1701
+  type: 'test'
+  ...
+# Subtest: the ARTY development database container was never touched
+ok 15 - the ARTY development database container was never touched
+  ---
+  duration_ms: 189.8703
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23801.7138

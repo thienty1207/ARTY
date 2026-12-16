@@ -42,13 +42,14 @@ Commands run from the repository root unless a folder is named. They were run on
 | Check the interpreter is the pinned CPython | `uv run python -m app.tools.check_python_version` (in `backend/`; exit 1 on another version) |
 | Prove the video stack works in the worker image | `docker run --rm arty-test-worker:local python -m app.tools.check_video_libs` (the image is built by `scripts/test_backend.py`, which also runs this) |
 | Compare an image with `uv.lock` | `uv run --no-project python scripts/verify_image_lock.py arty-worker:latest --group worker` (groups: `api`, `worker`, `dev`) |
-| Find shared libraries an image cannot resolve | `uv run --no-project python scripts/audit_native_libs.py arty-worker:latest --fail-on-missing` |
+| Find shared libraries an image cannot resolve | `uv run --no-project python scripts/audit_native_libs.py arty-worker:latest --fail-on-missing` (a failed `ldd`, empty output or an unparsed line is an audit failure, not a clean result) |
+| Prove an image holds the current source | `uv run --no-project python scripts/verify_image_source.py arty-worker:latest --target worker` (targets: `api`, `worker`, `dev`; lists changed, missing, unexpected and EOL-only files; an empty comparison fails). Rebuild with `docker compose build` when it reports a difference; a stale image otherwise passes the lock and library checks. |
 
 `--no-access-log` matters when you start Uvicorn yourself: its own access log prints the raw request target, query string included. The app also disables that logger when it starts, so the flag is a second layer, not the only one.
 
 ### Video runtime in the worker image
 
-`python -m app.tools.check_video_libs` is a functional gate, not an import check. It performs real operations on synthetic data (no model, network or GPU): `mp.Image` round trip, OpenCV colour/resize/PNG/JPEG, PyAV frame and codec round trips (MP4/MOV with H.264 and HEVC, 10-bit HEVC, variable frame rate, rotation metadata, invalid input), NumPy, SciPy and the `dtaidistance` C extension including the alignment path. Any required failure exits 1. The gate runs in the worker and dev images, never in the API image, which has no video libraries.
+`python -m app.tools.check_video_libs` is a functional gate, not an import check. It performs real operations on synthetic data (no model, network or GPU): `mp.Image` round trip, OpenCV colour/resize/PNG/JPEG, PyAV frame and codec round trips (MP4/MOV with H.264 and HEVC; each case checks the decoded codec **and** the container's `major_brand`: `isom` for MP4, `qt` for MOV, because the demuxer name `mov,mp4,m4a,3gp,3g2,mj2` is the same for both, 10-bit HEVC, variable frame rate, rotation metadata, invalid input), NumPy, SciPy and the `dtaidistance` C extension including the alignment path. It also asserts the user: the worker image declares `ARTY_EXPECTED_UID=10001` and the gate fails if it runs as another uid (the dev image runs as root and declares none, so the uid is only reported). Any required failure exits 1. The gate runs in the worker and dev images, never in the API image, which has no video libraries.
 
 Things a later change must know:
 

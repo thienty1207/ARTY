@@ -212,7 +212,7 @@ Mọi ảnh chụp từ app **đang chạy** (bản debug) trong Brave bằng c�
 | Bản release (cổng 8081) | Mở được, hiện màn hình chủ ARTY (chữ, khẩu hiệu, thẻ ghi chú). Không có toolbar, gallery hay khung thiết bị, đúng thiết kế |
 | Bản debug (cổng 8080), **lần mở đầu** | Trang nạp **1.459 file script** và `dart_sdk.js` 17,4 MB. Luồng JS bị treo khoảng 32 s; sau 45 s app Flutter vẫn chưa dựng. Không có lỗi JS hay script tải hỏng |
 | Bản debug (cổng 8080), **lần mở thứ hai** (file đã nằm trong cache) | App Flutter hiện sau **3,9 s** |
-| Cảnh báo debug | Một assert của Flutter debug (`box.dart: hasSize`, từ `didChangeViewFocus`) được in ra console khi app mở; app vẫn chạy bình thường. Chỉ có trong bản debug. Em chưa tìm nguyên nhân gốc |
+| Cảnh báo debug | Một assert của Flutter debug (`box.dart: hasSize`, từ `didChangeViewFocus`) được in ra console khi app mở; app vẫn chạy bình thường. Chỉ có trong bản debug. **Đã tìm ra nguyên nhân và sửa ở Prompt 3** (nút toolbar có thể focus được dựng trước khi layout lúc engine web báo focus); xem [điều tra](ui/hasize-investigation.md). Chưa chạy lại trên Brave và Safari iOS |
 
 Kết luận cho evidence: trên iPhone, **bản debug chạy được nhưng lần tải đầu chậm** (hơn 45 s, vì phải nạp hàng nghìn file qua Wi-Fi); các lần sau nhanh nhờ cache. Bản release mở nhanh nhưng không có công cụ xem trước. Cách làm đã thử và **không** phải nguyên nhân: tắt Device Preview trên màn hình hẹp (em đã thử rồi hoàn tác, không có tác dụng).
 
@@ -437,6 +437,15 @@ Chỉ đánh giá, không thêm dependency hay mã: [`runtime-audit/spec-002-rea
 ### Giới hạn đã biết
 
 Chưa kiểm chứng: inference bằng model (S003), độ chính xác AI, camera thật, video thật từ iPhone, HDR, hiệu năng và đồng thời, iOS native. Cổng chức năng dùng clip tổng hợp 96×64, 5 khung hình. Nhiều image tạm của các lần test trước (`arty-smoke-*`, `arty-isosim-*`, `arty-repro-*`, `arty-check`) vẫn còn trên máy owner; em không xóa.
+
+## Sửa lỗi Codex phát hiện và kiểm chứng cuối (Prompt 3) · Claude Code
+
+Báo cáo đầy đủ, kèm bản sao launcher PostgreSQL MCP (đã khử thông tin riêng), test và kết quả chạy: [tooling/README.md](tooling/README.md).
+Tóm tắt: launcher PostgreSQL MCP không còn xoá container đang chạy và cách ly theo dự án (32 test đơn vị, 15 test tích hợp, 9 kiểm tra e2e trên đăng ký thật);
+cổng video kiểm tra `major_brand` và codec thay vì chỉ tên demuxer (dương tính giả đã tái hiện rồi sửa); `scripts/verify_image_source.py` bắt image dựng từ mã cũ,
+image api, migrate, worker và dev đã dựng lại và khớp mã nguồn; kiểm tra UID worker; `audit_native_libs.py` không còn coi lỗi `ldd` là sạch;
+Context7 gọi thật (có giới hạn về khớp phiên bản); quy tắc quyền Playwright được vá cho dạng gọi có cờ phiên; cảnh báo `hasSize` đã tìm ra nguyên nhân và sửa
+([ui/hasize-investigation.md](ui/hasize-investigation.md)). Hồi quy: Linux 174 passed/1 skipped, host 138 passed/9 skipped, smoke 13/13, cô lập 17/17, Flutter 27/27, release sạch preview.
 
 ## Bàn giao
 

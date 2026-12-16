@@ -1,0 +1,40 @@
+✔ 1 a live launcher's container is never removed (3.7741ms)
+✔ 2 a container whose launcher process ended is removed (0.49ms)
+✔ 3 a pid that does not exist is the same as an ended launcher (0.2625ms)
+✔ 4 a missing pid label is not evidence of an orphan (0.2094ms)
+✔ 5 a non-numeric pid label is not evidence of an orphan (0.9786ms)
+✔ 6 empty docker output removes nothing (0.2792ms)
+✔ 7 a failing docker ps removes nothing, even if it printed rows (0.1376ms)
+✔ 8 malformed output is ignored, never guessed at (0.1441ms)
+✔ 9 a container of another server is kept (0.1666ms)
+✔ 10 another project's container with the same server name is kept (0.2185ms)
+✔ 11 two launchers of one project at the same time keep each other alive (0.1561ms)
+✔ 12 launchers of two different projects never touch each other (0.1261ms)
+✔ 13 when one launcher has exited only its container is removed (0.1033ms)
+✔ 14 an unknown launcher state keeps the container (0.1232ms)
+✔ 15 a reused pid (different start stamp) is an orphan; an identical stamp is alive (0.0822ms)
+✔ 16 a docker rm failure is reported as kept, not as removed (0.121ms)
+✔ regression: docker ps is never called with --quiet, which makes Docker ignore --format (0.0689ms)
+✔ regression: the pre-fix behaviour would have removed a live container (0.0716ms)
+✔ decideOrphans never removes the launcher's own container (0.0666ms)
+✔ labels are the documented names (0.0286ms)
+✔ same project in different spellings has one id (0.5241ms)
+✔ two projects with the same folder name in different places have different ids (0.1386ms)
+✔ a junction resolves to its target before hashing (0.0867ms)
+✔ a relative root is refused (0.3096ms)
+✔ isInside accepts the root and subfolders, rejects siblings and look-alike prefixes (0.1249ms)
+✔ credential files of two projects registering the same server name never share a path (0.2418ms)
+✔ server names: development/test only, production words refused (0.1226ms)
+✔ desired registration carries the project root and never a URI (1.7376ms)
+✔ sameRegistration ignores slash style and case, not content (0.3742ms)
+✔ findRegistrations treats both drive-letter spellings as one project and reports each key (0.4475ms)
+✔ findRegistrations skips keys of deleted folders instead of failing (0.2705ms)
+✔ endpoints: only local hosts with a database and a user (0.8019ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.8377

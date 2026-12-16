@@ -1,0 +1,10 @@
+PASS  session A active (server postgres-mcp 1.6.0), 1 container
+PASS  session B started; both containers alive (B did not remove A's)
+PASS  A identity: [{'db': 'arty', 'usr': 'arty', 'v': '18.7'}]
+PASS  B answers after A did: both sessions work
+PASS  EXPLAIN works
+PASS  DDL + DML visible across both sessions (2 synthetic rows)
+PASS  session A ended: only A's container removed
+PASS  session B still answers after A ended
+PASS  no launcher container left after both sessions ended
+probe table p3_probe_62bb7b dropped
