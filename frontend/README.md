@@ -1,5 +1,67 @@
 # ARTY frontend
 
-Reserved for Flutter/Dart application (iOS/Android). No code generated yet. SPEC-001 creates scaffold, subsequent SPEC add features. See ../docs/ARCHITECTURE.md and ../docs/DESIGN.md.
+Flutter/Dart app for iOS and Android. SPEC-001 added only the **app shell** and the **development UI Preview**; product features arrive with later SPECs. Architecture: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md). Design tokens: [../docs/DESIGN.md](../docs/DESIGN.md). Preview and review rules: [../docs/UI-REVIEW.md](../docs/UI-REVIEW.md). Progress: [../docs/STATUS.md](../docs/STATUS.md).
 
-SPEC-001 also establishes the development UI Preview. From the Flutter app directory, run `flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8080`. Open Flutter's local URL in Brave, or use the machine's LAN IP from an iPhone on the same Wi-Fi. Hot Reload, device presets, theme and locale controls, synthetic states, and QR instructions are specified in [UI-REVIEW](../docs/UI-REVIEW.md). This preview is debug-only and is not the production app.
+Verified with Flutter stable 3.50.3 / Dart 3.14.3 on Windows 11 and on `ubuntu-latest` in CI. Stack: Riverpod, go_router, `intl` (English and Vietnamese ARB files). Dio and Drift are not added yet because nothing uses them. No Firebase, no secrets, no WebView.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `lib/main.dart`, `lib/app.dart` | Entry point and `MaterialApp.router` (light/dark themes, localization, preview toolbar wrapper) |
+| `lib/core/` | Theme tokens, router, `kPreviewEnabled` switch |
+| `lib/shared/widgets/` | `StateView`: shared loading, empty, error and success states |
+| `lib/features/shell/` | The app shell home screen |
+| `lib/features/preview/` | **Debug only**: toolbar, screen gallery, synthetic states, Hot Reload probe, LAN QR card |
+| `lib/l10n/` | `app_en.arb`, `app_vi.arb`; generated code in `lib/l10n/generated/` (run `flutter gen-l10n` after editing the ARB files) |
+| `third_party/device_preview/` | Vendored `device_preview` 3.0.0 with a one-line fix for Flutter 3.50; see its `PATCH.md` for the reason and when to remove it |
+| `tool/lan_qr.dart` | Prints a QR code in the terminal (used by `scripts/preview.ps1`) |
+
+## Commands
+
+Run from this folder (`frontend/`) with `flutter` on `PATH`.
+
+| Goal | Command |
+|---|---|
+| Install dependencies | `flutter pub get` |
+| Analyze | `flutter analyze` |
+| Test | `flutter test` |
+| Format check (generated l10n excluded) | `dart format --output=none --set-exit-if-changed lib/main.dart lib/app.dart lib/core lib/features lib/shared test tool` |
+| Build web, debug (with the preview) | `flutter build web --debug --output build/web-debug` |
+| Build web, release | `flutter build web --release --output build/web-release` |
+| Check that the release has no preview code | `python ../scripts/check_release_build.py --release build/web-release --debug build/web-debug` |
+
+## UI Preview in Brave
+
+From the repository root, `scripts\preview.ps1` starts the preview on `http://localhost:8080` and opens Brave. The equivalent direct command is:
+
+```powershell
+flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8080
+```
+
+(`scripts\preview.ps1` binds `localhost` only, unless you pass `-Lan`.) Open the printed URL in Brave. The toolbar button at the top right opens the controls: device presets (iPhone SE, iPhone 16, Pixel 10, Galaxy S25, iPad Air 11", Galaxy Tab S11), portrait/landscape, Light/Dark, English/Vietnamese and text size 80–200%. A wide browser window starts as an iPhone 16; choose "This screen" to use the real window size. The gallery (button on the home screen, or the toolbar) lists the screens and the loading, empty, error and success states, which use synthetic data and a fake repository.
+
+Device Preview simulates screen size, safe areas, orientation, brightness, language and text scale. It does not simulate the camera, performance, video decoders or native behavior, so a web preview on a phone does not replace testing the native app on a device.
+
+### Hot Reload, Hot Restart and refresh
+
+In the terminal that runs `flutter run`:
+
+- `r` is **Hot Reload**: your source change is applied and the app **keeps its state**.
+- `R` is **Hot Restart**: the app restarts and **loses its state**.
+- Refreshing the browser also loses the state.
+- `q` quits.
+
+To see the difference yourself, open the gallery → "State probe", press the button a few times, change the text `'build A'` in `lib/features/preview/state_probe_screen.dart`, then press `r` (the counters stay) and `R` (they go back to 0). Run on Brave this way, the counters stayed at 3 after Hot Reload and returned to 0 after Hot Restart and after a refresh; the record is in [../tests/evidence/SPEC-001/README.md](../tests/evidence/SPEC-001/README.md). `web-server` has limited debugging support.
+
+### On an iPhone (same Wi-Fi)
+
+Run `scripts\preview.ps1 -Lan` from the repository root. It prints `http://<LAN-IP>:8080` and a QR code, and the gallery shows the same address and QR. Scan the QR with the iPhone camera or type the address into Safari. The script never opens a router port or changes the firewall; if Windows asks whether Flutter/Dart may use the network, allow **Private** networks only. Do not commit the address or a QR that contains it, and do not share screenshots of the LAN card. `scripts\preview.ps1 -Lan -DryRun` prints the plan without starting anything.
+
+## Release builds
+
+The preview exists only in debug builds. Everything in `lib/features/preview/` is behind `kPreviewEnabled` (`= kDebugMode`, see `lib/core/preview/preview_config.dart`), so `flutter build web --release` removes Device Preview, the toolbar, the gallery, the `/__preview/...` routes and the demo data. `scripts/check_release_build.py` proves it by scanning the release bundle for debug-only text (and that the same text is present in a debug build), and CI runs it on every push. Never add a preview-only widget, route or demo data outside `lib/features/preview/` or without that guard.
+
+## Known limits
+
+Only the web build is verified; APK and iOS builds are not part of CI yet (iOS needs macOS and signing). The Inter font is not bundled yet, so the default font is used. The toolbar button (debug only) covers a small part of the top-right corner of the screen.

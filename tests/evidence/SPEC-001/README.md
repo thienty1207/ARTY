@@ -3,11 +3,11 @@
 | Mục | Nội dung |
 |---|---|
 | Ngày, giờ và múi giờ | 16/12/2026, khoảng 01:53–02:40 (giờ máy owner, UTC+7) |
-| Phiên bản được kiểm tra | Nhánh `main`. Backend: `2b55ef4`, `d9aeab8`, `1b744e4`, ghi bằng chứng ở `b3c13ad`. Flutter, preview, CI: `f04e37e`, `5cac736`, `7100c0c`. CI chạy ở `7100c0c`; commit ghi báo cáo này nằm trong lịch sử STATUS. Các lần chạy cục bộ dùng working copy trùng các commit đó (kiểm tra thêm trên bản clone mới của `7100c0c`). |
+| Phiên bản được kiểm tra | Nhánh `main`. Backend: `2b55ef4`, `d9aeab8`, `1b744e4`. Flutter, preview, CI: `f04e37e`, `5cac736`, `7100c0c`; ghi bằng chứng ở `21e6abd`. Đợt rà soát `code-review` nằm ở commit tiếp theo trên `main` (xem STATUS). Các lần chạy cục bộ dùng working copy trùng các commit đó. |
 | Phạm vi | Hạ tầng S001 (enabler, không tính vào 50+6). **Đã làm: bước 1–5** (công cụ, khởi tạo local, backend, app shell Flutter và UI Preview, CI, release smoke, README). **Chưa có:** thử trên iPhone thật (T04) và owner duyệt UI (T07). |
 | Môi trường | Windows 11 Pro 10.0.26300, AMD Ryzen 5 5500U, RAM 15,3 GB. uv 0.13.15, Docker Engine 29.10.2 (`linux/amd64`) + Compose 5.8.1. Kiểm tra backend trong container `python:3.14-slim` (Debian 13, CPython 3.14.11). Flutter 3.50.3 (stable) / Dart 3.14.3 tại `C:\src\flutter`; Brave (Chromium 159.0.8154.59) điều khiển bằng `playwright-core`. CI: `ubuntu-latest` (Docker Compose v2, uv 0.13.15, Flutter 3.50.3). |
 | Dữ liệu và dịch vụ | Dữ liệu tổng hợp. Fake adapter cho Gemini và phiên ARTY. PostgreSQL 18 và Redis 8 chạy local trong Compose. Không secret, không dịch vụ trả phí, không Firebase, không Rust. |
-| Trạng thái SPEC | `IN_PROGRESS` (xem [STATUS](../../../docs/STATUS.md#s001)) |
+| Trạng thái SPEC | `IN_REVIEW` (xem [STATUS](../../../docs/STATUS.md#s001)) |
 
 ## Kết quả từng tiêu chí
 
@@ -19,7 +19,7 @@ Mỗi dòng được đánh giá theo đúng câu chữ của [SPEC-001](../../.
 | S001-T02 | `.github/workflows/ci.yml` | CI chạy với fake adapters, không gọi dịch vụ trả phí, không secret | Workflow không dùng `secrets.*` hay khóa API (0 lần xuất hiện), quyền `contents: read`; test dùng fake adapter và fixture `no_network` chặn mạng; Redis/PostgreSQL là dịch vụ tạm trong Compose | PASS | Actions ghim theo SHA. CI xanh ở trên |
 | S001-T03 | `flutter run -d web-server --web-port 8099` (cổng 8099 để không đụng 8080), Brave qua `playwright-core`, `r` và `R` gửi vào stdin | App shell mở được; Hot Reload hoạt động; SDK, lệnh, giới hạn được ghi | Xem "Hot Reload" bên dưới: sửa nguồn `build A` → `build B`, Hot Reload giữ hai bộ đếm (3 và 3), Hot Restart và refresh trình duyệt đưa về 0 | PASS | [`ui/hot-reload-result.json`](ui/hot-reload-result.json), `ui/hot-*.png`. Giới hạn: `web-server` hỗ trợ debug giới hạn; Hot Reload kiểm chứng trên Brave/Chromium 159, chưa trên Safari của iPhone |
 | S001-T04 | — | Mở qua LAN từ iPhone, helper đưa URL và QR | Helper `scripts/preview.ps1 -Lan` đã in URL LAN riêng và mã QR (`-DryRun`, không bind port). **Chưa mở từ iPhone thật** và chưa chạy bind `0.0.0.0` để tránh hộp thoại Windows Firewall khi owner không có mặt | NOT PASS | Cần iPhone cùng Wi-Fi và quyết định của owner về hộp thoại Firewall. Cách làm ở mục "Mở trên iPhone" |
-| S001-T05 | Thanh công cụ trong app, qua Brave | Đổi iPhone/Android/tablet, hướng, Light/Dark, English/Vietnamese, cỡ chữ; layout cập nhật; preset và trạng thái mẫu chạy | 19 ảnh chụp từ app đang chạy, mỗi ảnh có metadata; thiết bị: iPhone SE, iPhone 16, Pixel 10, iPad Air 11" (dọc và ngang); Light/Dark; en/vi; cỡ chữ 200%; 4 trạng thái mẫu ở hai bộ theme/locale | PASS (có giới hạn) | Mục "Ảnh chụp". Giới hạn: Galaxy S25 và Galaxy Tab S11 có trong thanh công cụ nhưng chưa chụp; Device Preview không mô phỏng camera, hiệu năng, hành vi native |
+| S001-T05 | Thanh công cụ trong app, qua Brave | Đổi iPhone/Android/tablet, hướng, Light/Dark, English/Vietnamese, cỡ chữ; layout cập nhật; preset và trạng thái mẫu chạy | 19 ảnh chụp từ app đang chạy, mỗi ảnh có metadata; thiết bị: iPhone SE, iPhone 16, Pixel 10, iPad Air 11" (dọc và ngang); Light/Dark; en/vi; cỡ chữ 200%; 4 trạng thái mẫu ở hai bộ theme/locale | PASS (có giới hạn) | Mục "Ảnh chụp" và [`logs/t05-state-through-toolbar.json`](logs/t05-state-through-toolbar.json): hai bộ đếm giữ nguyên qua 12 lần đổi toolbar (thiết bị, hướng, theme, cỡ chữ, ngôn ngữ). Giới hạn: toolbar chỉ kiểm bằng Brave, chưa có test tự động với controller thật; Galaxy S25 và Galaxy Tab S11 có trong thanh công cụ nhưng chưa chụp; Device Preview không mô phỏng camera, hiệu năng, hành vi native |
 | S001-T06 | `flutter build web --release`; `scripts/check_release_build.py`; mở bản release bằng Brave | Release không có toolbar, gallery, mock routes, Device Preview | Quét 9 dấu hiệu chỉ có ở mã debug: **0 lần xuất hiện** ở release (câu "Master the art of football." có mặt làm đối chứng), cả 9 có mặt ở bản debug; trên Brave, release không có khung thiết bị, không có nút preview, `#/__preview/gallery` và `#/__preview/state/error` hiện "Page not found" | PASS | [`logs/release-scan.txt`](logs/release-scan.txt), [`logs/release-browser-smoke.json`](logs/release-browser-smoke.json), `ui/release-*.png`; CI chạy cùng bộ quét. Giới hạn: chỉ kiểm tra bản web; chưa build APK/IPA |
 | S001-T07 | — | Ảnh thật được lưu; owner duyệt UI | Ảnh thật đã lưu ở `ui/`. **Owner chưa duyệt** | NOT PASS | Trạng thái UI: PENDING OWNER REVIEW. Chỉ DONE sau khi owner duyệt |
 
@@ -144,7 +144,7 @@ Các test đọc **toàn bộ** stdout và stderr (JSON lẫn text thuần) bằ
 
 **`device_preview` 3.0.0 và Flutter 3.50:** gói 3.0.0 không build được vì `PlatformDispatcher` có thêm `resetInternalState()` (upstream issue #306; bản sửa PR #301 chưa được merge ngày 16/12/2026). Đã đặt bản sao `lib/` cùng giấy phép MIT trong `frontend/third_party/device_preview` với đúng một dòng ủy quyền `host.resetInternalState()` như PR đó, ghi ở [PATCH.md](../../../frontend/third_party/device_preview/PATCH.md) kèm điều kiện gỡ. Không dùng fork của người lạ làm phụ thuộc lúc build. Bản 3.0.0 không còn thanh công cụ trong app (chỉ có panel DevTools), nên thanh công cụ trong app là mã của dự án, điều khiển `DevicePreview.maybeController`.
 
-**Test Flutter:** `flutter analyze` không có vấn đề; `flutter test` 20 test đạt (shell, hai ngôn ngữ và dự phòng ngôn ngữ, token sáng/tối, không tràn ở cỡ chữ 200% trên 4 kích thước màn hình, trang không tìm thấy, gallery, 4 trạng thái, probe, nút công cụ, semantics). Test không cần dịch vụ ngoài.
+**Test Flutter:** `flutter analyze` không có vấn đề; `flutter test` 26 test đạt sau lần rà soát (20 test ở lần đầu: shell, hai ngôn ngữ và dự phòng ngôn ngữ, token sáng/tối, không tràn ở cỡ chữ 200% trên 4 kích thước màn hình, trang không tìm thấy, gallery, 4 trạng thái, probe, nút công cụ, semantics). Test không cần dịch vụ ngoài.
 
 **Lỗi tìm ra khi kiểm chứng và đã sửa:**
 
@@ -206,18 +206,67 @@ Mọi ảnh chụp từ app **đang chạy** (bản debug) trong Brave bằng c�
 
 Đã kiểm tra: phần in URL/QR bằng `-DryRun` (không bind port); QR dùng cùng thư viện `qr` với thẻ trong app. Chưa kiểm tra: chạy thật ở `0.0.0.0`, truy cập từ máy khác, độ đọc được của QR bằng camera iPhone.
 
+## Rà soát bằng skill `code-review` (sau bước 5)
+
+**Skill thực sự đã gọi:** `mattpocock-skills:code-review` (mốc `f34afec`, 14 commit, 249 file) và `mattpocock-skills:tdd` (3 lát cắt đỏ → xanh). `mattpocock-skills:diagnosing-bugs` **không** được gọi vì không có lỗi nào cần điều tra nguyên nhân gốc: mọi finding đều xác định được bằng đọc mã hoặc chạy test. Skill `code-review` chạy hai sub-agent chỉ-đọc song song (trục Standards, trục Spec); hai báo cáo được giữ riêng, không gộp. Từng finding được kiểm chứng lại trên mã thực trước khi sửa.
+
+Với `tdd`, các seam dùng là seam công khai đã có của dự án: router của app qua widget test (Seam A), ngôn ngữ nền tảng và chữ hiển thị (Seam B), toolbar trên Brave thật (Seam C). Skill yêu cầu xác nhận seam với owner trước khi viết test; phiên làm việc không hỏi lại được giữa chừng nên seam được nêu rõ ở báo cáo cho owner.
+
+### Trục Spec
+
+| # | Finding | Kết luận | Xử lý và kết quả |
+|---|---|---|---|
+| S1 | T05 nói "layout và app state cập nhật" nhưng chưa có bằng chứng state được giữ khi đổi toolbar | Đúng | Đo trên Brave: 12 lần đổi (3 thiết bị, hướng ngang/dọc, Light/Dark, cỡ chữ 200%/Auto, tiếng Việt/English), hai bộ đếm luôn 3/3: [`logs/t05-state-through-toolbar.json`](logs/t05-state-through-toolbar.json), ảnh `ui/t05-state-kept-after-toolbar-changes-vi.png`. Lần chạy đầu in `ALL KEPT: false` do điều kiện của script gộp cả bước `initial` (giá trị 0), không phải lỗi app; đã sửa điều kiện và chạy lại |
+| S2 | Toolbar chưa bao giờ chạy với controller thật trong test tự động | Đúng | Giữ nguyên, ghi giới hạn: `DevicePreview` cần binding riêng nên widget test chỉ kiểm tra nhánh "không hoạt động". Toolbar được kiểm bằng script trên Brave (chưa nằm trong CI) |
+| S3 | Báo cáo bằng chứng ghi `IN_PROGRESS` | Đúng | Đã sửa thành `IN_REVIEW` |
+| S4 | `backend/README.md` ghi "No code or infrastructure has been provisioned" | Đúng | Đã sửa |
+| S5 | `PATCH.md` trỏ `tool/check_release_build.py` | Đúng | Đã sửa thành `scripts/` (cả `preview_config.dart`) |
+| S6, S7 | Quét release chỉ là quét chuỗi, chỉ web; Galaxy S25 và Tab S11 chưa chụp | Đúng, đã công khai | Không đổi |
+| S8 | Hệ thống cách ly test lớn hơn phạm vi chữ của SPEC | Đúng | Giữ: đây là yêu cầu P0 của owner sau phát hiện mất dữ liệu; không thêm hành vi sản phẩm |
+
+### Trục Standards
+
+| # | Finding | Kết luận | Xử lý và kết quả |
+|---|---|---|---|
+| D1 | DESIGN §1 "no hard-coded UI copy in widgets": toolbar, gallery, probe và nút ở màn hình chủ toàn chữ Anh | Đúng (hard) | Lớp `PreviewStrings` en/vi trong `features/preview` (không dùng ARB vì getter ARB không bị tree-shake và sẽ lọt vào release). 5 test mới đỏ trước (5/5 fail), xanh sau. Ảnh chụp lại và toolbar đổi ngôn ngữ theo app |
+| D3 | Toolbar dùng màu cố định thay vì token | Đúng | Dùng `colorScheme.primary/onPrimary` |
+| D4 | Đường dẫn script sai trong chú thích và `PATCH.md` | Đúng | Đã sửa |
+| D5 | `scripts/*.py` ngoài Ruff và CI | Đúng | 48 lỗi (40 E501, S101/S603/S607/S608 do công cụ dev). Format lại, ngắt dòng, `per-file-ignores` có lý do cho S-rules, thêm bước Ruff cho `scripts/` vào CI. Gỡ lỗi mã hóa Unicode của `check_release_build.py` trên Windows |
+| D2 | Chưa đóng gói font Inter | Đúng, ADR-017 mới `Proposed` | Giữ, đã nêu ở giới hạn |
+| D6 | Docker base image (`python:3.14-slim`, `postgres:18-alpine`, `redis:8-alpine`) chưa ghim digest | Đúng | Chưa sửa: ghim digest làm build lặp lại được nhưng cần quy trình cập nhật bản vá; để owner quyết định |
+| M1 | Chuỗi `'/__preview/gallery'` lặp | Đúng | Dùng `kPreviewGalleryPath` |
+| M2 | `/__preview/state/<tên lạ>` âm thầm hiện trạng thái success | Đúng | Test đỏ (`Found 0 widgets with text "Page not found"`), nay hiện trang "không tìm thấy"; xanh |
+| M3 | Vòng lặp QR trùng ở `qr_view.dart` và `tool/lan_qr.dart` | Đúng nhưng nhỏ | Giữ: hai nơi có đầu ra khác nhau (Canvas và ký tự terminal), `tool/` là công cụ độc lập |
+| M4 | `logging.py` 374 dòng nhiều trách nhiệm; bộ lọc đường dẫn chỉ biết một số thư mục gốc (`/srv`, `/mnt`, `/data`, `/etc` lọt qua); `/readyz` nêu tên phụ thuộc | Đúng, nhỏ | Giữ và ghi giới hạn: không có lời gọi log nào hiện đưa chuỗi tự do vào; `/readyz` theo đúng SPEC |
+
+### Kiểm chứng sau sửa
+
+| Việc | Kết quả |
+|---|---|
+| `flutter analyze` | không có vấn đề |
+| `flutter test` | **26 passed** (trước 20; thêm 1 test route lạ và 5 test song ngữ) |
+| Backend trong stack Linux tạm (`scripts/test_backend.py`) | Ruff, format, Pyright 0 lỗi; **94 passed**; worker-image ok |
+| Ruff + format cho `scripts/` | sạch |
+| Smoke stack Compose (project tạm) | 13/13 |
+| Kiểm tra cách ly dev/test | 17/17, volume thật `arty_*` nguyên vẹn |
+| Quét release (`check_release_build.py`) | 19/19 (9 không có ở release, 9 có ở debug, 1 đối chứng); thử thêm hai dấu hiệu tiếng Việt thì đối chứng debug báo lỗi vì dart2js ghi ký tự non-ASCII thành `\uXXXX`, nên đã gỡ (chữ Việt nằm cùng lớp `PreviewStrings` với chữ Anh, đã có dấu hiệu tiếng Anh) |
+| Smoke bản release trên Brave | 7/7 |
+| Hot Reload trên mã cuối | giữ state 3/3, Hot Restart và refresh về 0 (chạy lại) |
+| Git index | 4 file báo modified có băm blob trùng HEAD; `git add` trên đúng 4 file chỉ làm mới thông tin stat (kích thước cũ 1089 byte do CRLF), không commit, `git status` sạch |
+
 ## Giới hạn và việc chỉ owner xác nhận được
 
 - **T04** cần iPhone thật. **T07** cần owner xem ảnh và preview rồi duyệt; chưa có nên SPEC chưa DONE.
 - Kiểm chứng trên một máy Windows và runner Ubuntu của GitHub; chưa thử trên máy hoàn toàn mới. `latency_ms` của worker là một lần đo, không phải benchmark.
 - Chỉ build web. APK và iOS chưa build ở CI (cần Android SDK, macOS runner; ngoài phạm vi đã làm). Font Inter chưa đóng gói, app dùng font mặc định của Flutter Web, khác với DESIGN (đề xuất, chưa chốt).
-- `frontend/README.md` vẫn ghi "No code generated yet" vì owner yêu cầu giữ nguyên file này; cần owner xác nhận có cập nhật sau.
+- `frontend/README.md` đã được cập nhật đúng hiện trạng theo cho phép của owner (trước đó còn ghi "No code generated yet").
 - `device_preview` dùng bản vá cục bộ cho tới khi upstream phát hành bản build được trên Flutter 3.50.
 - Nút bật thanh công cụ (48 px, chỉ ở bản debug) che một phần góc trên bên phải màn hình.
 
 ## Bàn giao
 
 - Bước 1–5 đã làm. T01, T02, T03, T05, T06 PASS (T01, T05, T06 có giới hạn ghi ở trên); **T04 và T07 NOT PASS** vì cần iPhone thật và owner duyệt UI.
+- Sau bước 5, owner yêu cầu rà soát thêm; kết quả ở mục "Rà soát bằng skill `code-review`". Cổng chất lượng đã chạy lại sau các sửa.
 - SPEC-001 chuyển sang `IN_REVIEW`, trạng thái UI `PENDING OWNER REVIEW`. Không đánh dấu DONE, không bắt đầu SPEC-002.
 - Bước kế tiếp cho owner: chạy `scripts\preview.ps1`, xem ảnh trong `ui/`, thử trên iPhone (T04) rồi duyệt hoặc ghi phản hồi UI. Sau đó cập nhật STATUS.
 - Phiên làm việc đầu tiên có hai phiên Claude Code cùng sửa một checkout trong khoảng 01:53–02:10. Phiên thứ hai (PID 16108) đã được dừng theo chỉ đạo của owner. Các file nó tạo đã được rà soát, sửa và kiểm chứng như trên.

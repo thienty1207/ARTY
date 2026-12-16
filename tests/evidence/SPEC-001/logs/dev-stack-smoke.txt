@@ -1,4 +1,4 @@
-smoke project: arty-smoke-927c737f
+smoke project: arty-smoke-f87c83b3
 [PASS] compose up: db, redis, migrate, api, worker
 [PASS] GET /healthz -> 200
 [PASS] GET /readyz -> 200 with postgres and redis ok
@@ -6,11 +6,11 @@ smoke project: arty-smoke-927c737f
 [PASS] api and worker container logs hold no fake token, path, e-mail or header - []
 [PASS] uvicorn access lines are absent from the api log
 [PASS] request ID from the response header finds its log line (route template only)
-[PASS] worker executes the smoke task through Redis and PostgreSQL - {"ok": true, "worker_name": "33864522c904", "latency_ms": 808}
+[PASS] worker executes the smoke task through Redis and PostgreSQL - {"ok": true, "worker_name": "3e9a4f32d636", "latency_ms": 902}
 [PASS] served OpenAPI equals the committed contract
 [PASS] Redis stopped: /readyz -> 503 dependency_unavailable (retryable), /healthz -> 200
 [PASS] Redis restarted: /readyz -> 200 again without restarting the API
 [PASS] logs still hold no fake values after the Redis outage
-[PASS] smoke project removed (only that project) - arty-smoke-927c737f
+[PASS] smoke project removed (only that project) - arty-smoke-f87c83b3
 
 13/13 checks passed

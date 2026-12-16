@@ -1,0 +1,77 @@
+{
+  "browser": "Brave (Chromium 159)",
+  "expected": "both counters stay 3 after every toolbar change",
+  "allKept": true,
+  "steps": [
+    {
+      "action": "initial",
+      "widget": 0,
+      "riverpod": 0
+    },
+    {
+      "action": "after 3 taps",
+      "widget": 3,
+      "riverpod": 3
+    },
+    {
+      "action": "device: iPhone SE",
+      "widget": 3,
+      "riverpod": 3
+    },
+    {
+      "action": "device: Pixel 10",
+      "widget": 3,
+      "riverpod": 3
+    },
+    {
+      "action": "device: iPad Air 11\"",
+      "widget": 3,
+      "riverpod": 3
+    },
+    {
+      "action": "orientation: Landscape",
+      "widget": 3,
+      "riverpod": 3
+    },
+    {
+      "action": "orientation: Portrait",
+      "widget": 3,
+      "riverpod": 3
+    },
+    {
+      "action": "device: iPhone 16",
+      "widget": 3,
+      "riverpod": 3
+    },
+    {
+      "action": "theme: Dark",
+      "widget": 3,
+      "riverpod": 3
+    },
+    {
+      "action": "theme: Light",
+      "widget": 3,
+      "riverpod": 3
+    },
+    {
+      "action": "text size: 200%",
+      "widget": 3,
+      "riverpod": 3
+    },
+    {
+      "action": "text size: Auto",
+      "widget": 3,
+      "riverpod": 3
+    },
+    {
+      "action": "language: Tiếng Việt",
+      "widget": 3,
+      "riverpod": 3
+    },
+    {
+      "action": "language: English",
+      "widget": 3,
+      "riverpod": 3
+    }
+  ]
+}
