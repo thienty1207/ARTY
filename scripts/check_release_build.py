@@ -1,0 +1,85 @@
+"""Release smoke for SPEC-001 (T06): the debug-only preview must not exist in a release web build.
+
+Usage (after `flutter build web --release --output build/web-release`, and optionally a debug build):
+    python scripts/check_release_build.py --release frontend/build/web-release [--debug frontend/build/web-debug]
+
+Standard library only. Exit code 0 only if every check passes.
+
+What it proves, and what it does not:
+- It scans every text file of the release bundle for string literals that exist only in debug code. Dart tree-shakes
+  code behind `kPreviewEnabled` (= kDebugMode), so a release bundle must contain none of them.
+- A positive control (a product string that must be present) shows the scan is reading real compiled code.
+- With --debug it also shows each marker IS found in a debug build, so a marker that is never emitted cannot pass.
+- It does not drive a browser; the browser check (no toolbar, gallery route is "not found") is recorded separately.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+# String literals that appear only in debug-only code (frontend/lib/features/preview, preview_config).
+DEBUG_ONLY_MARKERS = (
+    "/__preview/",  # gallery, probe and state routes
+    "SYNTHETIC-DEMO",  # demo data
+    "Preview gallery",  # home-screen link and gallery title
+    "Show preview toolbar",  # toolbar button
+    "Device Preview is not active",  # toolbar fallback text
+    "State probe",  # hot reload probe screen
+    "No LAN address was passed",  # gallery LAN card
+    "DevicePreview",  # package symbols and messages
+    "device_preview",  # package name in assets and messages
+)
+POSITIVE_CONTROL = "Master the art of football."  # product string that must survive in release
+TEXT_SUFFIXES = {".js", ".html", ".json", ".map", ".txt", ".css", ".wasm"}
+
+
+def read_bundle(root: Path) -> dict[str, str]:
+    files: dict[str, str] = {}
+    for path in sorted(root.rglob("*")):
+        if path.is_file() and path.suffix in TEXT_SUFFIXES:
+            files[str(path.relative_to(root)).replace("\\", "/")] = path.read_bytes().decode("utf-8", "replace")
+    return files
+
+
+def find(files: dict[str, str], needle: str) -> list[str]:
+    return [name for name, text in files.items() if needle in text]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--release", required=True, type=Path)
+    parser.add_argument("--debug", type=Path)
+    args = parser.parse_args()
+
+    failures = 0
+
+    def check(ok: bool, text: str) -> None:
+        nonlocal failures
+        print(("PASS  " if ok else "FAIL  ") + text)
+        failures += 0 if ok else 1
+
+    if not (args.release / "main.dart.js").is_file():
+        print(f"FAIL  {args.release / 'main.dart.js'} not found: build with `flutter build web --release` first")
+        return 1
+    release = read_bundle(args.release)
+    total = sum(len(t) for t in release.values())
+    print(f"release bundle: {len(release)} text files, {total} characters, from {args.release.name}")
+    check(bool(find(release, POSITIVE_CONTROL)), f"positive control present in release: {POSITIVE_CONTROL!r}")
+    for marker in DEBUG_ONLY_MARKERS:
+        hits = find(release, marker)
+        check(not hits, f"release has no {marker!r}" + (f" (found in {hits})" if hits else ""))
+
+    if args.debug:
+        debug = read_bundle(args.debug)
+        print(f"debug bundle: {len(debug)} text files, from {args.debug.name}")
+        for marker in DEBUG_ONLY_MARKERS:
+            check(bool(find(debug, marker)), f"debug build contains {marker!r} (so the scan can see it)")
+
+    print("\nresult:", "ALL CHECKS PASSED" if failures == 0 else f"{failures} CHECK(S) FAILED")
+    return 0 if failures == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
