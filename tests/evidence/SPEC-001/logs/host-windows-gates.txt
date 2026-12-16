@@ -1,0 +1,23 @@
+# host: Windows 11, commit-before-commit working tree; commands run from backend/
+$ uv sync --locked
+Resolved 75 packages in 2ms
+Checked 54 packages in 4ms
+$ uv run ruff check .
+All checks passed!
+$ uv run ruff format --check .
+58 files already formatted
+$ uv run pyright
+0 errors, 0 warnings, 0 informations
+$ uv run pytest -m "not integration" -ra
+tests\unit\test_fake_adapters.py ...                                     [ 25%]
+tests\unit\test_health.py ........                                       [ 36%]
+tests\unit\test_log_library_sources.py ........                          [ 47%]
+tests\unit\test_log_paths.py ........                                    [ 58%]
+tests\unit\test_logging.py ........                                      [ 68%]
+tests\unit\test_openapi_contract.py ..                                   [ 71%]
+tests\unit\test_safety.py ....................                           [ 98%]
+tests\unit\test_video_deps.py s                                          [100%]
+
+=========================== short test summary info ===========================
+SKIPPED [1] tests\unit\test_video_deps.py:21: video libraries are only installed with the 'worker' extra
+================ 73 passed, 1 skipped, 20 deselected in 24.99s ================

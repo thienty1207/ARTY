@@ -1,0 +1,20 @@
+[PASS] real development volumes are only inspected, never mounted - 2 volume(s) named arty_* present: ['arty_db-data', 'arty_redis-data']
+simulated development project: arty-isosim-b70f121f
+[PASS] simulated dev db/redis start
+[PASS] simulated dev migrated with `alembic upgrade head`
+[PASS] upgrade (the dev `migrate` step) is allowed on any database
+[PASS] pending development task queued while no dev worker runs
+[PASS] simulated dev holds sample rows, a pending task and a canary key - {"tables": "alembic_version,worker_smoke_runs", "sample_rows": "1", "pending_unfinished": "1", "alembic_version": "0001", "lookalike_rows": "1", "canary": "present", "queue_length": "1"}
+[PASS] full backend gates (Ruff, Pyright, pytest incl. integration, worker image) in the disposable stack
+[PASS] refused before running: alembic downgrade, default environment - exit 1, expects 'ARTY_ENVIRONMENT'
+[PASS] refused before running: alembic downgrade, environment=test but no token - exit 1, expects 'SANDBOX_TOKEN'
+[PASS] refused before running: alembic downgrade, environment=test and a made-up token - exit 1, expects 'database name'
+[PASS] refused before running: alembic downgrade, a test-looking name with environment and token is not enough - exit 1, expects 'sandbox marker'
+[PASS] host pytest aimed at the simulated dev stack stops before any test - exit 2
+[PASS] simulated dev tables, rows, canary and queue are unchanged after all runs - before={"tables": "alembic_version,worker_smoke_runs", "sample_rows": "1", "pending_unfinished": "1", "alembic_version": "0001", "lookalike_rows": "1", "canary": "present", "queue_length": "1"} after={"tables": "alembic_version,worker_smoke_runs", "sample_rows": "1", "pending_unfinished": "1", "alembic_version": "0001", "lookalike_rows": "1", "canary": "present", "queue_length": "1"}
+[PASS] the simulated dev worker still finds and runs its own pending task (tests did not consume it)
+[PASS] development queue is empty once its own worker consumed the task
+[PASS] simulated dev project removed (only that project) - arty-isosim-b70f121f
+[PASS] real arty_* volumes unchanged (same names, same creation time) - {"arty_db-data": "2026-12-15T19:17:32Z", "arty_redis-data": "2026-12-15T19:17:32Z"}
+
+17/17 checks passed

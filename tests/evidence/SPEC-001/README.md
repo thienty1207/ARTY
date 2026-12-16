@@ -72,16 +72,65 @@ Vấn đề do Codex báo, em kiểm tra lại độc lập: khi request gặp e
 
 Cách sửa: thay `ExceptionRenderer` bằng `render_safe_exception` trong `backend/app/core/logging.py`. Log chỉ giữ `exception` là danh sách `{type, frames[{file,line,function}], relation}` (tối đa 8 exception trong chuỗi, 40 khung gần nhất), không có thông báo, `__notes__`, dòng mã nguồn hay biến cục bộ. Đường dẫn được rút về dạng tương đối (`app/...`, `site-packages/...` hoặc tên file). `SafeFormatter` áp dụng cùng quy tắc cho log của thư viện qua `logging` chuẩn. Test mới (`backend/tests/unit/test_logging.py`, chỉ dùng dữ liệu giả): đường 500 qua middleware (phản hồi, `request_id` khớp header, log `request.completed` status 500), exception có chuỗi `from`, ghi chú, vòng lặp context, `ExceptionGroup`, log của thư viện chuẩn.
 
-**Chưa kiểm chứng (NOT RUN) và giới hạn:**
-- Dòng lỗi riêng của Celery khi tác vụ thất bại (`Task ... raised unexpected: <repr của exception>`) có khả năng chứa chuỗi hiển thị của exception trong chính câu thông báo, không đi qua `formatException`. Chưa đo vì S001 chưa có tác vụ nào có thể ném lỗi; cần kiểm tra khi S009 thêm tác vụ thật.
-- Mã gọi tự đưa `str(exc)` vào trường log hoặc vào câu `event` vẫn lọt qua; quy tắc này chưa có kiểm tra tĩnh.
-- Log của uvicorn (access log) không thuộc phạm vi lần sửa này.
+**Lịch sử:** ba mục chưa xử lý ở lần sửa này (dòng lỗi Celery, mã gọi tự đưa `str(exc)` vào log, log của uvicorn) được xử lý hoặc ghi giới hạn ở mục "Rà soát độc lập của Codex và khắc phục" bên dưới.
+
+## Rà soát độc lập của Codex và khắc phục (backend)
+
+Codex Astra xác nhận Ruff, Pyright strict và test đạt ở `b0a134c`, rồi tái hiện thêm các vấn đề dưới đây. Mục này là lần chạy riêng của Claude Code: tái hiện, sửa, rồi chạy lại trên Windows và Linux. Kết quả của Codex không được dùng làm bằng chứng. Commit đã kiểm tra: `2b55ef4` (cách ly test), `d9aeab8` (log), `1b744e4` (chất lượng backend); chạy trên working tree chính là ba commit đó. Log thô: [`logs/`](logs/). Các lỗi trước khi sửa: [`logs/red-before-fix.txt`](logs/red-before-fix.txt).
+
+### P0 · Cách ly PostgreSQL và Redis của test
+
+| | |
+|---|---|
+| Tái hiện | Trong project Compose tạm `arty-repro-iso1`: thêm một dòng `worker_smoke_runs` (`dev-sample-row`), chạy `check` cũ chỉ với `tests/integration/test_migrations.py` → test **PASS**, dòng mẫu còn **0** (trước đó 1). Project tạm đã xóa, hai volume `arty_*` của owner không bị đụng. |
+| Nguyên nhân | Service `check` trong `compose.yaml` dùng chung `ARTY_DATABASE_URL`/`ARTY_REDIS_URL` với stack phát triển; `test_migrations` gọi `downgrade base`; không có bước nào kiểm tra database có được phép xóa. Pytest từ host cũng mặc định trỏ vào `localhost:15432`. |
+| Cách sửa | `compose.test.yaml` (project, mạng, PostgreSQL `tmpfs`, Redis không lưu đĩa, queue Celery `arty-test`, không volume, không cổng cố định) chỉ khởi động qua `scripts/test_backend.py`: mỗi lần có token ngẫu nhiên và tên project riêng, chỉ xóa đúng project đó. `app/core/safety.py` chỉ chấp nhận khi **đồng thời**: `ARTY_ENVIRONMENT=test`, token ≥ 32 ký tự, không phải địa chỉ dev mặc định, tên DB bắt đầu `arty_test`, dấu hiệu trong DB (`ALTER DATABASE … SET arty.sandbox_token`) khớp token; Redis: mật khẩu = token và tắt persistence. `migrations/env.py` từ chối mọi kế hoạch không phải upgrade trước bước đầu tiên; `tests/conftest.py` dừng pytest (exit 2) trước test đầu nếu có integration test mà đích không hợp lệ. Queue Celery theo môi trường (`ARTY_CELERY_QUEUE`). Service `check` đã bỏ khỏi `compose.yaml`. |
+| Regression test | `tests/unit/test_safety.py` (20), `tests/integration/test_sandbox_isolation.py` (10: DB mới từ trạng thái trống, ma trận từ chối 6 trường hợp, upgrade vẫn chạy trên DB không đánh dấu, Redis, queue test/dev không ăn task của nhau), `test_migrations.py` (upgrade, downgrade `-1`, upgrade). Đột biến (tắt kiểm tra trong `env.py`) làm 6 test từ chối **fail**. |
+| Kiểm chứng từ bên ngoài | `scripts/verify_test_isolation.py` dựng stack phát triển **giả lập** (`compose.yaml`, project `arty-isosim-*`, volume và cổng riêng, dữ liệu tổng hợp), chạy toàn bộ cổng chất lượng trong stack test, rồi chĩa các lệnh phá dữ liệu vào stack giả lập: `alembic downgrade` ở bốn cấu hình sai và pytest integration từ host đều bị từ chối trước khi chạy; dòng mẫu, dòng trong DB tên `arty_test` không có dấu hiệu, khóa canary Redis, độ dài queue và bảng đều không đổi; worker giả lập vẫn tự nhận và chạy task đang chờ; volume thật `arty_*` giữ nguyên tên và thời điểm tạo. **17/17 kiểm tra đạt** ([`logs/isolation-verification.txt`](logs/isolation-verification.txt)). |
+
+### P0 · Log và quyền riêng tư
+
+| Vấn đề tái hiện | Nguyên nhân | Cách sửa | Regression test |
+|---|---|---|---|
+| Uvicorn access log in nguyên query string (`/healthz?token=…`) | Logger `uvicorn.access` có handler riêng, không đi qua bộ lọc | Tắt `uvicorn.access` trong `configure_logging` (áp dụng mọi cách chạy: Compose, `uvicorn … --factory`, `--reload`) và thêm `--no-access-log` vào Dockerfile và hướng dẫn chạy; middleware giữ method, status, `duration_ms`, `request_id`, `route` | `tests/process/test_uvicorn_logging.py` (tiến trình uvicorn thật, mặc định và `--access-log`; đọc toàn bộ stdout và stderr) |
+| Middleware ghi `scope["path"]` (giá trị động, 404) | Ghi đường dẫn cụ thể | Ghi template đã đăng ký (`/probe/users/{user_id}`) hoặc `(unmatched)`; thêm `module` và `error_code` theo ARCHITECTURE; không còn trường `path` | `tests/unit/test_log_paths.py` (200, 404, 422, 500, ExceptionGroup, 503; `request_id` khớp giữa header, body và log) |
+| Exception sau khi response đã bắt đầu vẫn in nội dung và traceback đường dẫn máy | `uvicorn.error` dùng formatter riêng của uvicorn | Đưa `uvicorn`/`uvicorn.error` qua `SafeFormatter` JSON; middleware vẫn `raise` (không nuốt lỗi) và không gửi response thứ hai; log giữ loại lỗi và vị trí rút gọn | `test_failure_after_the_response_started…` (đếm đúng một `HTTP/1.1` trên socket thô; `uvicorn.error` có entry đã lọc) |
+| Celery: `Task qa.synthetic[…] raised unexpected: ValueError('FAKE…')` | Celery tự định dạng `repr(exception)` và kết quả vào câu log trước mọi formatter | `CeleryTaskLogFilter` trên `celery.app.trace`: giữ `task_id`, `task_name`, loại lỗi, runtime; thay text exception, `return_value`, args, kwargs, traceback; không đổi retry, ack hay trạng thái | `tests/integration/test_worker_logging.py` (worker Celery thật, broker test riêng: thất bại + retry + thành công; kiểm tra output thô gồm banner, token sandbox, đường dẫn; retry chạy đủ 2 lần, `queue=0`, `unacked=0`) và 8 test lọc trong `test_log_library_sources.py` |
+| HTTPX/thư viện chuẩn in URL và đối số | Record plain-text đi qua `%(message)s` | Logger thư viện chuẩn xuất JSON; exception trong đối số log thành tên loại; query/mật khẩu trong URL và đường dẫn tuyệt đối trong văn bản tự do bị thay; `httpx`, `httpx2`, `httpcore`, `httpcore2`, `sqlalchemy.engine/pool`, `urllib3` giữ ở WARNING; cảnh báo Python (`SecurityWarning` của Celery in đường dẫn tuyệt đối) đi qua logger với vị trí tương đối | `test_log_library_sources.py` |
+
+Các test đọc **toàn bộ** stdout và stderr (JSON lẫn text thuần) bằng `capfd` hoặc file của tiến trình con, mỗi trường hợp có chuỗi giả riêng, và đòi hỏi vẫn còn `request_id`, `route`, `error_code`, loại exception, vị trí, `task_id`. Chạy test mới với mã cũ làm test fail (ghi trong `logs/red-before-fix.txt`: uvicorn mặc định, request log, Celery); hồi lại thì đạt. Test cũ `test_request_log_has_request_id_and_never_logs_query_string` chỉ đổi khóa `path` thành `route` (khóa `path` không còn tồn tại theo yêu cầu); các test cũ khác giữ nguyên.
+
+### P1
+
+| Mục | Kết quả |
+|---|---|
+| Cảnh báo Pyright `venv .venv … not found` | Nguyên nhân: `pyproject.toml` ghim `venvPath="."`, `venv=".venv"`, còn image dùng `/opt/venv`. Đã bỏ hai dòng; Pyright dùng interpreter đầu tiên trên PATH. Xác minh: `pyright --verbose` trong image in `/opt/venv/lib/python3.14/site-packages/...` và trên host in `.venv`; cảnh báo không còn trong log Linux; strict, 0 lỗi, không thêm ignore. |
+| `StarletteDeprecationWarning` về `httpx` | Starlette 1.10.0 ưu tiên `httpx2`. `httpx2` 2.18.1 (BSD-3-Clause, Python ≥ 3.11, công bố 07/12/2026, repo `pydantic/httpx2`) kéo thêm `httpcore2`, `truststore`. Mã ứng dụng không import httpx, nên chỉ thay gói trong nhóm `dev` (test), không đổi kiến trúc nên không cần ADR; `uv.lock` đổi đúng các gói đó. Cảnh báo biến mất, toàn bộ test đạt. Rủi ro: gói còn mới (9 ngày tuổi lúc kiểm tra). |
+| Test thư viện video chỉ `find_spec` | Thay bằng import thật: `python -m app.tools.check_video_libs` chạy trong **image worker thật** (service `worker-libs`) và trong tiến trình con ở image dev. Kết quả: `av 19.1.0, cv2 5.1.0, numpy 2.5.5, scipy 1.18.1, dtaidistance 2.5.1, mediapipe 1.4.0`, `PoseLandmarker` có, `cv2` do đúng một distribution cung cấp (`opencv-python-headless`). CPython 3.14.11 giữ nguyên; không cài thêm Python vào uv của host. |
+
+### Kết quả chạy lại (lần chạy của Claude Code)
+
+| Việc | Lệnh | Kết quả |
+|---|---|---|
+| `uv sync --locked` | `uv sync --locked` (backend/) | `Resolved 75 packages`, `Checked 54 packages` |
+| Ruff, format, Pyright strict (host) | `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright` | đạt; 58 file đúng format; 0 lỗi |
+| pytest đơn vị và tiến trình trên Windows | `uv run pytest -m "not integration"` | **73 passed, 1 skipped** (thư viện video chưa cài trên host), 20 deselected ([`logs/host-windows-gates.txt`](logs/host-windows-gates.txt)) |
+| Cổng đầy đủ trên Linux, stack test tạm | `uv run --no-project python scripts/test_backend.py` | Ruff, format, Pyright 0 lỗi, **94 passed** (20 integration), `worker-libs` ok ([`logs/linux-gates.txt`](logs/linux-gates.txt)) |
+| Migration từ DB trống, worker smoke, API health/readiness, Redis ngừng rồi phục hồi, OpenAPI, log trong container thật | `uv run --no-project python scripts/smoke_backend_stack.py` (project tạm `arty-smoke-*`) | **13/13 đạt**: `/healthz`/`/readyz` 200; 404 envelope; log API/worker không có token/đường dẫn/email/header giả (kể cả `?token=FAKE_ONLY_TOKEN_54`); không còn dòng access log; tra được `request_id`; worker smoke ok (808 ms, một lần đo); OpenAPI trùng hợp đồng; tắt Redis → `503 dependency_unavailable`, `/healthz` 200; bật lại → 200 ([`logs/dev-stack-smoke.txt`](logs/dev-stack-smoke.txt)) |
+| Dữ liệu phát triển giả lập được bảo toàn | `uv run --no-project python scripts/verify_test_isolation.py` | **17/17 đạt** ([`logs/isolation-verification.txt`](logs/isolation-verification.txt)) |
+
+### Giới hạn còn lại của phần log
+
+- Chuỗi tự do do mã gọi tự đưa vào `event` hoặc trường log chỉ được lọc theo mẫu (bearer, query/mật khẩu trong URL, đường dẫn tuyệt đối). Không thể chứng minh sạch mọi bí mật; quy tắc là không đưa dữ liệu nhạy cảm vào lời gọi log. Chưa có kiểm tra tĩnh cho quy tắc này.
+- Đầu ra không đi qua logging (crash in bởi interpreter, `print` trong task, banner khởi động của Celery) không bị lọc; banner của Celery đã kiểm tra thực tế là chỉ che mật khẩu broker (`**`).
+- Worker Celery trong test chạy bằng pool `solo` trên một máy; chưa đo đường `prefork` nhiều tiến trình.
+- Chưa chạy trên Linux runner CI (bước 5) và chưa kiểm tra `docker compose up` trên máy hoàn toàn sạch (image và volume của owner có sẵn trên máy này).
 
 ### Giới hạn và việc chưa kiểm chứng
 
 - Chỉ chạy trên **một máy** (Windows 11, Docker Desktop). Chưa có kết quả CI trên Linux runner.
 - `worker_smoke` và `latency_ms` là một lần đo, không phải số đo hiệu năng.
-- Cảnh báo còn lại: `StarletteDeprecationWarning` về `httpx` (từ thư viện, khuyến nghị `httpx2`); Pyright in dòng `venv .venv subdirectory not found in venv path /app` trong container (không ảnh hưởng kết quả `0 errors`).
+- Hai cảnh báo (`StarletteDeprecationWarning` về `httpx`, Pyright `venv .venv … not found`) đã được xử lý ở mục P1 bên dưới; không còn xuất hiện.
 - Chưa kiểm tra `docker compose up` trên máy sạch hoàn toàn (volume và image luôn có sẵn từ các lần chạy trước trên máy này).
 - Chưa viết hướng dẫn chạy từ máy sạch trong README gốc (SPEC yêu cầu ở bước 5).
 

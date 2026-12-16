@@ -1,0 +1,40 @@
+# Failures shown BEFORE each fix (new tests run against the old behaviour). Synthetic data only.
+
+## P0 database isolation: old compose 'check' run against the development database (throwaway project arty-repro-iso1)
+$ insert worker_smoke_runs row (worker_name=dev-sample-row); rows_before = 1
+$ docker compose --profile check run --rm check pytest tests/integration/test_migrations.py -q   ->   1 passed
+$ SELECT count(*) ... WHERE worker_name=dev-sample-row   ->   rows_after = 0   (the passing test deleted the row)
+
+## Guard mutation (env.py check disabled): the refusal tests must fail
+FAILED tests/integration/test_sandbox_isolation.py::test_downgrade_is_refused...[no marker in the database-arty_test_unmarked-False-env0-sandbox marker]
+FAILED tests/integration/test_sandbox_isolation.py::test_downgrade_is_refused...[name outside the sandbox prefix-arty_dev_like-True-env1-database name]
+FAILED tests/integration/test_sandbox_isolation.py::test_downgrade_is_refused...[environment is not test-arty_test_env-True-env2-ARTY_ENVIRONMENT]
+FAILED tests/integration/test_sandbox_isolation.py::test_downgrade_is_refused...[environment is production-arty_test_prod-True-env3-ARTY_ENVIRONMENT]
+FAILED tests/integration/test_sandbox_isolation.py::test_downgrade_is_refused...[token differs from the marker-arty_test_token-True-env4-sandbox marker]
+FAILED tests/integration/test_sandbox_isolation.py::test_downgrade_is_refused...[token missing-arty_test_notoken-True-env5-SANDBOX_TOKEN]
+========================= 6 failed, 4 passed in 10.74s =========================
+
+## Request logs: tests/unit/test_log_paths.py against the old middleware/HTTPX logging
+    assert fake not in output, f"{fake!r} leaked into {where}"
+E   AssertionError: 'FAKE_PATH_404_103' leaked into not-found
+E   AssertionError: 'FAKE_PATH_422_105' leaked into validation-422
+E   AssertionError: 'FAKE_PATH_USER_101' leaked into ok-dynamic-route
+E   AssertionError: 'FAKE_QUERY_500_106' leaked into unhandled-500
+E   AssertionError: 'FAKE_QUERY_503_107' leaked into dependency-503
+E   AssertionError: 'FAKE_QUERY_GROUP_404' leaked into exception-group-500
+
+## Real uvicorn (access log + uvicorn.error not routed): tests/process
+E   AssertionError: 'FAKE_ACCESS_TOKEN_601' leaked into uvicorn stdout/stderr
+<repo>/backend/tests\support\logcheck.py:35: AssertionError: 'FAKE_ACCESS_TOKEN_601' leaked into uvicorn stdout/stderr
+E   AssertionError: 'FAKE_ACCESS_TOKEN_601' leaked into uvicorn stdout/stderr
+<repo>/backend/tests\support\logcheck.py:35: AssertionError: 'FAKE_ACCESS_TOKEN_601' leaked into uvicorn stdout/stderr
+E   assert ['INFO:     1...L+C to quit)'] == []
+E   assert ['INFO:     1...L+C to quit)'] == []
+
+## Real Celery worker without the task-log filter: tests/integration/test_worker_logging.py
+E   AssertionError: 'FAKE_CELERY_MESSAGE_093' leaked into celery worker output
+/app/tests/support/logcheck.py:35: AssertionError: 'FAKE_CELERY_MESSAGE_093' leaked into celery worker output
+FAILED tests/integration/test_worker_logging.py::test_worker_output_has_no_exception_text_arguments_results_or_paths
+FAILED tests/integration/test_worker_logging.py::test_failed_task_keeps_task_id_name_error_type_and_location
+FAILED tests/integration/test_worker_logging.py::test_successful_task_logs_id_name_and_runtime_but_not_the_result
+FAILED tests/integration/test_worker_logging.py::test_retry_still_happens_and_every_message_is_acknowledged
