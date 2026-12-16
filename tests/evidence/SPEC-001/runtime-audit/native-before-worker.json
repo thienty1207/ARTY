@@ -1,0 +1,22 @@
+{
+  "image": "arty-worker:latest",
+  "image_id": "sha256:59d1074d51bc",
+  "image_bytes": 1231255740,
+  "python": "3.14.11",
+  "machine": "x86_64",
+  "uid": 10001,
+  "elf_files": 265,
+  "missing": {
+    "libEGL.so.1": [
+      "lib/python3.14/site-packages/mediapipe/tasks/c/libmediapipe.so"
+    ],
+    "libGLESv2.so.2": [
+      "lib/python3.14/site-packages/mediapipe/tasks/c/libmediapipe.so"
+    ]
+  },
+  "allowed": [],
+  "unexpected_missing": [
+    "libEGL.so.1",
+    "libGLESv2.so.2"
+  ]
+}

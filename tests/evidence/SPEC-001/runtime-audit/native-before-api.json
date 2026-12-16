@@ -1,0 +1,12 @@
+{
+  "image": "arty-api:latest",
+  "image_id": "sha256:6c9adbbd4dd8",
+  "image_bytes": 312391528,
+  "python": "3.14.11",
+  "machine": "x86_64",
+  "uid": 10001,
+  "elf_files": 33,
+  "missing": {},
+  "allowed": [],
+  "unexpected_missing": []
+}

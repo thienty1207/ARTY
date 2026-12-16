@@ -4,7 +4,7 @@ The MVP uses one Python project for FastAPI and Celery, with separate processes 
 
 ## Python environment
 
-[uv](https://docs.astral.sh/uv/) manages the Python interpreter, the local virtual environment and project dependencies. Uvicorn serves the FastAPI application. S001 records the chosen Python version in `.python-version` and declares dependencies in `pyproject.toml`. Commit [`uv.lock`](https://docs.astral.sh/uv/concepts/projects/layout/) alongside those files. Keep `.venv` local.
+[uv](https://docs.astral.sh/uv/) manages the Python interpreter, the local virtual environment and project dependencies. Uvicorn serves the FastAPI application. The owner pinned **CPython 3.14.11** (16/12/2026): `.python-version` and the Dockerfile build argument `PYTHON_VERSION` both say `3.14.11`, while `requires-python = ">=3.14,<3.15"` stays the compatibility range. Do not move to another patch version, or back to 3.12 or 3.13, without the owner. `python -m app.tools.check_python_version` and a unit test fail on any other interpreter; CI sets `UV_PYTHON=3.14.11` because `uv run --no-project` from the repository root does not read `.python-version`. Dependencies are declared in `pyproject.toml`. Commit [`uv.lock`](https://docs.astral.sh/uv/concepts/projects/layout/) alongside those files. Keep `.venv` local.
 
 Use [`uv sync --locked`](https://docs.astral.sh/uv/concepts/projects/sync/) in CI so a stale lockfile is reported. Install video dependencies through a worker extra and keep development tools in a separate group. The API can enqueue a task by name without importing the video processing libraries.
 
@@ -39,8 +39,24 @@ Commands run from the repository root unless a folder is named. They were run on
 | Unit and process tests on the host | `uv run pytest -m "not integration"` (in `backend/`) |
 | Smoke the development Compose file in a throwaway project | `uv run --no-project python scripts/smoke_backend_stack.py` |
 | Prove tests cannot touch development data | `uv run --no-project python scripts/verify_test_isolation.py` |
+| Check the interpreter is the pinned CPython | `uv run python -m app.tools.check_python_version` (in `backend/`; exit 1 on another version) |
+| Prove the video stack works in the worker image | `docker run --rm arty-test-worker:local python -m app.tools.check_video_libs` (the image is built by `scripts/test_backend.py`, which also runs this) |
+| Compare an image with `uv.lock` | `uv run --no-project python scripts/verify_image_lock.py arty-worker:latest --group worker` (groups: `api`, `worker`, `dev`) |
+| Find shared libraries an image cannot resolve | `uv run --no-project python scripts/audit_native_libs.py arty-worker:latest --fail-on-missing` |
 
 `--no-access-log` matters when you start Uvicorn yourself: its own access log prints the raw request target, query string included. The app also disables that logger when it starts, so the flag is a second layer, not the only one.
+
+### Video runtime in the worker image
+
+`python -m app.tools.check_video_libs` is a functional gate, not an import check. It performs real operations on synthetic data (no model, network or GPU): `mp.Image` round trip, OpenCV colour/resize/PNG/JPEG, PyAV frame and codec round trips (MP4/MOV with H.264 and HEVC, 10-bit HEVC, variable frame rate, rotation metadata, invalid input), NumPy, SciPy and the `dtaidistance` C extension including the alignment path. Any required failure exits 1. The gate runs in the worker and dev images, never in the API image, which has no video libraries.
+
+Things a later change must know:
+
+* MediaPipe's `libmediapipe.so` links `libEGL.so.1` and `libGLESv2.so.2`. `import mediapipe` works without them and the first `mp.Image` fails, so the worker and dev images install `libegl1` and `libgles2` (stage `runtime-video` in the Dockerfile; +about 280 MB).
+* The `ffmpeg` and `ffprobe` **executables are not installed**. PyAV bundles the FFmpeg libraries and covers decode, probing, timestamps and rotation metadata. Whether a command-line tool is needed (process isolation and resource limits for untrusted uploads) is a question for S008.
+* PortAudio is not installed. `sounddevice` comes in through `mediapipe` for its audio tasks, which ARTY does not use, and importing MediaPipe's vision API does not load it. The gate reports it as INFO.
+* `mediapipe` still declares `opencv-contrib-python`, which also provides `cv2`. The project excludes it (`[tool.uv] exclude-dependencies`) and uses `opencv-python-headless`; the gate fails if more or fewer than one distribution provides `cv2`.
+* Not verified here: pose inference (needs a model, S003), performance, real camera clips, HDR.
 
 ### Tests never share data with development
 

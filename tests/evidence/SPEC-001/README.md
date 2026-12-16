@@ -47,7 +47,7 @@ Bằng chứng thô: [`python-compat/`](python-compat/) (chạy trong container 
 
 - Vòng 1 (cài tự do): `mediapipe` kéo thêm `opencv-contrib-python`, nên môi trường có **hai** gói cung cấp `cv2` (`opencv-contrib-python` và `opencv-python-headless`), trái quy tắc của SPEC. Import `cv2` và `mediapipe` còn lỗi `libxcb.so.1` trên image slim.
 - Vòng 2 (theo dự án): `pyproject.toml` khai `[tool.uv] exclude-dependencies = ["opencv-contrib-python"]`. Kết quả: chỉ `opencv-python-headless` cung cấp `cv2`; `cv2`, `av`, `numpy`, `scipy`, `dtaidistance`, `mediapipe` và `PoseLandmarker` đều import được trên **cả CPython 3.12.16 và 3.14.11**.
-- **Chọn 3.14** theo ưu tiên của SPEC vì API, Celery và thư viện video chạy được cùng nhau. `.python-version` = `3.14`, `requires-python = ">=3.14,<3.15"`, `uv.lock` ở `backend/`.
+- **Chọn 3.14** theo ưu tiên của SPEC vì API, Celery và thư viện video chạy được cùng nhau. Sau khi owner chốt CPython 3.14.11, `.python-version` = `3.14.11` (trước đó là `3.14`), `requires-python = ">=3.14,<3.15"`, `uv.lock` ở `backend/`.
 - Chưa kiểm tra: chạy thật MediaPipe trên video (thuộc S003). Mới chứng minh cài đặt và import được.
 
 ### Lỗi đã gặp và đã sửa trong phiên này
@@ -302,9 +302,145 @@ $LASTEXITCODE
 
 Chưa kiểm tra inference bằng model, clip camera thật, HDR hay hiển thị xoay trên thiết bị. Kiểm tra Android riêng cho thấy máy có Platform 37.0, thiếu Platform 36 và NDK 28.2.13676358 mà Flutter SDK tham chiếu. Chưa build APK hoặc iOS. Trên bản sao tạm của frontend, phân tích mã sạch và 26 test đạt. Không có thay đổi UI.
 
+## Khắc phục MediaPipe và củng cố runtime sau nghiệm thu · Claude Code
+
+Ngày 16/12/2026, Claude Code nhận lại checkout từ Codex Astra tại `073f1b7`. Kết quả dưới đây do Claude chạy lại trên máy owner (Windows 11, Docker Desktop Linux x86_64, CPython 3.14.11, uv 0.13.15); không dùng số của Codex thay cho số tự đo. SPEC-001 vẫn `DONE`, T01–T07 PASS, UI `APPROVED`. Không bắt đầu SPEC-002.
+
+### Nguyên nhân gốc
+
+`libmediapipe.so` (MediaPipe 1.4.0) liên kết `libEGL.so.1` và `libGLESv2.so.2`. `python:3.14.11-slim` không có hai thư viện này. `import mediapipe` vẫn thành công và lỗi chỉ xuất hiện ở lần `mp.Image(...)` đầu tiên (`OSError: libEGL.so.1`). Cổng cũ `check_video_libs` chỉ import nên báo OK: đây là dương tính giả, không phải lỗi dữ liệu.
+
+### Sửa
+
+| Việc | Chi tiết |
+|---|---|
+| Image | Stage mới `runtime-video` cài `libegl1` và `libgles2` (`--no-install-recommends`, xóa `/var/lib/apt/lists` trong cùng layer). Chỉ `worker` và `dev` dùng; `api` vẫn `FROM runtime`, không có thư viện video. |
+| Cổng chức năng | `python -m app.tools.check_video_libs` in một dòng JSON `{python, versions, ok, checks, summary}` và thoát 1 nếu có kiểm tra bắt buộc FAIL. 20 kiểm tra: 18 bắt buộc, 2 tùy chọn (INFO). Dữ liệu tổng hợp, không mạng, không model, không GPU. |
+| Ghim Python | `backend/.python-version` và `ARG PYTHON_VERSION` đều `3.14.11`; `requires-python` giữ `>=3.14,<3.15`. `app.tools.check_python_version` thoát 1 khi sai phiên bản; CI đặt `UV_PYTHON=3.14.11`. `uv.lock` **không đổi** (`uv sync --locked` đạt). |
+| CI | Kiểm tra interpreter trên host (hai nơi), kiểm tra interpreter trong image api và worker, `verify_image_lock.py` và `audit_native_libs.py --fail-on-missing` cho hai image. |
+
+Gate bắt buộc kiểm tra: `mp.Image` (không inference), OpenCV (đổi màu, resize, PNG, JPEG, đúng một gói cung cấp `cv2`), PyAV (vòng khung hình `ndarray`; MP4/MOV với H.264 và HEVC; HEVC 10-bit; VFR; metadata xoay 90°; file hỏng bị từ chối; mốc `[0,33,84,124,170]` ms; số stream và kích thước container), NumPy, SciPy, DTAIDistance (`distance_fast`, `warping_path_fast`, `dtw_ndim`; đường gióng `[[0,0],[1,1],[1,2],[2,3],[3,4]]`).
+
+### Đỏ → xanh
+
+Nhật ký thật: [`runtime-audit/tdd-red-green.txt`](runtime-audit/tdd-red-green.txt).
+
+| Bước | Kết quả |
+|---|---|
+| Đỏ 1: test chức năng trên công cụ cũ | 5 test lỗi `KeyError: 'checks'` (cổng cũ không có cấu trúc). |
+| Đỏ 2: cổng mới, image chưa sửa | 17 PASS, **1 FAIL** (`mediapipe_image`: `OSError: libEGL.so.1`), 2 INFO. Exit 1. |
+| Xanh: sau khi thêm `libegl1`, `libgles2` | 18 PASS, 0 FAIL, 2 INFO. Exit 0. 23 test cùng nhóm đạt trong image dev. |
+
+Các test đường lỗi chạy trên mọi host (không cần thư viện video): hai gói cung cấp `cv2`, thiếu thư viện bắt buộc, "import được nhưng gọi native lỗi", Python khác bản ghim, thiếu `ffmpeg` và PortAudio chỉ là INFO. Hai lần làm hỏng có chủ đích (kiểm tra gói `cv2` luôn đạt; lỗi bắt buộc bị đổi thành INFO) khiến 2 và 8 test đỏ, rồi hoàn nguyên và `diff` byte-for-byte. Một lần làm sai pin trong `ci.yml` cũng bị test pin bắt.
+
+### Smoke độc lập của Codex, trước và sau
+
+| | Trước (`arty_worker_before.json`) | Sau ([`arty_worker_after.json`](runtime-audit/arty_worker_after.json)) |
+|---|---|---|
+| Image | `d4f2c3febaa8` | `sha256:7747455496…` (build lại từ working copy) |
+| Kết quả | 10 PASS, 1 FAIL (`mediapipe`), 1 INFO | **11 PASS, 0 FAIL, 1 INFO**, exit 0 |
+| UID / Python | 10001 / 3.14.11 | 10001 / 3.14.11 |
+| `ffmpeg`, `ffprobe` | không có | không có |
+
+Script gốc không bị sửa; file "trước" giữ nguyên.
+
+### Kiểm tra thư viện native bằng `ldd`
+
+Chạy `ldd` trên mọi file ELF trong `/opt/venv`, bên trong container tạm, bằng UID của chính image (`scripts/audit_native_libs.py`). Đây là kiểm tra **tĩnh**: sạch `ldd` không chứng minh runtime đầy đủ (xem các giới hạn dưới).
+
+| Image | ELF | Thiếu trước | Thiếu sau | Dung lượng trước → sau |
+|---|---|---|---|---|
+| api | 33 | không | không | 312 MB → 311 MB |
+| worker (UID 10001) | 265 | `libEGL.so.1`, `libGLESv2.so.2` (chỉ trong `libmediapipe.so`) | không | 1231 MB → 1511 MB (+≈280 MB) |
+| dev (UID 0) | 266 | cùng hai thư viện | không | 1632 MB → 1913 MB (+≈281 MB) |
+
+Image dev "trước" là `arty-check:latest` và "sau" là `arty-test-check:local`: cùng target, khác tag. Các JSON: `native-before-*.json`, `native-after-*.json`.
+
+### Image khớp `uv.lock`
+
+`scripts/verify_image_lock.py` so gói đã cài với `uv export --locked` của nhóm tương ứng (đánh giá marker thủ công vì `uv export` không có `--python-platform`).
+
+| Image | Trước (image cũ) | Sau khi build lại (`docker compose build`) |
+|---|---|---|
+| api | thừa `certifi==2026.11.20`, `httpcore==1.0.9`, `httpx==0.29.0` (ID `6c9adbbd4dd8`) | 39/39 khớp (`88493c7fe80c`) |
+| worker | thừa `httpcore==1.0.9`, `httpx==0.29.0` (ID `59d1074d51bc`) | 59/59 khớp (`bc4d18ea4799`) |
+| dev | không đo trước | 71/71 khớp (`b720eba24d49`) |
+
+Image cũ có gói không còn trong lock (nguyên nhân chưa điều tra, vì build lại đã loại bỏ). Không ghim digest ảnh gốc (chờ quyết định của owner).
+
+### Ma trận Python (đính chính 16/12/2026)
+
+Nguồn: [`python-compat/`](python-compat/), giữ nguyên log gốc.
+
+| Mức | 3.12.16 | 3.14.11 |
+|---|---|---|
+| Phân giải (vòng 2, có loại `opencv-contrib-python`, 73 gói) | Có | Có |
+| Cài đặt | Có | Có |
+| Import smoke (`cv2`, `av`, `numpy`, `scipy`, `dtaidistance`, `mediapipe`, `PoseLandmarker`) | Có | Có |
+| Chạy native (`mp.Image`, …) | **Chưa** | Có (sau sửa) |
+| Chạy chức năng video (cổng 18 mục) | **Chưa** | Có |
+| Test backend đầy đủ trong Compose | **Chưa** | Có |
+| Inference, benchmark | **Chưa** | **Chưa** (thuộc S003) |
+
+Vòng 1 (cài tự do) trên cả hai phiên bản: hai gói cung cấp `cv2` và `ImportError libxcb.so.1`. Câu "3.12 chưa được thử" ở bản bàn giao trước là **sai**; đã sửa trong ARCHITECTURE, SPEC-001 và mục Bàn giao.
+
+### FFmpeg, ffprobe, PortAudio, OpenCV
+
+- **`ffmpeg`/`ffprobe` không cài.** PyAV đóng gói thư viện FFmpeg và đã đủ cho các bài trên (mở container, đọc stream, mốc thời gian, xoay, từ chối file hỏng). ARCHITECTURE (luồng upload) nói worker dùng FFprobe; việc này thuộc S008. Một lệnh CLI chỉ cần nếu muốn cô lập tiến trình và giới hạn CPU/RAM/thời gian cho file không tin cậy. Quyết định để S008; cổng ghi INFO.
+- **PortAudio không cài.** `sounddevice~=0.5` chỉ do MediaPipe kéo vào cho tác vụ âm thanh (`audio_record.py`); import `mediapipe` và `mediapipe.tasks.python.vision` không nạp nó. ARTY chưa dùng thu âm. Ghi INFO, không làm hỏng worker.
+- **OpenCV:** `mediapipe` vẫn khai `opencv-contrib-python`. Dự án loại gói đó bằng `[tool.uv] exclude-dependencies` và dùng `opencv-python-headless` (0 dòng `contrib` trong `uv.lock`). Cổng fail nếu số gói cung cấp `cv2` khác 1.
+
+### Rà soát `code-review` (mốc `0975484`, ba commit)
+
+Hai sub-agent chỉ-đọc (Standards, Spec). Em tự đọc mã để xác minh từng phát hiện trước khi sửa.
+
+| Phát hiện | Mức | Xử lý |
+|---|---|---|
+| `audit_native_libs.py` thoát 0 khi không quét được file ELF nào (sai `--venv`, image rỗng): dương tính giả | Medium | **Đã sửa** (thoát 1 khi `elf_files == 0`); chạy thật với `--venv /nonexistent` ra exit 1. |
+| CI phụ thuộc `tests/evidence/.../arty_worker_smoke.py` | Medium | **Đã sửa**: bỏ bước đó. Cổng `worker-libs` trong `test_backend.py` đã kiểm tra image worker; smoke của Codex vẫn chạy thủ công và lưu kết quả. |
+| CI không kiểm tra phiên bản Python trong image api và worker | Medium | **Đã sửa**: thêm bước chạy `check_python_version --expect` trong hai image. |
+| Gate PyAV chưa kiểm tra metadata container | Low | **Đã sửa**: kiểm tra số stream video và kích thước từ `codec_context`. |
+| Pin `3.14.11` lặp lại (test, `ci.yml`) | Low | **Đã sửa một phần**: `test_video_deps` đọc `.python-version`; thêm test `ci.yml` khớp pin (đã thử làm sai pin, test đỏ). |
+| Hằng số `40` lặp, `status` là `str` | Low | **Đã sửa** (`FRAME_LEVEL_STEP`, `FRAME_SIZE`, `Literal`). |
+| Comment cũ trong `compose.test.yaml` ("import") | Low | **Đã sửa**. |
+| `flutter pub get --enforce-lockfile` trong CI bị coi là ngoài phạm vi | Info | **Giữ**: bản giao việc của owner yêu cầu rõ lệnh này; ghi trong nhật ký. |
+| Thông điệp lỗi gốc nằm trong JSON của gate | Low | **Giữ, có ghi chú trong mã**: gate chạy trên dữ liệu tổng hợp trong image, đường dẫn là của container. |
+| Bộ chuyển marker của `verify_image_lock.py` chỉ hỗ trợ `==` và `!=` | Info | Giữ: marker lạ làm script dừng và báo lỗi, không im lặng. |
+| Hai script lặp đoạn `docker image inspect`/`docker run`; `video_checks.py` dài 330 dòng; tên `TICKS_MS` | Low | Không sửa (không ảnh hưởng đúng/sai); để cho lần bàn giao sau nếu owner muốn. |
+| `scripts/*.py` ngoài `include` của Pyright | Info | Có sẵn từ trước; Ruff vẫn kiểm tra các script này. |
+| Chưa khẳng định UID trong gate | Low | Không sửa: audit ghi UID; worker chạy `USER arty` (10001). |
+
+### Chạy lại cổng chất lượng
+
+| Lệnh | Kết quả |
+|---|---|
+| `scripts/test_backend.py` (stack tạm Linux) | **125 passed, 1 skipped** (bỏ qua: test khớp pin với `ci.yml`, chỉ chạy trên host); Ruff, format và Pyright strict sạch; `worker-libs` 18 PASS, 0 FAIL, 2 INFO. Trước đợt này: 94 test. |
+| `scripts/smoke_backend_stack.py` | 13/13 |
+| `scripts/verify_test_isolation.py` | 17/17; `arty_db-data` và `arty_redis-data` giữ nguyên tên và thời điểm tạo |
+| Host: Ruff, format, Pyright strict | sạch; `pytest -m "not integration"`: 101 passed, 5 skipped (5 test cần extra `worker`, chạy trong image) |
+| Flutter | `pub get --enforce-lockfile` đạt, `flutter analyze` sạch, `flutter test` 26 passed |
+
+### Android (debug)
+
+Cài thêm Android SDK Platform 36 và NDK 28.2.13676358 (r28c) theo yêu cầu của Flutter SDK; giữ Platform 37.0 và Java, Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, `applicationId` `app.arty.arty`. `flutter doctor -v`: toolchain Android đạt, thiếu Chrome và Visual Studio C++ (ngoài phạm vi).
+
+| Hạng mục | Kết quả |
+|---|---|
+| `flutter build apk --debug` | Đạt (Gradle 459 s). `build/app/outputs/flutter-apk/app-debug.apk` = 161.060.318 byte, SHA-1 `5f56ff35…`. **Không commit** APK và thư mục `build`. |
+| Emulator `Medium_Phone_API_37.0` (Android 17, x86_64, WHPX) | Cài APK và mở app: `MainActivity` có focus, 0 `FATAL EXCEPTION`. Ảnh: [`android-emulator-home.png`](runtime-audit/android-emulator-home.png). Đã gỡ app và dừng emulator do chính em khởi chạy. |
+| Chưa làm | Khóa ký release, build iOS (cần macOS), chạy trên máy Android thật. |
+
+### Đánh giá SPEC-002
+
+Chỉ đánh giá, không thêm dependency hay mã: [`runtime-audit/spec-002-readiness.md`](runtime-audit/spec-002-readiness.md).
+
+### Giới hạn đã biết
+
+Chưa kiểm chứng: inference bằng model (S003), độ chính xác AI, camera thật, video thật từ iPhone, HDR, hiệu năng và đồng thời, iOS native. Cổng chức năng dùng clip tổng hợp 96×64, 5 khung hình. Nhiều image tạm của các lần test trước (`arty-smoke-*`, `arty-isosim-*`, `arty-repro-*`, `arty-check`) vẫn còn trên máy owner; em không xóa.
+
 ## Bàn giao
 
-- **Phiên bản Python: 3.14** (owner chốt 16/12/2026, đo thực tế CPython 3.14.11 trong image `python:3.14-slim`; `pyproject.toml` khóa `>=3.14,<3.15`, `.python-version` là `3.14`). **Đã bỏ 3.12** theo quyết định của owner; em **chưa chạy** bộ dependency video trên 3.12 nên không có số đo so sánh. Lý do trong ARCHITECTURE: 3.12 chỉ còn bản vá bảo mật, 3.14 nằm trong dải MediaPipe công bố.
+- **Phiên bản Python: CPython 3.14.11** (owner chốt 16/12/2026; `.python-version` và Dockerfile đều ghi `3.14.11`; `pyproject.toml` khóa `>=3.14,<3.15`). **Đã bỏ 3.12** theo quyết định của owner. **Đính chính 16/12/2026:** một câu trước đó của em ghi 3.12 "chưa được thử" là **sai**. 3.12.16 đã được phân giải, cài và import thử ở vòng 1 và 2 trong `python-compat/` (cùng 3.14.11). Điều đúng là chưa có kết quả chạy native, chạy chức năng video, test đầy đủ, inference hay benchmark trên 3.12. Lý do trong ARCHITECTURE: 3.12 chỉ còn bản vá bảo mật, 3.14 nằm trong dải MediaPipe công bố.
 - Bước 1–5 đã làm. T01–T07 đều PASS (T01, T04, T05, T06 có giới hạn ghi ở trên). Owner xác nhận T04 và T07 ngày 16/12/2026.
 - Sau bước 5, owner yêu cầu rà soát thêm; kết quả ở mục "Rà soát bằng skill `code-review`". Cổng chất lượng đã chạy lại sau các sửa.
 - SPEC-001 chuyển sang `IN_REVIEW`, sau đó `DONE` khi owner xác nhận T04 và T07 PASS (16/12/2026); trạng thái UI `APPROVED`. Chưa bắt đầu SPEC-002 (chờ owner cho phép).

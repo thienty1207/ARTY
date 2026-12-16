@@ -63,7 +63,7 @@ Lệnh tương đương chạy trực tiếp từ `frontend/` là `flutter run -
 Mỗi SPEC làm đổi UI lưu ảnh thật và hướng dẫn chạy preview trong `tests/evidence/SPEC-NNN/ui/`, rồi chờ owner duyệt trước khi đánh dấu DONE. Quy trình chi tiết ở [UI-REVIEW](docs/UI-REVIEW.md).
 
 ## Getting started (đã kiểm chứng trong SPEC-001)
-Yêu cầu: Git, [uv](https://docs.astral.sh/uv/) (đã dùng 0.13.15, tự tải CPython 3.14 theo `backend/uv.lock`), Docker Desktop hoặc Docker Engine có Compose v2 (Linux containers), Flutter stable 3.50.3 (thêm `flutter\bin` vào `PATH`) và Brave hoặc Chrome để xem preview. FFmpeg không cần cho S001. Build iOS cần macOS/Xcode và signing nên chưa nằm trong S001. Không cần GPU, domain, server hay API key: test dùng fake adapters và dữ liệu synthetic. Không commit credentials hoặc video khách hàng.
+Yêu cầu: Git, [uv](https://docs.astral.sh/uv/) (đã dùng 0.13.15, tự tải CPython 3.14.11 theo `backend/.python-version`), Docker Desktop hoặc Docker Engine có Compose v2 (Linux containers), Flutter stable 3.50.3 (thêm `flutter\bin` vào `PATH`) và Brave hoặc Chrome để xem preview. Lệnh `ffmpeg` và `ffprobe` không cài trong image worker; PyAV đi kèm thư viện FFmpeg. Build APK debug cần Android SDK Platform 36, Build-Tools 36.0.0, NDK 28.2.13676358 và JDK (xem `frontend/README.md`). Build iOS cần macOS/Xcode và signing nên chưa nằm trong S001. Không cần GPU, domain, server hay API key: test dùng fake adapters và dữ liệu synthetic. Không commit credentials hoặc video khách hàng.
 
 | Việc | Lệnh (từ thư mục gốc, trừ khi ghi khác) |
 |---|---|

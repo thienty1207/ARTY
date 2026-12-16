@@ -1,0 +1,13 @@
+{
+  "image": "arty-test-check:local",
+  "image_id": "sha256:b720eba24d49",
+  "image_bytes": 1913055925,
+  "group": "dev",
+  "python": "3.14.11",
+  "locked_packages": 71,
+  "installed_packages": 71,
+  "missing": [],
+  "wrong": [],
+  "unexpected": [],
+  "ok": true
+}

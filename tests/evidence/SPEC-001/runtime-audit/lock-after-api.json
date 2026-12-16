@@ -1,0 +1,13 @@
+{
+  "image": "arty-api:latest",
+  "image_id": "sha256:88493c7fe80c",
+  "image_bytes": 311234903,
+  "group": "api",
+  "python": "3.14.11",
+  "locked_packages": 39,
+  "installed_packages": 39,
+  "missing": [],
+  "wrong": [],
+  "unexpected": [],
+  "ok": true
+}

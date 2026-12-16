@@ -13,7 +13,7 @@ Fast MVP, mobile-first (iOS/Android), mượt và nhẹ, local-first khi thiết
 | UI | Custom Widgets, CustomPainter, fl_chart, Riverpod, go_router, dio | `device_preview` cho debug UI Preview; intl, flutter_svg, lucide icons nếu cần; json_serializable |
 | Device storage | SQLite + Drift, flutter_secure_storage | path_provider, permission_handler, share_plus, gal |
 | Media | camera, image_picker, video_player | AVFoundation/VideoToolbox (Swift), Media3/MediaCodec/MediaExtractor (Kotlin), Pigeon |
-| Môi trường Python | uv, pyproject.toml, uv.lock | **Python 3.14** (đo 3.14.11 trên Linux, `requires-python = ">=3.14,<3.15"`). Đã bỏ 3.12 theo quyết định của owner ngày 16/12/2026. |
+| Môi trường Python | uv, pyproject.toml, uv.lock | **CPython 3.14.11** (owner chốt 16/12/2026; `.python-version` và `ARG PYTHON_VERSION` của Dockerfile đều là `3.14.11`, `requires-python = ">=3.14,<3.15"` là dải tương thích). Đã bỏ 3.12 theo quyết định của owner. CI dùng đúng 3.14.11 và dừng nếu interpreter khác. |
 | API | FastAPI + Uvicorn | Pydantic, pydantic-settings, HTTPX, Structlog |
 | Data | PostgreSQL + SQLAlchemy 2 + asyncpg + Alembic | Worker sync session dùng psycopg nếu cần; pool riêng, không chia session qua process |
 | Auth | ARTY tự quản lý trong FastAPI + PostgreSQL theo [ADR-021](DECISIONS.md#adr-021) | Email và mật khẩu, xác minh, khôi phục, phiên có thể thu hồi. S001 dùng fake adapter, S007 triển khai thật. Không dùng Firebase. |
@@ -28,7 +28,7 @@ Fast MVP, mobile-first (iOS/Android), mượt và nhẹ, local-first khi thiết
 
 S001 ghi `uv.lock`, Flutter lockfile, phiên bản SDK và danh sách license cho thành phần thực sự sử dụng. Ghi nguồn, license và checksum của model khi SPEC liên quan chọn model. MVP dùng Flutter và Python với thư viện có sẵn theo [ADR-022](DECISIONS.md#adr-022). Không thêm mã ứng dụng Go/Rust/Bun, Redis cluster, Kubernetes, Kafka, vector DB hay hệ thống microservices trong MVP. Công cụ và thư viện đóng gói sẵn có thể dùng Rust bên trong.
 
-S001 đối chiếu [vòng đời CPython](https://devguide.python.org/versions/) với [hỗ trợ Python của MediaPipe](https://developers.google.com/edge/mediapipe/solutions/setup_python). Tại thời điểm rà soát 15/12/2026, 3.12 chỉ nhận bản vá bảo mật, 3.14 còn nhận bản sửa lỗi và nằm trong dải MediaPipe công bố. Kết quả: owner chọn 3.14 (đo CPython 3.14.11) và bỏ 3.12 ngày 16/12/2026; thư viện video của ARTY import được trong image worker 3.14, xem [báo cáo S001](../tests/evidence/SPEC-001/README.md). 3.12 không được thử.
+S001 đối chiếu [vòng đời CPython](https://devguide.python.org/versions/) với [hỗ trợ Python của MediaPipe](https://developers.google.com/edge/mediapipe/solutions/setup_python). Tại thời điểm rà soát 15/12/2026, 3.12 chỉ nhận bản vá bảo mật, 3.14 còn nhận bản sửa lỗi và nằm trong dải MediaPipe công bố. Kết quả: owner chọn CPython 3.14.11 và bỏ 3.12 ngày 16/12/2026. Bằng chứng so sánh nằm trong [`python-compat/`](../tests/evidence/SPEC-001/python-compat/) và [báo cáo S001](../tests/evidence/SPEC-001/README.md). **3.12.16 đã được thử, nhưng chỉ ở mức phân giải, cài đặt và import**: vòng 2 (có loại `opencv-contrib-python`) giải 73 gói, cài được và import đủ thư viện video trên cả 3.12.16 lẫn 3.14.11. Chạy thật native, chạy chức năng video, bộ test đầy đủ, inference và benchmark chỉ được thực hiện trên 3.14.11 (sau khi chọn); không có số đo nào đó trên 3.12. Một lần import thành công không chứng minh runtime native chạy được: mục "Khắc phục MediaPipe" trong báo cáo S001 ghi lỗi `libEGL.so.1` mà import-only đã bỏ sót.
 
 ## 3. System context / deployment
 ```mermaid

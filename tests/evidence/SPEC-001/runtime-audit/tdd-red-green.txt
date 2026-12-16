@@ -1,0 +1,31 @@
+# Red -> green for the MediaPipe native-library bug (S001 post-acceptance remediation)
+# Date 16/12/2026. Images are built from the working copy named in each step. Output is verbatim except
+# that the trailing noise line count is capped with head. Python 3.14.11, runtime user as noted.
+
+## RED 1 - old gate tool: the functional test cannot even find the checks (gate was import-only)
+$ docker run --rm arty-dev-probe:before pytest tests/unit/test_video_deps.py -q   (image 5e6d8d368b03)
+      1 5 failed in 5.73s
+      1 E           KeyError: 'checks'
+      1 E           KeyError: 'versions'
+      3 E       KeyError: 'checks'
+      1 tests/unit/test_video_deps.py:63: KeyError
+      1 tests/unit/test_video_deps.py:73: KeyError
+
+## RED 2 - new functional gate, Dockerfile NOT yet fixed: only the native MediaPipe operation fails
+$ docker run --rm arty-dev-probe:red python -m app.tools.check_video_libs   (image 795de2ec23df)
+ok False summary {'PASS': 17, 'FAIL': 1, 'INFO': 2} python 3.14.11
+  mediapipe_image FAIL OSError: libEGL.so.1: cannot open shared object file: No such file or directory
+  ffmpeg_executables INFO FileNotFoundError: ffmpeg, ffprobe not installed; PyAV's bundled FFmpeg libraries are used
+  audio_portaudio INFO OSError: PortAudio library not found
+exit code of the gate: 1
+
+## GREEN - Dockerfile installs libegl1 and libgles2 for worker and dev only
+$ docker run --rm arty-dev-probe:green python -m app.tools.check_video_libs   (image cfce8c4185af)
+ok True summary {'PASS': 18, 'FAIL': 0, 'INFO': 2} python 3.14.11
+versions {'mediapipe': '1.4.0', 'opencv': '5.1.0.95', 'av': '19.1.0', 'numpy': '2.5.5', 'scipy': '1.18.1', 'dtaidistance': '2.5.1'}
+  ffmpeg_executables INFO FileNotFoundError: ffmpeg, ffprobe not installed; PyAV's bundled FFmpeg libraries are used
+  audio_portaudio INFO OSError: PortAudio library not found
+exit code of the gate: 0
+
+$ docker run --rm arty-dev-probe:green pytest tests/unit/test_video_deps.py tests/unit/test_python_pin.py tests/unit/test_runtime_check.py -q
+23 passed in 5.83s
