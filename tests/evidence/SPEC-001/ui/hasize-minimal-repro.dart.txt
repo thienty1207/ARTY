@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+Widget _chip({bool semantics = false}) {
+  final ink = Material(
+    color: Colors.blue,
+    child: InkWell(onTap: () {}, child: const Padding(padding: EdgeInsets.all(12), child: Text('t'))),
+  );
+  return semantics
+      ? Semantics(container: true, button: true, excludeSemantics: true, label: 'x', child: ink)
+      : ink;
+}
+
+Widget _overlay(Widget child, {bool semantics = false}) => Stack(children: [
+      Positioned.fill(child: child),
+      Positioned(top: 0, right: 0, child: SafeArea(child: _chip(semantics: semantics))),
+    ]);
+
+void main() {
+  final v = Uri.base.queryParameters['v'] ?? 'A';
+  final home = Scaffold(body: Center(child: v == 'A' ? _chip() : const Text('body')));
+  switch (v) {
+    case 'A': // InkWell inside a route (normal place), MaterialApp
+      runApp(MaterialApp(home: home));
+    case 'B': // InkWell in builder (above Navigator), MaterialApp
+      runApp(MaterialApp(builder: (c, child) => _overlay(child!), home: home));
+    case 'C': // same, MaterialApp.router + go_router
+      runApp(MaterialApp.router(
+        routerConfig: GoRouter(routes: [GoRoute(path: '/', builder: (c, s) => home)]),
+        builder: (c, child) => _overlay(child!),
+      ));
+    case 'D': // C plus Semantics(excludeSemantics)
+      runApp(MaterialApp.router(
+        routerConfig: GoRouter(routes: [GoRoute(path: '/', builder: (c, s) => home)]),
+        builder: (c, child) => _overlay(child!, semantics: true),
+      ));
+    case 'G': // B but the chip sits in its own FocusScope
+      runApp(MaterialApp(builder: (c, child) => Stack(children: [
+        Positioned.fill(child: child!),
+        Positioned(top: 0, right: 0, child: SafeArea(child: FocusScope(child: _chip()))),
+      ]), home: home));
+    case 'H': // B but in a FocusTraversalGroup
+      runApp(MaterialApp(builder: (c, child) => Stack(children: [
+        Positioned.fill(child: child!),
+        Positioned(top: 0, right: 0, child: SafeArea(child: FocusTraversalGroup(child: _chip()))),
+      ]), home: home));
+    case 'I': // B but the chip is in an Overlay entry
+      runApp(MaterialApp(builder: (c, child) => Stack(children: [
+        Positioned.fill(child: child!),
+        Positioned.fill(child: Overlay(initialEntries: [OverlayEntry(builder: (_) => Align(alignment: Alignment.topRight, child: SafeArea(child: _chip())))])),
+      ]), home: home));
+    case 'J': // chip placed first (under the child) instead of after it
+      runApp(MaterialApp(builder: (c, child) => Stack(children: [
+        Positioned(top: 0, right: 0, child: SafeArea(child: _chip())),
+        Positioned.fill(child: child!),
+      ]), home: home));
+    case 'K': // B but the InkWell cannot take focus
+      runApp(MaterialApp(builder: (c, child) => Stack(children: [
+        Positioned.fill(child: child!),
+        Positioned(top: 0, right: 0, child: SafeArea(child: Material(color: Colors.blue, child: InkWell(canRequestFocus: false, onTap: () {}, child: const Padding(padding: EdgeInsets.all(12), child: Text('t')))))),
+      ]), home: home));
+    case 'M': // B but the chip is mounted only after the first frame
+      runApp(MaterialApp(builder: (c, child) => _Late(child: child!), home: home));
+    case 'E': // InkWell inside a route, MaterialApp.router
+      runApp(MaterialApp.router(
+        routerConfig: GoRouter(routes: [GoRoute(path: '/', builder: (c, s) => Scaffold(body: Center(child: _chip())))]),
+      ));
+  }
+}
+
+class _Late extends StatefulWidget {
+  const _Late({required this.child});
+  final Widget child;
+  @override
+  State<_Late> createState() => _LateState();
+}
+
+class _LateState extends State<_Late> {
+  bool _show = false;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => setState(() => _show = true));
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        Positioned.fill(child: widget.child),
+        if (_show) Positioned(top: 0, right: 0, child: SafeArea(child: _chip())),
+      ]);
+}

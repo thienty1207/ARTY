@@ -1,5 +1,7 @@
+import 'package:arty/app.dart';
 import 'package:arty/features/preview/preview_routes.dart';
 import 'package:arty/features/preview/preview_scenarios.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -104,6 +106,21 @@ void main() {
     // Device Preview is not enabled in unit tests, so the panel says so instead of crashing.
     expect(find.textContaining('not active'), findsOneWidget);
   });
+
+  // The web engine reports "the view has focus" as soon as the page loads, and Flutter answers by
+  // sorting every focusable node by its size. A node that was built but not laid out yet makes
+  // that sort assert (`hasSize`, from `didChangeViewFocus`). The toolbar button is focusable and
+  // sits above the Navigator, so it must not exist before the first frame has been laid out.
+  // Measured in a browser: tests/evidence/SPEC-001/ui/hasize-investigation.md.
+  testWidgets(
+    'the focusable toolbar button is added only after the first frame',
+    (tester) async {
+      await tester.pumpWidget(const ProviderScope(child: ArtyApp()));
+      expect(find.byIcon(Icons.tune), findsNothing);
+      await tester.pump();
+      expect(find.byIcon(Icons.tune), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'toolbar button is its own small semantics node, not merged with the page',
