@@ -1,5 +1,7 @@
 # Local development stack: Linux containers for every backend process (Celery has no Windows support).
 # Nothing here is a production configuration. Defaults are throwaway local values, not secrets.
+# Tests never use this stack: they run in the disposable stack of compose.test.yaml
+# (`python scripts/test_backend.py`), which shares no database, Redis, queue or volume with it.
 name: arty
 
 services:
@@ -65,24 +67,6 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
-
-  # Quality gates in the same Linux image CI uses: `docker compose --profile check run --rm check`
-  check:
-    profiles: ["check"]
-    build: { context: ./backend, target: dev }
-    environment:
-      <<: *backend-env
-      ARTY_OPENAPI_CONTRACT: /contract/openapi.json
-    volumes:
-      - ./tests/contract:/contract:ro
-    depends_on:
-      db: { condition: service_healthy }
-      redis: { condition: service_healthy }
-    command:
-      - sh
-      - -c
-      - >
-        ruff check . && ruff format --check . && pyright && pytest -ra
 
 volumes:
   db-data:

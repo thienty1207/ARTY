@@ -1,4 +1,4 @@
-"""Needs a live PostgreSQL (ARTY_DATABASE_URL). Run via compose or CI."""
+"""Migrations against the disposable test database (verified by ``app.core.safety``)."""
 
 import pytest
 from alembic import command
@@ -33,5 +33,10 @@ def test_upgrade_creates_only_the_s001_table_and_downgrade_removes_it() -> None:
     finally:
         engine.dispose()
 
-    command.downgrade(_alembic(), "base")
+    command.downgrade(_alembic(), "-1")  # relative steps are planned and guarded the same way
+    engine = create_engine(get_settings().sync_database_url)
+    try:
+        assert set(inspect(engine).get_table_names()) - {"alembic_version"} == set()
+    finally:
+        engine.dispose()
     command.upgrade(_alembic(), "head")  # leave the database migrated for other tests

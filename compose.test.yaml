@@ -1,0 +1,81 @@
+# Disposable stack for backend quality gates and integration tests.
+#
+# It shares nothing with compose.yaml (the development stack): its own project name, network,
+# PostgreSQL, Redis and Celery queue, no named volumes, no fixed host ports. Database files live in
+# tmpfs and Redis persistence is off, so everything disappears with the containers.
+#
+# Always start it through `python scripts/test_backend.py`: that script creates a random
+# ARTY_SANDBOX_TOKEN for every run, uses a unique project name and removes only that project afterwards.
+# The token is written into the new database (init script) and used as the Redis password; the
+# application refuses destructive operations unless both match (backend/app/core/safety.py).
+name: arty-test
+
+x-sandbox-token: &token ${ARTY_SANDBOX_TOKEN:?start this stack with scripts/test_backend.py}
+
+services:
+  test-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: arty_test
+      POSTGRES_PASSWORD: *token
+      POSTGRES_DB: arty_test
+      ARTY_SANDBOX_TOKEN: *token
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
+    tmpfs:
+      - /var/lib/postgresql
+    volumes:
+      - ./backend/tests/sandbox/10-sandbox-marker.sh:/docker-entrypoint-initdb.d/10-sandbox-marker.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arty_test -d arty_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  test-redis:
+    image: redis:8-alpine
+    # No persistence, password = sandbox token, same eviction rule as the real broker.
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory-policy
+      - noeviction
+      - --requirepass
+      - *token
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$ARTY_SANDBOX_TOKEN\" --no-auth-warning ping | grep -q PONG"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    environment:
+      ARTY_SANDBOX_TOKEN: *token
+
+  # Quality gates in the Linux image CI uses.
+  check:
+    image: arty-test-check:local
+    build: { context: ./backend, target: dev }
+    environment:
+      ARTY_ENVIRONMENT: test
+      ARTY_SANDBOX_TOKEN: *token
+      ARTY_DATABASE_URL: postgresql://arty_test:${ARTY_SANDBOX_TOKEN:-unset}@test-db:5432/arty_test
+      ARTY_REDIS_URL: redis://:${ARTY_SANDBOX_TOKEN:-unset}@test-redis:6379/0
+      ARTY_CELERY_QUEUE: arty-test
+      ARTY_OPENAPI_CONTRACT: /contract/openapi.json
+    volumes:
+      - ./tests/contract:/contract:ro
+    depends_on:
+      test-db: { condition: service_healthy }
+      test-redis: { condition: service_healthy }
+    command:
+      - sh
+      - -c
+      - ruff check . && ruff format --check . && pyright && pytest -ra
+
+  # The real worker image (no dev tools): proves the video libraries import there.
+  worker-libs:
+    profiles: ["worker-image"]
+    image: arty-test-worker:local
+    build: { context: ./backend, target: worker }
+    command: ["python", "-m", "app.tools.check_video_libs"]

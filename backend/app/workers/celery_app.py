@@ -9,11 +9,13 @@ from app.core.logging import configure_logging
 SMOKE_TASK_NAME = "foundation.smoke"
 
 
-def make_celery(broker_url: str | None = None) -> Celery:
+def make_celery(broker_url: str | None = None, queue: str | None = None) -> Celery:
+    """Build the Celery app. ``queue`` exists for tests; the product uses ``ARTY_CELERY_QUEUE``."""
     settings = get_settings()
     configure_logging(settings.log_level)
     app = Celery("arty", broker=broker_url or settings.redis_url, include=["app.workers.tasks"])
     app.conf.update(
+        task_default_queue=queue or settings.celery_queue,
         task_serializer="json",
         accept_content=["json"],
         # Results are authoritative in PostgreSQL, never in the Redis result backend.

@@ -3,6 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
@@ -12,12 +13,20 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="ARTY_", extra="ignore")
 
-    environment: Literal["local", "ci", "staging", "production"] = "local"
+    # "test" is the only environment where destructive database operations may ever be allowed,
+    # and only together with a matching sandbox marker (see app.core.safety).
+    environment: Literal["local", "ci", "test", "staging", "production"] = "local"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     # Plain ``postgresql://`` URL; the driver is chosen per use (see properties below).
     database_url: str = "postgresql://arty:arty_dev_only@localhost:15432/arty"
     redis_url: str = "redis://localhost:16379/0"
     dependency_timeout_seconds: float = 2.0
+    # Celery queue this deployment publishes to and consumes from. Each environment uses its own
+    # queue so a worker never picks up another environment's tasks.
+    celery_queue: str = "arty"
+    # Random per-run secret shared by the disposable test stack (compose.test.yaml). Never set in
+    # development, staging or production.
+    sandbox_token: SecretStr | None = None
 
     @property
     def async_database_url(self) -> str:
