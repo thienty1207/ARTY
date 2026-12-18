@@ -21,6 +21,7 @@ Input: selected clips/overlays, share scope; output: local export or expiring sh
 ## 3. Quy tắc triển khai
 - Private by default; preview trước share; kiểm tra quyền cả hai video; nếu không có quyền tham chiếu chỉ xuất clip cá nhân + dữ liệu được phép.
 - Không ghi tên/hình ảnh cầu thủ theo cách hàm ý endorsement; có revoke link, TTL, audit.
+- Chia sẻ trước/sau của Final Challenge kiểm tra quyền cả clip nộp bài và clip tham chiếu, mặc định riêng tư; thiếu quyền tham chiếu thì chỉ xuất phần clip của người dùng.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

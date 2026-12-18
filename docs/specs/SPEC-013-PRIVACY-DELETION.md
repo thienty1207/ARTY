@@ -3,7 +3,7 @@
 **Phase 2:** MVP thương mại – Ra mắt bản dùng thử<br>
 **Trạng thái:** [S013 · tiến độ và bằng chứng](../STATUS.md#s013)<br>
 **Traceability:** B03<br>
-**Phụ thuộc:** [SPEC-007-AUTH-PROFILE.md](SPEC-007-AUTH-PROFILE.md); [SPEC-008-DIRECT-UPLOAD.md](SPEC-008-DIRECT-UPLOAD.md); [SPEC-009-ASYNC-ANALYSIS-JOBS.md](SPEC-009-ASYNC-ANALYSIS-JOBS.md); [SPEC-012-HISTORY-PROGRESS.md](SPEC-012-HISTORY-PROGRESS.md)
+**Phụ thuộc:** [SPEC-007-AUTH-PROFILE.md](SPEC-007-AUTH-PROFILE.md); [SPEC-008-DIRECT-UPLOAD.md](SPEC-008-DIRECT-UPLOAD.md); [SPEC-009-ASYNC-ANALYSIS-JOBS.md](SPEC-009-ASYNC-ANALYSIS-JOBS.md); [SPEC-012-HISTORY-PROGRESS.md](SPEC-012-HISTORY-PROGRESS.md); [SPEC-027-TRAINING-SESSION.md](SPEC-027-TRAINING-SESSION.md); [SPEC-028-DRILL-ASSESSMENT-RETRY.md](SPEC-028-DRILL-ASSESSMENT-RETRY.md)
 
 ## 1. Mục tiêu và phạm vi
 Quản lý lưu trữ, quyền riêng tư, xóa video và tài khoản.
@@ -22,6 +22,7 @@ GET /v1/me/privacy; DELETE /v1/videos/{id}; DELETE /v1/me; deletion request rece
 - Khi nhận xóa tài khoản, đánh dấu tài khoản ngừng hoạt động và thu hồi mọi phiên, token xác minh và token khôi phục của [S007](SPEC-007-AUTH-PROFILE.md) trong cùng giao dịch. Chặn đăng nhập, gia hạn và khôi phục trong khi dọn dữ liệu.
 - Dọn object, derivatives, caches, Gemini files khi có; backup retention và nghĩa vụ lưu giao dịch được mô tả; draft retention 30 ngày video cloud / 7 ngày temp / 30 ngày backup, owner duyệt.
 - Không log raw media, token, PII. Production không gửi video khách tới free tier nếu điều khoản/consent chưa phù hợp.
+- Dữ liệu mới của [S027](SPEC-027-TRAINING-SESSION.md) và [S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md) (buổi tập, bài, lần nộp, Final Challenge, kết quả dẫn xuất) thuộc phạm vi owner scope, retention (chưa duyệt) và xóa theo video hoặc tài khoản (S027-T13, S028-T19).
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

@@ -21,6 +21,7 @@ GET /v1/challenges; POST /v1/challenges/{id}/attempts; output: completion, earne
 ## 3. Quy tắc triển khai
 - Không leaderboard công khai mặc định; không khuyến khích tập quá sức; không thưởng điểm AI chưa xác thực.
 - Thành tích idempotent theo attempt/rule version; clip tham chiếu có quyền sử dụng.
+- Thành tích chỉ dựa trên kết quả hợp lệ (lần nộp ở trạng thái đã đánh giá với rubric được duyệt); idempotent theo `attempt_id` và phiên bản luật; `insufficient_data` không được thưởng.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

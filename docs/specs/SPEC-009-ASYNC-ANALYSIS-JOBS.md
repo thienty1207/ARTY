@@ -23,6 +23,7 @@ POST /v1/analysis-jobs + Idempotency-Key → 202 job_id; GET /v1/analysis-jobs/{
 - Global Gemini quota, bounded queue, per-user quota, 429/503 + Retry-After, cancel cooperative và refund ledger theo policy.
 - Worker dùng riêng pool/process, tải model theo slot; không dùng FastAPI BackgroundTasks cho AI/video.
 - Lưu `request_id` lúc tạo job. Log API và worker cùng ghi `job_id`. Khi xử lý, ghi thêm `stage`, `attempt` và mã lỗi nếu có để truy vết từng lần retry theo [ARCHITECTURE](../ARCHITECTURE.md). Queue chỉ chứa ID, không ghi payload nhạy cảm vào log.
+- Job lifecycle áp dụng cho phân tích và lần nộp bài tập: mỗi job có `kind`. Retry kỹ thuật giữ cùng idempotency lineage và cùng reservation để không charge đôi ([S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md)-T09); fencing token loại kết quả đến muộn của job cũ (S028-T12).
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

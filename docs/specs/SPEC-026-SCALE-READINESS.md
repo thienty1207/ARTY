@@ -21,6 +21,7 @@ Input: production telemetry, traffic mix, cost/analysis, queue age; output: capa
 - Không rewrite FastAPI theo số đăng ký; scale API/worker độc lập, storage direct, DB indexes/pool trước.
 - Tách service nếu có nhu cầu độc lập về tài nguyên/release/ownership; stable OpenAPI/event contract, outbox, data migration có rollback.
 - Không cam kết 100k user, 99.9% hay 120 FPS nếu chưa benchmark; mô hình AI thay thế phải chạy holdout và canary.
+- Mô hình năng lực tính mỗi lần nộp bài là một job: khối lượng job, retry và lưu trữ sinh ra từ [S027](SPEC-027-TRAINING-SESSION.md)/[S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md) nằm trong profile tải. Chưa có số đo.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

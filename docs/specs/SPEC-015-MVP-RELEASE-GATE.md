@@ -3,7 +3,7 @@
 **Phase 2:** MVP thương mại – Ra mắt bản dùng thử<br>
 **Trạng thái:** [S015 · tiến độ và bằng chứng](../STATUS.md#s015)<br>
 **Traceability:** Enabler kỹ thuật (không tính vào 50+6)<br>
-**Phụ thuộc:** [SPEC-006-REVIEW-PLAYER.md](SPEC-006-REVIEW-PLAYER.md); [SPEC-008-DIRECT-UPLOAD.md](SPEC-008-DIRECT-UPLOAD.md); [SPEC-009-ASYNC-ANALYSIS-JOBS.md](SPEC-009-ASYNC-ANALYSIS-JOBS.md); [SPEC-010-CAPTURE.md](SPEC-010-CAPTURE.md); [SPEC-011-SCORING-HIGHLIGHTS.md](SPEC-011-SCORING-HIGHLIGHTS.md); [SPEC-012-HISTORY-PROGRESS.md](SPEC-012-HISTORY-PROGRESS.md); [SPEC-013-PRIVACY-DELETION.md](SPEC-013-PRIVACY-DELETION.md); [SPEC-014-ENTITLEMENTS-BILLING.md](SPEC-014-ENTITLEMENTS-BILLING.md)
+**Phụ thuộc:** [SPEC-006-REVIEW-PLAYER.md](SPEC-006-REVIEW-PLAYER.md); [SPEC-008-DIRECT-UPLOAD.md](SPEC-008-DIRECT-UPLOAD.md); [SPEC-009-ASYNC-ANALYSIS-JOBS.md](SPEC-009-ASYNC-ANALYSIS-JOBS.md); [SPEC-010-CAPTURE.md](SPEC-010-CAPTURE.md); [SPEC-011-SCORING-HIGHLIGHTS.md](SPEC-011-SCORING-HIGHLIGHTS.md); [SPEC-012-HISTORY-PROGRESS.md](SPEC-012-HISTORY-PROGRESS.md); [SPEC-013-PRIVACY-DELETION.md](SPEC-013-PRIVACY-DELETION.md); [SPEC-014-ENTITLEMENTS-BILLING.md](SPEC-014-ENTITLEMENTS-BILLING.md); [SPEC-027-TRAINING-SESSION.md](SPEC-027-TRAINING-SESSION.md); [SPEC-028-DRILL-ASSESSMENT-RETRY.md](SPEC-028-DRILL-ASSESSMENT-RETRY.md)
 
 ## 1. Mục tiêu và phạm vi
 Tích hợp mobile, kiểm chứng AI, tải đồng thời, chi phí và beta.
@@ -22,6 +22,7 @@ Input: pinned release build, synthetic load fixtures, consented golden clips; ou
 - 100 đồng thời upload và analyze; test lỗi, replay, restart; tách load mock provider và canary provider thật có budget.
 - Khi phân tích thời gian từ lúc gửi đến lúc nhận kết quả, tách thời gian chờ hàng đợi, giải mã, pose, tính toán của ARTY và gọi AI. Ghi thời gian toàn luồng thực đo và bước cần cải thiện theo [ADR-022](../DECISIONS.md#adr-022). S015 không yêu cầu bản Rust để đối chiếu.
 - Android trước vì ngân sách; iOS cần macOS/Xcode/cloud build và signing; ghi rõ chưa xác minh nếu không có thiết bị.
+- Release gate MVP gồm training: buổi tập dựng từ một phân tích thật, lần nộp được chấm hoặc trả `insufficient_data`, retry kỹ thuật không charge đôi, xóa dữ liệu thu hồi session/attempt/dẫn xuất, và Final Challenge không bịa tiến bộ (S015-T04).
 
 ### Chuẩn bị trước khi đến S015
 
@@ -37,6 +38,7 @@ Kiểm tra sớm các điều kiện có thể làm chậm lịch phát hành. K
 | S015-T01 | Release profile trong ARCHITECTURE | Run Locust suite | Đạt SLO hoặc báo blocker, không đánh dấu pass giả |
 | S015-T02 | Holdout có HLV gắn nhãn | Evaluate | Có metrics, sample size, CI/uncertainty; chỉ bật claims đã duyệt |
 | S015-T03 | Android/iOS release build | Smoke flows | Thiết bị thực nghiệm có evidence; không tuyên bố iOS pass nếu chưa chạy |
+| S015-T04 | Build MVP với S027/S028 và catalog + rubric đã được HLV duyệt (không dùng bản tổng hợp) | Chạy vòng Analyze → Train → Retry → Final Challenge, kèm retry kỹ thuật và yêu cầu xóa dữ liệu | Session dựng từ analysis thật; mọi lần nộp được chấm hoặc `insufficient_data`; không charge đôi khi retry kỹ thuật; xóa thu hồi session, attempt và dữ liệu dẫn xuất; Final Challenge không bịa tiến bộ. Thiếu catalog hoặc rubric được duyệt => BLOCKED, không pass giả |
 
 ## 5. Nghiệm thu và bàn giao
 - Nếu SPEC có thay đổi UI, cung cấp screenshots và hướng dẫn preview, rồi chờ owner duyệt trước DONE theo [UI-REVIEW](../UI-REVIEW.md).

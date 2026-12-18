@@ -23,6 +23,7 @@ Input: compatible history, date range; output: aggregate metrics, recurrence cou
 ## 3. Quy tắc triển khai
 - Không xếp hạng người chơi khác; dữ liệu ít => chưa đủ mẫu, không vẽ điểm giả.
 - Xuất report gồm versions, evidence references, data caveats; user chủ động export, không tự share.
+- Progress, xu hướng và Player DNA dùng kết quả lần nộp tương thích đã có trong lịch sử [S012](SPEC-012-HISTORY-PROGRESS.md); không trộn Drill Score với Skill Score, ít mẫu thì ghi chưa đủ mẫu.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

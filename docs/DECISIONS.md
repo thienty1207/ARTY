@@ -27,6 +27,7 @@
 | ADR-021 | Accepted | ARTY manages email sign-in and sessions in FastAPI/PostgreSQL | [Owner decision](#adr-021) closes the open identity choice in ADR-020. Keep the Firebase exclusion, internal user IDs and S001 fake adapter. |
 | ADR-022 | Accepted | [Reuse suitable libraries before considering custom Rust](#adr-022) | The owner chose to reserve Rust for demonstrated needs. No SPEC currently requires a Rust module. |
 | ADR-023 | Accepted | [S002 video input is local-first: Android native probe through Pigeon, `image_picker` + `video_player` + `path_provider`, per-clip limits, self-assessed body visibility](#adr-023) | Owner decision 18/12/2026 (Prompt 4). Nothing is uploaded in S002; the versioned local manifest is the input of S003. |
+| ADR-024 | Accepted (scope and direction); technical detail Proposed | [Core loop Analyze → Compare → Understand → Train → Retry → Improve: add S027 Training Session and S028 Drill Assessment & Retry to Phase 2; 26 → 28 SPEC; extension codes F51–F54](#adr-024) | Owner change request 18/12/2026 (Prompt 5). Extends ADR-002 without changing its 50 F + 6 B baseline or any SPEC code. Thresholds, quotas, pricing, retention and the drill catalog are NOT approved here. |
 
 ## ADR-004 — MVP backend review
 
@@ -84,6 +85,67 @@ Revisit when the current implementation misses a user or resource target and mea
 **Trigger to revisit.** Real-device results show the Android probe disagrees with the worker probe, S003 needs frames in Dart (it must not), or the Owner changes the limits.
 
 **Supersedes.** Nothing; narrows ADR-011 for S002 only.
+
+## ADR-024
+
+**Accepted (product scope and direction only) · 18/12/2026 · Owner approval: Prompt 5 (change request in Phase B). Related SPEC: S027, S028 (new), S002–S015, S017–S019, S021, S022, S024–S026 (touched).** Extends ADR-002. The technical detail below is a **proposal** until each SPEC is accepted; no part of it is implemented.
+
+**Context.** The baseline roadmap (50 F + 6 B, S001–S026, five phases) ends the MVP at "report plus history". The Owner's reference screens and product direction make the loop the product: **Analyze → Compare → Understand → Train → Retry → Improve**. A user compares a personal clip with a reference clip they may use, understands strengths and weaknesses with evidence, then performs a concrete practice session, submits a clip per drill, gets an assessment and retries.
+
+**Problem with the old roadmap.** Training exists only as S021 (Phase 4, long-term personal plan) and S024 (Phase 5, challenges). Between "usable report" (S005/S011) and "adaptive plan" (S021) there is no owner for one concrete session, for submitting an attempt, for retrying, or for the final before/after check. Putting them inside S021 would make the MVP depend on S019/S020 (player insights, skill classification), which are Phase 3–4 and need data and rubrics that do not exist yet. Without an owner the loop would either be missing from the MVP or be built twice.
+
+**Options considered.** (1) Leave training in S021 only: MVP has no loop; rejected by the Owner. (2) Move S021 into Phase 2: drags S019/S020 and unvalidated rubrics into the MVP; rejected. (3) Fold sessions and attempts into S011/S012: those SPEC own scoring and history, not a stateful session, and would lose a clear owner for idempotency and deletion; rejected. (4) **Two new SPEC in Phase 2, S027 (one concrete session) and S028 (attempt assessment, retry, final challenge), leaving S021 as the long-term plan.** Chosen.
+
+**Decision (Owner approved).**
+- 26 → **28 SPEC**. The five phases and every code S001–S026 are unchanged. S027 and S028 join **Phase 2 (MVP)** and are implemented in the order S012 → S027 → S028 → S013.
+- Training becomes a main function; Compare is part of the Analyze flow; S021 keeps the long-term plan (weekly goals, plan adjustment across sessions) in Phase 4 and inherits session and attempt data.
+- Three analysis modes are the product direction: **Compare with Idol** (the S002–S006 proof of concept), **Analyze My Technique** (single clip against a coach-validated rubric; off until data, rules and acceptance exist; after the PoC) and **Compare with Myself** (earlier clips and sessions, compatible metrics only; S012, later S019). S002 stays the two-clip PoC.
+- Four kinds of number are kept apart (see the table below). The similarity to a famous player is never a skill level. An LLM never creates a number. No fixed 80/100 or 85/100 threshold is adopted; those figures in the Owner's reference images are illustrations.
+- UI direction follows the Owner's reference screens (dark-first with light, lime accent, five tabs Home / Analyze / Training / Progress / Profile) as recorded in [DESIGN](DESIGN.md).
+
+**Extension codes (mapping table).** The 50 F + 6 B of the original PDF are unchanged. Four new function codes take the next free numbers; they are an extension, not a rewrite of the baseline:
+
+| Code | Function | Owner SPEC | Phase | Note |
+|---|---|---|---:|---|
+| F51 | Training session from an analysis (propose, order, start, pause, resume, summarise) | S027 | 2 | Distinct from F36–F38 (long-term plan, S021) |
+| F52 | Submit and assess a drill attempt | S028 | 2 | Rubric per drill; null and reason when evidence is missing |
+| F53 | Retry and compatible comparison with the previous attempt | S028 | 2 | Only compatible versions are compared |
+| F54 | Final Challenge (before/after on the full movement) | S028 | 2 | No invented progress when data is missing |
+
+The modes above add no code: Compare with Idol is F27/F28/F31 (S004, S006), Analyze My Technique is F21 (S011) behind its release gate, and Compare with Myself is F42/F43 (S012). Total after this change: **54 F + 6 B = 60 codes** (50 + 4 F; 6 B unchanged); Phase 2 goes from 15 F + 3 B to 19 F + 3 B. Enablers (S001, S008, S009, S015, S026) are still not counted.
+
+**Four kinds of number (all `null` + a reason when their conditions are not met).**
+
+| | Skill Score | Similarity Score | Progress | Drill Score |
+|---|---|---|---|---|
+| Meaning | Technique quality against a coach rubric | How close to a reference, per comparable criterion | Change of the user's own values over time | Result of one drill against that drill's rubric |
+| Source | Metrics and findings from S003–S005 | Aligned metrics of two clips (S004, later S017) | Compatible metric series (S012) | The attempt's measured metrics (S028) |
+| Method | Rubric approved by a coach (S011) | Versioned per-criterion formula | Difference of compatible values or scores | Drill rubric version |
+| Unit | Rubric unit; not necessarily 0–100 | Per criterion, bounded only when the formula is validated | Metric unit, or points when scores are comparable | Rubric unit; `insufficient_data` is a valid result |
+| Version | Rubric version | Formula version | Both source versions | Drill rubric version |
+| Coverage / limit | Pose and phase coverage | Same, plus angle and skill match | Sample count and gaps | Same as Skill Score for the drill |
+| Cannot assess when | Rubric not approved or coverage too low | Different angle, skill or version | Fewer than two compatible points | Rubric not approved, clip rejected, coverage too low |
+| Verified by | Coach-labelled holdout | Synthetic and consented fixtures | Golden series with known differences | Per-drill fixtures and coach review |
+
+**Dependencies (direct, acyclic).** S027 depends on S005, S007, S009, S011, S012 and must not depend on S019–S022. S028 depends on S002, S004, S005, S008, S009, S010, S011, S012, S027. S012 gains no dependency: it defines the history contract that S027/S028 write into. S013 now also depends on S027 and S028 (deletion and retention of the new data); S014 also depends on S028 (it distinguishes a new attempt from a technical retry); S015 also depends on S027 and S028 (training release gate); S021 also depends on S027 and S028 (it grows the long-term plan from their data). The full table is in [INDEX](specs/INDEX.md).
+
+**Impact.**
+- Data: new entities `training_sessions`, `session_drills`, `drill_attempts` and a drill catalog reference; no raw video in the database; objects follow [S008](specs/SPEC-008-DIRECT-UPLOAD.md) and [S013](specs/SPEC-013-PRIVACY-DELETION.md).
+- Privacy: an attempt clip is the user's own video, private by default; a reference is reused by ID, not re-uploaded; the reference stays subject to its licence and consent (S018). Deletion must cover sessions, attempts, derived results and cached shares.
+- Cost: every attempt is an analysis job. **No quota, price or free-attempt count is approved here**; S014 decides. A technical retry of the same attempt must not bill twice.
+- Compatibility: additive only. No existing endpoint, schema or SPEC code changes. S002's manifest v1 is unchanged.
+
+**Consequences.** Phase 2 grows by two SPEC and the MVP gate (S015) must pass training and drill assessment. The drill catalog and every drill rubric need a coach before any drill ships; until then S027 offers no drill and S028 returns `insufficient_data`. Training content is never a medical recommendation.
+
+**Not approved by this ADR (stays Proposed or open).** Coach-validated thresholds and rubrics; the drill catalog and its sources; quotas, pricing, trial and refund for attempts; retention periods for sessions and attempts; the pose-pipeline choice (ADR-010); any model change. ADR-010 to ADR-018 keep their status.
+
+**Release gate.** S015 must show, with evidence: a session built from a real analysis, a drill attempt assessed or honestly `insufficient_data`, a technical retry that is not billed twice, deletion that removes sessions, attempts and derived data, and a Final Challenge that does not invent progress.
+
+**Trigger to revisit.** No coach is available to approve a drill rubric; attempt cost per user breaks the budget; users abandon the loop at the attempt step; or Owner direction changes.
+
+**Rollback.** S027 and S028 are PLANNED and unimplemented: revert the documents (this ADR, the two SPEC files, the INDEX/STATUS/PRD rows and the dependency additions listed in the handoff row). If implemented later: feature-flag both off, keep stored data readable, remove the Training and Drill UI, and leave S021 untouched.
+
+**Relation to existing ADRs.** Extends ADR-002 (scope and phases) with two SPEC and four codes; relies on ADR-007/ADR-009 (measure, then explain; unknown is not zero), ADR-021 (auth and owner IDs; no Firebase), ADR-017 (visual direction) and ADR-023 (S002 limits). Does not supersede anything.
 
 ## Superseded options
 - V1 TypeScript-first Svelte/Hono/Bun web-first → mobile Flutter, FastAPI V3.

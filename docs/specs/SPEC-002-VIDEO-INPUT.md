@@ -24,6 +24,7 @@ Input PoC: bắt buộc video cá nhân và tham chiếu; phân tích chỉ mộ
 - Một người toàn thân, góc quay tương đương; gợi ý 10–30 giây, tối đa 60 giây/100 MB mỗi clip (giới hạn đề xuất, cấu hình được).
 - MP4/MOV theo khả năng giải mã; xác thực bằng probe, không tin extension/MIME; không tự tải URL YouTube.
 - Thiếu sáng, che khuất, cắt chân hoặc góc không phù hợp: cảnh báo hoặc từ chối với lý do; không sinh điểm.
+- Manifest v1 (hai clip: cá nhân và tham chiếu) giữ nguyên. Luồng nộp một clip của [S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md) và chế độ Analyze My Technique cần một phiên bản manifest một clip riêng; quyết định hợp đồng đó (kèm ADR nếu đổi v1) thuộc lúc triển khai S028, không thuộc S002. Màn nhập hai clip hướng dẫn rõ góc quay và điều kiện clip tham chiếu theo [DESIGN](../DESIGN.md#3-information-architecture).
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

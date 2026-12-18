@@ -43,6 +43,7 @@ FastAPI xử lý xác thực trong module `auth`. Các module nghiệp vụ ch�
 - Khi đăng xuất hoặc phiên bị thu hồi, xóa token trên thiết bị và ẩn dữ liệu riêng của tài khoản trước. Nếu liên kết khôi phục hết hạn, cho phép yêu cầu liên kết mới.
 - Không yêu cầu dữ liệu thể chất nếu không phục vụ phân tích; không dùng tuổi/chiều cao/cân nặng để suy diễn kỹ năng.
 - Beta thương mại 18+ là giả định bảo vệ quyền riêng tư, cần owner duyệt trước launch; không triển khai hồ sơ trẻ em cho tới khi có quy trình phù hợp.
+- Thần tượng (F06), kỹ năng và mục tiêu (F08) là lựa chọn có kiểm soát do người dùng đặt; [S027](SPEC-027-TRAINING-SESSION.md) chỉ đọc mục tiêu để sắp thứ tự bài. Thần tượng chỉ là nhãn người dùng chọn: không dùng làm căn cứ trình độ, không kèm hình ảnh hay tên theo cách hàm ý bảo trợ.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

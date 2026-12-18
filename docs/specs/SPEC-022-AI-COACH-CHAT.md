@@ -20,6 +20,7 @@ POST /v1/coach/messages; output: answer, evidence_refs, uncertainty, quota; hist
 ## 3. Quy tắc triển khai
 - Retrieval bằng SQL theo owner và ID, không cần vector DB; không tin prompt trong metadata/video.
 - Không claim ngoài data; trích evidence click được; giới hạn token, budget, xóa lịch sử.
+- Chỉ trích evidence từ buổi tập, lần nộp và Final Challenge của chính chủ và còn quyền truy cập; dữ liệu đã xóa không được trích.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

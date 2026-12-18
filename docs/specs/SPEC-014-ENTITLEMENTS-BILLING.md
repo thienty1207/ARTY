@@ -3,7 +3,7 @@
 **Phase 2:** MVP thương mại – Ra mắt bản dùng thử<br>
 **Trạng thái:** [S014 · tiến độ và bằng chứng](../STATUS.md#s014)<br>
 **Traceability:** B04, B05<br>
-**Phụ thuộc:** [SPEC-007-AUTH-PROFILE.md](SPEC-007-AUTH-PROFILE.md); [SPEC-009-ASYNC-ANALYSIS-JOBS.md](SPEC-009-ASYNC-ANALYSIS-JOBS.md); [SPEC-013-PRIVACY-DELETION.md](SPEC-013-PRIVACY-DELETION.md)
+**Phụ thuộc:** [SPEC-007-AUTH-PROFILE.md](SPEC-007-AUTH-PROFILE.md); [SPEC-009-ASYNC-ANALYSIS-JOBS.md](SPEC-009-ASYNC-ANALYSIS-JOBS.md); [SPEC-013-PRIVACY-DELETION.md](SPEC-013-PRIVACY-DELETION.md); [SPEC-028-DRILL-ASSESSMENT-RETRY.md](SPEC-028-DRILL-ASSESSMENT-RETRY.md)
 
 ## 1. Mục tiêu và phạm vi
 Lượt thử, quota và mua lượt/gói qua store.
@@ -22,6 +22,7 @@ GET /v1/entitlements; POST /v1/billing/webhooks/revenuecat; ledger reserve/commi
 - RevenueCat + StoreKit/Play Billing; server xác nhận entitlement, webhook verified và idempotent. Không tin client purchase success.
 - Giá, số lượt, thời hạn chưa chốt; config do owner duyệt; không hard-code 99k. Trial cap và hard budget toàn hệ thống.
 - Refund/revoke/cancel/renew và restore; hủy gói qua store; không tự trừ lượt nếu job không có kết quả usable theo policy đã duyệt.
+- Phân biệt lần nộp mới (có thể tính lượt theo chính sách đã duyệt) với retry kỹ thuật cùng `attempt_id` (không tính lần hai). [S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md) chỉ cung cấp khóa định danh; S014 quyết định lượt và giá, không có số mặc định.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

@@ -27,6 +27,7 @@ Input: clip manifest; output: versioned PoseSequence, MetricObservation, PhaseIn
 - 33 landmark, visibility/presence, hệ tọa độ, orientation; chuẩn hóa kích thước/chân thuận, không biến 2D thành số đo vật lý.
 - Giai đoạn chạy đà, chuẩn bị, vung chân, kết thúc; mốc chạm bóng do user đánh dấu ở PoC hoặc unknown, không giả định đã có ball tracking.
 - So sánh Lite/Full trên thiết bị thật; confidence thấp => null/unknown.
+- Bộ trích pose và tính chỉ số nhận một clip đơn lẻ, không giả định luôn có cặp cá nhân–tham chiếu, để [S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md) tái dùng cho lần thực hiện bài tập qua S004/S005. Đầu ra giữ nguyên schema ở mục 2.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

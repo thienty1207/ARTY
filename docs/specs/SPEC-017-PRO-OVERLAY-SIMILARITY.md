@@ -22,6 +22,7 @@ Input: alignment + normalized pose; output: overlay chồng hai bộ pose lên c
 ## 3. Quy tắc triển khai
 - Không dùng tên cầu thủ làm bằng chứng nhận diện; clip khác góc hoặc skill => không score.
 - Similarity bounded 0–100 chỉ khi công thức validated; hiển thị phương pháp và phạm vi.
+- Similarity Score tách khỏi Skill Score và Drill Score ([ADR-024](../DECISIONS.md#adr-024)) và không là điểm trình độ. Hướng dẫn kỹ thuật tham chiếu (F32) có thể gắn với bài trong catalog của [S027](SPEC-027-TRAINING-SESSION.md); S017 không phụ thuộc S027.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

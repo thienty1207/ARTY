@@ -23,6 +23,7 @@ Input: validated findings/metrics; output: rubric-versioned score or null, stren
 - Score chỉ bật khi chuyên gia duyệt rubric và benchmark; không so sánh điểm giữa rubric version khác nhau nếu chưa hiệu chuẩn.
 - Clip dùng timestamp đã xác thực, cắt local hoặc FFmpeg worker; không quảng cáo highlight toàn trận.
 - Không dùng similarity thay cho skill; thiếu evidence phải hiển thị chưa đánh giá.
+- Rubric versioned dùng chung cho điểm kỹ thuật và điểm bài tập: mỗi bài ở [S027](SPEC-027-TRAINING-SESSION.md) có `rubric_version` và `target_definition` riêng. Skill Score và Drill Score là hai loại khác nhau ([ADR-024](../DECISIONS.md#adr-024)); rubric chưa duyệt => `null` kèm lý do. Không lấy ví dụ 80/100 hay 85/100 làm ngưỡng.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

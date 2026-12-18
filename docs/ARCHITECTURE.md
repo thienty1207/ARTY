@@ -117,11 +117,13 @@ Base `/v1`. API dành cho người dùng đã đăng nhập nhận bearer token 
 | DELETE /v1/videos/{id}; DELETE /v1/me | Privacy/delete | 013 |
 | GET /v1/entitlements; POST /v1/billing/webhooks/revenuecat | Quota/verified events | 014 |
 | GET /v1/references | Licensed library | 018 |
+| POST/GET /v1/training-sessions, /v1/training-sessions/{id}, .../transitions, .../summary (proposed) | One concrete training session | 027 |
+| POST /v1/training-sessions/{sid}/drills/{did}/attempts; GET /v1/attempts/{id}; POST /v1/attempts/{id}/retry, /cancel; final-challenge routes (proposed) | Drill attempt, technical retry, Final Challenge | 028 |
 | POST /v1/training-plans; PATCH /v1/training-plans/{id} | Adaptive plan | 021 |
 | POST /v1/coach/messages | Grounded chat | 022 |
 | GET /v1/challenges; POST /v1/challenges/{id}/attempts | Challenges | 024 |
 
-Contracts detailed in SPEC and generated OpenAPI upon implementation. No endpoint claims implemented. Deletion/share/report endpoints not fully enumerated until SPEC; avoid breaking changes, contract tests.
+Rows marked proposed come from [ADR-024](DECISIONS.md#adr-024) and are not implemented. Contracts detailed in SPEC and generated OpenAPI upon implementation. No endpoint claims implemented. Deletion/share/report endpoints not fully enumerated until SPEC; avoid breaking changes, contract tests.
 
 ## 7. Data model / ownership
 | Entity | Key relationships/invariants |
@@ -132,6 +134,7 @@ Contracts detailed in SPEC and generated OpenAPI upon implementation. No endpoin
 | analysis_jobs, job_attempts, outbox | owner, input hash, status/version, lease/fence, attempt, timestamps, unique idempotency, event publish status |
 | analysis_runs, motion_sequences, motion_phases, metrics, findings, evidence | immutable run versions, clip/time intervals, confidence/coverage; object key for large pose arrays, not one SQL row per landmark/frame |
 | comparisons, scores, evaluation_rules, model_versions | reference/personal run IDs, rubric/model/config/version, comparable flag, score nullable |
+| training_sessions, session_drills (S027), drill_attempts, final_challenges (S028) | owner, source analysis, drill catalog and rubric version, state with optimistic `version`; attempt idempotent by key, one analysis job lineage per attempt; no raw video; deleted with the video or account ([S013](specs/SPEC-013-PRIVACY-DELETION.md)). Proposed by [ADR-024](DECISIONS.md#adr-024), not implemented |
 | training_plans, exercises, sessions, progress | owner and referenced run, versioned plans/metrics |
 | coach_threads/messages | owner, evidence refs, retention |
 | entitlements, usage_ledger, billing_events | unique external event, reserve/commit/release per job, reconcile store state |
@@ -149,7 +152,7 @@ probe + orientation → stream frames with PTS → MediaPipe landmarks + validit
 - Inputs: one full-body person, shooting_basic, suggested 10–30s, provisional cap 60s/100 MB each; 30/60fps preferred; no forced resample without recording actual timestamp mapping. Camera angle, side, resolution, frame coverage, occlusion. Manual mark contact phase until ball tracking is verified.
 - `PoseSequence`: schema_version, clip_id, model_id/version/checksum, source native/server, decoder/coordinate_space, pts_ms, 33 landmarks with visibility/presence, missing mask, orientation. Store chunked compressed numeric arrays as artifact. No silent interpolation of occluded joint into measured data; mark estimated.
 - `MetricObservation`: metric_id, value|null, unit, method/version, source, phase_id, clip_id, timestamp interval, coverage/confidence, uncertainty_reason. Joint angle via vectors and clamped dot product; normalized coordinates need aspect correction; no physical speed/distance/COM without appropriate calibration. DTW monotonic within phase, bounded samples/window; mismatch => noncomparable. Avoid comparing left/right without mirror convention.
-- `Finding`: finding_id, kind observation/interpretation/suggestion, rule_id/version, metric_refs/evidence_refs, severity, confidence, text, uncertainty. `Evidence`: clip_id, start/end_ms within duration, overlay geometry optional. Similarity formula versioned, separate from score. Rubric approved by coach, null score if insufficient coverage; Gemini cannot invent metrics or determine a rule is correct.
+- `Finding`: finding_id, kind observation/interpretation/suggestion, rule_id/version, metric_refs/evidence_refs, severity, confidence, text, uncertainty. `Evidence`: clip_id, start/end_ms within duration, overlay geometry optional. Similarity formula versioned, separate from score. Four distinct numbers (Skill Score, Similarity Score, Progress, Drill Score, defined in [ADR-024](DECISIONS.md#adr-024)) each carry source, method, unit, version, coverage and a `null` + reason when not assessable; they are never merged or compared across versions. Rubric approved by coach, null score if insufficient coverage; Gemini cannot invent metrics or determine a rule is correct.
 - Local vs server: device pose + Dart isolates when safe, Python reference implementations as golden contract. Compare both using fixtures, do not assume output parity across devices/delegates. Server verifies shape/limits/provenance of client data; client metrics not trusted for billing or public competition. Fallback on low-end/thermal state with consent, no automatic upload.
 - AI provider: schema constrained response, input metrics + selected evidence only, video context optional when permitted, cap duration/token/cost, cache keyed on consented owner+content hash+versions; no cross-user cache leak. Retry bounded, fallback deterministic reviewed templates. Check model ID, terms and paid-tier handling before live calls; no customer clips on unapproved free tier.
 

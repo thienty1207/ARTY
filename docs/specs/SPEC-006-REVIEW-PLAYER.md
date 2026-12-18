@@ -23,6 +23,7 @@ Input: clip URI, timestamp, overlay; output: playback state, seek to evidence, s
 - Phát bằng native decoder; frame-step dựa trên PTS, không giả lập chính xác bằng seek FPS.
 - Không truyền raw frame qua Dart channel; giải phóng player khi rời màn hình.
 - Hỗ trợ pause, speed 0.25/0.5/1x nếu thiết bị hỗ trợ, seek rõ; nếu không frame-accurate phải hiển thị giới hạn.
+- Khi [S027](SPEC-027-TRAINING-SESSION.md) đã triển khai, từ một evidence có thể mở bài tập liên quan. S027 cung cấp điểm vào; S006 không phụ thuộc S027 và chỉ hiển thị điều hướng này khi có.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

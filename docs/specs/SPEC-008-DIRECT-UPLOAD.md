@@ -21,6 +21,7 @@ POST /v1/uploads → upload_id, signed PUT hoặc multipart part URLs; POST /v1/
 - Private bucket, object key do server tạo theo owner; URL TTL đề xuất 15 phút; không ghi URL vào logs.
 - Single PUT cho clip nhỏ; multipart với upload ID, part number/ETag persist và renew, size limit, cleanup orphan; không nhầm multipart với HTML POST.
 - HEAD kiểm tra size/key, probe file trong worker/quarantine trước ready; xác minh checksum nếu hỗ trợ. Finalize idempotent; quota reservation và release.
+- Upload phục vụ hai mục đích: clip phân tích và clip nộp bài ([S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md)). Ghi `purpose` (`analysis`, `drill_attempt`, `final_challenge`) vào metadata upload để quota và xóa phân biệt được; cơ chế owner-scope, resume và quarantine không đổi.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

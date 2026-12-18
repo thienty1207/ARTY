@@ -39,7 +39,7 @@ Theo [ADR-022](docs/DECISIONS.md#adr-022), ưu tiên thư viện đáp ứng yê
 | Nhu cầu | Tài liệu |
 |---|---|
 | Nhận và bàn giao công việc | [Hướng dẫn cho AI](START-HERE.md) · [AGENTS](AGENTS.md) · [STATUS](docs/STATUS.md) |
-| Xác định phạm vi và phụ thuộc | [PRD](docs/PRD.md) · [26 SPEC](docs/specs/INDEX.md) |
+| Xác định phạm vi và phụ thuộc | [PRD](docs/PRD.md) · [28 SPEC](docs/specs/INDEX.md) |
 | Hiểu hệ thống và quy ước triển khai | [ARCHITECTURE](docs/ARCHITECTURE.md) · [DECISIONS](docs/DECISIONS.md) · [CONVENTIONS](docs/CONVENTIONS.md) |
 | Duyệt thiết kế | [DESIGN](docs/DESIGN.md) · [UI-REVIEW](docs/UI-REVIEW.md) |
 | Tra cứu theo thư mục | [Frontend](frontend/README.md) · [Backend](backend/README.md) · [Tests](tests/README.md) · [Mẫu nghiệm thu](tests/EVIDENCE-TEMPLATE.md) |

@@ -23,6 +23,7 @@ GET /v1/analyses?cursor=...; GET /v1/progress?skill=...; output: compatible metr
 - SQLite lưu cache metadata và kết quả; sync server authoritative cho cloud records; không upload video offline mặc định.
 - So sánh cùng skill, rubric/model compatible, góc quay và điều kiện; ghi rõ gap, không nối số giả.
 - Pagination, lazy thumbnails; chỉ chủ tài khoản xem; video hết hạn vẫn có thể còn report tùy chính sách.
+- Hợp đồng lịch sử nhận nhiều loại mục: phân tích, và buổi tập/lần nộp do [S027](SPEC-027-TRAINING-SESSION.md) và [S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md) ghi vào. Hiển thị before/after theo chỉ số tương thích. S012 không phụ thuộc S027/S028.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

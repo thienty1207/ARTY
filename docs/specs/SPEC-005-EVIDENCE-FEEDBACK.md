@@ -26,6 +26,7 @@ Input: metrics, rule version, optional consented AI context; output: findings[] 
 - Rule được chuyên gia duyệt mới được gọi là lỗi; trước đó là quan sát/thử nghiệm. Không dùng điểm số do LLM tự sinh.
 - Gemini Flash-Lite giải thích dữ liệu có sẵn; JSON schema, giới hạn output, validate evidence IDs; fallback rule templates khi API lỗi hoặc không consent.
 - Phân biệt quan sát, diễn giải và đề xuất; không tư vấn y khoa; hiển thị khi không đủ dữ liệu.
+- Mỗi finding hợp lệ có `rule_id` và `evidence_ids` ổn định để [S027](SPEC-027-TRAINING-SESSION.md) ánh xạ sang bài tập trong catalog đã duyệt. S005 không tạo, chọn hay xếp thứ tự bài tập.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

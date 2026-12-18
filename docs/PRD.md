@@ -24,6 +24,31 @@ ARTY là ứng dụng mobile huấn luyện kỹ thuật bóng đá cá nhân b�
 5. Xem nhận xét, timestamp, video chậm, hai video đồng bộ, chỉ số và giới hạn.
 6. Chọn bài tập sửa lỗi; lưu lịch sử, tập lại, so sánh với chính mình.
 
+**Vòng lặp cốt lõi** ([ADR-024](DECISIONS.md#adr-024), Owner duyệt 18/12/2026): **Analyze → Compare → Understand → Train → Retry → Improve.** Sau khi hiểu điểm mạnh và điểm cần cải thiện, ARTY đề xuất một buổi tập cụ thể ([S027](specs/SPEC-027-TRAINING-SESSION.md)); người dùng làm từng bài, nộp clip, nhận đánh giá và tập lại ([S028](specs/SPEC-028-DRILL-ASSESSMENT-RETRY.md)). Kế hoạch dài hạn vẫn ở [S021](specs/SPEC-021-PERSONAL-TRAINING.md) (Phase 4).
+
+**Hành trình người dùng lần đầu (mục tiêu):** Welcome → Đăng ký / Đăng nhập → Hồ sơ cầu thủ → Home → Analyze → Chọn kỹ thuật → Tải video cá nhân → Chọn video tham chiếu → Kiểm tra chất lượng → Consent → Phân tích → Xem kỹ thuật → Điểm mạnh và cần cải thiện → Xem bằng chứng → Bắt đầu buổi tập → Làm bài → Nộp lần thực hiện → Đánh giá → Tập lại / Hoàn thành → Final Challenge → Progress → Buổi kế tiếp. Onboarding ngắn, cho bỏ qua thông tin không thiết yếu; không xin mọi quyền ngay khi mở app; tài khoản mới không có điểm hay buổi tập giả. Mỗi bước chỉ xuất hiện khi SPEC của nó đã được giao; bố cục 5 tab và token giao diện ở [DESIGN](DESIGN.md#3-information-architecture).
+
+### Ba chế độ phân tích (định hướng sản phẩm)
+| Chế độ | Nội dung | Trạng thái |
+|---|---|---|
+| Compare with Idol | Chọn kỹ thuật, video cá nhân và video tham chiếu hợp lệ; hướng dẫn góc quay; kiểm tra điều kiện so sánh; đồng bộ theo giai đoạn; xem khác biệt, điểm mạnh/cần cải thiện và bài tập đề xuất | PoC hai clip ([S002](specs/SPEC-002-VIDEO-INPUT.md) đến [S006](specs/SPEC-006-REVIEW-PLAYER.md)) |
+| Analyze My Technique | Một clip, đánh giá theo rubric đã được HLV xác thực cho kỹ thuật đó | **Sau PoC.** Chỉ bật khi đủ dữ liệu, rule và acceptance ([S011](specs/SPEC-011-SCORING-HIGHLIGHTS.md)); cần manifest một clip (xem S002) |
+| Compare with Myself | Chọn buổi tập hoặc clip trước đây, so chỉ số tương thích, xem thay đổi theo thời gian và bằng chứng trước/sau | [S012](specs/SPEC-012-HISTORY-PROGRESS.md), mở rộng ở [S019](specs/SPEC-019-PLAYER-INSIGHTS-REPORTS.md) |
+
+S002 hiện là PoC hai clip; ba chế độ đầy đủ chưa được triển khai.
+
+### Bốn loại "điểm" không được lẫn
+Mỗi loại bắt buộc có nguồn dữ liệu, phương pháp, đơn vị, version, coverage, độ tin cậy hoặc giới hạn, điều kiện không thể đánh giá và cách kiểm chứng; thiếu rubric hoặc bằng chứng thì trả `null` kèm lý do. LLM không tạo số hoặc điểm. Không cố định ngưỡng 80/100 hay 85/100 (các số trong ảnh tham khảo chỉ minh họa). Độ giống một cầu thủ nổi tiếng không bao giờ là điểm trình độ.
+
+| Loại | Trả lời câu hỏi | SPEC chủ |
+|---|---|---|
+| Skill Score | Kỹ thuật tốt đến đâu theo rubric chuyên môn | [S011](specs/SPEC-011-SCORING-HIGHLIGHTS.md) (F21) |
+| Similarity Score | Giống tham chiếu đến đâu theo từng tiêu chí so sánh được | [S017](specs/SPEC-017-PRO-OVERLAY-SIMILARITY.md) (F30) |
+| Progress | Bản thân thay đổi thế nào theo thời gian | [S012](specs/SPEC-012-HISTORY-PROGRESS.md) (F42, F43) |
+| Drill Score | Một bài tập cụ thể được thực hiện thế nào theo rubric của bài | [S028](specs/SPEC-028-DRILL-ASSESSMENT-RETRY.md) (F52) |
+
+Bảng đầy đủ về nguồn, phương pháp, đơn vị và điều kiện không đánh giá nằm trong [ADR-024](DECISIONS.md#adr-024).
+
 ## 3. Ngoài phạm vi V1
 Không livescore, phân tích toàn trận 90 phút, dữ liệu giải đấu, dự đoán tỷ số, đa môn, camera phát sóng, mạng xã hội công khai, tự train foundation model. Live ở Phase 5 là phản hồi tư thế cá nhân qua camera, không phải live match. PoC chỉ một người, một kỹ thuật dứt điểm, clip ngắn, toàn thân, góc tương đương. Bóng/skill classifier đầy đủ ở Phase 4; mốc tiếp xúc bóng có thể nhập tay ở PoC.
 
@@ -31,11 +56,11 @@ Không livescore, phân tích toàn trận 90 phút, dữ liệu giải đấu, 
 | Phase | Số F | Số B | Kết quả | Gate đề xuất |
 |---|---:|---:|---|---|
 | 1 PoC | 15 | 2 | Hai clip, pose, comparison, evidence và feedback | Người thử hiểu ít nhất 1 khác biệt và hướng sửa; HLV đối chiếu; không chấm lỗi chưa duyệt |
-| 2 MVP | 15 | 3 | Account, upload concurrent, history, score nếu đủ chứng cứ, trial/billing | Beta tự dùng được, tải 100 đồng thời theo profile, có người quay lại và trả tiền thật; privacy/store gate |
+| 2 MVP | 19 | 3 | Account, upload concurrent, history, score nếu đủ chứng cứ, buổi tập và lần nộp bài (S027, S028), trial/billing | Beta tự dùng được, tải 100 đồng thời theo profile, có người quay lại và trả tiền thật; privacy/store gate; vòng buổi tập → nộp bài → tập lại chạy được và vượt gate training của S015 |
 | 3 Pro | 10 | 0 | Overlay, similarity, library, báo cáo | Người dùng tự kiểm chứng và thấy giá trị qua nhiều buổi; license và rubric đủ |
 | 4 Coach | 6 | 0 | Ball/skill, giáo án, mục tiêu, chat | Vòng lặp tập–phân tích–sửa–tập lại, nhận định có evidence |
 | 5 Growth | 4 | 1 | Live camera, thử thách, thành tích, chia sẻ | Live hữu ích, không gây nhiễu, share hợp pháp, load/thermal được đo |
-| Tổng | 50 | 6 | | |
+| Tổng | 54 | 6 | Baseline PDF: 50 F + 6 B. Cộng 4 mã mở rộng F51–F54 của [ADR-024](DECISIONS.md#adr-024) (Phase 2). | |
 
 Mỗi phase được phép release nhỏ theo SPEC. Không coi roadmap là deadline. Enabler kỹ thuật có SPEC riêng nhưng không tăng tổng F/B. Thứ tự đầy đủ: [SPEC index](specs/INDEX.md).
 
@@ -47,8 +72,8 @@ Mọi thay đổi UI phải có đường chạy preview, ảnh chụp thực t�
 - Beta đề xuất 10–20 người, ít nhất một HLV có chuyên môn đánh giá độc lập; không coi phản hồi tích cực là proof trả tiền. Chỉ thu thập dữ liệu cần thiết và có consent.
 - Không đặt mục tiêu accuracy vô căn cứ; quality protocol tại ARCHITECTURE. Giá/giới hạn lượt dựa trên cost và test willingness-to-pay, owner duyệt.
 
-## 6. Traceability — 50 chức năng + 6 nghiệp vụ
-Mã F giữ đúng mã trong PDF; B đặt mới để theo dõi 6 mục bổ sung. Mỗi mã có đúng một SPEC chủ sở hữu (SPEC khác có thể phụ thuộc).
+## 6. Traceability — 50 chức năng + 6 nghiệp vụ (baseline) và 4 mã mở rộng
+Mã F giữ đúng mã trong PDF; B đặt mới để theo dõi 6 mục bổ sung. Mỗi mã có đúng một SPEC chủ sở hữu (SPEC khác có thể phụ thuộc). F51–F54 là **mã mở rộng** do [ADR-024](DECISIONS.md#adr-024) thêm vào các mã trống tiếp theo; không sửa hay đánh số lại mã nào của baseline. Tổng hiện hành: 54 F + 6 B = 60 mã (50 F + 6 B baseline, 4 F mở rộng).
 
 | ID | Chức năng | Phase | SPEC |
 |---|---|---:|---|
@@ -102,6 +127,10 @@ Mã F giữ đúng mã trong PDF; B đặt mới để theo dõi 6 mục bổ su
 | F48 | Thành tích và cấp độ | 5 | [S024](specs/SPEC-024-CHALLENGES-ACHIEVEMENTS.md) |
 | F49 | Tạo video so sánh để chia sẻ | 5 | [S025](specs/SPEC-025-SHARE-COMPARISON.md) |
 | F50 | Xuất báo cáo cá nhân | 3 | [S019](specs/SPEC-019-PLAYER-INSIGHTS-REPORTS.md) |
+| F51 | Buổi tập từ kết quả phân tích (mở rộng ADR-024) | 2 | [S027](specs/SPEC-027-TRAINING-SESSION.md) |
+| F52 | Nộp và đánh giá lần thực hiện bài tập (mở rộng ADR-024) | 2 | [S028](specs/SPEC-028-DRILL-ASSESSMENT-RETRY.md) |
+| F53 | Tập lại và so sánh tương thích với lần trước (mở rộng ADR-024) | 2 | [S028](specs/SPEC-028-DRILL-ASSESSMENT-RETRY.md) |
+| F54 | Final Challenge: so sánh clip đầu và clip cuối buổi (mở rộng ADR-024) | 2 | [S028](specs/SPEC-028-DRILL-ASSESSMENT-RETRY.md) |
 | B01 | Quyền sử dụng video và đồng ý xử lý | 1 | [S002](specs/SPEC-002-VIDEO-INPUT.md) |
 | B02 | Báo nhận xét sai và thông báo thiếu dữ liệu | 1 | [S005](specs/SPEC-005-EVIDENCE-FEEDBACK.md) |
 | B03 | Quyền riêng tư, quản lý/xóa video hoặc tài khoản | 2 | [S013](specs/SPEC-013-PRIVACY-DELETION.md) |

@@ -21,6 +21,7 @@ Input: camera permission, clip settings; output: local clip manifest, preview, r
 - Không cần microphone cho phân tích tư thế; xin quyền đúng lúc; hỗ trợ picker khi từ chối camera.
 - Quay đủ toàn thân, chân và bóng nếu có; hẹn giờ, hướng dẫn tripod, không ép quay khi đang vận động nguy hiểm.
 - Xử lý interruption/background và disk full; không gửi video tự động.
+- Quay clip cho lần thực hiện bài tập ([S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md)): preset hướng dẫn theo bài (góc, khoảng cách, thời lượng), một người, trả manifest cục bộ giống đường tải lên. Không ép quay khi đang vận động nguy hiểm.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

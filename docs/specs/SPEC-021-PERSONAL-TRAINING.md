@@ -3,7 +3,7 @@
 **Phase 4:** AI Personal Coach – Huấn luyện cá nhân hóa<br>
 **Trạng thái:** [S021 · tiến độ và bằng chứng](../STATUS.md#s021)<br>
 **Traceability:** F36, F37, F38<br>
-**Phụ thuộc:** [SPEC-019-PLAYER-INSIGHTS-REPORTS.md](SPEC-019-PLAYER-INSIGHTS-REPORTS.md); [SPEC-020-SKILL-CLASSIFICATION-BALL.md](SPEC-020-SKILL-CLASSIFICATION-BALL.md)
+**Phụ thuộc:** [SPEC-019-PLAYER-INSIGHTS-REPORTS.md](SPEC-019-PLAYER-INSIGHTS-REPORTS.md); [SPEC-020-SKILL-CLASSIFICATION-BALL.md](SPEC-020-SKILL-CLASSIFICATION-BALL.md); [SPEC-027-TRAINING-SESSION.md](SPEC-027-TRAINING-SESSION.md); [SPEC-028-DRILL-ASSESSMENT-RETRY.md](SPEC-028-DRILL-ASSESSMENT-RETRY.md)
 
 ## 1. Mục tiêu và phạm vi
 Giáo án, mục tiêu tuần và điều chỉnh sau buổi tập.
@@ -22,6 +22,7 @@ POST /v1/training-plans; PATCH /v1/training-plans/{id}; output: plan version, dr
 ## 3. Quy tắc triển khai
 - Dùng lỗi được xác thực và mục tiêu user, bài tập từ catalog reviewed; không tự chẩn đoán chấn thương.
 - User duyệt thay đổi; không tăng tải chỉ vì thiếu data; đau/chóng mặt => dừng và tìm chuyên gia.
+- Giáo án dài hạn kế thừa buổi tập và lần nộp từ [S027](SPEC-027-TRAINING-SESSION.md)/[S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md) làm dữ liệu đầu vào. S021 không tạo hay sửa từng buổi tập; việc đó thuộc S027.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

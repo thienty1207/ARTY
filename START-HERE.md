@@ -27,11 +27,14 @@ ARTY giúp người tập bóng đá so sánh động tác của mình với vid
 - **[S004](docs/specs/SPEC-004-MOTION-COMPARISON.md)** tạo bản đồ thời gian. **[S006](docs/specs/SPEC-006-REVIEW-PLAYER.md)** dùng bản đồ để phát đồng bộ. Chỉ tính F28 hoàn thành khi đủ hai phần. Chồng hai bộ xương lên cùng hình thuộc S017.
 - **[S005](docs/specs/SPEC-005-EVIDENCE-FEEDBACK.md)** cần clip có quyền sử dụng, tiêu chí được HLV duyệt và bằng chứng đánh giá thực tế. Dữ liệu tổng hợp chỉ kiểm tra logic. Ghi rõ phần bị chặn trước khi nghiệm thu các SPEC phụ thuộc.
 - **[S007](docs/specs/SPEC-007-AUTH-PROFILE.md)** triển khai đăng nhập bằng FastAPI/PostgreSQL theo [ADR-021](docs/DECISIONS.md#adr-021). ARTY không dùng Firebase. [ADR-022](docs/DECISIONS.md#adr-022) ưu tiên thư viện có sẵn, chưa yêu cầu mã Rust riêng.
+- **[S027](docs/specs/SPEC-027-TRAINING-SESSION.md)** và **[S028](docs/specs/SPEC-028-DRILL-ASSESSMENT-RETRY.md)** (Phase 2, thêm theo [ADR-024](docs/DECISIONS.md#adr-024)) đang `PLANNED`, chưa có mã. Chỉ bắt đầu sau S012, theo thứ tự S027 → S028 → S013. Cần catalog bài tập và rubric do HLV duyệt trước khi bật cho người dùng thật; không dùng ngưỡng ví dụ 80/100 hay 85/100.
 - **[S015](docs/specs/SPEC-015-MVP-RELEASE-GATE.md)** kiểm tra điều kiện phát hành. Bản xem trong Brave hoặc iPhone qua LAN chỉ chứng minh hành vi web. Cần bằng chứng riêng cho ứng dụng native.
 
 ## Kết phiên
 
 Ghi từng file đã thay đổi và bằng chứng ngoài Git vào [nhật ký bàn giao](docs/STATUS.md#handoff-log). Khi chuyển việc, kèm danh sách này và đường dẫn nhật ký trong prompt cho agent tiếp theo theo [AGENTS §6](AGENTS.md#6-handoff-sau-mỗi-session).
+
+**Dọn dung lượng ổ đĩa (bắt buộc):** trước khi trả quyền sửa, chạy `scripts\cleanup_disk.ps1 -ReportOnly` rồi `scripts\cleanup_disk.ps1` theo [AGENTS §8](AGENTS.md#8-dọn-dung-lượng-ổ-đĩa-sau-mỗi-spec-bắt-buộc). Ghi dung lượng ổ C trước/sau vào nhật ký bàn giao. Làm xong một SPEC mà không dọn thì ổ C có thể đầy (đã xảy ra sau S002).
 
 Ghi kết quả thật vào báo cáo của SPEC theo [mẫu](tests/EVIDENCE-TEMPLATE.md). Cập nhật phần đầu, dòng theo dõi và lịch sử bàn giao trong [STATUS](docs/STATUS.md) cùng lúc. Nếu phiên chỉ sửa tài liệu, ghi phạm vi rà soát và lý do chưa chạy app. Giữ nguyên trạng thái triển khai. Để lại một bước kế tiếp cụ thể mà người mới có thể làm ngay.
 

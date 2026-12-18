@@ -25,6 +25,7 @@ Input: hai PoseSequence + phase intervals + camera metadata; output: alignment m
 - Ưu tiên hàm tìm đường căn chỉnh của DTAIDistance bản C. Đổi từng cặp chỉ số mẫu sang mốc PTS trong clip gốc, giữ khoảng thiếu và phiên bản thuật toán. Một giá trị khoảng cách đơn lẻ không đủ để S006 phát đồng bộ. Ghi số mẫu, cửa sổ, thời gian và RAM khi đánh giá [hiệu năng](../ARCHITECTURE.md#rust).
 - Mirror chân thuận có kiểm soát; kiểm tra góc quay và chất lượng; không kết luận clip khác góc là sai kỹ thuật.
 - Không chấm độ giống toàn cục ở PoC; chỉ hiển thị khác biệt từng chỉ số có thể so sánh.
+- Cặp so sánh có thể là cá nhân–tham chiếu hoặc hai clip của cùng người dùng (trước/sau trong Final Challenge của [S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md), so với chính mình trong [S012](SPEC-012-HISTORY-PROGRESS.md)). Ghi loại cặp (`pair_kind`) và chỉ so sánh khi tương thích; khác kỹ năng, góc hoặc phiên bản => không so sánh.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |

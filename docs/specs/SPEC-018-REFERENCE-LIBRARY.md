@@ -20,6 +20,7 @@ GET /v1/references?skill=...; admin draft/publish/withdraw; output: license meta
 ## 3. Quy tắc triển khai
 - Chỉ clip tự sản xuất hoặc có quyền phân phối, lưu license scope/expiry/territory; không scrape/download trái phép.
 - Hết hạn hoặc withdrawal => ngừng cấp quyền, loại khỏi thư viện; không hàm ý cầu thủ bảo trợ.
+- Clip mẫu bài tập ([S027](SPEC-027-TRAINING-SESSION.md)) và clip tham chiếu của Final Challenge ([S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md)) dùng chung metadata quyền sử dụng ở đây; hết quyền thì bài hiển thị fallback văn bản và Final Challenge bỏ đối chiếu tham chiếu.
 
 ## 4. Acceptance tests
 | Test ID | Given | When | Then |
