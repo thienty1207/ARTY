@@ -58,7 +58,7 @@ Thư mục `frontend/` trừ khi ghi khác. Tất cả chạy ngày 18/12/2026 t
 | Web release | `flutter build web --release --output build/web-release` | PASS |
 | Release không chứa preview | (gốc repo) `python scripts/check_release_build.py --release frontend/build/web-release --debug frontend/build/web-debug` | PASS — ALL CHECKS PASSED (bản debug vẫn chứa dấu hiệu preview: đối chứng dương) |
 | Nhất quán tài liệu | `python scripts/check_docs_consistency.py` | 21/21 PASS |
-| Backend (S001) | `uv run pytest` trong `backend/` | **NOT RUN** ở máy này: test tích hợp bắt buộc stack dùng một lần (`python scripts/test_backend.py`, cần Docker) và S002 không đổi backend. CI chạy lại sau khi đẩy. |
+| Backend (S001) | `uv run pytest` trong `backend/` | **NOT RUN** ở máy này (test tích hợp bắt buộc stack dùng một lần, cần Docker; S002 không đổi backend). **Chạy trong CI**: run `50327863236` success, job Backend (Linux, PostgreSQL/Redis dùng một lần) và Backend test isolation đều xanh |
 | iOS native | — | **NOT RUN** (không có Mac) |
 
 ## Toàn vẹn bằng chứng
@@ -148,9 +148,10 @@ Một lượt `code-review` mức high trên toàn bộ diff `3dba155..HEAD` (m�
 | `6792cb3` | DESIGN v1.1 và quy trình UI-REVIEW cho thiết kế lại |
 | `e922f67` | Thiết kế lại giao diện Video Input |
 | `b1efd54` | Sửa các phát hiện của `code-review` mức high trên toàn bộ diff: đo độ sáng hết hạn làm kẹt "đang đo" (lỗi thật, có test hồi quy), bước tự nhảy tới, probe web bỏ qua hủy/dung lượng, ba lỗi nhỏ của cổng tài liệu |
-| commit bằng chứng/bàn giao cuối | Báo cáo này, ảnh, STATUS (SHA: xem `git log`) |
+| `548912e`, `6e75f9f` | Bằng chứng (báo cáo này, ảnh, log) và bàn giao (STATUS, AGENTS §8, script dọn đĩa) |
+| `8729576` | Ruff cho `check_docs_consistency.py` (CI đỏ ở lần đẩy đầu) |
 
-Kết quả CI của các commit mới được ghi vào dòng bàn giao sau khi đẩy. CI không build APK và không chạy test trên thiết bị; hai việc đó chỉ có bằng chứng cục bộ ở trên.
+CI: run `50326940283` (commit `6e75f9f`) đỏ chỉ ở Ruff của script mới `check_docs_consistency.py` (job Flutter xanh); sửa ở `8729576`, run [`50327863236`](https://github.com/thienty1207/ARTY/actions/runs/50327863236) **success** cả ba job. CI không build APK và không chạy test trên thiết bị; hai việc đó chỉ có bằng chứng cục bộ ở trên.
 
 ## Giới hạn và việc còn mở
 
