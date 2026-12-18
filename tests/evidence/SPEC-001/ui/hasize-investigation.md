@@ -86,9 +86,7 @@ Kết hợp với phép đo của Claude trên Chromium headless-shell 1259 (tr�
 
 **Safari iOS không được chạy lại sau sửa. Không có kết luận PASS cho Safari.**
 
-Về duyệt UI: phê duyệt UI hiện có của Owner áp dụng cho phần Owner đã duyệt. Việc nút toolbar xuất hiện chậm
-một khung hình (xem mục Sửa) là thay đổi nhỏ do Prompt 3 đưa vào; nếu Owner chưa xác nhận riêng thời điểm này thì
-việc đó vẫn cần Owner xác nhận riêng theo `docs/UI-REVIEW.md`. Claude không tự coi nó là đã duyệt.
+Về duyệt UI: Owner đã xác nhận riêng việc nút toolbar xuất hiện chậm một khung hình ("toolbar ok", 18/12/2026, sau khi được giải thích thay đổi ảnh hưởng gì). Phê duyệt UI trước đó vẫn áp dụng cho phần còn lại. Safari iOS vẫn chưa chạy lại sau sửa.
 
 ## Giới hạn
 
