@@ -1,4 +1,1 @@
---- run 1 (earlier, quiet emulator) ---
-S002_FLOW_METRICS {"first_clip_pick_to_shown_ms":2456,"second_clip_pick_to_shown_ms":2382,"exact_100mb_pick_to_shown_ms":2186,"replace_12x_rss_mb_before":513,"replace_12x_rss_mb_after":528,"replace_each_ms":[2168,2183,2184,2117,2112,2084,2099,2184,2132,2134,2132]}
---- run 2 (final code, emulator busy: same slowdown seen in the independent probe test) ---
-S002_FLOW_METRICS {"first_clip_pick_to_shown_ms":16049,"second_clip_pick_to_shown_ms":10128,"exact_100mb_pick_to_shown_ms":10064,"replace_12x_rss_mb_before":524,"replace_12x_rss_mb_after":543,"replace_each_ms":[7971,7628,8547,8260,7863,6943,8482,7816,6333,7139,6930]}
+S002_FLOW_METRICS {"first_clip_pick_to_shown_ms":2538,"second_clip_pick_to_shown_ms":2237,"exact_100mb_pick_to_shown_ms":2212,"replace_12x_rss_mb_before":525,"replace_12x_rss_mb_after":538,"replace_each_ms":[2161,2163,2086,2132,2183,2148,2151,2168,2299,2167,2133]}

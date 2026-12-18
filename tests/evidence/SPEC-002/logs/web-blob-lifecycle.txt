@@ -1,5 +1,17 @@
-start "{\"created\":1,\"revoked\":0,\"alive\":1,\"aliveUrls\":[28428]}" heapMB=32.0
-after replacement 1: "{\"created\":2,\"revoked\":1,\"alive\":1,\"aliveUrls\":[20113]}" heapMB=37.7
-after replacement 10: "{\"created\":11,\"revoked\":10,\"alive\":1,\"aliveUrls\":[20113]}" heapMB=61.8
-after replacement 20: "{\"created\":21,\"revoked\":20,\"alive\":1,\"aliveUrls\":[35124]}" heapMB=36.4
-after remove: "{\"created\":21,\"revoked\":21,\"alive\":0,\"aliveUrls\":[]}" heapMB=38.8
+S002 web blob-URL lifecycle — re-run on the redesigned (3-step) UI, 2026-12-18
+Browser: Edge (Playwright CLI), Flutter web debug build, viewport 390x844.
+Method: tests/e2e/web_blob_lifecycle_init.js is injected before the app loads and wraps
+URL.createObjectURL / URL.revokeObjectURL, so the counts come from outside the app.
+Script: tests/e2e/web_blob_lifecycle.sh (pick a clip, then replace it 20 times, then Remove).
+
+start                  created=0  revoked=0   alive=0  heapMB=29.7
+after first pick       created=1  revoked=0   alive=1
+after replacement 1    created=2  revoked=1   alive=1  heapMB=40.9
+after replacement 10   created=11 revoked=10  alive=1  heapMB=61.7
+after replacement 20   created=21 revoked=20  alive=1  heapMB=53.1
+after Remove           created=21 revoked=21  alive=0  heapMB=57.6
+
+Result: PASS. One live object URL per picked clip, every replaced URL revoked, none left after Remove.
+The JS heap is garbage-collected memory and is not monotonic (61.7 MB at replacement 10, 53.1 MB at 20);
+it is reported, not used as a pass criterion.
+Supersedes the earlier run on the single-page form (same counts: 21 created, 20 revoked).
