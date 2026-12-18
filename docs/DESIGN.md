@@ -1,44 +1,70 @@
 # ARTY — Design & Experience Specification
 
-**V1.0 · Mobile-first · Proposed design baseline**<br>
+**V1.1 (18/12/2026) · Mobile-first · Proposed design baseline, updated to the Owner's reference screens (dark-first, lime accent, five tabs)**<br>
 Product scope: [PRD](PRD.md). Design tokens and performance thresholds are initial proposals; validate on real devices.
 
 ## 1. Design intent
 Sports performance tool, not a generic AI chat or dashboard full of statistics. Feel fast, precise, practical. One primary action per screen. Video is the focal point; evidence, explanation and next drill are next in priority. No decorative KPI with fabricated values. Use Inter, clear typography, accessible touch controls, consistent iOS/Android behavior. English-first international UI, Vietnamese localization supported; no hard-coded UI copy in widgets.
 
 ## 2. Visual system
-| Token | Dark (default proposal) | Light |
-|---|---|---|
-| Background | #101820 | #F7F9FA |
-| Surface | #1C2733 | #FFFFFF |
-| Primary text | #F4F7FA | #101820 |
-| Secondary text | #B7C4D0 | #485767 |
-| Brand accent | #22C55E | #15803D |
-| On accent | #101820 | #FFFFFF |
-| Warning | #F59E0B | #92400E |
-| Error | #EF4444 | #B91C1C |
-| Border | #344454 | #D9E1E6 |
+**Direction (Owner reference screens, 18/12/2026; supersedes the green accent of the S001 baseline).** A modern, minimal, premium sports app focused on video and personal performance. **Dark is the primary presentation** (deep blue-black, low-contrast surface hierarchy) with a bright **lime accent**; a complete Light theme is required. Inter or the system font. Large, real video thumbnails; one dominant call to action per screen; consistent icons; short, natural motion. Football photography only with clear usage rights; no famous-player images in branding and the mockup is never used as a background. The tokens below are the starting proposal, taken from the reference images and checked for contrast; adjust against real screens and devices.
 
-Use 4/8/12/16/24/32 dp spacing, 12–16 dp radius, 16 dp screen padding, typography headline 24–28, section 18–20, body 14–16, caption 12–13 sp. Support system scaling; avoid text clipping. Minimum touch 48×48 logical px; verify WCAG 2.2 AA contrast and non-color-only indicators, screen reader semantics, reduced motion, focus order. Colors are proposed; test actual combinations (especially warning/error text). No gradients, glow or unnecessary animations. Brand wordmark ARTY; ART + TY story, no licensed footballer images in branding.
+**Semantic tokens.** Code and screens use these names; no colour literal outside the theme file. Values in dark / light:
+
+| Semantic token | Dark | Light | Use |
+|---|---|---|---|
+| `background` | #080D13 | #F4F6F8 | Screen |
+| `surface` | #101820 | #FFFFFF | Cards, sheets, app bars |
+| `surfaceElevated` | #16212C | #EBEFF3 | Raised or selected surface |
+| `border` | #26313B | #D5DCE3 | Dividers (decorative, not an input edge) |
+| `borderStrong` | #66788A | #7A8794 | Input, drop zone and control edges |
+| `textPrimary` | #F5F7FA | #0E151C | Body and titles |
+| `textSecondary` | #A5AFBA | #4A5662 | Supporting text |
+| `accent` | #C1F83A | #C1F83A | Primary button and key highlight fill |
+| `onAccent` | #0B1118 | #0B1118 | Text and icons on `accent` (dark on lime in both themes) |
+| `accentText` | #C1F83A | #3F6212 | Accent used as text, link or icon on `background`/`surface` |
+| `accentOutline` | transparent | #3F6212 | Edge of an `accent` fill on a light surface |
+| `success` | #91DB43 | #3F7A12 | Positive state text/icon |
+| `warning` | #F5B942 | #8A5A00 | Warning text/icon |
+| `error` | #FF646B | #C62833 | Error text/icon |
+| `scrim` | 60% #000000 | 40% #0E151C | Behind sheets and dialogs |
+
+Measured WCAG contrast (calculated 18/12/2026 from the values above, not from screenshots): dark `textPrimary` on `surface` 16.7:1, `textSecondary` on `surface` 8.0:1, `accent` on `background` 15.6:1, `error` on `surface` 6.2:1, `warning` on `surface` 10.1:1; light `textPrimary` on `surface` 18.4:1, `textSecondary` on `surface` 7.5:1, `accentText` on `surface` 7.1:1, `success` 5.2:1, `warning` 5.9:1, `error` 5.6:1; `onAccent` on `accent` 15.1:1; `borderStrong` against `surface` 3.9:1 (dark) and 3.7:1 (light) so control edges pass 3:1. The lime fill on a white surface is only 1.25:1, so on Light a lime button also carries `accentOutline` (7.1:1) and a label that never relies on colour alone. Re-measure on the running app when components change.
+
+Use 4/8/12/16/24/32 dp spacing, 12–16 dp radius, 16 dp screen padding, typography headline 24–28, section 18–20, body 14–16, caption 12–13 sp. Support system scaling; avoid text clipping. Minimum touch 48×48 logical px; verify WCAG 2.2 AA contrast and non-color-only indicators, screen reader semantics, reduced motion, focus order. Brand wordmark ARTY with a sporty character; ART + TY story.
+
+**Prefer:** one primary action per screen; clear visual hierarchy; important content in the thumb zone (one-handed use); progressive disclosure; short natural copy.
+
+**Avoid:** long forms that fill several screens; many checkboxes or choice chips at once; cards inside cards; thick borders; heavy shadows; decorative gradients, glassmorphism or neon glow; dashboards with invented numbers; long explanatory paragraphs; an admin-panel look; placeholders that lower quality; emoji in place of icons; the old green or stray gradients in the new theme.
 
 ## 3. Information architecture
-| Area | Purpose | Phase |
-|---|---|---:|
-| Home | Resume latest task, new analysis, next drill | 1/2 |
-| Analyze | Select skill, input/record clip, quality, job, report | 1/2 |
-| Compare | Reference selection, synchronized playback, differences | 1/3 |
-| Progress | History, comparable trend, Player DNA and reports | 2/3 |
-| Coach | Plan, weekly goals, chat, live | 4/5 |
-| Profile/settings | Account, privacy, quota, billing, language, support | 2 |
+Five primary tabs (the structure approved by the Owner). Production shows **only features that are implemented and usable**: no empty tab, dead button or fake feature to improve a screenshot. Until a tab has something real, it is not in the navigation (Phase 1 shows Home and Analyze; Training and Progress appear when [S027](specs/SPEC-027-TRAINING-SESSION.md)/[S012](specs/SPEC-012-HISTORY-PROGRESS.md) are released; Profile with [S007](specs/SPEC-007-AUTH-PROFILE.md)).
 
-Phase 1 only accessible prototype Analyze/Compare/Review, no empty tabs. Phase 2 bottom nav proposal Home, Analyze, Compare, Progress, Profile. Coach entry appears only when released; no more than five primary tabs. Library opens from Compare. Live and challenges from Home/Coach in phase 5. All gated screens hidden or explicitly unavailable, no dead buttons.
+| Tab | Contents | Owner SPEC / phase |
+|---|---|---|
+| **Home** | Personalised greeting; start new analysis; Skill Score when data exists; recent session; improvement focus; continue training; empty state for a new user (no fake score or session) | S002 entry (1), S007/S012/S027 (2) |
+| **Analyze** | Modes **Compare with Idol**, **Analyze My Technique** (after the PoC, behind its gate), **Compare with Myself**; skill selection; Record / Upload; quality check; analysis results; video comparison; technical feedback | S002–S006 (1), S010 (2), S012 |
+| **Training** | Recommended sessions; active session; drill list; exercise demonstration; submit attempt; assessment; retry; Final Challenge; session summary | S027, S028 (2); S021 later |
+| **Progress** | Skill history; session history; personal improvement; charts; before/after comparison; skill breakdown; Player DNA and achievements in their own phases | S012 (2), S019 (3), S024 (5) |
+| **Profile** | Account; player profile; physical information; preferred position; dominant foot; favourite player; goals; language; appearance; privacy; subscription and quota when implemented; support; delete account | S007, S013, S014 (2) |
+
+Compare lives inside Analyze, not as a tab. AI Coach opens from Training and from analysis results as the roadmap releases it ([S022](specs/SPEC-022-AI-COACH-CHAT.md)); there is no sixth tab. The reference library opens from Analyze. Live coaching and challenges are Phase 5 entries from Home or Training. All gated screens are hidden or explicitly unavailable.
+
+### 3.1 First-time user journey (target)
+Welcome → Register / Sign in → Player Profile → Home → Analyze → Select Skill → Upload Personal Video → Select Reference → Quality Check → Consent → Analyze → Technique Review → Strengths & Improvements → View Evidence → Start Training Session → Perform Drill → Upload Attempt → Assessment → Retry / Complete → Final Challenge → Progress → Next Session.
+
+Onboarding is short and lets the user skip non-essential information. Permissions are requested at the moment they are needed, never all at app start. A new account never shows a score or session that does not exist. This is the target journey; each step appears only when its SPEC is delivered.
 
 ## 4. Main screen flows
 ### 4.1 First run / onboarding (S007)
 Start with a short explanation and email sign-in or registration. New users open the verification link and set their password, then sign in. Offer password recovery from sign-in. Provide a neutral confirmation after a recovery request, a way to request a fresh link when one expires and a return to sign-in after reset. Users can skip nonessential profile data such as skill or handedness. Ask camera/storage only when used, explain why. Consent is separate from payment and not silently implied by upload. Show age policy once approved. No permission wall at splash.
 
 ### 4.2 Analyze / video input (S002, S008, S010)
-Primary action `New analysis`. Select supported skill (PoC dứt điểm cơ bản only); show sample silhouette/hướng dẫn góc quay, whole body, lighting, short clip. Two input cards labeled `Your video` and `Reference video`; source badges Local/Cloud and rights/consent status. Preview, replace, retake, remove. Quality validation lists actionable reasons: missing feet, low light, incompatible angle, unsupported codec, duration/size. No arbitrary percent confidence shown to user. If partial analysis possible, explain limitations and ask user to continue. Reference rights acknowledgement before import; no third-party download link input.
+Primary action `New analysis`. S002 is the two-clip proof of concept (Compare with Idol); it is built as three short steps with one dominant action each, and the Owner reviews it at [UI-REVIEW](UI-REVIEW.md).
+1. **Add videos** (compact app bar, skill `Basic Shooting`): two large zones, `Your video` and `Reference video`, each showing its source, a real thumbnail once chosen and the limits briefly (60 s, 100 MB; 10–30 s recommended). Expandable `Recording tips` (side view, whole body, steady, enough light, one person). Bottom button `Continue`, enabled when both clips are valid. The rights acknowledgement still appears before a picker opens; third-party URLs are never accepted.
+2. **Review**: preview with play/pause, `Replace` and `Remove`, minimal metadata, and the few quality questions shown one at a time or in a bottom sheet (progressive disclosure, no wall of choice chips).
+3. **Confirm**: summary, dominant foot, camera angle, quality status, processing consent and clear list of anything missing, with a way back to edit.
+States: empty, picking, validating, one clip, two clips, preview, invalid file, unsupported codec, duration or size exceeded, permission denied, full-body warning, low-light warning, missing consent, ready, rejected, cancelled, retry. Every error names its cause, the fix and a button, and never shows a path or exception text. A rejected pair is shown as rejected, never as ready. Quality validation lists actionable reasons: missing feet, low light, incompatible angle, unsupported codec, duration/size. No arbitrary percent confidence is shown. If partial analysis is possible, explain limitations and ask the user to continue.
 
 ### 4.3 Upload and job progress (S008/S009)
 Upload progress is real bytes sent; processing shows stages (Queued → Checking → Analyzing → Preparing report), no fake percentage or guaranteed ETA. Cancel, retry, pause/resume where supported; job ID persisted after app restart, notification only with opt-in. User can navigate elsewhere; show small active job indicator. Offline and quota errors retain draft. Duplicate tap disabled visually but server idempotency remains mandatory. Show clear entitlement consumption before submission, outcome/refund status after job.
@@ -62,8 +88,10 @@ Portrait phone: stack video panels or side-by-side only where readable; fullscre
 ### 4.5 History / progress (S012/S019)
 List with thumbnail, date, skill, status, report link; filters and pagination. Progress chart shows compatible measurements only, gaps, date range, unit/rubric. Empty state suggests first analysis. Player DNA appears only after enough observations; report shows denominator and evidence. Export explicit action and rights/privacy check.
 
-### 4.6 Coach and growth (S021–S025)
-Plan cards with drill, reason, time/reps only from reviewed guidance, goal and completion; user approves plan changes. Chat answer cards link evidence; don't imitate a licensed athlete or claim certainty. Live camera UI has start/stop, tracking status and short cues, avoid attention-demanding interaction during movement; no always-on recording. Challenges show clear completion criteria; share preview + private default, revoke where supported.
+### 4.6 Training and coach (S027, S028, S021–S025)
+**Training tab (S027/S028).** A session card lists its drills in order, each with the reason (linked to evidence), the demonstration and the criteria shown before the user starts. Submit an attempt by recording or choosing a clip; the result shows the target, the previous result, a compatible difference, what improved, what to fix, video evidence and three actions: `Try Again`, `Continue`, `Save for Later`. When data or an approved rubric is missing the card says so plainly (no score, no zero). The Final Challenge compares the first and last clip per criterion and never invents progress. Rest, postpone and extra guidance are always available; pain or dizziness shows a stop-and-see-a-professional notice, never a diagnosis.
+
+**Coach and growth (S021–S025).** Long-term plan cards with drill, reason, time/reps only from reviewed guidance, goal and completion; the user approves plan changes. Chat answer cards link evidence; do not imitate a licensed athlete or claim certainty. Live camera UI has start/stop, tracking status and short cues, avoids attention-demanding interaction during movement; no always-on recording. Challenges show clear completion criteria; share preview + private default, revoke where supported.
 
 ### 4.7 Account, privacy, billing (S007/S013/S014)
 Settings include profile, sign out, language, local/cloud media, consent, quota, manage purchases/restore/cancel via store, delete video/account and feedback. Return to sign-in after logout or session revocation and hide the previous account's private data. Show current price/renewal from store, no dark patterns. Confirm destructive actions and provide a progress/status receipt. Accessibility and privacy are available to all users.

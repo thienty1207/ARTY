@@ -35,3 +35,12 @@ Store screenshots under `tests/evidence/SPEC-NNN/ui/` using a descriptive name s
 When implementation and evidence are ready, set the SPEC to `IN_REVIEW` and set UI review to `PENDING OWNER REVIEW` in STATUS. Keep it there while the owner reviews the screenshot and preview. Record approval and date in the SPEC evidence README and STATUS, then mark UI `APPROVED`. A SPEC with a UI change may become `DONE` only after owner UI approval and all other acceptance criteria pass. Use `N/A` only for a SPEC that has no UI change.
 
 During review, fix visual feedback in the active SPEC and refresh the screenshots. Preserve other uncommitted work. If requested UI feedback changes product scope, record the scope change through the project's decision process.
+
+## Redesign of an existing screen
+
+When a SPEC that is already `IN_REVIEW` or `DONE` gets a visual redesign (for example S002 after the Owner's reference screens, [ADR-024](DECISIONS.md#adr-024)):
+
+- Capture the **before** screenshots from the running app first, then the **after** screenshots. Keep the old evidence, mark it superseded in the evidence README and never delete it.
+- Record taps and scrolls needed for the main task before and after, and a short comparison with the Owner's reference. Do not copy the reference image into the app.
+- Every screenshot must show a different real state. Two files with identical bytes under different names are not evidence of two states (check with a hash before committing).
+- The redesign never approves itself: UI stays `PENDING OWNER REVIEW` until the Owner says otherwise.
