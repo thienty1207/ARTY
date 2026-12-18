@@ -197,7 +197,9 @@ enum class NativeProbeFailure(val raw: Int) {
   /** Not a media file at all (for example text renamed to .mp4). */
   NOT_AVIDEO(1),
   /** Looks like an MP4/MOV but cannot be read (cut off, damaged). */
-  CORRUPT_FILE(2);
+  CORRUPT_FILE(2),
+  /** Larger than the limit Dart passed in. Refused before the file is opened. */
+  SIZE_EXCEEDED(3);
 
   companion object {
     private val pigeonValues = values()
@@ -239,7 +241,9 @@ data class NativeProbeResult (
   val decodeSupport: NativeDecodeSupport? = null,
   val thumbnailPath: String? = null,
   val thumbnailWidth: Long? = null,
-  val thumbnailHeight: Long? = null
+  val thumbnailHeight: Long? = null,
+  /** The task was cancelled (see `cancel`) before it finished. Nothing else in the result is valid. */
+  val cancelled: Boolean? = null
 )
  {
   companion object {
@@ -260,7 +264,8 @@ data class NativeProbeResult (
       val thumbnailPath = pigeonVar_list[13] as String?
       val thumbnailWidth = pigeonVar_list[14] as Long?
       val thumbnailHeight = pigeonVar_list[15] as Long?
-      return NativeProbeResult(failure, sizeBytes, durationMs, container, videoCodec, width, height, rotationDegrees, frameRate, hasVideoTrack, hasAudioTrack, bitDepth, decodeSupport, thumbnailPath, thumbnailWidth, thumbnailHeight)
+      val cancelled = pigeonVar_list[16] as Boolean?
+      return NativeProbeResult(failure, sizeBytes, durationMs, container, videoCodec, width, height, rotationDegrees, frameRate, hasVideoTrack, hasAudioTrack, bitDepth, decodeSupport, thumbnailPath, thumbnailWidth, thumbnailHeight, cancelled)
     }
   }
   fun toList(): List<Any?> {
@@ -281,6 +286,7 @@ data class NativeProbeResult (
       thumbnailPath,
       thumbnailWidth,
       thumbnailHeight,
+      cancelled,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -291,7 +297,7 @@ data class NativeProbeResult (
       return true
     }
     val other = other as NativeProbeResult
-    return MediaProbeApiPigeonUtils.deepEquals(this.failure, other.failure) && MediaProbeApiPigeonUtils.deepEquals(this.sizeBytes, other.sizeBytes) && MediaProbeApiPigeonUtils.deepEquals(this.durationMs, other.durationMs) && MediaProbeApiPigeonUtils.deepEquals(this.container, other.container) && MediaProbeApiPigeonUtils.deepEquals(this.videoCodec, other.videoCodec) && MediaProbeApiPigeonUtils.deepEquals(this.width, other.width) && MediaProbeApiPigeonUtils.deepEquals(this.height, other.height) && MediaProbeApiPigeonUtils.deepEquals(this.rotationDegrees, other.rotationDegrees) && MediaProbeApiPigeonUtils.deepEquals(this.frameRate, other.frameRate) && MediaProbeApiPigeonUtils.deepEquals(this.hasVideoTrack, other.hasVideoTrack) && MediaProbeApiPigeonUtils.deepEquals(this.hasAudioTrack, other.hasAudioTrack) && MediaProbeApiPigeonUtils.deepEquals(this.bitDepth, other.bitDepth) && MediaProbeApiPigeonUtils.deepEquals(this.decodeSupport, other.decodeSupport) && MediaProbeApiPigeonUtils.deepEquals(this.thumbnailPath, other.thumbnailPath) && MediaProbeApiPigeonUtils.deepEquals(this.thumbnailWidth, other.thumbnailWidth) && MediaProbeApiPigeonUtils.deepEquals(this.thumbnailHeight, other.thumbnailHeight)
+    return MediaProbeApiPigeonUtils.deepEquals(this.failure, other.failure) && MediaProbeApiPigeonUtils.deepEquals(this.sizeBytes, other.sizeBytes) && MediaProbeApiPigeonUtils.deepEquals(this.durationMs, other.durationMs) && MediaProbeApiPigeonUtils.deepEquals(this.container, other.container) && MediaProbeApiPigeonUtils.deepEquals(this.videoCodec, other.videoCodec) && MediaProbeApiPigeonUtils.deepEquals(this.width, other.width) && MediaProbeApiPigeonUtils.deepEquals(this.height, other.height) && MediaProbeApiPigeonUtils.deepEquals(this.rotationDegrees, other.rotationDegrees) && MediaProbeApiPigeonUtils.deepEquals(this.frameRate, other.frameRate) && MediaProbeApiPigeonUtils.deepEquals(this.hasVideoTrack, other.hasVideoTrack) && MediaProbeApiPigeonUtils.deepEquals(this.hasAudioTrack, other.hasAudioTrack) && MediaProbeApiPigeonUtils.deepEquals(this.bitDepth, other.bitDepth) && MediaProbeApiPigeonUtils.deepEquals(this.decodeSupport, other.decodeSupport) && MediaProbeApiPigeonUtils.deepEquals(this.thumbnailPath, other.thumbnailPath) && MediaProbeApiPigeonUtils.deepEquals(this.thumbnailWidth, other.thumbnailWidth) && MediaProbeApiPigeonUtils.deepEquals(this.thumbnailHeight, other.thumbnailHeight) && MediaProbeApiPigeonUtils.deepEquals(this.cancelled, other.cancelled)
   }
 
   override fun hashCode(): Int {
@@ -312,31 +318,40 @@ data class NativeProbeResult (
     result = 31 * result + MediaProbeApiPigeonUtils.deepHash(this.thumbnailPath)
     result = 31 * result + MediaProbeApiPigeonUtils.deepHash(this.thumbnailWidth)
     result = 31 * result + MediaProbeApiPigeonUtils.deepHash(this.thumbnailHeight)
+    result = 31 * result + MediaProbeApiPigeonUtils.deepHash(this.cancelled)
     return result
   }
   override fun toString(): String {
-    return "NativeProbeResult(failure=$failure, sizeBytes=$sizeBytes, durationMs=$durationMs, container=$container, videoCodec=$videoCodec, width=$width, height=$height, rotationDegrees=$rotationDegrees, frameRate=$frameRate, hasVideoTrack=$hasVideoTrack, hasAudioTrack=$hasAudioTrack, bitDepth=$bitDepth, decodeSupport=$decodeSupport, thumbnailPath=$thumbnailPath, thumbnailWidth=$thumbnailWidth, thumbnailHeight=$thumbnailHeight)"
+    return "NativeProbeResult(failure=$failure, sizeBytes=$sizeBytes, durationMs=$durationMs, container=$container, videoCodec=$videoCodec, width=$width, height=$height, rotationDegrees=$rotationDegrees, frameRate=$frameRate, hasVideoTrack=$hasVideoTrack, hasAudioTrack=$hasAudioTrack, bitDepth=$bitDepth, decodeSupport=$decodeSupport, thumbnailPath=$thumbnailPath, thumbnailWidth=$thumbnailWidth, thumbnailHeight=$thumbnailHeight, cancelled=$cancelled)"
   }
 }
 
 /** Generated class from Pigeon that represents data sent in messages. */
 data class NativeBrightnessResult (
-  /** Mean luma in 0..1 over the sampled frames, or null when no frame could be read. */
+  /**
+   * Mean luma in 0..1 over the sampled frames, or null when no frame could be read or the task
+   * was cancelled.
+   */
   val meanLuma: Double? = null,
-  val sampledFrames: Long
+  /** Frames actually read. After a cancel this is how many were read before the worker stopped. */
+  val sampledFrames: Long,
+  /** The task was cancelled before it finished; [meanLuma] is then null. */
+  val cancelled: Boolean? = null
 )
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): NativeBrightnessResult {
       val meanLuma = pigeonVar_list[0] as Double?
       val sampledFrames = pigeonVar_list[1] as Long
-      return NativeBrightnessResult(meanLuma, sampledFrames)
+      val cancelled = pigeonVar_list[2] as Boolean?
+      return NativeBrightnessResult(meanLuma, sampledFrames, cancelled)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       meanLuma,
       sampledFrames,
+      cancelled,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -347,17 +362,18 @@ data class NativeBrightnessResult (
       return true
     }
     val other = other as NativeBrightnessResult
-    return MediaProbeApiPigeonUtils.deepEquals(this.meanLuma, other.meanLuma) && MediaProbeApiPigeonUtils.deepEquals(this.sampledFrames, other.sampledFrames)
+    return MediaProbeApiPigeonUtils.deepEquals(this.meanLuma, other.meanLuma) && MediaProbeApiPigeonUtils.deepEquals(this.sampledFrames, other.sampledFrames) && MediaProbeApiPigeonUtils.deepEquals(this.cancelled, other.cancelled)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + MediaProbeApiPigeonUtils.deepHash(this.meanLuma)
     result = 31 * result + MediaProbeApiPigeonUtils.deepHash(this.sampledFrames)
+    result = 31 * result + MediaProbeApiPigeonUtils.deepHash(this.cancelled)
     return result
   }
   override fun toString(): String {
-    return "NativeBrightnessResult(meanLuma=$meanLuma, sampledFrames=$sampledFrames)"
+    return "NativeBrightnessResult(meanLuma=$meanLuma, sampledFrames=$sampledFrames, cancelled=$cancelled)"
   }
 }
 private open class MediaProbeApiPigeonCodec : StandardMessageCodec() {
@@ -413,12 +429,18 @@ private open class MediaProbeApiPigeonCodec : StandardMessageCodec() {
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface MediaProbeHostApi {
   /** Reads container and track information and writes one small JPEG into [thumbnailDirectory]. */
-  fun probe(path: String, thumbnailDirectory: String, thumbnailName: String, thumbnailMaxEdge: Long, callback: (Result<NativeProbeResult>) -> Unit)
+  fun probe(taskId: String, path: String, thumbnailDirectory: String, thumbnailName: String, thumbnailMaxEdge: Long, maxSizeBytes: Long, callback: (Result<NativeProbeResult>) -> Unit)
   /**
    * Mean luma of [sampleCount] frames spread over the clip. Content analysis: Dart calls it only
    * after the user has given processing consent.
    */
-  fun measureBrightness(path: String, sampleCount: Long, callback: (Result<NativeBrightnessResult>) -> Unit)
+  fun measureBrightness(taskId: String, path: String, sampleCount: Long, callback: (Result<NativeBrightnessResult>) -> Unit)
+  /**
+   * Withdraws the task [taskId]. A task still waiting for the worker is dropped at once; a running
+   * one stops before it reads its next frame and answers with `cancelled: true`. Unknown ids and
+   * finished tasks are ignored, so a late cancel can never touch a newer task.
+   */
+  fun cancel(taskId: String)
 
   companion object {
     /** The codec used by MediaProbeHostApi. */
@@ -434,11 +456,13 @@ interface MediaProbeHostApi {
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
-            val pathArg = args[0] as String
-            val thumbnailDirectoryArg = args[1] as String
-            val thumbnailNameArg = args[2] as String
-            val thumbnailMaxEdgeArg = args[3] as Long
-            api.probe(pathArg, thumbnailDirectoryArg, thumbnailNameArg, thumbnailMaxEdgeArg) { result: Result<NativeProbeResult> ->
+            val taskIdArg = args[0] as String
+            val pathArg = args[1] as String
+            val thumbnailDirectoryArg = args[2] as String
+            val thumbnailNameArg = args[3] as String
+            val thumbnailMaxEdgeArg = args[4] as Long
+            val maxSizeBytesArg = args[5] as Long
+            api.probe(taskIdArg, pathArg, thumbnailDirectoryArg, thumbnailNameArg, thumbnailMaxEdgeArg, maxSizeBytesArg) { result: Result<NativeProbeResult> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(MediaProbeApiPigeonUtils.wrapError(error))
@@ -457,9 +481,10 @@ interface MediaProbeHostApi {
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
-            val pathArg = args[0] as String
-            val sampleCountArg = args[1] as Long
-            api.measureBrightness(pathArg, sampleCountArg) { result: Result<NativeBrightnessResult> ->
+            val taskIdArg = args[0] as String
+            val pathArg = args[1] as String
+            val sampleCountArg = args[2] as Long
+            api.measureBrightness(taskIdArg, pathArg, sampleCountArg) { result: Result<NativeBrightnessResult> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(MediaProbeApiPigeonUtils.wrapError(error))
@@ -468,6 +493,24 @@ interface MediaProbeHostApi {
                 reply.reply(MediaProbeApiPigeonUtils.wrapResult(data))
               }
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.arty.MediaProbeHostApi.cancel$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val taskIdArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.cancel(taskIdArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MediaProbeApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

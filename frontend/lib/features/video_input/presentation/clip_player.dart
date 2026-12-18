@@ -1,5 +1,7 @@
 import 'dart:io' show File;
 
+import 'package:arty/features/video_input/application/video_input_providers.dart';
+import 'package:arty/features/video_input/data/blob_url_owner.dart';
 import 'package:arty/features/video_input/domain/video_clip.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,22 +28,32 @@ abstract class ClipPlayer extends ChangeNotifier {
 
 typedef ClipPlayerFactory = ClipPlayer Function(LocalMediaRef media);
 
-final clipPlayerFactoryProvider = Provider<ClipPlayerFactory>(
-  (ref) => VideoPlayerClipPlayer.new,
-);
+final clipPlayerFactoryProvider = Provider<ClipPlayerFactory>((ref) {
+  final blobs = ref.read(blobUrlOwnerProvider);
+  return (media) => VideoPlayerClipPlayer(media, blobs: blobs);
+});
 
 /// Plays one clip with `video_player`. Created only when the preview opens and disposed when it
 /// closes, so at most one decoder is alive at a time.
 class VideoPlayerClipPlayer extends ClipPlayer {
-  VideoPlayerClipPlayer(this._media);
+  VideoPlayerClipPlayer(this._media, {this._blobs});
 
   final LocalMediaRef _media;
+
+  /// Web only: the player is one more user of the clip's object URL, so closing the clip while
+  /// the preview is still open does not pull the video from under it.
+  final BlobUrlOwner? _blobs;
+  bool _leased = false;
   VideoPlayerController? _controller;
   bool _failed = false;
   bool _disposed = false;
 
   @override
   Future<void> initialize() async {
+    if (kIsWeb && _media.ownedByArty && !_leased) {
+      _blobs?.retain(_media.path);
+      _leased = true;
+    }
     final controller = kIsWeb
         ? VideoPlayerController.networkUrl(Uri.parse(_media.path))
         : VideoPlayerController.file(File(_media.path));
@@ -90,6 +102,10 @@ class VideoPlayerClipPlayer extends ClipPlayer {
     _disposed = true;
     _controller?.removeListener(_forward);
     _controller?.dispose();
+    if (_leased) {
+      _blobs?.release(_media.path);
+      _leased = false;
+    }
     super.dispose();
   }
 }

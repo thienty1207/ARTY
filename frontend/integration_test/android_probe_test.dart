@@ -191,6 +191,8 @@ void main() {
             'ms': watch.elapsedMilliseconds,
           };
           expect(reason, want.failure, reason: 'unexpected failure');
+        case ProbeCancelled():
+          fail('a probe nobody cancelled reported itself cancelled');
         case ProbeSucceeded(:final metadata, :final thumbnail):
           final result = validateVideo(metadata, limits);
           report[entry.key] = {

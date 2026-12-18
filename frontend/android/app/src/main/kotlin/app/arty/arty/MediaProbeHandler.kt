@@ -12,7 +12,12 @@ import android.os.Looper
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import java.util.concurrent.Executors
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -24,42 +29,130 @@ import kotlin.math.roundToInt
  *
  * Work runs on one background thread (one clip at a time, so two 100 MB clips are never decoded
  * together) and the reply is posted to the main thread. Nothing here logs a path or a file name.
+ *
+ * Every task has an id chosen by Dart and can be cancelled by it:
+ *  - a task still waiting for the worker is dropped at once and answers `cancelled`;
+ *  - a running task checks the flag before each frame it reads, before it writes the thumbnail and
+ *    before it returns, so after `cancel` it reads at most the frame that is already in flight
+ *    (the platform offers no way to interrupt `getScaledFrameAtTime`);
+ *  - a cancelled task never returns a result, and a late cancel for a finished task or an unknown
+ *    id does nothing, so it cannot touch a newer task.
+ * When the engine detaches, `close()` cancels everything and shuts the executor down.
  */
 class MediaProbeHandler : MediaProbeHostApi {
-    private val worker = Executors.newSingleThreadExecutor()
+    private val worker = ThreadPoolExecutor(
+        1, 1, 0L, TimeUnit.MILLISECONDS, LinkedBlockingQueue<Runnable>(),
+    )
     private val main = Handler(Looper.getMainLooper())
+    private val tasks = ConcurrentHashMap<String, Task>()
+
+    @Volatile
+    private var closed = false
+
+    private class Task {
+        val cancelled = AtomicBoolean(false)
+
+        /** Claimed by whoever gets to act first: the worker (starts the task) or `cancel` (drops it). */
+        val started = AtomicBoolean(false)
+        val replied = AtomicBoolean(false)
+
+        @Volatile
+        var replyCancelled: (() -> Unit)? = null
+    }
+
+    /** What a running task may ask: has the owner withdrawn me? */
+    class Cancellation internal constructor(private val flag: AtomicBoolean) {
+        val isCancelled: Boolean get() = flag.get()
+    }
 
     override fun probe(
+        taskId: String,
         path: String,
         thumbnailDirectory: String,
         thumbnailName: String,
         thumbnailMaxEdge: Long,
+        maxSizeBytes: Long,
         callback: (Result<NativeProbeResult>) -> Unit,
     ) {
-        worker.execute {
-            val result = try {
-                probeFile(path, File(thumbnailDirectory), thumbnailName, thumbnailMaxEdge.toInt())
-            } catch (e: Throwable) {
-                // Never let a native failure leave Dart waiting. The class name is enough to
-                // diagnose; the message could contain the path.
-                NativeProbeResult(failure = NativeProbeFailure.CORRUPT_FILE)
-            }
-            main.post { callback(Result.success(result)) }
-        }
+        submit(
+            taskId,
+            cancelledResult = { NativeProbeResult(cancelled = true) },
+            // Never let a native failure leave Dart waiting. The class name is enough to diagnose;
+            // the message could contain the path.
+            failedResult = { NativeProbeResult(failure = NativeProbeFailure.CORRUPT_FILE) },
+            work = { cancel ->
+                probeFile(
+                    path, File(thumbnailDirectory), thumbnailName, thumbnailMaxEdge.toInt(),
+                    maxSizeBytes, cancel,
+                )
+            },
+            callback = callback,
+        )
     }
 
     override fun measureBrightness(
+        taskId: String,
         path: String,
         sampleCount: Long,
         callback: (Result<NativeBrightnessResult>) -> Unit,
     ) {
-        worker.execute {
-            val result = try {
-                brightness(path, sampleCount.toInt().coerceIn(1, 12))
-            } catch (e: Throwable) {
-                NativeBrightnessResult(meanLuma = null, sampledFrames = 0)
+        submit(
+            taskId,
+            cancelledResult = { NativeBrightnessResult(meanLuma = null, sampledFrames = 0, cancelled = true) },
+            failedResult = { NativeBrightnessResult(meanLuma = null, sampledFrames = 0) },
+            work = { cancel -> brightness(path, sampleCount.toInt().coerceIn(1, 12), cancel) },
+            callback = callback,
+        )
+    }
+
+    override fun cancel(taskId: String) {
+        val task = tasks[taskId] ?: return
+        task.cancelled.set(true)
+        // Still waiting for the worker: answer now, the worker will skip it.
+        if (task.started.compareAndSet(false, true)) task.replyCancelled?.invoke()
+    }
+
+    /** Engine detached or activity destroyed: nobody is listening any more. */
+    fun close() {
+        closed = true
+        for (task in tasks.values) task.cancelled.set(true)
+        tasks.clear()
+        worker.shutdownNow()
+    }
+
+    private fun <T : Any> submit(
+        taskId: String,
+        cancelledResult: () -> T,
+        failedResult: () -> T,
+        work: (Cancellation) -> T,
+        callback: (Result<T>) -> Unit,
+    ) {
+        if (closed) return
+        val task = Task()
+        tasks.put(taskId, task)?.cancelled?.set(true) // an id is never reused; be safe anyway
+        val reply: (T) -> Unit = { value ->
+            if (task.replied.compareAndSet(false, true)) {
+                tasks.remove(taskId, task)
+                if (!closed) main.post { if (!closed) callback(Result.success(value)) }
             }
-            main.post { callback(Result.success(result)) }
+        }
+        task.replyCancelled = { reply(cancelledResult()) }
+        try {
+            worker.execute {
+                if (!task.started.compareAndSet(false, true)) return@execute // dropped by cancel
+                val result = if (task.cancelled.get()) {
+                    cancelledResult()
+                } else {
+                    try {
+                        work(Cancellation(task.cancelled))
+                    } catch (e: Throwable) {
+                        failedResult()
+                    }
+                }
+                reply(result)
+            }
+        } catch (e: RejectedExecutionException) {
+            reply(failedResult())
         }
     }
 
@@ -68,13 +161,21 @@ class MediaProbeHandler : MediaProbeHostApi {
         thumbDir: File,
         thumbName: String,
         maxEdge: Int,
+        maxSizeBytes: Long,
+        cancel: Cancellation,
     ): NativeProbeResult {
+        if (cancel.isCancelled) return NativeProbeResult(cancelled = true)
         val file = File(path)
         if (!file.isFile || !file.canRead()) {
             return NativeProbeResult(failure = NativeProbeFailure.ACCESS_DENIED)
         }
         val size = file.length()
         if (size == 0L) return NativeProbeResult(sizeBytes = 0)
+        // The size is checked again here, on the real file: the copy may have changed since Dart saw it.
+        // An oversized file is never opened, decoded or thumbnailed.
+        if (size > maxSizeBytes) {
+            return NativeProbeResult(failure = NativeProbeFailure.SIZE_EXCEEDED, sizeBytes = size)
+        }
         val brand = sniffBrand(file)
 
         val extractor = MediaExtractor()
@@ -110,6 +211,7 @@ class MediaProbeHandler : MediaProbeHostApi {
             )
         }
 
+        if (cancel.isCancelled) return NativeProbeResult(cancelled = true)
         val container = containerName(brand, path)
         val format = videoFormat
             ?: return NativeProbeResult(
@@ -137,13 +239,21 @@ class MediaProbeHandler : MediaProbeHostApi {
         try {
             retriever.setDataSource(path)
             frameRate = averageFrameRate(retriever, durationMs, format)
-            thumb = writeThumbnail(
-                retriever, durationMs, width, height, rotation, thumbDir, thumbName, maxEdge,
-            )
+            if (!cancel.isCancelled) {
+                thumb = writeThumbnail(
+                    retriever, durationMs, width, height, rotation, thumbDir, thumbName, maxEdge, cancel,
+                )
+            }
         } catch (e: RuntimeException) {
             // A readable header with an unreadable body: report what is known, no thumbnail.
         } finally {
             retriever.release()
+        }
+
+        if (cancel.isCancelled) {
+            // Cancelled after the thumbnail was written: nobody will ever own it, so it goes now.
+            thumb?.let { File(it.first).delete() }
+            return NativeProbeResult(cancelled = true)
         }
 
         return NativeProbeResult(
@@ -327,8 +437,9 @@ class MediaProbeHandler : MediaProbeHostApi {
         dir: File,
         name: String,
         maxEdge: Int,
+        cancel: Cancellation,
     ): Triple<String, Int, Int>? {
-        if (width == null || height == null) return null
+        if (width == null || height == null || cancel.isCancelled) return null
         val quarter = rotation == 90 || rotation == 270
         val displayW = if (quarter) height else width
         val displayH = if (quarter) width else height
@@ -338,6 +449,7 @@ class MediaProbeHandler : MediaProbeHostApi {
         val atUs = min(1_000_000L, ((durationMs ?: 0L) * 1000L) / 2)
         val bitmap: Bitmap = frameAt(retriever, atUs, targetW, targetH) ?: return null
         return try {
+            if (cancel.isCancelled) return null
             if (!dir.isDirectory && !dir.mkdirs()) return null
             val out = File(dir, "$name.jpg")
             FileOutputStream(out).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 80, it) }
@@ -362,7 +474,8 @@ class MediaProbeHandler : MediaProbeHostApi {
     }
 
     /** Mean BT.601 luma (0..1) over frames spread across the clip, each scaled to ~64 px wide. */
-    private fun brightness(path: String, samples: Int): NativeBrightnessResult {
+    private fun brightness(path: String, samples: Int, cancel: Cancellation): NativeBrightnessResult {
+        if (cancel.isCancelled) return NativeBrightnessResult(null, 0, cancelled = true)
         val file = File(path)
         if (!file.isFile || !file.canRead()) return NativeBrightnessResult(null, 0)
         val r = MediaMetadataRetriever()
@@ -373,6 +486,8 @@ class MediaProbeHandler : MediaProbeHostApi {
             var sum = 0.0
             var used = 0
             for (i in 0 until samples) {
+                // Before every frame: after a cancel at most the frame already in flight is read.
+                if (cancel.isCancelled) return NativeBrightnessResult(null, used.toLong(), cancelled = true)
                 val at = if (durationUs > 0) durationUs * (2 * i + 1) / (2L * samples) else 0L
                 val frame = frameAt(r, at, 64, 64) ?: continue
                 try {
@@ -382,6 +497,7 @@ class MediaProbeHandler : MediaProbeHostApi {
                     frame.recycle()
                 }
             }
+            if (cancel.isCancelled) return NativeBrightnessResult(null, used.toLong(), cancelled = true)
             return NativeBrightnessResult(if (used == 0) null else sum / used, used.toLong())
         } finally {
             r.release()

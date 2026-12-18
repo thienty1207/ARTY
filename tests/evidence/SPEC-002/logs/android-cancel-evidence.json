@@ -1,0 +1,10 @@
+{
+  "source": "flutter test integration_test/android_cancel_test.dart -d emulator-5554 (API 37 emulator, debug build, 8/8 PASS)",
+  "date": "2026-12-18",
+  "note": "frames are read by MediaMetadataRetriever on the single native worker; times are wall clock on the emulator, indicative only",
+  "baseline": {"requestedFrames": 12, "sampledFrames": 12, "ms": 1320, "cancelled": false},
+  "runningCancelledAt30pctOfBaseline": {"sampledFrames": 5, "ms": 468, "cancelled": true},
+  "runningCancelledAt20pctOfBaseline": {"sampledFrames": 4, "ms": 335, "cancelled": true},
+  "nextTaskAfterCancel": {"sampledFrames": 12, "ms": 1000, "cancelled": false},
+  "queuedTaskCancelledBeforeStart": {"sampledFrames": 0, "replyMs": 21, "blockerFinishedFrames": 12, "blockerMs": 972}
+}

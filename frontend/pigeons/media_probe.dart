@@ -7,8 +7,7 @@ import 'package:pigeon/pigeon.dart';
   PigeonOptions(
     dartOut: 'lib/platform/media_probe_api.g.dart',
     dartOptions: DartOptions(),
-    kotlinOut:
-        'android/app/src/main/kotlin/app/arty/arty/MediaProbeApi.g.kt',
+    kotlinOut: 'android/app/src/main/kotlin/app/arty/arty/MediaProbeApi.g.kt',
     kotlinOptions: KotlinOptions(package: 'app.arty.arty'),
     dartPackageName: 'arty',
   ),
@@ -23,6 +22,9 @@ enum NativeProbeFailure {
 
   /// Looks like an MP4/MOV but cannot be read (cut off, damaged).
   corruptFile,
+
+  /// Larger than the limit Dart passed in. Refused before the file is opened.
+  sizeExceeded,
 }
 
 enum NativeDecodeSupport { supported, unsupported, unknown }
@@ -45,6 +47,7 @@ class NativeProbeResult {
     this.thumbnailPath,
     this.thumbnailWidth,
     this.thumbnailHeight,
+    this.cancelled,
   });
 
   NativeProbeFailure? failure;
@@ -63,14 +66,27 @@ class NativeProbeResult {
   String? thumbnailPath;
   int? thumbnailWidth;
   int? thumbnailHeight;
+
+  /// The task was cancelled (see `cancel`) before it finished. Nothing else in the result is valid.
+  bool? cancelled;
 }
 
 class NativeBrightnessResult {
-  NativeBrightnessResult({this.meanLuma, required this.sampledFrames});
+  NativeBrightnessResult({
+    this.meanLuma,
+    required this.sampledFrames,
+    this.cancelled,
+  });
 
-  /// Mean luma in 0..1 over the sampled frames, or null when no frame could be read.
+  /// Mean luma in 0..1 over the sampled frames, or null when no frame could be read or the task
+  /// was cancelled.
   double? meanLuma;
+
+  /// Frames actually read. After a cancel this is how many were read before the worker stopped.
   int sampledFrames;
+
+  /// The task was cancelled before it finished; [meanLuma] is then null.
+  bool? cancelled;
 }
 
 @HostApi()
@@ -78,14 +94,25 @@ abstract class MediaProbeHostApi {
   /// Reads container and track information and writes one small JPEG into [thumbnailDirectory].
   @asyncCallback
   NativeProbeResult probe(
+    String taskId,
     String path,
     String thumbnailDirectory,
     String thumbnailName,
     int thumbnailMaxEdge,
+    int maxSizeBytes,
   );
 
   /// Mean luma of [sampleCount] frames spread over the clip. Content analysis: Dart calls it only
   /// after the user has given processing consent.
   @asyncCallback
-  NativeBrightnessResult measureBrightness(String path, int sampleCount);
+  NativeBrightnessResult measureBrightness(
+    String taskId,
+    String path,
+    int sampleCount,
+  );
+
+  /// Withdraws the task [taskId]. A task still waiting for the worker is dropped at once; a running
+  /// one stops before it reads its next frame and answers with `cancelled: true`. Unknown ids and
+  /// finished tasks are ignored, so a late cancel can never touch a newer task.
+  void cancel(String taskId);
 }

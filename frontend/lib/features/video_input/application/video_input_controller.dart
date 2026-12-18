@@ -15,10 +15,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// The guided questions asked about each clip.
 enum Question { singlePerson, fullBody, lighting }
 
-/// How long reading a file may take before it counts as a failure. A backstop above the
-/// adapters' own timeouts, so the UI can never wait forever.
-const Duration kProbeBackstop = Duration(seconds: 45);
-
 /// S002 session owner. Everything that can change a clip goes through here, so there is one
 /// place that orders asynchronous results.
 ///
@@ -26,9 +22,14 @@ const Duration kProbeBackstop = Duration(seconds: 45);
 ///  * Each slot has a generation. A result that comes back for an older generation (the clip was
 ///    replaced or removed while it was being read) is thrown away and its files are released.
 ///  * A slot with a picker open or a file being read ignores further picks (double tap).
-///  * Brightness is measured only while processing consent is given; withdrawing consent
-///    discards running and finished measurements.
-///  * Only files inside ARTY's temporary directory are ever deleted (see [ClipFiles]).
+///  * Every task that reaches the platform (reading a file, measuring brightness) carries its own
+///    [CancelToken]. Removing or replacing a clip, withdrawing consent, a timeout and leaving the
+///    screen cancel the token, and the adapter forwards that to the native worker, which stops
+///    before it reads another frame. A result for a cancelled task is never used.
+///  * Brightness is measured only while processing consent is given; withdrawing consent cancels
+///    running measurements and discards finished ones.
+///  * Only files inside ARTY's temporary directory are ever deleted (see [ClipFiles]), and a file
+///    that another held clip still points at is not deleted.
 ///  * The state is auto-disposed with the screen: leaving ends the session and cleans up.
 final videoInputControllerProvider =
     NotifierProvider.autoDispose<VideoInputController, VideoInputState>(
@@ -42,13 +43,19 @@ class VideoInputController extends Notifier<VideoInputState> {
   late final VideoInputLimits _limits;
   late final IdGenerator _newId;
   late final Clock _now;
+  late final Duration _backstop;
 
   final Map<VideoRole, int> _generation = {
     VideoRole.personal: 0,
     VideoRole.reference: 0,
   };
-  int _consentEpoch = 0;
   bool _alive = true;
+
+  /// The task running for each slot, so that it can be cancelled by whoever replaces its reason
+  /// to exist. At most one of each kind per slot.
+  final Map<VideoRole, CancelToken> _probeTokens = {};
+  final Map<VideoRole, CancelToken> _lumaTokens = {};
+  final Map<VideoRole, String> _lumaClipIds = {};
 
   /// Clips currently held, so that the session can clean up after the notifier is gone.
   final Map<VideoRole, VideoClip> _held = {};
@@ -61,14 +68,28 @@ class VideoInputController extends Notifier<VideoInputState> {
     _limits = ref.read(videoInputLimitsProvider);
     _newId = ref.read(idGeneratorProvider);
     _now = ref.read(clockProvider);
+    _backstop = ref.read(probeBackstopProvider);
     _alive = true;
     ref.onDispose(() {
       _alive = false;
-      for (final clip in _held.values) {
-        unawaited(_files.release(clip));
+      for (final token in [..._probeTokens.values, ..._lumaTokens.values]) {
+        token.cancel();
       }
+      _probeTokens.clear();
+      _lumaTokens.clear();
+      final clips = List.of(_held.values);
       _held.clear();
+      final deleted = <String>{};
+      for (final clip in clips) {
+        final media = clip.media;
+        unawaited(_files.release(clip.copyWith(clearMedia: true)));
+        if (media != null && deleted.add(media.path)) {
+          unawaited(_files.releaseMedia(media));
+        }
+      }
     });
+    // Leftovers of an earlier run (a crash or a kill between the probe and the cleanup).
+    unawaited(_files.sweepStale());
     return _derive(
       VideoInputState(session: VideoInputSession(sessionId: _newId())),
     );
@@ -109,7 +130,7 @@ class VideoInputController extends Notifier<VideoInputState> {
       outcome = const PickFailed(RejectionReason.accessDenied);
     }
     if (!_alive || _generation[role] != generation) {
-      if (outcome is Picked) await _files.releaseMedia(outcome.media);
+      if (outcome is Picked) await _releaseMedia(outcome.media);
       return;
     }
     switch (outcome) {
@@ -138,15 +159,17 @@ class VideoInputController extends Notifier<VideoInputState> {
     }
     if (picked == null) return;
     VideoRole? target;
-    for (final role in VideoRole.values) {
-      final slot = state.slot(role);
-      if (slot.clip == null && slot.activity == SlotActivity.idle) {
-        target = role;
-        break;
+    if (_alive) {
+      for (final role in VideoRole.values) {
+        final slot = state.slot(role);
+        if (slot.clip == null && slot.activity == SlotActivity.idle) {
+          target = role;
+          break;
+        }
       }
     }
     if (!_alive || target == null) {
-      await _files.releaseMedia(picked.media);
+      await _releaseMedia(picked.media);
       return;
     }
     final generation = _bump(target);
@@ -163,76 +186,126 @@ class VideoInputController extends Notifier<VideoInputState> {
     LocalMediaRef media,
     DateTime? rightsAt,
   ) async {
+    // The picker already knows the size: a file that is empty or over the limit is refused here,
+    // before anything is opened, decoded or thumbnailed.
+    final early = rejectBySizeBeforeProbe(media.sizeBytes, _limits);
+    if (early != null) {
+      await _failSlot(role, generation, media, early);
+      return;
+    }
+
     final clipId = _newId();
-    final outcome = await _probeSafely(media, clipId);
+    final token = CancelToken();
+    _probeTokens[role]?.cancel();
+    _probeTokens[role] = token;
+    final outcome = await _probeSafely(media, clipId, token);
+    if (identical(_probeTokens[role], token)) _probeTokens.remove(role);
     final stale = !_alive || _generation[role] != generation;
     switch (outcome) {
+      case ProbeCancelled():
+        await _releaseMedia(media);
+        if (!stale) {
+          // Cancelled but still current: only the controller cancels a probe, and only when it
+          // gave up. Show the slot as free again rather than leave it "reading" forever.
+          _updateSlot(role, (s) => s.copyWith(activity: SlotActivity.idle));
+        }
       case ProbeFailed(:final reason):
-        await _files.releaseMedia(media);
-        if (stale) return;
-        // The replacement could not be used and the old clip is no longer shown, so its files go.
-        final previous = _held[role];
-        _dropClip(role);
-        _setSlot(role, SlotState(failure: reason));
-        if (previous != null) await _files.release(previous);
+        await _failSlot(role, generation, media, reason);
       case ProbeSucceeded(:final metadata, :final thumbnail):
+        final validation = validateVideo(metadata, _limits);
         final clip = VideoClip(
           id: clipId,
           role: role,
           metadata: metadata,
-          validation: validateVideo(metadata, _limits),
+          validation: validation,
           thumbnail: thumbnail,
-          media: media,
+          // A clip that failed validation cannot go any further, so its copy of the video is not
+          // kept: only what the screen needs to explain the result.
+          media: validation.accepted ? media : null,
           rightsAcknowledgedAt: rightsAt,
         );
         if (stale) {
-          await _files.release(clip);
+          await _releaseClip(clip);
+          await _releaseMedia(media);
           return;
         }
         final previous = _held[role];
+        _lumaTokens.remove(role)?.cancel();
         _putClip(role, clip, clearAngle: true);
         _setSlot(role, SlotState(clip: clip));
-        if (previous != null) await _releaseReplaced(previous, media);
+        if (!validation.accepted) await _releaseMedia(media);
+        if (previous != null) await _releaseClip(previous);
         unawaited(_measureBrightness(role, clip));
     }
   }
 
-  Future<ProbeOutcome> _probeSafely(LocalMediaRef media, String clipId) async {
+  /// The chosen file cannot be used and no clip results from it. The old clip of the slot is not
+  /// shown any more, so its files go too.
+  Future<void> _failSlot(
+    VideoRole role,
+    int generation,
+    LocalMediaRef media,
+    RejectionReason reason,
+  ) async {
+    await _releaseMedia(media);
+    if (!_alive || _generation[role] != generation) return;
+    _lumaTokens.remove(role)?.cancel();
+    final previous = _held[role];
+    _dropClip(role);
+    _setSlot(role, SlotState(failure: reason));
+    if (previous != null) await _releaseClip(previous);
+  }
+
+  Future<ProbeOutcome> _probeSafely(
+    LocalMediaRef media,
+    String clipId,
+    CancelToken token,
+  ) async {
     try {
-      return await _probe.probe(media, clipId: clipId).timeout(kProbeBackstop);
+      final probing = _probe
+          .probe(
+            media,
+            clipId: clipId,
+            maxSizeBytes: _limits.maxSizeBytes,
+            cancel: token,
+          )
+          .timeout(_backstop);
+      final cancelled = token.whenCancelled.then<ProbeOutcome>(
+        (_) => const ProbeCancelled(),
+      );
+      return await Future.any<ProbeOutcome>([probing, cancelled]);
     } on TimeoutException {
+      token.cancel(); // the native worker must not keep reading a file we gave up on
       return const ProbeFailed(RejectionReason.timedOut);
     } on Object {
+      token.cancel();
       return const ProbeFailed(RejectionReason.unreadable);
     }
   }
-
-  /// Releases the clip that was replaced. If the user picked the very same file again, only its
-  /// thumbnail goes: the media file is now the new clip's.
-  Future<void> _releaseReplaced(VideoClip old, LocalMediaRef newMedia) =>
-      _files.release(
-        old.media?.path == newMedia.path ? old.copyWith(clearMedia: true) : old,
-      );
 
   /// Removes a clip, cancels what is running for it and releases its files.
   Future<void> remove(VideoRole role) async {
     if (!_alive) return;
     _bump(role);
+    _probeTokens.remove(role)?.cancel();
+    _lumaTokens.remove(role)?.cancel();
     final old = _held[role];
     _dropClip(role);
     _setSlot(role, const SlotState());
-    if (old != null) await _files.release(old);
+    if (old != null) await _releaseClip(old);
   }
 
   // ---- decisions ----
 
   void acknowledgeRights(VideoRole role) {
+    if (!_alive) return;
     final clip = state.session.clipFor(role);
     if (clip == null) return;
     _replaceClip(role, clip.copyWith(rightsAcknowledgedAt: _now()));
   }
 
   void setAnswer(VideoRole role, Question question, Answer answer) {
+    if (!_alive) return;
     final clip = state.session.clipFor(role);
     if (clip == null) return;
     final answers = switch (question) {
@@ -253,8 +326,9 @@ class VideoInputController extends Notifier<VideoInputState> {
 
   /// Grants or withdraws permission for ARTY to analyse the clips on this device.
   void setProcessingConsent(bool granted) {
-    _consentEpoch++;
+    if (!_alive) return;
     if (granted) {
+      if (state.session.processingConsentAt != null) return; // already given
       _update(
         (s) => s.copyWith(
           session: s.session.copyWith(processingConsentAt: _now()),
@@ -266,7 +340,12 @@ class VideoInputController extends Notifier<VideoInputState> {
       }
       return;
     }
-    // Withdrawn: running work is orphaned by the new epoch, and what it already produced goes.
+    // Withdrawn: running work is cancelled at the platform, and what it produced goes.
+    for (final token in _lumaTokens.values) {
+      token.cancel();
+    }
+    _lumaTokens.clear();
+    _lumaClipIds.clear();
     for (final role in VideoRole.values) {
       final clip = state.session.clipFor(role);
       if (clip != null) {
@@ -291,43 +370,73 @@ class VideoInputController extends Notifier<VideoInputState> {
   void dismissFailure(VideoRole role) =>
       _updateSlot(role, (s) => s.copyWith(clearFailure: true));
 
-  /// The main action. Returns the manifest when everything is in order; otherwise returns
-  /// `null` and the state lists what is missing. Nothing leaves the device either way.
-  VideoManifest? prepare() {
-    if (state.blockers.isNotEmpty) {
-      state = state.copyWith(showBlockers: true);
-      return null;
+  /// The main action. Says which of three things the session amounts to:
+  ///  * [SessionReady]: the manifest is ready for the next step;
+  ///  * [SessionRejected]: both clips are known and one failed validation; the manifest carries
+  ///    the reasons and nothing may be started from it;
+  ///  * [SessionIncomplete]: something is missing; the state lists what.
+  /// Nothing leaves the device in any case.
+  SessionAssessment prepare() {
+    final assessment = assessSession(
+      state.session,
+      _limits,
+      now: _now(),
+      checksRunning: state.checksRunning,
+    );
+    switch (assessment) {
+      case SessionIncomplete():
+        state = state.copyWith(showBlockers: true);
+      case SessionReady(:final manifest):
+        state = state.copyWith(manifest: manifest, showBlockers: false);
+      case SessionRejected(:final manifest):
+        // A result, not a way forward: keep the list of what is wrong on screen.
+        state = state.copyWith(manifest: manifest, showBlockers: true);
     }
-    final manifest = VideoManifest.build(state.session, _limits, now: _now());
-    if (manifest == null) {
-      state = state.copyWith(showBlockers: true);
-      return null;
-    }
-    state = state.copyWith(manifest: manifest, showBlockers: false);
-    return manifest;
+    return assessment;
   }
 
   // ---- brightness ----
 
   Future<void> _measureBrightness(VideoRole role, VideoClip clip) async {
     final media = clip.media;
-    if (state.session.processingConsentAt == null ||
+    if (!_alive ||
+        state.session.processingConsentAt == null ||
         clip.rejected ||
         media == null ||
         clip.measuredMeanLuma != null) {
       return;
     }
-    final epoch = _consentEpoch;
+    final running = _lumaTokens[role];
+    if (running != null &&
+        !running.isCancelled &&
+        _lumaClipIds[role] == clip.id) {
+      return; // this clip is already being measured
+    }
+    running?.cancel();
+    final token = CancelToken();
+    _lumaTokens[role] = token;
+    _lumaClipIds[role] = clip.id;
     _updateSlot(role, (s) => s.copyWith(analyzing: true), keepManifest: true);
+
     double? luma;
     try {
-      luma = await _probe.measureBrightness(media).timeout(kProbeBackstop);
+      luma = await Future.any<double?>([
+        _probe.measureBrightness(media, cancel: token).timeout(_backstop),
+        token.whenCancelled.then<double?>((_) => null),
+      ]);
+    } on TimeoutException {
+      token.cancel();
+      luma = null;
     } on Object {
       luma = null;
     }
+    if (identical(_lumaTokens[role], token)) {
+      _lumaTokens.remove(role);
+      _lumaClipIds.remove(role);
+    }
     final current = _alive ? state.session.clipFor(role) : null;
-    if (current == null || current.id != clip.id || epoch != _consentEpoch) {
-      return; // consent changed or the clip was replaced: this result is not wanted
+    if (token.isCancelled || current == null || current.id != clip.id) {
+      return; // consent withdrawn, clip replaced or removed, or the screen is gone
     }
     _putClip(
       role,
@@ -343,6 +452,25 @@ class VideoInputController extends Notifier<VideoInputState> {
             : null,
       ),
     );
+  }
+
+  // ---- files ----
+
+  /// Does a clip we still hold point at the file at [path]?
+  bool _stillHeld(String path) =>
+      _held.values.any((clip) => clip.media?.path == path);
+
+  /// Deletes the copy ARTY made, unless another held clip still points at it.
+  Future<void> _releaseMedia(LocalMediaRef media) async {
+    if (_stillHeld(media.path)) return;
+    await _files.releaseMedia(media);
+  }
+
+  /// Releases a clip's thumbnail and, unless something else still uses it, its video copy.
+  Future<void> _releaseClip(VideoClip clip) async {
+    await _files.release(clip.copyWith(clearMedia: true));
+    final media = clip.media;
+    if (media != null) await _releaseMedia(media);
   }
 
   // ---- state plumbing: the only places that write `state` ----

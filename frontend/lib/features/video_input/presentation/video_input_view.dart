@@ -1,6 +1,7 @@
 import 'package:arty/core/theme/app_theme.dart';
 import 'package:arty/features/video_input/application/video_input_state.dart';
 import 'package:arty/features/video_input/domain/video_input_limits.dart';
+import 'package:arty/features/video_input/domain/video_manifest.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:arty/features/video_input/domain/video_session.dart';
 import 'package:arty/features/video_input/presentation/clip_card.dart';
@@ -111,7 +112,8 @@ class VideoInputView extends StatelessWidget {
                       const SizedBox(height: Space.l),
                       if (state.showBlockers && state.blockers.isNotEmpty)
                         _Blockers(blockers: state.blockers, texts: texts),
-                      if (state.manifest != null) _ReadyBanner(texts: texts),
+                      if (state.manifest?.status == ManifestStatus.ready)
+                        _ReadyBanner(texts: texts),
                       const SizedBox(height: Space.m),
                       Align(
                         alignment: AlignmentDirectional.centerStart,

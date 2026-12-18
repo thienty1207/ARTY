@@ -107,6 +107,9 @@ enum NativeProbeFailure {
 
   /// Looks like an MP4/MOV but cannot be read (cut off, damaged).
   corruptFile,
+
+  /// Larger than the limit Dart passed in. Refused before the file is opened.
+  sizeExceeded,
 }
 
 enum NativeDecodeSupport { supported, unsupported, unknown }
@@ -129,6 +132,7 @@ class NativeProbeResult {
     this.thumbnailPath,
     this.thumbnailWidth,
     this.thumbnailHeight,
+    this.cancelled,
   });
 
   NativeProbeFailure? failure;
@@ -163,6 +167,9 @@ class NativeProbeResult {
 
   int? thumbnailHeight;
 
+  /// The task was cancelled (see `cancel`) before it finished. Nothing else in the result is valid.
+  bool? cancelled;
+
   List<Object?> _toList() {
     return <Object?>[
       failure,
@@ -181,6 +188,7 @@ class NativeProbeResult {
       thumbnailPath,
       thumbnailWidth,
       thumbnailHeight,
+      cancelled,
     ];
   }
 
@@ -207,6 +215,7 @@ class NativeProbeResult {
       thumbnailPath: result[13] as String?,
       thumbnailWidth: result[14] as int?,
       thumbnailHeight: result[15] as int?,
+      cancelled: result[16] as bool?,
     );
   }
 
@@ -234,7 +243,8 @@ class NativeProbeResult {
         _deepEquals(decodeSupport, other.decodeSupport) &&
         _deepEquals(thumbnailPath, other.thumbnailPath) &&
         _deepEquals(thumbnailWidth, other.thumbnailWidth) &&
-        _deepEquals(thumbnailHeight, other.thumbnailHeight);
+        _deepEquals(thumbnailHeight, other.thumbnailHeight) &&
+        _deepEquals(cancelled, other.cancelled);
   }
 
   @override
@@ -243,20 +253,29 @@ class NativeProbeResult {
 
   @override
   String toString() {
-    return 'NativeProbeResult(failure: $failure, sizeBytes: $sizeBytes, durationMs: $durationMs, container: $container, videoCodec: $videoCodec, width: $width, height: $height, rotationDegrees: $rotationDegrees, frameRate: $frameRate, hasVideoTrack: $hasVideoTrack, hasAudioTrack: $hasAudioTrack, bitDepth: $bitDepth, decodeSupport: $decodeSupport, thumbnailPath: $thumbnailPath, thumbnailWidth: $thumbnailWidth, thumbnailHeight: $thumbnailHeight)';
+    return 'NativeProbeResult(failure: $failure, sizeBytes: $sizeBytes, durationMs: $durationMs, container: $container, videoCodec: $videoCodec, width: $width, height: $height, rotationDegrees: $rotationDegrees, frameRate: $frameRate, hasVideoTrack: $hasVideoTrack, hasAudioTrack: $hasAudioTrack, bitDepth: $bitDepth, decodeSupport: $decodeSupport, thumbnailPath: $thumbnailPath, thumbnailWidth: $thumbnailWidth, thumbnailHeight: $thumbnailHeight, cancelled: $cancelled)';
   }
 }
 
 class NativeBrightnessResult {
-  NativeBrightnessResult({this.meanLuma, required this.sampledFrames});
+  NativeBrightnessResult({
+    this.meanLuma,
+    required this.sampledFrames,
+    this.cancelled,
+  });
 
-  /// Mean luma in 0..1 over the sampled frames, or null when no frame could be read.
+  /// Mean luma in 0..1 over the sampled frames, or null when no frame could be read or the task
+  /// was cancelled.
   double? meanLuma;
 
+  /// Frames actually read. After a cancel this is how many were read before the worker stopped.
   int sampledFrames;
 
+  /// The task was cancelled before it finished; [meanLuma] is then null.
+  bool? cancelled;
+
   List<Object?> _toList() {
-    return <Object?>[meanLuma, sampledFrames];
+    return <Object?>[meanLuma, sampledFrames, cancelled];
   }
 
   Object encode() {
@@ -268,6 +287,7 @@ class NativeBrightnessResult {
     return NativeBrightnessResult(
       meanLuma: result[0] as double?,
       sampledFrames: result[1]! as int,
+      cancelled: result[2] as bool?,
     );
   }
 
@@ -281,7 +301,8 @@ class NativeBrightnessResult {
       return true;
     }
     return _deepEquals(meanLuma, other.meanLuma) &&
-        _deepEquals(sampledFrames, other.sampledFrames);
+        _deepEquals(sampledFrames, other.sampledFrames) &&
+        _deepEquals(cancelled, other.cancelled);
   }
 
   @override
@@ -290,7 +311,7 @@ class NativeBrightnessResult {
 
   @override
   String toString() {
-    return 'NativeBrightnessResult(meanLuma: $meanLuma, sampledFrames: $sampledFrames)';
+    return 'NativeBrightnessResult(meanLuma: $meanLuma, sampledFrames: $sampledFrames, cancelled: $cancelled)';
   }
 }
 
@@ -356,10 +377,12 @@ class MediaProbeHostApi {
 
   /// Reads container and track information and writes one small JPEG into [thumbnailDirectory].
   Future<NativeProbeResult> probe(
+    String taskId,
     String path,
     String thumbnailDirectory,
     String thumbnailName,
     int thumbnailMaxEdge,
+    int maxSizeBytes,
   ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.arty.MediaProbeHostApi.probe$pigeonVar_messageChannelSuffix';
@@ -369,7 +392,14 @@ class MediaProbeHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[path, thumbnailDirectory, thumbnailName, thumbnailMaxEdge],
+      <Object?>[
+        taskId,
+        path,
+        thumbnailDirectory,
+        thumbnailName,
+        thumbnailMaxEdge,
+        maxSizeBytes,
+      ],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -383,6 +413,7 @@ class MediaProbeHostApi {
   /// Mean luma of [sampleCount] frames spread over the clip. Content analysis: Dart calls it only
   /// after the user has given processing consent.
   Future<NativeBrightnessResult> measureBrightness(
+    String taskId,
     String path,
     int sampleCount,
   ) async {
@@ -394,7 +425,7 @@ class MediaProbeHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[path, sampleCount],
+      <Object?>[taskId, path, sampleCount],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -403,5 +434,27 @@ class MediaProbeHostApi {
       isNullValid: false,
     );
     return pigeonVar_replyValue! as NativeBrightnessResult;
+  }
+
+  /// Withdraws the task [taskId]. A task still waiting for the worker is dropped at once; a running
+  /// one stops before it reads its next frame and answers with `cancelled: true`. Unknown ids and
+  /// finished tasks are ignored, so a late cancel can never touch a newer task.
+  Future<void> cancel(String taskId) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.arty.MediaProbeHostApi.cancel$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[taskId],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 }

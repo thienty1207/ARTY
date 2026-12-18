@@ -15,6 +15,58 @@ const String kBrightnessMethod = 'sampled_frames_mean_luma_bt601';
 
 enum ManifestStatus { ready, rejected }
 
+/// What the user's main action produces. Three different things, never mixed up:
+///  * [SessionIncomplete]: something is still missing; there is no manifest.
+///  * [SessionReady]: every condition holds; the manifest says `ready`.
+///  * [SessionRejected]: both clips exist and at least one failed validation; the manifest says
+///    `rejected` and carries the reasons. It is a result, not a way forward: nothing may start
+///    from it.
+sealed class SessionAssessment {
+  const SessionAssessment();
+}
+
+class SessionIncomplete extends SessionAssessment {
+  const SessionIncomplete(this.blockers);
+  final List<ReadinessBlocker> blockers;
+}
+
+class SessionReady extends SessionAssessment {
+  const SessionReady(this.manifest);
+  final VideoManifest manifest;
+}
+
+class SessionRejected extends SessionAssessment {
+  const SessionRejected(this.manifest);
+  final VideoManifest manifest;
+}
+
+/// Decides what [session] amounts to right now. Pure: the controller, the UI and the tests all
+/// read the same answer.
+SessionAssessment assessSession(
+  VideoInputSession session,
+  VideoInputLimits limits, {
+  required DateTime now,
+  bool checksRunning = false,
+}) {
+  final blockers = session.readiness(limits, checksRunning: checksRunning);
+  final personal = session.personal;
+  final reference = session.reference;
+  if (personal != null &&
+      reference != null &&
+      (personal.rejected || reference.rejected)) {
+    final manifest = VideoManifest.build(session, limits, now: now);
+    if (manifest != null && manifest.status == ManifestStatus.rejected) {
+      return SessionRejected(manifest);
+    }
+  }
+  if (blockers.isNotEmpty) return SessionIncomplete(blockers);
+  final manifest = VideoManifest.build(session, limits, now: now);
+  if (manifest == null || manifest.status != ManifestStatus.ready) {
+    return SessionIncomplete(blockers);
+  }
+  return SessionReady(manifest);
+}
+
 class ManifestFormatException implements Exception {
   const ManifestFormatException(this.message);
 
@@ -243,7 +295,13 @@ class VideoManifest {
     'session_quality_flags': [for (final f in sessionFlags) _flagJson(f)],
   };
 
-  static VideoManifest fromJson(Map<String, Object?> json) {
+  /// Reads a manifest and refuses one that contradicts itself. [limits] are the ones the clips
+  /// are judged by: a clip written down as accepted must still be accepted by them, so a hand
+  /// edited or damaged file can never be taken for `ready`.
+  static VideoManifest fromJson(
+    Map<String, Object?> json, {
+    VideoInputLimits limits = const VideoInputLimits(),
+  }) {
     final version = json['schema_version'];
     if (version != kVideoManifestSchemaVersion) {
       throw ManifestFormatException('unsupported schema_version $version');
@@ -267,7 +325,13 @@ class VideoManifest {
         'a ready manifest needs a dominant foot and a processing consent',
       );
     }
-    return VideoManifest(
+    if (_str(consent, 'scope') != 'on_device_analysis' ||
+        _bool(consent, 'cloud_processing')) {
+      throw const ManifestFormatException(
+        'processing consent must be on-device only in schema v1',
+      );
+    }
+    final manifest = VideoManifest(
       sessionId: _str(json, 'session_id'),
       createdAt: _time(json, 'created_at'),
       status: status,
@@ -287,6 +351,56 @@ class VideoManifest {
           _flagFrom(_asObj(f, 'session_quality_flags')),
       ],
     );
+    manifest._checkConsistency(limits);
+    return manifest;
+  }
+
+  void _checkConsistency(VideoInputLimits limits) {
+    if (skill != kSkillShootingBasic) {
+      throw ManifestFormatException('unsupported skill "$skill"');
+    }
+    for (final clip in [personal, reference]) {
+      final judged = validateVideo(clip.metadata, limits).rejections;
+      if (judged.length != clip.rejections.length ||
+          !judged.toSet().containsAll(clip.rejections)) {
+        throw const ManifestFormatException(
+          'a clip\'s rejection reasons do not match its metadata',
+        );
+      }
+    }
+    final anyRejected = !personal.accepted || !reference.accepted;
+    switch (status) {
+      case ManifestStatus.rejected:
+        if (!anyRejected) {
+          throw const ManifestFormatException(
+            'a rejected manifest needs a rejected clip',
+          );
+        }
+      case ManifestStatus.ready:
+        if (anyRejected) {
+          throw const ManifestFormatException(
+            'a ready manifest cannot contain a rejected clip',
+          );
+        }
+        for (final clip in [personal, reference]) {
+          final a = clip.answers;
+          if (clip.rightsAcknowledgedAt == null) {
+            throw const ManifestFormatException(
+              'a ready manifest needs the rights acknowledgement of both clips',
+            );
+          }
+          if (a.singlePerson != Answer.yes || a.fullBody != Answer.yes) {
+            throw const ManifestFormatException(
+              'a ready manifest needs both clips confirmed as one person, full body',
+            );
+          }
+          if (!a.complete) {
+            throw const ManifestFormatException(
+              'a ready manifest needs every quality question answered',
+            );
+          }
+        }
+    }
   }
 }
 

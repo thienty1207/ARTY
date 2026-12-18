@@ -247,4 +247,153 @@ void main() {
       );
     });
   });
+
+  group('a manifest that contradicts itself is never taken for ready', () {
+    Map<String, Object?> valid() =>
+        jsonDecode(jsonEncode(build(session()))) as Map<String, Object?>;
+
+    Map<String, Object?> clipOf(Map<String, Object?> json, String key) =>
+        json[key]! as Map<String, Object?>;
+
+    Map<String, Object?> edit(
+      String clipKey,
+      void Function(Map<String, Object?> clip) change,
+    ) {
+      final json = valid();
+      change(clipOf(json, clipKey));
+      return json;
+    }
+
+    void refuses(Map<String, Object?> json) => expect(
+      () => VideoManifest.fromJson(json),
+      throwsA(isA<ManifestFormatException>()),
+    );
+
+    test('ready with a rejected clip', () {
+      refuses(
+        edit('personal_video', (c) {
+          c['validation'] = {
+            'status': 'rejected',
+            'rejection_reasons': ['duration_exceeded'],
+          };
+        }),
+      );
+    });
+
+    test('ready although a clip is over the duration limit', () {
+      refuses(
+        edit('reference_video', (c) {
+          (c['metadata']! as Map<String, Object?>)['duration_ms'] = 60001;
+        }),
+      );
+    });
+
+    test('ready although a clip is over the size limit', () {
+      refuses(
+        edit('personal_video', (c) {
+          (c['metadata']! as Map<String, Object?>)['size_bytes'] = 100000001;
+        }),
+      );
+    });
+
+    test('ready without the rights acknowledgement of one clip', () {
+      refuses(
+        edit('reference_video', (c) => c['rights_acknowledged_at'] = null),
+      );
+    });
+
+    test('ready with one clip not confirmed as full body', () {
+      for (final answer in ['no', 'unsure']) {
+        refuses(
+          edit('personal_video', (c) {
+            (c['user_answers']! as Map<String, Object?>)['full_body'] = answer;
+          }),
+        );
+      }
+    });
+
+    test('ready with one clip not confirmed as a single person', () {
+      refuses(
+        edit('reference_video', (c) {
+          (c['user_answers']! as Map<String, Object?>)['single_person'] = 'no';
+        }),
+      );
+    });
+
+    test('ready with an unanswered question', () {
+      refuses(
+        edit('personal_video', (c) {
+          (c['user_answers']! as Map<String, Object?>)['lighting'] = null;
+        }),
+      );
+    });
+
+    test('ready without a processing consent or a dominant foot', () {
+      refuses(valid()..['dominant_foot'] = null);
+      final noConsent = valid();
+      (noConsent['processing_consent']! as Map<String, Object?>)['granted_at'] =
+          null;
+      refuses(noConsent);
+    });
+
+    test('a consent that is not on-device only', () {
+      final cloud = valid();
+      (cloud['processing_consent']!
+              as Map<String, Object?>)['cloud_processing'] =
+          true;
+      refuses(cloud);
+      final scope = valid();
+      (scope['processing_consent']! as Map<String, Object?>)['scope'] =
+          'cloud_analysis';
+      refuses(scope);
+    });
+
+    test('a skill that S002 does not support', () {
+      refuses(valid()..['skill'] = 'dribbling');
+    });
+
+    test('rejected status with two accepted clips', () {
+      refuses(valid()..['status'] = 'rejected');
+    });
+
+    test('reasons that do not follow from the metadata', () {
+      refuses(
+        edit('reference_video', (c) {
+          c['validation'] = {
+            'status': 'rejected',
+            'rejection_reasons': ['codec_unsupported'],
+          };
+        })..['status'] = 'rejected',
+      );
+    });
+
+    test('a genuine rejected manifest is accepted and stays rejected', () {
+      final rejected = VideoManifest.build(
+        session(
+          reference: clip(
+            VideoRole.reference,
+            id: 'c1f1f4a0-0000-4000-8000-000000000002',
+            metadata: const VideoMetadata(
+              sizeBytes: 5000000,
+              durationMs: 61000,
+              container: 'mp4',
+              videoCodec: 'h264',
+              width: 640,
+              height: 360,
+              hasVideoTrack: true,
+              decodeSupport: DecodeSupport.supported,
+              source: MetadataSource.androidNative,
+            ),
+          ),
+        ),
+        limits,
+        now: t1,
+      )!;
+      final again = VideoManifest.fromJson(
+        jsonDecode(jsonEncode(rejected.toJson())) as Map<String, Object?>,
+      );
+      expect(again.status, ManifestStatus.rejected);
+      expect(again.reference.rejections, [RejectionReason.durationExceeded]);
+    });
+  });
 }

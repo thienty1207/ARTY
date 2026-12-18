@@ -151,3 +151,18 @@ ValidationResult validateVideo(VideoMetadata m, VideoInputLimits limits) {
 
   return ValidationResult(rejections: rejections, flags: flags);
 }
+
+/// What can be decided from the size the picker already knows, before any byte is read.
+///
+/// `null` means "cannot tell yet" (unknown size) or "fine so far". This is the same limit
+/// [validateVideo] applies to the probed size; checking it early only saves the work of opening
+/// a file that is already known to be unusable. It never looks at the extension or a MIME type.
+RejectionReason? rejectBySizeBeforeProbe(
+  int? sizeBytes,
+  VideoInputLimits limits,
+) {
+  if (sizeBytes == null) return null;
+  if (sizeBytes <= 0) return RejectionReason.emptyFile;
+  if (sizeBytes > limits.maxSizeBytes) return RejectionReason.sizeExceeded;
+  return null;
+}

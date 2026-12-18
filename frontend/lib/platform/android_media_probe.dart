@@ -16,41 +16,74 @@ const String kArtyMediaDir = 'arty_video_input';
 const int kThumbnailMaxEdge = 480;
 
 /// [MediaProbe] backed by the Android media APIs (see `MediaProbeHandler.kt`).
+///
+/// Every call gets a task id. When the [CancelToken] is cancelled the id is sent to the native
+/// side, which drops the task if it is still waiting or stops it before the next frame. The
+/// result of a cancelled task is thrown away here as well, so even a native reply that was
+/// already on its way cannot be used.
 class AndroidMediaProbe implements MediaProbe {
   AndroidMediaProbe({
     MediaProbeHostApi? api,
     this.timeout = const Duration(seconds: 30),
+    this._temporaryDirectory = _appTemporaryDirectory,
   }) : _api = api ?? MediaProbeHostApi();
 
   final MediaProbeHostApi _api;
+  final Future<String> Function() _temporaryDirectory;
   final Duration timeout;
+  int _taskCounter = 0;
+
+  String _newTaskId(String kind) => '$kind-${_taskCounter++}';
+
+  /// Tells the native side to stop [taskId]. Never throws: a failed cancel only means the task
+  /// ends by itself, and its result is ignored anyway.
+  void _cancelNative(String taskId) {
+    unawaited(_api.cancel(taskId).then<void>((_) {}, onError: (Object _) {}));
+  }
 
   @override
   Future<ProbeOutcome> probe(
     LocalMediaRef media, {
     required String clipId,
+    int? maxSizeBytes,
+    CancelToken? cancel,
   }) async {
+    if (cancel?.isCancelled ?? false) return const ProbeCancelled();
     if (media.sizeBytes == 0) {
       return const ProbeFailed(RejectionReason.emptyFile);
     }
-    final thumbDir = '${(await getTemporaryDirectory()).path}/$kArtyMediaDir';
+    final thumbDir = '${await _temporaryDirectory()}/$kArtyMediaDir';
+    final taskId = _newTaskId('probe');
+    cancel?.onCancel(() => _cancelNative(taskId));
     final NativeProbeResult result;
     try {
       result = await _api
-          .probe(media.path, thumbDir, 'thumb_$clipId', kThumbnailMaxEdge)
+          .probe(
+            taskId,
+            media.path,
+            thumbDir,
+            'thumb_$clipId',
+            kThumbnailMaxEdge,
+            maxSizeBytes ?? kUnlimitedBytes,
+          )
           .timeout(timeout);
     } on TimeoutException {
+      _cancelNative(taskId);
       _discardThumbnail(thumbDir, clipId);
       return const ProbeFailed(RejectionReason.timedOut);
     } on PlatformException {
       _discardThumbnail(thumbDir, clipId);
       return const ProbeFailed(RejectionReason.corruptFile);
     }
+    if (result.cancelled == true || (cancel?.isCancelled ?? false)) {
+      _discardThumbnail(thumbDir, clipId);
+      return const ProbeCancelled();
+    }
     return mapNativeProbe(result);
   }
 
-  /// The native job cannot be cancelled, so a frame it writes after we gave up would be orphaned.
-  /// Delete now and once more after the timeout window; best effort, nothing is logged.
+  /// A frame the native job wrote after we gave up would be orphaned. Delete now and once more
+  /// after the timeout window; best effort, nothing is logged.
   void _discardThumbnail(String dir, String clipId) {
     void delete() {
       try {
@@ -66,19 +99,35 @@ class AndroidMediaProbe implements MediaProbe {
   }
 
   @override
-  Future<double?> measureBrightness(LocalMediaRef media) async {
+  Future<double?> measureBrightness(
+    LocalMediaRef media, {
+    CancelToken? cancel,
+  }) async {
+    if (cancel?.isCancelled ?? false) return null;
+    final taskId = _newTaskId('luma');
+    cancel?.onCancel(() => _cancelNative(taskId));
     try {
       final result = await _api
-          .measureBrightness(media.path, 5)
+          .measureBrightness(taskId, media.path, 5)
           .timeout(timeout);
+      if (result.cancelled == true || (cancel?.isCancelled ?? false)) {
+        return null;
+      }
       return result.meanLuma;
     } on TimeoutException {
+      _cancelNative(taskId);
       return null;
     } on PlatformException {
       return null;
     }
   }
 }
+
+Future<String> _appTemporaryDirectory() async =>
+    (await getTemporaryDirectory()).path;
+
+/// Sent when the caller gave no limit: effectively none (the real limit lives in the domain).
+const int kUnlimitedBytes = 1 << 62;
 
 /// Turns the bridge's wire type into ARTY's own types. Pure, so it can be tested without a device.
 ProbeOutcome mapNativeProbe(NativeProbeResult r) {
@@ -89,6 +138,8 @@ ProbeOutcome mapNativeProbe(NativeProbeResult r) {
       return const ProbeFailed(RejectionReason.notAVideo);
     case NativeProbeFailure.corruptFile:
       return const ProbeFailed(RejectionReason.corruptFile);
+    case NativeProbeFailure.sizeExceeded:
+      return const ProbeFailed(RejectionReason.sizeExceeded);
     case null:
       break;
   }

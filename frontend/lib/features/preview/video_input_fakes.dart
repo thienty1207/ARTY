@@ -46,15 +46,31 @@ class FakeMediaProbe implements MediaProbe {
   final List<String> probed = [];
   final List<String> measured = [];
 
+  /// What the controller asked for, so tests can check that it passed the limit on and cancelled.
+  final List<int?> probeMaxSizes = [];
+  final List<CancelToken?> probeTokens = [];
+  final List<CancelToken?> brightnessTokens = [];
+
   @override
-  Future<ProbeOutcome> probe(LocalMediaRef media, {required String clipId}) {
+  Future<ProbeOutcome> probe(
+    LocalMediaRef media, {
+    required String clipId,
+    int? maxSizeBytes,
+    CancelToken? cancel,
+  }) {
     probed.add(clipId);
+    probeMaxSizes.add(maxSizeBytes);
+    probeTokens.add(cancel);
     return onProbe(media, clipId);
   }
 
   @override
-  Future<double?> measureBrightness(LocalMediaRef media) {
+  Future<double?> measureBrightness(
+    LocalMediaRef media, {
+    CancelToken? cancel,
+  }) {
     measured.add(media.path);
+    brightnessTokens.add(cancel);
     return onBrightness(media);
   }
 }
@@ -73,6 +89,11 @@ class FakeClipFiles implements ClipFiles {
   @override
   Future<void> releaseMedia(LocalMediaRef media) async =>
       releasedMedia.add(media.path);
+
+  int sweeps = 0;
+
+  @override
+  Future<void> sweepStale() async => sweeps++;
 }
 
 /// Metadata for a healthy synthetic clip, with overrides for the cases a test cares about.

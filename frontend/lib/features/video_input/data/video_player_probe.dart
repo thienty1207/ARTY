@@ -23,6 +23,8 @@ class VideoPlayerProbe implements MediaProbe {
   Future<ProbeOutcome> probe(
     LocalMediaRef media, {
     required String clipId,
+    int? maxSizeBytes,
+    CancelToken? cancel,
   }) async {
     if (media.sizeBytes == 0) {
       return const ProbeFailed(RejectionReason.emptyFile);
@@ -61,7 +63,10 @@ class VideoPlayerProbe implements MediaProbe {
   }
 
   @override
-  Future<double?> measureBrightness(LocalMediaRef media) async => null;
+  Future<double?> measureBrightness(
+    LocalMediaRef media, {
+    CancelToken? cancel,
+  }) async => null;
 
   /// Round up to the next millisecond so a clip a hair over the limit never passes.
   int _ceilMs(Duration d) => (d.inMicroseconds / 1000).ceil();

@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:arty/features/video_input/application/video_ports.dart';
 import 'package:arty/features/video_input/data/arty_clip_files.dart';
+import 'package:arty/features/video_input/data/blob_revoke.dart';
+import 'package:arty/features/video_input/data/blob_url_owner.dart';
 import 'package:arty/features/video_input/data/image_picker_video_picker.dart';
 import 'package:arty/features/video_input/data/video_player_probe.dart';
 import 'package:arty/features/video_input/domain/video_input_limits.dart';
@@ -17,7 +19,12 @@ final videoInputLimitsProvider = Provider<VideoInputLimits>(
 /// Real adapters. Fakes are never the default: they exist only in tests and in the debug-only
 /// preview feature, which overrides these providers locally.
 final videoPickerProvider = Provider<VideoPicker>(
-  (ref) => ImagePickerVideoPicker(),
+  (ref) => ImagePickerVideoPicker(blobs: ref.read(blobUrlOwnerProvider)),
+);
+
+/// Web only: which object URLs ARTY owns and may revoke. One per app.
+final blobUrlOwnerProvider = Provider<BlobUrlOwner>(
+  (ref) => BlobUrlOwner(revoke: revokeObjectUrl),
 );
 
 final mediaProbeProvider = Provider<MediaProbe>(
@@ -26,7 +33,9 @@ final mediaProbeProvider = Provider<MediaProbe>(
       : const VideoPlayerProbe(),
 );
 
-final clipFilesProvider = Provider<ClipFiles>((ref) => const ArtyClipFiles());
+final clipFilesProvider = Provider<ClipFiles>(
+  (ref) => ArtyClipFiles(blobs: ref.read(blobUrlOwnerProvider)),
+);
 
 typedef IdGenerator = String Function();
 typedef Clock = DateTime Function();
@@ -49,4 +58,10 @@ final idGeneratorProvider = Provider<IdGenerator>((ref) {
 final clockProvider = Provider<Clock>(
   (ref) =>
       () => DateTime.now().toUtc(),
+);
+
+/// How long reading one file may take before the controller gives up and cancels it. A backstop
+/// above the adapters' own timeouts, so the UI can never wait forever. Tests override it.
+final probeBackstopProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 45),
 );

@@ -1,6 +1,7 @@
-import 'dart:io' show Directory;
+import 'dart:io' show Directory, FileSystemException;
 
 import 'package:arty/features/video_input/application/video_ports.dart';
+import 'package:arty/features/video_input/data/blob_url_owner.dart';
 import 'package:arty/features/video_input/domain/video_clip.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:arty/features/video_input/domain/video_validation.dart';
@@ -15,10 +16,13 @@ import 'package:path_provider/path_provider.dart';
 /// On Android 13+ and iOS the system picker hands over only the chosen file, so ARTY asks for no
 /// storage or media-library permission.
 class ImagePickerVideoPicker implements VideoPicker {
-  ImagePickerVideoPicker({ImagePicker? picker})
+  ImagePickerVideoPicker({ImagePicker? picker, this._blobs})
     : _picker = picker ?? ImagePicker();
 
   final ImagePicker _picker;
+
+  /// Web only: takes ownership of the object URL the plugin creates for the chosen file.
+  final BlobUrlOwner? _blobs;
 
   @override
   Future<PickOutcome> pickVideo(VideoRole role) async {
@@ -28,6 +32,9 @@ class ImagePickerVideoPicker implements VideoPicker {
       return Picked(await _toMedia(file));
     } on PlatformException {
       // The plugin reports a refused or revoked access this way. The code is not user-facing.
+      return const PickFailed(RejectionReason.accessDenied);
+    } on FileSystemException {
+      // The copy the plugin made vanished (or the disk is full) before we could read its size.
       return const PickFailed(RejectionReason.accessDenied);
     }
   }
@@ -47,6 +54,21 @@ class ImagePickerVideoPicker implements VideoPicker {
   }
 
   Future<LocalMediaRef> _toMedia(XFile file) async {
+    if (kIsWeb) {
+      // The plugin made a `blob:` URL for this file. It is ARTY's to free, and only ARTY's.
+      final isBlob = file.path.startsWith('blob:');
+      if (isBlob) _blobs?.adopt(file.path);
+      try {
+        return LocalMediaRef(
+          path: file.path,
+          ownedByArty: isBlob,
+          sizeBytes: await file.length(),
+        );
+      } on Object {
+        if (isBlob) _blobs?.release(file.path);
+        rethrow;
+      }
+    }
     final size = await file.length();
     return LocalMediaRef(
       path: file.path,
