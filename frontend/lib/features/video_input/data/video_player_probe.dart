@@ -26,25 +26,45 @@ class VideoPlayerProbe implements MediaProbe {
     int? maxSizeBytes,
     CancelToken? cancel,
   }) async {
+    if (cancel?.isCancelled ?? false) return const ProbeCancelled();
     if (media.sizeBytes == 0) {
       return const ProbeFailed(RejectionReason.emptyFile);
+    }
+    // Refuse an oversized file before a decoder is asked to open it (same rule as the Android probe).
+    final size = media.sizeBytes;
+    if (maxSizeBytes != null && size != null && size > maxSizeBytes) {
+      return const ProbeFailed(RejectionReason.sizeExceeded);
     }
     final controller = kIsWeb
         ? VideoPlayerController.networkUrl(Uri.parse(media.path))
         : VideoPlayerController.file(File(media.path));
     try {
-      await controller.initialize().timeout(timeout);
+      // Race the open against cancellation: a removed or replaced clip stops here at once instead
+      // of the decoder working on a URL that has been revoked until the timeout.
+      final opened = controller.initialize().timeout(timeout);
+      final cancelled = Completer<void>();
+      cancel?.onCancel(() {
+        if (!cancelled.isCompleted) cancelled.complete();
+      });
+      final first = await Future.any<bool>([
+        opened.then((_) => true),
+        cancelled.future.then((_) => false),
+      ]);
+      if (!first) {
+        unawaited(opened.then<void>((_) {}, onError: (_) {}));
+        return const ProbeCancelled();
+      }
       final value = controller.value;
-      final size = value.size;
-      final hasVideo = size.width > 0 && size.height > 0;
+      final pictureSize = value.size;
+      final hasVideo = pictureSize.width > 0 && pictureSize.height > 0;
       return ProbeSucceeded(
         VideoMetadata(
           sizeBytes: media.sizeBytes ?? 0,
           durationMs: value.duration.inMilliseconds == 0
               ? null
               : _ceilMs(value.duration),
-          width: hasVideo ? size.width.round() : null,
-          height: hasVideo ? size.height.round() : null,
+          width: hasVideo ? pictureSize.width.round() : null,
+          height: hasVideo ? pictureSize.height.round() : null,
           hasVideoTrack: hasVideo,
           decodeSupport: hasVideo
               ? DecodeSupport.supported

@@ -124,7 +124,7 @@ def has_cycle(graph: dict[str, list[str]]) -> list[str] | None:
 
 def slug(heading: str) -> str:
     h = re.sub(r"<[^>]+>", "", heading).strip().lower()
-    h = re.sub(r"[`*_\[\]()]", "", h)
+    h = re.sub(r"[`*\[\]()]", "", h)  # GitHub keeps "_" in anchors
     out = []
     for ch in h:
         if ch.isalnum() or ch in "-_":
@@ -213,7 +213,10 @@ def main() -> int:
     want_f = [f"F{i:02d}" for i in range(1, BASELINE_F + EXTENSION_F + 1)]
     want_b = [f"B{i:02d}" for i in range(1, BASELINE_B + 1)]
     check("03 no F/B code lost or duplicated (F01-F54, B01-B06 once each)", fs == want_f and bs == want_b and dup_n == 0, f"F={len(fs)} B={len(bs)} dup={dup_list}")
-    baseline_ok = all(prd[f"F{i:02d}"][1] == prd[f"F{i:02d}"][1] for i in range(1, BASELINE_F + 1))
+    # every baseline code has an owner that is a real SPEC, and the extension codes belong to S027/S028
+    baseline_ok = all(prd.get(f"F{i:02d}", ("", ""))[1] in files for i in range(1, BASELINE_F + 1)) and all(
+        prd.get(f"F{i:02d}", ("", ""))[1] in ("S027", "S028") for i in range(BASELINE_F + 1, BASELINE_F + EXTENSION_F + 1)
+    )
     check("05 totals match the traceability table: 50 baseline F + 4 extension F + 6 B = 60", len([c for c in fs if int(c[1:]) <= BASELINE_F]) == BASELINE_F and len([c for c in fs if int(c[1:]) > BASELINE_F]) == EXTENSION_F and len(bs) == BASELINE_B and baseline_ok)
 
     # ownership: each SPEC header lists exactly the codes the PRD assigns to it
@@ -268,12 +271,12 @@ def main() -> int:
 
     # phase 2 membership and rules for the new SPEC
     check("08 S027 and S028 are Phase 2 and sit between S012 and S013 in the order",
-          index.get("S027", {}).get("phase") == 2 and index.get("S028", {}).get("phase") == 2 and order["S012"] < order["S027"] < order["S028"] < order["S013"])
+          index.get("S027", {}).get("phase") == 2 and index.get("S028", {}).get("phase") == 2 and all(k in order for k in ("S012", "S027", "S028", "S013")) and order["S012"] < order["S027"] < order["S028"] < order["S013"])
     forbidden = {"S019", "S020", "S021", "S022"}
     check("08b S027 does not depend on S019-S022; S012 does not depend on S027/S028",
-          not (forbidden & set(graph["S027"])) and not ({"S027", "S028"} & set(graph["S012"])))
-    s15 = read(files["S015"])
-    check("09 S015 carries a training acceptance test and depends on S027 and S028", "S015-T04" in s15 and {"S027", "S028"} <= set(graph["S015"]))
+          not (forbidden & set(graph.get("S027", ()))) and not ({"S027", "S028"} & set(graph.get("S012", ()))))
+    s15 = read(files["S015"]) if "S015" in files else ""
+    check("09 S015 carries a training acceptance test and depends on S027 and S028", "S015-T04" in s15 and {"S027", "S028"} <= set(graph.get("S015", ())))
 
     # 26 SPEC in current content
     stale: list[str] = []

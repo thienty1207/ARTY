@@ -164,6 +164,24 @@ void main() {
     });
   });
 
+  group('review finding · a brightness measurement that hits the backstop', () {
+    test('stops showing "measuring" and lets the user continue', () async {
+      final slow = World(backstop: const Duration(milliseconds: 20));
+      addTearDown(slow.dispose);
+      slow.controller.setProcessingConsent(true);
+      await pickClip(slow, VideoRole.personal, 'a');
+      // The native measurement never answers; the controller's backstop fires.
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      await pumpEventQueue();
+      expect(slow.probe.brightnessTokens.single!.isCancelled, isTrue);
+      expect(slow.state.personal.analyzing, isFalse);
+      expect(slow.state.checksRunning, isFalse);
+      // The clip stays usable, only without a measured brightness (unknown, never 0).
+      expect(slow.state.personal.clip, isNotNull);
+      expect(slow.state.personal.clip!.measuredMeanLuma, isNull);
+    });
+  });
+
   group('A2 · a rejected pair produces a rejected manifest', () {
     test('a clip over the duration limit gives a rejected manifest with its reason', () async {
       await pickClip(w, VideoRole.personal, 'mine');

@@ -78,6 +78,16 @@ class _VideoInputViewState extends State<VideoInputView> {
   void _go(FlowStep step) => setState(() => _step = step);
 
   @override
+  void didUpdateWidget(VideoInputView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // When the facts no longer allow the remembered step (a clip was removed or replaced by
+    // one that failed), the remembered step comes back down with the screen. Otherwise a new
+    // clip would push the user forward again without a Continue press.
+    final limit = _reachable(widget.state);
+    if (_step.index > limit.index) _step = limit;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final texts = VideoTexts(l10n, widget.limits);

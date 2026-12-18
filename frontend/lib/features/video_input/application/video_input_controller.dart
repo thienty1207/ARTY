@@ -419,12 +419,17 @@ class VideoInputController extends Notifier<VideoInputState> {
     _updateSlot(role, (s) => s.copyWith(analyzing: true), keepManifest: true);
 
     double? luma;
+    // True when OUR backstop, not consent withdrawal or a replaced clip, cancelled the task: the
+    // clip is still current, so its "measuring" state must be cleared and the clip stays usable
+    // without a brightness (unknown, never 0).
+    var timedOut = false;
     try {
       luma = await Future.any<double?>([
         _probe.measureBrightness(media, cancel: token).timeout(_backstop),
         token.whenCancelled.then<double?>((_) => null),
       ]);
     } on TimeoutException {
+      timedOut = true;
       token.cancel();
       luma = null;
     } on Object {
@@ -435,7 +440,9 @@ class VideoInputController extends Notifier<VideoInputState> {
       _lumaClipIds.remove(role);
     }
     final current = _alive ? state.session.clipFor(role) : null;
-    if (token.isCancelled || current == null || current.id != clip.id) {
+    if ((token.isCancelled && !timedOut) ||
+        current == null ||
+        current.id != clip.id) {
       return; // consent withdrawn, clip replaced or removed, or the screen is gone
     }
     _putClip(

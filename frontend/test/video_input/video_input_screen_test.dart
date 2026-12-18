@@ -384,4 +384,26 @@ void main() {
     expect(find.text('Videos ready'), findsOneWidget);
     expect(find.textContaining('Analysis is not available'), findsOneWidget);
   });
+
+  testWidgets(
+    'after a clip is removed the flow does not skip ahead by itself',
+    (tester) async {
+      final env = _Env();
+      await pumpArty(tester, route: '/analysis/new', overrides: env.overrides);
+      await chooseClip(tester);
+      await chooseClip(tester);
+      await tapContinue(tester);
+      expect(find.text('Step 2 of 3: Review'), findsOneWidget);
+      await tester.tap(find.text('Remove').first);
+      await tester.pumpAndSettle();
+      // Removing a clip sends the user back to Add ...
+      expect(find.text('Step 1 of 3: Add videos'), findsOneWidget);
+      // ... and a new clip does not push them forward again: Continue is theirs to press.
+      await chooseClip(tester);
+      expect(find.text('Step 1 of 3: Add videos'), findsOneWidget);
+      expect(find.text('Step 2 of 3: Review'), findsNothing);
+      await tapContinue(tester);
+      expect(find.text('Step 2 of 3: Review'), findsOneWidget);
+    },
+  );
 }
