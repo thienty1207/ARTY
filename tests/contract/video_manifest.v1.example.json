@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "session_id": "0b0a7a2e-6f0e-4c2f-9d0e-5d7d1d6a1c11",
+  "created_at": "2026-12-18T09:05:00.000Z",
+  "status": "ready",
+  "skill": "shooting_basic",
+  "dominant_foot": "right",
+  "processing_consent": {
+    "granted_at": "2026-12-18T09:00:00.000Z",
+    "scope": "on_device_analysis",
+    "cloud_processing": false
+  },
+  "personal_video": {
+    "clip_id": "c1f1f4a0-0000-4000-8000-000000000001",
+    "role": "personal",
+    "rights_acknowledged_at": "2026-12-18T09:00:00.000Z",
+    "metadata": {
+      "size_bytes": 28428,
+      "duration_ms": 12000,
+      "container": "mp4",
+      "video_codec": "h264",
+      "width": 640,
+      "height": 360,
+      "rotation_degrees": 90,
+      "display_width": 360,
+      "display_height": 640,
+      "frame_rate_fps": 25.0,
+      "bit_depth": 8,
+      "has_video_track": true,
+      "has_audio_track": false,
+      "decode_support": "supported",
+      "metadata_source": "android_native"
+    },
+    "validation": {
+      "status": "accepted",
+      "rejection_reasons": []
+    },
+    "measured_brightness": {
+      "mean_luma": 0.42,
+      "method": "sampled_frames_mean_luma_bt601"
+    },
+    "user_answers": {
+      "single_person": "yes",
+      "full_body": "yes",
+      "lighting": "yes"
+    },
+    "quality_flags": []
+  },
+  "reference_video": {
+    "clip_id": "c1f1f4a0-0000-4000-8000-000000000002",
+    "role": "reference",
+    "rights_acknowledged_at": "2026-12-18T09:00:00.000Z",
+    "metadata": {
+      "size_bytes": 28428,
+      "duration_ms": 12000,
+      "container": "mp4",
+      "video_codec": "h264",
+      "width": 640,
+      "height": 360,
+      "rotation_degrees": 90,
+      "display_width": 360,
+      "display_height": 640,
+      "frame_rate_fps": 25.0,
+      "bit_depth": 8,
+      "has_video_track": true,
+      "has_audio_track": false,
+      "decode_support": "supported",
+      "metadata_source": "android_native"
+    },
+    "validation": {
+      "status": "accepted",
+      "rejection_reasons": []
+    },
+    "measured_brightness": null,
+    "user_answers": {
+      "single_person": "yes",
+      "full_body": "yes",
+      "lighting": "yes"
+    },
+    "quality_flags": []
+  },
+  "session_quality_flags": []
+}

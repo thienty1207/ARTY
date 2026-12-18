@@ -1,0 +1,401 @@
+import 'package:arty/features/video_input/domain/quality_answers.dart';
+import 'package:arty/features/video_input/domain/video_clip.dart';
+import 'package:arty/features/video_input/domain/video_input_limits.dart';
+import 'package:arty/features/video_input/domain/video_metadata.dart';
+import 'package:arty/features/video_input/domain/video_role.dart';
+import 'package:arty/features/video_input/domain/video_session.dart';
+import 'package:arty/features/video_input/domain/video_validation.dart';
+
+/// Version of the manifest JSON. Change it when a field is added, removed or changes meaning.
+const int kVideoManifestSchemaVersion = 1;
+
+/// How the brightness number was obtained, written next to it so it is never read as more than
+/// it is: a mean over a few sampled frames, not a verdict on the footage.
+const String kBrightnessMethod = 'sampled_frames_mean_luma_bt601';
+
+enum ManifestStatus { ready, rejected }
+
+class ManifestFormatException implements Exception {
+  const ManifestFormatException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'ManifestFormatException: $message';
+}
+
+/// The serialisable half of a [VideoClip]. It carries no path, file name, URI, thumbnail or media.
+class ManifestClip {
+  const ManifestClip({
+    required this.clipId,
+    required this.role,
+    required this.rightsAcknowledgedAt,
+    required this.metadata,
+    required this.rejections,
+    required this.answers,
+    required this.flags,
+    this.measuredMeanLuma,
+  });
+
+  factory ManifestClip.fromClip(VideoClip clip, VideoInputLimits limits) =>
+      ManifestClip(
+        clipId: clip.id,
+        role: clip.role,
+        rightsAcknowledgedAt: clip.rightsAcknowledgedAt,
+        metadata: clip.metadata,
+        rejections: clip.validation.rejections,
+        answers: clip.answers,
+        flags: clip.flags(limits),
+        measuredMeanLuma: clip.measuredMeanLuma,
+      );
+
+  final String clipId;
+  final VideoRole role;
+  final DateTime? rightsAcknowledgedAt;
+  final VideoMetadata metadata;
+  final List<RejectionReason> rejections;
+  final QualityAnswers answers;
+  final List<QualityFlag> flags;
+  final double? measuredMeanLuma;
+
+  bool get accepted => rejections.isEmpty;
+
+  Map<String, Object?> toJson() => {
+    'clip_id': clipId,
+    'role': _snake(role.name),
+    'rights_acknowledged_at': rightsAcknowledgedAt == null
+        ? null
+        : _utc(rightsAcknowledgedAt!),
+    'metadata': {
+      'size_bytes': metadata.sizeBytes,
+      'duration_ms': metadata.durationMs,
+      'container': metadata.container,
+      'video_codec': metadata.videoCodec,
+      'width': metadata.width,
+      'height': metadata.height,
+      'rotation_degrees': metadata.rotationDegrees,
+      'display_width': metadata.displayWidth,
+      'display_height': metadata.displayHeight,
+      'frame_rate_fps': metadata.frameRate,
+      'bit_depth': metadata.bitDepth,
+      'has_video_track': metadata.hasVideoTrack,
+      'has_audio_track': metadata.hasAudioTrack,
+      'decode_support': _snake(metadata.decodeSupport.name),
+      'metadata_source': _snake(metadata.source.name),
+    },
+    'validation': {
+      'status': accepted ? 'accepted' : 'rejected',
+      'rejection_reasons': [for (final r in rejections) _snake(r.name)],
+    },
+    'measured_brightness': measuredMeanLuma == null
+        ? null
+        : {'mean_luma': measuredMeanLuma, 'method': kBrightnessMethod},
+    'user_answers': {
+      'single_person': answers.singlePerson?.name,
+      'full_body': answers.fullBody?.name,
+      'lighting': answers.lighting?.name,
+    },
+    'quality_flags': [for (final f in flags) _flagJson(f)],
+  };
+
+  static ManifestClip fromJson(Map<String, Object?> json, VideoRole expected) {
+    final role = _enumOf(VideoRole.values, _str(json, 'role'), 'role');
+    if (role != expected) {
+      throw ManifestFormatException('role $role found where $expected belongs');
+    }
+    final meta = _obj(json, 'metadata');
+    final validation = _obj(json, 'validation');
+    final status = _str(validation, 'status');
+    final reasons = [
+      for (final r in _list(validation, 'rejection_reasons'))
+        _enumOf(
+          RejectionReason.values,
+          _asStr(r, 'rejection_reasons'),
+          'rejection reason',
+        ),
+    ];
+    if ((status == 'accepted') != reasons.isEmpty ||
+        (status != 'accepted' && status != 'rejected')) {
+      throw const ManifestFormatException(
+        'validation status contradicts its reasons',
+      );
+    }
+    final brightness = json['measured_brightness'];
+    final answers = _obj(json, 'user_answers');
+    return ManifestClip(
+      clipId: _str(json, 'clip_id'),
+      role: role,
+      rightsAcknowledgedAt: _timeOrNull(json, 'rights_acknowledged_at'),
+      metadata: VideoMetadata(
+        sizeBytes: _int(meta, 'size_bytes'),
+        durationMs: _intOrNull(meta, 'duration_ms'),
+        container: _strOrNull(meta, 'container'),
+        videoCodec: _strOrNull(meta, 'video_codec'),
+        width: _intOrNull(meta, 'width'),
+        height: _intOrNull(meta, 'height'),
+        rotationDegrees: _intOrNull(meta, 'rotation_degrees'),
+        frameRate: _numOrNull(meta, 'frame_rate_fps'),
+        bitDepth: _intOrNull(meta, 'bit_depth'),
+        hasVideoTrack: _bool(meta, 'has_video_track'),
+        hasAudioTrack: _boolOrNull(meta, 'has_audio_track'),
+        decodeSupport: _enumOf(
+          DecodeSupport.values,
+          _str(meta, 'decode_support'),
+          'decode support',
+        ),
+        source: _enumOf(
+          MetadataSource.values,
+          _str(meta, 'metadata_source'),
+          'metadata source',
+        ),
+      ),
+      rejections: reasons,
+      answers: QualityAnswers(
+        singlePerson: _answerOrNull(answers, 'single_person'),
+        fullBody: _answerOrNull(answers, 'full_body'),
+        lighting: _answerOrNull(answers, 'lighting'),
+      ),
+      flags: [
+        for (final f in _list(json, 'quality_flags'))
+          _flagFrom(_asObj(f, 'quality_flags')),
+      ],
+      measuredMeanLuma: brightness == null
+          ? null
+          : _numOrNull(_asObj(brightness, 'measured_brightness'), 'mean_luma'),
+    );
+  }
+}
+
+/// Output of S002 and input of S003: both clips described, with consent and quality statements.
+///
+/// It describes the clips; it does not carry them. S003 finds the file of a `clipId` through the
+/// runtime clip resolver during the same session.
+class VideoManifest {
+  const VideoManifest({
+    required this.sessionId,
+    required this.createdAt,
+    required this.status,
+    required this.skill,
+    required this.dominantFoot,
+    required this.processingConsentAt,
+    required this.personal,
+    required this.reference,
+    required this.sessionFlags,
+  });
+
+  /// Builds the manifest of a finished session, or `null` while the user is still working.
+  ///
+  /// `ready` needs every condition of [VideoInputSession.readiness]. `rejected` is returned when
+  /// both clips exist and one of them failed validation, so the next step can see why. Anything
+  /// else (a missing answer, no consent yet) is not a manifest.
+  static VideoManifest? build(
+    VideoInputSession session,
+    VideoInputLimits limits, {
+    required DateTime now,
+  }) {
+    final personal = session.personal;
+    final reference = session.reference;
+    if (personal == null || reference == null) return null;
+    final anyRejected = personal.rejected || reference.rejected;
+    if (!anyRejected && !session.isReady(limits)) return null;
+    final consent = session.processingConsentAt;
+    final foot = session.dominantFoot;
+    if (!anyRejected && (consent == null || foot == null)) return null;
+    return VideoManifest(
+      sessionId: session.sessionId,
+      createdAt: now.toUtc(),
+      status: anyRejected ? ManifestStatus.rejected : ManifestStatus.ready,
+      skill: session.skill,
+      dominantFoot: foot,
+      processingConsentAt: consent,
+      personal: ManifestClip.fromClip(personal, limits),
+      reference: ManifestClip.fromClip(reference, limits),
+      sessionFlags: session.sessionFlags(),
+    );
+  }
+
+  final String sessionId;
+  final DateTime createdAt;
+  final ManifestStatus status;
+  final String skill;
+  final DominantFoot? dominantFoot;
+  final DateTime? processingConsentAt;
+  final ManifestClip personal;
+  final ManifestClip reference;
+  final List<QualityFlag> sessionFlags;
+
+  Map<String, Object?> toJson() => {
+    'schema_version': kVideoManifestSchemaVersion,
+    'session_id': sessionId,
+    'created_at': _utc(createdAt),
+    'status': _snake(status.name),
+    'skill': skill,
+    'dominant_foot': dominantFoot?.name,
+    'processing_consent': {
+      'granted_at': processingConsentAt == null
+          ? null
+          : _utc(processingConsentAt!),
+      'scope': 'on_device_analysis',
+      'cloud_processing': false,
+    },
+    'personal_video': personal.toJson(),
+    'reference_video': reference.toJson(),
+    'session_quality_flags': [for (final f in sessionFlags) _flagJson(f)],
+  };
+
+  static VideoManifest fromJson(Map<String, Object?> json) {
+    final version = json['schema_version'];
+    if (version != kVideoManifestSchemaVersion) {
+      throw ManifestFormatException('unsupported schema_version $version');
+    }
+    final consent = _obj(json, 'processing_consent');
+    final status = _enumOf(
+      ManifestStatus.values,
+      _str(json, 'status'),
+      'status',
+    );
+    final footName = _strOrNull(json, 'dominant_foot');
+    if (!json.containsKey('dominant_foot')) {
+      throw const ManifestFormatException('missing dominant_foot');
+    }
+    final foot = footName == null
+        ? null
+        : _enumOf(DominantFoot.values, footName, 'dominant_foot');
+    final consentAt = _timeOrNull(consent, 'granted_at');
+    if (status == ManifestStatus.ready && (foot == null || consentAt == null)) {
+      throw const ManifestFormatException(
+        'a ready manifest needs a dominant foot and a processing consent',
+      );
+    }
+    return VideoManifest(
+      sessionId: _str(json, 'session_id'),
+      createdAt: _time(json, 'created_at'),
+      status: status,
+      skill: _str(json, 'skill'),
+      dominantFoot: foot,
+      processingConsentAt: consentAt,
+      personal: ManifestClip.fromJson(
+        _obj(json, 'personal_video'),
+        VideoRole.personal,
+      ),
+      reference: ManifestClip.fromJson(
+        _obj(json, 'reference_video'),
+        VideoRole.reference,
+      ),
+      sessionFlags: [
+        for (final f in _list(json, 'session_quality_flags'))
+          _flagFrom(_asObj(f, 'session_quality_flags')),
+      ],
+    );
+  }
+}
+
+// ---- helpers: strict reading, no coercion ----
+
+String _snake(String camel) =>
+    camel.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}');
+
+String _utc(DateTime t) => t.toUtc().toIso8601String();
+
+Map<String, Object?> _flagJson(QualityFlag f) => {
+  'code': _snake(f.code.name),
+  'severity': f.severity.name,
+  'source': _snake(f.source.name),
+};
+
+QualityFlag _flagFrom(Map<String, Object?> json) => QualityFlag(
+  _enumOf(QualityFlagCode.values, _str(json, 'code'), 'flag code'),
+  _enumOf(FlagSeverity.values, _str(json, 'severity'), 'flag severity'),
+  _enumOf(FlagSource.values, _str(json, 'source'), 'flag source'),
+);
+
+T _enumOf<T extends Enum>(List<T> values, String text, String what) {
+  for (final v in values) {
+    if (_snake(v.name) == text) return v;
+  }
+  throw ManifestFormatException('unknown $what "$text"');
+}
+
+Map<String, Object?> _asObj(Object? v, String key) {
+  if (v is Map) return Map<String, Object?>.from(v);
+  throw ManifestFormatException('$key must be an object');
+}
+
+Map<String, Object?> _obj(Map<String, Object?> json, String key) {
+  if (!json.containsKey(key)) throw ManifestFormatException('missing $key');
+  return _asObj(json[key], key);
+}
+
+List<Object?> _list(Map<String, Object?> json, String key) {
+  final v = json[key];
+  if (v is List) return v;
+  throw ManifestFormatException('$key must be a list');
+}
+
+String _asStr(Object? v, String key) {
+  if (v is String) return v;
+  throw ManifestFormatException('$key must be a string');
+}
+
+String _str(Map<String, Object?> json, String key) {
+  if (!json.containsKey(key)) throw ManifestFormatException('missing $key');
+  return _asStr(json[key], key);
+}
+
+String? _strOrNull(Map<String, Object?> json, String key) {
+  final v = json[key];
+  return v == null ? null : _asStr(v, key);
+}
+
+int _int(Map<String, Object?> json, String key) {
+  if (!json.containsKey(key)) throw ManifestFormatException('missing $key');
+  final v = json[key];
+  if (v is int) return v;
+  throw ManifestFormatException('$key must be an integer');
+}
+
+int? _intOrNull(Map<String, Object?> json, String key) {
+  final v = json[key];
+  if (v == null) return null;
+  if (v is int) return v;
+  throw ManifestFormatException('$key must be an integer');
+}
+
+double? _numOrNull(Map<String, Object?> json, String key) {
+  final v = json[key];
+  if (v == null) return null;
+  if (v is num) return v.toDouble();
+  throw ManifestFormatException('$key must be a number');
+}
+
+bool _bool(Map<String, Object?> json, String key) {
+  final v = json[key];
+  if (v is bool) return v;
+  throw ManifestFormatException('$key must be a boolean');
+}
+
+bool? _boolOrNull(Map<String, Object?> json, String key) {
+  final v = json[key];
+  if (v == null) return null;
+  if (v is bool) return v;
+  throw ManifestFormatException('$key must be a boolean');
+}
+
+DateTime _time(Map<String, Object?> json, String key) {
+  final text = _str(json, key);
+  // Only UTC is written, so only UTC is read: an offset would silently shift the instant.
+  if (!text.endsWith('Z')) {
+    throw ManifestFormatException('$key must be a UTC time ending in Z');
+  }
+  final t = DateTime.tryParse(text);
+  if (t == null) throw ManifestFormatException('$key is not a valid time');
+  return t.toUtc();
+}
+
+DateTime? _timeOrNull(Map<String, Object?> json, String key) =>
+    json[key] == null ? null : _time(json, key);
+
+Answer? _answerOrNull(Map<String, Object?> json, String key) {
+  final v = json[key];
+  return v == null ? null : _enumOf(Answer.values, _asStr(v, key), key);
+}

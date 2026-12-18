@@ -35,3 +35,6 @@ frontend/android/**/GeneratedPluginRegistrant.*
 # Evidence: never commit personal media or raw logs
 tests/evidence/**/*.mp4
 tests/evidence/**/*.mov
+
+# SPEC-002 generated synthetic video fixtures (two are about 100 MB). Regenerate with tests/fixtures/video/generate_fixtures.py
+tests/fixtures/video/generated/

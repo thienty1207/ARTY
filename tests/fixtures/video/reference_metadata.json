@@ -1,0 +1,339 @@
+{
+  "audio_only.mp4": {
+    "audio_streams": 1,
+    "container_duration_ms": 4992,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "major_brand": "isom",
+    "size_bytes": 2996,
+    "video_streams": 0
+  },
+  "bright_h264_10s.mp4": {
+    "audio_streams": 0,
+    "average_fps": 25.0,
+    "codec": "h264",
+    "container_duration_ms": 10000,
+    "decoded_frames": 250,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 9960,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p",
+    "profile": "Constrained Baseline",
+    "pts_gap_kinds_ms": [
+      40
+    ],
+    "size_bytes": 9785,
+    "stored_height": 180,
+    "stored_width": 320,
+    "video_streams": 1
+  },
+  "dark_h264_10s.mp4": {
+    "audio_streams": 0,
+    "average_fps": 25.0,
+    "codec": "h264",
+    "container_duration_ms": 10000,
+    "decoded_frames": 250,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 9960,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p",
+    "profile": "Constrained Baseline",
+    "pts_gap_kinds_ms": [
+      40
+    ],
+    "size_bytes": 10268,
+    "stored_height": 180,
+    "stored_width": 320,
+    "video_streams": 1
+  },
+  "duration_60s.mp4": {
+    "audio_streams": 0,
+    "average_fps": 10.0,
+    "codec": "h264",
+    "container_duration_ms": 60000,
+    "decoded_frames": 600,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 59900,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p",
+    "profile": "Constrained Baseline",
+    "pts_gap_kinds_ms": [
+      100
+    ],
+    "size_bytes": 17910,
+    "stored_height": 90,
+    "stored_width": 160,
+    "video_streams": 1
+  },
+  "duration_61s.mp4": {
+    "audio_streams": 0,
+    "average_fps": 10.0,
+    "codec": "h264",
+    "container_duration_ms": 61000,
+    "decoded_frames": 610,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 60900,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p",
+    "profile": "Constrained Baseline",
+    "pts_gap_kinds_ms": [
+      100
+    ],
+    "size_bytes": 18367,
+    "stored_height": 90,
+    "stored_width": 160,
+    "video_streams": 1
+  },
+  "empty.mp4": {
+    "error": "empty file",
+    "size_bytes": 0
+  },
+  "fake_video.mp4": {
+    "error": "InvalidDataError",
+    "size_bytes": 2000
+  },
+  "h264_landscape_10s.mov": {
+    "audio_streams": 0,
+    "average_fps": 25.0,
+    "codec": "h264",
+    "container_duration_ms": 10000,
+    "decoded_frames": 250,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 9960,
+    "major_brand": "qt",
+    "pix_fmt": "yuv420p",
+    "profile": "Constrained Baseline",
+    "pts_gap_kinds_ms": [
+      40
+    ],
+    "size_bytes": 20113,
+    "stored_height": 360,
+    "stored_width": 640,
+    "video_streams": 1
+  },
+  "hevc10bit_landscape_6s.mp4": {
+    "audio_streams": 0,
+    "average_fps": 25.0,
+    "codec": "hevc",
+    "container_duration_ms": 6000,
+    "decoded_frames": 150,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 5960,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p10le",
+    "profile": "Main 10",
+    "pts_gap_kinds_ms": [
+      40
+    ],
+    "size_bytes": 14320,
+    "stored_height": 360,
+    "stored_width": 640,
+    "video_streams": 1
+  },
+  "hevc_landscape_8s.mp4": {
+    "audio_streams": 0,
+    "average_fps": 25.0,
+    "codec": "hevc",
+    "container_duration_ms": 8000,
+    "decoded_frames": 200,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 7960,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p",
+    "profile": "Main",
+    "pts_gap_kinds_ms": [
+      40
+    ],
+    "size_bytes": 16358,
+    "stored_height": 360,
+    "stored_width": 640,
+    "video_streams": 1
+  },
+  "hevc_portrait_10s.mov": {
+    "audio_streams": 0,
+    "average_fps": 25.0,
+    "codec": "hevc",
+    "container_duration_ms": 10000,
+    "decoded_frames": 250,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 9960,
+    "major_brand": "qt",
+    "pix_fmt": "yuv420p",
+    "profile": "Main",
+    "pts_gap_kinds_ms": [
+      40
+    ],
+    "size_bytes": 26692,
+    "stored_height": 640,
+    "stored_width": 360,
+    "video_streams": 1
+  },
+  "personal_h264_portrait_12s.mp4": {
+    "audio_streams": 0,
+    "average_fps": 25.0,
+    "codec": "h264",
+    "container_duration_ms": 12000,
+    "decoded_frames": 300,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 11960,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p",
+    "profile": "Constrained Baseline",
+    "pts_gap_kinds_ms": [
+      40
+    ],
+    "size_bytes": 28428,
+    "stored_height": 640,
+    "stored_width": 360,
+    "video_streams": 1
+  },
+  "reference_h264_landscape_15s.mp4": {
+    "audio_streams": 0,
+    "average_fps": 25.0,
+    "codec": "h264",
+    "container_duration_ms": 15000,
+    "decoded_frames": 375,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 14960,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p",
+    "profile": "Constrained Baseline",
+    "pts_gap_kinds_ms": [
+      40
+    ],
+    "size_bytes": 35124,
+    "stored_height": 360,
+    "stored_width": 640,
+    "video_streams": 1
+  },
+  "rotated90_h264_10s.mp4": {
+    "audio_streams": 0,
+    "average_fps": 25.0,
+    "codec": "h264",
+    "container_duration_ms": 10000,
+    "decoded_frames": 250,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 90,
+    "first_pts_ms": 0,
+    "last_pts_ms": 9960,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p",
+    "profile": "Constrained Baseline",
+    "pts_gap_kinds_ms": [
+      40
+    ],
+    "size_bytes": 20166,
+    "stored_height": 360,
+    "stored_width": 640,
+    "video_streams": 1
+  },
+  "size_exact_100mb.mp4": {
+    "audio_streams": 0,
+    "average_fps": 25.0,
+    "codec": "h264",
+    "container_duration_ms": 12000,
+    "decoded_frames": 300,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 11960,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p",
+    "profile": "Constrained Baseline",
+    "pts_gap_kinds_ms": [
+      40
+    ],
+    "size_bytes": 100000000,
+    "stored_height": 640,
+    "stored_width": 360,
+    "video_streams": 1
+  },
+  "size_over_100mb.mp4": {
+    "audio_streams": 0,
+    "average_fps": 25.0,
+    "codec": "h264",
+    "container_duration_ms": 12000,
+    "decoded_frames": 300,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 11960,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p",
+    "profile": "Constrained Baseline",
+    "pts_gap_kinds_ms": [
+      40
+    ],
+    "size_bytes": 100000001,
+    "stored_height": 640,
+    "stored_width": 360,
+    "video_streams": 1
+  },
+  "truncated.mp4": {
+    "error": "InvalidDataError",
+    "size_bytes": 14214
+  },
+  "vfr_h264_8s.mp4": {
+    "audio_streams": 0,
+    "average_fps": 24.286,
+    "codec": "h264",
+    "container_duration_ms": 8400,
+    "decoded_frames": 204,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 8360,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p",
+    "profile": "Constrained Baseline",
+    "pts_gap_kinds_ms": [
+      40,
+      80,
+      240
+    ],
+    "size_bytes": 10306,
+    "stored_height": 180,
+    "stored_width": 320,
+    "video_streams": 1
+  },
+  "with_audio_h264_10s.mp4": {
+    "audio_streams": 1,
+    "average_fps": 25.0,
+    "codec": "h264",
+    "container_duration_ms": 10000,
+    "decoded_frames": 250,
+    "demuxer": "mov,mp4,m4a,3gp,3g2,mj2",
+    "display_rotation_deg": 0,
+    "first_pts_ms": 0,
+    "last_pts_ms": 9960,
+    "major_brand": "isom",
+    "pix_fmt": "yuv420p",
+    "profile": "Constrained Baseline",
+    "pts_gap_kinds_ms": [
+      40
+    ],
+    "size_bytes": 24020,
+    "stored_height": 180,
+    "stored_width": 320,
+    "video_streams": 1
+  }
+}
