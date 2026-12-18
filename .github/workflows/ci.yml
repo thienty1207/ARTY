@@ -128,7 +128,7 @@ jobs:
       - run: flutter --version
       - run: flutter pub get --enforce-lockfile
       - name: Formatting (generated localization files excluded)
-        run: dart format --output=none --set-exit-if-changed lib/main.dart lib/app.dart lib/core lib/features lib/shared test tool
+        run: dart format --output=none --set-exit-if-changed lib/main.dart lib/app.dart lib/core lib/features lib/shared lib/platform test tool integration_test test_driver
       - run: flutter analyze
       - run: flutter test
       - name: Build web, debug (the preview) and release

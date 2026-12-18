@@ -16,8 +16,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTagline => 'Master the art of football.';
 
   @override
-  String get homeFoundationNote =>
-      'Foundation shell. Features arrive with later specifications.';
+  String get homeNewAnalysis => 'New analysis';
+
+  @override
+  String get homeNewAnalysisBody =>
+      'Choose two short clips of the same skill: yours and a reference. Everything stays on this phone.';
 
   @override
   String get notFoundTitle => 'Page not found';
@@ -62,4 +65,364 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get viTitle => 'New analysis';
+
+  @override
+  String get viSkillLabel => 'Skill';
+
+  @override
+  String get viSkillShooting => 'Basic shooting';
+
+  @override
+  String get viFootLabel => 'Dominant foot';
+
+  @override
+  String get viFootLeft => 'Left';
+
+  @override
+  String get viFootRight => 'Right';
+
+  @override
+  String get viGuideTitle => 'Before you choose a clip';
+
+  @override
+  String viGuideBody(int minSeconds, int maxSeconds, int limitSeconds) {
+    return 'Use a short clip of $minSeconds–$maxSeconds seconds (at most $limitSeconds). One person, the whole body in view from head to feet, good light, and a similar camera angle in both clips.';
+  }
+
+  @override
+  String get viYourVideo => 'Your video';
+
+  @override
+  String get viReferenceVideo => 'Reference video';
+
+  @override
+  String get viYourVideoHint => 'A clip of you doing the skill.';
+
+  @override
+  String get viReferenceHint =>
+      'A clip of the technique you want to compare with. Only use a clip you have the right to use.';
+
+  @override
+  String get viChoose => 'Choose video';
+
+  @override
+  String get viReplace => 'Replace';
+
+  @override
+  String get viRemove => 'Remove';
+
+  @override
+  String get viPreview => 'Preview';
+
+  @override
+  String get viDismiss => 'Dismiss';
+
+  @override
+  String get viPicking => 'Waiting for the picker…';
+
+  @override
+  String get viReading => 'Checking the video…';
+
+  @override
+  String get viMeasuring => 'Checking brightness…';
+
+  @override
+  String viDurationSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String viSizeMegabytes(String megabytes) {
+    return '$megabytes MB';
+  }
+
+  @override
+  String get viPortrait => 'portrait';
+
+  @override
+  String get viLandscape => 'landscape';
+
+  @override
+  String get viStatusChecked => 'Video checked';
+
+  @override
+  String get viStatusRejected => 'Can\'t be used';
+
+  @override
+  String get viStatusNeedsAnswers => 'Needs your answers';
+
+  @override
+  String get viStatusNeedsAttention => 'Needs attention';
+
+  @override
+  String get viStatusReadyClip => 'Ready';
+
+  @override
+  String viThumbnailLabel(String clip, String duration) {
+    return '$clip: thumbnail, $duration';
+  }
+
+  @override
+  String get viRejEmptyFile => 'The file is empty. Choose a different video.';
+
+  @override
+  String get viRejNotAVideo =>
+      'This file is not a video ARTY can read. Choose an MP4 or MOV recorded on your phone.';
+
+  @override
+  String get viRejUnreadable =>
+      'This video could not be opened. It may be damaged or use a format this phone cannot play. Try another video.';
+
+  @override
+  String get viRejCorruptFile =>
+      'The video file looks damaged or incomplete. Copy it again or choose another one.';
+
+  @override
+  String get viRejAccessDenied =>
+      'ARTY cannot access this file. Choose it again from the picker.';
+
+  @override
+  String get viRejTimedOut =>
+      'Reading the video took too long. Try again, or choose a shorter clip.';
+
+  @override
+  String get viRejNoVideoTrack =>
+      'This file has sound but no picture. Choose a video.';
+
+  @override
+  String get viRejDurationUnreadable =>
+      'The length of this video cannot be read. Choose a different video.';
+
+  @override
+  String get viRejDurationInvalid =>
+      'This video has no valid length. Choose a different video.';
+
+  @override
+  String viRejDurationExceeded(
+    int limitSeconds,
+    int minSeconds,
+    int maxSeconds,
+  ) {
+    return 'This video is longer than $limitSeconds seconds. Trim it to $limitSeconds seconds or less, ideally $minSeconds–$maxSeconds seconds.';
+  }
+
+  @override
+  String viRejSizeExceeded(int limitMegabytes) {
+    return 'This video is larger than $limitMegabytes MB. Choose a shorter or lower-quality recording.';
+  }
+
+  @override
+  String get viRejDimensionsUnreadable =>
+      'The picture size of this video cannot be read. Choose a different video.';
+
+  @override
+  String get viRejContainerUnsupported =>
+      'ARTY accepts MP4 and MOV videos only. Choose one of those.';
+
+  @override
+  String get viRejCodecUnsupported =>
+      'This phone cannot play this video format. Record again in a standard format (H.264 or HEVC) or choose another video.';
+
+  @override
+  String viFlagShorter(int minSeconds) {
+    return 'Shorter than $minSeconds seconds: a very short clip gives less to compare.';
+  }
+
+  @override
+  String viFlagLonger(int maxSeconds) {
+    return 'Longer than $maxSeconds seconds: a clip of a single attempt compares better.';
+  }
+
+  @override
+  String get viFlagDecodeUnknown =>
+      'ARTY could not confirm that this phone can play the video format.';
+
+  @override
+  String get viFlagLowLightMeasured =>
+      'The picture looks dark. Film in better light if you can.';
+
+  @override
+  String get viFlagLowLightReported =>
+      'You said the light is not good enough. Film in better light if you can.';
+
+  @override
+  String get viFlagNotFullBody =>
+      'You said the whole body is not visible. Choose or film a clip that shows head to feet for the whole movement.';
+
+  @override
+  String get viFlagFullBodyUnsure =>
+      'You are not sure the whole body is visible. Watch the clip again, or choose one that shows head to feet.';
+
+  @override
+  String get viFlagNotSinglePerson =>
+      'You said more than one person is in the clip. Use a clip with only you or only the person you want to compare.';
+
+  @override
+  String get viFlagSinglePersonUnsure =>
+      'You are not sure only one person is in the clip. Watch it again, or choose another.';
+
+  @override
+  String get viFlagAngleMismatch =>
+      'You said the two clips were filmed from different angles. Comparison works best when both are filmed from a similar angle, for example both from the side.';
+
+  @override
+  String get viFlagAngleUnsure =>
+      'You are not sure the two angles are similar. Comparison works best from a similar angle.';
+
+  @override
+  String get viSourceMeasured => 'Measured';
+
+  @override
+  String get viSourceReported => 'You reported';
+
+  @override
+  String get viSourceUnknown => 'Unknown';
+
+  @override
+  String get viQuestionsIntro =>
+      'Watch the clip, then answer. ARTY does not check these yet: your answers are recorded as yours.';
+
+  @override
+  String get viQSinglePerson => 'Is only one person in the clip?';
+
+  @override
+  String get viQFullBody =>
+      'Is the whole body visible, head to feet, during the whole movement, with nothing blocking it?';
+
+  @override
+  String get viQLighting => 'Is there enough light to see the body clearly?';
+
+  @override
+  String get viQAngle => 'Were both clips filmed from a similar angle?';
+
+  @override
+  String get viYes => 'Yes';
+
+  @override
+  String get viNo => 'No';
+
+  @override
+  String get viUnsure => 'Not sure';
+
+  @override
+  String get viRightsHeadlinePersonal => 'Use your own video';
+
+  @override
+  String get viRightsHeadlineReference => 'Use a reference video';
+
+  @override
+  String get viRightsCheckboxPersonal =>
+      'I appear in this video, or the people in it allowed me to use it, and I may use it in ARTY.';
+
+  @override
+  String get viRightsCheckboxReference =>
+      'I have the right to use this reference video for my own training analysis.';
+
+  @override
+  String get viRightsNote =>
+      'The video stays on this phone. Nothing is uploaded.';
+
+  @override
+  String get viRightsContinue => 'Continue';
+
+  @override
+  String get viRightsCancel => 'Cancel';
+
+  @override
+  String get viRightsConfirmed => 'Rights confirmed';
+
+  @override
+  String get viRightsMissing => 'Rights not confirmed';
+
+  @override
+  String get viRightsConfirmAction => 'Confirm rights';
+
+  @override
+  String get viConsentTitle => 'Analysis on this phone';
+
+  @override
+  String get viConsentBody =>
+      'Allow ARTY to analyse these clips on this phone, for example to measure how bright they are. Nothing is uploaded or sent to anyone. You can withdraw this at any time.';
+
+  @override
+  String get viConsentCheckbox =>
+      'I allow ARTY to analyse my clips on this phone.';
+
+  @override
+  String get viPrepare => 'Prepare for analysis';
+
+  @override
+  String get viBlockersTitle => 'Still needed';
+
+  @override
+  String viBlockerClipMissing(Object clip) {
+    return '$clip: choose a video.';
+  }
+
+  @override
+  String viBlockerClipRejected(Object clip) {
+    return '$clip: this video can\'t be used. Replace it.';
+  }
+
+  @override
+  String viBlockerRights(Object clip) {
+    return '$clip: confirm you have the right to use it.';
+  }
+
+  @override
+  String viBlockerAnswers(Object clip) {
+    return '$clip: answer the questions.';
+  }
+
+  @override
+  String viBlockerSinglePerson(Object clip) {
+    return '$clip: it must show exactly one person.';
+  }
+
+  @override
+  String viBlockerFullBody(Object clip) {
+    return '$clip: it must show the whole body, head to feet. Choose or film another clip.';
+  }
+
+  @override
+  String get viBlockerConsent => 'Allow analysis on this phone.';
+
+  @override
+  String get viBlockerFoot => 'Choose your dominant foot.';
+
+  @override
+  String get viBlockerAngle => 'Say whether both clips have a similar angle.';
+
+  @override
+  String get viBlockerChecks => 'Wait for the checks to finish.';
+
+  @override
+  String get viReadyTitle => 'Videos ready';
+
+  @override
+  String get viReadyBody =>
+      'Both clips are checked and prepared on this phone. Analysis is not available in this version yet. Nothing was uploaded.';
+
+  @override
+  String viPreviewTitle(String clip) {
+    return '$clip: preview';
+  }
+
+  @override
+  String get viPlay => 'Play';
+
+  @override
+  String get viPause => 'Pause';
+
+  @override
+  String get viClose => 'Close';
+
+  @override
+  String get viPreviewError => 'This video could not be played here.';
+
+  @override
+  String get viPreviewLoading => 'Opening the video…';
 }

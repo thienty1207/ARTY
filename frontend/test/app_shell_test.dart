@@ -12,13 +12,13 @@ void main() {
     await pumpArty(tester);
     expect(find.text('ARTY'), findsOneWidget);
     expect(find.text('Master the art of football.'), findsOneWidget);
-    expect(find.textContaining('Foundation shell'), findsOneWidget);
+    expect(find.textContaining('Choose two short clips'), findsOneWidget);
   });
 
   testWidgets('follows the platform locale: Vietnamese', (tester) async {
     await pumpArty(tester, locale: const Locale('vi'));
     expect(find.text('Làm chủ nghệ thuật bóng đá.'), findsOneWidget);
-    expect(find.textContaining('Khung nền tảng'), findsOneWidget);
+    expect(find.textContaining('Chọn hai clip ngắn'), findsOneWidget);
   });
 
   testWidgets('an unsupported locale falls back to English', (tester) async {

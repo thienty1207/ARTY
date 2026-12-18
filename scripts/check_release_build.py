@@ -37,6 +37,8 @@ DEBUG_ONLY_MARKERS = (
     "No LAN address was passed",  # gallery LAN card
     "DevicePreview",  # package symbols and messages
     "device_preview",  # package name in assets and messages
+    "preview-session",  # S002 synthetic Video Input session id (video_input_scenarios)
+    "Video input (SPEC-002)",  # S002 gallery section
 )
 POSITIVE_CONTROL = "Master the art of football."  # product string that must survive in release
 TEXT_SUFFIXES = {".js", ".html", ".json", ".map", ".txt", ".css", ".wasm"}

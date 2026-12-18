@@ -2,10 +2,10 @@ import 'package:arty/core/preview/preview_config.dart';
 import 'package:arty/core/theme/app_theme.dart';
 import 'package:arty/features/preview/preview_entry.dart';
 import 'package:arty/l10n/generated/app_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// S001 app shell: the brand and a note that features arrive later. No product action exists yet,
-/// so none is shown (DESIGN.md §3: no dead buttons). In debug builds a link opens the gallery.
+/// Home: the brand, one real action (a new analysis) and, in debug builds, a link to the gallery.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -45,16 +45,17 @@ class HomeScreen extends StatelessWidget {
                         const SizedBox(height: Space.s),
                         Text(l10n.homeTagline, style: text.headlineSmall),
                         const SizedBox(height: Space.xl),
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(Space.l),
-                            child: Text(
-                              l10n.homeFoundationNote,
-                              style: text.bodyLarge?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
+                        Text(
+                          l10n.homeNewAnalysisBody,
+                          style: text.bodyLarge?.copyWith(
+                            color: scheme.onSurfaceVariant,
                           ),
+                        ),
+                        const SizedBox(height: Space.l),
+                        FilledButton.icon(
+                          onPressed: () => context.push('/analysis/new'),
+                          icon: const Icon(Icons.add),
+                          label: Text(l10n.homeNewAnalysis),
                         ),
                         if (kPreviewEnabled) ...[
                           const SizedBox(height: Space.xl),

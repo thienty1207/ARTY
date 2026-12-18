@@ -1,5 +1,7 @@
 import 'package:arty/app.dart';
+import 'package:arty/core/router/app_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +13,9 @@ Future<void> pumpArty(
   Brightness brightness = Brightness.light,
   Size size = const Size(390, 844),
   double textScale = 1.0,
+  bool settle = true,
+  String route = '/',
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
@@ -24,6 +29,20 @@ Future<void> pumpArty(
     tester.platformDispatcher.clearPlatformBrightnessTestValue();
     tester.platformDispatcher.clearTextScaleFactorTestValue();
   });
-  await tester.pumpWidget(const ProviderScope(child: ArtyApp()));
-  await tester.pumpAndSettle();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        if (route != '/')
+          routerProvider.overrideWithValue(buildRouter(initialLocation: route)),
+        ...overrides,
+      ],
+      child: const ArtyApp(),
+    ),
+  );
+  // Screens with a running progress indicator never settle; give them a few frames instead.
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(milliseconds: 600));
+  }
 }

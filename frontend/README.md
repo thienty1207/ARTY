@@ -1,6 +1,6 @@
 # ARTY frontend
 
-Flutter/Dart app for iOS and Android. SPEC-001 added only the **app shell** and the **development UI Preview**; product features arrive with later SPECs. Architecture: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md). Design tokens: [../docs/DESIGN.md](../docs/DESIGN.md). Preview and review rules: [../docs/UI-REVIEW.md](../docs/UI-REVIEW.md). Progress: [../docs/STATUS.md](../docs/STATUS.md).
+Flutter/Dart app for iOS and Android. SPEC-001 added the **app shell** and the **development UI Preview**; SPEC-002 added **Video Input** (two local clips, rights and processing consent, technical and quality checks, a versioned local manifest). Other product features arrive with later SPECs. Architecture: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md). Design tokens: [../docs/DESIGN.md](../docs/DESIGN.md). Preview and review rules: [../docs/UI-REVIEW.md](../docs/UI-REVIEW.md). Progress: [../docs/STATUS.md](../docs/STATUS.md).
 
 Verified with Flutter stable 3.50.3 / Dart 3.14.3 on Windows 11 and on `ubuntu-latest` in CI. Stack: Riverpod, go_router, `intl` (English and Vietnamese ARB files). Dio and Drift are not added yet because nothing uses them. No Firebase, no secrets, no WebView.
 
@@ -12,6 +12,9 @@ Verified with Flutter stable 3.50.3 / Dart 3.14.3 on Windows 11 and on `ubuntu-l
 | `lib/core/` | Theme tokens, router, `kPreviewEnabled` switch |
 | `lib/shared/widgets/` | `StateView`: shared loading, empty, error and success states |
 | `lib/features/shell/` | The app shell home screen |
+| `lib/features/video_input/` | SPEC-002 Video Input: `domain/` (pure Dart: limits, validation, session, manifest), `application/` (Riverpod controller, ports, providers), `data/` (image_picker, video_player and cleanup adapters), `presentation/` (screen, cards, sheets) |
+| `lib/platform/`, `pigeons/` | Android native media probe: Pigeon definition and generated Dart; the Kotlin side is in `android/app/src/main/kotlin/app/arty/arty/` (`MediaProbeHandler.kt`) |
+| `integration_test/`, `test_driver/` | Tests that run on a real Android device or emulator (`android_probe_test.dart`, `video_input_flow_test.dart`) and the driver that saves their screenshots |
 | `lib/features/preview/` | **Debug only**: toolbar, screen gallery, synthetic states, Hot Reload probe, LAN QR card |
 | `lib/l10n/` | `app_en.arb`, `app_vi.arb`; generated code in `lib/l10n/generated/` (run `flutter gen-l10n` after editing the ARB files) |
 | `third_party/device_preview/` | Vendored `device_preview` 3.0.0 with a one-line fix for Flutter 3.50; see its `PATCH.md` for the reason and when to remove it |
@@ -26,10 +29,12 @@ Run from this folder (`frontend/`) with `flutter` on `PATH`.
 | Install dependencies | `flutter pub get` |
 | Analyze | `flutter analyze` |
 | Test | `flutter test` |
-| Format check (generated l10n excluded) | `dart format --output=none --set-exit-if-changed lib/main.dart lib/app.dart lib/core lib/features lib/shared test tool` |
+| Format check (generated l10n excluded) | `dart format --output=none --set-exit-if-changed lib/main.dart lib/app.dart lib/core lib/features lib/shared lib/platform test tool integration_test test_driver` |
 | Build web, debug (with the preview) | `flutter build web --debug --output build/web-debug` |
 | Build web, release | `flutter build web --release --output build/web-release` |
 | Check that the release has no preview code | `python ../scripts/check_release_build.py --release build/web-release --debug build/web-debug` |
+| Android debug APK | `flutter build apk --debug` |
+| Regenerate the native bridge after editing `pigeons/media_probe.dart` | `dart run pigeon --input pigeons/media_probe.dart` |
 
 ## UI Preview in Brave
 
@@ -67,3 +72,23 @@ The preview exists only in debug builds. Everything in `lib/features/preview/` i
 ## Known limits
 
 Only the web build is verified; APK and iOS builds are not part of CI yet (iOS needs macOS and signing). The Inter font is not bundled yet, so the default font is used. The toolbar button (debug only) covers a small part of the top-right corner of the screen.
+
+## Video Input (SPEC-002)
+
+Route `/analysis/new` (Home → **New analysis**). Everything runs on the device: no backend, no network, no upload.
+
+- **Limits** (`lib/features/video_input/domain/video_input_limits.dart`, approved by the Owner): per clip, at most 60 000 ms and 100 000 000 bytes (both inclusive; over the limit is rejected), recommended 10–30 s (advice only), exactly two clips, skill `shooting_basic`.
+- **Sources**: existing videos chosen with the system picker (`image_picker`). No camera, microphone, URL or cloud import.
+- **Android** reads clips with a native Kotlin probe (MediaExtractor, MediaMetadataRetriever, MediaCodecList). **Web and iOS** fall back to `video_player`, which only knows duration, picture size and file size (codec, container, frame rate, rotation, brightness and thumbnail stay unknown). There is no iOS native probe yet.
+- **Manifest** v1: `tests/contract/video_manifest.v1.example.json`. It never contains a path, a file name, a thumbnail or media.
+- **Android emulator tests** need the synthetic fixtures. Generate them (see the header of `tests/fixtures/video/generate_fixtures.py`), then run the helper in a second terminal before the test and run the test with `flutter drive`:
+
+```powershell
+# repository root, second terminal
+scripts\s002_android_fixtures.ps1 -Device emulator-5554 -WaitForApp 900
+# frontend/
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/video_input_flow_test.dart -d emulator-5554
+flutter test integration_test/android_probe_test.dart -d emulator-5554
+```
+
+`android/gradle.properties` sets `kotlin.incremental=false`: when the project and the pub cache are on different drives on Windows, Kotlin's incremental compiler fails for the image_picker and video_player plugins. The cost is slower Kotlin builds.

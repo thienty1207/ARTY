@@ -3,6 +3,7 @@ import 'package:arty/core/theme/app_theme.dart';
 import 'package:arty/features/preview/preview_routes.dart';
 import 'package:arty/features/preview/preview_scenarios.dart';
 import 'package:arty/features/preview/preview_strings.dart';
+import 'package:arty/features/preview/video_input_scenarios.dart';
 import 'package:arty/features/preview/qr_view.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +43,19 @@ class PreviewGalleryScreen extends StatelessWidget {
                 PreviewScenario.error => Icons.error_outline,
                 PreviewScenario.success => Icons.check_circle_outline,
               }, () => context.go(previewStatePath(scenario))),
+            const SizedBox(height: Space.l),
+            _Section(strings.sectionVideoInput),
+            _Tile(
+              strings.tileRealVideoInput,
+              Icons.video_library_outlined,
+              () => context.go('/analysis/new'),
+            ),
+            for (final scenario in VideoInputScenario.values)
+              _Tile(
+                strings.videoInputScenario(scenario),
+                Icons.movie_filter_outlined,
+                () => context.go(previewVideoInputPath(scenario)),
+              ),
             const SizedBox(height: Space.l),
             _Section(strings.sectionTools),
             _Tile(

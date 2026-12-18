@@ -1,4 +1,5 @@
 import 'package:arty/features/preview/preview_scenarios.dart';
+import 'package:arty/features/preview/video_input_scenarios.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Copy for the debug-only preview tools, in English and Vietnamese like the rest of the app
@@ -62,6 +63,56 @@ class PreviewStrings {
   };
   String stateTitle(PreviewScenario scenario) =>
       '${_t('State', 'Trạng thái')} · ${scenarioName(scenario)}';
+
+  // Video Input (S002)
+  String get sectionVideoInput =>
+      _t('Video input (SPEC-002)', 'Nhập video (SPEC-002)');
+  String get tileRealVideoInput => _t(
+    'Real screen (real picker and probe)',
+    'Màn hình thật (picker và probe thật)',
+  );
+  String videoInputScenario(VideoInputScenario s) => switch (s) {
+    VideoInputScenario.empty => _t('Empty', 'Trống'),
+    VideoInputScenario.picking => _t('Waiting for picker', 'Đang chờ picker'),
+    VideoInputScenario.validating => _t(
+      'Checking a video',
+      'Đang kiểm tra video',
+    ),
+    VideoInputScenario.oneClipNeedsAnswers => _t(
+      'One clip, answers needed',
+      'Một clip, cần trả lời',
+    ),
+    VideoInputScenario.invalidFile => _t('Not a video', 'Không phải video'),
+    VideoInputScenario.unsupportedCodec => _t(
+      'Unsupported codec',
+      'Codec không hỗ trợ',
+    ),
+    VideoInputScenario.durationExceeded => _t(
+      'Too long (> 60 s)',
+      'Quá dài (> 60 giây)',
+    ),
+    VideoInputScenario.sizeExceeded => _t(
+      'Too large (> 100 MB)',
+      'Quá lớn (> 100 MB)',
+    ),
+    VideoInputScenario.permissionDenied => _t(
+      'Access denied',
+      'Không truy cập được tệp',
+    ),
+    VideoInputScenario.fullBodyWarning => _t(
+      'Full body not visible',
+      'Không thấy đủ cơ thể',
+    ),
+    VideoInputScenario.lowLightWarning => _t(
+      'Low light warning',
+      'Cảnh báo thiếu sáng',
+    ),
+    VideoInputScenario.missingConsent => _t(
+      'Consent missing',
+      'Thiếu đồng ý xử lý',
+    ),
+    VideoInputScenario.ready => _t('Ready', 'Sẵn sàng'),
+  };
 
   // Probe
   String get probeTitle => _t('State probe', 'Kiểm tra state');

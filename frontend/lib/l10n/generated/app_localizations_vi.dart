@@ -16,8 +16,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTagline => 'Làm chủ nghệ thuật bóng đá.';
 
   @override
-  String get homeFoundationNote =>
-      'Khung nền tảng. Các tính năng sẽ có ở những SPEC sau.';
+  String get homeNewAnalysis => 'Phân tích mới';
+
+  @override
+  String get homeNewAnalysisBody =>
+      'Chọn hai clip ngắn cùng một kỹ thuật: clip của bạn và clip tham chiếu. Mọi thứ giữ trên điện thoại này.';
 
   @override
   String get notFoundTitle => 'Không tìm thấy trang';
@@ -61,4 +64,365 @@ class AppLocalizationsVi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get viTitle => 'Phân tích mới';
+
+  @override
+  String get viSkillLabel => 'Kỹ thuật';
+
+  @override
+  String get viSkillShooting => 'Dứt điểm cơ bản';
+
+  @override
+  String get viFootLabel => 'Chân thuận';
+
+  @override
+  String get viFootLeft => 'Trái';
+
+  @override
+  String get viFootRight => 'Phải';
+
+  @override
+  String get viGuideTitle => 'Trước khi chọn clip';
+
+  @override
+  String viGuideBody(int minSeconds, int maxSeconds, int limitSeconds) {
+    return 'Dùng clip ngắn $minSeconds–$maxSeconds giây (tối đa $limitSeconds giây). Chỉ một người, thấy cả cơ thể từ đầu đến chân, đủ sáng và góc quay hai clip tương tự nhau.';
+  }
+
+  @override
+  String get viYourVideo => 'Video của bạn';
+
+  @override
+  String get viReferenceVideo => 'Video tham chiếu';
+
+  @override
+  String get viYourVideoHint => 'Clip bạn thực hiện kỹ thuật.';
+
+  @override
+  String get viReferenceHint =>
+      'Clip kỹ thuật bạn muốn so sánh. Chỉ dùng clip bạn có quyền sử dụng.';
+
+  @override
+  String get viChoose => 'Chọn video';
+
+  @override
+  String get viReplace => 'Thay';
+
+  @override
+  String get viRemove => 'Xóa';
+
+  @override
+  String get viPreview => 'Xem trước';
+
+  @override
+  String get viDismiss => 'Đóng thông báo';
+
+  @override
+  String get viPicking => 'Đang chờ trình chọn video…';
+
+  @override
+  String get viReading => 'Đang kiểm tra video…';
+
+  @override
+  String get viMeasuring => 'Đang kiểm tra độ sáng…';
+
+  @override
+  String viDurationSeconds(String seconds) {
+    return '$seconds giây';
+  }
+
+  @override
+  String viSizeMegabytes(String megabytes) {
+    return '$megabytes MB';
+  }
+
+  @override
+  String get viPortrait => 'dọc';
+
+  @override
+  String get viLandscape => 'ngang';
+
+  @override
+  String get viStatusChecked => 'Đã kiểm tra video';
+
+  @override
+  String get viStatusRejected => 'Không dùng được';
+
+  @override
+  String get viStatusNeedsAnswers => 'Cần bạn trả lời';
+
+  @override
+  String get viStatusNeedsAttention => 'Cần chú ý';
+
+  @override
+  String get viStatusReadyClip => 'Sẵn sàng';
+
+  @override
+  String viThumbnailLabel(String clip, String duration) {
+    return '$clip: ảnh thu nhỏ, $duration';
+  }
+
+  @override
+  String get viRejEmptyFile => 'Tệp trống. Hãy chọn video khác.';
+
+  @override
+  String get viRejNotAVideo =>
+      'Tệp này không phải video mà ARTY đọc được. Hãy chọn video MP4 hoặc MOV quay bằng điện thoại.';
+
+  @override
+  String get viRejUnreadable =>
+      'Không mở được video này. Có thể tệp bị hỏng hoặc định dạng điện thoại không phát được. Hãy thử video khác.';
+
+  @override
+  String get viRejCorruptFile =>
+      'Tệp video có vẻ bị hỏng hoặc chưa đầy đủ. Hãy sao chép lại hoặc chọn video khác.';
+
+  @override
+  String get viRejAccessDenied =>
+      'ARTY không truy cập được tệp này. Hãy chọn lại từ trình chọn video.';
+
+  @override
+  String get viRejTimedOut =>
+      'Đọc video mất quá nhiều thời gian. Hãy thử lại hoặc chọn clip ngắn hơn.';
+
+  @override
+  String get viRejNoVideoTrack =>
+      'Tệp này có tiếng nhưng không có hình. Hãy chọn một video.';
+
+  @override
+  String get viRejDurationUnreadable =>
+      'Không đọc được độ dài video này. Hãy chọn video khác.';
+
+  @override
+  String get viRejDurationInvalid =>
+      'Video này không có độ dài hợp lệ. Hãy chọn video khác.';
+
+  @override
+  String viRejDurationExceeded(
+    int limitSeconds,
+    int minSeconds,
+    int maxSeconds,
+  ) {
+    return 'Video dài hơn $limitSeconds giây. Hãy cắt còn tối đa $limitSeconds giây, tốt nhất $minSeconds–$maxSeconds giây.';
+  }
+
+  @override
+  String viRejSizeExceeded(int limitMegabytes) {
+    return 'Video lớn hơn $limitMegabytes MB. Hãy chọn bản quay ngắn hơn hoặc chất lượng thấp hơn.';
+  }
+
+  @override
+  String get viRejDimensionsUnreadable =>
+      'Không đọc được kích thước hình của video này. Hãy chọn video khác.';
+
+  @override
+  String get viRejContainerUnsupported =>
+      'ARTY chỉ nhận video MP4 và MOV. Hãy chọn một trong hai loại đó.';
+
+  @override
+  String get viRejCodecUnsupported =>
+      'Điện thoại này không phát được định dạng video này. Hãy quay lại bằng định dạng phổ biến (H.264 hoặc HEVC) hoặc chọn video khác.';
+
+  @override
+  String viFlagShorter(int minSeconds) {
+    return 'Ngắn hơn $minSeconds giây: clip quá ngắn cho ít dữ liệu để so sánh.';
+  }
+
+  @override
+  String viFlagLonger(int maxSeconds) {
+    return 'Dài hơn $maxSeconds giây: clip chỉ một lần thực hiện sẽ so sánh tốt hơn.';
+  }
+
+  @override
+  String get viFlagDecodeUnknown =>
+      'ARTY chưa xác nhận được điện thoại này phát được định dạng video.';
+
+  @override
+  String get viFlagLowLightMeasured =>
+      'Hình ảnh có vẻ tối. Hãy quay ở nơi sáng hơn nếu có thể.';
+
+  @override
+  String get viFlagLowLightReported =>
+      'Bạn cho biết ánh sáng chưa đủ. Hãy quay ở nơi sáng hơn nếu có thể.';
+
+  @override
+  String get viFlagNotFullBody =>
+      'Bạn cho biết không thấy đủ cả cơ thể. Hãy chọn hoặc quay clip thấy từ đầu đến chân trong suốt động tác.';
+
+  @override
+  String get viFlagFullBodyUnsure =>
+      'Bạn chưa chắc thấy đủ cả cơ thể. Hãy xem lại clip hoặc chọn clip thấy từ đầu đến chân.';
+
+  @override
+  String get viFlagNotSinglePerson =>
+      'Bạn cho biết có hơn một người trong clip. Hãy dùng clip chỉ có bạn hoặc chỉ có người bạn muốn so sánh.';
+
+  @override
+  String get viFlagSinglePersonUnsure =>
+      'Bạn chưa chắc chỉ có một người trong clip. Hãy xem lại hoặc chọn clip khác.';
+
+  @override
+  String get viFlagAngleMismatch =>
+      'Bạn cho biết hai clip quay từ góc khác nhau. So sánh tốt nhất khi hai clip có góc quay tương tự, ví dụ cùng quay từ bên hông.';
+
+  @override
+  String get viFlagAngleUnsure =>
+      'Bạn chưa chắc hai góc quay tương tự nhau. So sánh tốt nhất khi góc quay tương tự.';
+
+  @override
+  String get viSourceMeasured => 'Đo được';
+
+  @override
+  String get viSourceReported => 'Bạn cho biết';
+
+  @override
+  String get viSourceUnknown => 'Chưa rõ';
+
+  @override
+  String get viQuestionsIntro =>
+      'Hãy xem clip rồi trả lời. ARTY chưa tự kiểm tra các mục này: câu trả lời được ghi nhận là của bạn.';
+
+  @override
+  String get viQSinglePerson => 'Trong clip chỉ có một người?';
+
+  @override
+  String get viQFullBody =>
+      'Thấy cả cơ thể từ đầu đến chân trong suốt động tác, không bị che khuất?';
+
+  @override
+  String get viQLighting => 'Đủ sáng để nhìn rõ cơ thể?';
+
+  @override
+  String get viQAngle => 'Hai clip được quay từ góc tương tự nhau?';
+
+  @override
+  String get viYes => 'Có';
+
+  @override
+  String get viNo => 'Không';
+
+  @override
+  String get viUnsure => 'Không chắc';
+
+  @override
+  String get viRightsHeadlinePersonal => 'Dùng video của chính bạn';
+
+  @override
+  String get viRightsHeadlineReference => 'Dùng video tham chiếu';
+
+  @override
+  String get viRightsCheckboxPersonal =>
+      'Tôi xuất hiện trong video này, hoặc những người trong video đã cho phép, và tôi được dùng nó trong ARTY.';
+
+  @override
+  String get viRightsCheckboxReference =>
+      'Tôi có quyền sử dụng video tham chiếu này để phân tích luyện tập của riêng tôi.';
+
+  @override
+  String get viRightsNote =>
+      'Video ở lại trên điện thoại này. Không có gì được tải lên.';
+
+  @override
+  String get viRightsContinue => 'Tiếp tục';
+
+  @override
+  String get viRightsCancel => 'Hủy';
+
+  @override
+  String get viRightsConfirmed => 'Đã xác nhận quyền';
+
+  @override
+  String get viRightsMissing => 'Chưa xác nhận quyền';
+
+  @override
+  String get viRightsConfirmAction => 'Xác nhận quyền';
+
+  @override
+  String get viConsentTitle => 'Phân tích trên điện thoại này';
+
+  @override
+  String get viConsentBody =>
+      'Cho phép ARTY phân tích các clip này trên điện thoại, ví dụ đo độ sáng. Không có gì được tải lên hay gửi cho ai. Bạn có thể rút lại bất cứ lúc nào.';
+
+  @override
+  String get viConsentCheckbox =>
+      'Tôi cho phép ARTY phân tích clip của tôi trên điện thoại này.';
+
+  @override
+  String get viPrepare => 'Chuẩn bị để phân tích';
+
+  @override
+  String get viBlockersTitle => 'Còn thiếu';
+
+  @override
+  String viBlockerClipMissing(Object clip) {
+    return '$clip: hãy chọn một video.';
+  }
+
+  @override
+  String viBlockerClipRejected(Object clip) {
+    return '$clip: video này không dùng được. Hãy thay video khác.';
+  }
+
+  @override
+  String viBlockerRights(Object clip) {
+    return '$clip: hãy xác nhận bạn có quyền sử dụng.';
+  }
+
+  @override
+  String viBlockerAnswers(Object clip) {
+    return '$clip: hãy trả lời các câu hỏi.';
+  }
+
+  @override
+  String viBlockerSinglePerson(Object clip) {
+    return '$clip: phải có đúng một người.';
+  }
+
+  @override
+  String viBlockerFullBody(Object clip) {
+    return '$clip: phải thấy cả cơ thể từ đầu đến chân. Hãy chọn hoặc quay clip khác.';
+  }
+
+  @override
+  String get viBlockerConsent => 'Hãy cho phép phân tích trên điện thoại này.';
+
+  @override
+  String get viBlockerFoot => 'Hãy chọn chân thuận.';
+
+  @override
+  String get viBlockerAngle =>
+      'Hãy cho biết hai clip có góc quay tương tự không.';
+
+  @override
+  String get viBlockerChecks => 'Hãy chờ các bước kiểm tra hoàn tất.';
+
+  @override
+  String get viReadyTitle => 'Video đã sẵn sàng';
+
+  @override
+  String get viReadyBody =>
+      'Cả hai clip đã được kiểm tra và chuẩn bị trên điện thoại này. Phiên bản này chưa có bước phân tích. Không có gì được tải lên.';
+
+  @override
+  String viPreviewTitle(String clip) {
+    return '$clip: xem trước';
+  }
+
+  @override
+  String get viPlay => 'Phát';
+
+  @override
+  String get viPause => 'Tạm dừng';
+
+  @override
+  String get viClose => 'Đóng';
+
+  @override
+  String get viPreviewError => 'Không phát được video này ở đây.';
+
+  @override
+  String get viPreviewLoading => 'Đang mở video…';
 }

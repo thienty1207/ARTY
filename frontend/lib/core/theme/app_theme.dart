@@ -36,6 +36,10 @@ class ArtyColors {
     border: Color(0xFF344454),
   );
 
+  /// Tokens for the current brightness, for the colours the Material scheme has no slot for.
+  static ArtyColors of(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? dark : light;
+
   static const ArtyColors light = ArtyColors._(
     background: Color(0xFFF7F9FA),
     surface: Color(0xFFFFFFFF),

@@ -107,11 +107,17 @@ abstract class AppLocalizations {
   /// **'Master the art of football.'**
   String get homeTagline;
 
-  /// Explains that the S001 shell has no product features yet
+  /// Main action on the home screen; opens the two-clip video input
   ///
   /// In en, this message translates to:
-  /// **'Foundation shell. Features arrive with later specifications.'**
-  String get homeFoundationNote;
+  /// **'New analysis'**
+  String get homeNewAnalysis;
+
+  /// No description provided for @homeNewAnalysisBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose two short clips of the same skill: yours and a reference. Everything stays on this phone.'**
+  String get homeNewAnalysisBody;
 
   /// No description provided for @notFoundTitle.
   ///
@@ -184,6 +190,604 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 item} other{{count} items}}'**
   String stateSuccessBody(int count);
+
+  /// No description provided for @viTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New analysis'**
+  String get viTitle;
+
+  /// No description provided for @viSkillLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill'**
+  String get viSkillLabel;
+
+  /// No description provided for @viSkillShooting.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic shooting'**
+  String get viSkillShooting;
+
+  /// No description provided for @viFootLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dominant foot'**
+  String get viFootLabel;
+
+  /// No description provided for @viFootLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get viFootLeft;
+
+  /// No description provided for @viFootRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get viFootRight;
+
+  /// No description provided for @viGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you choose a clip'**
+  String get viGuideTitle;
+
+  /// No description provided for @viGuideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a short clip of {minSeconds}–{maxSeconds} seconds (at most {limitSeconds}). One person, the whole body in view from head to feet, good light, and a similar camera angle in both clips.'**
+  String viGuideBody(int minSeconds, int maxSeconds, int limitSeconds);
+
+  /// No description provided for @viYourVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your video'**
+  String get viYourVideo;
+
+  /// No description provided for @viReferenceVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference video'**
+  String get viReferenceVideo;
+
+  /// No description provided for @viYourVideoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A clip of you doing the skill.'**
+  String get viYourVideoHint;
+
+  /// No description provided for @viReferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A clip of the technique you want to compare with. Only use a clip you have the right to use.'**
+  String get viReferenceHint;
+
+  /// No description provided for @viChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose video'**
+  String get viChoose;
+
+  /// No description provided for @viReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get viReplace;
+
+  /// No description provided for @viRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get viRemove;
+
+  /// No description provided for @viPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get viPreview;
+
+  /// No description provided for @viDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get viDismiss;
+
+  /// No description provided for @viPicking.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the picker…'**
+  String get viPicking;
+
+  /// No description provided for @viReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the video…'**
+  String get viReading;
+
+  /// No description provided for @viMeasuring.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking brightness…'**
+  String get viMeasuring;
+
+  /// No description provided for @viDurationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String viDurationSeconds(String seconds);
+
+  /// No description provided for @viSizeMegabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{megabytes} MB'**
+  String viSizeMegabytes(String megabytes);
+
+  /// No description provided for @viPortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'portrait'**
+  String get viPortrait;
+
+  /// No description provided for @viLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'landscape'**
+  String get viLandscape;
+
+  /// No description provided for @viStatusChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Video checked'**
+  String get viStatusChecked;
+
+  /// No description provided for @viStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be used'**
+  String get viStatusRejected;
+
+  /// No description provided for @viStatusNeedsAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your answers'**
+  String get viStatusNeedsAnswers;
+
+  /// No description provided for @viStatusNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get viStatusNeedsAttention;
+
+  /// No description provided for @viStatusReadyClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get viStatusReadyClip;
+
+  /// No description provided for @viThumbnailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{clip}: thumbnail, {duration}'**
+  String viThumbnailLabel(String clip, String duration);
+
+  /// No description provided for @viRejEmptyFile.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is empty. Choose a different video.'**
+  String get viRejEmptyFile;
+
+  /// No description provided for @viRejNotAVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a video ARTY can read. Choose an MP4 or MOV recorded on your phone.'**
+  String get viRejNotAVideo;
+
+  /// No description provided for @viRejUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This video could not be opened. It may be damaged or use a format this phone cannot play. Try another video.'**
+  String get viRejUnreadable;
+
+  /// No description provided for @viRejCorruptFile.
+  ///
+  /// In en, this message translates to:
+  /// **'The video file looks damaged or incomplete. Copy it again or choose another one.'**
+  String get viRejCorruptFile;
+
+  /// No description provided for @viRejAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'ARTY cannot access this file. Choose it again from the picker.'**
+  String get viRejAccessDenied;
+
+  /// No description provided for @viRejTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the video took too long. Try again, or choose a shorter clip.'**
+  String get viRejTimedOut;
+
+  /// No description provided for @viRejNoVideoTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has sound but no picture. Choose a video.'**
+  String get viRejNoVideoTrack;
+
+  /// No description provided for @viRejDurationUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The length of this video cannot be read. Choose a different video.'**
+  String get viRejDurationUnreadable;
+
+  /// No description provided for @viRejDurationInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This video has no valid length. Choose a different video.'**
+  String get viRejDurationInvalid;
+
+  /// No description provided for @viRejDurationExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is longer than {limitSeconds} seconds. Trim it to {limitSeconds} seconds or less, ideally {minSeconds}–{maxSeconds} seconds.'**
+  String viRejDurationExceeded(
+    int limitSeconds,
+    int minSeconds,
+    int maxSeconds,
+  );
+
+  /// No description provided for @viRejSizeExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is larger than {limitMegabytes} MB. Choose a shorter or lower-quality recording.'**
+  String viRejSizeExceeded(int limitMegabytes);
+
+  /// No description provided for @viRejDimensionsUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture size of this video cannot be read. Choose a different video.'**
+  String get viRejDimensionsUnreadable;
+
+  /// No description provided for @viRejContainerUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'ARTY accepts MP4 and MOV videos only. Choose one of those.'**
+  String get viRejContainerUnsupported;
+
+  /// No description provided for @viRejCodecUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot play this video format. Record again in a standard format (H.264 or HEVC) or choose another video.'**
+  String get viRejCodecUnsupported;
+
+  /// No description provided for @viFlagShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter than {minSeconds} seconds: a very short clip gives less to compare.'**
+  String viFlagShorter(int minSeconds);
+
+  /// No description provided for @viFlagLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer than {maxSeconds} seconds: a clip of a single attempt compares better.'**
+  String viFlagLonger(int maxSeconds);
+
+  /// No description provided for @viFlagDecodeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'ARTY could not confirm that this phone can play the video format.'**
+  String get viFlagDecodeUnknown;
+
+  /// No description provided for @viFlagLowLightMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture looks dark. Film in better light if you can.'**
+  String get viFlagLowLightMeasured;
+
+  /// No description provided for @viFlagLowLightReported.
+  ///
+  /// In en, this message translates to:
+  /// **'You said the light is not good enough. Film in better light if you can.'**
+  String get viFlagLowLightReported;
+
+  /// No description provided for @viFlagNotFullBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You said the whole body is not visible. Choose or film a clip that shows head to feet for the whole movement.'**
+  String get viFlagNotFullBody;
+
+  /// No description provided for @viFlagFullBodyUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not sure the whole body is visible. Watch the clip again, or choose one that shows head to feet.'**
+  String get viFlagFullBodyUnsure;
+
+  /// No description provided for @viFlagNotSinglePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'You said more than one person is in the clip. Use a clip with only you or only the person you want to compare.'**
+  String get viFlagNotSinglePerson;
+
+  /// No description provided for @viFlagSinglePersonUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not sure only one person is in the clip. Watch it again, or choose another.'**
+  String get viFlagSinglePersonUnsure;
+
+  /// No description provided for @viFlagAngleMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'You said the two clips were filmed from different angles. Comparison works best when both are filmed from a similar angle, for example both from the side.'**
+  String get viFlagAngleMismatch;
+
+  /// No description provided for @viFlagAngleUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not sure the two angles are similar. Comparison works best from a similar angle.'**
+  String get viFlagAngleUnsure;
+
+  /// No description provided for @viSourceMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured'**
+  String get viSourceMeasured;
+
+  /// No description provided for @viSourceReported.
+  ///
+  /// In en, this message translates to:
+  /// **'You reported'**
+  String get viSourceReported;
+
+  /// No description provided for @viSourceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get viSourceUnknown;
+
+  /// No description provided for @viQuestionsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the clip, then answer. ARTY does not check these yet: your answers are recorded as yours.'**
+  String get viQuestionsIntro;
+
+  /// No description provided for @viQSinglePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Is only one person in the clip?'**
+  String get viQSinglePerson;
+
+  /// No description provided for @viQFullBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the whole body visible, head to feet, during the whole movement, with nothing blocking it?'**
+  String get viQFullBody;
+
+  /// No description provided for @viQLighting.
+  ///
+  /// In en, this message translates to:
+  /// **'Is there enough light to see the body clearly?'**
+  String get viQLighting;
+
+  /// No description provided for @viQAngle.
+  ///
+  /// In en, this message translates to:
+  /// **'Were both clips filmed from a similar angle?'**
+  String get viQAngle;
+
+  /// No description provided for @viYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get viYes;
+
+  /// No description provided for @viNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get viNo;
+
+  /// No description provided for @viUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure'**
+  String get viUnsure;
+
+  /// No description provided for @viRightsHeadlinePersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your own video'**
+  String get viRightsHeadlinePersonal;
+
+  /// No description provided for @viRightsHeadlineReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a reference video'**
+  String get viRightsHeadlineReference;
+
+  /// No description provided for @viRightsCheckboxPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'I appear in this video, or the people in it allowed me to use it, and I may use it in ARTY.'**
+  String get viRightsCheckboxPersonal;
+
+  /// No description provided for @viRightsCheckboxReference.
+  ///
+  /// In en, this message translates to:
+  /// **'I have the right to use this reference video for my own training analysis.'**
+  String get viRightsCheckboxReference;
+
+  /// No description provided for @viRightsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The video stays on this phone. Nothing is uploaded.'**
+  String get viRightsNote;
+
+  /// No description provided for @viRightsContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get viRightsContinue;
+
+  /// No description provided for @viRightsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get viRightsCancel;
+
+  /// No description provided for @viRightsConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Rights confirmed'**
+  String get viRightsConfirmed;
+
+  /// No description provided for @viRightsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Rights not confirmed'**
+  String get viRightsMissing;
+
+  /// No description provided for @viRightsConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm rights'**
+  String get viRightsConfirmAction;
+
+  /// No description provided for @viConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis on this phone'**
+  String get viConsentTitle;
+
+  /// No description provided for @viConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow ARTY to analyse these clips on this phone, for example to measure how bright they are. Nothing is uploaded or sent to anyone. You can withdraw this at any time.'**
+  String get viConsentBody;
+
+  /// No description provided for @viConsentCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I allow ARTY to analyse my clips on this phone.'**
+  String get viConsentCheckbox;
+
+  /// No description provided for @viPrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare for analysis'**
+  String get viPrepare;
+
+  /// No description provided for @viBlockersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needed'**
+  String get viBlockersTitle;
+
+  /// No description provided for @viBlockerClipMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{clip}: choose a video.'**
+  String viBlockerClipMissing(Object clip);
+
+  /// No description provided for @viBlockerClipRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'{clip}: this video can\'t be used. Replace it.'**
+  String viBlockerClipRejected(Object clip);
+
+  /// No description provided for @viBlockerRights.
+  ///
+  /// In en, this message translates to:
+  /// **'{clip}: confirm you have the right to use it.'**
+  String viBlockerRights(Object clip);
+
+  /// No description provided for @viBlockerAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'{clip}: answer the questions.'**
+  String viBlockerAnswers(Object clip);
+
+  /// No description provided for @viBlockerSinglePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'{clip}: it must show exactly one person.'**
+  String viBlockerSinglePerson(Object clip);
+
+  /// No description provided for @viBlockerFullBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{clip}: it must show the whole body, head to feet. Choose or film another clip.'**
+  String viBlockerFullBody(Object clip);
+
+  /// No description provided for @viBlockerConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow analysis on this phone.'**
+  String get viBlockerConsent;
+
+  /// No description provided for @viBlockerFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your dominant foot.'**
+  String get viBlockerFoot;
+
+  /// No description provided for @viBlockerAngle.
+  ///
+  /// In en, this message translates to:
+  /// **'Say whether both clips have a similar angle.'**
+  String get viBlockerAngle;
+
+  /// No description provided for @viBlockerChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the checks to finish.'**
+  String get viBlockerChecks;
+
+  /// No description provided for @viReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos ready'**
+  String get viReadyTitle;
+
+  /// No description provided for @viReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Both clips are checked and prepared on this phone. Analysis is not available in this version yet. Nothing was uploaded.'**
+  String get viReadyBody;
+
+  /// No description provided for @viPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{clip}: preview'**
+  String viPreviewTitle(String clip);
+
+  /// No description provided for @viPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get viPlay;
+
+  /// No description provided for @viPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get viPause;
+
+  /// No description provided for @viClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get viClose;
+
+  /// No description provided for @viPreviewError.
+  ///
+  /// In en, this message translates to:
+  /// **'This video could not be played here.'**
+  String get viPreviewError;
+
+  /// No description provided for @viPreviewLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the video…'**
+  String get viPreviewLoading;
 }
 
 class _AppLocalizationsDelegate
