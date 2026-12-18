@@ -14,12 +14,18 @@ class ClipThumbnail extends StatelessWidget {
     required this.thumbnail,
     required this.semanticLabel,
     this.maxHeight = 160,
+    this.maxWidth = 200,
     this.fallbackAspect = 9 / 16,
+    this.overlay,
   });
 
   final ThumbnailRef? thumbnail;
   final String semanticLabel;
   final double maxHeight;
+  final double maxWidth;
+
+  /// Drawn on top of the picture (a play badge, a duration), already described by [semanticLabel].
+  final Widget? overlay;
   final double fallbackAspect;
 
   @override
@@ -45,12 +51,14 @@ class ClipThumbnail extends StatelessWidget {
       label: semanticLabel,
       child: ExcludeSemantics(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight, maxWidth: 200),
+          constraints: BoxConstraints(maxHeight: maxHeight, maxWidth: maxWidth),
           child: AspectRatio(
             aspectRatio: aspect,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: content,
+              child: overlay == null
+                  ? content
+                  : Stack(fit: StackFit.expand, children: [content, overlay!]),
             ),
           ),
         ),
@@ -59,7 +67,7 @@ class ClipThumbnail extends StatelessWidget {
   }
 
   Widget _standIn(ArtyColors tokens) => ColoredBox(
-    color: tokens.border,
+    color: tokens.surfaceElevated,
     child: Center(
       child: Icon(Icons.movie_outlined, color: tokens.textSecondary, size: 32),
     ),

@@ -1,4 +1,6 @@
+import 'package:arty/features/preview/preview_routes.dart';
 import 'package:arty/features/preview/video_input_fakes.dart';
+import 'package:arty/features/preview/video_input_scenarios.dart';
 import 'package:arty/features/video_input/application/video_ports.dart';
 import 'package:arty/features/video_input/application/video_input_providers.dart';
 import 'package:arty/features/video_input/domain/video_clip.dart';
@@ -94,20 +96,60 @@ final _sheetCheckbox = find.descendant(
   matching: find.byType(CheckboxListTile),
 );
 
-Future<void> chooseClip(
-  WidgetTester tester,
-  String chooseLabel, {
-  int index = 0,
-}) async {
-  final button = find.widgetWithText(FilledButton, chooseLabel).at(index);
-  await tester.ensureVisible(button);
-  await tester.tap(button);
+Finder _sheetButton(String label) => find.descendant(
+  of: find.byType(BottomSheet),
+  matching: find.widgetWithText(FilledButton, label),
+);
+
+/// Choose a video in the first still-empty zone: rights first, then the picker.
+Future<void> chooseClip(WidgetTester tester) async {
+  final choose = find.text('Choose video').first;
+  await tester.ensureVisible(choose);
+  await tester.tap(choose);
   await tester.pumpAndSettle();
-  // Rights sheet: untick by default, then confirm.
   await tester.tap(_sheetCheckbox);
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+  await tester.tap(_sheetButton('Continue'));
   await tester.pumpAndSettle();
+}
+
+Future<void> tapContinue(WidgetTester tester) async {
+  final next = find.widgetWithText(FilledButton, 'Continue');
+  await tester.ensureVisible(next);
+  await tester.tap(next);
+  await tester.pumpAndSettle();
+}
+
+/// Review step: open each clip's questions in turn and answer every one "Yes".
+Future<void> answerAllYes(WidgetTester tester) async {
+  for (var clip = 0; clip < 2; clip++) {
+    final open = find.text('Answer questions').first;
+    await tester.ensureVisible(open);
+    await tester.tap(open);
+    await tester.pumpAndSettle();
+    for (final yes
+        in find
+            .descendant(
+              of: find.byType(BottomSheet),
+              matching: find.widgetWithText(ChoiceChip, 'Yes'),
+            )
+            .evaluate()
+            .toList()) {
+      await tester.tap(find.byWidget(yes.widget));
+      await tester.pump();
+    }
+    await tester.tap(_sheetButton('Done'));
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Add both videos and answer everything, ending on the Confirm step.
+Future<void> reachConfirm(WidgetTester tester) async {
+  await chooseClip(tester);
+  await chooseClip(tester);
+  await tapContinue(tester);
+  await answerAllYes(tester);
+  await tapContinue(tester);
 }
 
 void main() {
@@ -118,7 +160,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your video'), findsOneWidget);
     expect(find.text('Reference video'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Choose video'), findsNWidgets(2));
+    expect(find.text('Choose video'), findsNWidgets(2));
+    expect(find.text('Step 1 of 3: Add videos'), findsOneWidget);
   });
 
   testWidgets(
@@ -126,13 +169,13 @@ void main() {
     (tester) async {
       final env = _Env();
       await pumpArty(tester, route: '/analysis/new', overrides: env.overrides);
-      await tester.tap(find.widgetWithText(FilledButton, 'Choose video').first);
+      await tester.tap(find.text('Choose video').first);
       await tester.pumpAndSettle();
       expect(tester.widget<CheckboxListTile>(_sheetCheckbox).value, isFalse);
-      final cont = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Continue'),
+      expect(
+        tester.widget<FilledButton>(_sheetButton('Continue')).onPressed,
+        isNull,
       );
-      expect(cont.onPressed, isNull);
       // Cancelling never opens the picker.
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
@@ -140,52 +183,34 @@ void main() {
     },
   );
 
-  testWidgets(
-    'prepare with nothing chosen lists what is missing and prepares nothing',
-    (tester) async {
-      final env = _Env();
-      await pumpArty(tester, route: '/analysis/new', overrides: env.overrides);
-      final prepare = find.text('Prepare for analysis');
-      await tester.ensureVisible(prepare);
-      await tester.tap(prepare);
-      await tester.pumpAndSettle();
-      expect(find.text('Still needed'), findsOneWidget);
-      expect(find.text('Your video: choose a video.'), findsOneWidget);
-      expect(find.text('Reference video: choose a video.'), findsOneWidget);
-      expect(find.text('Allow analysis on this phone.'), findsOneWidget);
-      expect(find.text('Videos ready'), findsNothing);
-    },
-  );
+  testWidgets('with nothing added the step cannot continue and says why', (
+    tester,
+  ) async {
+    final env = _Env();
+    await pumpArty(tester, route: '/analysis/new', overrides: env.overrides);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'))
+          .onPressed,
+      isNull,
+    );
+    expect(find.text('Add both videos to continue.'), findsOneWidget);
+    expect(find.text('Videos ready'), findsNothing);
+  });
 
   testWidgets('a full flow reaches ready with no result shown', (tester) async {
     final env = _Env();
-    await pumpArty(
-      tester,
-      route: '/analysis/new',
-      size: const Size(390, 2400),
-      overrides: env.overrides,
-    );
-    await chooseClip(tester, 'Choose video');
-    await chooseClip(tester, 'Choose video');
-    expect(env.picked, hasLength(2));
-    // Three questions per clip: tap "Yes" on every question of both clips.
-    for (final yes
-        in find.widgetWithText(ChoiceChip, 'Yes').evaluate().toList()) {
-      await tester.tap(find.byWidget(yes.widget));
-      await tester.pump();
-    }
-    await tester.tap(
-      find.widgetWithText(ChoiceChip, 'Yes').last,
-    ); // angle question
+    await pumpArty(tester, route: '/analysis/new', overrides: env.overrides);
+    await reachConfirm(tester);
+    expect(find.text('Step 3 of 3: Confirm'), findsOneWidget);
     await tester.tap(find.text('Right'));
-    final consent = find.widgetWithText(
-      CheckboxListTile,
-      'I allow ARTY to analyse my clips on this phone.',
-    );
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Yes'));
+    await tester.pump();
+    final consent = find.byType(SwitchListTile);
     await tester.ensureVisible(consent);
     await tester.tap(consent);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Prepare for analysis'));
     await tester.tap(find.text('Prepare for analysis'));
     await tester.pumpAndSettle();
     expect(find.text('Videos ready'), findsOneWidget);
@@ -193,37 +218,65 @@ void main() {
     expect(find.text('Still needed'), findsNothing);
   });
 
+  testWidgets(
+    'prepare without consent lists what is missing and prepares nothing',
+    (tester) async {
+      final env = _Env();
+      await pumpArty(tester, route: '/analysis/new', overrides: env.overrides);
+      await reachConfirm(tester);
+      await tester.tap(find.text('Prepare for analysis'));
+      await tester.pumpAndSettle();
+      expect(find.text('Still needed'), findsOneWidget);
+      expect(find.text('Allow analysis on this phone.'), findsOneWidget);
+      expect(find.text('Videos ready'), findsNothing);
+    },
+  );
+
   testWidgets('a video over 60 s is rejected with its reason and a way out', (
     tester,
   ) async {
     final env = _Env(
       probeFor: (_) => ProbeSucceeded(syntheticMetadata(durationMs: 60001)),
     );
-    await pumpArty(
-      tester,
-      route: '/analysis/new',
-      size: const Size(390, 1600),
-      overrides: env.overrides,
-    );
-    await chooseClip(tester, 'Choose video');
+    await pumpArty(tester, route: '/analysis/new', overrides: env.overrides);
+    await chooseClip(tester);
     expect(find.text("Can't be used"), findsOneWidget);
     expect(find.textContaining('longer than 60 seconds'), findsOneWidget);
-    expect(find.textContaining('Is only one person'), findsNothing);
-    expect(find.text('Replace'), findsOneWidget);
+    expect(find.text('Replace video'), findsOneWidget);
+    // It never moves forward with an unusable clip.
+    await chooseClip(tester);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'))
+          .onPressed,
+      isNull,
+    );
+    expect(
+      find.text('Replace the video that can\'t be used to continue.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('answering "No" to full body warns and blocks, with guidance', (
     tester,
   ) async {
     final env = _Env();
-    await pumpArty(
-      tester,
-      route: '/analysis/new',
-      size: const Size(390, 1800),
-      overrides: env.overrides,
+    await pumpArty(tester, route: '/analysis/new', overrides: env.overrides);
+    await chooseClip(tester);
+    await chooseClip(tester);
+    await tapContinue(tester);
+    await tester.tap(find.text('Answer questions').first);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(BottomSheet),
+            matching: find.widgetWithText(ChoiceChip, 'No'),
+          )
+          .at(1),
     );
-    await chooseClip(tester, 'Choose video');
-    await tester.tap(find.widgetWithText(ChoiceChip, 'No').at(1));
+    await tester.pumpAndSettle();
+    await tester.tap(_sheetButton('Done'));
     await tester.pumpAndSettle();
     expect(find.textContaining('whole body is not visible'), findsOneWidget);
     expect(find.text('You reported'), findsWidgets);
@@ -243,51 +296,56 @@ void main() {
     expect(find.text('Video của bạn'), findsOneWidget);
     expect(find.text('Choose video'), findsNothing);
     expect(find.text('Chọn video'), findsNWidgets(2));
+    expect(find.text('Bước 1/3: Thêm video'), findsOneWidget);
   });
 
-  testWidgets('removing a clip releases its files and empties the card', (
+  testWidgets('removing a clip releases its files and empties the zone', (
     tester,
   ) async {
     final env = _Env();
-    await pumpArty(
-      tester,
-      route: '/analysis/new',
-      size: const Size(390, 1800),
-      overrides: env.overrides,
-    );
-    await chooseClip(tester, 'Choose video');
+    await pumpArty(tester, route: '/analysis/new', overrides: env.overrides);
+    await chooseClip(tester);
     await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
     expect(env.released.releasedClips, hasLength(1));
-    expect(find.widgetWithText(FilledButton, 'Choose video'), findsNWidgets(2));
+    expect(find.text('Choose video'), findsNWidgets(2));
   });
 
   testWidgets('leaving the screen releases the clips', (tester) async {
     final env = _Env();
-    await pumpArty(
-      tester,
-      size: const Size(390, 1800),
-      overrides: env.overrides,
-    );
+    await pumpArty(tester, overrides: env.overrides);
     await tester.tap(find.text('New analysis'));
     await tester.pumpAndSettle();
-    await chooseClip(tester, 'Choose video');
+    await chooseClip(tester);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(env.released.releasedClips, hasLength(1));
   });
 
+  testWidgets('the step survives a rotation and the clips are kept', (
+    tester,
+  ) async {
+    final env = _Env();
+    await pumpArty(tester, route: '/analysis/new', overrides: env.overrides);
+    await chooseClip(tester);
+    await chooseClip(tester);
+    await tapContinue(tester);
+    expect(find.text('Step 2 of 3: Review'), findsOneWidget);
+    tester.view.physicalSize =
+        const Size(844, 390) * tester.view.devicePixelRatio;
+    await tester.pumpAndSettle();
+    expect(find.text('Step 2 of 3: Review'), findsOneWidget);
+    expect(env.released.releasedClips, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the preview sheet opens and closes the player', (tester) async {
     final env = _Env();
-    await pumpArty(
-      tester,
-      route: '/analysis/new',
-      size: const Size(390, 1800),
-      overrides: env.overrides,
-    );
-    await chooseClip(tester, 'Choose video');
-    // The synthetic probe gives no media file, but the picked file is kept: preview is offered.
-    await tester.tap(find.text('Preview'));
+    await pumpArty(tester, route: '/analysis/new', overrides: env.overrides);
+    await chooseClip(tester);
+    await chooseClip(tester);
+    await tapContinue(tester);
+    await tester.tap(find.text('Preview').first);
     await tester.pumpAndSettle();
     expect(find.text('Your video: preview'), findsOneWidget);
     await tester.tap(find.byTooltip('Play'));
@@ -296,5 +354,34 @@ void main() {
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(find.text('Your video: preview'), findsNothing);
+  });
+
+  testWidgets('a rejected pair is shown as rejected, never as ready', (
+    tester,
+  ) async {
+    await pumpArty(
+      tester,
+      route: previewVideoInputPath(VideoInputScenario.rejected),
+    );
+    expect(find.text("These videos can't be compared yet"), findsOneWidget);
+    expect(find.textContaining('longer than 60 seconds'), findsWidgets);
+    expect(find.text('Videos ready'), findsNothing);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'))
+          .onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('the ready state says so and offers no way to start analysis', (
+    tester,
+  ) async {
+    await pumpArty(
+      tester,
+      route: previewVideoInputPath(VideoInputScenario.ready),
+    );
+    expect(find.text('Videos ready'), findsOneWidget);
+    expect(find.textContaining('Analysis is not available'), findsOneWidget);
   });
 }

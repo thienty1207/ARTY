@@ -6,7 +6,7 @@ import 'package:integration_test/integration_test_driver_extended.dart';
 /// evidence folder. The files are real captures from the device the test ran on.
 Future<void> main() => integrationDriver(
   onScreenshot: (name, bytes, [args]) async {
-    final dir = Directory('../tests/evidence/SPEC-002/ui');
+    final dir = Directory('../tests/evidence/SPEC-002/ui/after');
     await dir.create(recursive: true);
     await File('${dir.path}/$name.png').writeAsBytes(bytes);
     return true;

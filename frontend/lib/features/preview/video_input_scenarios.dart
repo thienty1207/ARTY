@@ -8,6 +8,8 @@ import 'package:arty/features/video_input/domain/video_metadata.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:arty/features/video_input/domain/video_session.dart';
 import 'package:arty/features/video_input/domain/video_validation.dart';
+import 'package:arty/features/video_input/presentation/video_input_view.dart'
+    show FlowStep;
 
 /// Synthetic Video Input states for the debug gallery and for widget tests. They are built
 /// straight from the domain (same validation, same readiness rules as production) with fake
@@ -16,7 +18,9 @@ enum VideoInputScenario {
   empty,
   picking,
   validating,
-  oneClipNeedsAnswers,
+  oneClip,
+  twoClips,
+  reviewNeedsAnswers,
   invalidFile,
   unsupportedCodec,
   durationExceeded,
@@ -26,7 +30,18 @@ enum VideoInputScenario {
   lowLightWarning,
   missingConsent,
   ready,
+  rejected,
 }
+
+/// The step each state is shown on, so a reviewer lands on the screen where the state is visible.
+FlowStep videoInputScenarioStep(VideoInputScenario s) => switch (s) {
+  VideoInputScenario.fullBodyWarning ||
+  VideoInputScenario.reviewNeedsAnswers => FlowStep.review,
+  VideoInputScenario.lowLightWarning ||
+  VideoInputScenario.missingConsent ||
+  VideoInputScenario.ready => FlowStep.confirm,
+  _ => FlowStep.add,
+};
 
 const VideoInputLimits _limits = VideoInputLimits();
 final DateTime _at = DateTime.utc(2026, 12, 18, 9);
@@ -129,9 +144,20 @@ VideoInputState videoInputScenarioState(VideoInputScenario scenario) {
         personalSlot: const SlotState(activity: SlotActivity.probing),
         reference: _good(VideoRole.reference),
       );
-    case VideoInputScenario.oneClipNeedsAnswers:
+    case VideoInputScenario.oneClip:
+      return _state(personal: _good(VideoRole.personal));
+    case VideoInputScenario.twoClips:
       return _state(
         personal: _good(VideoRole.personal, answers: const QualityAnswers()),
+        reference: _good(VideoRole.reference, answers: const QualityAnswers()),
+      );
+    case VideoInputScenario.reviewNeedsAnswers:
+      return _state(
+        personal: _good(
+          VideoRole.personal,
+          answers: const QualityAnswers(singlePerson: Answer.yes),
+        ),
+        reference: _good(VideoRole.reference, answers: const QualityAnswers()),
       );
     case VideoInputScenario.invalidFile:
       return _state(
@@ -209,6 +235,16 @@ VideoInputState videoInputScenarioState(VideoInputScenario scenario) {
         angle: Answer.yes,
         consent: true,
         withManifest: true,
+      );
+    case VideoInputScenario.rejected:
+      return _state(
+        personal: _clip(VideoRole.personal, id: 'p', durationMs: 60001),
+        reference: _good(VideoRole.reference),
+        foot: DominantFoot.right,
+        angle: Answer.yes,
+        consent: true,
+        withManifest: true,
+        showBlockers: true,
       );
   }
 }

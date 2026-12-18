@@ -84,14 +84,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get viFootRight => 'Phải';
 
   @override
-  String get viGuideTitle => 'Trước khi chọn clip';
-
-  @override
-  String viGuideBody(int minSeconds, int maxSeconds, int limitSeconds) {
-    return 'Dùng clip ngắn $minSeconds–$maxSeconds giây (tối đa $limitSeconds giây). Chỉ một người, thấy cả cơ thể từ đầu đến chân, đủ sáng và góc quay hai clip tương tự nhau.';
-  }
-
-  @override
   String get viYourVideo => 'Video của bạn';
 
   @override
@@ -145,7 +137,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get viLandscape => 'ngang';
 
   @override
-  String get viStatusChecked => 'Đã kiểm tra video';
+  String get viStatusChecked => 'Đã trả lời cả 3 câu hỏi';
 
   @override
   String get viStatusRejected => 'Không dùng được';
@@ -425,4 +417,132 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get viPreviewLoading => 'Đang mở video…';
+
+  @override
+  String viStepLabel(int current, int total, String name) {
+    return 'Bước $current/$total: $name';
+  }
+
+  @override
+  String get viStepAdd => 'Thêm video';
+
+  @override
+  String get viStepReview => 'Xem lại';
+
+  @override
+  String get viStepConfirm => 'Xác nhận';
+
+  @override
+  String get viAddHeading => 'Thêm video của bạn';
+
+  @override
+  String get viAddSub => 'So sánh kỹ thuật của bạn với một clip tham chiếu.';
+
+  @override
+  String viLimitsLine(
+    int limitSeconds,
+    int limitMegabytes,
+    int minSeconds,
+    int maxSeconds,
+  ) {
+    return 'Tối đa $limitSeconds giây và $limitMegabytes MB mỗi clip. Dài $minSeconds–$maxSeconds giây là tốt nhất.';
+  }
+
+  @override
+  String get viTipsTitle => 'Mẹo quay video';
+
+  @override
+  String get viTip1 => 'Quay từ bên cạnh, thấy cả cơ thể từ đầu đến chân.';
+
+  @override
+  String get viTip2 => 'Giữ điện thoại cố định, ngang hông.';
+
+  @override
+  String get viTip3 => 'Quay nơi đủ sáng và chỉ có một người trong khung hình.';
+
+  @override
+  String get viTip4 => 'Quay hai clip từ góc tương tự nhau.';
+
+  @override
+  String get viContinue => 'Tiếp tục';
+
+  @override
+  String get viBack => 'Quay lại';
+
+  @override
+  String get viAddNeedBoth => 'Hãy thêm cả hai video để tiếp tục.';
+
+  @override
+  String get viAddFixRejected => 'Hãy thay video không dùng được để tiếp tục.';
+
+  @override
+  String get viReviewHeading => 'Xem lại các video';
+
+  @override
+  String get viReviewSub => 'Xem từng clip rồi trả lời ba câu hỏi ngắn.';
+
+  @override
+  String get viAnswerQuestions => 'Trả lời câu hỏi';
+
+  @override
+  String get viEditAnswers => 'Sửa câu trả lời';
+
+  @override
+  String viQuestionsProgress(int answered, int total) {
+    return 'Đã trả lời $answered/$total';
+  }
+
+  @override
+  String viQuestionsTitle(String clip) {
+    return '$clip: câu hỏi chất lượng';
+  }
+
+  @override
+  String get viDone => 'Xong';
+
+  @override
+  String get viReviewNeedAnswers =>
+      'Hãy trả lời câu hỏi cho cả hai video để tiếp tục.';
+
+  @override
+  String get viConfirmHeading => 'Xác nhận và chuẩn bị';
+
+  @override
+  String get viConfirmSub =>
+      'Kiểm tra tóm tắt rồi chuẩn bị video trên điện thoại này.';
+
+  @override
+  String get viSummaryTitle => 'Video của bạn';
+
+  @override
+  String get viQualityTitle => 'Kiểm tra chất lượng';
+
+  @override
+  String get viQualityNone => 'Không phát hiện vấn đề.';
+
+  @override
+  String get viFix => 'Sửa';
+
+  @override
+  String get viRejectedTitle => 'Chưa thể so sánh các video này';
+
+  @override
+  String get viRejectedBody =>
+      'ARTY không thể dùng ít nhất một video. Hãy thay video đó rồi thử lại. Không có gì được tải lên.';
+
+  @override
+  String get viReplaceVideo => 'Thay video';
+
+  @override
+  String get viEditVideos => 'Sửa video';
+
+  @override
+  String get viEdit => 'Sửa';
+
+  @override
+  String get homeEmptyTitle => 'Chưa có phân tích nào';
+
+  @override
+  String get homeEmptyBody =>
+      'Phân tích đầu tiên sẽ hiện ở đây. Không có gì hiện ra cho đến khi bạn có kết quả thật.';
 }

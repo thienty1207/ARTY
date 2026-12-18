@@ -8,6 +8,19 @@ import '../support/pump_app.dart';
 /// Every synthetic Video Input state, in both languages and both themes, on a phone, a small
 /// phone, a landscape phone and tablets, with large text. A state must lay out without overflow
 /// or any other framework exception.
+/// One state per screen and per kind of content: each step, a rejected clip, the pair-level
+/// rejection and the final ready state.
+const _stepsUnderTest = [
+  VideoInputScenario.empty,
+  VideoInputScenario.twoClips,
+  VideoInputScenario.reviewNeedsAnswers,
+  VideoInputScenario.fullBodyWarning,
+  VideoInputScenario.durationExceeded,
+  VideoInputScenario.missingConsent,
+  VideoInputScenario.ready,
+  VideoInputScenario.rejected,
+];
+
 void main() {
   const sizes = <String, Size>{
     'phone 390x844': Size(390, 844),
@@ -42,12 +55,7 @@ void main() {
 
   for (final entry in sizes.entries) {
     for (final scale in const [1.0, 2.0]) {
-      for (final scenario in const [
-        VideoInputScenario.empty,
-        VideoInputScenario.fullBodyWarning,
-        VideoInputScenario.durationExceeded,
-        VideoInputScenario.ready,
-      ]) {
+      for (final scenario in _stepsUnderTest) {
         testWidgets(
           '${scenario.name} on ${entry.key} at text ${scale}x has no overflow',
           (tester) async {
@@ -66,12 +74,7 @@ void main() {
   }
 
   group('accessibility guidelines', () {
-    for (final scenario in const [
-      VideoInputScenario.empty,
-      VideoInputScenario.fullBodyWarning,
-      VideoInputScenario.durationExceeded,
-      VideoInputScenario.ready,
-    ]) {
+    for (final scenario in _stepsUnderTest) {
       for (final brightness in Brightness.values) {
         testWidgets(
           '${scenario.name} · ${brightness.name}: tap targets, labels, contrast',

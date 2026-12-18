@@ -16,5 +16,6 @@ class VideoInputScenarioScreen extends StatelessWidget {
     state: videoInputScenarioState(scenario),
     limits: const VideoInputLimits(),
     actions: VideoInputActions.none,
+    initialStep: videoInputScenarioStep(scenario),
   );
 }

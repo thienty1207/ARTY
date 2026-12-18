@@ -227,18 +227,6 @@ abstract class AppLocalizations {
   /// **'Right'**
   String get viFootRight;
 
-  /// No description provided for @viGuideTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Before you choose a clip'**
-  String get viGuideTitle;
-
-  /// No description provided for @viGuideBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Use a short clip of {minSeconds}–{maxSeconds} seconds (at most {limitSeconds}). One person, the whole body in view from head to feet, good light, and a similar camera angle in both clips.'**
-  String viGuideBody(int minSeconds, int maxSeconds, int limitSeconds);
-
   /// No description provided for @viYourVideo.
   ///
   /// In en, this message translates to:
@@ -338,7 +326,7 @@ abstract class AppLocalizations {
   /// No description provided for @viStatusChecked.
   ///
   /// In en, this message translates to:
-  /// **'Video checked'**
+  /// **'All 3 questions answered'**
   String get viStatusChecked;
 
   /// No description provided for @viStatusRejected.
@@ -788,6 +776,233 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opening the video…'**
   String get viPreviewLoading;
+
+  /// No description provided for @viStepLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}: {name}'**
+  String viStepLabel(int current, int total, String name);
+
+  /// No description provided for @viStepAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add videos'**
+  String get viStepAdd;
+
+  /// No description provided for @viStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get viStepReview;
+
+  /// No description provided for @viStepConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get viStepConfirm;
+
+  /// No description provided for @viAddHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your videos'**
+  String get viAddHeading;
+
+  /// No description provided for @viAddSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare your technique with a reference clip.'**
+  String get viAddSub;
+
+  /// No description provided for @viLimitsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {limitSeconds} s and {limitMegabytes} MB each. {minSeconds}–{maxSeconds} s works best.'**
+  String viLimitsLine(
+    int limitSeconds,
+    int limitMegabytes,
+    int minSeconds,
+    int maxSeconds,
+  );
+
+  /// No description provided for @viTipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording tips'**
+  String get viTipsTitle;
+
+  /// No description provided for @viTip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Film from the side with your whole body in view, head to feet.'**
+  String get viTip1;
+
+  /// No description provided for @viTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the phone steady, about hip height.'**
+  String get viTip2;
+
+  /// No description provided for @viTip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Use good light and have only one person in the shot.'**
+  String get viTip3;
+
+  /// No description provided for @viTip4.
+  ///
+  /// In en, this message translates to:
+  /// **'Film both clips from a similar angle.'**
+  String get viTip4;
+
+  /// No description provided for @viContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get viContinue;
+
+  /// No description provided for @viBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get viBack;
+
+  /// No description provided for @viAddNeedBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Add both videos to continue.'**
+  String get viAddNeedBoth;
+
+  /// No description provided for @viAddFixRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the video that can\'t be used to continue.'**
+  String get viAddFixRejected;
+
+  /// No description provided for @viReviewHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your videos'**
+  String get viReviewHeading;
+
+  /// No description provided for @viReviewSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch each clip, then answer three quick questions.'**
+  String get viReviewSub;
+
+  /// No description provided for @viAnswerQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer questions'**
+  String get viAnswerQuestions;
+
+  /// No description provided for @viEditAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit answers'**
+  String get viEditAnswers;
+
+  /// No description provided for @viQuestionsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{answered} of {total} answered'**
+  String viQuestionsProgress(int answered, int total);
+
+  /// No description provided for @viQuestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{clip}: quality questions'**
+  String viQuestionsTitle(String clip);
+
+  /// No description provided for @viDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get viDone;
+
+  /// No description provided for @viReviewNeedAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer the questions for both videos to continue.'**
+  String get viReviewNeedAnswers;
+
+  /// No description provided for @viConfirmHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and prepare'**
+  String get viConfirmHeading;
+
+  /// No description provided for @viConfirmSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the summary, then prepare your videos on this phone.'**
+  String get viConfirmSub;
+
+  /// No description provided for @viSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your videos'**
+  String get viSummaryTitle;
+
+  /// No description provided for @viQualityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality check'**
+  String get viQualityTitle;
+
+  /// No description provided for @viQualityNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No problems found.'**
+  String get viQualityNone;
+
+  /// No description provided for @viFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get viFix;
+
+  /// No description provided for @viRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'These videos can\'t be compared yet'**
+  String get viRejectedTitle;
+
+  /// No description provided for @viRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'ARTY can\'t use at least one video. Replace it and try again. Nothing was uploaded.'**
+  String get viRejectedBody;
+
+  /// No description provided for @viReplaceVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace video'**
+  String get viReplaceVideo;
+
+  /// No description provided for @viEditVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit videos'**
+  String get viEditVideos;
+
+  /// No description provided for @viEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get viEdit;
+
+  /// No description provided for @homeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No analyses yet'**
+  String get homeEmptyTitle;
+
+  /// No description provided for @homeEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first one will appear here. Nothing is shown until you have real results.'**
+  String get homeEmptyBody;
 }
 
 class _AppLocalizationsDelegate

@@ -60,29 +60,53 @@ Future<void> pumpUntil(
   await tester.pump(const Duration(milliseconds: 300));
 }
 
-Future<void> chooseClip(WidgetTester tester) async {
-  final choose = find.widgetWithText(FilledButton, 'Choose video').first;
+Finder _inSheet(Finder finder) =>
+    find.descendant(of: find.byType(BottomSheet), matching: finder);
+
+/// Rights acknowledgement first, then the (fake) picker.
+Future<void> chooseClip(
+  WidgetTester tester, {
+  String label = 'Choose video',
+}) async {
+  final choose = find.text(label).first;
   await tester.ensureVisible(choose);
   await tester.tap(choose);
   await tester.pumpAndSettle();
-  await tester.tap(
-    find.descendant(
-      of: find.byType(BottomSheet),
-      matching: find.byType(CheckboxListTile),
-    ),
-  );
+  await tester.tap(_inSheet(find.byType(CheckboxListTile)));
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+  await tester.tap(_inSheet(find.widgetWithText(FilledButton, 'Continue')));
   await tester.pump();
 }
 
-Future<void> answerYes(WidgetTester tester) async {
-  final count = find.widgetWithText(ChoiceChip, 'Yes').evaluate().length;
-  for (var i = 0; i < count; i++) {
-    final chip = find.widgetWithText(ChoiceChip, 'Yes').at(i);
-    await tester.ensureVisible(chip);
-    await tester.tap(chip);
+Future<void> tapContinue(WidgetTester tester) async {
+  final next = find.widgetWithText(FilledButton, 'Continue');
+  await tester.ensureVisible(next);
+  await tester.tap(next);
+  await tester.pumpAndSettle();
+}
+
+/// Review step: open one clip's questions and answer all three with [answer].
+Future<void> answerClip(WidgetTester tester, {String answer = 'Yes'}) async {
+  final open = find.text('Answer questions').first;
+  await tester.ensureVisible(open);
+  await tester.tap(open);
+  await tester.pumpAndSettle();
+  final chips = _inSheet(find.widgetWithText(ChoiceChip, answer));
+  for (var i = 0; i < 3; i++) {
+    await tester.tap(chips.at(i));
     await tester.pump();
+  }
+  await tester.tap(_inSheet(find.widgetWithText(FilledButton, 'Done')));
+  await tester.pumpAndSettle();
+}
+
+/// Brightness is measured on the device; "Prepare for analysis" stays off until it is done.
+Future<void> waitUntilEnabled(WidgetTester tester) async {
+  final button = find.widgetWithText(FilledButton, 'Prepare for analysis');
+  final end = DateTime.now().add(const Duration(seconds: 30));
+  while (tester.widget<FilledButton>(button).onPressed == null &&
+      DateTime.now().isBefore(end)) {
+    await tester.pump(const Duration(milliseconds: 200));
   }
 }
 
@@ -139,15 +163,24 @@ void main() {
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('15.0 s'));
     metrics['second_clip_pick_to_shown_ms'] = second.elapsedMilliseconds;
-    await shot(tester, 'two-clips-need-answers');
+    await shot(tester, 'two-clips-added');
+    await tapContinue(tester);
+    await shot(tester, 'review-needs-answers');
+    await answerClip(tester);
+    await answerClip(tester);
+    await shot(tester, 'review-answered');
+    await tapContinue(tester);
 
     // Missing consent branch (T03): everything else is in order, consent is not given.
-    await answerYes(tester);
     final right = find.text('Right');
     await tester.ensureVisible(right);
     await tester.tap(right);
     await tester.pump();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Yes'));
+    await tester.pump();
     final prepare = find.text('Prepare for analysis');
+    // Brightness is measured on the device; the main action waits for it.
+    await waitUntilEnabled(tester);
     await tester.ensureVisible(prepare);
     await tester.tap(prepare);
     await tester.pumpAndSettle();
@@ -155,24 +188,15 @@ void main() {
     expect(find.text('Videos ready'), findsNothing);
     await shot(tester, 'missing-consent-blocks');
 
-    final consent = find.widgetWithText(
-      CheckboxListTile,
-      'I allow ARTY to analyse my clips on this phone.',
-    );
+    final consent = find.byType(SwitchListTile);
     await tester.ensureVisible(consent);
     await tester.tap(consent);
     await tester.pump(const Duration(milliseconds: 500));
-    // Brightness is measured on the device; the main action waits for it.
-    final measuring = DateTime.now().add(const Duration(seconds: 30));
-    while (find.text('Checking brightness…').evaluate().isNotEmpty &&
-        DateTime.now().isBefore(measuring)) {
-      await tester.pump(const Duration(milliseconds: 200));
-    }
+    await waitUntilEnabled(tester);
     await tester.ensureVisible(prepare);
     await tester.tap(prepare);
     await tester.pumpAndSettle();
     expect(find.text('Videos ready'), findsOneWidget);
-    await tester.ensureVisible(find.textContaining('Nothing was uploaded'));
     await shot(tester, 'ready');
   });
 
@@ -206,26 +230,40 @@ void main() {
   testWidgets('answering "No" to the full body question warns and blocks', (
     tester,
   ) async {
-    await start(tester, ['personal_h264_portrait_12s.mp4']);
+    await start(tester, [
+      'personal_h264_portrait_12s.mp4',
+      'reference_h264_landscape_15s.mp4',
+    ]);
     await tester.tap(find.text('New analysis'));
     await tester.pumpAndSettle();
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('12.0 s'));
-    final no = find.widgetWithText(ChoiceChip, 'No').at(1);
-    await tester.ensureVisible(no);
-    await tester.tap(no);
+    await chooseClip(tester);
+    await pumpUntil(tester, find.textContaining('15.0 s'));
+    await tapContinue(tester);
+    await tester.tap(find.text('Answer questions').first);
+    await tester.pumpAndSettle();
+    await tester.tap(_inSheet(find.widgetWithText(ChoiceChip, 'No')).at(1));
+    await tester.pumpAndSettle();
+    await tester.tap(_inSheet(find.widgetWithText(FilledButton, 'Done')));
     await tester.pumpAndSettle();
     expect(find.textContaining('whole body is not visible'), findsOneWidget);
     await shot(tester, 'full-body-not-visible-warning');
   });
 
   testWidgets('the preview player opens and plays a real clip', (tester) async {
-    await start(tester, ['personal_h264_portrait_12s.mp4']);
+    await start(tester, [
+      'personal_h264_portrait_12s.mp4',
+      'reference_h264_landscape_15s.mp4',
+    ]);
     await tester.tap(find.text('New analysis'));
     await tester.pumpAndSettle();
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('12.0 s'));
-    final preview = find.text('Preview');
+    await chooseClip(tester);
+    await pumpUntil(tester, find.textContaining('15.0 s'));
+    await tapContinue(tester);
+    final preview = find.text('Preview').first;
     await tester.ensureVisible(preview);
     await tester.tap(preview);
     // The Play button exists while the decoder starts; wait until it is enabled.
@@ -287,14 +325,9 @@ void main() {
       await tester.ensureVisible(replace);
       await tester.tap(replace);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.byType(CheckboxListTile),
-        ),
-      );
+      await tester.tap(_inSheet(find.byType(CheckboxListTile)));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+      await tester.tap(_inSheet(find.widgetWithText(FilledButton, 'Continue')));
       await tester.pump();
       await pumpUntil(
         tester,

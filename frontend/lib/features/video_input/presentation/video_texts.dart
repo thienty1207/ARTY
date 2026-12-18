@@ -25,8 +25,13 @@ class VideoTexts {
   String roleName(VideoRole role) =>
       role == VideoRole.personal ? l10n.viYourVideo : l10n.viReferenceVideo;
 
-  String guideBody() =>
-      l10n.viGuideBody(_minSeconds, _maxSeconds, _limitSeconds);
+  /// The limits in one line: the hard ones first, the advice second.
+  String limitsLine() => l10n.viLimitsLine(
+    _limitSeconds,
+    _limitMegabytes,
+    _minSeconds,
+    _maxSeconds,
+  );
 
   /// Seconds with one decimal, rounded UP so a length over the limit never reads as the limit.
   String duration(int? ms) {

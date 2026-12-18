@@ -85,14 +85,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viFootRight => 'Right';
 
   @override
-  String get viGuideTitle => 'Before you choose a clip';
-
-  @override
-  String viGuideBody(int minSeconds, int maxSeconds, int limitSeconds) {
-    return 'Use a short clip of $minSeconds–$maxSeconds seconds (at most $limitSeconds). One person, the whole body in view from head to feet, good light, and a similar camera angle in both clips.';
-  }
-
-  @override
   String get viYourVideo => 'Your video';
 
   @override
@@ -146,7 +138,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viLandscape => 'landscape';
 
   @override
-  String get viStatusChecked => 'Video checked';
+  String get viStatusChecked => 'All 3 questions answered';
 
   @override
   String get viStatusRejected => 'Can\'t be used';
@@ -425,4 +417,135 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viPreviewLoading => 'Opening the video…';
+
+  @override
+  String viStepLabel(int current, int total, String name) {
+    return 'Step $current of $total: $name';
+  }
+
+  @override
+  String get viStepAdd => 'Add videos';
+
+  @override
+  String get viStepReview => 'Review';
+
+  @override
+  String get viStepConfirm => 'Confirm';
+
+  @override
+  String get viAddHeading => 'Add your videos';
+
+  @override
+  String get viAddSub => 'Compare your technique with a reference clip.';
+
+  @override
+  String viLimitsLine(
+    int limitSeconds,
+    int limitMegabytes,
+    int minSeconds,
+    int maxSeconds,
+  ) {
+    return 'Up to $limitSeconds s and $limitMegabytes MB each. $minSeconds–$maxSeconds s works best.';
+  }
+
+  @override
+  String get viTipsTitle => 'Recording tips';
+
+  @override
+  String get viTip1 =>
+      'Film from the side with your whole body in view, head to feet.';
+
+  @override
+  String get viTip2 => 'Keep the phone steady, about hip height.';
+
+  @override
+  String get viTip3 => 'Use good light and have only one person in the shot.';
+
+  @override
+  String get viTip4 => 'Film both clips from a similar angle.';
+
+  @override
+  String get viContinue => 'Continue';
+
+  @override
+  String get viBack => 'Back';
+
+  @override
+  String get viAddNeedBoth => 'Add both videos to continue.';
+
+  @override
+  String get viAddFixRejected =>
+      'Replace the video that can\'t be used to continue.';
+
+  @override
+  String get viReviewHeading => 'Review your videos';
+
+  @override
+  String get viReviewSub =>
+      'Watch each clip, then answer three quick questions.';
+
+  @override
+  String get viAnswerQuestions => 'Answer questions';
+
+  @override
+  String get viEditAnswers => 'Edit answers';
+
+  @override
+  String viQuestionsProgress(int answered, int total) {
+    return '$answered of $total answered';
+  }
+
+  @override
+  String viQuestionsTitle(String clip) {
+    return '$clip: quality questions';
+  }
+
+  @override
+  String get viDone => 'Done';
+
+  @override
+  String get viReviewNeedAnswers =>
+      'Answer the questions for both videos to continue.';
+
+  @override
+  String get viConfirmHeading => 'Confirm and prepare';
+
+  @override
+  String get viConfirmSub =>
+      'Check the summary, then prepare your videos on this phone.';
+
+  @override
+  String get viSummaryTitle => 'Your videos';
+
+  @override
+  String get viQualityTitle => 'Quality check';
+
+  @override
+  String get viQualityNone => 'No problems found.';
+
+  @override
+  String get viFix => 'Fix';
+
+  @override
+  String get viRejectedTitle => 'These videos can\'t be compared yet';
+
+  @override
+  String get viRejectedBody =>
+      'ARTY can\'t use at least one video. Replace it and try again. Nothing was uploaded.';
+
+  @override
+  String get viReplaceVideo => 'Replace video';
+
+  @override
+  String get viEditVideos => 'Edit videos';
+
+  @override
+  String get viEdit => 'Edit';
+
+  @override
+  String get homeEmptyTitle => 'No analyses yet';
+
+  @override
+  String get homeEmptyBody =>
+      'Your first one will appear here. Nothing is shown until you have real results.';
 }

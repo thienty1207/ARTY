@@ -78,9 +78,11 @@ class PreviewStrings {
       'Checking a video',
       'Đang kiểm tra video',
     ),
-    VideoInputScenario.oneClipNeedsAnswers => _t(
-      'One clip, answers needed',
-      'Một clip, cần trả lời',
+    VideoInputScenario.oneClip => _t('One video added', 'Đã thêm một video'),
+    VideoInputScenario.twoClips => _t('Both videos added', 'Đã thêm hai video'),
+    VideoInputScenario.reviewNeedsAnswers => _t(
+      'Review: answers needed',
+      'Xem lại: cần trả lời',
     ),
     VideoInputScenario.invalidFile => _t('Not a video', 'Không phải video'),
     VideoInputScenario.unsupportedCodec => _t(
@@ -112,6 +114,7 @@ class PreviewStrings {
       'Thiếu đồng ý xử lý',
     ),
     VideoInputScenario.ready => _t('Ready', 'Sẵn sàng'),
+    VideoInputScenario.rejected => _t('Rejected', 'Bị từ chối'),
   };
 
   // Probe

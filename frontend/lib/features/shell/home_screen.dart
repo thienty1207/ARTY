@@ -13,7 +13,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final tokens = ArtyColors.of(context);
     return Scaffold(
       body: SafeArea(
         // Scrollable so large text sizes and short landscape screens never overflow.
@@ -38,24 +38,72 @@ class HomeScreen extends StatelessWidget {
                             style: text.displaySmall?.copyWith(
                               fontWeight: FontWeight.w800,
                               letterSpacing: 4,
-                              color: scheme.primary,
+                              color: tokens.accentText,
                             ),
                           ),
                         ),
                         const SizedBox(height: Space.s),
                         Text(l10n.homeTagline, style: text.headlineSmall),
                         const SizedBox(height: Space.xl),
-                        Text(
-                          l10n.homeNewAnalysisBody,
-                          style: text.bodyLarge?.copyWith(
-                            color: scheme.onSurfaceVariant,
+                        Material(
+                          color: tokens.surface,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(Radii.card),
+                            side: BorderSide(color: tokens.border),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(Space.l),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.homeNewAnalysisBody,
+                                  style: text.bodyLarge?.copyWith(
+                                    color: tokens.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: Space.l),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: FilledButton.icon(
+                                    onPressed: () =>
+                                        context.push('/analysis/new'),
+                                    icon: const Icon(Icons.add),
+                                    label: Text(l10n.homeNewAnalysis),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(height: Space.l),
-                        FilledButton.icon(
-                          onPressed: () => context.push('/analysis/new'),
-                          icon: const Icon(Icons.add),
-                          label: Text(l10n.homeNewAnalysis),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.history,
+                              color: tokens.textSecondary,
+                              size: 20,
+                            ),
+                            const SizedBox(width: Space.s),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.homeEmptyTitle,
+                                    style: text.titleSmall,
+                                  ),
+                                  Text(
+                                    l10n.homeEmptyBody,
+                                    style: text.bodyMedium?.copyWith(
+                                      color: tokens.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                         if (kPreviewEnabled) ...[
                           const SizedBox(height: Space.xl),

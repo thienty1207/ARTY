@@ -10,12 +10,14 @@ heap() { $S run-code "async page => { const s = await page.context().newCDPSessi
 pick() { # $1 = button label regex, $2 = file
   $S click "getByRole('button', { name: /$1/ }).first()" >/dev/null 2>&1
   $S click "getByRole('checkbox', { name: /^I (appear|have the right)/ })" >/dev/null 2>&1
-  $S click "getByRole('button', { name: 'Continue' })" >/dev/null 2>&1
+  $S click "getByRole('button', { name: 'Continue' }).last()" >/dev/null 2>&1
   $S upload "$2" >/dev/null 2>&1
   sleep 2
 }
 echo "start $(audit) $(heap)"
-# the personal clip was picked by hand before this script (one blob URL already created)
+# first clip: the "Choose video" zone of the Add step (one blob URL is created)
+pick "Choose video" "${FILES[0]}"
+echo "after first pick $(audit)"
 
 for i in $(seq 1 20); do
   pick "Replace" "${FILES[$((i % 3))]}"
