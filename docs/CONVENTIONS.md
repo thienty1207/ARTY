@@ -40,6 +40,10 @@
 4. Khi được giao mở PR, mặc định tạo bản nháp. Nêu SPEC, thay đổi, bằng chứng, UI và điểm còn vướng. Chỉ push, merge hoặc phát hành trong phạm vi owner giao. Sau khi push, đối chiếu commit trên nhánh đích.
 5. Dùng [mẫu báo cáo](../tests/EVIDENCE-TEMPLATE.md) và cập nhật [STATUS](STATUS.md). Ghi commit của code được kiểm tra. Nếu còn thay đổi local, ghi rõ phần chưa commit. Không dùng commit gốc để chứng minh một thay đổi chưa có trong commit đó.
 
+## Dọn dung lượng ổ đĩa
+
+Bắt buộc sau mỗi SPEC, theo [AGENTS §8](../AGENTS.md#8-dọn-dung-lượng-ổ-đĩa-sau-mỗi-spec-bắt-buộc). Chạy `scripts\cleanup_disk.ps1 -ReportOnly`, sau đó `scripts\cleanup_disk.ps1`. Khi file `docker_data.vhdx` phình hoặc ổ C còn dưới 30 GB, thêm `-CompactDocker`. Ghi dung lượng ổ C trước/sau vào báo cáo SPEC và [Handoff log](STATUS.md#handoff-log). Nguồn phình hay gặp: file Docker VHDX, volume vô danh sinh ra khi chạy test backend, build cache, snapshot emulator, cache Gradle, `frontend/build`. Không xóa volume có tên, fixture, bằng chứng hay file chưa theo dõi.
+
 ## Phối hợp giữa các AI
 
 - Mỗi checkout chỉ có một agent được ghi thay đổi tại một thời điểm. Trước khi bàn giao, agent đang sửa dừng ghi và nêu rõ trong [STATUS](STATUS.md#handoff-log) phạm vi file, phần còn dở và quyền sửa đã được chuyển cho ai. Khi chỉ được giao đọc, báo kết quả trong phiên làm việc.

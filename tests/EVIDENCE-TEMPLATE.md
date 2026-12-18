@@ -40,6 +40,7 @@ Nếu không đổi UI, ghi `N/A` và bỏ phần hướng dẫn preview. Nếu 
 
 ## Bàn giao
 
+- [Dung lượng ổ C trước/sau khi chạy `scripts\cleanup_disk.ps1`, các bước dọn đã chạy và bước bị bỏ qua (AGENTS §8).]
 - [Tổng hợp kết quả theo từng nhóm trạng thái, ID còn thiếu và bước gỡ vướng.]
 - [Owner đã nghiệm thu SPEC hay đang chờ, ngày và tham chiếu nếu có. Duyệt UI không tự động đồng nghĩa duyệt SPEC.]
 - [Bước tiếp theo cụ thể và file liên quan. Đồng bộ dòng SPEC và handoff trong docs/STATUS.md.]

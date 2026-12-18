@@ -54,6 +54,16 @@ Cập nhật STATUS: SPEC, trạng thái, commit, việc hoàn thành, test th�
 - Matt Pocock Skills hỗ trợ kỹ thuật. Theo dõi tiến độ duy nhất trong `docs/STATUS.md`, đọc yêu cầu tại `docs/specs/` và quyết định tại `docs/DECISIONS.md`. Chỉ tạo tracker riêng, đăng issue, đổi quy tắc dự án hoặc đổi nơi lưu ADR khi owner yêu cầu rõ.
 - Skill không tự cấp quyền commit, push, merge, giao việc cho agent khác, deploy hoặc mở rộng phạm vi. Nếu output rút gọn thiếu dữ liệu nghiệm thu, lấy lại output gốc và lọc thông tin nhạy cảm trước khi ghi bằng chứng.
 
+## 8. Dọn dung lượng ổ đĩa sau mỗi SPEC (bắt buộc)
+
+Owner đã cho phép dọn mọi cache và rác tạo lại được (18/12/2026). Chỉ một SPEC cũng có thể lấy hàng chục GB trên ổ C (S002: ổ C còn 3,6 GB trống; thủ phạm là `docker_data.vhdx` 41 GB, volume Docker vô danh, build cache, snapshot emulator 4 GB, cache Gradle).
+- MUST chạy `scripts\cleanup_disk.ps1 -ReportOnly` trước khi đóng phiên làm SPEC, rồi `scripts\cleanup_disk.ps1` (thêm `-PackageCaches -ProjectBuild` khi cần). Ghi dung lượng ổ C trước/sau và các bước đã chạy vào báo cáo SPEC và dòng [Handoff log](docs/STATUS.md#handoff-log).
+- MUST chạy `scripts\cleanup_disk.ps1 -CompactDocker` (có hộp thoại UAC) khi `docker_data.vhdx` lớn hơn nhiều so với `docker system df`, hoặc ổ C còn dưới 30 GB. File này chỉ phình, không tự co.
+- MUST dùng `docker run --rm` và volume đặt tên cố định cho test. Không để volume vô danh mồ côi. Chạy emulator với `-no-snapshot-save`.
+- Được xóa: build cache, image dangling, volume vô danh không gắn container, snapshot emulator, cache Gradle khi không có daemon, `%TEMP%` cũ, cache npm/uv, `frontend/build`. Không tự xóa: volume có tên (`arty_db-data`, `arty_redis-data`), fixture, bằng chứng, file chưa được Git theo dõi, Thùng rác của owner, dữ liệu người dùng. Không dùng `docker compose down -v` hay `docker system prune --volumes`.
+- Chỉ dừng tiến trình do mình khởi động (daemon Gradle, emulator, preview). Script bỏ qua bước nếu thấy tiến trình đang chạy.
+- Không đủ quyền hoặc không dọn được thì ghi `BLOCKED` kèm dung lượng ổ C còn lại, không im lặng bỏ qua.
+
 ## Agent skills
 
 ### Issue tracker

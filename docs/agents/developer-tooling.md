@@ -40,6 +40,10 @@ Launcher và script đăng ký nằm ngoài Git, trong `%USERPROFILE%\.claude\to
 - Mỗi phiên có container và nhãn riêng. Launcher chỉ dọn container mồ côi của cùng dự án và cùng server khi tiến trình chủ đã chết; không chắc thì giữ. Nhiều phiên Claude trên cùng dự án không giết nhau.
 - Phiên Claude Code mở trước khi launcher được sửa cần `/mcp` kết nối lại hoặc khởi động lại.
 
+## Dung lượng ổ đĩa của công cụ
+
+Docker Desktop (`docker_data.vhdx`), emulator Android, Gradle và Flutter build lấy nhiều GB trên ổ C. Dọn bằng `scripts\cleanup_disk.ps1` sau mỗi SPEC theo [AGENTS §8](../../AGENTS.md#8-dọn-dung-lượng-ổ-đĩa-sau-mỗi-spec-bắt-buộc). File VHDX không tự co: dùng `-CompactDocker` (UAC). Script chỉ xóa phần tạo lại được và giữ volume `arty_db-data`, `arty_redis-data`. Chạy emulator với `-no-snapshot-save`.
+
 ## Quy trình kiểm chứng và dự phòng
 
 1. Công cụ được cài chưa có nghĩa là kết nối được, kết nối được chưa có nghĩa là chạy được chức năng. Gọi thật một thao tác đại diện trước khi ghi PASS.
