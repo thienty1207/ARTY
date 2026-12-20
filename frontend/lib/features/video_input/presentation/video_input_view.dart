@@ -35,6 +35,9 @@ class VideoInputView extends StatefulWidget {
   /// Width from which the two clips sit side by side.
   static const double wideBreakpoint = 720;
 
+  /// Widest the column of the flow (header, page, action bar) grows on a large screen.
+  static const double contentMaxWidth = 960;
+
   /// Below this height, measured at 1x text (a phone on its side, or large text on a small
   /// phone), the action bar scrolls with the page instead of being pinned, so the content keeps
   /// room and the button is still the last thing on the page.
@@ -46,6 +49,38 @@ class VideoInputView extends StatefulWidget {
 
 class _VideoInputViewState extends State<VideoInputView> {
   late FlowStep _step = widget.initialStep;
+
+  /// Anchors of the two results "Prepare" can produce, so the page can show the one that came.
+  final GlobalKey _readyKey = GlobalKey();
+  final GlobalKey _missingKey = GlobalKey();
+
+  /// Called after the user pressed "Prepare": the result is drawn at the top (ready) or near the
+  /// end (what is missing) of a long page, and the user may be anywhere in it. Bring it into
+  /// view, moving as little as possible. Only ever an answer to that press: nothing scrolls the
+  /// page while someone is editing.
+  void _revealResult({bool retry = true}) {
+    if (!mounted) return;
+    final state = widget.state;
+    final ready = state.manifest?.status == ManifestStatus.ready;
+    final target = (ready ? _readyKey : _missingKey).currentContext;
+    if (target == null) {
+      // The new state has not been drawn yet: look once more after the next frame.
+      if (retry) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _revealResult(retry: false),
+        );
+      }
+      return;
+    }
+    Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+      alignmentPolicy: ready
+          ? ScrollPositionAlignmentPolicy.keepVisibleAtStart
+          : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
+  }
 
   bool _bothUsable(VideoInputState s) => VideoRole.values.every((role) {
     final slot = s.slot(role);
@@ -123,6 +158,8 @@ class _VideoInputViewState extends State<VideoInputView> {
         texts: texts,
         actions: widget.actions,
         onGoTo: _go,
+        readyKey: _readyKey,
+        missingKey: _missingKey,
       ),
     };
 
@@ -149,6 +186,8 @@ class _VideoInputViewState extends State<VideoInputView> {
       onPrimary: () {
         if (step == FlowStep.confirm) {
           widget.actions.prepare();
+          // The new state is drawn in the next frame; look for the result after it.
+          WidgetsBinding.instance.addPostFrameCallback((_) => _revealResult());
         } else {
           _go(FlowStep.values[step.index + 1]);
         }
@@ -156,28 +195,34 @@ class _VideoInputViewState extends State<VideoInputView> {
       pinned: !short,
     );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.viTitle)),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _StepHeader(
-              step: step,
-              names: names,
-              skill: l10n.viSkillShooting,
-              texts: texts,
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  Space.l,
-                  Space.s,
-                  Space.l,
-                  Space.l,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 960),
+    // Back (the system button, the app bar arrow, the browser) goes one step back inside the
+    // flow and keeps what was chosen; only from the first step does it leave the screen, which
+    // ends the session and releases its files. Nothing is saved for later.
+    return PopScope(
+      canPop: step == FlowStep.add,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _go(FlowStep.values[step.index - 1]);
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.viTitle)),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _StepHeader(
+                step: step,
+                names: names,
+                skill: l10n.viSkillShooting,
+                texts: texts,
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.l,
+                    Space.s,
+                    Space.l,
+                    Space.l,
+                  ),
+                  child: _ContentColumn(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
                         final wide =
@@ -198,24 +243,21 @@ class _VideoInputViewState extends State<VideoInputView> {
                   ),
                 ),
               ),
-            ),
-            if (!short)
-              Container(
-                decoration: BoxDecoration(
-                  color: tokens.surface,
-                  border: Border(top: BorderSide(color: tokens.border)),
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 960),
-                    child: Padding(
-                      padding: const EdgeInsets.all(Space.l),
-                      child: bar,
-                    ),
+              if (!short)
+                Container(
+                  decoration: BoxDecoration(
+                    color: tokens.surface,
+                    border: Border(top: BorderSide(color: tokens.border)),
+                  ),
+                  // The bar's background and rule span the screen; its content shares the
+                  // column (and the side gap) of the header and the page.
+                  child: Padding(
+                    padding: const EdgeInsets.all(Space.l),
+                    child: _ContentColumn(child: bar),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -246,63 +288,85 @@ class _StepHeader extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.s),
-      child: Semantics(
-        container: true,
-        label: label,
-        child: ExcludeSemantics(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  for (var i = 0; i < names.length; i++) ...[
-                    Expanded(
-                      child: Container(
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: i <= step.index
-                              ? tokens.accentText
-                              : tokens.surfaceElevated,
-                          borderRadius: BorderRadius.circular(2),
+      child: _ContentColumn(
+        child: Semantics(
+          container: true,
+          label: label,
+          child: ExcludeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    for (var i = 0; i < names.length; i++) ...[
+                      Expanded(
+                        child: Container(
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: i <= step.index
+                                ? tokens.accentText
+                                : tokens.surfaceElevated,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                         ),
                       ),
-                    ),
-                    if (i < names.length - 1) const SizedBox(width: Space.xs),
-                  ],
-                ],
-              ),
-              const SizedBox(height: Space.s),
-              Wrap(
-                spacing: Space.m,
-                runSpacing: Space.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    label,
-                    style: text.labelLarge?.copyWith(
-                      color: tokens.textSecondary,
-                    ),
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.sports_soccer_outlined,
-                        size: 16,
-                        color: tokens.accentText,
-                      ),
-                      const SizedBox(width: Space.xs),
-                      Flexible(child: Text(skill, style: text.labelLarge)),
+                      if (i < names.length - 1) const SizedBox(width: Space.xs),
                     ],
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+                const SizedBox(height: Space.s),
+                Wrap(
+                  spacing: Space.m,
+                  runSpacing: Space.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      label,
+                      style: text.labelLarge?.copyWith(
+                        color: tokens.textSecondary,
+                      ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.sports_soccer_outlined,
+                          size: 16,
+                          color: tokens.accentText,
+                        ),
+                        const SizedBox(width: Space.xs),
+                        Flexible(child: Text(skill, style: text.labelLarge)),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// The one column every part of the flow lines up on: the step header, the page and the action
+/// bar. It is centred and as wide as [VideoInputView.contentMaxWidth], so on a wide screen the
+/// progress bar, the step label, the content and the buttons share the same left and right edges
+/// instead of the header running to the screen edge while the content sits in the middle.
+class _ContentColumn extends StatelessWidget {
+  const _ContentColumn({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(
+        maxWidth: VideoInputView.contentMaxWidth,
+      ),
+      child: child,
+    ),
+  );
 }
 
 class _ActionBar extends StatelessWidget {

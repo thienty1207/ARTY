@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
+import '../support/strict_taps.dart';
 
 /// Every synthetic Video Input state, in both languages and both themes, on a phone, a small
 /// phone, a landscape phone and tablets, with large text. A state must lay out without overflow
@@ -22,6 +23,8 @@ const _stepsUnderTest = [
 ];
 
 void main() {
+  failOnMissedTaps();
+
   const sizes = <String, Size>{
     'phone 390x844': Size(390, 844),
     'small phone 320x568': Size(320, 568),

@@ -377,6 +377,8 @@ class VideoInputController extends Notifier<VideoInputState> {
   ///  * [SessionIncomplete]: something is missing; the state lists what.
   /// Nothing leaves the device in any case.
   SessionAssessment prepare() {
+    // After the screen is gone there is nothing to prepare, and no state may be written.
+    if (!_alive) return const SessionIncomplete([]);
     final assessment = assessSession(
       state.session,
       _limits,
@@ -480,11 +482,55 @@ class VideoInputController extends Notifier<VideoInputState> {
     if (media != null) await _releaseMedia(media);
   }
 
-  // ---- state plumbing: the only places that write `state` ----
+  // ---- state plumbing: where `state` is written (and [prepare], which only sets the manifest) ----
 
-  VideoInputState _derive(VideoInputState s) => s.copyWith(
-    blockers: s.session.readiness(_limits, checksRunning: s.checksRunning),
+  VideoInputState _derive(VideoInputState s) => _withRejection(
+    s.copyWith(
+      blockers: s.session.readiness(_limits, checksRunning: s.checksRunning),
+    ),
   );
+
+  /// The one place that decides whether the session holds a pair-level `rejected` manifest.
+  ///
+  /// A pair is refused as soon as both clips are known and one failed validation, and nothing
+  /// is still being picked or read. That does not depend on the user reaching Confirm (a refused
+  /// clip makes Confirm unreachable), so the result is derived from the facts here, in the one
+  /// place every change passes through, and never from `build()` of a widget.
+  ///
+  ///  * It is only ever `rejected`. `ready` stays the result of the user's final action
+  ///    ([prepare]); this never produces one.
+  ///  * One clip, a file that could not be read (no clip exists) or two accepted clips give no
+  ///    manifest.
+  ///  * An existing rejected manifest is kept while the facts hold and only a slot's activity
+  ///    flag changed (such a change goes through [_update] with `keepManifest`). Any change to a
+  ///    clip or to the session withdraws it first and it is built again from the new facts, so it
+  ///    never describes something that is no longer true (a later brightness result, for example,
+  ///    gives a new manifest that carries it).
+  VideoInputState _withRejection(VideoInputState s) {
+    final session = s.session;
+    final personal = session.personal;
+    final reference = session.reference;
+    final settled =
+        s.personal.activity == SlotActivity.idle &&
+        s.reference.activity == SlotActivity.idle;
+    final refused =
+        settled &&
+        personal != null &&
+        reference != null &&
+        (personal.rejected || reference.rejected);
+    final current = s.manifest;
+    if (!refused) {
+      return current?.status == ManifestStatus.rejected
+          ? s.copyWith(clearManifest: true)
+          : s;
+    }
+    if (current?.status == ManifestStatus.rejected) return s;
+    final manifest = VideoManifest.build(session, _limits, now: _now());
+    if (manifest == null || manifest.status != ManifestStatus.rejected) {
+      return s;
+    }
+    return s.copyWith(manifest: manifest);
+  }
 
   /// Applies a change and withdraws the manifest, because it no longer describes the session.
   void _update(

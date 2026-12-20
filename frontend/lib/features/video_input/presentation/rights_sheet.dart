@@ -63,14 +63,18 @@ class _RightsSheetState extends State<_RightsSheet> {
               ),
             ),
             const SizedBox(height: Space.m),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            // A Wrap, not a Row: with large text the two buttons go on two lines instead of
+            // running out of the sheet.
+            Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: Space.s,
+              runSpacing: Space.xs,
               children: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
                   child: Text(l10n.viRightsCancel),
                 ),
-                const SizedBox(width: Space.s),
                 FilledButton(
                   onPressed: _confirmed
                       ? () => Navigator.of(context).pop(true)

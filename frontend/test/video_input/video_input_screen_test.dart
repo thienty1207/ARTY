@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
+import '../support/strict_taps.dart';
 
 /// Drives the real screen with fake adapters: the picker returns a synthetic file at once and
 /// the probe answers from a script chosen per file name.
@@ -120,25 +121,19 @@ Future<void> tapContinue(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Review step: open each clip's questions in turn and answer every one "Yes".
+/// Review step: the questions are on the page. Answer every one "Yes": the first clip's three,
+/// then the second clip's three, which open by themselves once the first clip is complete.
 Future<void> answerAllYes(WidgetTester tester) async {
-  for (var clip = 0; clip < 2; clip++) {
-    final open = find.text('Answer questions').first;
-    await tester.ensureVisible(open);
-    await tester.tap(open);
-    await tester.pumpAndSettle();
-    for (final yes
-        in find
-            .descendant(
-              of: find.byType(BottomSheet),
-              matching: find.widgetWithText(ChoiceChip, 'Yes'),
-            )
-            .evaluate()
-            .toList()) {
-      await tester.tap(find.byWidget(yes.widget));
-      await tester.pump();
-    }
-    await tester.tap(_sheetButton('Done'));
+  for (var i = 0; i < 6; i++) {
+    final open = find
+        .widgetWithText(ChoiceChip, 'Yes')
+        .evaluate()
+        .where((e) => !(e.widget as ChoiceChip).selected)
+        .toList();
+    expect(open, isNotEmpty, reason: 'question ${i + 1} is not on the page');
+    final chip = find.byWidget(open.first.widget);
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
     await tester.pumpAndSettle();
   }
 }
@@ -153,10 +148,12 @@ Future<void> reachConfirm(WidgetTester tester) async {
 }
 
 void main() {
+  failOnMissedTaps();
+
   testWidgets('home has a real route to a new analysis', (tester) async {
     final env = _Env();
     await pumpArty(tester, overrides: env.overrides);
-    await tester.tap(find.text('New analysis'));
+    await tester.tap(find.text('Analyze technique'));
     await tester.pumpAndSettle();
     expect(find.text('Your video'), findsOneWidget);
     expect(find.text('Reference video'), findsOneWidget);
@@ -265,20 +262,34 @@ void main() {
     await chooseClip(tester);
     await chooseClip(tester);
     await tapContinue(tester);
-    await tester.tap(find.text('Answer questions').first);
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(BottomSheet),
-            matching: find.widgetWithText(ChoiceChip, 'No'),
-          )
-          .at(1),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(_sheetButton('Done'));
+    // The first clip's questions are already open: no button to press first.
+    expect(
+      find.text('Answer questions'),
+      findsOneWidget,
+    ); // only the second clip's
+    final no = find.widgetWithText(ChoiceChip, 'No').at(1);
+    await tester.ensureVisible(no);
+    await tester.tap(no);
     await tester.pumpAndSettle();
     expect(find.textContaining('whole body is not visible'), findsOneWidget);
+    // ... and it is in view at once, right under the question that caused it, not below the list.
+    expect(
+      find.textContaining('whole body is not visible').hitTestable(),
+      findsOneWidget,
+    );
+    final warning = tester
+        .getTopLeft(find.textContaining('whole body is not visible'))
+        .dy;
+    final nextQuestion = tester
+        .getTopLeft(
+          find.text('Is there enough light to see the body clearly?').first,
+        )
+        .dy;
+    expect(
+      warning,
+      lessThan(nextQuestion),
+      reason: 'warning sits between the question and the next',
+    );
     expect(find.text('You reported'), findsWidgets);
   });
 
@@ -314,7 +325,7 @@ void main() {
   testWidgets('leaving the screen releases the clips', (tester) async {
     final env = _Env();
     await pumpArty(tester, overrides: env.overrides);
-    await tester.tap(find.text('New analysis'));
+    await tester.tap(find.text('Analyze technique'));
     await tester.pumpAndSettle();
     await chooseClip(tester);
     await tester.pageBack();

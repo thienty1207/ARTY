@@ -85,19 +85,20 @@ Future<void> tapContinue(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Review step: open one clip's questions and answer all three with [answer].
+/// Review step: the first clip with unanswered questions has them on the page; answer its three
+/// with [answer]. When it is complete the next clip's questions open by themselves.
 Future<void> answerClip(WidgetTester tester, {String answer = 'Yes'}) async {
-  final open = find.text('Answer questions').first;
-  await tester.ensureVisible(open);
-  await tester.tap(open);
-  await tester.pumpAndSettle();
-  final chips = _inSheet(find.widgetWithText(ChoiceChip, answer));
   for (var i = 0; i < 3; i++) {
-    await tester.tap(chips.at(i));
-    await tester.pump();
+    final chip = find
+        .widgetWithText(ChoiceChip, answer)
+        .evaluate()
+        .where((e) => !(e.widget as ChoiceChip).selected)
+        .first;
+    final target = find.byWidget(chip.widget);
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await tester.pumpAndSettle();
   }
-  await tester.tap(_inSheet(find.widgetWithText(FilledButton, 'Done')));
-  await tester.pumpAndSettle();
 }
 
 /// Brightness is measured on the device; "Prepare for analysis" stays off until it is done.
@@ -151,7 +152,7 @@ void main() {
       'reference_h264_landscape_15s.mp4',
     ]);
     await shot(tester, 'home');
-    await tester.tap(find.text('New analysis'));
+    await tester.tap(find.text('Analyze technique'));
     await tester.pumpAndSettle();
     await shot(tester, 'video-input-empty');
 
@@ -202,7 +203,7 @@ void main() {
 
   testWidgets('a clip over 60 s is rejected with guidance', (tester) async {
     await start(tester, ['duration_61s.mp4']);
-    await tester.tap(find.text('New analysis'));
+    await tester.tap(find.text('Analyze technique'));
     await tester.pumpAndSettle();
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('longer than 60 seconds'));
@@ -210,9 +211,51 @@ void main() {
     await shot(tester, 'rejected-duration-over-60s');
   });
 
+  testWidgets('a pair with a 61 s clip is refused as a pair, then recovers', (
+    tester,
+  ) async {
+    // The native probe reads both files for real; only the system picker is replaced.
+    await start(tester, [
+      'personal_h264_portrait_12s.mp4',
+      'duration_61s.mp4',
+      'reference_h264_landscape_15s.mp4',
+    ]);
+    await tester.tap(find.text('Analyze technique'));
+    await tester.pumpAndSettle();
+    await chooseClip(tester);
+    await pumpUntil(tester, find.textContaining('12.0 s'));
+    // One clip only: no verdict about a pair.
+    expect(find.text("These videos can't be compared yet"), findsNothing);
+    await chooseClip(tester);
+    await pumpUntil(tester, find.textContaining('longer than 60 seconds'));
+    // Both clips are known and one is refused: the pair is refused on the spot.
+    expect(find.text("These videos can't be compared yet"), findsOneWidget);
+    expect(find.text('Videos ready'), findsNothing);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'))
+          .onPressed,
+      isNull,
+    );
+    await shot(tester, 'pair-rejected-61s');
+    // Replace the refused clip: the verdict goes, and the user is not pushed forward.
+    final replace = find.text('Replace video');
+    await tester.ensureVisible(replace);
+    await tester.tap(replace);
+    await tester.pumpAndSettle();
+    await tester.tap(_inSheet(find.byType(CheckboxListTile)));
+    await tester.pumpAndSettle();
+    await tester.tap(_inSheet(find.widgetWithText(FilledButton, 'Continue')));
+    await tester.pump();
+    await pumpUntil(tester, find.textContaining('15.0 s'));
+    expect(find.text("These videos can't be compared yet"), findsNothing);
+    expect(find.text('Step 1 of 3: Add videos'), findsOneWidget);
+    // (No screenshot: the recovered state is the same page as "two-clips-added".)
+  });
+
   testWidgets('a text file renamed .mp4 is not accepted', (tester) async {
     await start(tester, ['fake_video.mp4']);
-    await tester.tap(find.text('New analysis'));
+    await tester.tap(find.text('Analyze technique'));
     await tester.pumpAndSettle();
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('not a video'));
@@ -221,7 +264,7 @@ void main() {
 
   testWidgets('a truncated file is reported as damaged', (tester) async {
     await start(tester, ['truncated.mp4']);
-    await tester.tap(find.text('New analysis'));
+    await tester.tap(find.text('Analyze technique'));
     await tester.pumpAndSettle();
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('damaged'));
@@ -234,18 +277,17 @@ void main() {
       'personal_h264_portrait_12s.mp4',
       'reference_h264_landscape_15s.mp4',
     ]);
-    await tester.tap(find.text('New analysis'));
+    await tester.tap(find.text('Analyze technique'));
     await tester.pumpAndSettle();
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('12.0 s'));
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('15.0 s'));
     await tapContinue(tester);
-    await tester.tap(find.text('Answer questions').first);
-    await tester.pumpAndSettle();
-    await tester.tap(_inSheet(find.widgetWithText(ChoiceChip, 'No')).at(1));
-    await tester.pumpAndSettle();
-    await tester.tap(_inSheet(find.widgetWithText(FilledButton, 'Done')));
+    // The first clip's questions are on the page already.
+    final no = find.widgetWithText(ChoiceChip, 'No').at(1);
+    await tester.ensureVisible(no);
+    await tester.tap(no);
     await tester.pumpAndSettle();
     expect(find.textContaining('whole body is not visible'), findsOneWidget);
     await shot(tester, 'full-body-not-visible-warning');
@@ -256,7 +298,7 @@ void main() {
       'personal_h264_portrait_12s.mp4',
       'reference_h264_landscape_15s.mp4',
     ]);
-    await tester.tap(find.text('New analysis'));
+    await tester.tap(find.text('Analyze technique'));
     await tester.pumpAndSettle();
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('12.0 s'));
@@ -287,7 +329,7 @@ void main() {
     'clips at the size limit: 100 000 000 bytes passes, one byte more fails',
     (tester) async {
       await start(tester, ['size_exact_100mb.mp4', 'size_over_100mb.mp4']);
-      await tester.tap(find.text('New analysis'));
+      await tester.tap(find.text('Analyze technique'));
       await tester.pumpAndSettle();
       final big = Stopwatch()..start();
       await chooseClip(tester);
@@ -312,7 +354,7 @@ void main() {
             : 'reference_h264_landscape_15s.mp4',
     ];
     await start(tester, names);
-    await tester.tap(find.text('New analysis'));
+    await tester.tap(find.text('Analyze technique'));
     await tester.pumpAndSettle();
     final times = <int>[];
     int rssMb() => ProcessInfo.currentRss ~/ (1024 * 1024);
@@ -347,7 +389,7 @@ void main() {
     var created = 0;
     await HttpOverrides.runWithHttpOverrides(() async {
       await start(tester, ['personal_h264_portrait_12s.mp4']);
-      await tester.tap(find.text('New analysis'));
+      await tester.tap(find.text('Analyze technique'));
       await tester.pumpAndSettle();
       await chooseClip(tester);
       await pumpUntil(tester, find.textContaining('12.0 s'));

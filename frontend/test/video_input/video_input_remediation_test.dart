@@ -295,18 +295,28 @@ void main() {
       ); // only the earlier measurement; none after withdrawal
     });
 
-    test('editing after a rejected result withdraws it', () async {
-      await pickClip(w, VideoRole.personal, 'mine');
-      await pickClip(
-        w,
-        VideoRole.reference,
-        'ref',
-        outcome: good(durationMs: 61000),
-      );
-      w.controller.prepare();
-      w.controller.setDominantFoot(DominantFoot.left);
-      expect(w.state.manifest, isNull);
-    });
+    test(
+      'editing after a rejected result rebuilds it from the new facts',
+      () async {
+        await pickClip(w, VideoRole.personal, 'mine');
+        await pickClip(
+          w,
+          VideoRole.reference,
+          'ref',
+          outcome: good(durationMs: 61000),
+        );
+        w.controller.prepare();
+        expect(w.state.manifest!.dominantFoot, isNull);
+        w.controller.setDominantFoot(DominantFoot.left);
+        // Never the old manifest: the pair is still refused, and it says what is now true.
+        final m = w.state.manifest!;
+        expect(m.status, ManifestStatus.rejected);
+        expect(m.dominantFoot, DominantFoot.left);
+        // Taking the refused clip away leaves nothing to describe.
+        await w.controller.remove(VideoRole.reference);
+        expect(w.state.manifest, isNull);
+      },
+    );
   });
 
   group('A4 · limits are checked before the file is read', () {

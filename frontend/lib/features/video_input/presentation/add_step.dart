@@ -147,16 +147,19 @@ class RejectedPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = texts.l10n;
-    final reasons = <String>[
+    // Which video, in one line. The reason and the way out are written once, on the video's own
+    // zone right below, where the user fixes it: repeating them here would only add height.
+    final which = [
       for (final role in VideoRole.values)
-        for (final r
-            in state.slot(role).clip?.validation.rejections ?? const [])
-          '${texts.roleName(role)}: ${texts.rejection(r)}',
+        if (state.slot(role).clip?.rejected ?? false) texts.roleName(role),
     ];
     return Notice(
       tone: NoticeTone.error,
       title: l10n.viRejectedTitle,
-      text: [l10n.viRejectedBody, ...reasons].join('\n'),
+      text: [
+        l10n.viRejectedBody,
+        if (which.isNotEmpty) l10n.viRejectedWhich(which.join(', ')),
+      ].join(' '),
     );
   }
 }

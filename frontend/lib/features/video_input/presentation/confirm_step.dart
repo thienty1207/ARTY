@@ -5,7 +5,9 @@ import 'package:arty/features/video_input/domain/video_input_limits.dart';
 import 'package:arty/features/video_input/domain/video_manifest.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:arty/features/video_input/domain/video_session.dart';
+import 'package:arty/features/video_input/domain/video_validation.dart';
 import 'package:arty/features/video_input/presentation/clip_thumbnail.dart';
+import 'package:arty/features/video_input/presentation/quality_notices.dart';
 import 'package:arty/features/video_input/presentation/video_input_actions.dart';
 import 'package:arty/features/video_input/presentation/video_texts.dart';
 import 'package:arty/features/video_input/presentation/video_widgets.dart';
@@ -33,6 +35,8 @@ class ConfirmStep extends StatelessWidget {
     required this.texts,
     required this.actions,
     required this.onGoTo,
+    this.readyKey,
+    this.missingKey,
   });
 
   final VideoInputState state;
@@ -41,21 +45,32 @@ class ConfirmStep extends StatelessWidget {
   final VideoInputActions actions;
   final ValueChanged<FlowStep> onGoTo;
 
+  /// Let the page bring the result of "Prepare" into view (see `VideoInputView`).
+  final GlobalKey? readyKey;
+  final GlobalKey? missingKey;
+
   @override
   Widget build(BuildContext context) {
     final l10n = texts.l10n;
     final tokens = ArtyColors.of(context);
     final text = Theme.of(context).textTheme;
     final consent = state.session.processingConsentAt != null;
-    final flags = [
-      for (final role in VideoRole.values)
-        ...?state
+    // Statements keep the video they came from; only equal statements of both clips are merged.
+    List<QualityFlag> shown(VideoRole role) =>
+        state
             .slot(role)
             .clip
             ?.flags(limits)
-            .where((f) => texts.flag(f.code) != null),
-      ...state.session.sessionFlags(),
-    ];
+            .where((f) => texts.flag(f.code) != null)
+            .toList() ??
+        const [];
+    final notices = groupQualityFlags(
+      personal: shown(VideoRole.personal),
+      reference: shown(VideoRole.reference),
+      session: state.session.sessionFlags().where(
+        (f) => texts.flag(f.code) != null,
+      ),
+    );
     final missing = state.blockers
         .where((b) => b.issue != ReadinessIssue.checksRunning)
         .toList();
@@ -74,7 +89,7 @@ class ConfirmStep extends StatelessWidget {
         ),
         const SizedBox(height: Space.l),
         if (ready) ...[
-          _ReadyPanel(texts: texts),
+          _ReadyPanel(key: readyKey, texts: texts),
           const SizedBox(height: Space.l),
         ],
         _Section(
@@ -140,7 +155,7 @@ class ConfirmStep extends StatelessWidget {
         const SizedBox(height: Space.m),
         _Section(
           title: l10n.viQualityTitle,
-          child: flags.isEmpty
+          child: notices.isEmpty
               ? Row(
                   children: [
                     Icon(
@@ -155,15 +170,14 @@ class ConfirmStep extends StatelessWidget {
                   ],
                 )
               : Column(
+                  spacing: Space.s,
                   children: [
-                    for (final flag in flags)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: Space.s),
-                        child: Notice(
-                          tone: NoticeTone.warning,
-                          text: texts.flag(flag.code)!,
-                          caption: texts.source(flag.source),
-                        ),
+                    for (final n in notices)
+                      Notice(
+                        tone: NoticeTone.warning,
+                        title: texts.scope(n.scope),
+                        text: texts.flag(n.flag.code)!,
+                        caption: texts.source(n.flag.source),
                       ),
                   ],
                 ),
@@ -190,6 +204,7 @@ class ConfirmStep extends StatelessWidget {
         if (missing.isNotEmpty) ...[
           const SizedBox(height: Space.m),
           _Missing(
+            key: missingKey,
             missing: missing,
             texts: texts,
             emphasised: state.showBlockers,
@@ -324,6 +339,7 @@ class _SummaryRow extends StatelessWidget {
 
 class _Missing extends StatelessWidget {
   const _Missing({
+    super.key,
     required this.missing,
     required this.texts,
     required this.emphasised,
@@ -394,7 +410,7 @@ class _Missing extends StatelessWidget {
 }
 
 class _ReadyPanel extends StatelessWidget {
-  const _ReadyPanel({required this.texts});
+  const _ReadyPanel({super.key, required this.texts});
 
   final VideoTexts texts;
 

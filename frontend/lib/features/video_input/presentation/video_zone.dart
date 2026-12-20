@@ -47,6 +47,17 @@ class VideoZone extends StatelessWidget {
     final name = texts.roleName(role);
     final clip = slot.clip;
     final rejected = clip?.rejected ?? false;
+    // The failure belongs to this zone and is shown under the zone's own title, never above it:
+    // the card keeps starting with the name of the video, so two cards side by side stay easy to
+    // tell apart and the title does not jump down when an error appears.
+    final failure = slot.failure == null
+        ? null
+        : Notice(
+            tone: NoticeTone.error,
+            text: texts.rejection(slot.failure!),
+            onDismiss: () => actions.dismissFailure(role),
+            dismissLabel: l10n.viDismiss,
+          );
     return Semantics(
       container: true,
       label: name,
@@ -63,28 +74,29 @@ class VideoZone extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (slot.failure != null) ...[
-              Notice(
-                tone: NoticeTone.error,
-                text: texts.rejection(slot.failure!),
-                onDismiss: () => actions.dismissFailure(role),
-                dismissLabel: l10n.viDismiss,
-              ),
-              const SizedBox(height: Space.m),
-            ],
             if (slot.activity != SlotActivity.idle) ...[
               Semantics(
                 header: true,
                 child: Text(name, style: text.titleMedium),
               ),
               const SizedBox(height: Space.m),
+              if (failure != null) ...[
+                failure,
+                const SizedBox(height: Space.m),
+              ],
               BusyLine(
                 label: slot.activity == SlotActivity.picking
                     ? l10n.viPicking
                     : l10n.viReading,
               ),
             ] else if (clip == null)
-              _Empty(role: role, texts: texts, actions: actions, name: name)
+              _Empty(
+                role: role,
+                texts: texts,
+                actions: actions,
+                name: name,
+                failure: failure,
+              )
             else
               _Filled(
                 clip: clip,
@@ -93,6 +105,7 @@ class VideoZone extends StatelessWidget {
                 texts: texts,
                 actions: actions,
                 name: name,
+                failure: failure,
               ),
           ],
         ),
@@ -107,12 +120,16 @@ class _Empty extends StatelessWidget {
     required this.texts,
     required this.actions,
     required this.name,
+    this.failure,
   });
 
   final VideoRole role;
   final VideoTexts texts;
   final VideoInputActions actions;
   final String name;
+
+  /// The error of the last attempt, drawn between the hint and the button that retries it.
+  final Widget? failure;
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +173,7 @@ class _Empty extends StatelessWidget {
           style: text.bodyMedium?.copyWith(color: tokens.textSecondary),
         ),
         const SizedBox(height: Space.m),
+        if (failure != null) ...[failure!, const SizedBox(height: Space.m)],
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
@@ -177,6 +195,7 @@ class _Filled extends StatelessWidget {
     required this.texts,
     required this.actions,
     required this.name,
+    this.failure,
   });
 
   final VideoClip clip;
@@ -185,6 +204,9 @@ class _Filled extends StatelessWidget {
   final VideoTexts texts;
   final VideoInputActions actions;
   final String name;
+
+  /// The error of the last attempt (a failed replacement), drawn under the clip summary.
+  final Widget? failure;
 
   @override
   Widget build(BuildContext context) {
@@ -257,6 +279,7 @@ class _Filled extends StatelessWidget {
             ),
           ],
         ),
+        if (failure != null) ...[const SizedBox(height: Space.m), failure!],
         for (final reason in clip.validation.rejections) ...[
           const SizedBox(height: Space.m),
           Notice(

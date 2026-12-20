@@ -360,9 +360,15 @@ class VideoManifest {
       throw ManifestFormatException('unsupported skill "$skill"');
     }
     for (final clip in [personal, reference]) {
-      final judged = validateVideo(clip.metadata, limits).rejections;
-      if (judged.length != clip.rejections.length ||
-          !judged.toSet().containsAll(clip.rejections)) {
+      // The written reasons must be exactly the set the metadata gives under [limits]: none
+      // missing, none extra, none repeated. Order carries no meaning. Comparing only the length
+      // and "every written reason is a valid one" let `[a, a]` stand in for `[a, b]`.
+      final judged = validateVideo(clip.metadata, limits).rejections.toSet();
+      final written = clip.rejections;
+      final writtenSet = written.toSet();
+      if (writtenSet.length != written.length ||
+          writtenSet.length != judged.length ||
+          !judged.containsAll(writtenSet)) {
         throw const ManifestFormatException(
           'a clip\'s rejection reasons do not match its metadata',
         );

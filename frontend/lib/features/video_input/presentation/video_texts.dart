@@ -3,6 +3,7 @@ import 'package:arty/features/video_input/domain/video_input_limits.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:arty/features/video_input/domain/video_session.dart';
 import 'package:arty/features/video_input/domain/video_validation.dart';
+import 'package:arty/features/video_input/presentation/quality_notices.dart';
 import 'package:arty/l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -81,6 +82,14 @@ class VideoTexts {
     QualityFlagCode.singlePersonUnsureReported => l10n.viFlagSinglePersonUnsure,
     QualityFlagCode.angleMismatchReported => l10n.viFlagAngleMismatch,
     QualityFlagCode.angleUnsureReported => l10n.viFlagAngleUnsure,
+  };
+
+  /// Which video a grouped statement is about, so two clips are never mixed up.
+  String scope(QualityScope scope) => switch (scope) {
+    QualityScope.personal => roleName(VideoRole.personal),
+    QualityScope.reference => roleName(VideoRole.reference),
+    QualityScope.both => l10n.viScopeBoth,
+    QualityScope.session => l10n.viScopeSession,
   };
 
   String source(FlagSource source) => switch (source) {
