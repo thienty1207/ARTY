@@ -1,0 +1,60 @@
+PROMPT 07 / E4 — Homepage (Codex, 20/12/2026) integrity. SHA-256 taken before the first edit of Prompt 07 and again after the last.
+== BEFORE (17 files: 4 Dart, 5 assets, 1 test, 7 screenshots)
+b8e33a9b8baee0a943a85379d9b890ae3fa766812f222dc3e33b67fb103abb72 *frontend/lib/features/shell/home_screen.dart
+af8222ed4415f78620b1b939c2f3ef2abed9e74c9592293793445606fa449f93 *frontend/lib/features/shell/home_data.dart
+c559da3a6ed230ecaa2d4fec3cc44b40eeacfd3131b3bef83d74d9f223c644bc *frontend/lib/features/shell/home_score.dart
+d22624cf01ca4ac6d15bb360d87fca44ddfa7328107d3fd35ac3d0975fe686d2 *frontend/lib/features/shell/promotion_carousel.dart
+18dd64ef428721e3a6bafe78261e14b30907039fdc8d591e7681e7ad59614691 *frontend/assets/home/ball.jpg
+5307121bf5164e7629c1a29581c30a4c46f3889dfc4e9e14453446c6dd1ba701 *frontend/assets/home/dribbling.jpg
+862d224cc6a16fa2826f8635ae6d50b89b0d87f5aca77be77e90bb16a51dd4fc *frontend/assets/home/player.jpg
+7a8db7639b003111f74021cb742130d792f28541d1914ca36b97fb4b0d9b9ad0 *frontend/assets/home/shooting.jpg
+8ea5f6b75a0de9ee9a8ac44d5071095dcc4fdb38df2464207a8f5c89ed0e0bbc *frontend/assets/home/velocity.jpg
+1a62aabdf464a85152b582d25dfe916ad8ba1a93f8d1c93757f5aa48219ff477 *frontend/test/home_screen_test.dart
+cc7752186a6d9c8fa240c6f6325ebf4fb0a1c3bcfd01a93f1ca301a7062b70d3 *tests/evidence/SPEC-002/ui/home/detail-390.png
+a2689996de0119b4f7aeeb8c6f0aea98348f5843c50ab11321da4aeb10f3320a *tests/evidence/SPEC-002/ui/home/history-390.png
+900fd7146ab9d0f41d7a024fb2eb8ea5ddc6ec16aa4dbf2017a2cdc598782898 *tests/evidence/SPEC-002/ui/home/home-320.png
+3ac3fb730e780b0c8f9aa29f4a4928c52529856e5968d71cd2cbffef6233f66b *tests/evidence/SPEC-002/ui/home/home-390-vi.png
+a85807df4ad07eb367c10b2d54e59ab072dfce720a99c929cf3d15a400c76558 *tests/evidence/SPEC-002/ui/home/home-390.png
+1cd60038e2ae27410390cee87886c82c5061bca724ddb9f769b0ee5a8bad938e *tests/evidence/SPEC-002/ui/home/home-430.png
+7465f46022c9effc6b2a3b41b773235d7394144f73f11a141115a4fd503804ec *tests/evidence/SPEC-002/ui/home/premium-430.png
+
+== AFTER, checked with sha256sum -c against the BEFORE list
+frontend/lib/features/shell/home_screen.dart: OK
+frontend/lib/features/shell/home_data.dart: OK
+frontend/lib/features/shell/home_score.dart: OK
+frontend/lib/features/shell/promotion_carousel.dart: OK
+frontend/assets/home/ball.jpg: OK
+frontend/assets/home/dribbling.jpg: OK
+frontend/assets/home/player.jpg: OK
+frontend/assets/home/shooting.jpg: OK
+frontend/assets/home/velocity.jpg: OK
+frontend/test/home_screen_test.dart: OK
+tests/evidence/SPEC-002/ui/home/detail-390.png: OK
+tests/evidence/SPEC-002/ui/home/history-390.png: OK
+tests/evidence/SPEC-002/ui/home/home-320.png: OK
+tests/evidence/SPEC-002/ui/home/home-390-vi.png: OK
+tests/evidence/SPEC-002/ui/home/home-390.png: OK
+tests/evidence/SPEC-002/ui/home/home-430.png: OK
+tests/evidence/SPEC-002/ui/home/premium-430.png: OK
+
+== SHARED FILES (changed only where Prompt 07 needed it)
+frontend/lib/core/theme/app_theme.dart: OK
+frontend/lib/features/preview/preview_entry.dart: OK
+frontend/lib/features/preview/preview_gallery_screen.dart: OK
+frontend/lib/features/preview/preview_routes.dart: OK
+frontend/lib/features/preview/preview_scenarios.dart: OK
+frontend/lib/features/preview/preview_strings.dart: OK
+frontend/lib/features/preview/preview_toolbar.dart: OK
+frontend/lib/features/preview/qr_view.dart: OK
+frontend/lib/features/preview/state_probe_screen.dart: OK
+frontend/lib/features/preview/state_scenario_screen.dart: OK
+frontend/lib/features/preview/video_input_fakes.dart: OK
+frontend/lib/features/preview/video_input_scenario_screen.dart: OK
+frontend/lib/features/preview/video_input_scenarios.dart: OK
+frontend/lib/l10n/app_en.arb: FAILED
+frontend/lib/l10n/app_vi.arb: FAILED
+frontend/pubspec.yaml: OK
+scripts/check_release_build.py: OK
+(2 computed checksums differ: both are the ARB files, see below)
+ARB: only viScopeBoth and viScopeSession (Video Input) were added to app_en.arb and app_vi.arb; home* keys: 28 in EN and 28 in VI, before and after: 28 and 28.
+app_theme.dart, preview_entry.dart, preview_strings.dart, preview_toolbar.dart, pubspec.yaml, check_release_build.py: unchanged by Prompt 07.

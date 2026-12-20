@@ -1,0 +1,11 @@
+00:00 +0: loading D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart
+00:00 +0: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+   Which: means none were found but one was expected
+00:03 +0 -1: ready result is in view after prepare, scrolled to the bottom (text 1.0x) [E]
+00:03 +0 -1: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:03 +0 -2: ready result is in view after prepare, scrolled to the bottom (text 2.0x) [E]
+00:03 +0 -2: what is missing is in view after prepare
+   Which: means none were found but one was expected
+00:05 +0 -3: what is missing is in view after prepare [E]
+00:05 +0 -3: editing never moves the page by itself
+00:06 +1 -3: Some tests failed.

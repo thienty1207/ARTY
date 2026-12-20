@@ -1,0 +1,11 @@
+00:00 +0: loading D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart
+00:00 +0: rejected pair reached through the real screen personal ok, then reference too long
+00:02 +1: rejected pair reached through the real screen reference too long, then personal ok
+00:02 +2: rejected pair reached through the real screen personal too long, then reference ok
+00:03 +3: rejected pair reached through the real screen reference ok, then personal too long
+00:03 +4: rejected pair reached through the real screen both clips refused: each keeps its own reason
+00:04 +5: rejected pair reached through the real screen replacing the refused clip with a usable one recovers
+00:04 +6: rejected pair reached through the real screen removing a clip withdraws the rejected manifest
+00:05 +7: rejected pair reached through the real screen a file that cannot be read makes no manifest and no metadata
+00:05 +8: rejected pair reached through the real screen two usable clips do not make a manifest by themselves
+00:06 +9: All tests passed!

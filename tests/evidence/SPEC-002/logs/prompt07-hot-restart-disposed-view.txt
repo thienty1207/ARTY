@@ -1,0 +1,35 @@
+PROMPT 07 / B1 — disposed EngineFlutterView on Hot Restart (Flutter Web debug, localhost only)
+Date 2026-12-20. Flutter 3.50.3 • channel stable • https://github.com/flutter/flutter.git
+Driver: flutter run -d web-server --print-dtd; Hot Reload/Restart via the Dart tooling daemon; browser: Chromium via playwright-cli; page console read with 'console error'.
+
+RUN A  ARTY as is (Device Preview enabled), checkout at frontend/, port 8093:
+  cold start .................. 0 console errors
+  hot reload x1 + hot restart x1, then restart x2 + reload x1 ... 57 console errors (assertion !isDisposed, window.dart:121)
+  browser reload .............. 0 errors (page is a new engine)
+  hot reload x3 on that page .. 0 errors
+  hot restart x1 .............. 1 error
+RUN B  CONTROL: identical copy of frontend/ in a scratch folder with the call enableDevicePreview() commented out, port 8097:
+  cold start .................. 0 errors
+  hot reload x1, hot restart x3 ... 181 console errors, same assertion, stack has 0 frames from package:device_preview
+Note: 'hot_restart' fails with FormatException '<!DOCTYPE' until one hot reload has been done in that session (tool quirk, unrelated to the app); the order reload -> restart was used.
+
+FIRST ERROR OF RUN B (control, no device_preview), copied from the console log:
+[   26075ms] [ERROR] ══╡ EXCEPTION CAUGHT BY SCHEDULER LIBRARY ╞════════════════════════════════�
+The following assertion was thrown during a scheduler callback:
+Assertion failed: org-dartlang-sdk:///lib/_engine/engine/window.dart:121:12
+!isDisposed
+"Trying to render a disposed EngineFlutterView."
+
+When the exception was thrown, this was the stack:
+dart-sdk/lib/_internal/js_dev_runtime/private/ddc_runtime/errors.dart 274:3       throw_
+dart-sdk/lib/_internal/js_dev_runtime/private/ddc_runtime/errors.dart 44:3        assertFailed
+lib/_engine/engine/window.dart 121:13                                             render
+package:flutter/src/rendering/view.dart 360:7                                     compositeFrame
+package:flutter/src/rendering/binding.dart 697:19                                 drawFrame
+package:flutter/src/widgets/binding.dart 1587:13                                  drawFrame
+package:flutter/src/rendering/binding.dart 558:5                                  [_handlePersistentFrameCallback]
+dart-sdk/lib/_internal/js_dev_runtime/private/ddc_runtime/operations.dart 118:77  tear
+package:flutter/src/scheduler/binding.dart 1433:7                                 [_invokeFrameCallback]
+package:flutter/src/scheduler/binding.dart 1348:9                                 handleDrawFrame
+
+FIRST ERROR OF RUN A (with device_preview): same assertion; extra frames package:device_preview/src/binding/preview_flutter_view.dart:238 (render) and binding.dart:278 (drawFrame) sit between RenderView.compositeFrame and the engine call.

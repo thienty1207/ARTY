@@ -48,7 +48,7 @@ Thư mục `frontend/` trừ khi ghi khác. Tất cả chạy ngày 18/12/2026 t
 | L10n | `flutter gen-l10n` | PASS (en + vi) |
 | Định dạng | `dart format --output=none --set-exit-if-changed lib/main.dart lib/app.dart lib/core lib/features lib/shared lib/platform test tool integration_test test_driver pigeons` | PASS (74 file, 0 thay đổi) |
 | Phân tích | `flutter analyze` | PASS, No issues found |
-| Test đơn vị + widget | `flutter test` | **PASS 379, SKIP 1**, 0 lỗi (344 + 1 skip nằm trong `test/video_input`). Skip duy nhất: tạo symlink file bị Windows từ chối → LIMITED |
+| Test đơn vị + widget | `flutter test` | **PASS 379, SKIP 1** (mốc Prompt 5; số mới nhất của Prompt 06 là 461, xem mục Prompt 06), 0 lỗi (344 + 1 skip nằm trong `test/video_input`). Skip duy nhất: tạo symlink file bị Windows từ chối → LIMITED |
 | Probe Android thật | `flutter test integration_test/android_probe_test.dart -d emulator-5554` (kèm `scripts/s002_android_fixtures.ps1 -WaitForApp`) | PASS 22/22 — `logs/android-probe-matrix.json` (chạy lại ngày 18/12) |
 | Hủy native Android | `flutter test integration_test/android_cancel_test.dart -d emulator-5554` (kèm script fixture) | PASS 8/8 — `logs/android-cancel-evidence.json` |
 | Luồng đầy đủ Android thật | `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/video_input_flow_test.dart -d emulator-5554` | PASS: **9 ca test** (bộ chạy in "+11" vì đếm thêm `setUpAll` và `tearDownAll`) — `logs/android-flow-metrics.txt` |
@@ -116,7 +116,7 @@ Giao diện đã được thiết kế lại theo hướng Owner duyệt (tối 
 |---|---|
 | Trạng thái UI | **PENDING OWNER REVIEW** (không tự duyệt) |
 | Mở preview | Từ gốc repo: `scripts\preview.ps1` (Brave: `http://localhost:8080`). Điện thoại cùng Wi-Fi: `scripts\preview.ps1 -Lan` (URL và QR hiện trong Preview gallery; IP riêng không đưa vào Git) |
-| Đường vào | Home → **New analysis** (route thật `/analysis/new`). Gallery: **Preview gallery → Video input (SPEC-002)**, 16 trạng thái synthetic, mỗi trạng thái mở đúng bước chứa nó |
+| Đường vào | Home → **Analyze technique** (route thật `/analysis/new`). Nhấn giữ logo → **Gallery → Video input (SPEC-002)**, 16 trạng thái synthetic, mỗi trạng thái mở đúng bước chứa nó |
 | Ảnh hiện hành | `ui/after/` — 92 ảnh: `after-<trạng thái>-<W>x<H>-<dark\|light>-<en\|vi>.png` (web, Device Preview debug) và `android-native-*.png` (emulator, thật). Phủ: Home, trống, một video, hai video, xem trước, câu hỏi chất lượng, bảng quyền, thiếu consent, không đủ toàn thân, thiếu sáng, file không hợp lệ, codec không hỗ trợ, quá dài, quá lớn, bị từ chối (cặp), sẵn sàng; EN và VI; tối và sáng; 320×568, 390×844, tablet 820×1180, ngang 844×390; chữ 200 %. Số đo thao tác và so sánh với ảnh tham chiếu: `ui/after/after-metrics.md` |
 | Ảnh trước thiết kế lại | `ui/before/` (17 ảnh + `before-metrics.md`) |
 | Ma trận bố cục tự động | `video_input_matrix_test.dart`: 16 trạng thái × en/vi × sáng/tối; 8 trạng thái đại diện × 5 kích thước (320×568, 390×844, 844×390, 768×1024, 1024×768) × chữ 1× và 2×: không overflow; hướng dẫn tap target (Android + iOS), nhãn và tương phản của Flutter PASS ở cả hai giao diện |
@@ -134,7 +134,7 @@ Một lượt `code-review` mức high trên toàn bộ diff `3dba155..HEAD` (m�
 | Important (High) | Đo độ sáng hết hạn backstop thì token tự hủy rồi bị coi như "rút consent" → `analyzing` kẹt `true`, Continue/Prepare khóa tới khi xóa clip | **Đã sửa**, test hồi quy viết trước (đỏ → xanh): `video_input_remediation_test.dart` "stops showing measuring…" |
 | Nit | Luồng nhớ bước xa nhất sau khi bị đẩy lùi, clip mới đẩy người dùng tiến mà không bấm Continue (lỗi do giao diện mới) | **Đã sửa** + test `video_input_screen_test.dart` ("does not skip ahead") |
 | Nit | Probe web/iOS bỏ qua `cancel` và `maxSizeBytes` | **Đã sửa** (+3 test `video_player_probe_test.dart`) |
-| Nit | `VideoManifest.fromJson` kiểm lý do từ chối theo giới hạn mặc định, không theo giới hạn đã dùng khi ghi | **Chưa sửa, ghi nhận**: hiện không có chỗ nào ghi manifest với giới hạn khác mặc định (giới hạn là ADR-023); cần sửa khi giới hạn trở thành cấu hình |
+| Nit | `VideoManifest.fromJson` kiểm lý do từ chối theo giới hạn mặc định, không theo giới hạn đã dùng khi ghi | **Chưa sửa ở Prompt 5 (đã xử lý ở Prompt 06, mục A2)**: hiện không có chỗ nào ghi manifest với giới hạn khác mặc định (giới hạn là ADR-023); cần sửa khi giới hạn trở thành cấu hình |
 | Nit | `check_docs_consistency.py` mục 05 so một giá trị với chính nó | **Đã sửa** (so với chủ sở hữu thật) |
 | Nit | `slug()` bỏ dấu `_` mà GitHub giữ; tra cứu trực tiếp có thể `KeyError` | **Đã sửa** (cổng nay FAIL có thông báo thay vì ngoại lệ) |
 
@@ -152,6 +152,191 @@ Một lượt `code-review` mức high trên toàn bộ diff `3dba155..HEAD` (m�
 | `8729576` | Ruff cho `check_docs_consistency.py` (CI đỏ ở lần đẩy đầu) |
 
 CI: run `50326940283` (commit `6e75f9f`) đỏ chỉ ở Ruff của script mới `check_docs_consistency.py` (job Flutter xanh); sửa ở `8729576`, run [`50327863236`](https://github.com/thienty1207/ARTY/actions/runs/50327863236) **success** cả ba job. CI không build APK và không chạy test trên thiết bị; hai việc đó chỉ có bằng chứng cục bộ ở trên.
+
+<!-- flutter-test-latest: 509 PASS, 1 SKIP -->
+<a name="home-20261220"></a>
+## Home · 20/12/2026
+
+Đợt chỉnh Home theo ảnh số 5 của Owner. Nhánh `main`, nền `e995874` cộng thay đổi local của Prompt 06 và Home, chưa commit/push. Windows 11, Flutter 3.50.3. SPEC-002 `IN_REVIEW`, UI `PENDING OWNER REVIEW`. Không thay đổi nghiệp vụ Video Input.
+
+- Trước đợt này, [Home Prompt 06](ui/prompt-06/p06-home-390x844-dark-en.png) dùng hình sân bóng và nút New analysis. Sau đợt này, [Home 390×844](ui/home/home-390.png) và [Home 430×932](ui/home/home-430.png) chụp từ Flutter Web trên Chromium qua Playwright CLI, dọc, dark, EN, chữ mặc định, lần lượt là banner giày và bóng. [Home nhỏ](ui/home/home-320.png) 320×568 EN, [Home tiếng Việt](ui/home/home-390-vi.png), [lịch sử](ui/home/history-390.png) và [chi tiết mẫu](ui/home/detail-390.png) 390×844, dọc, dark, chữ mặc định. [Banner ARTY Premium](ui/home/premium-430.png) 430×932, dọc, dark, EN. Đã mở Analyze từ bản web tĩnh, xác nhận màn chọn hai video xuất hiện. Home cũ và mới đều mở Analyze bằng một lần chạm, không cần cuộn. 20 chạm của Prompt 06 tính từ `/analysis/new`, cộng một chạm nếu tính từ Home.
+- Bản xem tĩnh của đợt này dùng thư mục `frontend/build/web-debug`, phục vụ riêng trên loopback và IP LAN cổng 8080, không hot reload. Đã kiểm tra HTTP 200 từ máy phát triển. Để chạy lại với Hot Reload, mở bằng `.\scripts\preview.ps1 -Lan -NoBrowser -Port 8080` từ gốc repo khi cổng trống. Trong Brave vào http://localhost:8080/ hoặc dùng URL LAN do script in ra trên điện thoại cùng Wi-Fi. Nhấn giữ ARTY để mở thanh debug trên Home. Chọn Analyze technique hoặc tab Analyze để vào luồng hai video. Vuốt banner, chạm các chấm để tạm dừng hoặc tiếp tục, chạm banner để xem chi tiết, chọn See all và một kết quả để xem bản tóm tắt.
+- Điểm, chuỗi 4 tuần, ảnh đại diện, quảng bá và lịch sử là dữ liệu mẫu debug tách ở `home_data.dart`. Hình ảnh do ImageGen tạo riêng cho ARTY. Không có giao dịch hoặc liên kết quảng cáo thật. Progress hiển thị tóm tắt, Training và Profile thông báo chưa khả dụng. Release có lịch sử trống khi chưa có dữ liệu. Ảnh tĩnh vẫn được đóng gói cùng app.
+- Chạy từ `frontend` với `flutter analyze --no-pub` sạch và `flutter test --no-pub --concurrency=2 --reporter expanded` đạt 466, bỏ qua 1 ca symlink trên Windows. Baseline trước khi thay Home đạt 461 và bỏ qua 1 ca. Bộ `test/home_screen_test.dart` đạt 29/29, có 320×568, 390×844, 430×932, 844×390, 820×1180, chữ 1×/2×, cả hai theme hệ thống, chuyển banner, tạm dừng, CTA, chi tiết, tải/lỗi/thử lại và trống. `dart format` theo CI kiểm 83 file, không đổi file nào.
+- Chưa thử trên điện thoại thật, TalkBack, VoiceOver, emulator hay chạy lại backend trong đợt Home. Trong lúc hot restart trên web có một lỗi `disposed EngineFlutterView` từ Device Preview, không lặp lại khi tải trang mới. Ảnh và widget test không chứng minh native.
+
+### Kiểm tra lại Prompt 06
+
+Đã đối chiếu 73 ảnh có hash khác nhau, chạy lại test từ UI đến manifest bị từ chối, kiểm tra danh sách lý do lặp và giới hạn tùy chỉnh. Còn các việc ngoài phạm vi trang chủ.
+
+- `video_input_confirm_reveal_test.dart`, ca “editing never moves the page by itself” chạm hụt Right tại (173.8, 27.0) sau khi cuộn. Log [Prompt 06](logs/prompt06-flutter-test.txt) cũng có cảnh báo này. Kiểm tra nút hiện trong vùng bấm và xác nhận lựa chọn đã đổi trước khi so vị trí cuộn.
+- Review đặt cảnh báo ngay sau Edit answers, chỉ có padding phía dưới. Đề nghị thêm 8–12 dp trước cảnh báo đầu tiên khi nhóm gập. Confirm ghép danh sách cảnh báo mà không giữ tên clip. Cần thêm tên từng clip hoặc gộp cảnh báo giống nhau với nhãn cả hai. Trên màn rộng, thanh tiến trình phủ toàn chiều ngang trong khi nội dung giới hạn ở 960 dp.
+- Ảnh có lỗi trên 100 MB phù hợp kiểm tra sớm. Ở web, placeholder khi thiếu thumbnail chưa đủ chứng minh probe thất bại. Chưa sửa các màn này.
+
+### Build và dọn đĩa
+
+- Build web debug và release bằng `flutter build web --debug --no-pub --output build/web-debug` và `flutter build web --release --no-pub --output build/web-release`, so sánh bằng `uv run --offline --no-project python scripts/check_release_build.py --release frontend/build/web-release --debug frontend/build/web-debug`. Dò chuỗi Analyze technique trong release và VELOCITY riêng ở debug. Sau khi điều chỉnh điểm neo hai ảnh phụ, chạy lại hai build với `--no-wasm-dry-run`. Kết quả cả hai lần ALL CHECKS PASSED. Ruff check/format của scripts đạt. Kiểm tra tài liệu đạt 22/22.
+- Dọn đĩa qua `scripts/cleanup_disk.ps1 -ReportOnly` rồi `scripts/cleanup_disk.ps1`. Lúc nhận việc ổ C trống 44,9 GiB. Lúc dọn 48,6 → 48,6 GiB. Docker VHDX 17,3 GiB, không compact. Giữ nguyên TEMP chung vì có 2 thư mục Flutter đang được dùng và 3 file thuộc preview 8081. Lượt dọn chạy với TEMP tách riêng, 0 byte thu hồi.
+
+### File thay đổi trong đợt Home
+
+- `docs/STATUS.md` ghi hiện trạng, kết quả và bàn giao. `docs/DESIGN.md` mô tả Home theo yêu cầu mới. `tests/evidence/SPEC-002/README.md` lưu bằng chứng và nhận xét về Prompt 06.
+- `frontend/lib/features/shell/home_screen.dart` thay bố cục, điều hướng và bảng chi tiết. Thêm `frontend/lib/features/shell/home_data.dart` cho dữ liệu Riverpod mẫu, `frontend/lib/features/shell/home_score.dart` vẽ biểu đồ và `frontend/lib/features/shell/promotion_carousel.dart` cho banner. `frontend/lib/core/theme/app_theme.dart` thêm màu cục bộ.
+- `frontend/pubspec.yaml` khai báo ảnh. Thêm `frontend/assets/home/velocity.jpg`, `frontend/assets/home/ball.jpg`, `frontend/assets/home/player.jpg`, `frontend/assets/home/shooting.jpg`, `frontend/assets/home/dribbling.jpg`. Bản dùng chung nằm tại đây, nguồn sinh bởi ImageGen trong thư mục generated_images của Codex ngoài Git.
+- `frontend/lib/features/preview/preview_entry.dart`, `frontend/lib/features/preview/preview_strings.dart` và `frontend/lib/features/preview/preview_toolbar.dart` gỡ shortcut trên Home và chuyển thao tác mở công cụ sang nhấn giữ logo.
+- `frontend/lib/l10n/app_en.arb`, `frontend/lib/l10n/app_vi.arb`, `frontend/lib/l10n/generated/app_localizations.dart`, `frontend/lib/l10n/generated/app_localizations_en.dart`, `frontend/lib/l10n/generated/app_localizations_vi.dart` thêm bản dịch và sinh lại bằng Flutter.
+- `frontend/test/app_shell_test.dart`, `frontend/test/home_screen_test.dart`, `frontend/test/preview_gallery_test.dart`, `frontend/test/preview_localization_test.dart` kiểm tra Home và đường mở công cụ mới. `frontend/test/video_input/video_input_confirm_reveal_test.dart`, `frontend/test/video_input/video_input_rejected_flow_test.dart`, `frontend/test/video_input/video_input_screen_test.dart`, `frontend/integration_test/video_input_flow_test.dart` cập nhật nhãn CTA xuất phát từ Home. `scripts/check_release_build.py` cập nhật chuỗi nhận diện release và debug.
+- Bổ sung ảnh tại `tests/evidence/SPEC-002/ui/home/` gồm `home-320.png`, `home-390.png`, `home-390-vi.png`, `home-430.png`, `premium-430.png`, `history-390.png`, `detail-390.png`.
+
+## Prompt 06 (19/12/2026)
+
+
+Số `flutter test` tại Prompt 06: **461 PASS + 1 SKIP** (đếm theo dòng kết quả cuối của `flutter test`, không đếm setUpAll/tearDownAll; skip duy nhất là symlink bị Windows từ chối → LIMITED). Các số cũ trong báo cáo/STATUS (374, 379) là lịch sử ở thời điểm của chúng: 374 là con số STATUS ghi sót ở Prompt 5, 379 là số đo thật lúc đó, mốc Prompt 06 là 379 → 461 (+82 test). Cổng `check_docs_consistency.py` (mục 22) nay bắt việc STATUS và báo cáo nêu hai số khác nhau; nó không ghi sẵn con số nào.
+
+### Phát hiện của Codex và kết quả
+
+| # | Phát hiện | Gốc rễ | Sửa | Test hồi quy (RED → GREEN) |
+|---|---|---|---|---|
+| A1 | Manifest `rejected` không bao giờ tới được từ giao diện thật | `prepare()` chỉ chạy ở bước Confirm, còn `VideoInputView._reachable()` trả về bước Add cho mọi clip bị từ chối nên người dùng không bao giờ tới Confirm; `_derive` chỉ tính blocker | `_derive` bọc `_withRejection`: có đủ hai clip, ít nhất một bị từ chối, hai ô không còn `activity` → dựng manifest `rejected` ngay. Chỉ `prepare()` tạo `ready` | `video_input_rejected_flow_test.dart` (9, từ màn hình thật, không gọi `prepare()`): RED 7/9 → GREEN 9/9; `video_input_rejected_controller_test.dart` (12, ca 1–4, 6–11, 7b) |
+| A2 | `_checkConsistency` bỏ sót lý do lặp | So hai danh sách theo độ dài và tập con: `[durationExceeded, durationExceeded]` thay cho `[sizeExceeded, durationExceeded]` lọt qua | So theo tập: không lặp, cùng kích thước, `containsAll`; thứ tự không quan trọng; giới hạn tùy chỉnh được truyền vào `fromJson` | `video_manifest_consistency_test.dart` (22): RED đúng 1 ca (lý do lặp) → GREEN 22/22, gồm vòng khứ hồi với giới hạn tùy chỉnh |
+| A3 | Số test lệch (374 vs 379) | STATUS không cập nhật sau lần chạy cuối | Hai nơi cùng ghi 461 + 1 skip; mục 22 của cổng tài liệu | `check_docs_consistency.py` 22/22 |
+| A4 | Rà soát hồi quy vòng đời/hủy/race của Prompt 5 | — | Không phát hiện hồi quy; toàn bộ test của Prompt 5 vẫn xanh; thêm ca bản đồ trạng thái mới | 12 ca controller + luồng Android |
+
+### Lỗi do Prompt 06 tự tìm thấy khi làm
+
+| Lỗi | Sửa | Test |
+|---|---|---|
+| Hộp thoại quyền tràn 83 px ở chữ 2× (hàng nút Hủy/Tiếp tục) | `Wrap` thay `Row` | `video_input_confirm_reveal_test.dart`: tiếng Việt 320 và 390 px ở 2× |
+| Kết quả của `Prepare` (Videos ready / Còn thiếu) nằm ngoài khung nhìn | `_revealResult` sau khi bấm nút, thử lại một khung hình | RED 3 ca → GREEN; ở 1× và 2× |
+| Nút Back hệ thống ở Confirm/Review rời cả luồng và mất hai clip | `PopScope`: lùi một bước, giữ clip và câu trả lời | RED 2 ca → GREEN; 3 ca Back |
+| Cảnh báo chất lượng nằm dưới cả danh sách câu hỏi | Cảnh báo ngay dưới câu gây ra nó | `video_input_screen_test.dart` (hit-testable, nằm trên câu kế tiếp) |
+| Tiêu đề `viSummaryTitle` lặp "Video của bạn" | "Hai video đã chọn" / "Selected videos" | test màn hình + ảnh vi |
+
+### Số bước (cùng bộ đo, `video_input_taps_test.dart`, bắt đầu ở `/analysis/new`, chọn clip tính 1, kết thúc ở "Videos ready", không tick sẵn consent, không trả lời hộ)
+
+| | Prompt 5 (bottom sheet) | Prompt 06 (câu hỏi ngay trên trang) |
+|---|---|---|
+| Chạm 390×844, chữ 1× | 24 (22 + 2 picker) | **20** (18 + 2 picker) |
+| Cuộn 390×844 | 2 (Review 1, Confirm 1) | 2 (Review 1, Confirm 1) |
+| 320×568 | — | 20 chạm, 5 cuộn |
+| 430×932 | — | 20 chạm, 2 cuộn |
+| 844×390 (ngang) | — | 20 chạm, 4 cuộn |
+
+Test giữ trần ≤ 20 chạm ở cả bốn khung. Log: `logs/prompt06-ux-baseline-sheet-flow.txt` (trước), `logs/prompt06-ux-after-inline-flow.txt` (sau). Mốc "trước" đo trên mã của Prompt 5 bằng cùng bộ đo.
+
+### Bằng chứng giao diện
+
+- `ui/prompt-06/`: 60 ảnh web thật (Flutter web debug, Playwright, fixture tổng hợp) ở 390×844 tối/sáng/vi, 320×568, 430×932, 844×390, 820×1180 và Home; `ui/prompt-06/android/`: 13 ảnh chụp trên emulator. Không ghi đè ảnh Prompt 5, không trùng byte. Không có ảnh chữ 2× trên web (phần đó do test widget phủ). Nút tròn lime góc trên là thanh Device Preview của bản debug.
+- Script chụp: `tests/e2e/prompt06_capture.js`.
+- Bốn chỗ giao diện đổi, **chờ Owner quyết**: (1) câu hỏi Review ngay trên trang thay vì bottom sheet; (2) Back lùi một bước; (3) Home có hình sân vẽ bằng vector (không ảnh mạng, không số liệu giả) và lối vào gallery thành nút phụ — đụng Home đã được Owner duyệt ở S001; (4) mục tiêu 20 chạm. Thanh 5 tab **chưa xây** (Planned).
+
+### Kiểm tra đã chạy (Prompt 06)
+
+| Kiểm tra | Kết quả | Log |
+|---|---|---|
+| `dart format --set-exit-if-changed` | PASS (0 file đổi) | — |
+| `flutter analyze` | PASS | — |
+| `flutter test` | **PASS 461 + SKIP 1** | `logs/prompt06-flutter-test.txt` |
+| Probe Android thật (emulator API 37) | PASS 22/22 | `logs/prompt06-android-probe.txt` |
+| Hủy native Android | PASS 8/8 | `logs/prompt06-android-cancel.txt` |
+| Luồng đầy đủ Android (`flutter drive`) | PASS 10 ca (9 ca cũ + cặp 61 s bị từ chối → thay clip → hồi phục, probe Kotlin thật) | `logs/prompt06-android-flow.txt` |
+| Bản release không chứa preview | ALL CHECKS PASSED | `logs/prompt06-release-check.txt` |
+| `check_docs_consistency.py` | 22/22 PASS | — |
+
+Giới hạn trung thực: luồng Android chạy **trước** lượt sửa nit cuối (khóa `_openByUser` theo id clip, thử lại `_revealResult`, bỏ ảnh trùng); các sửa đó có test widget riêng và `flutter test` 461 chạy sau cùng, nhưng luồng emulator không được chạy lại sau đó. Emulator và Gradle daemon do Prompt 06 khởi động đã tắt.
+
+### Review mã (Prompt 06)
+
+Một lượt `code-review` mức high bằng tác tử phụ, 7 ghi nhận (không có Important): comment `_withRejection` hứa giữ `createdAt` mà mã không giữ (**sửa comment**); `prepare()` ghi state không kiểm `_alive` (**sửa**); `RejectedPanel` có thể ra "Cần sửa: ." khi không có clip bị từ chối (**sửa**, bỏ câu khi rỗng); `_openByUser` theo vai trò nên clip thay thế thừa trạng thái mở (**sửa theo id clip** + test); `_revealResult` có thể chạy trước khung hình mới (**thử lại một lần**); `fromJson` giới hạn mặc định (**đã xử lý ở A2**, STATUS cũ ghi "chưa sửa"); dòng Handoff (**đã thêm**).
+
+## Prompt 07 (20/12/2026)
+
+Final S002 remediation and UI polish, sau kiểm toán độc lập của Codex Astra đối với Prompt 06. Nhánh `main`, nền `e995874` cộng thay đổi local của Prompt 06 và Home của Codex; lô này (Prompt 06 + Home + Prompt 07) được Owner cho phép commit và push, kết quả Git/CI ở [Git và CI của Prompt 07](#git-và-ci-của-prompt-07). Windows 11, Flutter 3.50.3 / Dart 3.14.3. SPEC-002 vẫn `IN_REVIEW`, UI `PENDING OWNER REVIEW`: Prompt 07 không tự duyệt UI và không đóng S002. Home của Codex **không bị chạm** (xem [SHA-256](logs/prompt07-homepage-sha256.txt)).
+
+### Phát hiện và kết quả
+
+| ID | Mức | Vấn đề | Nguyên nhân gốc | Cách sửa | Test hồi quy | Kết quả |
+|---|---|---|---|---|---|---|
+| A1 | High | Test "editing never moves the page by itself" chạm hụt nút Right mà vẫn PASS | Sau khi kéo 300 dp, nút Right nằm dưới AppBar; điểm chạm (173,8, 27) trúng tiêu đề "New analysis". Không có gì đổi, offset không đổi, test đạt mà không có thao tác nào xảy ra | Viết lại: đưa nút vào vùng bấm trước khi lấy offset, kiểm `hitTestable`, kiểm trạng thái chân thuận trước và sau (Right rồi Left), rồi mới so offset; chữ 1× và 2×; scrollable của trang chọn theo `SingleChildScrollView`, không theo `find.byType(Scrollable).first`. Thêm `test/support/strict_taps.dart` (`failOnMissedTaps()` đặt `hitTestWarningShouldBeFatal` rồi trả lại) cho năm file Video Input | `video_input_confirm_reveal_test.dart` | **FIXED**. RED: [log](logs/prompt07-red-missed-tap.txt) (bản cũ với cờ fatal fail đúng tại chạm hụt); GREEN: [log](logs/prompt07-green-missed-tap.txt) |
+| A2 | Medium | Cần quét cảnh báo của cả bộ test | — | Chạy `flutter test` đầy đủ và đọc mọi dòng không phải tiến trình | — | Baseline [log](logs/prompt07-baseline-flutter-test.txt) có đúng **một** cảnh báo (A1). Sau sửa [log](logs/prompt07-flutter-test.txt) không còn cảnh báo nào. Dòng "this machine cannot create file symlinks" là lý do của 1 SKIP, có chủ đích |
+| B1 | Medium | `Trying to render a disposed EngineFlutterView` khi Hot Restart | Xem [mục riêng](#device-preview-và-hot-restart) | **Không sửa được trong dự án.** Lỗi của Flutter Web 3.50.3, không do ARTY hay `device_preview` | — | **REPRODUCED, root cause ngoài dự án, chưa sửa** ([log](logs/prompt07-hot-restart-disposed-view.txt)) |
+| C1 | High UX | Cảnh báo dính sát nút `Edit answers` | `notices()` chỉ có padding dưới; khi thu gọn, cảnh báo đầu tiên đặt ngay sau nút (khoảng cách 0) | `notices(flags, lead, trail)`: 12 dp trước cảnh báo đầu khi thu gọn, 8 dp giữa các cảnh báo, không dư khoảng trắng sau cảnh báo cuối; khi mở, cảnh báo vẫn nằm dưới câu trả lời của nó (12 dp sau chip, 12 dp trước câu kế) | `video_input_quality_notices_test.dart` nhóm "Review keeps a warning clear of Edit answers" (đo `getRect`, 1×/2×, 320×568) | **FIXED**. RED: [log](logs/prompt07-red-review-spacing.txt) (`Expected 12.0, Actual 0.0`) |
+| C2 | High UX | Confirm lặp hai cảnh báo giống hệt, không biết thuộc video nào | `confirm_step.dart` nối danh sách cờ của hai clip rồi hiển thị chung, mất `VideoRole` ở lớp trình bày | `groupQualityFlags` (hàm thuần, `presentation/quality_notices.dart`): gộp **chỉ khi** hai clip có `QualityFlag` bằng nhau (mã, mức, nguồn), không so chuỗi; nhãn `Both videos`/`Your video`/`Reference video`/`The two videos compared`; giữ nguồn (Measured, You reported) và mức. Không đổi `QualityFlag`, manifest hay validation | cùng file test: 8 ca thuần + 8 ca giao diện (cả hai, chỉ một, khác nhau, đo vs khai, cấp phiên, hỗn hợp, không có, tiếng Việt) | **FIXED** |
+| C3 | Medium UX | Màn rộng: thanh tiến trình tràn mép, nội dung 960 dp, nút ở khung khác (lệch 32 dp) | Ba khối dùng ba ràng buộc chiều rộng khác nhau | Một `_ContentColumn` và một hằng `VideoInputView.contentMaxWidth = 960` cho header, trang và thanh hành động; AppBar và nền thanh dưới vẫn full-width | nhóm "one column on a wide screen": cạnh trái/phải trùng ở 1920×1080, 1366×768, 820×1180, 390×844, 844×390, 320×568; cột rộng đúng 960 và ở giữa | **FIXED** |
+| C4 | Medium UX | Lỗi >100 MB đẩy tên video và nút xuống | `VideoZone` vẽ thông báo lỗi **trên** tên của khung | Lỗi nằm dưới tên và trên nút (khung trống), hoặc dưới tóm tắt clip (thay clip lỗi). Không đổi giới hạn, không đổi kiểm tra dung lượng sớm | `video_input_add_error_test.dart` (6 ca): đúng khung, tên không dịch chuyển, tiêu đề hai khung thẳng hàng, file không được probe, đóng được, file tốt xóa lỗi, hủy picker giữ clip cũ | **FIXED** |
+| C5 | Medium UX | "Still needed" có bị thanh dưới che? | — | Không sửa: thanh hành động nằm **ngoài** vùng cuộn; ở khổ cực nhỏ (`shortHeight`) thanh cuộn cùng trang. Chỉ thêm test | nhóm "nothing is hidden behind the action bar": 5 khổ × chữ, mọi blocker và cảnh báo cuộn tới được; ready không còn nút chính chết, vẫn có Back | **VERIFIED** (không phải lỗi) |
+| C6 | — | Clip thật hiện biểu tượng thay vì ảnh | Web: probe `video_player` chỉ đọc siêu dữ liệu, `ThumbnailRef` là `null` theo thiết kế (không có khung hình, không Base64, không tải lên). Android: Kotlin tạo JPEG thật (đã kiểm ở Prompt 06) | Không sửa. Đây là **giới hạn nền tảng web**, không phải lỗi dispose: clip vẫn hợp lệ, có thời lượng, trạng thái và nút Preview. Phương án đề xuất (cần quyết định phạm vi, chưa làm): vẽ một khung hình từ phần tử `<video>` lên canvas ở web, không thêm gói | `arty_clip_files_test.dart` (thumbnail bị xóa khi release) | **LIMITED** (web); Android NOT RUN lần này |
+| D4 | — | `step.index - 1` có thể âm? | `PopScope.canPop` là `step == add`; callback chỉ chạy `_go(step.index-1)` khi `!didPop`, tức là khi `canPop == false`, tức là khi `step != add` | Không sửa: không có đường thực thi tới chỉ số âm | "on the first step it leaves the screen" (đã có) | **VERIFIED** bằng phân tích đường chạy |
+
+### Device Preview và Hot Restart
+
+Môi trường: `flutter run -d web-server` (debug), Hot Reload/Restart qua Dart Tooling Daemon, Chromium qua `playwright-cli`, chỉ localhost. Ghi cụ thể ở [log](logs/prompt07-hot-restart-disposed-view.txt).
+
+- Cold start: 0 lỗi. Tải lại trình duyệt: 0 lỗi. Hot Reload ×3: 0 lỗi. **Hot Restart: lỗi ngay từ lần đầu, và cộng dồn** (57 lỗi sau 3 lần; mỗi thế hệ cũ vẫn vẽ khung hình).
+- **Đối chứng:** bản sao sạch của `frontend/` với `enableDevicePreview()` bị tắt cho **cùng lỗi** (assertion `!isDisposed`, `window.dart:121`, 181 lỗi sau 3 lần restart) và không có frame nào của `package:device_preview`. Vậy nguyên nhân không nằm ở ARTY hay `device_preview`: engine web của Flutter 3.50.3 giải phóng `EngineFlutterView` khi Hot Restart trong khi vòng vẽ của thế hệ trước còn chạy.
+- Không sửa Flutter SDK, không đổi phiên bản, không thay package, không tắt `FlutterError.onError`, không đổi Home. **Giải pháp cho người dùng:** sau Hot Restart, tải lại trang (F5); Hot Reload (`r`) không bị. Chỉ ở debug; release không chứa Device Preview và không có Hot Restart.
+- Giới hạn: chưa chạy riêng từng biến thể (đổi preset, xoay, locale, cỡ chữ, thay đổi cửa sổ) vì nguyên nhân đã tách khỏi Device Preview. Một ghi chú công cụ: `hot_restart` qua DTD báo `FormatException '<!DOCTYPE'` nếu chưa có Hot Reload nào trong phiên; làm Hot Reload trước thì Restart chạy.
+- Ngoài phạm vi, ghi nhận: `image_picker_for_web` ném `Bad state: Future already completed` ở một lần chọn file trên web (log Prompt 06 `.playwright-cli`), không ảnh hưởng luồng; thuộc dependency.
+
+### Hồi quy S002 (Phase D)
+
+Chạy lại toàn bộ bộ test: luồng manifest `rejected` (hai clip, từ chối trước/sau, thay/xóa, callback muộn, không có `ready` ngoài ý muốn, không gọi `prepare()` trực tiếp trong test giao diện), nhất quán manifest (lý do lặp/thiếu/thừa, giới hạn tùy chỉnh, không có đường dẫn trong manifest rejected), consent mặc định tắt và rút consent hủy đo, điều hướng (Back từng bước, Back hệ thống, hủy picker, thay/xóa clip, dispose khi đang probe) và Home sau khi quay lại. Tất cả đạt trong 509 test; việc nhóm cảnh báo không chạm manifest (`groupQualityFlags` không đổi đầu vào; test dùng danh sách bất biến).
+
+### Số bước (cùng bộ đo `video_input_taps_test.dart`, không đổi cách đếm)
+
+| Khổ | Chạm trước (P06) | Chạm sau (P07) | Cuộn trước | Cuộn sau |
+|---|---|---|---|---|
+| 320×568 | 20 (18 + 2 picker) | 20 (18 + 2) | 5 | 5 |
+| 390×844 | 20 | 20 | 2 | 2 |
+| 430×932 | 20 | 20 | 2 | 2 |
+| 844×390 | 20 | 20 | 4 | 4 |
+
+Từ Home tính thêm 1 chạm (21). Nguồn: `UX_METRICS` trong [baseline](logs/prompt07-baseline-flutter-test.txt) và [lần chạy cuối](logs/prompt07-flutter-test.txt).
+
+### Kiểm tra đã chạy (Prompt 07)
+
+| Nhóm | Kết quả | Bằng chứng |
+|---|---|---|
+| `dart format --set-exit-if-changed` | 0 file đổi | — |
+| `flutter analyze --no-pub` | No issues found | — |
+| `flutter test --no-pub --concurrency=2` | **509 PASS + 1 SKIP** (baseline 466 + 1; thêm 43 ca: 1 ở `confirm_reveal`, 36 ở `quality_notices`, 6 ở `add_error`) | [log](logs/prompt07-flutter-test.txt) |
+| `home_screen_test.dart` (Home của Codex) | 29/29 PASS, **không sửa file** | trong log trên |
+| Debug web build | PASS | [log](logs/prompt07-build-web-debug.txt) |
+| Release web build + `check_release_build.py` | PASS, ALL CHECKS PASSED (không có Device Preview, mock hay công cụ debug trong release) | [log](logs/prompt07-build-web-release.txt), [log](logs/prompt07-release-check.txt) |
+| `check_docs_consistency.py` | 22/22 | — |
+| Luồng emulator Android / probe / hủy native | **NOT RUN** (BLOCKED an toàn: RAM trống ~5 GB, `org.gradle.jvmargs=-Xmx8G`, từng có lần hệ thống dừng vì thiếu RAM). `integration_test` biên dịch (analyze sạch) và chỉ dùng finder theo chữ, không theo hình học | — |
+| iOS native, Android vật lý, TalkBack/VoiceOver, chữ 2× trên web | NOT RUN (test widget phủ 2× bằng hình học) | — |
+
+### Bằng chứng giao diện
+
+[ui/prompt-07/](ui/prompt-07/) · 39 ảnh, **không trùng byte**. Tất cả là **Flutter Web chạy thật trong Chromium, luồng tương tác thật** (hộp quyền, bộ chọn file của trình duyệt, chạm chip), fixture video tổng hợp (`tests/fixtures/video/generated/`, bị git-ignore), kịch bản [`tests/e2e/prompt07_capture.js`](../../e2e/prompt07_capture.js). Ảnh 390/430 dùng **bản debug** (có nút công cụ lime của Device Preview ở góc). Ảnh 1920×1080, 1366×768, 820×1180, 844×390 và 320×568 dùng **bản release** (không có Device Preview), vì bản debug vẽ khung iPhone mô phỏng trên cửa sổ lớn và không cho thấy bố cục rộng thật. Không có ảnh mô phỏng, không có ảnh từ Android/iPhone thật.
+
+| Trạng thái | Ảnh |
+|---|---|
+| Review, hai clip 8,4 s, thu gọn có `Edit answers` và cảnh báo | `p07-review-collapsed-390x844-dark-en`, `-430x932-`, `-390x844-dark-vi`, `-390x844-light-en`, `-320x568-`, `-844x390-`, `-820x1180-`, `-1366x768-`, `-1920x1080-` |
+| Review mở có cảnh báo | `p07-review-expanded-*` (cùng bộ khổ) |
+| Confirm, hai cảnh báo giống nhau gộp ("Both videos") | `p07-confirm-both-short-*` (cùng bộ khổ, VI, Light) |
+| Confirm, hai cảnh báo khác nhau | `p07-confirm-different-390x844-dark-en` |
+| Chỉ video của bạn / chỉ video tham chiếu | `p07-confirm-personal-only-…`, `p07-confirm-reference-only-…` |
+| Cảnh báo cấp phiên (góc quay) | `p07-confirm-session-390x844-dark-en` |
+| Thiếu đồng ý; nhiều blocker; Ready | `p07-confirm-missing-consent-…`, `p07-confirm-multi-blockers-…`, `p07-ready-390x844-dark-en` |
+| Add: lỗi >100 MB; hồi phục sau khi thay file | `p07-add-over-100mb-390x844-…`, `-1920x1080-…`; `p07-add-recovered-…` |
+| Home sau khi vào Analyze rồi quay lại | `p07-home-after-analyze-390x844-dark-en` |
+
+**Chưa có ảnh "trước" chạy thật cho đúng các trạng thái này:** bản preview tĩnh cũ ở cổng 8080 đã dừng và không thể dựng lại bản cũ mà không dùng Git để ghi đè working tree. Bằng chứng "trước" là phép đo RED (khoảng cách 0,0 dp), báo cáo của Owner/Codex và [ảnh Prompt 06](ui/prompt-06/) (bố cục cũ). Không có ảnh chữ 2× trên web: phủ bằng test widget (hình học ở 2×).
+
+### Review mã cuối (Prompt 07)
+
+Đọc lại toàn bộ diff của Prompt 07 (`quality_notices.dart`, `confirm_step.dart`, `review_step.dart`, `video_input_view.dart`, `video_zone.dart`, `video_texts.dart`, ARB, năm test mới/sửa). Không có Critical hay High. Ghi nhận:
+
+- **Low** — nhãn phạm vi "Both videos" dùng lại câu cảnh báo chung của từng clip ("Shorter than 10 seconds: a very short clip…") thay vì viết lại câu số nhiều ("Both clips are shorter…") cho mười mã cờ; làm vậy cần 20 chuỗi mới và câu số nhiều cho từng ngôn ngữ. Giữ nguyên, ghi để Owner quyết.
+- **Low** — vùng chạm của `Edit answers` (48 dp) cao hơn nét vẽ; khoảng 12 dp đo giữa hai hộp bố cục, đúng ý thiết kế.
+- **Nit** — AppBar "New analysis" vẫn nằm sát mép trái màn rộng (chủ ý: AppBar full-width).
+- Không tạo vòng review mới.
+
+### Git và CI của Prompt 07
+
+Owner đã cấp quyền commit và push lô Prompt 06 + Home (Codex) + Prompt 07 lên `origin/main`, không force push, không deploy, không duyệt UI, không đóng S002. Kết quả (commit, liên kết, từng job CI, đồng bộ local/remote) được ghi ở đây ngay sau khi CI có kết quả; xem phần cuối của mục này.
 
 ## Giới hạn và việc còn mở
 

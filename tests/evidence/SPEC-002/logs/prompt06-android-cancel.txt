@@ -1,0 +1,16 @@
+00:00 +0: loading D:/Working/ARTY/frontend/integration_test/android_cancel_test.dart
+Running Gradle task 'assembleDebug'...                             16,6s
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...          621ms
+00:00 +0: (setUpAll)
+00:00 +0: baseline: an uncancelled measurement reads every requested frame
+00:01 +1: a running measurement stops before reading all its frames
+00:01 +2: the worker is free again right after a cancel (nothing keeps reading)
+00:02 +3: a task still waiting for the worker is dropped at once, without reading a frame
+00:03 +4: a cancel for a finished or unknown task does nothing
+00:04 +5: a cancelled probe returns nothing and leaves no thumbnail behind
+00:04 +6: a file over the size limit is refused before it is opened or thumbnailed
+00:04 +7: exactly 100 000 000 bytes is still read
+00:04 +8: (tearDownAll)
+S002_CANCEL_EVIDENCE {"baseline.ms":958,"baseline.sampledFrames":12,"baseline.cancelled":false,"running.ms":322,"running.sampledFrames":4,"running.cancelled":true,"cancelled2.ms":251,"cancelled2.sampledFrames":3,"cancelled2.cancelled":true,"afterCancel.ms":904,"afterCancel.sampledFrames":12,"afterCancel.cancelled":false,"queued.replyMs":46,"queued.sampledFrames":0,"queuedBlocker.ms":1023,"queuedBlocker.sampledFrames":12,"queuedBlocker.cancelled":false}
+00:04 +8: All tests passed!

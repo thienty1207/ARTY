@@ -1,0 +1,13 @@
+00:00 +0: loading D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart
+00:00 +0: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:03 +1: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:04 +2: what is missing is in view after prepare
+00:05 +3: the rights sheet does not overflow at 2x text, 320.0
+00:05 +4: the rights sheet does not overflow at 2x text, 390.0
+00:05 +5: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:06 +6: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:06 +7: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:08 +8: a replaced clip does not inherit "opened by hand"
+00:09 +9: editing never moves the page by itself (text 1.0x)
+00:09 +10: editing never moves the page by itself (text 2.0x)
+00:10 +11: All tests passed!

@@ -377,6 +377,33 @@ def main() -> int:
         "S015-T04" in s15 and {"S027", "S028"} <= set(graph.get("S015", ())),
     )
 
+    # The newest Flutter test result must be the same number everywhere it is stated as current
+    # (PROMPT-06 A3: STATUS said 374 while the report said 379). The number is NOT fixed here: the
+    # evidence report carries a marker, and STATUS (head paragraph and the S002 row) must repeat it.
+    # Older figures stay in dated rows and are phrased as history, so they do not match this form.
+    report = read(ROOT / "tests" / "evidence" / "SPEC-002" / "README.md")
+    marker = re.search(r"flutter-test-latest: (\d+) PASS, (\d+) SKIP", report)
+    status_text = read(DOCS / "STATUS.md")
+    head = next((ln for ln in status_text.splitlines() if ln.startswith("**S002 ở trạng thái")), "")
+    row = next((ln for ln in status_text.splitlines() if ln.startswith("| S002 |")), "")
+    stated = re.compile(r"flutter test (\d+) PASS \+ (\d+) SKIP")
+    problems = []
+    if not marker:
+        problems.append("evidence report has no flutter-test-latest marker")
+    else:
+        want = (marker.group(1), marker.group(2))
+        for label, text in (("STATUS head", head), ("STATUS S002 row", row)):
+            found = stated.findall(text)
+            if not found:
+                problems.append(f"{label} states no current flutter test result")
+            elif any(f != want for f in found):
+                problems.append(f"{label} says {found}, the report says {want}")
+    check(
+        "22 the current Flutter test result is the same in STATUS and the S002 report",
+        not problems,
+        "; ".join(problems),
+    )
+
     # 26 SPEC in current content
     stale: list[str] = []
     for md in markdown_files():

@@ -1,0 +1,24 @@
+00:00 +1 -1: rejection reasons must be exactly the set the metadata gives the same reason twice, hiding a missing one, is refused [E]
+00:00 +1 -1: rejection reasons must be exactly the set the metadata gives a repeated reason added to the true set is refused
+00:00 +2 -1: rejection reasons must be exactly the set the metadata gives a missing reason is refused
+00:00 +3 -1: rejection reasons must be exactly the set the metadata gives an extra reason that does not apply is refused
+00:00 +4 -1: rejection reasons must be exactly the set the metadata gives an unknown reason is refused
+00:00 +5 -1: rejection reasons must be exactly the set the metadata gives a different reason of the same count is refused
+00:00 +6 -1: rejection reasons must be exactly the set the metadata gives the same reasons in another order are the same facts
+00:00 +7 -1: rejection reasons must be exactly the set the metadata gives a rejected clip with no reasons is refused
+00:00 +8 -1: rejection reasons must be exactly the set the metadata gives an accepted clip whose metadata breaks a limit is refused
+00:00 +9 -1: rejection reasons must be exactly the set the metadata gives a ready manifest that carries a rejected clip is refused
+00:00 +10 -1: rejection reasons must be exactly the set the metadata gives a rejected manifest whose clips are both accepted is refused
+00:00 +11 -1: the limits a manifest is read with a manifest made under custom limits round-trips under them
+00:00 +12 -1: the limits a manifest is read with read with the default limits it is refused, not quietly kept
+00:00 +13 -1: the limits a manifest is read with a rejection under strict limits reads back under the same limits
+00:00 +14 -1: the limits a manifest is read with the same file read with the default limits says it is wrong
+00:00 +15 -1: the limits a manifest is read with the size limit is honoured the same way
+00:00 +16 -1: the limits a manifest is read with limits are not carried by the manifest, so it cannot vouch for itself
+00:00 +17 -1: the other ways a manifest can lie unsupported schema version
+00:00 +18 -1: the other ways a manifest can lie missing rights or consent in a ready manifest
+00:00 +19 -1: the other ways a manifest can lie missing or unsure required answers in a ready manifest
+00:00 +20 -1: the other ways a manifest can lie invalid role, timestamp and metadata
+00:00 +21 -1: the other ways a manifest can lie a manifest never carries a private path, name or uri
+00:00 +22 -1: Some tests failed.
+Failing tests:

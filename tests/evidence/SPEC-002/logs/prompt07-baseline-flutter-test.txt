@@ -1,0 +1,497 @@
+00:00 +0: loading D:/Working/ARTY/frontend/test/app_shell_test.dart
+00:00 +0: D:/Working/ARTY/frontend/test/app_shell_test.dart: shows the wordmark, primary action and history in English
+00:01 +1: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 320x568, text 1.0x, dark
+00:02 +2: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 320x568, text 1.0x, dark
+00:02 +3: D:/Working/ARTY/frontend/test/app_shell_test.dart: an unsupported locale falls back to English
+00:02 +4: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 320x568, text 1.0x, light
+00:02 +5: D:/Working/ARTY/frontend/test/app_shell_test.dart: uses the light design tokens
+00:02 +6: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 320x568, text 2.0x, dark
+00:02 +7: D:/Working/ARTY/frontend/test/app_shell_test.dart: uses the dark design tokens
+00:02 +8: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 320x568, text 2.0x, light
+00:02 +9: D:/Working/ARTY/frontend/test/app_shell_test.dart: lays out without overflow at 200% text on small phone 320x568
+00:02 +10: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 390x844, text 1.0x, dark
+00:02 +11: D:/Working/ARTY/frontend/test/app_shell_test.dart: lays out without overflow at 200% text on phone 390x844
+00:03 +12: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 390x844, text 1.0x, light
+00:03 +13: D:/Working/ARTY/frontend/test/app_shell_test.dart: lays out without overflow at 200% text on tablet 820x1180
+00:03 +14: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 390x844, text 2.0x, dark
+00:03 +15: D:/Working/ARTY/frontend/test/app_shell_test.dart: lays out without overflow at 200% text on landscape phone 844x390
+00:03 +16: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 390x844, text 2.0x, light
+00:03 +17: D:/Working/ARTY/frontend/test/app_shell_test.dart: an unknown address shows the localized not-found screen
+00:03 +18: D:/Working/ARTY/frontend/test/app_shell_test.dart: an unknown address shows the localized not-found screen
+00:03 +19: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 430x932, text 1.0x, light
+00:03 +20: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 430x932, text 2.0x, dark
+00:03 +21: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 430x932, text 2.0x, light
+00:04 +22: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 844x390, text 1.0x, dark
+00:04 +23: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 844x390, text 1.0x, light
+00:04 +24: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 844x390, text 2.0x, dark
+00:04 +25: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 844x390, text 2.0x, light
+00:04 +26: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 844x390, text 2.0x, light
+00:04 +27: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 844x390, text 2.0x, light
+00:04 +28: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 844x390, text 2.0x, light
+00:04 +29: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 844x390, text 2.0x, light
+00:04 +30: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 844x390, text 2.0x, light
+00:04 +31: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 844x390, text 2.0x, light
+00:04 +32: D:/Working/ARTY/frontend/test/platform/android_media_probe_test.dart: a native timeout cancels the task and removes the thumbnail
+00:04 +33: D:/Working/ARTY/frontend/test/platform/android_media_probe_test.dart: a native timeout cancels the task and removes the thumbnail
+00:04 +34: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 1.0x, light
+00:04 +35: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 1.0x, light
+00:04 +36: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 2.0x, dark
+00:05 +37: D:/Working/ARTY/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 2.0x, light
+00:05 +38: D:/Working/ARTY/frontend/test/home_screen_test.dart: debug dashboard, two latest entries and no gallery shortcut
+00:05 +39: D:/Working/ARTY/frontend/test/home_screen_test.dart: empty data has no sample promotions, history or score
+00:05 +40: D:/Working/ARTY/frontend/test/home_screen_test.dart: loading and failed overview can retry without blocking Analyze
+00:05 +41: D:/Working/ARTY/frontend/test/preview_gallery_test.dart: gallery lists screens, all four states and the probe
+00:06 +42: D:/Working/ARTY/frontend/test/preview_gallery_test.dart: gallery lists screens, all four states and the probe
+00:06 +43: D:/Working/ARTY/frontend/test/preview_gallery_test.dart: gallery lists screens, all four states and the probe
+00:07 +44: D:/Working/ARTY/frontend/test/preview_gallery_test.dart: gallery lists screens, all four states and the probe
+00:08 +45: D:/Working/ARTY/frontend/test/preview_gallery_test.dart: gallery lists screens, all four states and the probe
+00:08 +46: D:/Working/ARTY/frontend/test/preview_gallery_test.dart: gallery lists screens, all four states and the probe
+00:08 +47: D:/Working/ARTY/frontend/test/home_screen_test.dart: recent result opens its detail and home returns to the top
+00:08 +48: D:/Working/ARTY/frontend/test/preview_gallery_test.dart: with no LAN address the gallery explains how to get one and shows no QR
+00:09 +49: D:/Working/ARTY/frontend/test/preview_gallery_test.dart: loading scenario shows a progress indicator and the localized text
+00:09 +50: D:/Working/ARTY/frontend/test/preview_gallery_test.dart: empty scenario shows the empty message
+00:09 +51: D:/Working/ARTY/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:10 +52: D:/Working/ARTY/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:10 +53: D:/Working/ARTY/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:10 +54: D:/Working/ARTY/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:10 +55: D:/Working/ARTY/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:10 +56: D:/Working/ARTY/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:11 +57: D:/Working/ARTY/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:11 +58: D:/Working/ARTY/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:11 +59: D:/Working/ARTY/frontend/test/preview_gallery_test.dart: an unknown state name is "not found", never a misleading success
+00:11 +60: D:/Working/ARTY/frontend/test/preview_localization_test.dart: gallery is fully Vietnamese under vi
+00:12 +61: D:/Working/ARTY/frontend/test/preview_localization_test.dart: each state screen has a Vietnamese title under vi
+00:12 +62: D:/Working/ARTY/frontend/test/video_input/arty_clip_files_test.dart: what ARTY deletes its own copy of a video, and nothing next to it
+00:12 +63: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +64: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +65: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +66: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +67: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +68: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +69: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +70: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +71: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +72: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +73: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +74: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +75: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +75: D:/Working/ARTY/frontend/test/video_input/arty_clip_files_test.dart: links a symbolic link to a file is never followed or deleted
+  this machine cannot create file symlinks
+00:12 +75 ~1: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +76 ~1: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +77 ~1: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +78 ~1: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +79 ~1: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +80 ~1: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +81 ~1: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +82 ~1: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +83 ~1: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +84 ~1: D:/Working/ARTY/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:13 +85 ~1: D:/Working/ARTY/frontend/test/preview_localization_test.dart: toolbar button label follows the app language
+00:14 +86 ~1: D:/Working/ARTY/frontend/test/video_input/s002_acceptance_test.dart: T01: two valid clips with rights and consent give a ready manifest
+00:14 +87 ~1: D:/Working/ARTY/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing fake video
+00:14 +88 ~1: D:/Working/ARTY/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing corrupted video
+00:14 +89 ~1: D:/Working/ARTY/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing empty file
+00:14 +90 ~1: D:/Working/ARTY/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing unreadable file
+00:14 +91 ~1: D:/Working/ARTY/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing audio only
+00:14 +92 ~1: D:/Working/ARTY/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing unsupported container
+00:14 +93 ~1: D:/Working/ARTY/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing unsupported codec
+00:14 +94 ~1: D:/Working/ARTY/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing duration exceeded
+00:14 +95 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:14 +96 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:14 +97 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:14 +98 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:14 +99 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:14 +100 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:14 +101 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:14 +102 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:14 +103 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +104 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +105 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +106 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +107 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +108 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +109 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +110 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +111 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +112 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +113 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +114 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +115 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +116 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +117 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +118 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +119 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +120 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +121 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +122 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +123 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +124 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +125 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +126 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +127 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +128 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +129 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:15 +130 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:16 +131 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:16 +132 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:16 +133 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:18 +134 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: empty · en · dark lays out
+00:18 +135 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:18 +136 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:19 +137 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:19 +138 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:19 +139 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:19 +140 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:19 +141 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:19 +142 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:19 +143 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:19 +144 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +145 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +146 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +147 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +148 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +149 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: oneClip · vi · dark lays out
+00:20 +150 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: what is missing is in view after prepare
+00:20 +151 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: what is missing is in view after prepare
+00:20 +152 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: what is missing is in view after prepare
+00:20 +153 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: what is missing is in view after prepare
+00:20 +154 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: what is missing is in view after prepare
+00:20 +155 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: what is missing is in view after prepare
+00:21 +156 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: what is missing is in view after prepare
+00:21 +157 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: what is missing is in view after prepare
+00:21 +158 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: what is missing is in view after prepare
+00:21 +159 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: what is missing is in view after prepare
+00:21 +160 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: what is missing is in view after prepare
+00:21 +161 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: invalidFile · en · light lays out
+00:21 +162 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: the rights sheet does not overflow at 2x text, 320.0
+00:21 +163 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: invalidFile · vi · dark lays out
+00:21 +164 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: the rights sheet does not overflow at 2x text, 390.0
+00:22 +165 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: invalidFile · vi · light lays out
+00:22 +166 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:22 +167 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:22 +168 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:22 +169 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:22 +170 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:22 +171 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:22 +172 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:22 +173 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:22 +174 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:22 +175 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:22 +176 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:23 +177 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:23 +178 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:23 +179 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: permissionDenied · en · dark lays out
+00:23 +180 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:23 +181 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:23 +182 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:23 +183 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:23 +184 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:23 +185 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:23 +186 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:23 +187 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:23 +188 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: lowLightWarning · en · dark lays out
+00:23 +189 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:24 +190 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:24 +191 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:24 +192 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:24 +193 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:24 +194 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:24 +195 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:24 +196 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:24 +197 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +198 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +199 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +200 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +201 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +202 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +203 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +204 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: rejected · vi · light lays out
+00:25 +205 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:25 +206 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:25 +207 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:25 +208 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:25 +209 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:25 +210 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +211 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +212 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +213 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +214 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +215 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +216 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +217 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +218 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +219 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +220 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +221 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +222 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:27 +223 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:27 +224 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: reviewNeedsAnswers on small phone 320x568 at text 1.0x has no overflow
+00:27 +225 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:27 +226 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:27 +227 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:27 +228 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:27 +229 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:27 +230 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:27 +231 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:27 +232 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:27 +233 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:27 +234 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:27 +235 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:28 +236 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:28 +237 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+00:28 +238 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself
+
+Warning: A call to tap() with finder "Found 1 widget with text "Right": [
+  Text("Right", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(173.8, 27.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderParagraph#a7884 relayoutBoundary=up1
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#34a24(TextSpan(debugLabel: ((englishLike titleLarge 2021).merge((blackMountainView titleLarge).apply)).copyWith, inherit: false, color: Color(alpha: 1.0000, red: 0.0549, green: 0.0824, blue: 0.1098, colorSpace: ColorSpace.sRGB), family: Roboto, size: 22.0, weight: 400, letterSpacing: 0.0, baseline: alphabetic, height: 1.3x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red: 0.0549, green: 0.0824, blue: 0.1098, colorSpace: ColorSpace.sRGB) TextDecoration.none, "New analysis")), RenderParagraph#7a8c7@Offset(157.8, 13.0), _RenderAppBarTitleBox#f7fe0@Offset(157.8, 13.0), RenderSemanticsAnnotations#5c5cf@Offset(157.8, 13.0), RenderCustomMultiChildLayoutBox#70c65@Offset(173.8, 27.0), RenderCustomSingleChildLayoutBox#5911f@Offset(173.8, 27.0), RenderClipRect#4d52a@Offset(173.8, 27.0), RenderPadding#4b5c4@Offset(173.8, 27.0), RenderPositionedBox#72952@Offset(173.8, 27.0), RenderSemanticsAnnotations#72504@Offset(173.8, 27.0), _RenderInkFeatures#a2b54@Offset(173.8, 27.0), RenderPhysicalModel#ff87a@Offset(173.8, 27.0), RenderAnnotatedRegion<SystemUiOverlayStyle>#a01f7@Offset(173.8, 27.0), RenderSemanticsAnnotations#b19a5@Offset(173.8, 27.0), RenderConstrainedBox#2f883@Offset(173.8, 27.0), RenderCustomMultiChildLayoutBox#ffbc9@Offset(173.8, 27.0), _RenderInkFeatures#61a4d@Offset(173.8, 27.0), RenderPhysicalModel#e0e29@Offset(173.8, 27.0), RenderSemanticsAnnotations#7ef93@Offset(173.8, 27.0), RenderRepaintBoundary#b73cc@Offset(173.8, 27.0), RenderIgnorePointer#2df44@Offset(173.8, 27.0), _RenderSnapshotWidget#14866@Offset(173.8, 27.0), RenderAnimatedOpacity#8cd5f@Offset(173.8, 27.0), _RenderSnapshotWidget#e16f6@Offset(173.8, 27.0), RenderAnimatedOpacity#35cd5@Offset(173.8, 27.0), _RenderColoredBox#85afd@Offset(173.8, 27.0), _RenderSnapshotWidget#a74f1@Offset(173.8, 27.0), RenderAnimatedOpacity#adf6f@Offset(173.8, 27.0), RenderIgnorePointer#cee17@Offset(173.8, 27.0), _RenderSnapshotWidget#9237f@Offset(173.8, 27.0), RenderAnimatedOpacity#7f5d2@Offset(173.8, 27.0), RenderRepaintBoundary#5e3fd@Offset(173.8, 27.0), RenderSemanticsAnnotations#ccad1@Offset(173.8, 27.0), RenderOffstage#c2cb6@Offset(173.8, 27.0), RenderSemanticsAnnotations#47e54@Offset(173.8, 27.0), _RenderTheater#2e1dd@Offset(173.8, 27.0), RenderAbsorbPointer#7b01c@Offset(173.8, 27.0), RenderPointerListener#8f067@Offset(173.8, 27.0), RenderSemanticsAnnotations#7f811@Offset(173.8, 27.0), RenderStack#f3f4d@Offset(173.8, 27.0), RenderSemanticsAnnotations#e024b@Offset(173.8, 27.0), RenderSemanticsAnnotations#e0a1a@Offset(173.8, 27.0), RenderSemanticsAnnotations#9e775@Offset(173.8, 27.0), RenderTapRegionSurface#010c5@Offset(173.8, 27.0), RenderSemanticsAnnotations#a30e0@Offset(173.8, 27.0), RenderSemanticsAnnotations#1c9a3@Offset(173.8, 27.0), HitTestEntry<HitTestTarget>#1854f(_ReusableRenderView#5ce49), HitTestEntry<HitTestTarget>#d08d7(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure> (file:///D:/Working/ARTY/frontend/test/video_input/video_input_confirm_reveal_test.dart:237:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:28 +239 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: empty on landscape phone 844x390 at text 1.0x has no overflow
+00:28 +240 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: twoClips on landscape phone 844x390 at text 1.0x has no overflow
+00:28 +241 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: reviewNeedsAnswers on landscape phone 844x390 at text 1.0x has no overflow
+00:28 +242 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: fullBodyWarning on landscape phone 844x390 at text 1.0x has no overflow
+00:28 +243 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: durationExceeded on landscape phone 844x390 at text 1.0x has no overflow
+00:29 +244 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: missingConsent on landscape phone 844x390 at text 1.0x has no overflow
+00:29 +245 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: ready on landscape phone 844x390 at text 1.0x has no overflow
+00:29 +246 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: rejected on landscape phone 844x390 at text 1.0x has no overflow
+00:29 +247 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: empty on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +248 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: twoClips on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +249 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: reviewNeedsAnswers on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +250 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: fullBodyWarning on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +251 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_controller_test.dart: 1. nothing chosen: no manifest
+00:29 +252 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_controller_test.dart: 1. nothing chosen: no manifest
+00:29 +253 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: missingConsent on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +254 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: missingConsent on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +255 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: missingConsent on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +256 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: missingConsent on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +257 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_controller_test.dart: 6. a file that cannot be read gives no clip and no manifest
+00:29 +258 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: ready on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +259 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: ready on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +260 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: ready on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +261 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: ready on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +262 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: ready on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +263 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_controller_test.dart: 10. ready is only made by the final action, and no rejection stays
+00:29 +264 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: rejected on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +265 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: rejected on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +266 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: rejected on landscape phone 844x390 at text 2.0x has no overflow
+00:29 +267 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: empty on tablet portrait 768x1024 at text 1.0x has no overflow
+00:29 +268 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: twoClips on tablet portrait 768x1024 at text 1.0x has no overflow
+00:30 +269 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: reviewNeedsAnswers on tablet portrait 768x1024 at text 1.0x has no overflow
+00:30 +270 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: fullBodyWarning on tablet portrait 768x1024 at text 1.0x has no overflow
+00:30 +271 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: durationExceeded on tablet portrait 768x1024 at text 1.0x has no overflow
+00:30 +272 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: missingConsent on tablet portrait 768x1024 at text 1.0x has no overflow
+00:30 +273 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: ready on tablet portrait 768x1024 at text 1.0x has no overflow
+00:30 +274 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: rejected on tablet portrait 768x1024 at text 1.0x has no overflow
+00:30 +275 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: empty on tablet portrait 768x1024 at text 2.0x has no overflow
+00:30 +276 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: twoClips on tablet portrait 768x1024 at text 2.0x has no overflow
+00:30 +277 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: reviewNeedsAnswers on tablet portrait 768x1024 at text 2.0x has no overflow
+00:30 +278 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: fullBodyWarning on tablet portrait 768x1024 at text 2.0x has no overflow
+00:30 +279 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_matrix_test.dart: durationExceeded on tablet portrait 768x1024 at text 2.0x has no overflow
+00:30 +280 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +281 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +282 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +283 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +284 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +285 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +286 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +287 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +288 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +289 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +290 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +291 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +292 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:31 +293 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:32 +294 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:32 +295 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:32 +296 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:32 +297 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:32 +298 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:32 +299 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:32 +300 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:32 +301 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:32 +302 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:32 +303 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:32 +304 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:33 +305 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:33 +306 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:33 +307 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:33 +308 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:33 +309 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:33 +310 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:33 +311 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:33 +312 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:33 +313 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:34 +314 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:34 +315 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:34 +316 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen reference too long, then personal ok
+00:35 +317 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen reference too long, then personal ok
+00:35 +318 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen reference too long, then personal ok
+00:35 +319 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen reference too long, then personal ok
+00:35 +320 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen reference too long, then personal ok
+00:35 +321 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen reference too long, then personal ok
+00:35 +322 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen reference too long, then personal ok
+00:35 +323 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen reference too long, then personal ok
+00:35 +324 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen reference too long, then personal ok
+00:35 +325 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen reference too long, then personal ok
+00:35 +326 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_remediation_test.dart: review finding · a brightness measurement that hits the backstop stops showing "measuring" and lets the user continue
+00:35 +327 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +328 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +329 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +330 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +331 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +332 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +333 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +334 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +335 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +336 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +337 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +338 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +339 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +340 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +341 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +342 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +343 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +344 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +345 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +346 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:35 +347 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:36 +348 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen reference ok, then personal too long
+00:37 +349 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_screen_test.dart: home has a real route to a new analysis
+00:38 +350 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_screen_test.dart: home has a real route to a new analysis
+00:39 +351 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_screen_test.dart: home has a real route to a new analysis
+00:39 +352 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen removing a clip withdraws the rejected manifest
+00:40 +353 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen removing a clip withdraws the rejected manifest
+00:40 +354 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_screen_test.dart: with nothing added the step cannot continue and says why
+00:40 +355 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen a file that cannot be read makes no manifest and no metadata
+00:41 +356 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_screen_test.dart: a full flow reaches ready with no result shown
+00:42 +357 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_screen_test.dart: a full flow reaches ready with no result shown
+00:42 +358 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_screen_test.dart: prepare without consent lists what is missing and prepares nothing
+00:44 +359 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 320x568
+00:44 +360 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 320x568
+00:45 +361 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 320x568
+00:45 +362 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 320x568
+00:46 +363 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 320x568
+00:46 +364 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 320x568
+UX_METRICS [{"viewport":"320x568","text_scale":1.0,"taps":18,"picker_selections":2,"taps_total":20,"scrolls":5,"scrolls_by_step":{"add":1,"review":2,"confirm":2},"review_form":"inline"}]
+00:47 +365 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_screen_test.dart: the step survives a rotation and the clips are kept
+00:47 +366 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 390x844
+00:48 +367 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 390x844
+00:48 +368 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 390x844
+00:48 +369 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 390x844
+UX_METRICS [{"viewport":"390x844","text_scale":1.0,"taps":18,"picker_selections":2,"taps_total":20,"scrolls":2,"scrolls_by_step":{"review":1,"confirm":1},"review_form":"inline"}]
+00:49 +370 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_screen_test.dart: after a clip is removed the flow does not skip ahead by itself
+00:49 +371 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +372 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +373 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +374 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +375 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +376 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +377 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +378 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +379 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +380 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +381 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +382 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +383 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +384 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +385 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +386 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +387 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +388 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +389 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +390 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +391 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +392 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +393 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+00:50 +394 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+UX_METRICS [{"viewport":"430x932","text_scale":1.0,"taps":18,"picker_selections":2,"taps_total":20,"scrolls":2,"scrolls_by_step":{"review":1,"confirm":1},"review_form":"inline"}]
+00:51 +395 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +396 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +397 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +398 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +399 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +400 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +401 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +402 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +403 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +404 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +405 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +406 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +407 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +408 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +409 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +410 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +411 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +412 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +413 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +414 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +415 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +416 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +417 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +418 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +419 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+00:51 +420 ~1: D:/Working/ARTY/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+UX_METRICS [{"viewport":"844x390","text_scale":1.0,"taps":18,"picker_selections":2,"taps_total":20,"scrolls":4,"scrolls_by_step":{"add":1,"review":2,"confirm":1},"review_form":"inline"}]
+00:52 +421 ~1: D:/Working/ARTY/frontend/test/video_input/video_player_probe_test.dart: a file over the limit is refused before a decoder is asked to open it
+00:52 +422 ~1: D:/Working/ARTY/frontend/test/video_input/video_player_probe_test.dart: a task that is already cancelled returns cancelled and opens nothing
+00:52 +423 ~1: D:/Working/ARTY/frontend/test/video_input/video_player_probe_test.dart: an empty file is still reported as empty, not as too large or cancelled
+00:53 +424 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: a complete session is ready
+00:53 +425 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: a fresh session lists everything that is missing and is not ready
+00:53 +426 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: one clip is never enough
+00:53 +427 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: S002-T03 branches, each on its own missing processing consent blocks ready
+00:53 +428 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: S002-T03 branches, each on its own missing rights acknowledgement on a clip blocks ready
+00:53 +429 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: S002-T03 branches, each on its own "whole body not visible" blocks ready and is a user-reported flag
+00:53 +430 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: S002-T03 branches, each on its own "not sure" about the whole body also blocks ready
+00:53 +431 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: S002-T03 branches, each on its own more than one person blocks ready
+00:53 +432 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: S002-T03 branches, each on its own unanswered questions block ready
+00:53 +433 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: poor light and different angles warn but do not block
+00:53 +434 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: measured low light is a measured warning; the user may still continue
+00:53 +435 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: no brightness flag when brightness was not measured
+00:53 +436 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: a rejected clip blocks ready and names the clip
+00:53 +437 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: a check still running blocks ready
+00:53 +438 ~1: D:/Working/ARTY/frontend/test/video_input/video_session_test.dart: copyWith replacing a clip does not touch the other clip
+00:53 +439 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: limits are the Owner-approved defaults 60 s and 100 MB per clip, recommended 10-30 s
+00:53 +440 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 0 ms is invalid, not "too short"
+00:53 +441 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) negative is invalid
+00:53 +442 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) unknown duration is unreadable and never ready
+00:53 +443 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 9999 ms is accepted
+00:53 +444 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 10000 ms is accepted
+00:53 +445 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 30000 ms is accepted
+00:53 +446 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 59999 ms is accepted
+00:53 +447 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 60000 ms is accepted
+00:53 +448 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 60001 ms is rejected as exceeded
+00:53 +449 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) under 10 s is only advice
+00:53 +450 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 10 s and 30 s raise no length advice; 30.001 s does
+00:53 +451 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: size boundaries, per clip 0 byte is an empty file
+00:53 +452 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: size boundaries, per clip 1 bytes is accepted
+00:53 +453 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: size boundaries, per clip 99999999 bytes is accepted
+00:53 +454 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: size boundaries, per clip 100000000 bytes is accepted
+00:53 +455 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: size boundaries, per clip 100000001 bytes is rejected
+00:53 +456 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: size boundaries, per clip the limit is per clip: two maximum clips are each fine
+00:53 +457 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: content checks no video track is rejected
+00:53 +458 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: content checks missing dimensions are not ready
+00:53 +459 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: content checks mp4 and mov are the supported containers
+00:53 +460 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: content checks an unknown container does not by itself reject a decodable clip
+00:53 +461 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: content checks a codec the device cannot decode is rejected, distinct from corrupt
+00:53 +462 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: content checks unknown decode support is advice, not a pass or a failure
+00:53 +463 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: content checks several problems are all reported
+00:53 +464 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: display geometry a 90 degree rotation swaps the displayed width and height
+00:53 +465 ~1: D:/Working/ARTY/frontend/test/video_input/video_validator_test.dart: display geometry unknown rotation is treated as unrotated geometry but stays null
+00:53 +466 ~1: All tests passed!
+EXIT 0

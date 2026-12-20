@@ -1,5 +1,17 @@
 # S002 Video Input — AFTER the redesign (measured 2026-12-18)
 
+> **Historical (Prompt 05, 18/12/2026). Superseded in part by Prompt 06 (19/12/2026).** This file
+> and the screenshots next to it are kept as they were. Since then the Review step shows its
+> questions on the page instead of a bottom sheet (24 → 20 taps), Back goes one step back, the
+> Confirm summary title no longer repeats "Your video", and the Home screen has a drawn pitch.
+> Newer numbers and screenshots: [`../prompt-06/`](../prompt-06/) and the
+> [Prompt 06 section of the report](../../README.md#prompt-06-19122026).
+>
+> Status words used in this folder: **Implemented** = in the code and run; **Verified** = a test or
+> a real run shows it works; **Preview-only** = exists only in the debug gallery/toolbar;
+> **Planned** = in DESIGN/SPECs, not built; **Pending Owner Review** = UI waiting for the Owner.
+> The five-tab bottom navigation is **Planned**, not Implemented (see the table below).
+
 Build: Flutter web **debug** (served on a local port) for the synthetic states, and the Android
 **emulator** (API 37, debug build, real Kotlin probe, real `video_player`) for the `android-native-*`
 screenshots. Nothing here is a mock-up: every PNG is a capture of the running app. The lime round

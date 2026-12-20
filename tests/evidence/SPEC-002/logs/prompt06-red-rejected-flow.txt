@@ -1,0 +1,60 @@
+00:05 +0 -5: rejected pair reached through the real screen replacing the refused clip with a usable one recovers
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: ManifestStatus:<ManifestStatus.rejected>
+  Actual: <null>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart:231:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart line 231
+The test description was:
+  replacing the refused clip with a usable one recovers
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +0 -6: rejected pair reached through the real screen replacing the refused clip with a usable one recovers [E]
+  Test failed. See exception logs above.
+  The test description was: replacing the refused clip with a usable one recovers
+  
+00:06 +0 -6: rejected pair reached through the real screen removing a clip withdraws the rejected manifest
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: ManifestStatus:<ManifestStatus.rejected>
+  Actual: <null>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart:253:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart line 253
+The test description was:
+  removing a clip withdraws the rejected manifest
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:07 +0 -7: rejected pair reached through the real screen removing a clip withdraws the rejected manifest [E]
+  Test failed. See exception logs above.
+  The test description was: removing a clip withdraws the rejected manifest
+  
+00:07 +0 -7: rejected pair reached through the real screen a file that cannot be read makes no manifest and no metadata
+00:07 +1 -7: rejected pair reached through the real screen two usable clips do not make a manifest by themselves
+00:08 +2 -7: Some tests failed.
+
+Failing tests:
+  D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen both clips refused: each keeps its own reason
+  D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+  D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+  D:/Working/ARTY/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen reference ok, then personal too long
+  ... and 3 more

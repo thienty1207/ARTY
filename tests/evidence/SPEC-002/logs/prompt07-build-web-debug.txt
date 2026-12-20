@@ -1,0 +1,3 @@
+Compiling lib\main.dart for the Web...                             46,1s
+✓ Built build\web-debug
+EXIT 0

@@ -1,0 +1,29 @@
+release bundle: 22 text files, 32749125 characters, from web-release
+PASS  positive control present in release: 'Analyze technique'
+PASS  release has no 'VELOCITY'
+PASS  release has no '/__preview/'
+PASS  release has no 'SYNTHETIC-DEMO'
+PASS  release has no 'Preview gallery'
+PASS  release has no 'Show preview toolbar'
+PASS  release has no 'Device Preview is not active'
+PASS  release has no 'State probe'
+PASS  release has no 'No LAN address was passed'
+PASS  release has no 'DevicePreview'
+PASS  release has no 'device_preview'
+PASS  release has no 'preview-session'
+PASS  release has no 'Video input (SPEC-002)'
+debug bundle: 22 text files, from web-debug
+PASS  debug build contains 'VELOCITY' (so the scan can see it)
+PASS  debug build contains '/__preview/' (so the scan can see it)
+PASS  debug build contains 'SYNTHETIC-DEMO' (so the scan can see it)
+PASS  debug build contains 'Preview gallery' (so the scan can see it)
+PASS  debug build contains 'Show preview toolbar' (so the scan can see it)
+PASS  debug build contains 'Device Preview is not active' (so the scan can see it)
+PASS  debug build contains 'State probe' (so the scan can see it)
+PASS  debug build contains 'No LAN address was passed' (so the scan can see it)
+PASS  debug build contains 'DevicePreview' (so the scan can see it)
+PASS  debug build contains 'device_preview' (so the scan can see it)
+PASS  debug build contains 'preview-session' (so the scan can see it)
+PASS  debug build contains 'Video input (SPEC-002)' (so the scan can see it)
+
+result: ALL CHECKS PASSED

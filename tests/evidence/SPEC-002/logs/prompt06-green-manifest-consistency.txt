@@ -1,0 +1,4 @@
+00:00 +45: D:/Working/ARTY/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready rejected status with two accepted clips
+00:00 +46: D:/Working/ARTY/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready reasons that do not follow from the metadata
+00:00 +47: D:/Working/ARTY/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready a genuine rejected manifest is accepted and stays rejected
+00:00 +48: All tests passed!

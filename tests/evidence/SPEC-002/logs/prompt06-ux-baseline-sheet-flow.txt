@@ -1,0 +1,2 @@
+UX_METRICS [{"viewport":"390x844","text_scale":1.0,"taps":22,"picker_selections":2,"taps_total":24,"scrolls":2,"scrolls_by_step":{"review":1,"confirm":1},"review_form":"bottom_sheet"}]
+00:03 +1: All tests passed!
