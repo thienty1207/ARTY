@@ -13,14 +13,82 @@ class AppLocalizationsVi extends AppLocalizations {
   String get appTitle => 'ARTY';
 
   @override
-  String get homeTagline => 'Làm chủ nghệ thuật bóng đá.';
+  String get homeNewAnalysis => 'Phân tích kỹ thuật';
 
   @override
-  String get homeNewAnalysis => 'Phân tích mới';
+  String get homeScore => 'Điểm kỹ năng';
 
   @override
-  String get homeNewAnalysisBody =>
-      'Chọn hai clip ngắn cùng một kỹ thuật: clip của bạn và clip tham chiếu. Mọi thứ giữ trên điện thoại này.';
+  String get homeTrend => 'trong 4 tuần';
+
+  @override
+  String get homeRecent => 'Phân tích gần đây';
+
+  @override
+  String get homePause => 'Dừng chuyển banner';
+
+  @override
+  String get homeResume => 'Tiếp tục chuyển banner';
+
+  @override
+  String get homeAll => 'Xem tất cả';
+
+  @override
+  String get homeHistory => 'Tất cả phân tích';
+
+  @override
+  String get homeToday => 'Hôm nay';
+
+  @override
+  String get homeYesterday => 'Hôm qua';
+
+  @override
+  String get homeShooting => 'Dứt điểm';
+
+  @override
+  String get homeDribbling => 'Rê bóng';
+
+  @override
+  String get homeTab => 'Trang chủ';
+
+  @override
+  String get homeAnalyze => 'Phân tích';
+
+  @override
+  String get homeTraining => 'Tập luyện';
+
+  @override
+  String get homeProgress => 'Tiến bộ';
+
+  @override
+  String get homeProfile => 'Hồ sơ';
+
+  @override
+  String get homeAlerts => 'Thông báo';
+
+  @override
+  String get homeNoAlerts => 'Chưa có thông báo.';
+
+  @override
+  String get homeNotAvailable => 'Mục này chưa khả dụng.';
+
+  @override
+  String get homeSponsored => 'Tài trợ';
+
+  @override
+  String get homeShop => 'Mua ngay';
+
+  @override
+  String get homeDiscover => 'Tìm hiểu';
+
+  @override
+  String get homeDemo => 'Dữ liệu mẫu để xem trước.';
+
+  @override
+  String get homeNoScore => 'Chưa có điểm';
+
+  @override
+  String get homeFailed => 'Không tải được thông tin trang chủ.';
 
   @override
   String get notFoundTitle => 'Không tìm thấy trang';
@@ -273,8 +341,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get viSourceUnknown => 'Chưa rõ';
 
   @override
-  String get viQuestionsIntro =>
-      'Hãy xem clip rồi trả lời. ARTY chưa tự kiểm tra các mục này: câu trả lời được ghi nhận là của bạn.';
+  String get viScopeBoth => 'Cả hai video';
+
+  @override
+  String get viScopeSession => 'Hai video khi so sánh';
 
   @override
   String get viQSinglePerson => 'Trong clip chỉ có một người?';
@@ -479,13 +549,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get viReviewHeading => 'Xem lại các video';
 
   @override
-  String get viReviewSub => 'Xem từng clip rồi trả lời ba câu hỏi ngắn.';
+  String get viReviewSub =>
+      'Xem từng clip rồi trả lời ba câu hỏi ngắn. ARTY chưa tự kiểm tra các mục này: câu trả lời được ghi nhận là của bạn.';
 
   @override
   String get viAnswerQuestions => 'Trả lời câu hỏi';
 
   @override
   String get viEditAnswers => 'Sửa câu trả lời';
+
+  @override
+  String get viHideAnswers => 'Ẩn câu trả lời';
 
   @override
   String viQuestionsProgress(int answered, int total) {
@@ -496,9 +570,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String viQuestionsTitle(String clip) {
     return '$clip: câu hỏi chất lượng';
   }
-
-  @override
-  String get viDone => 'Xong';
 
   @override
   String get viReviewNeedAnswers =>
@@ -512,7 +583,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Kiểm tra tóm tắt rồi chuẩn bị video trên điện thoại này.';
 
   @override
-  String get viSummaryTitle => 'Video của bạn';
+  String get viSummaryTitle => 'Hai video đã chọn';
 
   @override
   String get viQualityTitle => 'Kiểm tra chất lượng';
@@ -529,6 +600,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get viRejectedBody =>
       'ARTY không thể dùng ít nhất một video. Hãy thay video đó rồi thử lại. Không có gì được tải lên.';
+
+  @override
+  String viRejectedWhich(String videos) {
+    return 'Cần sửa: $videos.';
+  }
 
   @override
   String get viReplaceVideo => 'Thay video';

@@ -6,24 +6,24 @@ import 'package:material_ui/material_ui.dart';
 import 'support/pump_app.dart';
 
 void main() {
-  testWidgets('shows the wordmark, tagline and foundation note in English', (
+  testWidgets('shows the wordmark, primary action and history in English', (
     tester,
   ) async {
     await pumpArty(tester);
     expect(find.text('ARTY'), findsOneWidget);
-    expect(find.text('Master the art of football.'), findsOneWidget);
-    expect(find.textContaining('Choose two short clips'), findsOneWidget);
+    expect(find.text('Analyze technique'), findsOneWidget);
+    expect(find.textContaining('Recent analysis'), findsOneWidget);
   });
 
   testWidgets('follows the platform locale: Vietnamese', (tester) async {
     await pumpArty(tester, locale: const Locale('vi'));
-    expect(find.text('Làm chủ nghệ thuật bóng đá.'), findsOneWidget);
-    expect(find.textContaining('Chọn hai clip ngắn'), findsOneWidget);
+    expect(find.text('Phân tích kỹ thuật'), findsOneWidget);
+    expect(find.textContaining('Phân tích gần đây'), findsOneWidget);
   });
 
   testWidgets('an unsupported locale falls back to English', (tester) async {
     await pumpArty(tester, locale: const Locale('fr'));
-    expect(find.text('Master the art of football.'), findsOneWidget);
+    expect(find.text('Analyze technique'), findsOneWidget);
   });
 
   for (final (brightness, tokens) in [
@@ -34,15 +34,15 @@ void main() {
       await pumpArty(tester, brightness: brightness);
       final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
       expect(
-        Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
+        Theme.of(tester.element(find.byType(Navigator).first)).brightness,
         brightness,
       );
       expect(
-        Theme.of(tester.element(find.byType(Scaffold).first))
+        Theme.of(tester.element(find.byType(Navigator).first))
             .scaffoldBackgroundColor,
         tokens.background,
       );
-      expect(scaffold, isNotNull);
+      expect(scaffold.backgroundColor, HomeColors.background);
     });
   }
 

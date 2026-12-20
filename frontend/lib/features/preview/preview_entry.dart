@@ -2,7 +2,6 @@
 // behind `kPreviewEnabled` (= kDebugMode), so a release build contains none of it.
 import 'package:arty/core/preview/preview_config.dart';
 import 'package:arty/features/preview/preview_routes.dart';
-import 'package:arty/features/preview/preview_strings.dart';
 import 'package:arty/features/preview/preview_toolbar.dart';
 import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
@@ -25,11 +24,7 @@ List<RouteBase> previewRoutes() =>
 Widget wrapWithPreviewToolbar(Widget child, GoRouter router) =>
     kPreviewEnabled ? PreviewToolbarHost(router: router, child: child) : child;
 
-/// The "open the gallery" button for the home screen. Debug builds only; release gets an empty box.
-Widget previewGalleryLink(BuildContext context) => kPreviewEnabled
-    ? FilledButton.icon(
-        onPressed: () => context.go(kPreviewGalleryPath),
-        icon: const Icon(Icons.dashboard_customize_outlined),
-        label: Text(PreviewStrings.of(context).galleryLink),
-      )
-    : const SizedBox.shrink();
+/// Long-pressing the Home logo keeps debug controls clear of the avatar.
+void showHomePreviewTools(BuildContext context) {
+  if (kPreviewEnabled) PreviewToolbarHost.open(context);
+}

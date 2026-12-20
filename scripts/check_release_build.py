@@ -28,9 +28,10 @@ from pathlib import Path
 # String literals that appear only in debug-only code (frontend/lib/features/preview,
 # preview_config).
 DEBUG_ONLY_MARKERS = (
+    "VELOCITY",  # mock Home promotion
     "/__preview/",  # gallery, probe and state routes
     "SYNTHETIC-DEMO",  # demo data
-    "Preview gallery",  # home-screen link and gallery title
+    "Preview gallery",  # gallery title
     "Show preview toolbar",  # toolbar button
     "Device Preview is not active",  # toolbar fallback text
     "State probe",  # hot reload probe screen
@@ -40,7 +41,7 @@ DEBUG_ONLY_MARKERS = (
     "preview-session",  # S002 synthetic Video Input session id (video_input_scenarios)
     "Video input (SPEC-002)",  # S002 gallery section
 )
-POSITIVE_CONTROL = "Master the art of football."  # product string that must survive in release
+POSITIVE_CONTROL = "Analyze technique"  # product string that must survive in release
 TEXT_SUFFIXES = {".js", ".html", ".json", ".map", ".txt", ".css", ".wasm"}
 
 

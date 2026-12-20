@@ -101,23 +101,161 @@ abstract class AppLocalizations {
   /// **'ARTY'**
   String get appTitle;
 
-  /// Brand tagline shown on the home screen
+  /// No description provided for @homeNewAnalysis.
   ///
   /// In en, this message translates to:
-  /// **'Master the art of football.'**
-  String get homeTagline;
-
-  /// Main action on the home screen; opens the two-clip video input
-  ///
-  /// In en, this message translates to:
-  /// **'New analysis'**
+  /// **'Analyze technique'**
   String get homeNewAnalysis;
 
-  /// No description provided for @homeNewAnalysisBody.
+  /// No description provided for @homeScore.
   ///
   /// In en, this message translates to:
-  /// **'Choose two short clips of the same skill: yours and a reference. Everything stays on this phone.'**
-  String get homeNewAnalysisBody;
+  /// **'Skill score'**
+  String get homeScore;
+
+  /// No description provided for @homeTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'in 4 weeks'**
+  String get homeTrend;
+
+  /// No description provided for @homeRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent analysis'**
+  String get homeRecent;
+
+  /// No description provided for @homePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause promotions'**
+  String get homePause;
+
+  /// No description provided for @homeResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume promotions'**
+  String get homeResume;
+
+  /// No description provided for @homeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get homeAll;
+
+  /// No description provided for @homeHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'All analyses'**
+  String get homeHistory;
+
+  /// No description provided for @homeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get homeToday;
+
+  /// No description provided for @homeYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get homeYesterday;
+
+  /// No description provided for @homeShooting.
+  ///
+  /// In en, this message translates to:
+  /// **'Shooting'**
+  String get homeShooting;
+
+  /// No description provided for @homeDribbling.
+  ///
+  /// In en, this message translates to:
+  /// **'Dribbling'**
+  String get homeDribbling;
+
+  /// No description provided for @homeTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTab;
+
+  /// No description provided for @homeAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze'**
+  String get homeAnalyze;
+
+  /// No description provided for @homeTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get homeTraining;
+
+  /// No description provided for @homeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get homeProgress;
+
+  /// No description provided for @homeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get homeProfile;
+
+  /// No description provided for @homeAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get homeAlerts;
+
+  /// No description provided for @homeNoAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet.'**
+  String get homeNoAlerts;
+
+  /// No description provided for @homeNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This section is not available yet.'**
+  String get homeNotAvailable;
+
+  /// No description provided for @homeSponsored.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsored'**
+  String get homeSponsored;
+
+  /// No description provided for @homeShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop now'**
+  String get homeShop;
+
+  /// No description provided for @homeDiscover.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get homeDiscover;
+
+  /// No description provided for @homeDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data for preview only.'**
+  String get homeDemo;
+
+  /// No description provided for @homeNoScore.
+  ///
+  /// In en, this message translates to:
+  /// **'No score yet'**
+  String get homeNoScore;
+
+  /// No description provided for @homeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load your overview.'**
+  String get homeFailed;
 
   /// No description provided for @notFoundTitle.
   ///
@@ -531,11 +669,17 @@ abstract class AppLocalizations {
   /// **'Unknown'**
   String get viSourceUnknown;
 
-  /// No description provided for @viQuestionsIntro.
+  /// No description provided for @viScopeBoth.
   ///
   /// In en, this message translates to:
-  /// **'Watch the clip, then answer. ARTY does not check these yet: your answers are recorded as yours.'**
-  String get viQuestionsIntro;
+  /// **'Both videos'**
+  String get viScopeBoth;
+
+  /// No description provided for @viScopeSession.
+  ///
+  /// In en, this message translates to:
+  /// **'The two videos compared'**
+  String get viScopeSession;
 
   /// No description provided for @viQSinglePerson.
   ///
@@ -887,7 +1031,7 @@ abstract class AppLocalizations {
   /// No description provided for @viReviewSub.
   ///
   /// In en, this message translates to:
-  /// **'Watch each clip, then answer three quick questions.'**
+  /// **'Watch each clip, then answer three quick questions. ARTY does not check them yet: your answers are recorded as yours.'**
   String get viReviewSub;
 
   /// No description provided for @viAnswerQuestions.
@@ -902,6 +1046,12 @@ abstract class AppLocalizations {
   /// **'Edit answers'**
   String get viEditAnswers;
 
+  /// No description provided for @viHideAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide answers'**
+  String get viHideAnswers;
+
   /// No description provided for @viQuestionsProgress.
   ///
   /// In en, this message translates to:
@@ -913,12 +1063,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{clip}: quality questions'**
   String viQuestionsTitle(String clip);
-
-  /// No description provided for @viDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get viDone;
 
   /// No description provided for @viReviewNeedAnswers.
   ///
@@ -941,7 +1085,7 @@ abstract class AppLocalizations {
   /// No description provided for @viSummaryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your videos'**
+  /// **'Selected videos'**
   String get viSummaryTitle;
 
   /// No description provided for @viQualityTitle.
@@ -973,6 +1117,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ARTY can\'t use at least one video. Replace it and try again. Nothing was uploaded.'**
   String get viRejectedBody;
+
+  /// No description provided for @viRejectedWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'To fix: {videos}.'**
+  String viRejectedWhich(String videos);
 
   /// No description provided for @viReplaceVideo.
   ///

@@ -13,14 +13,13 @@ Future<void> open(WidgetTester tester, String location) async {
 
 void main() {
   // DESIGN.md: "no hard-coded UI copy in widgets". The debug preview follows the app language.
-  testWidgets(
-    'home link to the gallery is Vietnamese under vi, English under en',
-    (tester) async {
-      await pumpArty(tester, locale: const Locale('vi'));
-      expect(find.text('Thư viện xem trước (chỉ bản debug)'), findsOneWidget);
-      expect(find.text('Preview gallery (debug only)'), findsNothing);
-    },
-  );
+  testWidgets('home has no preview gallery entry in either language', (
+    tester,
+  ) async {
+    await pumpArty(tester, locale: const Locale('vi'));
+    expect(find.text('Thư viện xem trước (chỉ bản debug)'), findsNothing);
+    expect(find.text('Preview gallery (debug only)'), findsNothing);
+  });
 
   testWidgets('gallery is fully Vietnamese under vi', (tester) async {
     await pumpArty(tester, locale: const Locale('vi'));
@@ -56,7 +55,11 @@ void main() {
 
   testWidgets('toolbar button label follows the app language', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpArty(tester, locale: const Locale('vi'));
+    await pumpArty(
+      tester,
+      locale: const Locale('vi'),
+      route: kPreviewGalleryPath,
+    );
     expect(
       tester.getSemantics(find.byIcon(Icons.tune)).label,
       contains('Hiện thanh công cụ xem trước'),

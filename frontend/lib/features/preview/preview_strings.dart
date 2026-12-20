@@ -18,10 +18,6 @@ class PreviewStrings {
 
   String _t(String en, String vi) => _vi ? vi : en;
 
-  // Home screen
-  String get galleryLink =>
-      _t('Preview gallery (debug only)', 'Thư viện xem trước (chỉ bản debug)');
-
   // Gallery
   String get galleryTitle => _t('Preview gallery', 'Thư viện xem trước');
   String get galleryIntro => _t(

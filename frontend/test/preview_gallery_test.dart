@@ -1,4 +1,5 @@
 import 'package:arty/app.dart';
+import 'package:arty/core/router/app_router.dart';
 import 'package:arty/features/preview/preview_routes.dart';
 import 'package:arty/features/preview/preview_scenarios.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -101,7 +102,7 @@ void main() {
     tester,
   ) async {
     await pumpArty(tester);
-    await tester.tap(find.byIcon(Icons.tune));
+    await tester.longPress(find.text('ARTY'));
     await tester.pumpAndSettle();
     // Device Preview is not enabled in unit tests, so the panel says so instead of crashing.
     expect(find.textContaining('not active'), findsOneWidget);
@@ -115,7 +116,16 @@ void main() {
   testWidgets(
     'the focusable toolbar button is added only after the first frame',
     (tester) async {
-      await tester.pumpWidget(const ProviderScope(child: ArtyApp()));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            routerProvider.overrideWithValue(
+              buildRouter(initialLocation: kPreviewGalleryPath),
+            ),
+          ],
+          child: const ArtyApp(),
+        ),
+      );
       expect(find.byIcon(Icons.tune), findsNothing);
       await tester.pump();
       expect(find.byIcon(Icons.tune), findsOneWidget);
@@ -126,13 +136,13 @@ void main() {
     'toolbar button is its own small semantics node, not merged with the page',
     (tester) async {
       final handle = tester.ensureSemantics();
-      await pumpArty(tester);
+      await pumpArty(tester, route: kPreviewGalleryPath);
       final node = tester.getSemantics(find.byIcon(Icons.tune));
       expect(node.label, contains('Show preview toolbar'));
       // 390x844 screen: a merged node would be as large as the whole screen.
       expect(node.rect.width, lessThan(200));
       expect(node.rect.height, lessThan(100));
-      expect(node.label, isNot(contains('Master the art of football.')));
+      expect(node.label, isNot(contains('Preview gallery')));
       handle.dispose();
     },
   );

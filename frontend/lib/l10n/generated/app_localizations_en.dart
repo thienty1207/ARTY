@@ -13,14 +13,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'ARTY';
 
   @override
-  String get homeTagline => 'Master the art of football.';
+  String get homeNewAnalysis => 'Analyze technique';
 
   @override
-  String get homeNewAnalysis => 'New analysis';
+  String get homeScore => 'Skill score';
 
   @override
-  String get homeNewAnalysisBody =>
-      'Choose two short clips of the same skill: yours and a reference. Everything stays on this phone.';
+  String get homeTrend => 'in 4 weeks';
+
+  @override
+  String get homeRecent => 'Recent analysis';
+
+  @override
+  String get homePause => 'Pause promotions';
+
+  @override
+  String get homeResume => 'Resume promotions';
+
+  @override
+  String get homeAll => 'See all';
+
+  @override
+  String get homeHistory => 'All analyses';
+
+  @override
+  String get homeToday => 'Today';
+
+  @override
+  String get homeYesterday => 'Yesterday';
+
+  @override
+  String get homeShooting => 'Shooting';
+
+  @override
+  String get homeDribbling => 'Dribbling';
+
+  @override
+  String get homeTab => 'Home';
+
+  @override
+  String get homeAnalyze => 'Analyze';
+
+  @override
+  String get homeTraining => 'Training';
+
+  @override
+  String get homeProgress => 'Progress';
+
+  @override
+  String get homeProfile => 'Profile';
+
+  @override
+  String get homeAlerts => 'Notifications';
+
+  @override
+  String get homeNoAlerts => 'No notifications yet.';
+
+  @override
+  String get homeNotAvailable => 'This section is not available yet.';
+
+  @override
+  String get homeSponsored => 'Sponsored';
+
+  @override
+  String get homeShop => 'Shop now';
+
+  @override
+  String get homeDiscover => 'Learn more';
+
+  @override
+  String get homeDemo => 'Sample data for preview only.';
+
+  @override
+  String get homeNoScore => 'No score yet';
+
+  @override
+  String get homeFailed => 'Couldn’t load your overview.';
 
   @override
   String get notFoundTitle => 'Page not found';
@@ -274,8 +342,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viSourceUnknown => 'Unknown';
 
   @override
-  String get viQuestionsIntro =>
-      'Watch the clip, then answer. ARTY does not check these yet: your answers are recorded as yours.';
+  String get viScopeBoth => 'Both videos';
+
+  @override
+  String get viScopeSession => 'The two videos compared';
 
   @override
   String get viQSinglePerson => 'Is only one person in the clip?';
@@ -482,13 +552,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viReviewSub =>
-      'Watch each clip, then answer three quick questions.';
+      'Watch each clip, then answer three quick questions. ARTY does not check them yet: your answers are recorded as yours.';
 
   @override
   String get viAnswerQuestions => 'Answer questions';
 
   @override
   String get viEditAnswers => 'Edit answers';
+
+  @override
+  String get viHideAnswers => 'Hide answers';
 
   @override
   String viQuestionsProgress(int answered, int total) {
@@ -499,9 +572,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String viQuestionsTitle(String clip) {
     return '$clip: quality questions';
   }
-
-  @override
-  String get viDone => 'Done';
 
   @override
   String get viReviewNeedAnswers =>
@@ -515,7 +585,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check the summary, then prepare your videos on this phone.';
 
   @override
-  String get viSummaryTitle => 'Your videos';
+  String get viSummaryTitle => 'Selected videos';
 
   @override
   String get viQualityTitle => 'Quality check';
@@ -532,6 +602,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get viRejectedBody =>
       'ARTY can\'t use at least one video. Replace it and try again. Nothing was uploaded.';
+
+  @override
+  String viRejectedWhich(String videos) {
+    return 'To fix: $videos.';
+  }
 
   @override
   String get viReplaceVideo => 'Replace video';

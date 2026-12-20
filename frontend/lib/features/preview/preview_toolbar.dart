@@ -16,6 +16,9 @@ class PreviewToolbarHost extends StatefulWidget {
     required this.router,
   });
 
+  static void open(BuildContext context) =>
+      context.findAncestorStateOfType<_PreviewToolbarHostState>()?._show();
+
   final Widget child;
 
   /// Passed in because this widget sits above the router, where `context.go` cannot find it.
@@ -27,6 +30,7 @@ class PreviewToolbarHost extends StatefulWidget {
 
 class _PreviewToolbarHostState extends State<PreviewToolbarHost> {
   bool _open = false;
+  void _show() => setState(() => _open = true);
 
   /// False until the first frame has been laid out. The button is focusable, and the web engine
   /// reports "the view has focus" at page load, when Flutter sorts all focusable nodes by size.
@@ -59,69 +63,82 @@ class _PreviewToolbarHostState extends State<PreviewToolbarHost> {
       children: [
         Positioned.fill(child: widget.child),
         if (_ready)
-          Positioned(
-            top: 0,
-            right: 0,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(Space.s),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Semantics(
-                      container: true,
-                      button: true,
-                      excludeSemantics: true,
-                      label: _open ? strings.hideToolbar : strings.showToolbar,
-                      child: Material(
-                        color: accent,
-                        shape: const StadiumBorder(),
-                        child: InkWell(
-                          customBorder: const StadiumBorder(),
-                          onTap: () => setState(() => _open = !_open),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minWidth: 48,
-                              minHeight: 48,
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: Space.m,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    _open ? Icons.close : Icons.tune,
-                                    size: 22,
-                                    color: onAccent,
+          ListenableBuilder(
+            listenable: widget.router.routerDelegate,
+            builder: (context, _) {
+              final route = widget.router.routerDelegate.currentConfiguration;
+              if (!_open &&
+                  route.uri.path == '/' &&
+                  route.matches.length == 1) {
+                return const SizedBox.shrink();
+              }
+              return Positioned(
+                top: 0,
+                right: 0,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(Space.s),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Semantics(
+                          container: true,
+                          button: true,
+                          excludeSemantics: true,
+                          label: _open
+                              ? strings.hideToolbar
+                              : strings.showToolbar,
+                          child: Material(
+                            color: accent,
+                            shape: const StadiumBorder(),
+                            child: InkWell(
+                              customBorder: const StadiumBorder(),
+                              onTap: () => setState(() => _open = !_open),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minWidth: 48,
+                                  minHeight: 48,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: Space.m,
                                   ),
-                                  if (_open) ...[
-                                    const SizedBox(width: Space.xs),
-                                    Text(
-                                      strings.close,
-                                      style: TextStyle(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        _open ? Icons.close : Icons.tune,
+                                        size: 22,
                                         color: onAccent,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 13,
                                       ),
-                                    ),
-                                  ],
-                                ],
+                                      if (_open) ...[
+                                        const SizedBox(width: Space.xs),
+                                        Text(
+                                          strings.close,
+                                          style: TextStyle(
+                                            color: onAccent,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
+                        if (_open) ...[
+                          const SizedBox(height: Space.s),
+                          _Panel(router: widget.router),
+                        ],
+                      ],
                     ),
-                    if (_open) ...[
-                      const SizedBox(height: Space.s),
-                      _Panel(router: widget.router),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
       ],
     );

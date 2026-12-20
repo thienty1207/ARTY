@@ -240,3 +240,14 @@ ThemeData buildTheme(Brightness brightness) {
     ),
   );
 }
+
+/// Home has a dark sports palette, independent of the system brightness.
+abstract final class HomeColors {
+  static const background = Color(0xFF050A10);
+  static const lime = Color(0xFFCCFF33);
+  static const ink = Color(0xFF000000);
+  static const primary = Color(0xFFFFFFFF);
+  static const secondary = Color(0xFFA0A8B4);
+  static const line = Color(0xFF333A43);
+  static const overlay = Color(0x99000000);
+}
