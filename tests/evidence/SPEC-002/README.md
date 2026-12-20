@@ -336,7 +336,15 @@ Từ Home tính thêm 1 chạm (21). Nguồn: `UX_METRICS` trong [baseline](logs
 
 ### Git và CI của Prompt 07
 
-Owner đã cấp quyền commit và push lô Prompt 06 + Home (Codex) + Prompt 07 lên `origin/main`, không force push, không deploy, không duyệt UI, không đóng S002. Kết quả (commit, liên kết, từng job CI, đồng bộ local/remote) được ghi ở đây ngay sau khi CI có kết quả; xem phần cuối của mục này.
+Owner đã cấp quyền commit và push lô Prompt 06 + Home (Codex) + Prompt 07 lên `origin/main`, không force push, không deploy, không duyệt UI, không đóng S002.
+
+| Commit | Nội dung |
+|---|---|
+| [`2ad9c71`](https://github.com/thienty1207/ARTY/commit/2ad9c71) | Home của Codex (mã, asset, l10n, test, ảnh `ui/home`) |
+| [`d167f05`](https://github.com/thienty1207/ARTY/commit/d167f05) | Mã và test Video Input của Prompt 06 và Prompt 07 |
+| [`4482fa5`](https://github.com/thienty1207/ARTY/commit/4482fa5) | Tài liệu, bằng chứng, log, 112 ảnh |
+
+Đẩy bằng `git push origin main` (không force): `e995874..4482fa5`. CI run [`50597357458`](https://github.com/thienty1207/ARTY/actions/runs/50597357458) (commit `4482fa5`) **success** cả ba job: Backend test isolation, Backend (Linux, PostgreSQL/Redis dùng một lần), Flutter (analyze, test, build web, release smoke; mọi bước xanh gồm định dạng, `flutter test`, build debug và release, release smoke). Commit ghi kết quả này nằm ngay sau; CI của nó ghi ở dòng bàn giao [STATUS](../../../docs/STATUS.md#claude-prompt07-20261220).
 
 ## Giới hạn và việc còn mở
 
