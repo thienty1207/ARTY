@@ -1,0 +1,24 @@
+PROMPT 08 / D2 - "Bad state: Future already completed" (Flutter Web, localhost, synthetic fixtures)
+Date 2026-12-21. image_picker_for_web 3.1.1 (pubspec.lock), Flutter 3.50.3.
+
+ORIGINAL (Prompt 06 debug console, one occurrence, path to the SDK output shortened):
+  DartError: Bad state: Future already completed
+    at _AsyncCompleter.complete (dart_sdk.js)
+    at packages/image_picker_for_web/image_picker_for_web.dart.lib.js:474
+    at HTMLInputElement.ret (dart_sdk.js)          <- a DOM event handler of the plugin
+
+CAUSE (read in lib/image_picker_for_web.dart, _getSelectedXFiles):
+  input.onchange  completes only if !completer.isCompleted
+  input.onerror   completes only if !completer.isCompleted
+  input.oncancel  completer.complete(<XFile>[])    <- no check: a 'cancel' after 'change' throws
+
+REPRODUCTION in the release build (headless Chromium, playwright-cli):
+  double click on "Continue" ..................... 0 errors, 1 clip
+  the same file chosen again ..................... 0 errors, 1 clip
+  'cancel' dispatched on the input after 'change'
+  (induced by the test, not fired by the browser) . 1 uncaught page error, the new 8.4 s clip was taken
+
+CLASSIFICATION: upstream plugin defect. It was not reproduced by user actions alone.
+ARTY IMPACT: none seen. The pick had already completed with the chosen file.
+ACTION: none in ARTY. Catching it would need a global error handler that swallows errors; the
+dependency is not upgraded on this evidence.

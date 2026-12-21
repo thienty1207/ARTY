@@ -1,0 +1,28 @@
+# D1 control: minimal Flutter app, no ARTY code, no device_preview (21/12/2026)
+
+Environment: Flutter 3.50.3 / Dart 3.14.3, flutter run -d web-server (debug, DDC, default renderer),
+Chromium through playwright-cli, localhost only. Hot reload/restart through the Dart Tooling Daemon.
+
+App (the whole lib/main.dart, created with `flutter create --platforms web --empty`):
+  runApp(MaterialApp(home: Scaffold(body: Center(child: CircularProgressIndicator()))));
+
+Runs and console.error counts collected in the page:
+  first load + 1 hot reload + 1 hot restart           : 0
+  after 4 more hot restarts (5 in total)              : 2939  (the failing frame repeats)
+  page reload (F5) after that                         : 0
+  release build of the same app (flutter build web)   : 0
+
+First message:
+  EXCEPTION CAUGHT BY SCHEDULER LIBRARY
+  Assertion failed: org-dartlang-sdk:///lib/_engine/engine/window.dart:121:12
+  !isDisposed  "Trying to render a disposed EngineFlutterView."
+  dart-sdk/lib/_internal/js_dev_runtime/private/ddc_runtime/errors.dart 274:3   throw_
+  lib/_engine/engine/window.dart 121:13                                          render
+  package:flutter/src/rendering/view.dart 360:7                                  compositeFrame
+  package:flutter/src/rendering/binding.dart 697:19                              drawFrame
+  package:flutter/src/widgets/binding.dart 1587:13                               drawFrame
+
+Reading: the same assertion appears with no application code and no Device Preview, so it comes from
+the Flutter 3.50.3 web engine disposing the view while the previous generation still schedules frames
+during hot restart. Debug only. No SDK change, no error handler override, nothing suppressed.
+Earlier control on ARTY itself with Device Preview off: prompt07-hot-restart-disposed-view.txt.

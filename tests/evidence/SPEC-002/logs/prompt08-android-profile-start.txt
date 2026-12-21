@@ -1,0 +1,14 @@
+# D3: start-up of the profile APK (21/12/2026)
+
+Emulator Medium_Phone_API_37.0, Android 17, x86_64, headless (-no-window -no-snapshot-save).
+Build: flutter build apk --profile (70.6 MB, all ABIs). Command: adb shell am start -W.
+Emulator numbers only; they do not stand for a phone.
+
+cold (after am force-stop), TotalTime ms : 2742 2143 2244 1951 2053 1991   median 2098
+                                           (2742 is the first start after install)
+hot (after HOME), TotalTime ms           : 323 269 286 283 299              median 286
+memory on Home after these runs          : TOTAL PSS 111749 KB, TOTAL RSS 231220 KB
+Choreographer at cold starts             : "Skipped 35-48 frames" (lines seen for the last five)
+
+Not measured: frame times during the Video Input flow in profile mode (dumpsys gfxinfo does not see
+Flutter's own surface), any physical device, battery, thermal.

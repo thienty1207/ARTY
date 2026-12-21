@@ -1,0 +1,103 @@
+Resolving dependencies...
+Downloading packages...
+  cross_file 0.3.5+5 (0.4.1 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+4 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading <baseline-5514204>/frontend/test/video_input/prompt08_regression_test.dart
+00:00 +0: B1: a replacement that fails must not be forgotten Prepare does not build a ready manifest from the old clip
+00:00 +0 -1: B1: a replacement that fails must not be forgotten Prepare does not build a ready manifest from the old clip [E]
+  Expected: not <Instance of 'SessionReady'>
+    Actual: <Instance of 'SessionReady'>
+
+  package:matcher                                      expect
+  package:flutter_test/src/widget_tester.dart 473:18   expect
+  test\video_input\prompt08_regression_test.dart 39:7  main.<fn>.<fn>
+
+00:00 +0 -1: B1: a replacement that fails must not be forgotten a new file that cannot be read keeps the valid clip
+00:00 +0 -2: B1: a replacement that fails must not be forgotten a new file that cannot be read keeps the valid clip [E]
+  Expected: 'id-1'
+    Actual: <null>
+     Which: not an <Instance of 'String'>
+
+  package:matcher                                      expect
+  package:flutter_test/src/widget_tester.dart 473:18   expect
+  test\video_input\prompt08_regression_test.dart 55:7  main.<fn>.<fn>
+
+00:00 +0 -2: B3: build and read use the limits they are given a clip over the passed maximum is not ready
+00:00 +0 -3: B3: build and read use the limits they are given a clip over the passed maximum is not ready [E]
+  Expected: not ManifestStatus:<ManifestStatus.ready>
+    Actual: ManifestStatus:<ManifestStatus.ready>
+
+  package:matcher                                      expect
+  package:flutter_test/src/widget_tester.dart 473:18   expect
+  test\video_input\prompt08_regression_test.dart 69:7  main.<fn>.<fn>
+
+00:00 +0 -3: B2: a manifest that was tampered with is refused two clips with the same clip_id
+00:00 +0 -4: B2: a manifest that was tampered with is refused two clips with the same clip_id [E]
+  Expected: throws <Instance of 'ManifestFormatException'>
+    Actual: <Closure: () => VideoManifest>
+     Which: returned <Instance of 'VideoManifest'>
+
+  package:matcher                                      expect
+  package:flutter_test/src/widget_tester.dart 473:18   expect
+  test\video_input\prompt08_regression_test.dart 90:7  main.<fn>.<fn>
+
+00:00 +0 -4: B2: a manifest that was tampered with is refused a low light flag the answers do not support
+00:00 +0 -5: B2: a manifest that was tampered with is refused a low light flag the answers do not support [E]
+  Expected: throws <Instance of 'ManifestFormatException'>
+    Actual: <Closure: () => VideoManifest>
+     Which: returned <Instance of 'VideoManifest'>
+
+  package:matcher                                       expect
+  package:flutter_test/src/widget_tester.dart 473:18    expect
+  test\video_input\prompt08_regression_test.dart 105:7  main.<fn>.<fn>
+
+00:00 +0 -5: B2: a manifest that was tampered with is refused a self-report presented as a measurement
+00:00 +0 -6: B2: a manifest that was tampered with is refused a self-report presented as a measurement [E]
+  Expected: throws <Instance of 'ManifestFormatException'>
+    Actual: <Closure: () => VideoManifest>
+     Which: returned <Instance of 'VideoManifest'>
+
+  package:matcher                                       expect
+  package:flutter_test/src/widget_tester.dart 473:18    expect
+  test\video_input\prompt08_regression_test.dart 120:7  main.<fn>.<fn>
+
+00:00 +0 -6: B4: Not sure is not No an unsure answer does not report low light
+00:00 +0 -7: B4: Not sure is not No an unsure answer does not report low light [E]
+  Expected: not contains 'lowLightReported'
+    Actual: ['lowLightReported']
+
+  package:matcher                                       expect
+  package:flutter_test/src/widget_tester.dart 473:18    expect
+  test\video_input\prompt08_regression_test.dart 139:7  main.<fn>.<fn>
+
+00:00 +0 -7: B5: processing consent belongs to the pair it was given for replacing a clip withdraws consent and measures nothing
+00:00 +0 -8: B5: processing consent belongs to the pair it was given for replacing a clip withdraws consent and measures nothing [E]
+  Expected: null
+    Actual: DateTime:<2026-12-18 09:00:00.000Z>
+
+  package:matcher                                       expect
+  package:flutter_test/src/widget_tester.dart 473:18    expect
+  test\video_input\prompt08_regression_test.dart 153:7  main.<fn>.<fn>
+
+00:00 +0 -8: B5: processing consent belongs to the pair it was given for removing a clip withdraws consent
+00:00 +0 -9: B5: processing consent belongs to the pair it was given for removing a clip withdraws consent [E]
+  Expected: null
+    Actual: DateTime:<2026-12-18 09:00:00.000Z>
+
+  package:matcher                                       expect
+  package:flutter_test/src/widget_tester.dart 473:18    expect
+  test\video_input\prompt08_regression_test.dart 160:7  main.<fn>.<fn>
+
+00:00 +0 -9: Some tests failed.
+
+Failing tests:
+  <baseline-5514204>/frontend/test/video_input/prompt08_regression_test.dart: B1: a replacement that fails must not be forgotten Prepare does not build a ready manifest from the old clip
+  <baseline-5514204>/frontend/test/video_input/prompt08_regression_test.dart: B1: a replacement that fails must not be forgotten a new file that cannot be read keeps the valid clip
+  <baseline-5514204>/frontend/test/video_input/prompt08_regression_test.dart: B2: a manifest that was tampered with is refused a low light flag the answers do not support
+  <baseline-5514204>/frontend/test/video_input/prompt08_regression_test.dart: B2: a manifest that was tampered with is refused a self-report presented as a measurement
+  ... and 5 more

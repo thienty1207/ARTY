@@ -1,0 +1,518 @@
+﻿00:00 +0: loading <repo>/frontend/test/app_shell_test.dart
+00:00 +0: <repo>/frontend/test/app_shell_test.dart: shows the wordmark, primary action and history in English
+00:01 +1: <repo>/frontend/test/home_screen_test.dart: no overflow at 320x568, text 1.0x, dark
+00:02 +2: <repo>/frontend/test/app_shell_test.dart: follows the platform locale: Vietnamese
+00:02 +3: <repo>/frontend/test/home_screen_test.dart: no overflow at 320x568, text 1.0x, light
+00:02 +4: <repo>/frontend/test/app_shell_test.dart: an unsupported locale falls back to English
+00:02 +5: <repo>/frontend/test/home_screen_test.dart: no overflow at 320x568, text 2.0x, dark
+00:02 +6: <repo>/frontend/test/app_shell_test.dart: uses the light design tokens
+00:02 +7: <repo>/frontend/test/home_screen_test.dart: no overflow at 320x568, text 2.0x, light
+00:02 +8: <repo>/frontend/test/app_shell_test.dart: uses the dark design tokens
+00:02 +9: <repo>/frontend/test/home_screen_test.dart: no overflow at 390x844, text 1.0x, dark
+00:02 +10: <repo>/frontend/test/app_shell_test.dart: lays out without overflow at 200% text on small phone 320x568
+00:02 +11: <repo>/frontend/test/home_screen_test.dart: no overflow at 390x844, text 1.0x, light
+00:03 +12: <repo>/frontend/test/app_shell_test.dart: lays out without overflow at 200% text on phone 390x844
+00:03 +13: <repo>/frontend/test/home_screen_test.dart: no overflow at 390x844, text 2.0x, dark
+00:03 +14: <repo>/frontend/test/app_shell_test.dart: lays out without overflow at 200% text on tablet 820x1180
+00:03 +15: <repo>/frontend/test/home_screen_test.dart: no overflow at 390x844, text 2.0x, light
+00:03 +16: <repo>/frontend/test/app_shell_test.dart: lays out without overflow at 200% text on landscape phone 844x390
+00:03 +17: <repo>/frontend/test/home_screen_test.dart: no overflow at 430x932, text 1.0x, dark
+00:03 +18: <repo>/frontend/test/app_shell_test.dart: an unknown address shows the localized not-found screen
+00:03 +19: <repo>/frontend/test/app_shell_test.dart: an unknown address shows the localized not-found screen
+00:03 +20: <repo>/frontend/test/home_screen_test.dart: no overflow at 430x932, text 2.0x, dark
+00:03 +21: <repo>/frontend/test/home_screen_test.dart: no overflow at 430x932, text 2.0x, light
+00:04 +22: <repo>/frontend/test/home_screen_test.dart: no overflow at 844x390, text 1.0x, dark
+00:04 +23: <repo>/frontend/test/home_screen_test.dart: no overflow at 844x390, text 1.0x, light
+00:04 +24: <repo>/frontend/test/home_screen_test.dart: no overflow at 844x390, text 2.0x, dark
+00:04 +25: <repo>/frontend/test/home_screen_test.dart: no overflow at 844x390, text 2.0x, light
+00:04 +26: <repo>/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 1.0x, dark
+00:04 +27: <repo>/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 1.0x, dark
+00:04 +28: <repo>/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 1.0x, dark
+00:04 +29: <repo>/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 1.0x, dark
+00:04 +30: <repo>/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 1.0x, dark
+00:04 +31: <repo>/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 1.0x, dark
+00:04 +32: <repo>/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 1.0x, dark
+00:04 +33: <repo>/frontend/test/platform/android_media_probe_test.dart: a native timeout cancels the task and removes the thumbnail
+00:05 +34: <repo>/frontend/test/platform/android_media_probe_test.dart: a native timeout cancels the task and removes the thumbnail
+00:05 +35: <repo>/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 2.0x, dark
+00:05 +36: <repo>/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 2.0x, dark
+00:05 +37: <repo>/frontend/test/home_screen_test.dart: no overflow at 820x1180, text 2.0x, light
+00:05 +38: <repo>/frontend/test/home_screen_test.dart: debug dashboard, two latest entries and no gallery shortcut
+00:05 +39: <repo>/frontend/test/home_screen_test.dart: empty data has no sample promotions, history or score
+00:05 +40: <repo>/frontend/test/home_screen_test.dart: loading and failed overview can retry without blocking Analyze
+00:06 +41: <repo>/frontend/test/preview_gallery_test.dart: gallery lists screens, all four states and the probe
+00:06 +42: <repo>/frontend/test/preview_gallery_test.dart: gallery lists screens, all four states and the probe
+00:07 +43: <repo>/frontend/test/preview_gallery_test.dart: gallery lists screens, all four states and the probe
+00:07 +44: <repo>/frontend/test/preview_gallery_test.dart: gallery lists screens, all four states and the probe
+00:07 +45: <repo>/frontend/test/preview_gallery_test.dart: gallery lists screens, all four states and the probe
+00:08 +46: <repo>/frontend/test/preview_gallery_test.dart: gallery lists screens, all four states and the probe
+00:08 +47: <repo>/frontend/test/home_screen_test.dart: recent result opens its detail and home returns to the top
+00:08 +48: <repo>/frontend/test/preview_gallery_test.dart: with no LAN address the gallery explains how to get one and shows no QR
+00:09 +49: <repo>/frontend/test/preview_gallery_test.dart: loading scenario shows a progress indicator and the localized text
+00:09 +50: <repo>/frontend/test/preview_gallery_test.dart: empty scenario shows the empty message
+00:09 +51: <repo>/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:09 +52: <repo>/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:10 +53: <repo>/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:10 +54: <repo>/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:10 +55: <repo>/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:10 +56: <repo>/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:11 +57: <repo>/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:11 +58: <repo>/frontend/test/preview_localization_test.dart: home has no preview gallery entry in either language
+00:11 +59: <repo>/frontend/test/preview_gallery_test.dart: an unknown state name is "not found", never a misleading success
+00:11 +60: <repo>/frontend/test/preview_localization_test.dart: gallery is fully Vietnamese under vi
+00:12 +61: <repo>/frontend/test/preview_localization_test.dart: each state screen has a Vietnamese title under vi
+00:12 +62: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +63: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +64: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +65: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +66: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +67: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +68: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +69: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +70: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +71: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +72: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +73: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +74: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +75: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +75: <repo>/frontend/test/video_input/arty_clip_files_test.dart: links a symbolic link to a file is never followed or deleted
+  this machine cannot create file symlinks
+00:12 +75 ~1: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +76 ~1: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +77 ~1: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +78 ~1: <repo>/frontend/test/preview_localization_test.dart: probe screen is Vietnamese under vi and keeps its counters
+00:12 +79 ~1: <repo>/frontend/test/video_input/arty_clip_files_test.dart: web object URLs the clip's hold alone frees the URL when it is released
+00:12 +80 ~1: <repo>/frontend/test/preview_localization_test.dart: toolbar button label follows the app language
+00:12 +81 ~1: <repo>/frontend/test/preview_localization_test.dart: toolbar button label follows the app language
+00:12 +82 ~1: <repo>/frontend/test/preview_localization_test.dart: toolbar button label follows the app language
+00:12 +83 ~1: <repo>/frontend/test/preview_localization_test.dart: toolbar button label follows the app language
+00:13 +84 ~1: <repo>/frontend/test/preview_localization_test.dart: toolbar button label follows the app language
+00:13 +85 ~1: <repo>/frontend/test/preview_localization_test.dart: toolbar button label follows the app language
+00:14 +86 ~1: <repo>/frontend/test/video_input/s002_acceptance_test.dart: T01: two valid clips with rights and consent give a ready manifest
+00:14 +87 ~1: <repo>/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing fake video
+00:14 +88 ~1: <repo>/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing corrupted video
+00:14 +89 ~1: <repo>/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing empty file
+00:14 +90 ~1: <repo>/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing unreadable file
+00:14 +91 ~1: <repo>/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing audio only
+00:14 +92 ~1: <repo>/frontend/test/video_input/s002_acceptance_test.dart: T02: an unusable clip never becomes a ready manifest and starts nothing unsupported container
+00:14 +93 ~1: <repo>/frontend/test/video_input/video_input_add_error_test.dart: an oversized file is explained inside its own card, under its title (1000 wide)
+00:14 +94 ~1: <repo>/frontend/test/video_input/video_input_add_error_test.dart: an oversized file is explained inside its own card, under its title (1000 wide)
+00:14 +95 ~1: <repo>/frontend/test/video_input/video_input_add_error_test.dart: an oversized file is explained inside its own card, under its title (1000 wide)
+00:14 +96 ~1: <repo>/frontend/test/video_input/video_input_add_error_test.dart: an oversized file is explained inside its own card, under its title (1000 wide)
+00:14 +97 ~1: <repo>/frontend/test/video_input/video_input_add_error_test.dart: an oversized file is explained inside its own card, under its title (1000 wide)
+00:14 +98 ~1: <repo>/frontend/test/video_input/video_input_add_error_test.dart: an oversized file is explained inside its own card, under its title (1000 wide)
+00:14 +99 ~1: <repo>/frontend/test/video_input/video_input_add_error_test.dart: an oversized file is explained inside its own card, under its title (1000 wide)
+00:14 +100 ~1: <repo>/frontend/test/video_input/video_input_add_error_test.dart: an oversized file is explained inside its own card, under its title (1000 wide)
+00:14 +101 ~1: <repo>/frontend/test/video_input/video_input_add_error_test.dart: an oversized file is explained inside its own card, under its title (1000 wide)
+00:14 +102 ~1: <repo>/frontend/test/video_input/video_input_add_error_test.dart: an oversized file is explained inside its own card, under its title (1000 wide)
+00:14 +103 ~1: <repo>/frontend/test/video_input/video_input_add_error_test.dart: an oversized file is explained inside its own card, under its title (1000 wide)
+00:16 +104 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:16 +105 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:17 +106 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:17 +107 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:18 +108 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:18 +109 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 1.0x)
+00:19 +110 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:19 +111 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:19 +112 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:19 +113 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:19 +114 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +115 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +116 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +117 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +118 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +119 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +120 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +121 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +122 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +123 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +124 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +125 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +126 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +127 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +128 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +129 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +130 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +131 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +132 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +133 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +134 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +135 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +136 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +137 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +138 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +139 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +140 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: ready result is in view after prepare, scrolled to the bottom (text 2.0x)
+00:20 +141 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: what is missing is in view after prepare
+00:22 +142 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: empty · en · dark lays out
+00:22 +143 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: empty · en · dark lays out
+00:22 +144 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: empty · en · dark lays out
+00:23 +145 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:23 +146 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:23 +147 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:23 +148 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:23 +149 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:23 +150 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:23 +151 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:23 +152 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on Confirm and Review it goes one step back and keeps the clips
+00:23 +153 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: validating · en · dark lays out
+00:23 +154 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:24 +155 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:24 +156 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:24 +157 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:24 +158 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:24 +159 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:24 +160 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) on the first step it leaves the screen
+00:24 +161 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: oneClip · vi · light lays out
+00:24 +162 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:24 +163 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:24 +164 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:24 +165 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +166 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +167 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +168 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +169 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +170 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:25 +171 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:26 +172 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:26 +173 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: D7 · the system Back button (Android back, browser back) the answers survive going back and forward
+00:26 +174 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: invalidFile · vi · light lays out
+00:26 +175 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +176 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +177 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +178 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +179 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +180 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +181 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:26 +182 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:27 +183 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:27 +184 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:27 +185 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:27 +186 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:27 +187 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:27 +188 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:27 +189 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:27 +190 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:27 +191 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: a replaced clip does not inherit "opened by hand"
+00:27 +192 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: fullBodyWarning · en · dark lays out
+00:27 +193 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 1.0x)
+00:27 +194 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 1.0x)
+00:27 +195 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 1.0x)
+00:27 +196 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 1.0x)
+00:28 +197 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 1.0x)
+00:28 +198 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 1.0x)
+00:28 +199 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 1.0x)
+00:28 +200 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 1.0x)
+00:28 +201 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 1.0x)
+00:28 +202 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: missingConsent · en · light lays out
+00:28 +203 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 2.0x)
+00:28 +204 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 2.0x)
+00:28 +205 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 2.0x)
+00:29 +206 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 2.0x)
+00:29 +207 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 2.0x)
+00:29 +208 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 2.0x)
+00:29 +209 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 2.0x)
+00:29 +210 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 2.0x)
+00:29 +211 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 2.0x)
+00:29 +212 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 2.0x)
+00:29 +213 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 2.0x)
+00:29 +214 ~1: <repo>/frontend/test/video_input/video_input_confirm_reveal_test.dart: editing never moves the page by itself (text 2.0x)
+00:29 +215 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: twoClips on phone 390x844 at text 1.0x has no overflow
+00:29 +216 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: reviewNeedsAnswers on phone 390x844 at text 1.0x has no overflow
+00:29 +217 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: fullBodyWarning on phone 390x844 at text 1.0x has no overflow
+00:29 +218 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: durationExceeded on phone 390x844 at text 1.0x has no overflow
+00:30 +219 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: missingConsent on phone 390x844 at text 1.0x has no overflow
+00:30 +220 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: ready on phone 390x844 at text 1.0x has no overflow
+00:30 +221 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: rejected on phone 390x844 at text 1.0x has no overflow
+00:30 +222 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: empty on phone 390x844 at text 2.0x has no overflow
+00:30 +223 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: twoClips on phone 390x844 at text 2.0x has no overflow
+00:30 +224 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: reviewNeedsAnswers on phone 390x844 at text 2.0x has no overflow
+00:30 +225 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: fullBodyWarning on phone 390x844 at text 2.0x has no overflow
+00:30 +226 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: durationExceeded on phone 390x844 at text 2.0x has no overflow
+00:30 +227 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: missingConsent on phone 390x844 at text 2.0x has no overflow
+00:30 +228 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: ready on phone 390x844 at text 2.0x has no overflow
+00:30 +229 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: rejected on phone 390x844 at text 2.0x has no overflow
+00:30 +230 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: rejected on phone 390x844 at text 2.0x has no overflow
+00:30 +231 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: rejected on phone 390x844 at text 2.0x has no overflow
+00:30 +232 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: rejected on phone 390x844 at text 2.0x has no overflow
+00:30 +233 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: rejected on phone 390x844 at text 2.0x has no overflow
+00:30 +234 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: rejected on phone 390x844 at text 2.0x has no overflow
+00:30 +235 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: groupQualityFlags (pure) same code and source but another severity is never merged
+00:30 +236 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: empty on small phone 320x568 at text 1.0x has no overflow
+00:30 +237 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: empty on small phone 320x568 at text 1.0x has no overflow
+00:30 +238 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: empty on small phone 320x568 at text 1.0x has no overflow
+00:30 +239 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +240 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +241 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +242 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +243 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +244 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +245 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +246 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +247 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +248 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +249 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +250 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +251 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +252 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:31 +253 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +254 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +255 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +256 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +257 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +258 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +259 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +260 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +261 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +262 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +263 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +264 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +265 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +266 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:32 +267 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +268 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +269 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +270 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +271 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +272 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +273 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +274 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +275 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +276 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +277 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +278 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +279 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +280 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +281 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:33 +282 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +283 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +284 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +285 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +286 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +287 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +288 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +289 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +290 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +291 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +292 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +293 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +294 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +295 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +296 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +297 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:34 +298 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:35 +299 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about two clips of 2.8 s: one merged notice, "Both videos"
+00:35 +300 ~1: <repo>/frontend/test/video_input/video_input_matrix_test.dart: missingConsent on tablet landscape 1024x768 at text 2.0x has no overflow
+00:35 +301 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:35 +302 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:35 +303 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:35 +304 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:35 +305 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:35 +306 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:35 +307 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:35 +308 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:35 +309 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:35 +310 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:35 +311 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:36 +312 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:36 +313 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:36 +314 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:36 +315 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:36 +316 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:36 +317 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:36 +318 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:36 +319 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the user clip is short: titled "Your video"
+00:36 +320 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:37 +321 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:37 +322 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:37 +323 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:37 +324 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:37 +325 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:37 +326 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:37 +327 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:37 +328 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:37 +329 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:37 +330 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:37 +331 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:37 +332 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about only the reference clip is short: titled "Reference video"
+00:38 +333 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about different warnings: each one under its own video
+00:39 +334 ~1: <repo>/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:41 +335 ~1: <repo>/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal ok, then reference too long
+00:41 +336 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about a session-level warning is not given to either video
+00:42 +337 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about a session-level warning is not given to either video
+00:43 +338 ~1: <repo>/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen personal too long, then reference ok
+00:43 +339 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about mixed: clip warnings and a session warning together
+00:44 +340 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about mixed: clip warnings and a session warning together
+00:44 +341 ~1: <repo>/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen both clips refused: each keeps its own reason
+00:45 +342 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about no warning at all says so
+00:46 +343 ~1: <repo>/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen replacing the refused clip with a usable one recovers
+00:46 +344 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about Vietnamese titles
+00:46 +345 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm names the video each warning is about Vietnamese titles
+00:47 +346 ~1: <repo>/frontend/test/video_input/video_input_rejected_flow_test.dart: rejected pair reached through the real screen a file that cannot be read makes no manifest and no metadata
+00:47 +347 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 12 dp between the button and the first warning
+00:48 +348 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 12 dp between the button and the first warning
+00:48 +349 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +350 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +351 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +352 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +353 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +354 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +355 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +356 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +357 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +358 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +359 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +360 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +361 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +362 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +363 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +364 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +365 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +366 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +367 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +368 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +369 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +370 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +371 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +372 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +373 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +374 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded: 8 dp between two warnings, 16 dp (the card padding) below the last
+00:49 +375 ~1: <repo>/frontend/test/video_input/video_input_remediation_test.dart: A4 · limits are checked before the file is read a file that is no longer reachable is reported, not hidden
+00:49 +376 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded without a warning adds no extra height
+00:50 +377 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded without a warning adds no extra height
+00:50 +378 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded without a warning adds no extra height
+00:50 +379 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded without a warning adds no extra height
+00:50 +380 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded without a warning adds no extra height
+00:51 +381 ~1: <repo>/frontend/test/video_input/video_input_screen_test.dart: home has a real route to a new analysis
+00:52 +382 ~1: <repo>/frontend/test/video_input/video_input_screen_test.dart: home has a real route to a new analysis
+00:53 +383 ~1: <repo>/frontend/test/video_input/video_input_screen_test.dart: home has a real route to a new analysis
+00:53 +384 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded gap holds at text 2.0x and at 320x568
+00:53 +385 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded gap holds at text 2.0x and at 320x568
+00:53 +386 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Review keeps a warning clear of "Edit answers" folded gap holds at text 2.0x and at 320x568
+00:54 +387 ~1: <repo>/frontend/test/video_input/video_input_screen_test.dart: a full flow reaches ready with no result shown
+00:55 +388 ~1: <repo>/frontend/test/video_input/video_input_screen_test.dart: a full flow reaches ready with no result shown
+00:56 +389 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: one column on a wide screen header, page and buttons line up at 1366x768
+00:57 +390 ~1: <repo>/frontend/test/video_input/video_input_screen_test.dart: prepare without consent lists what is missing and prepares nothing
+00:58 +391 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: one column on a wide screen header, page and buttons line up at 820x1180
+00:58 +392 ~1: <repo>/frontend/test/video_input/video_input_screen_test.dart: a video over 60 s is rejected with its reason and a way out
+00:58 +393 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: one column on a wide screen header, page and buttons line up at 390x844
+00:59 +394 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: one column on a wide screen header, page and buttons line up at 390x844
+00:59 +395 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: one column on a wide screen header, page and buttons line up at 390x844
+00:59 +396 ~1: <repo>/frontend/test/video_input/video_input_screen_test.dart: removing a clip releases its files and empties the zone
+00:59 +397 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: one column on a wide screen header, page and buttons line up at 844x390
+01:00 +398 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: one column on a wide screen header, page and buttons line up at 844x390
+01:00 +399 ~1: <repo>/frontend/test/video_input/video_input_screen_test.dart: the step survives a rotation and the clips are kept
+01:00 +400 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: one column on a wide screen header, page and buttons line up at 320x568
+01:01 +401 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: one column on a wide screen header, page and buttons line up at 320x568
+01:02 +402 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: one column on a wide screen header, page and buttons line up at 320x568
+01:02 +403 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: one column on a wide screen header, page and buttons line up at 320x568
+01:02 +404 ~1: <repo>/frontend/test/video_input/video_input_screen_test.dart: after a clip is removed the flow does not skip ahead by itself
+01:03 +405 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: one column on a wide screen on 1920 the column is not stretched to the screen edge
+01:03 +406 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm: nothing is hidden behind the action bar every blocker and warning can be scrolled fully into view (390x844, text 1.0x)
+01:05 +407 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 320x568
+01:06 +408 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 320x568
+01:07 +409 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 320x568
+UX_METRICS [{"viewport":"320x568","text_scale":1.0,"taps":18,"picker_selections":2,"taps_total":20,"scrolls":5,"scrolls_by_step":{"add":1,"review":2,"confirm":2},"review_form":"inline"}]
+01:09 +410 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm: nothing is hidden behind the action bar every blocker and warning can be scrolled fully into view (430x932, text 2.0x)
+01:09 +411 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 390x844
+01:10 +412 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 390x844
+UX_METRICS [{"viewport":"390x844","text_scale":1.0,"taps":18,"picker_selections":2,"taps_total":20,"scrolls":2,"scrolls_by_step":{"review":1,"confirm":1},"review_form":"inline"}]
+01:10 +413 ~1: <repo>/frontend/test/video_input/video_input_quality_notices_test.dart: Confirm: nothing is hidden behind the action bar ready: no dead primary button, Back is still there
+01:11 +414 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 430x932
+UX_METRICS [{"viewport":"430x932","text_scale":1.0,"taps":18,"picker_selections":2,"taps_total":20,"scrolls":2,"scrolls_by_step":{"review":1,"confirm":1},"review_form":"inline"}]
+01:12 +415 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +416 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +417 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +418 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +419 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +420 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +421 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +422 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +423 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +424 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +425 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +426 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +427 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +428 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +429 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +430 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +431 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +432 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +433 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +434 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +435 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +436 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +437 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:12 +438 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:13 +439 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+01:13 +440 ~1: <repo>/frontend/test/video_input/video_input_taps_test.dart: happy path 844x390
+UX_METRICS [{"viewport":"844x390","text_scale":1.0,"taps":18,"picker_selections":2,"taps_total":20,"scrolls":4,"scrolls_by_step":{"add":1,"review":2,"confirm":1},"review_form":"inline"}]
+01:13 +441 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: measured and user-reported statements keep their source
+01:13 +442 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: nothing private is serialised: no path, file name, thumbnail or URI
+01:13 +443 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: round trip: parse then serialise gives the same JSON
+01:13 +444 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: an unfinished session produces no manifest
+01:13 +445 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a rejected clip gives a rejected manifest that lists the reasons
+01:13 +446 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: strict parsing an unknown schema version is refused
+01:13 +447 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: strict parsing a missing required field is refused
+01:13 +448 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: strict parsing an unknown status, role or enum value is refused
+01:13 +449 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: strict parsing a wrong type is refused rather than coerced
+01:13 +450 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: strict parsing a timestamp that is not UTC is refused
+01:14 +451 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready ready with a rejected clip
+01:14 +452 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready ready although a clip is over the duration limit
+01:14 +453 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready ready although a clip is over the size limit
+01:14 +454 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready ready without the rights acknowledgement of one clip
+01:14 +455 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready ready with one clip not confirmed as full body
+01:14 +456 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready ready with one clip not confirmed as a single person
+01:14 +457 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready ready with an unanswered question
+01:14 +458 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready ready without a processing consent or a dominant foot
+01:14 +459 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready a consent that is not on-device only
+01:14 +460 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready a skill that S002 does not support
+01:14 +461 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready rejected status with two accepted clips
+01:14 +462 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready reasons that do not follow from the metadata
+01:14 +463 ~1: <repo>/frontend/test/video_input/video_manifest_test.dart: a manifest that contradicts itself is never taken for ready a genuine rejected manifest is accepted and stays rejected
+01:14 +464 ~1: <repo>/frontend/test/video_input/video_player_probe_test.dart: a file over the limit is refused before a decoder is asked to open it
+01:14 +465 ~1: <repo>/frontend/test/video_input/video_player_probe_test.dart: a task that is already cancelled returns cancelled and opens nothing
+01:14 +466 ~1: <repo>/frontend/test/video_input/video_player_probe_test.dart: an empty file is still reported as empty, not as too large or cancelled
+01:15 +467 ~1: <repo>/frontend/test/video_input/video_session_test.dart: a complete session is ready
+01:15 +468 ~1: <repo>/frontend/test/video_input/video_session_test.dart: a fresh session lists everything that is missing and is not ready
+01:15 +469 ~1: <repo>/frontend/test/video_input/video_session_test.dart: one clip is never enough
+01:15 +470 ~1: <repo>/frontend/test/video_input/video_session_test.dart: S002-T03 branches, each on its own missing processing consent blocks ready
+01:15 +471 ~1: <repo>/frontend/test/video_input/video_session_test.dart: S002-T03 branches, each on its own missing rights acknowledgement on a clip blocks ready
+01:15 +472 ~1: <repo>/frontend/test/video_input/video_session_test.dart: S002-T03 branches, each on its own "whole body not visible" blocks ready and is a user-reported flag
+01:15 +473 ~1: <repo>/frontend/test/video_input/video_session_test.dart: S002-T03 branches, each on its own "not sure" about the whole body also blocks ready
+01:15 +474 ~1: <repo>/frontend/test/video_input/video_session_test.dart: S002-T03 branches, each on its own more than one person blocks ready
+01:15 +475 ~1: <repo>/frontend/test/video_input/video_session_test.dart: S002-T03 branches, each on its own unanswered questions block ready
+01:15 +476 ~1: <repo>/frontend/test/video_input/video_session_test.dart: poor light and different angles warn but do not block
+01:15 +477 ~1: <repo>/frontend/test/video_input/video_session_test.dart: measured low light is a measured warning; the user may still continue
+01:15 +478 ~1: <repo>/frontend/test/video_input/video_session_test.dart: no brightness flag when brightness was not measured
+01:15 +479 ~1: <repo>/frontend/test/video_input/video_session_test.dart: a rejected clip blocks ready and names the clip
+01:15 +480 ~1: <repo>/frontend/test/video_input/video_session_test.dart: a check still running blocks ready
+01:15 +481 ~1: <repo>/frontend/test/video_input/video_session_test.dart: copyWith replacing a clip does not touch the other clip
+01:16 +482 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: limits are the Owner-approved defaults 60 s and 100 MB per clip, recommended 10-30 s
+01:16 +483 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 0 ms is invalid, not "too short"
+01:16 +484 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) negative is invalid
+01:16 +485 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) unknown duration is unreadable and never ready
+01:16 +486 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 9999 ms is accepted
+01:16 +487 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 10000 ms is accepted
+01:16 +488 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 30000 ms is accepted
+01:16 +489 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 59999 ms is accepted
+01:16 +490 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 60000 ms is accepted
+01:16 +491 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 60001 ms is rejected as exceeded
+01:16 +492 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) under 10 s is only advice
+01:16 +493 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: duration boundaries (no rounding before the decision) 10 s and 30 s raise no length advice; 30.001 s does
+01:16 +494 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: size boundaries, per clip 0 byte is an empty file
+01:16 +495 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: size boundaries, per clip 1 bytes is accepted
+01:16 +496 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: size boundaries, per clip 99999999 bytes is accepted
+01:16 +497 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: size boundaries, per clip 100000000 bytes is accepted
+01:16 +498 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: size boundaries, per clip 100000001 bytes is rejected
+01:16 +499 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: size boundaries, per clip the limit is per clip: two maximum clips are each fine
+01:16 +500 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: content checks no video track is rejected
+01:16 +501 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: content checks missing dimensions are not ready
+01:16 +502 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: content checks mp4 and mov are the supported containers
+01:16 +503 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: content checks an unknown container does not by itself reject a decodable clip
+01:16 +504 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: content checks a codec the device cannot decode is rejected, distinct from corrupt
+01:16 +505 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: content checks unknown decode support is advice, not a pass or a failure
+01:16 +506 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: content checks several problems are all reported
+01:16 +507 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: display geometry a 90 degree rotation swaps the displayed width and height
+01:16 +508 ~1: <repo>/frontend/test/video_input/video_validator_test.dart: display geometry unknown rotation is treated as unrotated geometry but stays null
+01:16 +509 ~1: All tests passed!

@@ -28,6 +28,7 @@
 | ADR-022 | Accepted | [Reuse suitable libraries before considering custom Rust](#adr-022) | The owner chose to reserve Rust for demonstrated needs. No SPEC currently requires a Rust module. |
 | ADR-023 | Accepted | [S002 video input is local-first: Android native probe through Pigeon, `image_picker` + `video_player` + `path_provider`, per-clip limits, self-assessed body visibility](#adr-023) | Owner decision 18/12/2026 (Prompt 4). Nothing is uploaded in S002; the versioned local manifest is the input of S003. |
 | ADR-024 | Accepted (scope and direction); technical detail Proposed | [Core loop Analyze → Compare → Understand → Train → Retry → Improve: add S027 Training Session and S028 Drill Assessment & Retry to Phase 2; 26 → 28 SPEC; extension codes F51–F54](#adr-024) | Owner change request 18/12/2026 (Prompt 5). Extends ADR-002 without changing its 50 F + 6 B baseline or any SPEC code. Thresholds, quotas, pricing, retention and the drill catalog are NOT approved here. |
+| ADR-025 | Accepted (behaviour); names are implementation detail | [S002 hardening: consent belongs to the pair of clips, a failed replacement keeps the old clip and blocks, one manifest check for writing and reading](#adr-025) | Owner authorisation 21/12/2026 (Prompt 08). Narrows ADR-023; manifest stays v1. |
 
 ## ADR-004 — MVP backend review
 
@@ -146,6 +147,30 @@ The modes above add no code: Compare with Idol is F27/F28/F31 (S004, S006), Anal
 **Rollback.** S027 and S028 are PLANNED and unimplemented: revert the documents (this ADR, the two SPEC files, the INDEX/STATUS/PRD rows and the dependency additions listed in the handoff row). If implemented later: feature-flag both off, keep stored data readable, remove the Training and Drill UI, and leave S021 untouched.
 
 **Relation to existing ADRs.** Extends ADR-002 (scope and phases) with two SPEC and four codes; relies on ADR-007/ADR-009 (measure, then explain; unknown is not zero), ADR-021 (auth and owner IDs; no Firebase), ADR-017 (visual direction) and ADR-023 (S002 limits). Does not supersede anything.
+
+## ADR-025
+
+**Accepted · 21/12/2026 · Owner authorisation: Prompt 08 (SPEC-002 final hardening). Related SPEC: S002 (consumed by S003).** The Owner approved the behaviour below; the enum and field names are implementation choices inside it. SPEC-002 stays `IN_REVIEW`.
+
+**Context.** The Codex audit of commit `5514204` found that a replacement that could not be read removed the usable clip, that processing consent survived a change of clips and measured the new video without being asked, that the manifest reader trusted derived fields (flags, brightness, display size, ids) and that "Not sure" about lighting was written as "not enough light". The findings were reproduced by tests that fail on that commit ([log](../tests/evidence/SPEC-002/logs/prompt08-red-domain-controller.txt)).
+
+**Options considered.** For consent: (1) keep one consent for the session and show a notice; (2) withdraw it whenever either clip changes. (1) processes a video the user was never asked about. For a failed replacement: (1) drop the old clip; (2) keep it and continue silently; (3) keep it, say so, and prepare nothing until the user retries or keeps it. For the manifest: (1) a new `schema_version`; (2) stricter reading of v1. No v1 manifest has ever been persisted or uploaded, so there is nothing to migrate.
+
+**Decision.**
+- Processing consent belongs to the two clips on screen. Adding, removing or replacing a clip withdraws it, cancels and erases brightness values and withdraws the manifest. A cancelled or failed pick changes neither the pair nor the consent. Nothing is measured before both the rights of the clip and the consent are given.
+- Option (3) for a failed replacement. A new file that is read and breaks a limit does replace the old clip and is shown as rejected.
+- A pick recovered after Android killed the app has no assumed role and no assumed rights; no manifest exists until the user says which video it is and confirms the rights.
+- One domain function derives quality flags from the facts; the writer and the reader use it with the same limits. The reader refuses ids that are not opaque or not distinct, flags that the facts do not give (code, severity or source), brightness without a method, out of range, without consent or on a rejected clip, and a display size that does not follow from size and rotation.
+- Verdicts are recomputed from metadata with the limits in use; the verdict stored at admission is not reused.
+- `low_light_unsure_reported` is a new flag code for "Not sure" about lighting. It is advice only and never blocks. Manifest `schema_version` stays 1.
+
+**Consequences.** The user gives consent again after any change of video. A v1 reader older than this change does not know the new code; none exists outside the app itself. The camera-angle answer is still not stored, so a reader can check the shape of the angle flag but not that the answer was given. Looser limits do not restore the file of a clip rejected at admission.
+
+**Validation / rollback.** `frontend/test/video_input/prompt08_*_test.dart` and [the S002 report](../tests/evidence/SPEC-002/README.md). Rollback: revert the Prompt 08 commits; no stored data depends on them.
+
+**Trigger to revisit.** S003 persists or uploads a manifest (then a version bump and an explicit compatibility rule are required), or cloud consent is introduced (a separate consent, not this one).
+
+**Supersedes.** Nothing; narrows the consent and manifest clauses of ADR-023.
 
 ## Superseded options
 - V1 TypeScript-first Svelte/Hono/Bun web-first → mobile Flutter, FastAPI V3.

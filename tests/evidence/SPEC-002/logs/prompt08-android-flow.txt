@@ -1,0 +1,266 @@
+Resolving dependencies...
+Downloading packages...
+  cross_file 0.3.5+5 (0.4.1 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+4 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Gradle task 'assembleDebug'...                            189,2s
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...        1.335ms
+D/FlutterRenderer( 5250): Width is zero. 0,0
+D/FlutterRenderer( 5250): Width is zero. 0,0
+D/FlutterJNI( 5250): Sending viewport metrics to the engine.
+D/WindowLayoutComponentImpl( 5250): Register WindowLayoutInfoListener on Context=app.arty.arty.MainActivity@fafe0e8, of which baseContext=android.app.ContextImpl@bbc6e3d
+D/FlutterJNI( 5250): Sending viewport metrics to the engine.
+I/app.arty.arty( 5250): Compiler allocated 5230KB to compile void android.view.ViewRootImpl.performTraversals(long)
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:60127/GVqt639rd-I=/
+VMServiceFlutterDriver: Isolate found with number: 5021478694341259
+VMServiceFlutterDriver: Isolate 5021478694341259 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+I/Choreographer( 5250): Skipped 39 frames!  The application may be doing too much work on its main thread.
+I/flutter ( 5250): 00:00 +0: (setUpAll)
+VMServiceFlutterDriver: Connected to Flutter application.
+I/Surface ( 5250): Creating surface for consumer unnamed-5250-2 with slotExpansion=1 for 64 slots
+I/Surface ( 5250): Creating surface for consumer ImageReader-1080x2400f1m3-5250-0 with slotExpansion=1 for 64 slots
+I/flutter ( 5250): 00:00 +1: two valid clips reach ready on a real device
+I/Choreographer( 5250): Skipped 66 frames!  The application may be doing too much work on its main thread.
+I/Choreographer( 5250): Skipped 164 frames!  The application may be doing too much work on its main thread.
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+D/InsetsController( 5250): hide(ime())
+I/ImeTracker( 5250): app.arty.arty:71a60251: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+D/WindowOnBackDispatcher( 5250): setTopOnBackInvokedCallback (unwrapped): io.flutter.embedding.android.FlutterActivity$1@d89b98d
+I/app.arty.arty( 5250): NativeAlloc concurrent mark compact GC freed 508KB AllocSpace bytes, 8(976KB) LOS objects, 49% free, 2533KB/5066KB, paused 9.515ms,7.526ms total 84.531ms
+I/flutter ( 5250): 00:28 +2: a clip over 60 s is rejected with guidance
+I/app.arty.arty( 5250): Background young concurrent mark compact GC freed 612KB AllocSpace bytes, 16(2144KB) LOS objects, 48% free, 2801KB/5434KB, paused 18.402ms,16.218ms total 197.467ms
+I/flutter ( 5250): 00:33 +3: a pair with a 61 s clip is refused as a pair, then recovers
+I/app.arty.arty( 5250): NativeAlloc concurrent mark compact GC freed 597KB AllocSpace bytes, 8(1168KB) LOS objects, 49% free, 2873KB/5746KB, paused 2.772ms,15.870ms total 159.826ms
+I/flutter ( 5250): 00:43 +4: a text file renamed .mp4 is not accepted
+W/libbinder.Parcel( 5250): Expecting binder but got null!
+E/NuMediaExtractor( 5250): initMediaExtractor: failed to create MediaExtractor
+I/flutter ( 5250): 00:47 +5: a truncated file is reported as damaged
+I/flutter ( 5250): 00:50 +6: answering "No" to the full body question warns and blocks
+I/flutter ( 5250): 00:59 +7: the preview player opens and plays a real clip
+I/ExoPlayerImpl( 5250): Init ed23551 [AndroidXMedia3/1.9.2] [emu64xa, sdk_gphone64_x86_64, Google, 37]
+D/AudioSystem( 5250): onNewServiceWithAdapter: media.audio_flinger service obtained 0x70f8810e7e00
+D/AudioSystem( 5250): getService: IAudioFlingerService retrieved: 0x70f9e106bfa0  IAudioFlinger cached: 0x70f8810e7e00
+I/Surface ( 5250): Creating surface for consumer unnamed-5250-3 with slotExpansion=1 for 64 slots
+I/Surface ( 5250): Creating surface for consumer ImageReader-1x1f22m7-5250-1 with slotExpansion=1 for 64 slots
+I/app.arty.arty( 5250): Background concurrent mark compact GC freed 1503KB AllocSpace bytes, 8(1216KB) LOS objects, 49% free, 3172KB/6345KB, paused 5.428ms,6.937ms total 87.533ms
+I/DMCodecAdapterFactory( 5250): Creating an asynchronous MediaCodec adapter for track type video
+I/MediaCodec( 5250): Retry enabled for HDCP failure
+I/ApexCodecsLazy( 5250): ApexCodecs loaded
+I/Codec2Client( 5250): Available Codec2 services: "default" "software" "__ApexCodecs__"
+W/app.arty.arty( 5250): Failed to query component store for system resources: 6
+D/CCodec  ( 5250): allocate(c2.goldfish.h264.decoder)
+I/CCodec  ( 5250): setting up 'default' as default (vendor) store
+I/CCodec  ( 5250): Created component [c2.goldfish.h264.decoder] for [c2.goldfish.h264.decoder]
+D/CCodecConfig( 5250): read media type: video/avc
+D/ReflectedParamUpdater( 5250): ignored struct field coded.color-format.locations
+D/ReflectedParamUpdater( 5250): extent() != 1 for single value type: algo.buffers.max-count.values
+D/ReflectedParamUpdater( 5250): extent() != 1 for single value type: output.subscribed-indices.values
+D/ReflectedParamUpdater( 5250): extent() != 1 for single value type: input.buffers.allocator-ids.values
+D/ReflectedParamUpdater( 5250): extent() != 1 for single value type: output.buffers.allocator-ids.values
+D/ReflectedParamUpdater( 5250): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+D/ReflectedParamUpdater( 5250): extent() != 1 for single value type: output.buffers.pool-ids.values
+D/ReflectedParamUpdater( 5250): extent() != 1 for single value type: algo.buffers.pool-ids.values
+D/CCodecConfig( 5250): ignoring local param raw.size (0xd2001800) as it is already supported
+D/CCodecConfig( 5250): ignoring local param default.color (0x5200180b) as it is already supported
+D/ReflectedParamUpdater( 5250): ignored struct field raw.hdr-static-info.mastering
+I/CCodecConfig( 5250): query failed after returning 14 values (BAD_INDEX)
+D/CCodecConfig( 5250): c2 config diff is Dict {
+D/CCodecConfig( 5250):   c2::u32 coded.pl.level = 20496
+D/CCodecConfig( 5250):   c2::u32 coded.pl.profile = 20481
+D/CCodecConfig( 5250):   c2::u32 coded.vui.color.matrix = 0
+D/CCodecConfig( 5250):   c2::u32 coded.vui.color.primaries = 0
+D/CCodecConfig( 5250):   c2::u32 coded.vui.color.range = 2
+D/CCodecConfig( 5250):   c2::u32 coded.vui.color.transfer = 0
+D/CCodecConfig( 5250):   c2::u32 default.color.matrix = 0
+D/CCodecConfig( 5250):   c2::u32 default.color.primaries = 0
+D/CCodecConfig( 5250):   c2::u32 default.color.range = 0
+D/CCodecConfig( 5250):   c2::u32 default.color.transfer = 0
+D/CCodecConfig( 5250):   c2::u32 input.buffers.max-size.value = 6291456
+D/CCodecConfig( 5250):   c2::u32 input.delay.value = 0
+D/CCodecConfig( 5250):   Buffer input.hdr10-plus-info.value = {
+D/CCodecConfig( 5250):   }
+D/CCodecConfig( 5250):   string input.media-type.value = "video/avc"
+D/CCodecConfig( 5250):   c2::u32 output.delay.value = 8
+D/CCodecConfig( 5250):   Buffer output.hdr10-plus-info.value = {
+D/CCodecConfig( 5250):   }
+D/CCodecConfig( 5250):   string output.media-type.value = "video/raw"
+D/CCodecConfig( 5250):   c2::u32 raw.color.matrix = 0
+D/CCodecConfig( 5250):   c2::u32 raw.color.primaries = 0
+D/CCodecConfig( 5250):   c2::u32 raw.color.range = 2
+D/CCodecConfig( 5250):   c2::u32 raw.color.transfer = 0
+D/CCodecConfig( 5250):   c2::u32 raw.max-size.height = 240
+D/CCodecConfig( 5250):   c2::u32 raw.max-size.width = 320
+D/CCodecConfig( 5250):   c2::u32 raw.pixel-format.value = 35
+D/CCodecConfig( 5250):   c2::i32 raw.rotation.flip = 0
+D/CCodecConfig( 5250):   c2::i32 raw.rotation.value = 0
+D/CCodecConfig( 5250):   c2::u32 raw.sar.height = 1
+D/CCodecConfig( 5250):   c2:
+W/ColorUtils( 5250): expected specified color aspects (2:0:0:0)
+I/MediaCodec( 5250): MediaCodec will operate in async mode
+I/Surface ( 5250): Creating surface for consumer ImageReader-1x1f22m7-5250-1 with slotExpansion=1 for 64 slots
+I/MediaCodec( 5250): media_quality service unavailable, skipping updatePictureProfile
+D/SurfaceUtils( 5250): connecting to surface 0x70fa41031120, reason connectToSurface
+I/MediaCodec( 5250): [c2.goldfish.h264.decoder] setting surface generation to 5376001
+D/SurfaceUtils( 5250): disconnecting from surface 0x70fa41031120, reason connectToSurface(reconnect)
+D/SurfaceUtils( 5250): connecting to surface 0x70fa41031110, reason connectToSurface(reconnect-with-listener)
+D/CCodec  ( 5250): [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+D/CCodecConfig( 5250): no c2 equivalents for log-session-id
+D/CCodecConfig( 5250): no c2 equivalents for importance
+D/CCodecConfig( 5250): no c2 equivalents for csd-1
+D/CCodecConfig( 5250): no c2 equivalents for native-window
+D/CCodecConfig( 5250): no c2 equivalents for native-window-generation
+D/CCodecConfig( 5250): no c2 equivalents for flags
+D/CCodecConfig( 5250): config failed => CORRUPTED
+D/CCodecConfig( 5250): c2 config diff is   c2::u32 raw.max-size.height = 640
+D/CCodecConfig( 5250):   c2::u32 raw.max-size.width = 360
+D/CCodecConfig( 5250):   c2::u32 raw.size.height = 640
+D/CCodecConfig( 5250):   c2::u32 raw.size.width = 360
+D/CCodec  ( 5250): client requested max input size 2233, which is smaller than what component recommended (6291456); overriding with component recommendation.
+W/CCodec  ( 5250): This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+D/CCodec  ( 5250): encoding statistics level = 0
+D/CCodec  ( 5250): setup formats input: AMessage(what = 0x00000000) = {
+D/CCodec  ( 5250):   int32_t height = 640
+D/CCodec  ( 5250):   int32_t level = 65536
+D/CCodec  ( 5250):   int32_t max-input-size = 6291456
+D/CCodec  ( 5250):   string mime = "video/avc"
+D/CCodec  ( 5250):   int32_t profile = 65536
+D/CCodec  ( 5250):   int32_t width = 360
+D/CCodec  ( 5250):   Rect crop(0, 0, 359, 639)
+D/CCodec  ( 5250): }
+D/CCodec  ( 5250): setup formats output: AMessage(what = 0x00000000) = {
+D/CCodec  ( 5250):   int32_t android._color-format = 2135033992
+D/CCodec  ( 5250):   int32_t android._video-scaling = 1
+D/CCodec  ( 5250):   int32_t rotation-degrees = 0
+D/CCodec  ( 5250):   int32_t color-standard = 4
+D/CCodec  ( 5250):   int32_t color-range = 2
+D/CCodec  ( 5250):   int32_t color-transfer = 3
+D/CCodec  ( 5250):   int32_t sar-height = 1
+D/CCodec  ( 5250):   int32_t sar-width = 1
+D/CCodec  ( 5250):   Rect crop(0, 0, 359, 639)
+D/CCodec  ( 5250):   int32_t width = 360
+D/CCodec  ( 5250):   Buffer hdr10-plus-info = {
+D/CCodec  ( 5250):   }
+D/CCodec  ( 5250):   int32_t height = 640
+D/CCodec  ( 5250):   int32_t max-height = 640
+D/CCodec  ( 5250):   int32_t max-width = 360
+D/CCodec  ( 5250):   string mime = "video/raw"
+D/CCodec  ( 5250):   int32_t android._dataspace = 259
+D/CCodec  ( 5250):   int32_t color-format = 2130708361
+D/CCodec  ( 5250): }
+I/CCodecConfig( 5250): query failed after returning 14 values (BAD_INDEX)
+E/app.arty.arty( 5250): Failed to query component interface for required system resources: 6
+D/MediaCodec( 5250): keep callback message for reclaim
+D/C2Store ( 5250): Using DMABUF Heaps
+D/CCodecBufferChannel( 5250): [c2.goldfish.h264.decoder#171] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+D/CCodecBufferChannel( 5250): [c2.goldfish.h264.decoder#171] Query output surface allocator returned 0 params => BAD_INDEX (6)
+D/Codec2Client( 5250): GraphicBufferAllocator created
+I/CCodecBufferChannel( 5250): [c2.goldfish.h264.decoder#171] Created output block pool with allocatorID 18 => poolID 17 - OK
+D/CCodecBufferChannel( 5250): [c2.goldfish.h264.decoder#171] Configured output block pool ids 17 => OK
+D/Codec2Client( 5250): setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+D/LegacyGraphicsTracker( 5250): new surface in configuration: maxDequeueRequested(0), maxDequeueCommitted(3)
+D/LegacyGraphicsTracker( 5250): new surface configured with id:22548578304003 gen:5376001 maxDequeue:3
+D/LegacyGraphicsTracker( 5250): maxDequeueCount committed to IGBP: 12
+D/LegacyGraphicsTracker( 5250): Cache size 0 -> 0: maybe_cleared(0), dequeued(0)
+D/LegacyGraphicsTracker( 5250): maxDqueueCount change 3 -> 12: pending: 0
+D/Codec2Client( 5250): setOutputSurface -- generation=5376001 consumer usage=0x900
+W/app.arty.arty( 5250): AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+D/CCodecBufferChannel( 5250): [c2.goldfish.h264.decoder#171] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+D/CCodecConfig( 5250): c2 config diff is   c2::u32 raw.crop.height = 640
+D/CCodecConfig( 5250):   c2::u32 raw.crop.left = 0
+D/CCodecConfig( 5250):   c2::u32 raw.crop.top = 0
+D/CCodecConfig( 5250):   c2::u32 raw.crop.width = 360
+I/ExoPlayerImpl( 5250): Release ed23551 [AndroidXMedia3/1.9.2] [emu64xa, sdk_gphone64_x86_64, Google, 37] [media3.common, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
+D/MediaCodec( 5250): keep callback message for reclaim
+I/CCodecConfig( 5250): query failed after returning 14 values (BAD_INDEX)
+I/Surface ( 5250): Creating surface for consumer unnamed-5250-4 with slotExpansion=0 for 64 slots
+D/SurfaceUtils( 5250): connecting to surface 0x70fa41086c50, reason connectToSurface
+I/MediaCodec( 5250): [c2.goldfish.h264.decoder] setting surface generation to 5376002
+D/SurfaceUtils( 5250): disconnecting from surface 0x70fa41086c50, reason connectToSurface(reconnect)
+D/SurfaceUtils( 5250): connecting to surface 0x70fa41086c40, reason connectToSurface(reconnect-with-listener)
+D/Codec2Client( 5250): setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+D/LegacyGraphicsTracker( 5250): new surface in configuration: maxDequeueRequested(0), maxDequeueCommitted(12)
+D/LegacyGraphicsTracker( 5250): new surface configured with id:22548578304004 gen:5376002 maxDequeue:12
+D/LegacyGraphicsTracker( 5250): maxDequeueCount is already 12
+D/Codec2Client( 5250): setOutputSurface -- generation=5376002 consumer usage=0x900
+D/SurfaceUtils( 5250): disconnecting from surface 0x70fa41031120, reason disconnectFromSurface
+D/CCodecBufferChannel( 5250): [c2.goldfish.h264.decoder#171] MediaCodec discarded an unknown buffer
+D/CCodecBufferChannel( 5250): [c2.goldfish.h264.decoder#171] MediaCodec discarded an unknown buffer
+D/CCodec  ( 5250): hold CodecLooper(1) until release
+D/CCodecBufferChannel( 5250): [c2.goldfish.h264.decoder#171] MediaCodec discarded an unknown buffer
+D/CCodecBufferChannel( 5250): [c2.goldfish.h264.decoder#171] MediaCodec discarded an unknown buffer
+W/LegacyMessageQueue( 5250): Handler (android.view.Choreographer$FrameHandler) {6a0d77b} sending message to a Handler on a dead thread
+W/LegacyMessageQueue( 5250): java.lang.IllegalStateException: Handler (android.view.Choreographer$FrameHandler) {6a0d77b} sending message to a Handler on a dead thread
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.logDeadThread(MessageQueue.java:381)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.enqueueMessageLegacy(MessageQueue.java:501)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:395)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.enqueueMessage(Handler.java:854)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessageAtTime(Handler.java:798)
+W/LegacyMessageQueue( 5250): 	at android.view.Choreographer$FrameDisplayEventReceiver.onVsync(Choreographer.java:1631)
+W/LegacyMessageQueue( 5250): 	at android.view.DisplayEventReceiver.dispatchVsync(DisplayEventReceiver.java:365)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.nativePollOnce(Native Method)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.nextLegacy(MessageQueue.java:871)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.next(MessageQueue.java:773)
+W/LegacyMessageQueue( 5250): 	at android.os.Looper.loopOnce(Looper.java:232)
+W/LegacyMessageQueue( 5250): 	at android.os.Looper.loop(Looper.java:397)
+W/LegacyMessageQueue( 5250): 	at android.os.HandlerThread.run(HandlerThread.java:139)
+E/ConsumerBase( 5250): [ImageReader-1x1f22m7-5250-1] abandonLocked: ConsumerBase is abandoned!
+W/LegacyMessageQueue( 5250): Handler (android.media.MediaCodec$EventHandler) {1900eac} sending message to a Handler on a dead thread
+W/LegacyMessageQueue( 5250): java.lang.IllegalStateException: Handler (android.media.MediaCodec$EventHandler) {1900eac} sending message to a Handler on a dead thread
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.logDeadThread(MessageQueue.java:381)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.enqueueMessageLegacy(MessageQueue.java:501)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:395)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.enqueueMessage(Handler.java:854)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessageAtTime(Handler.java:798)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessageDelayed(Handler.java:768)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessage(Handler.java:706)
+W/LegacyMessageQueue( 5250): 	at android.media.MediaCodec.postEventFromNative(MediaCodec.java:6029)
+W/LegacyMessageQueue( 5250): Handler (android.media.MediaCodec$EventHandler) {1900eac} sending message to a Handler on a dead thread
+W/LegacyMessageQueue( 5250): java.lang.IllegalStateException: Handler (android.media.MediaCodec$EventHandler) {1900eac} sending message to a Handler on a dead thread
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.logDeadThread(MessageQueue.java:381)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.enqueueMessageLegacy(MessageQueue.java:501)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:395)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.enqueueMessage(Handler.java:854)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessageAtTime(Handler.java:798)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessageDelayed(Handler.java:768)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessage(Handler.java:706)
+W/LegacyMessageQueue( 5250): 	at android.media.MediaCodec.postEventFromNative(MediaCodec.java:6029)
+W/LegacyMessageQueue( 5250): Handler (android.media.MediaCodec$EventHandler) {1900eac} sending message to a Handler on a dead thread
+W/LegacyMessageQueue( 5250): java.lang.IllegalStateException: Handler (android.media.MediaCodec$EventHandler) {1900eac} sending message to a Handler on a dead thread
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.logDeadThread(MessageQueue.java:381)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.enqueueMessageLegacy(MessageQueue.java:501)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:395)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.enqueueMessage(Handler.java:854)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessageAtTime(Handler.java:798)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessageDelayed(Handler.java:768)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessage(Handler.java:706)
+W/LegacyMessageQueue( 5250): 	at android.media.MediaCodec.postEventFromNative(MediaCodec.java:6029)
+W/LegacyMessageQueue( 5250): Handler (android.media.MediaCodec$EventHandler) {1900eac} sending message to a Handler on a dead thread
+W/LegacyMessageQueue( 5250): java.lang.IllegalStateException: Handler (android.media.MediaCodec$EventHandler) {1900eac} sending message to a Handler on a dead thread
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.logDeadThread(MessageQueue.java:381)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.enqueueMessageLegacy(MessageQueue.java:501)
+W/LegacyMessageQueue( 5250): 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:395)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.enqueueMessage(Handler.java:854)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessageAtTime(Handler.java:798)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessageDelayed(Handler.java:768)
+W/LegacyMessageQueue( 5250): 	at android.os.Handler.sendMessage(Handler.java:706)
+W/LegacyMessageQueue( 5250): 	at android.media.MediaCodec.postEventFromNative(MediaCodec.java:6029)
+D/SurfaceUtils( 5250): disconnecting from surface 0x70fa41086c50, reason disconnectFromSurface
+I/flutter ( 5250): 01:10 +8: clips at the size limit: 100 000 000 bytes passes, one byte more fails
+D/AidlBufferPool( 5250): bufferpool2 0x70f99113f008 : 0(0 size) total buffers - 0(0 size) used buffers - 79/84 (recycle/alloc) - 5/81 (fetch/transfer)
+D/AidlBufferPoolAcc( 5250): evictor expired: 1, evicted: 1
+I/app.arty.arty( 5250): NativeAlloc concurrent mark compact GC freed 1285KB AllocSpace bytes, 12(816KB) LOS objects, 49% free, 3472KB/6944KB, paused 4.954ms,7.648ms total 71.538ms
+I/flutter ( 5250): 01:16 +9: replacing a clip 12 times does not grow the process memory
+I/flutter ( 5250): 01:45 +10: the whole flow opens no network connection
+I/flutter ( 5250): 01:49 +11: (tearDownAll)
+E/ConsumerBase( 5250): [ImageReader-1080x2400f1m3-5250-0] abandonLocked: ConsumerBase is abandoned!
+I/flutter ( 5250): S002_FLOW_METRICS {"first_clip_pick_to_shown_ms":3244,"second_clip_pick_to_shown_ms":2296,"exact_100mb_pick_to_shown_ms":2371,"replace_12x_rss_mb_before":526,"replace_12x_rss_mb_after":535,"replace_each_ms":[2181,2143,2385,2369,2149,2265,2568,2401,2361,2062,2342]}
+I/Choreographer( 5250): Skipped 32 frames!  The application may be doing too much work on its main thread.
+I/flutter ( 5250): 01:50 +12: All tests passed!
+All tests passed.

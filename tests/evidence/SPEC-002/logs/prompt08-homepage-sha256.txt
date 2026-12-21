@@ -1,0 +1,34 @@
+PROMPT 08 / C5 - Home integrity against the table of Prompt 07 (logs/prompt07-homepage-sha256.txt).
+Checked 2026-12-21 with sha256sum -c against its BEFORE list, after the last edit of Prompt 08.
+
+frontend/lib/features/shell/home_screen.dart: OK
+frontend/lib/features/shell/home_data.dart: OK
+frontend/lib/features/shell/home_score.dart: OK
+frontend/lib/features/shell/promotion_carousel.dart: FAILED
+frontend/assets/home/ball.jpg: OK
+frontend/assets/home/dribbling.jpg: OK
+frontend/assets/home/player.jpg: OK
+frontend/assets/home/shooting.jpg: OK
+frontend/assets/home/velocity.jpg: OK
+frontend/test/home_screen_test.dart: FAILED
+tests/evidence/SPEC-002/ui/home/detail-390.png: OK
+tests/evidence/SPEC-002/ui/home/history-390.png: OK
+tests/evidence/SPEC-002/ui/home/home-320.png: OK
+tests/evidence/SPEC-002/ui/home/home-390-vi.png: OK
+tests/evidence/SPEC-002/ui/home/home-390.png: OK
+tests/evidence/SPEC-002/ui/home/home-430.png: OK
+tests/evidence/SPEC-002/ui/home/premium-430.png: OK
+
+The hashes that differ are the two files Prompt 08 changed on purpose (C5: 48 x 48 pause control
+and its test). New SHA-256:
+5b4be5fb687a5afca77c186e25804235691ec321f6e1d6b244317ce4eef4fc5c *frontend/lib/features/shell/promotion_carousel.dart
+7cb221fc1ca0498ce28d273c8e6f0cde792345f4ae2beae7c2cfc793e6a55230 *frontend/test/home_screen_test.dart
+
+git diff --stat against 5514204 for the Home files, assets and Home evidence:
+ .../lib/features/shell/promotion_carousel.dart     | 83 ++++++++++++----------
+ frontend/test/home_screen_test.dart                | 23 ++++++
+ 2 files changed, 70 insertions(+), 36 deletions(-)
+
+ARB: home* keys before and after:
+  en: 28 -> 28; changed home* lines: 0
+  vi: 28 -> 28; changed home* lines: 0
