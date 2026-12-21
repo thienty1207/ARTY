@@ -429,7 +429,7 @@ Ba test cũ bảo vệ hành vi trái yêu cầu mới được sửa, có ghi c
 
 Emulator `Medium_Phone_API_37.0` (Android 17, x86_64), `-no-snapshot-save`, bản **debug**. Picker giả, còn lại là app và probe Kotlin thật.
 
-- `flutter drive … video_input_flow_test.dart`: **10 ca PASS** ([log](logs/prompt08-android-flow.txt), [số đo](logs/prompt08-android-flow-metrics.json), [13 ảnh](ui/prompt-08/android/)): hai clip tới `ready`; 61 s bị từ chối; cặp bị từ chối rồi phục hồi; file giả; file cắt cụt; "No" toàn thân; xem trước phát được; biên 100 000 000 byte; thay clip 12 lần; không mở kết nối mạng.
+- `flutter drive … video_input_flow_test.dart`: **10 ca PASS** ([log](logs/prompt08-android-flow.txt), [số đo](logs/prompt08-android-flow-metrics.json), [ảnh](ui/prompt-08/android/)): hai clip tới `ready`; 61 s bị từ chối; cặp bị từ chối rồi phục hồi; file giả; file cắt cụt; "No" toàn thân; xem trước phát được; biên 100 000 000 byte; thay clip 12 lần; không mở kết nối mạng.
 - Thời gian chọn tới lúc hiện clip: 3,2 s (clip đầu), 2,3 s (clip hai), 2,4 s (100 MB). Thay 12 lần: 2,1–2,6 s mỗi lần, RSS 526 → 535 MB.
 - **Khung hình bị bỏ (D3):** `Skipped 39` lúc mở app, `66` và `164` ở lần dựng màn hình đầu tiên của ca đầu (debug JIT, khởi động lạnh), `32` lúc đóng. Không dòng nào rơi vào lúc chọn, probe, xem trước hay thay clip; không có `Davey!` trong lần chạy này.
 - 10 dòng `sending message to a Handler on a dead thread` (MediaCodec của ExoPlayer sau khi đóng xem trước), lần chạy Prompt 06 có 6; không thấy ảnh hưởng.
@@ -442,7 +442,7 @@ Chromium qua playwright-cli, fixture tổng hợp: hai thumbnail khác nhau (d�
 
 ### Ảnh
 
-**92 ảnh web** tại [ui/prompt-08/](ui/prompt-08/) (`p08-<số trạng thái>-<tên>-<W>x<H>-<dark|light>-<en|vi>[-2x].png`) và **13 ảnh Android** tại [ui/prompt-08/android/](ui/prompt-08/android/). Chụp bằng [prompt08_capture.js](../../e2e/prompt08_capture.js) ([cách điền chuỗi](../../e2e/prompt08_capture.py)); mỗi ảnh chỉ chụp sau khi tìm thấy chữ cần thấy, lỗi trang hay bấm hụt sẽ dừng lượt. Fixture tổng hợp.
+**92 ảnh web** tại [ui/prompt-08/](ui/prompt-08/) (`p08-<số trạng thái>-<tên>-<W>x<H>-<dark|light>-<en|vi>[-2x].png`) và **14 ảnh Android** tại [ui/prompt-08/android/](ui/prompt-08/android/) (`android-native-home.png` do `flutter drive` chụp khi ảnh asset chưa giải mã xong nên trống thumbnail và nền banner; `android-native-home-settled.png` chụp bằng `adb screencap` 25 s sau khi mở app, đủ ảnh). Chụp bằng [prompt08_capture.js](../../e2e/prompt08_capture.js) ([cách điền chuỗi](../../e2e/prompt08_capture.py)); mỗi ảnh chỉ chụp sau khi tìm thấy chữ cần thấy, lỗi trang hay bấm hụt sẽ dừng lượt. Fixture tổng hợp.
 
 | Nhóm | Trạng thái | Ghi chú |
 |---|---|---|
@@ -488,7 +488,7 @@ Kích thước: 320×568, 390×844, 430×932, 844×390, 820×1180, 1366×768, 19
 | `frontend/test_driver/integration_test.dart` | M | Ảnh Android ghi vào `prompt-08`, không đè Prompt 06 |
 | `tests/e2e/prompt08_capture.js`, `prompt08_capture.py` | A | Chụp ảnh web |
 | `tests/evidence/SPEC-002/logs/prompt08-*` (13 file) | A | Baseline, RED, test cuối, Android, D1, D2, SHA Home |
-| `tests/evidence/SPEC-002/ui/prompt-08/*.png` (92) và `ui/prompt-08/android/*.png` (13) | A | Ảnh hiện hành |
+| `tests/evidence/SPEC-002/ui/prompt-08/*.png` (92) và `ui/prompt-08/android/*.png` (14) | A | Ảnh hiện hành |
 | `tests/evidence/SPEC-002/README.md` | M | Mục Prompt 08 |
 | `docs/STATUS.md`, `docs/DECISIONS.md` (ADR-025), `docs/DESIGN.md` (§4.2), `docs/specs/SPEC-002-VIDEO-INPUT.md` | M | Trạng thái, quyết định, hành vi, yêu cầu hồi quy |
 
