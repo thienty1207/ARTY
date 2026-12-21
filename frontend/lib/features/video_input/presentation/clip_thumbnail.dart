@@ -5,9 +5,10 @@ import 'package:arty/features/video_input/domain/video_clip.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The still frame of a clip. A real thumbnail is a JPEG that ARTY wrote in its own temporary
-/// directory; where there is none (web, synthetic preview data, undecodable video) a drawn
-/// stand-in with the clip's shape is shown, never a made-up frame.
+/// The still frame of a clip. A real thumbnail is a small JPEG: a file in ARTY's temporary
+/// directory on a device, an object URL in a browser. Where there is none (synthetic preview
+/// data, a video the platform could not take a frame from) a drawn stand-in with the clip's
+/// shape is shown, never a made-up frame.
 class ClipThumbnail extends StatelessWidget {
   const ClipThumbnail({
     super.key,
@@ -36,16 +37,26 @@ class ClipThumbnail extends StatelessWidget {
         ? fallbackAspect
         : ref.width / ref.height;
     final path = ref?.filePath;
-    final Widget content = (path != null && !kIsWeb)
-        ? Image.file(
-            File(path),
-            fit: BoxFit.cover,
-            // Decode small: this is a thumbnail, not the video.
-            cacheHeight: 320,
-            excludeFromSemantics: true,
-            errorBuilder: (_, _, _) => _standIn(tokens),
-          )
-        : _standIn(tokens);
+    final Widget content;
+    if (path == null) {
+      content = _standIn(tokens);
+    } else if (kIsWeb) {
+      content = Image.network(
+        path,
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => _standIn(tokens),
+      );
+    } else {
+      content = Image.file(
+        File(path),
+        fit: BoxFit.cover,
+        // Decode small: this is a thumbnail, not the video.
+        cacheHeight: 320,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => _standIn(tokens),
+      );
+    }
     return Semantics(
       image: true,
       label: semanticLabel,

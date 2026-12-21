@@ -479,11 +479,23 @@ abstract class AppLocalizations {
   /// **'Needs your answers'**
   String get viStatusNeedsAnswers;
 
-  /// No description provided for @viStatusNeedsAttention.
+  /// No description provided for @viStatusSuggestions.
   ///
   /// In en, this message translates to:
-  /// **'Needs attention'**
-  String get viStatusNeedsAttention;
+  /// **'Ready with suggestions'**
+  String get viStatusSuggestions;
+
+  /// No description provided for @viStatusActionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Action required'**
+  String get viStatusActionRequired;
+
+  /// No description provided for @viStatusProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get viStatusProcessing;
 
   /// No description provided for @viStatusReadyClip.
   ///
@@ -600,14 +612,14 @@ abstract class AppLocalizations {
   /// No description provided for @viFlagDecodeUnknown.
   ///
   /// In en, this message translates to:
-  /// **'ARTY could not confirm that this phone can play the video format.'**
-  String get viFlagDecodeUnknown;
+  /// **'{clips, plural, =2{ARTY could not confirm that this phone can play the format of these videos.} other{ARTY could not confirm that this phone can play the video format.}}'**
+  String viFlagDecodeUnknown(int clips);
 
   /// No description provided for @viFlagLowLightMeasured.
   ///
   /// In en, this message translates to:
-  /// **'The picture looks dark. Film in better light if you can.'**
-  String get viFlagLowLightMeasured;
+  /// **'{clips, plural, =2{Both pictures look dark.} other{The picture looks dark.}} Film in better light if you can.'**
+  String viFlagLowLightMeasured(int clips);
 
   /// No description provided for @viFlagLowLightReported.
   ///
@@ -618,26 +630,26 @@ abstract class AppLocalizations {
   /// No description provided for @viFlagNotFullBody.
   ///
   /// In en, this message translates to:
-  /// **'You said the whole body is not visible. Choose or film a clip that shows head to feet for the whole movement.'**
-  String get viFlagNotFullBody;
+  /// **'{clips, plural, =2{You said the whole body is not visible in both videos. Choose or film clips that show head to feet for the whole movement.} other{You said the whole body is not visible. Choose or film a clip that shows head to feet for the whole movement.}}'**
+  String viFlagNotFullBody(int clips);
 
   /// No description provided for @viFlagFullBodyUnsure.
   ///
   /// In en, this message translates to:
-  /// **'You are not sure the whole body is visible. Watch the clip again, or choose one that shows head to feet.'**
-  String get viFlagFullBodyUnsure;
+  /// **'{clips, plural, =2{You are not sure the whole body is visible in both videos. Watch them again, or choose clips that show head to feet.} other{You are not sure the whole body is visible. Watch the clip again, or choose one that shows head to feet.}}'**
+  String viFlagFullBodyUnsure(int clips);
 
   /// No description provided for @viFlagNotSinglePerson.
   ///
   /// In en, this message translates to:
-  /// **'You said more than one person is in the clip. Use a clip with only you or only the person you want to compare.'**
-  String get viFlagNotSinglePerson;
+  /// **'{clips, plural, =2{You said both clips have more than one person. Use clips with only you or only the person you want to compare.} other{You said more than one person is in the clip. Use a clip with only you or only the person you want to compare.}}'**
+  String viFlagNotSinglePerson(int clips);
 
   /// No description provided for @viFlagSinglePersonUnsure.
   ///
   /// In en, this message translates to:
-  /// **'You are not sure only one person is in the clip. Watch it again, or choose another.'**
-  String get viFlagSinglePersonUnsure;
+  /// **'{clips, plural, =2{You are not sure both clips show only one person. Watch them again, or choose others.} other{You are not sure only one person is in the clip. Watch it again, or choose another.}}'**
+  String viFlagSinglePersonUnsure(int clips);
 
   /// No description provided for @viFlagAngleMismatch.
   ///
@@ -792,7 +804,7 @@ abstract class AppLocalizations {
   /// No description provided for @viConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'Allow ARTY to analyse these clips on this phone, for example to measure how bright they are. Nothing is uploaded or sent to anyone. You can withdraw this at any time.'**
+  /// **'Allow ARTY to analyse these two clips on this phone, for example to measure how bright they are. Nothing is uploaded or sent to anyone. You can withdraw this at any time, and you are asked again if you change a video.'**
   String get viConsentBody;
 
   /// No description provided for @viConsentCheckbox.
@@ -1141,6 +1153,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get viEdit;
+
+  /// No description provided for @viFlagLowLightUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not sure the light is good enough. Check that the body is clearly visible, or film in better light.'**
+  String get viFlagLowLightUnsure;
+
+  /// No description provided for @viBlockerReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'{clip}: the new video was not added. Try again or keep the current one.'**
+  String viBlockerReplacement(String clip);
+
+  /// No description provided for @viBlockerRole.
+  ///
+  /// In en, this message translates to:
+  /// **'{clip}: say which video this is.'**
+  String viBlockerRole(String clip);
+
+  /// No description provided for @viReplaceKeptOld.
+  ///
+  /// In en, this message translates to:
+  /// **'The previous video is still selected.'**
+  String get viReplaceKeptOld;
+
+  /// No description provided for @viTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get viTryAgain;
+
+  /// No description provided for @viKeepCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current video'**
+  String get viKeepCurrent;
+
+  /// No description provided for @viFixReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again or keep the current video to continue.'**
+  String get viFixReplacement;
+
+  /// No description provided for @viRecoveredText.
+  ///
+  /// In en, this message translates to:
+  /// **'ARTY was closed while you were choosing a video, and this one came back. Which video is it?'**
+  String get viRecoveredText;
+
+  /// No description provided for @viRecoveredPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s my video'**
+  String get viRecoveredPersonal;
+
+  /// No description provided for @viRecoveredReference.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s the reference'**
+  String get viRecoveredReference;
+
+  /// No description provided for @viActionFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{action}: {clip}'**
+  String viActionFor(String action, String clip);
+
+  /// No description provided for @viAddNeedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Still missing: {clip}.'**
+  String viAddNeedOne(String clip);
 
   /// No description provided for @homeEmptyTitle.
   ///

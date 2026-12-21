@@ -215,7 +215,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viStatusNeedsAnswers => 'Needs your answers';
 
   @override
-  String get viStatusNeedsAttention => 'Needs attention';
+  String get viStatusSuggestions => 'Ready with suggestions';
+
+  @override
+  String get viStatusActionRequired => 'Action required';
+
+  @override
+  String get viStatusProcessing => 'Processing';
 
   @override
   String get viStatusReadyClip => 'Ready';
@@ -297,32 +303,75 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get viFlagDecodeUnknown =>
-      'ARTY could not confirm that this phone can play the video format.';
+  String viFlagDecodeUnknown(int clips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      clips,
+      locale: localeName,
+      other:
+          'ARTY could not confirm that this phone can play the video format.',
+      two: 'ARTY could not confirm that this phone can play the format of these videos.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get viFlagLowLightMeasured =>
-      'The picture looks dark. Film in better light if you can.';
+  String viFlagLowLightMeasured(int clips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      clips,
+      locale: localeName,
+      other: 'The picture looks dark.',
+      two: 'Both pictures look dark.',
+    );
+    return '$_temp0 Film in better light if you can.';
+  }
 
   @override
   String get viFlagLowLightReported =>
       'You said the light is not good enough. Film in better light if you can.';
 
   @override
-  String get viFlagNotFullBody =>
-      'You said the whole body is not visible. Choose or film a clip that shows head to feet for the whole movement.';
+  String viFlagNotFullBody(int clips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      clips,
+      locale: localeName,
+      other: 'You said the whole body is not visible. Choose or film a clip that shows head to feet for the whole movement.',
+      two: 'You said the whole body is not visible in both videos. Choose or film clips that show head to feet for the whole movement.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get viFlagFullBodyUnsure =>
-      'You are not sure the whole body is visible. Watch the clip again, or choose one that shows head to feet.';
+  String viFlagFullBodyUnsure(int clips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      clips,
+      locale: localeName,
+      other: 'You are not sure the whole body is visible. Watch the clip again, or choose one that shows head to feet.',
+      two: 'You are not sure the whole body is visible in both videos. Watch them again, or choose clips that show head to feet.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get viFlagNotSinglePerson =>
-      'You said more than one person is in the clip. Use a clip with only you or only the person you want to compare.';
+  String viFlagNotSinglePerson(int clips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      clips,
+      locale: localeName,
+      other: 'You said more than one person is in the clip. Use a clip with only you or only the person you want to compare.',
+      two: 'You said both clips have more than one person. Use clips with only you or only the person you want to compare.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get viFlagSinglePersonUnsure =>
-      'You are not sure only one person is in the clip. Watch it again, or choose another.';
+  String viFlagSinglePersonUnsure(int clips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      clips,
+      locale: localeName,
+      other: 'You are not sure only one person is in the clip. Watch it again, or choose another.',
+      two: 'You are not sure both clips show only one person. Watch them again, or choose others.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get viFlagAngleMismatch =>
@@ -407,7 +456,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viConsentBody =>
-      'Allow ARTY to analyse these clips on this phone, for example to measure how bright they are. Nothing is uploaded or sent to anyone. You can withdraw this at any time.';
+      'Allow ARTY to analyse these two clips on this phone, for example to measure how bright they are. Nothing is uploaded or sent to anyone. You can withdraw this at any time, and you are asked again if you change a video.';
 
   @override
   String get viConsentCheckbox =>
@@ -616,6 +665,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viEdit => 'Edit';
+
+  @override
+  String get viFlagLowLightUnsure =>
+      'You are not sure the light is good enough. Check that the body is clearly visible, or film in better light.';
+
+  @override
+  String viBlockerReplacement(String clip) {
+    return '$clip: the new video was not added. Try again or keep the current one.';
+  }
+
+  @override
+  String viBlockerRole(String clip) {
+    return '$clip: say which video this is.';
+  }
+
+  @override
+  String get viReplaceKeptOld => 'The previous video is still selected.';
+
+  @override
+  String get viTryAgain => 'Try again';
+
+  @override
+  String get viKeepCurrent => 'Keep current video';
+
+  @override
+  String get viFixReplacement =>
+      'Try again or keep the current video to continue.';
+
+  @override
+  String get viRecoveredText =>
+      'ARTY was closed while you were choosing a video, and this one came back. Which video is it?';
+
+  @override
+  String get viRecoveredPersonal => 'It\'s my video';
+
+  @override
+  String get viRecoveredReference => 'It\'s the reference';
+
+  @override
+  String viActionFor(String action, String clip) {
+    return '$action: $clip';
+  }
+
+  @override
+  String viAddNeedOne(String clip) {
+    return 'Still missing: $clip.';
+  }
 
   @override
   String get homeEmptyTitle => 'No analyses yet';

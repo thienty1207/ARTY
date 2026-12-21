@@ -19,6 +19,8 @@ class Notice extends StatelessWidget {
     this.dismissLabel,
     this.actionLabel,
     this.onAction,
+    this.secondaryLabel,
+    this.onSecondary,
   });
 
   final String text;
@@ -29,6 +31,8 @@ class Notice extends StatelessWidget {
   final String? dismissLabel;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -74,12 +78,19 @@ class Notice extends StatelessWidget {
                   if (title != null) Text(title!, style: style.titleSmall),
                   Text(text, style: style.bodyMedium),
                   if (onAction != null)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton(
-                        onPressed: onAction,
-                        child: Text(actionLabel!),
-                      ),
+                    Wrap(
+                      spacing: Space.s,
+                      children: [
+                        TextButton(
+                          onPressed: onAction,
+                          child: Text(actionLabel!),
+                        ),
+                        if (onSecondary != null)
+                          TextButton(
+                            onPressed: onSecondary,
+                            child: Text(secondaryLabel!),
+                          ),
+                      ],
                     ),
                 ],
               ),
@@ -134,11 +145,15 @@ class BusyLine extends StatelessWidget {
 /// What to say about a clip right now: icon, words and colour together (never colour alone).
 typedef ClipStatus = ({String label, IconData icon, Color color});
 
+/// Five states, never mixed: refused, being checked, something the user must do, ready with
+/// suggestions (nothing blocks), and ready.
 ClipStatus clipStatus(
   BuildContext context,
   VideoClip clip,
   VideoTexts texts, {
   required bool hasWarnings,
+  bool analyzing = false,
+  bool unresolved = false,
 }) {
   final l10n = texts.l10n;
   final tokens = ArtyColors.of(context);
@@ -149,7 +164,28 @@ ClipStatus clipStatus(
       color: tokens.error,
     );
   }
-  if (!clip.answers.complete || clip.rightsAcknowledgedAt == null) {
+  final a = clip.answers;
+  final refusedAnswer =
+      (a.singlePerson != null && a.singlePerson != Answer.yes) ||
+      (a.fullBody != null && a.fullBody != Answer.yes);
+  if (unresolved ||
+      clip.roleUnconfirmed ||
+      clip.rightsAcknowledgedAt == null ||
+      refusedAnswer) {
+    return (
+      label: l10n.viStatusActionRequired,
+      icon: Icons.error_outline,
+      color: tokens.warning,
+    );
+  }
+  if (analyzing) {
+    return (
+      label: l10n.viStatusProcessing,
+      icon: Icons.hourglass_empty,
+      color: tokens.textSecondary,
+    );
+  }
+  if (!clip.answers.complete) {
     return (
       label: l10n.viStatusNeedsAnswers,
       icon: Icons.help_outline,
@@ -158,9 +194,9 @@ ClipStatus clipStatus(
   }
   if (hasWarnings) {
     return (
-      label: l10n.viStatusNeedsAttention,
-      icon: Icons.warning_amber_outlined,
-      color: tokens.warning,
+      label: l10n.viStatusSuggestions,
+      icon: Icons.tips_and_updates_outlined,
+      color: tokens.accentText,
     );
   }
   return (

@@ -214,7 +214,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get viStatusNeedsAnswers => 'Cần bạn trả lời';
 
   @override
-  String get viStatusNeedsAttention => 'Cần chú ý';
+  String get viStatusSuggestions => 'Sẵn sàng, có khuyến nghị';
+
+  @override
+  String get viStatusActionRequired => 'Cần xử lý';
+
+  @override
+  String get viStatusProcessing => 'Đang xử lý';
 
   @override
   String get viStatusReadyClip => 'Sẵn sàng';
@@ -296,32 +302,75 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get viFlagDecodeUnknown =>
-      'ARTY chưa xác nhận được điện thoại này phát được định dạng video.';
+  String viFlagDecodeUnknown(int clips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      clips,
+      locale: localeName,
+      other:
+          'ARTY chưa xác nhận được điện thoại này phát được định dạng video.',
+      two: 'ARTY chưa xác nhận được điện thoại này phát được định dạng của hai video.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get viFlagLowLightMeasured =>
-      'Hình ảnh có vẻ tối. Hãy quay ở nơi sáng hơn nếu có thể.';
+  String viFlagLowLightMeasured(int clips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      clips,
+      locale: localeName,
+      other: 'Hình ảnh có vẻ tối.',
+      two: 'Hình ảnh của cả hai video có vẻ tối.',
+    );
+    return '$_temp0 Hãy quay ở nơi sáng hơn nếu có thể.';
+  }
 
   @override
   String get viFlagLowLightReported =>
       'Bạn cho biết ánh sáng chưa đủ. Hãy quay ở nơi sáng hơn nếu có thể.';
 
   @override
-  String get viFlagNotFullBody =>
-      'Bạn cho biết không thấy đủ cả cơ thể. Hãy chọn hoặc quay clip thấy từ đầu đến chân trong suốt động tác.';
+  String viFlagNotFullBody(int clips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      clips,
+      locale: localeName,
+      other: 'Bạn cho biết không thấy đủ cả cơ thể. Hãy chọn hoặc quay clip thấy từ đầu đến chân trong suốt động tác.',
+      two: 'Bạn cho biết cả hai video đều không thấy đủ cơ thể. Hãy chọn hoặc quay các clip thấy từ đầu đến chân trong suốt động tác.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get viFlagFullBodyUnsure =>
-      'Bạn chưa chắc thấy đủ cả cơ thể. Hãy xem lại clip hoặc chọn clip thấy từ đầu đến chân.';
+  String viFlagFullBodyUnsure(int clips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      clips,
+      locale: localeName,
+      other: 'Bạn chưa chắc thấy đủ cả cơ thể. Hãy xem lại clip hoặc chọn clip thấy từ đầu đến chân.',
+      two: 'Bạn chưa chắc cả hai video thấy đủ cơ thể. Hãy xem lại hoặc chọn các clip thấy từ đầu đến chân.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get viFlagNotSinglePerson =>
-      'Bạn cho biết có hơn một người trong clip. Hãy dùng clip chỉ có bạn hoặc chỉ có người bạn muốn so sánh.';
+  String viFlagNotSinglePerson(int clips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      clips,
+      locale: localeName,
+      other: 'Bạn cho biết có hơn một người trong clip. Hãy dùng clip chỉ có bạn hoặc chỉ có người bạn muốn so sánh.',
+      two: 'Bạn cho biết cả hai clip đều có hơn một người. Hãy dùng các clip chỉ có bạn hoặc chỉ có người bạn muốn so sánh.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get viFlagSinglePersonUnsure =>
-      'Bạn chưa chắc chỉ có một người trong clip. Hãy xem lại hoặc chọn clip khác.';
+  String viFlagSinglePersonUnsure(int clips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      clips,
+      locale: localeName,
+      other: 'Bạn chưa chắc chỉ có một người trong clip. Hãy xem lại hoặc chọn clip khác.',
+      two: 'Bạn chưa chắc mỗi clip chỉ có một người. Hãy xem lại cả hai hoặc chọn clip khác.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get viFlagAngleMismatch =>
@@ -406,7 +455,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get viConsentBody =>
-      'Cho phép ARTY phân tích các clip này trên điện thoại, ví dụ đo độ sáng. Không có gì được tải lên hay gửi cho ai. Bạn có thể rút lại bất cứ lúc nào.';
+      'Cho phép ARTY phân tích hai clip này trên điện thoại, ví dụ đo độ sáng. Không có gì được tải lên hay gửi cho ai. Bạn có thể rút lại bất cứ lúc nào, và ARTY sẽ hỏi lại nếu bạn đổi video.';
 
   @override
   String get viConsentCheckbox =>
@@ -614,6 +663,53 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get viEdit => 'Sửa';
+
+  @override
+  String get viFlagLowLightUnsure =>
+      'Bạn chưa chắc ánh sáng đã đủ. Hãy xem lại cơ thể có hiện rõ không, hoặc quay ở nơi sáng hơn.';
+
+  @override
+  String viBlockerReplacement(String clip) {
+    return '$clip: video mới chưa được thêm. Hãy thử lại hoặc giữ video hiện tại.';
+  }
+
+  @override
+  String viBlockerRole(String clip) {
+    return '$clip: hãy cho biết đây là video nào.';
+  }
+
+  @override
+  String get viReplaceKeptOld => 'Video trước đó vẫn đang được chọn.';
+
+  @override
+  String get viTryAgain => 'Thử lại';
+
+  @override
+  String get viKeepCurrent => 'Giữ video hiện tại';
+
+  @override
+  String get viFixReplacement =>
+      'Hãy thử lại hoặc giữ video hiện tại để tiếp tục.';
+
+  @override
+  String get viRecoveredText =>
+      'ARTY bị đóng khi bạn đang chọn video, và video này được lấy lại. Đây là video nào?';
+
+  @override
+  String get viRecoveredPersonal => 'Là video của tôi';
+
+  @override
+  String get viRecoveredReference => 'Là video tham chiếu';
+
+  @override
+  String viActionFor(String action, String clip) {
+    return '$action: $clip';
+  }
+
+  @override
+  String viAddNeedOne(String clip) {
+    return 'Còn thiếu: $clip.';
+  }
 
   @override
   String get homeEmptyTitle => 'Chưa có phân tích nào';

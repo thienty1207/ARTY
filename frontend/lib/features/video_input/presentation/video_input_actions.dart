@@ -11,6 +11,7 @@ class VideoInputActions {
     required this.remove,
     required this.dismissFailure,
     required this.acknowledgeRights,
+    required this.confirmRecovered,
     required this.setAnswer,
     required this.setAngle,
     required this.setFoot,
@@ -23,6 +24,7 @@ class VideoInputActions {
   final void Function(VideoRole role) remove;
   final void Function(VideoRole role) dismissFailure;
   final void Function(VideoRole role) acknowledgeRights;
+  final void Function(VideoRole from, VideoRole to) confirmRecovered;
   final void Function(VideoRole role, Question question, Answer answer)
   setAnswer;
   final void Function(Answer answer) setAngle;
@@ -35,6 +37,7 @@ class VideoInputActions {
     remove: (_) {},
     dismissFailure: (_) {},
     acknowledgeRights: (_) {},
+    confirmRecovered: (_, _) {},
     setAnswer: (_, _, _) {},
     setAngle: (_) {},
     setFoot: (_) {},

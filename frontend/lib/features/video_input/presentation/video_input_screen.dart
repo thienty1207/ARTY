@@ -32,12 +32,14 @@ class _VideoInputScreenState extends ConsumerState<VideoInputScreen> {
     final controller = ref.read(videoInputControllerProvider.notifier);
     return VideoInputView(
       state: state,
+      history: ref.watch(flowHistoryProvider),
       limits: ref.watch(videoInputLimitsProvider),
       actions: VideoInputActions(
         pick: (role) => controller.pick(role, rightsAcknowledged: true),
         remove: controller.remove,
         dismissFailure: controller.dismissFailure,
         acknowledgeRights: controller.acknowledgeRights,
+        confirmRecovered: controller.confirmRecovered,
         setAnswer: controller.setAnswer,
         setAngle: controller.setAngleSimilar,
         setFoot: controller.setDominantFoot,

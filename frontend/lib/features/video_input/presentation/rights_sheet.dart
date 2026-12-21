@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 /// Asks the user to confirm the right to use the video, BEFORE the picker opens. The box starts
 /// unchecked and Continue stays off until it is ticked. Returns `true` only on Continue.
 Future<bool> showRightsSheet(BuildContext context, VideoRole role) async {
+  // A second activation that lands before the sheet covers the button must not open another.
+  if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
   final result = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -13,6 +15,15 @@ Future<bool> showRightsSheet(BuildContext context, VideoRole role) async {
     builder: (context) => _RightsSheet(role: role),
   );
   return result ?? false;
+}
+
+/// Closes this sheet once. With a screen reader on, a fast double click on the web arrives as
+/// two actions before the next frame; a second `pop` would close the screen under the sheet and
+/// lose the session.
+void _close(BuildContext context, bool confirmed) {
+  if (ModalRoute.of(context)?.isCurrent ?? false) {
+    Navigator.of(context).pop(confirmed);
+  }
 }
 
 class _RightsSheet extends StatefulWidget {
@@ -72,13 +83,11 @@ class _RightsSheetState extends State<_RightsSheet> {
               runSpacing: Space.xs,
               children: [
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
+                  onPressed: () => _close(context, false),
                   child: Text(l10n.viRightsCancel),
                 ),
                 FilledButton(
-                  onPressed: _confirmed
-                      ? () => Navigator.of(context).pop(true)
-                      : null,
+                  onPressed: _confirmed ? () => _close(context, true) : null,
                   child: Text(l10n.viRightsContinue),
                 ),
               ],

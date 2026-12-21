@@ -19,6 +19,8 @@ enum FlowStep { add, review, confirm }
 FlowStep stepForIssue(ReadinessIssue issue) => switch (issue) {
   ReadinessIssue.clipMissing || ReadinessIssue.clipRejected => FlowStep.add,
   ReadinessIssue.rightsMissing ||
+  ReadinessIssue.roleUnconfirmed ||
+  ReadinessIssue.replacementUnresolved ||
   ReadinessIssue.qualityAnswersMissing ||
   ReadinessIssue.singlePersonNotConfirmed ||
   ReadinessIssue.fullBodyNotConfirmed => FlowStep.review,
@@ -176,7 +178,10 @@ class ConfirmStep extends StatelessWidget {
                       Notice(
                         tone: NoticeTone.warning,
                         title: texts.scope(n.scope),
-                        text: texts.flag(n.flag.code)!,
+                        text: texts.flag(
+                          n.flag.code,
+                          clips: n.scope == QualityScope.both ? 2 : 1,
+                        )!,
                         caption: texts.source(n.flag.source),
                       ),
                   ],
@@ -293,6 +298,8 @@ class _SummaryRow extends StatelessWidget {
       clip,
       texts,
       hasWarnings: clip.flags(limits).any((f) => texts.flag(f.code) != null),
+      analyzing: slot.analyzing,
+      unresolved: slot.unresolvedReplacement,
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.s),
@@ -330,7 +337,13 @@ class _SummaryRow extends StatelessWidget {
               ],
             ),
           ),
-          TextButton(onPressed: onEdit, child: Text(l10n.viEdit)),
+          TextButton(
+            onPressed: onEdit,
+            child: Text(
+              l10n.viEdit,
+              semanticsLabel: l10n.viActionFor(l10n.viEdit, name),
+            ),
+          ),
         ],
       ),
     );
@@ -358,7 +371,8 @@ class _Missing extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Semantics(
       container: true,
-      liveRegion: true,
+      // Read out as the answer to "Prepare", not on every change while the user works.
+      liveRegion: emphasised,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(Space.l),
@@ -397,7 +411,13 @@ class _Missing extends StatelessWidget {
                     if (stepForIssue(b.issue) != FlowStep.confirm)
                       TextButton(
                         onPressed: () => onFix(b),
-                        child: Text(l10n.viFix),
+                        child: Text(
+                          l10n.viFix,
+                          semanticsLabel: l10n.viActionFor(
+                            l10n.viFix,
+                            texts.blocker(b),
+                          ),
+                        ),
                       ),
                   ],
                 ),

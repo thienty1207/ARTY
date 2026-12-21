@@ -29,14 +29,23 @@ class SlotState {
   final VideoClip? clip;
   final SlotActivity activity;
 
-  /// Why the last chosen file could not be used. Cleared by the next pick or by removing.
-  /// When [clip] is also set, this is a pick that failed to start (nothing was chosen).
+  /// Why the last attempt to choose a video did not give a clip. Cleared by a new result, by
+  /// removing, or by the user deciding to keep the current clip. Cancelling a later picker
+  /// leaves it as it was.
   final RejectionReason? failure;
 
   /// Brightness is being measured (needs processing consent).
   final bool analyzing;
 
   bool get busy => activity != SlotActivity.idle || analyzing;
+
+  /// A picker is open or a file is being read: the clip of this slot may be about to change.
+  bool get changing => activity != SlotActivity.idle;
+
+  /// A new video could not be used and a usable previous one is still here. Nothing may be
+  /// prepared until the user tries again or says to keep the previous one.
+  bool get unresolvedReplacement =>
+      clip != null && !clip!.rejected && failure != null && !changing;
 
   SlotState copyWith({
     VideoClip? clip,
@@ -81,6 +90,13 @@ class VideoInputState {
       role == VideoRole.personal ? personal : reference;
 
   bool get checksRunning => personal.busy || reference.busy;
+
+  bool get clipsChanging => personal.changing || reference.changing;
+
+  Set<VideoRole> get unresolvedReplacements => {
+    for (final role in VideoRole.values)
+      if (slot(role).unresolvedReplacement) role,
+  };
 
   bool get isReady => blockers.isEmpty;
 

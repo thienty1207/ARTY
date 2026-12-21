@@ -37,6 +37,15 @@ class AddStep extends StatelessWidget {
       limits: limits,
       texts: texts,
       actions: actions,
+      otherSlotFree:
+          state
+              .slot(
+                role == VideoRole.personal
+                    ? VideoRole.reference
+                    : VideoRole.personal,
+              )
+              .clip ==
+          null,
     );
     final rejected = state.manifest?.status == ManifestStatus.rejected;
     return Column(

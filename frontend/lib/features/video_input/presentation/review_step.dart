@@ -18,11 +18,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Step 2: watch each clip and answer its three questions, right on the page.
 ///
-/// The questions of the first clip that still has unanswered ones are open; when it is complete
-/// the next clip's questions open by themselves and the finished one folds into a one-line
-/// summary. Every tap is saved at once, so there is no "Done" to press and nothing is lost by
-/// leaving, rotating or changing theme or language: the answers live in the session, not here.
-/// A finished clip can be opened again to change an answer.
+/// Exactly one clip's questions are open at a time. By default that is the first clip that
+/// still has unanswered ones; when it is complete the next clip's questions open by themselves
+/// and the finished one folds into a one-line summary. Opening another clip by hand folds the
+/// open one, and it stays open while its answers are edited. Every tap is saved at once, so
+/// there is no "Done" to press and nothing is lost by leaving, rotating or changing theme or
+/// language: the answers live in the session, not here.
 class ReviewStep extends StatefulWidget {
   const ReviewStep({
     super.key,
@@ -44,42 +45,89 @@ class ReviewStep extends StatefulWidget {
 }
 
 class _ReviewStepState extends State<ReviewStep> {
-  /// Clips the user opened by hand (to change an answer, or to answer ahead of the auto-open one),
-  /// by clip id: a clip that replaces another is a new clip and starts folded or auto-open.
-  final Set<String> _openByUser = {};
+  /// The clip the user opened by hand, by id: a clip that replaces another is a new clip and
+  /// starts folded or auto-open. `null` = follow the first unanswered clip.
+  String? _openedId;
 
-  /// The clip whose questions are shown without being asked: the first with an unanswered one.
-  VideoRole? _autoOpen() {
+  /// Scroll anchors of the two tiles, so that a tile opened by hand stays in view.
+  final Map<VideoRole, GlobalKey> _tileKeys = {
+    for (final role in VideoRole.values) role: GlobalKey(),
+  };
+
+  VideoClip? _clipWithId(VideoInputState state, String? id) {
     for (final role in VideoRole.values) {
-      final clip = widget.state.slot(role).clip;
-      if (clip != null && !clip.rejected && !clip.answers.complete) return role;
+      final clip = state.slot(role).clip;
+      if (clip != null && !clip.rejected && clip.id == id) return clip;
     }
     return null;
   }
 
-  void _toggle(String clipId) => setState(() {
-    if (!_openByUser.remove(clipId)) _openByUser.add(clipId);
-  });
+  /// The first clip with an unanswered question.
+  VideoClip? _firstUnanswered() {
+    for (final role in VideoRole.values) {
+      final clip = widget.state.slot(role).clip;
+      if (clip != null && !clip.rejected && !clip.answers.complete) return clip;
+    }
+    return null;
+  }
+
+  @override
+  void didUpdateWidget(ReviewStep oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A clip opened while still unanswered hands over to the next one when it is finished.
+    // One opened to change finished answers stays open.
+    final before = _clipWithId(oldWidget.state, _openedId);
+    final after = _clipWithId(widget.state, _openedId);
+    if (after == null ||
+        (before != null &&
+            !before.answers.complete &&
+            after.answers.complete)) {
+      _openedId = null;
+    }
+  }
+
+  void _toggle(VideoRole role, String clipId, {required bool open}) {
+    setState(() => _openedId = open ? null : clipId);
+    if (open) return;
+    // Folding the group above moves this tile up; bring its top back into view if it left.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _tileKeys[role]?.currentContext;
+      if (target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = widget.texts.l10n;
     final tokens = ArtyColors.of(context);
     final text = Theme.of(context).textTheme;
-    final auto = _autoOpen();
+    final auto = _firstUnanswered();
+    final openedByHand = _clipWithId(widget.state, _openedId);
+    final openId = openedByHand?.id ?? auto?.id;
     Widget tile(VideoRole role) {
-      final clip = widget.state.slot(role).clip;
+      final slot = widget.state.slot(role);
+      final clip = slot.clip;
       if (clip == null) return const SizedBox.shrink();
+      final open = clip.id == openId;
+      final other = role == VideoRole.personal
+          ? VideoRole.reference
+          : VideoRole.personal;
       return _ReviewTile(
+        key: _tileKeys[role],
         clip: clip,
-        analyzing: widget.state.slot(role).analyzing,
+        slot: slot,
+        otherSlotFree: widget.state.slot(other).clip == null,
         limits: widget.limits,
         texts: widget.texts,
         actions: widget.actions,
-        open: role == auto || _openByUser.contains(clip.id),
-        // The auto-open clip cannot be folded: its questions are what the step is for.
-        canToggle: role != auto,
-        onToggle: () => _toggle(clip.id),
+        open: open,
+        // The clip the step is asking about cannot be folded unless another one was opened.
+        canToggle: !(open && clip.id == auto?.id),
+        onToggle: () => _toggle(role, clip.id, open: open),
       );
     }
 
@@ -122,14 +170,17 @@ Question? _questionOf(QualityFlagCode code) => switch (code) {
   QualityFlagCode.notFullBodyReported ||
   QualityFlagCode.fullBodyUnsureReported => Question.fullBody,
   QualityFlagCode.lowLightReported ||
+  QualityFlagCode.lowLightUnsureReported ||
   QualityFlagCode.lowLightMeasured => Question.lighting,
   _ => null,
 };
 
 class _ReviewTile extends StatelessWidget {
   const _ReviewTile({
+    super.key,
     required this.clip,
-    required this.analyzing,
+    required this.slot,
+    required this.otherSlotFree,
     required this.limits,
     required this.texts,
     required this.actions,
@@ -139,7 +190,8 @@ class _ReviewTile extends StatelessWidget {
   });
 
   final VideoClip clip;
-  final bool analyzing;
+  final SlotState slot;
+  final bool otherSlotFree;
   final VideoInputLimits limits;
   final VideoTexts texts;
   final VideoInputActions actions;
@@ -170,11 +222,17 @@ class _ReviewTile extends StatelessWidget {
       clip,
       texts,
       hasWarnings: warnings.isNotEmpty,
+      analyzing: slot.analyzing,
+      unresolved: slot.unresolvedReplacement,
     );
+    final failure = slotFailureNotice(context, clip.role, slot, texts, actions);
     final orientation = meta.displayWidth == null
         ? null
         : (meta.isPortrait ? l10n.viPortrait : l10n.viLandscape);
     void answer(Question q, Answer a) => actions.setAnswer(clip.role, q, a);
+    final toggleLabel = open
+        ? l10n.viHideAnswers
+        : (done ? l10n.viEditAnswers : l10n.viAnswerQuestions);
     // [lead] is the gap above the first warning, [trail] the gap below the last. Between two
     // warnings the gap is always Space.s. Nothing is added when there is no warning, so a clip
     // without any keeps its height.
@@ -253,7 +311,7 @@ class _ReviewTile extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (analyzing) ...[
+                    if (slot.analyzing) ...[
                       const SizedBox(height: Space.xs),
                       BusyLine(label: l10n.viMeasuring, small: true),
                     ],
@@ -262,6 +320,15 @@ class _ReviewTile extends StatelessWidget {
               ),
             ],
           ),
+          if (slot.changing) ...[
+            const SizedBox(height: Space.s),
+            BusyLine(
+              label: slot.activity == SlotActivity.picking
+                  ? l10n.viPicking
+                  : l10n.viReading,
+            ),
+          ],
+          if (failure != null) ...[const SizedBox(height: Space.s), failure],
           Wrap(
             spacing: Space.xs,
             children: [
@@ -270,21 +337,41 @@ class _ReviewTile extends StatelessWidget {
                   onPressed: () =>
                       showClipPreview(context, clip: clip, title: name),
                   icon: const Icon(Icons.play_circle_outline),
-                  label: Text(l10n.viPreview),
+                  label: Text(
+                    l10n.viPreview,
+                    semanticsLabel: l10n.viActionFor(l10n.viPreview, name),
+                  ),
                 ),
               TextButton.icon(
-                onPressed: () => chooseVideo(context, clip.role, actions),
+                onPressed: slot.changing
+                    ? null
+                    : () => chooseVideo(context, clip.role, actions),
                 icon: const Icon(Icons.swap_horiz),
-                label: Text(l10n.viReplace),
+                label: Text(
+                  l10n.viReplace,
+                  semanticsLabel: l10n.viActionFor(l10n.viReplace, name),
+                ),
               ),
               TextButton.icon(
                 onPressed: () => actions.remove(clip.role),
                 icon: const Icon(Icons.delete_outline),
-                label: Text(l10n.viRemove),
+                label: Text(
+                  l10n.viRemove,
+                  semanticsLabel: l10n.viActionFor(l10n.viRemove, name),
+                ),
               ),
             ],
           ),
-          if (clip.rightsAcknowledgedAt == null) ...[
+          if (clip.roleUnconfirmed) ...[
+            const SizedBox(height: Space.s),
+            recoveredNotice(
+              context,
+              clip.role,
+              otherSlotFree: otherSlotFree,
+              texts: texts,
+              actions: actions,
+            ),
+          ] else if (clip.rightsAcknowledgedAt == null) ...[
             const SizedBox(height: Space.s),
             Notice(
               tone: NoticeTone.warning,
@@ -336,15 +423,15 @@ class _ReviewTile extends StatelessWidget {
                   : l10n.viQuestionsProgress(answered, 3),
               style: text.bodyMedium?.copyWith(color: tokens.textSecondary),
             ),
+          if (canToggle && !open) const SizedBox(height: Space.xs),
           if (canToggle)
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: OutlinedButton(
                 onPressed: onToggle,
                 child: Text(
-                  open
-                      ? l10n.viHideAnswers
-                      : (done ? l10n.viEditAnswers : l10n.viAnswerQuestions),
+                  toggleLabel,
+                  semanticsLabel: l10n.viActionFor(toggleLabel, name),
                 ),
               ),
             ),

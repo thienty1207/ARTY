@@ -118,42 +118,53 @@ class _PromotionCarouselState extends State<PromotionCarousel>
           ),
         ),
         if (widget.items.length > 1)
-          Semantics(
-            button: true,
-            label: _paused
-                ? AppLocalizations.of(context).homeResume
-                : AppLocalizations.of(context).homePause,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                setState(() => _paused = !_paused);
-                _schedule();
-              },
-              child: SizedBox(
-                height: 26,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (int i = 0; i < widget.items.length; i++)
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        width: i == _selected ? 17 : 6,
-                        height: 6,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
-                          color: i == _selected
-                              ? HomeColors.lime
-                              : HomeColors.secondary.withValues(alpha: .5),
-                        ),
-                      ),
-                    if (_paused)
-                      const Icon(
-                        Icons.play_arrow,
-                        size: 16,
-                        color: HomeColors.secondary,
-                      ),
-                  ],
+          // The dots stay small; what can be pressed or focused is at least 48 x 48.
+          MergeSemantics(
+            child: Semantics(
+              button: true,
+              label: _paused
+                  ? AppLocalizations.of(context).homeResume
+                  : AppLocalizations.of(context).homePause,
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                focusColor: HomeColors.lime.withValues(alpha: .28),
+                onTap: () {
+                  setState(() => _paused = !_paused);
+                  _schedule();
+                },
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (int i = 0; i < widget.items.length; i++)
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            width: i == _selected ? 17 : 6,
+                            height: 6,
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              color: i == _selected
+                                  ? HomeColors.lime
+                                  : HomeColors.secondary.withValues(alpha: .5),
+                            ),
+                          ),
+                        if (_paused)
+                          const Icon(
+                            Icons.play_arrow,
+                            size: 16,
+                            color: HomeColors.secondary,
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

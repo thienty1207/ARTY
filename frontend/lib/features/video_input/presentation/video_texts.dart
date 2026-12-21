@@ -69,17 +69,23 @@ class VideoTexts {
   };
 
   /// Text for a flag, or `null` for flags that are internal facts and not advice to the user.
-  String? flag(QualityFlagCode code) => switch (code) {
+  /// [clips] is 2 when the sentence speaks for both videos at once.
+  String? flag(QualityFlagCode code, {int clips = 1}) => switch (code) {
     QualityFlagCode.shorterThanRecommended => l10n.viFlagShorter(_minSeconds),
     QualityFlagCode.longerThanRecommended => l10n.viFlagLonger(_maxSeconds),
-    QualityFlagCode.decodeSupportUnknown => l10n.viFlagDecodeUnknown,
+    QualityFlagCode.decodeSupportUnknown => l10n.viFlagDecodeUnknown(clips),
     QualityFlagCode.frameRateUnknown => null,
-    QualityFlagCode.lowLightMeasured => l10n.viFlagLowLightMeasured,
+    QualityFlagCode.lowLightMeasured => l10n.viFlagLowLightMeasured(clips),
     QualityFlagCode.lowLightReported => l10n.viFlagLowLightReported,
-    QualityFlagCode.notFullBodyReported => l10n.viFlagNotFullBody,
-    QualityFlagCode.fullBodyUnsureReported => l10n.viFlagFullBodyUnsure,
-    QualityFlagCode.notSinglePersonReported => l10n.viFlagNotSinglePerson,
-    QualityFlagCode.singlePersonUnsureReported => l10n.viFlagSinglePersonUnsure,
+    QualityFlagCode.lowLightUnsureReported => l10n.viFlagLowLightUnsure,
+    QualityFlagCode.notFullBodyReported => l10n.viFlagNotFullBody(clips),
+    QualityFlagCode.fullBodyUnsureReported => l10n.viFlagFullBodyUnsure(clips),
+    QualityFlagCode.notSinglePersonReported => l10n.viFlagNotSinglePerson(
+      clips,
+    ),
+    QualityFlagCode.singlePersonUnsureReported => l10n.viFlagSinglePersonUnsure(
+      clips,
+    ),
     QualityFlagCode.angleMismatchReported => l10n.viFlagAngleMismatch,
     QualityFlagCode.angleUnsureReported => l10n.viFlagAngleUnsure,
   };
@@ -113,6 +119,8 @@ class VideoTexts {
       ReadinessIssue.dominantFootMissing => l10n.viBlockerFoot,
       ReadinessIssue.angleAnswerMissing => l10n.viBlockerAngle,
       ReadinessIssue.checksRunning => l10n.viBlockerChecks,
+      ReadinessIssue.replacementUnresolved => l10n.viBlockerReplacement(clip),
+      ReadinessIssue.roleUnconfirmed => l10n.viBlockerRole(clip),
     };
   }
 }

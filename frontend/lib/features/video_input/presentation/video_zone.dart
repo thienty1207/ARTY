@@ -20,6 +20,69 @@ Future<void> chooseVideo(
   if (ok) actions.pick(role);
 }
 
+/// What to say when the last attempt to choose a video for [role] gave nothing. With a usable
+/// clip still in the slot it says so and offers both ways out; otherwise it can be dismissed.
+Widget? slotFailureNotice(
+  BuildContext context,
+  VideoRole role,
+  SlotState slot,
+  VideoTexts texts,
+  VideoInputActions actions,
+) {
+  final reason = slot.failure;
+  if (reason == null) return null;
+  final l10n = texts.l10n;
+  final kept = slot.clip != null && !slot.clip!.rejected;
+  if (!kept) {
+    return Notice(
+      tone: NoticeTone.error,
+      text: texts.rejection(reason),
+      onDismiss: () => actions.dismissFailure(role),
+      dismissLabel: l10n.viDismiss,
+    );
+  }
+  return Notice(
+    tone: NoticeTone.error,
+    text: '${texts.rejection(reason)} ${l10n.viReplaceKeptOld}',
+    // While another attempt is running there is nothing to decide yet.
+    actionLabel: slot.changing ? null : l10n.viTryAgain,
+    onAction: slot.changing ? null : () => chooseVideo(context, role, actions),
+    secondaryLabel: l10n.viKeepCurrent,
+    onSecondary: () => actions.dismissFailure(role),
+  );
+}
+
+/// A pick handed back after ARTY was closed: the user says which video it is, then confirms
+/// the rights for it. Nothing is assumed.
+Widget recoveredNotice(
+  BuildContext context,
+  VideoRole role, {
+  required bool otherSlotFree,
+  required VideoTexts texts,
+  required VideoInputActions actions,
+}) {
+  final l10n = texts.l10n;
+  Future<void> confirm(VideoRole target) async {
+    final ok = await showRightsSheet(context, target);
+    if (ok) actions.confirmRecovered(role, target);
+  }
+
+  String label(VideoRole r) => r == VideoRole.personal
+      ? l10n.viRecoveredPersonal
+      : l10n.viRecoveredReference;
+  final other = role == VideoRole.personal
+      ? VideoRole.reference
+      : VideoRole.personal;
+  return Notice(
+    tone: NoticeTone.warning,
+    text: l10n.viRecoveredText,
+    actionLabel: label(role),
+    onAction: () => confirm(role),
+    secondaryLabel: otherSlotFree ? label(other) : null,
+    onSecondary: otherSlotFree ? () => confirm(other) : null,
+  );
+}
+
 /// One large input zone: empty (a clear place to choose a video), busy, or holding a clip.
 /// It owns no logic; every decision comes from the state and every action goes out through
 /// [actions].
@@ -31,7 +94,11 @@ class VideoZone extends StatelessWidget {
     required this.limits,
     required this.texts,
     required this.actions,
+    this.otherSlotFree = false,
   });
+
+  /// Whether a recovered pick in this zone could also be moved to the other one.
+  final bool otherSlotFree;
 
   final VideoRole role;
   final SlotState slot;
@@ -50,14 +117,7 @@ class VideoZone extends StatelessWidget {
     // The failure belongs to this zone and is shown under the zone's own title, never above it:
     // the card keeps starting with the name of the video, so two cards side by side stay easy to
     // tell apart and the title does not jump down when an error appears.
-    final failure = slot.failure == null
-        ? null
-        : Notice(
-            tone: NoticeTone.error,
-            text: texts.rejection(slot.failure!),
-            onDismiss: () => actions.dismissFailure(role),
-            dismissLabel: l10n.viDismiss,
-          );
+    final failure = slotFailureNotice(context, role, slot, texts, actions);
     return Semantics(
       container: true,
       label: name,
@@ -106,6 +166,7 @@ class VideoZone extends StatelessWidget {
                 actions: actions,
                 name: name,
                 failure: failure,
+                otherSlotFree: otherSlotFree,
               ),
           ],
         ),
@@ -195,9 +256,11 @@ class _Filled extends StatelessWidget {
     required this.texts,
     required this.actions,
     required this.name,
+    required this.otherSlotFree,
     this.failure,
   });
 
+  final bool otherSlotFree;
   final VideoClip clip;
   final SlotState slot;
   final VideoInputLimits limits;
@@ -218,7 +281,14 @@ class _Filled extends StatelessWidget {
     final hasWarnings = clip
         .flags(limits)
         .any((f) => texts.flag(f.code) != null);
-    final status = clipStatus(context, clip, texts, hasWarnings: hasWarnings);
+    final status = clipStatus(
+      context,
+      clip,
+      texts,
+      hasWarnings: hasWarnings,
+      analyzing: slot.analyzing,
+      unresolved: slot.unresolvedReplacement,
+    );
     final orientation = meta.displayWidth == null
         ? null
         : (meta.isPortrait ? l10n.viPortrait : l10n.viLandscape);
@@ -280,6 +350,16 @@ class _Filled extends StatelessWidget {
           ],
         ),
         if (failure != null) ...[const SizedBox(height: Space.m), failure!],
+        if (clip.roleUnconfirmed) ...[
+          const SizedBox(height: Space.m),
+          recoveredNotice(
+            context,
+            clip.role,
+            otherSlotFree: otherSlotFree,
+            texts: texts,
+            actions: actions,
+          ),
+        ],
         for (final reason in clip.validation.rejections) ...[
           const SizedBox(height: Space.m),
           Notice(
@@ -297,12 +377,18 @@ class _Filled extends StatelessWidget {
               TextButton.icon(
                 onPressed: () => chooseVideo(context, clip.role, actions),
                 icon: const Icon(Icons.swap_horiz),
-                label: Text(l10n.viReplace),
+                label: Text(
+                  l10n.viReplace,
+                  semanticsLabel: l10n.viActionFor(l10n.viReplace, name),
+                ),
               ),
             TextButton.icon(
               onPressed: () => actions.remove(clip.role),
               icon: const Icon(Icons.delete_outline),
-              label: Text(l10n.viRemove),
+              label: Text(
+                l10n.viRemove,
+                semanticsLabel: l10n.viActionFor(l10n.viRemove, name),
+              ),
             ),
           ],
         ),

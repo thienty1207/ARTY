@@ -24,8 +24,8 @@ final RegExp _thumbnailName = RegExp(r'^thumb_[A-Za-z0-9-]+\.jpg$');
 /// path because of its age alone: the age only narrows which of ARTY's own thumbnails are
 /// leftovers of an earlier run.
 ///
-/// On the web the only resource is the object URL behind a picked file; it is revoked through
-/// [BlobUrlOwner], which refuses URLs ARTY did not adopt.
+/// On the web the resources are object URLs (the picked file and its preview frame); they are
+/// revoked through [BlobUrlOwner], which refuses URLs ARTY did not adopt.
 class ArtyClipFiles implements ClipFiles {
   const ArtyClipFiles({
     this.blobs,
@@ -51,6 +51,8 @@ class ArtyClipFiles implements ClipFiles {
   @override
   Future<void> release(VideoClip clip) async {
     if (kIsWeb) {
+      final picture = clip.thumbnail?.filePath;
+      if (picture != null) blobs?.release(picture);
       final media = clip.media;
       if (media != null) await releaseMedia(media);
       return;

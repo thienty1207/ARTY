@@ -26,8 +26,13 @@ enum Question { singlePerson, fullBody, lighting }
 ///    [CancelToken]. Removing or replacing a clip, withdrawing consent, a timeout and leaving the
 ///    screen cancel the token, and the adapter forwards that to the native worker, which stops
 ///    before it reads another frame. A result for a cancelled task is never used.
-///  * Brightness is measured only while processing consent is given; withdrawing consent cancels
-///    running measurements and discards finished ones.
+///  * Processing consent belongs to the pair of clips on screen. Adding, removing or replacing a
+///    clip withdraws it. Brightness is measured only with that consent and the rights
+///    acknowledgement; withdrawing consent cancels running measurements and discards finished
+///    ones.
+///  * A new video that cannot be read never removes the usable clip already in the slot. The
+///    slot keeps the reason until the user tries again or keeps the old clip, and nothing is
+///    prepared in between.
 ///  * Only files inside ARTY's temporary directory are ever deleted (see [ClipFiles]), and a file
 ///    that another held clip still points at is not deleted.
 ///  * The state is auto-disposed with the screen: leaving ends the session and cleans up.
@@ -99,6 +104,9 @@ class VideoInputController extends Notifier<VideoInputState> {
 
   // ---- reading ----
 
+  /// The limits this session judges by, fixed when it started.
+  VideoInputLimits get limits => _limits;
+
   /// Where the file of a clip is, for the next step in the same session. `null` when unknown.
   LocalMediaRef? mediaFor(String clipId) {
     for (final role in VideoRole.values) {
@@ -117,6 +125,7 @@ class VideoInputController extends Notifier<VideoInputState> {
     if (state.slot(role).activity != SlotActivity.idle) return;
     final generation = _bump(role);
     final rightsAt = _now();
+    final earlierFailure = state.slot(role).failure;
     _updateSlot(
       role,
       (s) => s.copyWith(activity: SlotActivity.picking, clearFailure: true),
@@ -135,7 +144,12 @@ class VideoInputController extends Notifier<VideoInputState> {
     }
     switch (outcome) {
       case PickCancelled():
-        _updateSlot(role, (s) => s.copyWith(activity: SlotActivity.idle));
+        // Cancelling changes nothing, including an earlier failure the user has not answered.
+        _updateSlot(
+          role,
+          (s) =>
+              s.copyWith(activity: SlotActivity.idle, failure: earlierFailure),
+        );
       case PickFailed(:final reason):
         _updateSlot(
           role,
@@ -148,7 +162,8 @@ class VideoInputController extends Notifier<VideoInputState> {
   }
 
   /// A pick that Android handed back after it had killed the activity. The role is not known
-  /// any more, so the file goes to the first empty slot, and the user must confirm the rights.
+  /// any more, so the file waits in the first empty slot, marked as unconfirmed, until the user
+  /// says which video it is and confirms the rights ([confirmRecovered]).
   Future<void> recoverLostPick() async {
     if (!_alive) return;
     Picked? picked;
@@ -180,6 +195,29 @@ class VideoInputController extends Notifier<VideoInputState> {
     await _admit(target, generation, picked.media, null);
   }
 
+  /// The user said which video a recovered pick is, and confirmed the rights for it. It moves
+  /// to that slot when that slot is free.
+  Future<void> confirmRecovered(VideoRole from, VideoRole to) async {
+    if (!_alive) return;
+    final clip = _held[from];
+    if (clip == null || !clip.roleUnconfirmed) return;
+    if (to != from) {
+      final target = state.slot(to);
+      if (target.clip != null || target.changing) return;
+      _bump(from);
+      _bump(to);
+      _dropClip(from);
+      _setSlot(from, const SlotState());
+    }
+    final confirmed = clip.copyWith(
+      role: to,
+      roleUnconfirmed: false,
+      rightsAcknowledgedAt: _now(),
+    );
+    _replaceClip(to, confirmed);
+    unawaited(_measureBrightness(to, confirmed));
+  }
+
   Future<void> _admit(
     VideoRole role,
     int generation,
@@ -203,10 +241,14 @@ class VideoInputController extends Notifier<VideoInputState> {
     final stale = !_alive || _generation[role] != generation;
     switch (outcome) {
       case ProbeCancelled():
+        // Cancelled but still current means the controller gave up on this file.
+        if (!stale && _held[role] != null) {
+          await _failSlot(role, generation, media, RejectionReason.unreadable);
+          break;
+        }
         await _releaseMedia(media);
         if (!stale) {
-          // Cancelled but still current: only the controller cancels a probe, and only when it
-          // gave up. Show the slot as free again rather than leave it "reading" forever.
+          // Show the slot as free again rather than leave it "reading" forever.
           _updateSlot(role, (s) => s.copyWith(activity: SlotActivity.idle));
         }
       case ProbeFailed(:final reason):
@@ -223,6 +265,7 @@ class VideoInputController extends Notifier<VideoInputState> {
           // kept: only what the screen needs to explain the result.
           media: validation.accepted ? media : null,
           rightsAcknowledgedAt: rightsAt,
+          roleUnconfirmed: rightsAt == null,
         );
         if (stale) {
           await _releaseClip(clip);
@@ -235,12 +278,11 @@ class VideoInputController extends Notifier<VideoInputState> {
         _setSlot(role, SlotState(clip: clip));
         if (!validation.accepted) await _releaseMedia(media);
         if (previous != null) await _releaseClip(previous);
-        unawaited(_measureBrightness(role, clip));
     }
   }
 
-  /// The chosen file cannot be used and no clip results from it. The old clip of the slot is not
-  /// shown any more, so its files go too.
+  /// The chosen file cannot be used and no clip results from it. A clip already in the slot
+  /// stays, with its answers and files; only the reason is added.
   Future<void> _failSlot(
     VideoRole role,
     int generation,
@@ -249,11 +291,10 @@ class VideoInputController extends Notifier<VideoInputState> {
   ) async {
     await _releaseMedia(media);
     if (!_alive || _generation[role] != generation) return;
-    _lumaTokens.remove(role)?.cancel();
-    final previous = _held[role];
-    _dropClip(role);
-    _setSlot(role, SlotState(failure: reason));
-    if (previous != null) await _releaseClip(previous);
+    _updateSlot(
+      role,
+      (s) => s.copyWith(activity: SlotActivity.idle, failure: reason),
+    );
   }
 
   Future<ProbeOutcome> _probeSafely(
@@ -300,8 +341,11 @@ class VideoInputController extends Notifier<VideoInputState> {
   void acknowledgeRights(VideoRole role) {
     if (!_alive) return;
     final clip = state.session.clipFor(role);
-    if (clip == null) return;
-    _replaceClip(role, clip.copyWith(rightsAcknowledgedAt: _now()));
+    // A recovered pick needs its role first ([confirmRecovered]).
+    if (clip == null || clip.roleUnconfirmed) return;
+    final confirmed = clip.copyWith(rightsAcknowledgedAt: _now());
+    _replaceClip(role, confirmed);
+    unawaited(_measureBrightness(role, confirmed));
   }
 
   void setAnswer(VideoRole role, Question question, Answer answer) {
@@ -340,21 +384,29 @@ class VideoInputController extends Notifier<VideoInputState> {
       }
       return;
     }
-    // Withdrawn: running work is cancelled at the platform, and what it produced goes.
+    _withdrawConsent();
+  }
+
+  /// Running work is cancelled at the platform, what it produced is erased, and consent and the
+  /// manifest go.
+  void _withdrawConsent() {
     for (final token in _lumaTokens.values) {
       token.cancel();
     }
     _lumaTokens.clear();
     _lumaClipIds.clear();
-    for (final role in VideoRole.values) {
-      final clip = state.session.clipFor(role);
-      if (clip != null) {
-        _putClip(role, clip.copyWith(clearMeasuredMeanLuma: true));
+    for (final entry in _held.entries.toList()) {
+      if (entry.value.measuredMeanLuma != null) {
+        _held[entry.key] = entry.value.copyWith(clearMeasuredMeanLuma: true);
       }
     }
-    _update(
-      (s) => s.copyWith(
-        session: s.session.copyWith(clearProcessingConsent: true),
+    _update((s) {
+      var session = s.session.copyWith(clearProcessingConsent: true);
+      for (final entry in _held.entries) {
+        session = session.withClip(entry.key, entry.value);
+      }
+      return s.copyWith(
+        session: session,
         personal: s.personal.copyWith(
           clip: _held[VideoRole.personal],
           analyzing: false,
@@ -363,8 +415,8 @@ class VideoInputController extends Notifier<VideoInputState> {
           clip: _held[VideoRole.reference],
           analyzing: false,
         ),
-      ),
-    );
+      );
+    });
   }
 
   void dismissFailure(VideoRole role) =>
@@ -384,6 +436,8 @@ class VideoInputController extends Notifier<VideoInputState> {
       _limits,
       now: _now(),
       checksRunning: state.checksRunning,
+      clipsChanging: state.clipsChanging,
+      unresolvedReplacements: state.unresolvedReplacements,
     );
     switch (assessment) {
       case SessionIncomplete():
@@ -403,6 +457,7 @@ class VideoInputController extends Notifier<VideoInputState> {
     final media = clip.media;
     if (!_alive ||
         state.session.processingConsentAt == null ||
+        clip.rightsAcknowledgedAt == null ||
         clip.rejected ||
         media == null ||
         clip.measuredMeanLuma != null) {
@@ -437,6 +492,8 @@ class VideoInputController extends Notifier<VideoInputState> {
     } on Object {
       luma = null;
     }
+    // Only a real share of full scale is a measurement; anything else stays unknown.
+    if (luma != null && !(luma >= 0 && luma <= 1)) luma = null;
     if (identical(_lumaTokens[role], token)) {
       _lumaTokens.remove(role);
       _lumaClipIds.remove(role);
@@ -486,7 +543,11 @@ class VideoInputController extends Notifier<VideoInputState> {
 
   VideoInputState _derive(VideoInputState s) => _withRejection(
     s.copyWith(
-      blockers: s.session.readiness(_limits, checksRunning: s.checksRunning),
+      blockers: s.session.readiness(
+        _limits,
+        checksRunning: s.checksRunning,
+        unresolvedReplacements: s.unresolvedReplacements,
+      ),
     ),
   );
 
@@ -558,7 +619,10 @@ class VideoInputController extends Notifier<VideoInputState> {
       _updateSlot(role, (_) => slot);
 
   /// Records the clip in the session and in [_held]. Passing `null` empties the slot's clip.
+  /// This is the one place a clip's identity changes, so it is where consent for the earlier
+  /// pair ends.
   void _putClip(VideoRole role, VideoClip? clip, {bool clearAngle = false}) {
+    if (_held[role]?.id != clip?.id) _withdrawConsent();
     if (clip == null) {
       _held.remove(role);
     } else {

@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:arty/core/theme/app_theme.dart';
 import 'package:arty/features/video_input/application/video_input_state.dart';
+import 'package:arty/features/video_input/data/flow_history_port.dart';
 import 'package:arty/features/video_input/domain/video_input_limits.dart';
 import 'package:arty/features/video_input/domain/video_manifest.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
@@ -9,6 +12,7 @@ import 'package:arty/features/video_input/presentation/review_step.dart';
 import 'package:arty/features/video_input/presentation/video_input_actions.dart';
 import 'package:arty/features/video_input/presentation/video_texts.dart';
 import 'package:arty/l10n/generated/app_localizations.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:arty/features/video_input/presentation/confirm_step.dart'
@@ -25,12 +29,16 @@ class VideoInputView extends StatefulWidget {
     required this.limits,
     required this.actions,
     this.initialStep = FlowStep.add,
+    this.history,
   });
 
   final VideoInputState state;
   final VideoInputLimits limits;
   final VideoInputActions actions;
   final FlowStep initialStep;
+
+  /// The browser history, when there is one.
+  final FlowHistory? history;
 
   /// Width from which the two clips sit side by side.
   static const double wideBreakpoint = 720;
@@ -72,13 +80,31 @@ class _VideoInputViewState extends State<VideoInputView> {
       }
       return;
     }
-    Scrollable.ensureVisible(
-      target,
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOutCubic,
-      alignmentPolicy: ready
-          ? ScrollPositionAlignmentPolicy.keepVisibleAtStart
-          : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    const duration = Duration(milliseconds: 250);
+    const curve = Curves.easeOutCubic;
+    if (ready) {
+      Scrollable.ensureVisible(
+        target,
+        duration: duration,
+        curve: curve,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+      return;
+    }
+    // "Still needed" ends the page. It stops [Space.l] above the bar instead of touching it;
+    // when the list is taller than the room, its start is shown and the rest scrolls.
+    final box = target.findRenderObject()!;
+    final viewport = RenderAbstractViewport.of(box);
+    final position = Scrollable.of(target).position;
+    final atBottom = viewport.getOffsetToReveal(box, 1).offset + Space.l;
+    final atTop = viewport.getOffsetToReveal(box, 0).offset;
+    final goal = atBottom > atTop
+        ? atTop
+        : position.pixels.clamp(atBottom, atTop);
+    position.animateTo(
+      math.min(math.max(goal, 0), position.maxScrollExtent),
+      duration: duration,
+      curve: curve,
     );
   }
 
@@ -97,11 +123,19 @@ class _VideoInputViewState extends State<VideoInputView> {
     (role) => s.slot(role).clip?.answers.complete ?? false,
   );
 
+  /// Nothing about the two clips is still open: no new video on its way, none that failed and
+  /// is waiting for a decision, no recovered one without a role.
+  bool _pairSettled(VideoInputState s) =>
+      s.unresolvedReplacements.isEmpty &&
+      VideoRole.values.every(
+        (role) => !(s.slot(role).clip?.roleUnconfirmed ?? false),
+      );
+
   /// The furthest step the facts allow. A step can only be shown when what it needs exists, so
   /// removing a clip sends the user back instead of leaving an empty screen.
   FlowStep _reachable(VideoInputState s) {
     if (!_bothUsable(s)) return FlowStep.add;
-    if (!_answersDone(s)) return FlowStep.review;
+    if (!_answersDone(s) || !_pairSettled(s)) return FlowStep.review;
     return FlowStep.confirm;
   }
 
@@ -110,7 +144,66 @@ class _VideoInputViewState extends State<VideoInputView> {
     return _step.index <= limit.index ? _step : limit;
   }
 
-  void _go(FlowStep step) => setState(() => _step = step);
+  void Function()? _stopListening;
+
+  /// The history depth being left, until the browser says where it went. A second Back that
+  /// arrives in between would walk two steps.
+  int? _leavingDepth;
+
+  @override
+  void initState() {
+    super.initState();
+    final history = widget.history;
+    if (history == null) return;
+    _stopListening = history.listen((index) {
+      if (!mounted) return;
+      _leavingDepth = null;
+      setState(
+        () =>
+            _step = FlowStep.values[index.clamp(0, FlowStep.values.length - 1)],
+      );
+    });
+    // A reload can land on the entry of a later step, but its session is gone.
+    if (history.depth > _step.index) history.go(_step.index - history.depth);
+  }
+
+  @override
+  void dispose() {
+    _stopListening?.call();
+    super.dispose();
+  }
+
+  /// Every move between steps goes through here, so the browser history stays in step: forward
+  /// adds an entry, backward walks the entries already added.
+  void _go(FlowStep step) {
+    final history = widget.history;
+    final from = _effective(widget.state);
+    if (history != null) {
+      if (step.index > from.index) {
+        history.push(step.index);
+      } else if (step.index < from.index && history.depth == from.index) {
+        if (_leavingDepth == history.depth) return;
+        _leavingDepth = history.depth;
+        history.go(step.index - from.index);
+        return; // the listener sets the step when the browser has moved
+      }
+    }
+    setState(() => _step = step);
+  }
+
+  String _addHelper(VideoInputState s, VideoTexts texts) {
+    final l10n = texts.l10n;
+    if (_anyRejected(s)) return l10n.viAddFixRejected;
+    if (_anyBusy(s)) return l10n.viReading;
+    if (s.unresolvedReplacements.isNotEmpty) return l10n.viFixReplacement;
+    final missing = [
+      for (final role in VideoRole.values)
+        if (s.slot(role).clip == null) role,
+    ];
+    return missing.length == 1
+        ? l10n.viAddNeedOne(texts.roleName(missing.single))
+        : l10n.viAddNeedBoth;
+  }
 
   @override
   void didUpdateWidget(VideoInputView oldWidget) {
@@ -119,7 +212,13 @@ class _VideoInputViewState extends State<VideoInputView> {
     // one that failed), the remembered step comes back down with the screen. Otherwise a new
     // clip would push the user forward again without a Continue press.
     final limit = _reachable(widget.state);
-    if (_step.index > limit.index) _step = limit;
+    if (_step.index > limit.index) {
+      _step = limit;
+      final history = widget.history;
+      if (history != null && history.depth > limit.index) {
+        history.go(limit.index - history.depth);
+      }
+    }
   }
 
   @override
@@ -168,16 +267,25 @@ class _VideoInputViewState extends State<VideoInputView> {
       state: state,
       texts: texts,
       canContinue: switch (step) {
-        FlowStep.add => _bothUsable(state) && !_anyBusy(state),
-        FlowStep.review => _bothUsable(state) && _answersDone(state),
+        FlowStep.add =>
+          _bothUsable(state) &&
+              !_anyBusy(state) &&
+              state.unresolvedReplacements.isEmpty,
+        FlowStep.review =>
+          _bothUsable(state) &&
+              !state.clipsChanging &&
+              _pairSettled(state) &&
+              _answersDone(state),
         FlowStep.confirm => !state.checksRunning,
       },
       helper: switch (step) {
-        FlowStep.add =>
-          _anyRejected(state)
-              ? l10n.viAddFixRejected
-              : (_anyBusy(state) ? l10n.viReading : l10n.viAddNeedBoth),
-        FlowStep.review => l10n.viReviewNeedAnswers,
+        FlowStep.add => _addHelper(state, texts),
+        FlowStep.review =>
+          state.clipsChanging
+              ? l10n.viReading
+              : (state.unresolvedReplacements.isNotEmpty
+                    ? l10n.viFixReplacement
+                    : l10n.viReviewNeedAnswers),
         FlowStep.confirm => l10n.viMeasuring,
       },
       onBack: step == FlowStep.add
@@ -195,9 +303,10 @@ class _VideoInputViewState extends State<VideoInputView> {
       pinned: !short,
     );
 
-    // Back (the system button, the app bar arrow, the browser) goes one step back inside the
-    // flow and keeps what was chosen; only from the first step does it leave the screen, which
-    // ends the session and releases its files. Nothing is saved for later.
+    // Back goes one step back inside the flow and keeps what was chosen; only from the first
+    // step does it leave the screen, which ends the session and releases its files. Nothing is
+    // saved for later. The system button and the app bar arrow arrive here; the browser's own
+    // buttons move through [VideoInputView.history].
     return PopScope(
       canPop: step == FlowStep.add,
       onPopInvokedWithResult: (didPop, _) {
@@ -216,6 +325,8 @@ class _VideoInputViewState extends State<VideoInputView> {
               ),
               Expanded(
                 child: SingleChildScrollView(
+                  // A new step starts at its top; editing within a step never scrolls.
+                  key: ValueKey(step),
                   padding: const EdgeInsets.fromLTRB(
                     Space.l,
                     Space.s,
@@ -291,7 +402,7 @@ class _StepHeader extends StatelessWidget {
       child: _ContentColumn(
         child: Semantics(
           container: true,
-          label: label,
+          label: '$label. ${texts.l10n.viSkillLabel}: $skill',
           child: ExcludeSemantics(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

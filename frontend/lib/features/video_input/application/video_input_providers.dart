@@ -4,6 +4,7 @@ import 'package:arty/features/video_input/application/video_ports.dart';
 import 'package:arty/features/video_input/data/arty_clip_files.dart';
 import 'package:arty/features/video_input/data/blob_revoke.dart';
 import 'package:arty/features/video_input/data/blob_url_owner.dart';
+import 'package:arty/features/video_input/data/flow_history.dart';
 import 'package:arty/features/video_input/data/image_picker_video_picker.dart';
 import 'package:arty/features/video_input/data/video_player_probe.dart';
 import 'package:arty/features/video_input/domain/video_input_limits.dart';
@@ -30,11 +31,16 @@ final blobUrlOwnerProvider = Provider<BlobUrlOwner>(
 final mediaProbeProvider = Provider<MediaProbe>(
   (ref) => !kIsWeb && defaultTargetPlatform == TargetPlatform.android
       ? AndroidMediaProbe()
-      : const VideoPlayerProbe(),
+      : VideoPlayerProbe(blobs: ref.read(blobUrlOwnerProvider)),
 );
 
 final clipFilesProvider = Provider<ClipFiles>(
   (ref) => ArtyClipFiles(blobs: ref.read(blobUrlOwnerProvider)),
+);
+
+/// The browser history of the flow; `null` outside the browser.
+final flowHistoryProvider = Provider<FlowHistory?>(
+  (ref) => createFlowHistory(),
 );
 
 typedef IdGenerator = String Function();

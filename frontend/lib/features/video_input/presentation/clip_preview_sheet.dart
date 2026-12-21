@@ -13,7 +13,10 @@ Future<void> showClipPreview(
   required String title,
 }) {
   final media = clip.media;
-  if (media == null) return Future.value();
+  // Nothing to play, or a second activation while the first sheet is already on its way.
+  if (media == null || !(ModalRoute.of(context)?.isCurrent ?? true)) {
+    return Future.value();
+  }
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -99,7 +102,12 @@ class _PreviewSheetState extends ConsumerState<_PreviewSheet>
                 ),
                 const Spacer(),
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
+                  // Once only: a second `pop` would close the screen under the sheet.
+                  onPressed: () {
+                    if (ModalRoute.of(context)?.isCurrent ?? false) {
+                      Navigator.of(context).pop();
+                    }
+                  },
                   child: Text(l10n.viClose),
                 ),
               ],

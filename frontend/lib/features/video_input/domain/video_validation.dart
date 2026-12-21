@@ -35,6 +35,7 @@ enum QualityFlagCode {
   frameRateUnknown,
   lowLightMeasured,
   lowLightReported,
+  lowLightUnsureReported,
   notFullBodyReported,
   fullBodyUnsureReported,
   notSinglePersonReported,

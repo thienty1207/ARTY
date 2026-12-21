@@ -54,6 +54,7 @@ class VideoClip {
     this.answers = const QualityAnswers(),
     this.rightsAcknowledgedAt,
     this.measuredMeanLuma,
+    this.roleUnconfirmed = false,
   });
 
   /// Opaque id. Carries no information about the file.
@@ -71,9 +72,22 @@ class VideoClip {
   /// Measured brightness, mean luma 0..1 over a few sampled frames; `null` = not measured.
   final double? measuredMeanLuma;
 
+  /// True for a pick the system handed back after it had killed ARTY: the file is real, but
+  /// which video it is meant to be is not known until the user says so. No manifest and no
+  /// analysis happen while this is set.
+  final bool roleUnconfirmed;
+
+  /// The verdict when the clip was admitted. Code that is given [VideoInputLimits] uses
+  /// [validationUnder] instead, so that it never mixes two sets of limits.
   bool get rejected => !validation.accepted;
 
+  /// The verdict of [limits] on this clip's metadata.
+  ValidationResult validationUnder(VideoInputLimits limits) =>
+      validateVideo(metadata, limits);
+
   VideoClip copyWith({
+    VideoRole? role,
+    bool? roleUnconfirmed,
     QualityAnswers? answers,
     double? measuredMeanLuma,
     bool clearMeasuredMeanLuma = false,
@@ -81,7 +95,8 @@ class VideoClip {
     bool clearMedia = false,
   }) => VideoClip(
     id: id,
-    role: role,
+    role: role ?? this.role,
+    roleUnconfirmed: roleUnconfirmed ?? this.roleUnconfirmed,
     metadata: metadata,
     validation: validation,
     thumbnail: thumbnail,
@@ -93,41 +108,60 @@ class VideoClip {
         : (measuredMeanLuma ?? this.measuredMeanLuma),
   );
 
-  /// Every statement about this clip's quality, each with its source.
-  List<QualityFlag> flags(VideoInputLimits limits) {
-    final result = <QualityFlag>[...validation.flags];
-    final luma = measuredMeanLuma;
-    if (luma != null && luma < limits.lowLightMeanLuma) {
-      result.add(
-        const QualityFlag(
-          QualityFlagCode.lowLightMeasured,
-          FlagSeverity.warning,
-          FlagSource.measured,
-        ),
-      );
-    }
-    void add(QualityFlagCode code) => result.add(
-      QualityFlag(code, FlagSeverity.warning, FlagSource.userReported),
+  /// Every statement about this clip's quality under [limits], each with its source.
+  List<QualityFlag> flags(VideoInputLimits limits) => clipQualityFlags(
+    metadata,
+    limits,
+    answers: answers,
+    measuredMeanLuma: measuredMeanLuma,
+  );
+}
+
+/// The one rule that turns facts about a clip into quality statements. The manifest writer and
+/// the manifest reader both use it, so a flag that the facts do not support cannot be written
+/// or read.
+List<QualityFlag> clipQualityFlags(
+  VideoMetadata metadata,
+  VideoInputLimits limits, {
+  required QualityAnswers answers,
+  double? measuredMeanLuma,
+}) {
+  final result = <QualityFlag>[...validateVideo(metadata, limits).flags];
+  if (measuredMeanLuma != null && measuredMeanLuma < limits.lowLightMeanLuma) {
+    result.add(
+      const QualityFlag(
+        QualityFlagCode.lowLightMeasured,
+        FlagSeverity.warning,
+        FlagSource.measured,
+      ),
     );
-    switch (answers.singlePerson) {
-      case Answer.no:
-        add(QualityFlagCode.notSinglePersonReported);
-      case Answer.unsure:
-        add(QualityFlagCode.singlePersonUnsureReported);
-      case Answer.yes || null:
-        break;
-    }
-    switch (answers.fullBody) {
-      case Answer.no:
-        add(QualityFlagCode.notFullBodyReported);
-      case Answer.unsure:
-        add(QualityFlagCode.fullBodyUnsureReported);
-      case Answer.yes || null:
-        break;
-    }
-    if (answers.lighting == Answer.no || answers.lighting == Answer.unsure) {
-      add(QualityFlagCode.lowLightReported);
-    }
-    return result;
   }
+  void add(QualityFlagCode code) => result.add(
+    QualityFlag(code, FlagSeverity.warning, FlagSource.userReported),
+  );
+  switch (answers.singlePerson) {
+    case Answer.no:
+      add(QualityFlagCode.notSinglePersonReported);
+    case Answer.unsure:
+      add(QualityFlagCode.singlePersonUnsureReported);
+    case Answer.yes || null:
+      break;
+  }
+  switch (answers.fullBody) {
+    case Answer.no:
+      add(QualityFlagCode.notFullBodyReported);
+    case Answer.unsure:
+      add(QualityFlagCode.fullBodyUnsureReported);
+    case Answer.yes || null:
+      break;
+  }
+  switch (answers.lighting) {
+    case Answer.no:
+      add(QualityFlagCode.lowLightReported);
+    case Answer.unsure:
+      add(QualityFlagCode.lowLightUnsureReported);
+    case Answer.yes || null:
+      break;
+  }
+  return result;
 }

@@ -13,10 +13,16 @@ GoRouter buildRouter({String initialLocation = '/'}) {
   return GoRouter(
     initialLocation: initialLocation,
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
       GoRoute(
-        path: '/analysis/new',
-        builder: (context, state) => const VideoInputScreen(),
+        path: '/',
+        builder: (context, state) => const HomeScreen(),
+        routes: [
+          // Below Home, so that an address opened directly still has a way back to it.
+          GoRoute(
+            path: 'analysis/new',
+            builder: (context, state) => const VideoInputScreen(),
+          ),
+        ],
       ),
       // Debug builds only; an empty list in release (see preview_entry.dart).
       ...previewRoutes(),

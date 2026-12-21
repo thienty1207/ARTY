@@ -42,18 +42,32 @@ class SessionRejected extends SessionAssessment {
 
 /// Decides what [session] amounts to right now. Pure: the controller, the UI and the tests all
 /// read the same answer.
+///
+///  * [checksRunning]: something is still being worked out, so nothing is `ready`. A brightness
+///    measurement alone does not change the verdict on a pair that is already refused.
+///  * [clipsChanging]: a picker is open or a file is being read, so the pair itself may be about
+///    to change. No verdict of either kind.
+///  * [unresolvedReplacements]: slots where a new video failed and the old one is still held.
 SessionAssessment assessSession(
   VideoInputSession session,
   VideoInputLimits limits, {
   required DateTime now,
   bool checksRunning = false,
+  bool clipsChanging = false,
+  Set<VideoRole> unresolvedReplacements = const {},
 }) {
-  final blockers = session.readiness(limits, checksRunning: checksRunning);
+  final blockers = session.readiness(
+    limits,
+    checksRunning: checksRunning || clipsChanging,
+    unresolvedReplacements: unresolvedReplacements,
+  );
+  if (clipsChanging) return SessionIncomplete(blockers);
   final personal = session.personal;
   final reference = session.reference;
   if (personal != null &&
       reference != null &&
-      (personal.rejected || reference.rejected)) {
+      (!personal.validationUnder(limits).accepted ||
+          !reference.validationUnder(limits).accepted)) {
     final manifest = VideoManifest.build(session, limits, now: now);
     if (manifest != null && manifest.status == ManifestStatus.rejected) {
       return SessionRejected(manifest);
@@ -89,17 +103,31 @@ class ManifestClip {
     this.measuredMeanLuma,
   });
 
-  factory ManifestClip.fromClip(VideoClip clip, VideoInputLimits limits) =>
-      ManifestClip(
-        clipId: clip.id,
-        role: clip.role,
-        rightsAcknowledgedAt: clip.rightsAcknowledgedAt,
-        metadata: clip.metadata,
-        rejections: clip.validation.rejections,
+  /// Describes [clip] as judged by [limits]. A brightness value is written only when the user
+  /// allowed analysis ([consented]) and the clip can be used at all.
+  factory ManifestClip.fromClip(
+    VideoClip clip,
+    VideoInputLimits limits, {
+    required bool consented,
+  }) {
+    final rejections = clip.validationUnder(limits).rejections;
+    final luma = consented && rejections.isEmpty ? clip.measuredMeanLuma : null;
+    return ManifestClip(
+      clipId: clip.id,
+      role: clip.role,
+      rightsAcknowledgedAt: clip.rightsAcknowledgedAt,
+      metadata: clip.metadata,
+      rejections: rejections,
+      answers: clip.answers,
+      flags: clipQualityFlags(
+        clip.metadata,
+        limits,
         answers: clip.answers,
-        flags: clip.flags(limits),
-        measuredMeanLuma: clip.measuredMeanLuma,
-      );
+        measuredMeanLuma: luma,
+      ),
+      measuredMeanLuma: luma,
+    );
+  }
 
   final String clipId;
   final VideoRole role;
@@ -173,8 +201,18 @@ class ManifestClip {
       );
     }
     final brightness = json['measured_brightness'];
+    double? meanLuma;
+    if (brightness != null) {
+      final measured = _asObj(brightness, 'measured_brightness');
+      meanLuma = _numOrNull(measured, 'mean_luma');
+      if (meanLuma == null || _str(measured, 'method') != kBrightnessMethod) {
+        throw const ManifestFormatException(
+          'measured_brightness needs a value and a known method',
+        );
+      }
+    }
     final answers = _obj(json, 'user_answers');
-    return ManifestClip(
+    final clip = ManifestClip(
       clipId: _str(json, 'clip_id'),
       role: role,
       rightsAcknowledgedAt: _timeOrNull(json, 'rights_acknowledged_at'),
@@ -211,10 +249,16 @@ class ManifestClip {
         for (final f in _list(json, 'quality_flags'))
           _flagFrom(_asObj(f, 'quality_flags')),
       ],
-      measuredMeanLuma: brightness == null
-          ? null
-          : _numOrNull(_asObj(brightness, 'measured_brightness'), 'mean_luma'),
+      measuredMeanLuma: meanLuma,
     );
+    // The displayed size is derived; a file that states another one contradicts itself.
+    if (_intOrNull(meta, 'display_width') != clip.metadata.displayWidth ||
+        _intOrNull(meta, 'display_height') != clip.metadata.displayHeight) {
+      throw const ManifestFormatException(
+        'display size does not match size and rotation',
+      );
+    }
+    return clip;
   }
 }
 
@@ -238,8 +282,10 @@ class VideoManifest {
   /// Builds the manifest of a finished session, or `null` while the user is still working.
   ///
   /// `ready` needs every condition of [VideoInputSession.readiness]. `rejected` is returned when
-  /// both clips exist and one of them failed validation, so the next step can see why. Anything
-  /// else (a missing answer, no consent yet) is not a manifest.
+  /// both clips exist and one of them fails [limits], so the next step can see why. Anything
+  /// else (a missing answer, no consent yet, a recovered pick whose role is not known) is not a
+  /// manifest. The result always passes [fromJson] with the same [limits]; a session that
+  /// cannot be written that way gives `null`.
   static VideoManifest? build(
     VideoInputSession session,
     VideoInputLimits limits, {
@@ -248,22 +294,39 @@ class VideoManifest {
     final personal = session.personal;
     final reference = session.reference;
     if (personal == null || reference == null) return null;
-    final anyRejected = personal.rejected || reference.rejected;
+    if (personal.roleUnconfirmed || reference.roleUnconfirmed) return null;
+    final anyRejected =
+        !personal.validationUnder(limits).accepted ||
+        !reference.validationUnder(limits).accepted;
     if (!anyRejected && !session.isReady(limits)) return null;
     final consent = session.processingConsentAt;
     final foot = session.dominantFoot;
     if (!anyRejected && (consent == null || foot == null)) return null;
-    return VideoManifest(
+    final manifest = VideoManifest(
       sessionId: session.sessionId,
       createdAt: now.toUtc(),
       status: anyRejected ? ManifestStatus.rejected : ManifestStatus.ready,
       skill: session.skill,
       dominantFoot: foot,
       processingConsentAt: consent,
-      personal: ManifestClip.fromClip(personal, limits),
-      reference: ManifestClip.fromClip(reference, limits),
+      personal: ManifestClip.fromClip(
+        personal,
+        limits,
+        consented: consent != null,
+      ),
+      reference: ManifestClip.fromClip(
+        reference,
+        limits,
+        consented: consent != null,
+      ),
       sessionFlags: session.sessionFlags(),
     );
+    try {
+      manifest._checkConsistency(limits);
+    } on ManifestFormatException {
+      return null;
+    }
+    return manifest;
   }
 
   final String sessionId;
@@ -304,7 +367,7 @@ class VideoManifest {
   }) {
     final version = json['schema_version'];
     if (version != kVideoManifestSchemaVersion) {
-      throw ManifestFormatException('unsupported schema_version $version');
+      throw const ManifestFormatException('unsupported schema_version');
     }
     final consent = _obj(json, 'processing_consent');
     final status = _enumOf(
@@ -355,11 +418,27 @@ class VideoManifest {
     return manifest;
   }
 
+  /// The one domain check, used when a manifest is built and when it is read.
   void _checkConsistency(VideoInputLimits limits) {
     if (skill != kSkillShootingBasic) {
-      throw ManifestFormatException('unsupported skill "$skill"');
+      // The value is not echoed: an edited file could put anything there.
+      throw const ManifestFormatException('unsupported skill');
     }
+    if (personal.role != VideoRole.personal ||
+        reference.role != VideoRole.reference) {
+      throw const ManifestFormatException('a clip is in the wrong role');
+    }
+    for (final id in [sessionId, personal.clipId, reference.clipId]) {
+      if (!_opaqueId.hasMatch(id)) {
+        throw const ManifestFormatException('an id is empty or not opaque');
+      }
+    }
+    if (personal.clipId == reference.clipId) {
+      throw const ManifestFormatException('both clips have the same clip_id');
+    }
+    _checkSessionFlags();
     for (final clip in [personal, reference]) {
+      _checkMeasurementAndFlags(clip, limits);
       // The written reasons must be exactly the set the metadata gives under [limits]: none
       // missing, none extra, none repeated. Order carries no meaning. Comparing only the length
       // and "every written reason is a valid one" let `[a, a]` stand in for `[a, b]`.
@@ -408,9 +487,59 @@ class VideoManifest {
         }
     }
   }
+
+  /// v1 does not store the camera angle answer itself, only the flag it produced. So the reader
+  /// can check the shape of the flag but not that the user really gave that answer.
+  void _checkSessionFlags() {
+    const angle = {
+      QualityFlagCode.angleMismatchReported,
+      QualityFlagCode.angleUnsureReported,
+    };
+    if (sessionFlags.length > 1 ||
+        sessionFlags.any(
+          (f) =>
+              !angle.contains(f.code) ||
+              f.severity != FlagSeverity.warning ||
+              f.source != FlagSource.userReported,
+        )) {
+      throw const ManifestFormatException('invalid session quality flags');
+    }
+  }
+
+  /// A brightness number exists only for a usable clip analysed with consent, and the written
+  /// flags are exactly the ones the facts give: none missing, extra, repeated or relabelled.
+  void _checkMeasurementAndFlags(ManifestClip clip, VideoInputLimits limits) {
+    final luma = clip.measuredMeanLuma;
+    if (luma != null) {
+      if (!luma.isFinite || luma < 0 || luma > 1) {
+        throw const ManifestFormatException('brightness is out of range');
+      }
+      if (processingConsentAt == null || !clip.accepted) {
+        throw const ManifestFormatException(
+          'brightness without consent or for a rejected clip',
+        );
+      }
+    }
+    final derived = clipQualityFlags(
+      clip.metadata,
+      limits,
+      answers: clip.answers,
+      measuredMeanLuma: luma,
+    ).toSet();
+    if (clip.flags.length != derived.length ||
+        !derived.containsAll(clip.flags) ||
+        clip.flags.toSet().length != clip.flags.length) {
+      throw const ManifestFormatException(
+        'a clip\'s quality flags do not match its facts',
+      );
+    }
+  }
 }
 
 // ---- helpers: strict reading, no coercion ----
+
+/// Ids are random and opaque: nothing that could be a file name or a path.
+final _opaqueId = RegExp(r'^[A-Za-z0-9-]{1,64}$');
 
 String _snake(String camel) =>
     camel.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}');
@@ -433,7 +562,7 @@ T _enumOf<T extends Enum>(List<T> values, String text, String what) {
   for (final v in values) {
     if (_snake(v.name) == text) return v;
   }
-  throw ManifestFormatException('unknown $what "$text"');
+  throw ManifestFormatException('unknown $what');
 }
 
 Map<String, Object?> _asObj(Object? v, String key) {

@@ -10,7 +10,11 @@ class VideoInputLimits {
     this.recommendedMinDurationMs = 10000,
     this.recommendedMaxDurationMs = 30000,
     this.lowLightMeanLuma = 0.12,
-  });
+  }) : assert(maxDurationMs > 0),
+       assert(maxSizeBytes > 0),
+       assert(recommendedMinDurationMs >= 0),
+       assert(recommendedMaxDurationMs >= recommendedMinDurationMs),
+       assert(lowLightMeanLuma >= 0 && lowLightMeanLuma <= 1);
 
   final int maxDurationMs;
   final int maxSizeBytes;

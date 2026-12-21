@@ -21,6 +21,13 @@ enum ReadinessIssue {
   fullBodyNotConfirmed,
   angleAnswerMissing,
   checksRunning,
+
+  /// A new video was asked for and could not be used; the previous one is still in place and
+  /// the user has not yet chosen between trying again and keeping it.
+  replacementUnresolved,
+
+  /// A recovered pick: the user has not yet said which video it is.
+  roleUnconfirmed,
 }
 
 class ReadinessBlocker {
@@ -98,6 +105,7 @@ class VideoInputSession {
   List<ReadinessBlocker> readiness(
     VideoInputLimits limits, {
     bool checksRunning = false,
+    Set<VideoRole> unresolvedReplacements = const {},
   }) {
     final blockers = <ReadinessBlocker>[];
     for (final role in VideoRole.values) {
@@ -106,11 +114,19 @@ class VideoInputSession {
         blockers.add(ReadinessBlocker(ReadinessIssue.clipMissing, role));
         continue;
       }
-      if (clip.rejected) {
+      if (!clip.validationUnder(limits).accepted) {
         blockers.add(ReadinessBlocker(ReadinessIssue.clipRejected, role));
         continue;
       }
-      if (clip.rightsAcknowledgedAt == null) {
+      if (unresolvedReplacements.contains(role)) {
+        blockers.add(
+          ReadinessBlocker(ReadinessIssue.replacementUnresolved, role),
+        );
+      }
+      if (clip.roleUnconfirmed) {
+        // Confirming the role goes through the rights sheet, so one action settles both.
+        blockers.add(ReadinessBlocker(ReadinessIssue.roleUnconfirmed, role));
+      } else if (clip.rightsAcknowledgedAt == null) {
         blockers.add(ReadinessBlocker(ReadinessIssue.rightsMissing, role));
       }
       if (!clip.answers.complete) {
