@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:arty/features/shell/home_data.dart';
 import 'package:arty/features/shell/promotion_carousel.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -155,6 +156,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('MATCH'), findsOneWidget);
   });
+  testWidgets('the pause control is a 48 x 48 target a keyboard can press', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpArty(tester);
+    final control = find.bySemanticsLabel('Pause promotions');
+    final size = tester.getSize(control);
+    expect(size.width, greaterThanOrEqualTo(48));
+    expect(size.height, greaterThanOrEqualTo(48));
+    // A tap near its edge counts, not only one on the dots.
+    final rect = tester.getRect(control);
+    await tester.tapAt(rect.topLeft + const Offset(4, 4));
+    await tester.pump();
+    expect(find.bySemanticsLabel('Resume promotions'), findsOneWidget);
+    Focus.of(tester.element(find.byIcon(Icons.play_arrow))).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(find.bySemanticsLabel('Pause promotions'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('recent result opens its detail and home returns to the top', (
     tester,
   ) async {

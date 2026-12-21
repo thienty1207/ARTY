@@ -21,9 +21,9 @@ void main() {
     test(
       'withdrawing consent mid-measurement cancels that task only',
       () async {
-        w.controller.setProcessingConsent(true);
         await pickClip(w, VideoRole.personal, 'a');
         await pickClip(w, VideoRole.reference, 'b');
+        w.controller.setProcessingConsent(true);
         await pumpEventQueue();
         expect(w.probe.brightnessTokens, hasLength(2));
         final personal = w.probe.brightnessTokens[0]!;
@@ -87,8 +87,8 @@ void main() {
     });
 
     test('removing a clip cancels its measurement', () async {
-      w.controller.setProcessingConsent(true);
       await pickClip(w, VideoRole.personal, 'a');
+      w.controller.setProcessingConsent(true);
       await pumpEventQueue();
       final token = w.probe.brightnessTokens.single!;
       await w.controller.remove(VideoRole.personal);
@@ -96,8 +96,8 @@ void main() {
     });
 
     test('replacing a clip cancels the measurement of the old one', () async {
-      w.controller.setProcessingConsent(true);
       await pickClip(w, VideoRole.personal, 'a');
+      w.controller.setProcessingConsent(true);
       await pumpEventQueue();
       final old = w.probe.brightnessTokens.single!;
       await pickClip(w, VideoRole.personal, 'b');
@@ -128,8 +128,9 @@ void main() {
     );
 
     test('leaving the screen cancels every running task', () async {
-      w.controller.setProcessingConsent(true);
       await pickClip(w, VideoRole.personal, 'a');
+      w.controller.setProcessingConsent(true);
+      await pumpEventQueue();
       final future = w.controller.pick(
         VideoRole.reference,
         rightsAcknowledged: true,
@@ -168,8 +169,8 @@ void main() {
     test('stops showing "measuring" and lets the user continue', () async {
       final slow = World(backstop: const Duration(milliseconds: 20));
       addTearDown(slow.dispose);
-      slow.controller.setProcessingConsent(true);
       await pickClip(slow, VideoRole.personal, 'a');
+      slow.controller.setProcessingConsent(true);
       // The native measurement never answers; the controller's backstop fires.
       await Future<void>.delayed(const Duration(milliseconds: 80));
       await pumpEventQueue();

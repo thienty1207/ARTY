@@ -126,20 +126,26 @@ void main() {
       },
     );
 
-    test('replacing a good clip with an unreadable file shows the failure, not the old clip', () async {
-      await pickClip(w, VideoRole.reference, 'a');
-      await pickClip(
-        w,
-        VideoRole.reference,
-        'b',
-        outcome: const ProbeFailed(RejectionReason.notAVideo),
-      );
-      expect(w.state.reference.clip, isNull);
-      expect(w.state.reference.failure, RejectionReason.notAVideo);
-      expect(w.files.releasedMedia, contains('/cache/b.mp4'));
-      // The good clip that was replaced is released too, not leaked.
-      expect(w.files.releasedClips, hasLength(1));
-    });
+    // Changed by Prompt 08 (B1): the old clip used to be dropped here.
+    test(
+      'replacing a good clip with an unreadable file keeps it and says why',
+      () async {
+        await pickClip(w, VideoRole.reference, 'a');
+        final kept = w.state.reference.clip!.id;
+        await pickClip(
+          w,
+          VideoRole.reference,
+          'b',
+          outcome: const ProbeFailed(RejectionReason.notAVideo),
+        );
+        expect(w.state.reference.clip!.id, kept);
+        expect(w.state.reference.failure, RejectionReason.notAVideo);
+        expect(w.state.reference.unresolvedReplacement, isTrue);
+        expect(w.files.releasedMedia, contains('/cache/b.mp4'));
+        expect(w.files.releasedMedia, isNot(contains('/cache/a.mp4')));
+        expect(w.files.releasedClips, isEmpty);
+      },
+    );
 
     test(
       'a clip over the limit is kept as a rejected clip with the reason',
@@ -281,12 +287,20 @@ void main() {
       },
     );
 
-    test('a clip chosen after consent is measured when it arrives', () async {
-      w.controller.setProcessingConsent(true);
-      await pickClip(w, VideoRole.reference, 'a');
-      await pumpEventQueue();
-      expect(w.probe.measured, ['/cache/a.mp4']);
-    });
+    // Changed by Prompt 08 (B5): consent used to carry over to a clip chosen later.
+    test(
+      'a clip chosen after consent is not measured until asked again',
+      () async {
+        w.controller.setProcessingConsent(true);
+        await pickClip(w, VideoRole.reference, 'a');
+        await pumpEventQueue();
+        expect(w.probe.measured, isEmpty);
+        expect(w.state.session.processingConsentAt, isNull);
+        w.controller.setProcessingConsent(true);
+        await pumpEventQueue();
+        expect(w.probe.measured, ['/cache/a.mp4']);
+      },
+    );
 
     test(
       'withdrawing consent discards a measurement that is still running',
@@ -393,7 +407,7 @@ void main() {
 
   group('rights and lost picks', () {
     test(
-      'rights can be confirmed after the fact for an existing clip',
+      'a recovered pick needs its role before its rights can be confirmed',
       () async {
         w.picker.lost = Picked(media('lost'));
         final recovery = w.controller.recoverLostPick();
@@ -404,9 +418,19 @@ void main() {
         expect(clip.rightsAcknowledgedAt, isNull);
         expect(
           w.state.blockers.map((b) => b.issue),
-          contains(ReadinessIssue.rightsMissing),
+          contains(ReadinessIssue.roleUnconfirmed),
         );
         w.controller.acknowledgeRights(VideoRole.personal);
+        expect(
+          w.state.personal.clip!.rightsAcknowledgedAt,
+          isNull,
+          reason: 'the role is still unknown',
+        );
+        await w.controller.confirmRecovered(
+          VideoRole.personal,
+          VideoRole.personal,
+        );
+        expect(w.state.personal.clip!.roleUnconfirmed, isFalse);
         expect(w.state.personal.clip!.rightsAcknowledgedAt, isNotNull);
       },
     );

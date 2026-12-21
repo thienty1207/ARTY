@@ -164,9 +164,10 @@ void main() {
   });
 
   test('the rejected manifest follows the clip: a later brightness result is reflected in it', () async {
-    w.controller.setProcessingConsent(true);
     await pickClip(w, VideoRole.personal, 'mine');
     await pickClip(w, VideoRole.reference, 'ref', outcome: tooLong());
+    w.controller.setProcessingConsent(true);
+    await pumpEventQueue();
     final before = w.state.manifest!;
     // Brightness of the usable clip arrives: the manifest now carries it, from a new clip value.
     for (final item in List.of(w.brightness)) {

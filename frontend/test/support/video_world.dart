@@ -99,9 +99,10 @@ Future<void> pickClip(
 
 /// Both clips chosen, answered, consent given, foot and angle set.
 Future<void> readyUp(World w, {double? luma}) async {
-  w.controller.setProcessingConsent(true);
   await pickClip(w, VideoRole.personal, 'mine');
   await pickClip(w, VideoRole.reference, 'ref');
+  // Consent belongs to the pair on screen (Prompt 08), so it is given after both are chosen.
+  w.controller.setProcessingConsent(true);
   await pumpEventQueue();
   for (final item in List.of(w.brightness)) {
     if (!item.$2.isCompleted) item.$2.complete(luma);
