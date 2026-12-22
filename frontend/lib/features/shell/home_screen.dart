@@ -1,13 +1,18 @@
 import 'package:arty/core/preview/preview_config.dart';
 import 'package:arty/core/theme/app_theme.dart';
 import 'package:arty/features/preview/preview_entry.dart';
+import 'package:arty/features/shell/analysis_row.dart';
+import 'package:arty/features/shell/app_bottom_navigation.dart';
+import 'package:arty/features/shell/app_sheet.dart';
+import 'package:arty/features/shell/app_tab.dart';
 import 'package:arty/features/shell/home_data.dart';
 import 'package:arty/features/shell/home_score.dart';
 import 'package:arty/features/shell/promotion_carousel.dart';
+import 'package:arty/features/shell/tab_reselect.dart';
 import 'package:arty/l10n/generated/app_localizations.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _title = TextStyle(
@@ -21,7 +26,6 @@ const _secondary = TextStyle(
   fontSize: 14,
   height: 1.3,
 );
-const _maxWidth = 510.0;
 const _wordmarkWeight = [
   Shadow(color: HomeColors.primary, offset: Offset(1.5, 0)),
   Shadow(color: HomeColors.primary, offset: Offset(-1.5, 0)),
@@ -39,60 +43,58 @@ class HomeScreen extends ConsumerWidget {
       child: Builder(
         builder: (context) {
           final t = AppLocalizations.of(context);
-          void analyze() => context.push('/analysis/new');
-          void unavailable(String title) => _sheet(
-            context,
-            title,
-            Text(t.homeNotAvailable, style: _secondary),
-          );
-          void profile() => unavailable(t.homeProfile);
-          return Scaffold(
-            backgroundColor: HomeColors.background,
-            bottomNavigationBar: _HomeNav(
-              onAnalyze: analyze,
-              onProfile: profile,
-              onTraining: () => unavailable(t.homeTraining),
-              onProgress: () {
-                final skill = data.value?.skill;
-                _sheet(
-                  context,
-                  t.homeProgress,
-                  skill == null ? Text(t.homeNoScore) : HomeScore(skill),
-                );
-              },
+          void analyze() => context.go(AppTab.analyze.path);
+          void profile() => context.go(AppTab.profile.path);
+          // Dark under the status bar whatever the phone's theme, so its icons are light.
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: systemOverlayFor(
+              Brightness.dark,
+              navigationBarColor: HomeColors.background,
             ),
-            body: SafeArea(
-              bottom: false,
-              child: SingleChildScrollView(
-                primary: true,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: _maxWidth),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _Header(avatar: data.value?.avatar, profile: profile),
-                          const SizedBox(height: 16),
-                          _AnalyzeButton(analyze),
-                          const SizedBox(height: 22),
-                          data.when(
-                            loading: () => const LinearProgressIndicator(
-                              color: HomeColors.lime,
-                            ),
-                            error: (_, _) => Column(
-                              children: [
-                                Text(t.homeFailed, style: _secondary),
-                                TextButton(
-                                  onPressed: () => ref.invalidate(homeProvider),
-                                  child: Text(t.stateRetry),
+            child: ScrollTopOnReselect(
+              tab: AppTab.home,
+              child: Scaffold(
+                backgroundColor: HomeColors.background,
+                body: SafeArea(
+                  bottom: false,
+                  child: SingleChildScrollView(
+                    primary: true,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: kMainMaxWidth,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _Header(
+                                avatar: data.value?.avatar,
+                                profile: profile,
+                              ),
+                              const SizedBox(height: 16),
+                              _AnalyzeButton(analyze),
+                              const SizedBox(height: 22),
+                              data.when(
+                                loading: () => const LinearProgressIndicator(
+                                  color: HomeColors.lime,
                                 ),
-                              ],
-                            ),
-                            data: (value) => _Overview(value),
+                                error: (_, _) => Column(
+                                  children: [
+                                    Text(t.homeFailed, style: _secondary),
+                                    TextButton(
+                                      onPressed: () =>
+                                          ref.invalidate(homeProvider),
+                                      child: Text(t.stateRetry),
+                                    ),
+                                  ],
+                                ),
+                                data: (value) => _Overview(value),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -119,6 +121,8 @@ class _Header extends StatelessWidget {
           child: Align(
             alignment: Alignment.centerLeft,
             child: GestureDetector(
+              // A developer's shortcut, not something to announce or to give a tap target.
+              excludeFromSemantics: true,
               onLongPress: kPreviewEnabled
                   ? () => showHomePreviewTools(context)
                   : null,
@@ -164,10 +168,11 @@ class _Header extends StatelessWidget {
         ),
         IconButton(
           tooltip: t.homeAlerts,
-          onPressed: () => _sheet(
+          onPressed: () => showAppSheet(
             context,
             t.homeAlerts,
-            Text(t.homeNoAlerts, style: _secondary),
+            sheetNote(t.homeNoAlerts, MainColors.dark),
+            colors: MainColors.dark,
           ),
           icon: const Icon(
             Icons.notifications_none_rounded,
@@ -247,35 +252,17 @@ class _Overview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    void details(AnalysisSummary row) {
-      _sheet(
-        context,
-        _name(t, row),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Thumbnail(row, play: false),
-            const SizedBox(height: 14),
-            ScoreValue(row.score),
-            Text(_date(t, row.time), style: _secondary),
-            if (data.demo) Text(t.homeDemo, style: _secondary),
-          ],
-        ),
-      );
-    }
-
-    void history() => _sheet(
+    void details(AnalysisSummary row) => showAnalysisDetails(
       context,
-      t.homeHistory,
-      Column(
-        children: [
-          for (final row in data.recent) _Result(row, () => details(row)),
-        ],
-      ),
+      row,
+      demo: data.demo,
+      colors: MainColors.dark,
     );
-    void promo(Promotion item) => _sheet(
+
+    void promo(Promotion item) => showAppSheet(
       context,
       '${item.title} ${item.highlight}',
+      colors: MainColors.dark,
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -312,7 +299,7 @@ class _Overview extends StatelessWidget {
             Semantics(header: true, child: Text(t.homeRecent, style: _title)),
             if (data.recent.isNotEmpty)
               TextButton(
-                onPressed: history,
+                onPressed: () => context.go(AppTab.progress.path),
                 style: TextButton.styleFrom(
                   foregroundColor: HomeColors.lime,
                   padding: const EdgeInsets.only(left: 8),
@@ -336,249 +323,9 @@ class _Overview extends StatelessWidget {
         for (final (index, row) in data.recent.take(2).indexed) ...[
           if (index > 0)
             const Divider(color: HomeColors.line, height: 1, thickness: 1),
-          _Result(row, () => details(row)),
+          AnalysisRow(row, onTap: () => details(row)),
         ],
       ],
-    );
-  }
-}
-
-String _name(AppLocalizations t, AnalysisSummary item) =>
-    switch (item.technique) {
-      Technique.shooting => t.homeShooting,
-      Technique.dribbling => t.homeDribbling,
-    };
-
-String _date(AppLocalizations t, DateTime time) {
-  final now = DateTime.now();
-  final day = DateUtils.isSameDay(time, now)
-      ? t.homeToday
-      : DateUtils.isSameDay(time, DateTime(now.year, now.month, now.day - 1))
-      ? t.homeYesterday
-      : DateFormat.MMMd(t.localeName).format(time);
-  return '$day, ${DateFormat.Hm(t.localeName).format(time)}';
-}
-
-class _Thumbnail extends StatelessWidget {
-  const _Thumbnail(this.row, {this.play = true});
-  final AnalysisSummary row;
-  final bool play;
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(12),
-    child: AspectRatio(
-      aspectRatio: 1.68,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            row.image,
-            fit: BoxFit.cover,
-            alignment: row.technique == Technique.dribbling
-                ? const Alignment(0, .04)
-                : const Alignment(0, .16),
-          ),
-          if (play)
-            Positioned(
-              right: 5,
-              bottom: 5,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: HomeColors.overlay,
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-                  child: Icon(
-                    Icons.play_arrow_rounded,
-                    color: HomeColors.primary,
-                    size: 20,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _Result extends StatelessWidget {
-  const _Result(this.row, this.open);
-  final AnalysisSummary row;
-  final VoidCallback open;
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    return InkWell(
-      onTap: open,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final compact =
-                box.maxWidth <
-                336 * MediaQuery.textScalerOf(context).scale(14) / 14;
-            return Row(
-              children: [
-                SizedBox(
-                  width: box.maxWidth * (compact ? .31 : .345),
-                  child: _Thumbnail(row),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_name(t, row), style: _title.copyWith(fontSize: 18)),
-                      const SizedBox(height: 4),
-                      Text(_date(t, row.time), style: _secondary),
-                      if (compact)
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: ScoreValue(row.score),
-                        ),
-                    ],
-                  ),
-                ),
-                if (!compact) ScoreValue(row.score),
-                const SizedBox(width: 5),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: HomeColors.primary,
-                  size: 23,
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-void _sheet(BuildContext context, String title, Widget body) {
-  showModalBottomSheet<void>(
-    context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
-    constraints: BoxConstraints(
-      maxWidth: _maxWidth,
-      maxHeight: MediaQuery.sizeOf(context).height * .85,
-    ),
-    backgroundColor: HomeColors.background,
-    builder: (context) => SafeArea(
-      top: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(title, style: _title)),
-                CloseButton(onPressed: () => Navigator.pop(context)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            body,
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _HomeNav extends StatelessWidget {
-  const _HomeNav({
-    required this.onAnalyze,
-    required this.onTraining,
-    required this.onProgress,
-    required this.onProfile,
-  });
-  final VoidCallback onAnalyze, onTraining, onProgress, onProfile;
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final tabs = [
-      (
-        Icons.home_outlined,
-        t.homeTab,
-        () {
-          final scroll = PrimaryScrollController.maybeOf(context);
-          if (scroll != null && scroll.hasClients) {
-            scroll.animateTo(
-              0,
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOut,
-            );
-          }
-        },
-      ),
-      (Icons.photo_camera_outlined, t.homeAnalyze, onAnalyze),
-      (Icons.fitness_center_rounded, t.homeTraining, onTraining),
-      (Icons.bar_chart_rounded, t.homeProgress, onProgress),
-      (Icons.person_outline_rounded, t.homeProfile, onProfile),
-    ];
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: HomeColors.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Align(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _maxWidth),
-            child: Row(
-              children: [
-                for (final (index, (icon, label, action)) in tabs.indexed)
-                  Expanded(
-                    child: Semantics(
-                      selected: index == 0,
-                      button: true,
-                      child: InkWell(
-                        onTap: action,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 10,
-                            horizontal: 2,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                icon,
-                                size: 27,
-                                color: index == 0
-                                    ? HomeColors.lime
-                                    : HomeColors.secondary,
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                label,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  height: 1.1,
-                                  fontWeight: FontWeight.w600,
-                                  color: index == 0
-                                      ? HomeColors.lime
-                                      : HomeColors.secondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

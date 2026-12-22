@@ -1,6 +1,7 @@
 import 'package:arty/core/theme/app_theme.dart';
 import 'package:arty/features/preview/preview_routes.dart';
 import 'package:arty/features/preview/preview_strings.dart';
+import 'package:arty/features/shell/app_tab.dart';
 import 'package:device_preview/device_preview.dart';
 import 'package:device_preview/presets.dart';
 import 'package:go_router/go_router.dart';
@@ -67,8 +68,10 @@ class _PreviewToolbarHostState extends State<PreviewToolbarHost> {
             listenable: widget.router.routerDelegate,
             builder: (context, _) {
               final route = widget.router.routerDelegate.currentConfiguration;
+              // Kept off the five main screens, so that they look as they ship; a long press on
+              // the Home wordmark opens the toolbar there.
               if (!_open &&
-                  route.uri.path == '/' &&
+                  AppTab.values.any((tab) => tab.path == route.uri.path) &&
                   route.matches.length == 1) {
                 return const SizedBox.shrink();
               }

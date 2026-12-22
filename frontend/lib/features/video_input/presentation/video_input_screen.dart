@@ -1,9 +1,11 @@
+import 'package:arty/features/shell/app_tab.dart';
 import 'package:arty/features/video_input/application/video_input_controller.dart';
 import 'package:arty/features/video_input/application/video_input_providers.dart';
 import 'package:arty/features/video_input/presentation/video_input_actions.dart';
 import 'package:arty/features/video_input/presentation/video_input_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Route `/analysis/new`. Works on its own: it needs no debug gallery, no backend and no
@@ -30,9 +32,12 @@ class _VideoInputScreenState extends ConsumerState<VideoInputScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(videoInputControllerProvider);
     final controller = ref.read(videoInputControllerProvider.notifier);
+    // Opened from a tab, Back returns there. Opened by its address alone, it leads to Analyze.
+    final alone = !(ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
     return VideoInputView(
       state: state,
       history: ref.watch(flowHistoryProvider),
+      onExit: alone ? () => context.go(AppTab.analyze.path) : null,
       limits: ref.watch(videoInputLimitsProvider),
       actions: VideoInputActions(
         pick: (role) => controller.pick(role, rightsAcknowledged: true),

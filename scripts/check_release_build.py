@@ -40,8 +40,13 @@ DEBUG_ONLY_MARKERS = (
     "device_preview",  # package name in assets and messages
     "preview-session",  # S002 synthetic Video Input session id (video_input_scenarios)
     "Video input (SPEC-002)",  # S002 gallery section
+    "Weak-foot finishing",  # sample training session
+    "Cone weave at pace",  # sample drill
+    "Sample Player",  # sample profile
+    "Central midfielder",  # sample profile position
 )
-POSITIVE_CONTROL = "Analyze technique"  # product string that must survive in release
+# Product strings that must survive in release: a bundle without them proves nothing.
+POSITIVE_CONTROLS = ("Analyze technique", "Compare with Idol", "Your training starts here")
 TEXT_SUFFIXES = {".js", ".html", ".json", ".map", ".txt", ".css", ".wasm"}
 
 
@@ -87,10 +92,8 @@ def main() -> int:
     print(
         f"release bundle: {len(release)} text files, {total} characters, from {args.release.name}"
     )
-    check(
-        bool(find(release, POSITIVE_CONTROL)),
-        f"positive control present in release: {POSITIVE_CONTROL!r}",
-    )
+    for control in POSITIVE_CONTROLS:
+        check(bool(find(release, control)), f"positive control present in release: {control!r}")
     for marker in DEBUG_ONLY_MARKERS:
         hits = find(release, marker)
         check(not hits, f"release has no {marker!r}" + (f" (found in {hits})" if hits else ""))

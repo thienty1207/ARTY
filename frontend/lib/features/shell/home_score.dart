@@ -6,9 +6,17 @@ import 'package:arty/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ScoreValue extends StatelessWidget {
-  const ScoreValue(this.score, {super.key, this.large = false});
+  const ScoreValue(
+    this.score, {
+    super.key,
+    this.large = false,
+    this.color = HomeColors.primary,
+    this.mutedColor = HomeColors.secondary,
+  });
   final int score;
   final bool large;
+  final Color color;
+  final Color mutedColor;
 
   @override
   Widget build(BuildContext context) => Text.rich(
@@ -17,12 +25,10 @@ class ScoreValue extends StatelessWidget {
         TextSpan(
           text: '$score',
           style: TextStyle(
-            color: HomeColors.primary,
+            color: color,
             fontWeight: FontWeight.w900,
             fontSize: large ? 60 : 29,
-            shadows: const [
-              Shadow(color: HomeColors.primary, offset: Offset(1, 0)),
-            ],
+            shadows: [Shadow(color: color, offset: const Offset(1, 0))],
             letterSpacing: large ? -2.4 : -.8,
             height: 1,
           ),
@@ -30,7 +36,7 @@ class ScoreValue extends StatelessWidget {
         TextSpan(
           text: ' /100',
           style: TextStyle(
-            color: HomeColors.secondary,
+            color: mutedColor,
             fontWeight: FontWeight.w500,
             fontSize: large ? 22 : 15,
             height: 1,
@@ -49,7 +55,6 @@ class HomeScore extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final delta = trend.delta;
     final summary = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -64,44 +69,10 @@ class HomeScore extends StatelessWidget {
         const SizedBox(height: 5),
         ScoreValue(trend.score, large: true),
         const SizedBox(height: 6),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 5,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  delta > 0
-                      ? Icons.north_east
-                      : delta < 0
-                      ? Icons.south_east
-                      : Icons.east,
-                  color: HomeColors.lime,
-                  size: 19,
-                ),
-                Text(
-                  delta > 0 ? '+$delta' : '$delta',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    color: HomeColors.lime,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              t.homeTrend,
-              style: const TextStyle(fontSize: 15, color: HomeColors.secondary),
-            ),
-          ],
-        ),
+        TrendDelta(trend),
       ],
     );
-    final chart = SizedBox(
-      height: 96,
-      child: CustomPaint(painter: _Sparkline(trend.values)),
-    );
+    final chart = SizedBox(height: 96, child: ScoreChart(trend.values));
     return LayoutBuilder(
       builder: (context, box) {
         final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
@@ -126,14 +97,89 @@ class HomeScore extends StatelessWidget {
   }
 }
 
-class _Sparkline extends CustomPainter {
-  _Sparkline(this.values);
+/// The change over the four weeks, with an arrow so that it does not rest on colour.
+class TrendDelta extends StatelessWidget {
+  const TrendDelta(
+    this.trend, {
+    super.key,
+    this.color = HomeColors.lime,
+    this.mutedColor = HomeColors.secondary,
+  });
+  final SkillTrend trend;
+  final Color color;
+  final Color mutedColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final delta = trend.delta;
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 5,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              delta > 0
+                  ? Icons.north_east
+                  : delta < 0
+                  ? Icons.south_east
+                  : Icons.east,
+              color: color,
+              size: 19,
+            ),
+            Text(
+              delta > 0 ? '+$delta' : '$delta',
+              style: TextStyle(
+                fontSize: 17,
+                color: color,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+        Text(
+          AppLocalizations.of(context).homeTrend,
+          style: TextStyle(fontSize: 15, color: mutedColor),
+        ),
+      ],
+    );
+  }
+}
+
+/// The four-week line. It fills the box it is given and reads out its first and last value.
+class ScoreChart extends StatelessWidget {
+  const ScoreChart(
+    this.values, {
+    super.key,
+    this.color = HomeColors.lime,
+    this.gridColor = HomeColors.line,
+  });
   final List<double> values;
+  final Color color;
+  final Color gridColor;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: AppLocalizations.of(context)
+        .progressChartLabel(values.first.round(), values.last.round()),
+    child: CustomPaint(
+      size: Size.infinite,
+      painter: _Sparkline(values, color, gridColor),
+    ),
+  );
+}
+
+class _Sparkline extends CustomPainter {
+  _Sparkline(this.values, this.color, this.gridColor);
+  final List<double> values;
+  final Color color;
+  final Color gridColor;
   @override
   void paint(Canvas canvas, Size size) {
     final floor = values.reduce(math.min);
     final span = values.reduce(math.max) - floor;
-    final grid = Paint()..color = HomeColors.line;
+    final grid = Paint()..color = gridColor;
     for (int j = 0; j < 4; j++) {
       final y = 4 + (size.height - 10) * j / 3;
       for (double x = 1; x < size.width - 6; x += 5) {
@@ -164,10 +210,7 @@ class _Sparkline extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            HomeColors.lime.withValues(alpha: .38),
-            HomeColors.lime.withValues(alpha: 0),
-          ],
+          colors: [color.withValues(alpha: .38), color.withValues(alpha: 0)],
         ).createShader(Offset.zero & size),
     );
     canvas.drawPath(
@@ -177,18 +220,19 @@ class _Sparkline extends CustomPainter {
         ..strokeWidth = 2.5
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = HomeColors.lime,
+        ..color = color,
     );
     canvas.drawCircle(
       end,
       6,
       Paint()
-        ..color = HomeColors.lime.withValues(alpha: .6)
+        ..color = color.withValues(alpha: .6)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
     );
-    canvas.drawCircle(end, 4, Paint()..color = HomeColors.lime);
+    canvas.drawCircle(end, 4, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_Sparkline old) => old.values != values;
+  bool shouldRepaint(_Sparkline old) =>
+      old.values != values || old.color != color || old.gridColor != gridColor;
 }
