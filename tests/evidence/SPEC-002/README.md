@@ -627,11 +627,12 @@ Chọn tới lúc hiện clip 2,1 s và 2,2 s; 100 MB 2,2 s; thay 12 lần 2,0�
 |---|---|---|
 | Đầu đợt (22/12) | 40,2 GB | 75,5 GB |
 | Sau emulator, build Android và kiểm cách ly Docker (emulator đã tắt) | 24,6 GB | 74,0 GB |
-| Sau `cleanup_disk.ps1 -PackageCaches -ProjectBuild` | 38,6 GB | 75,4 GB |
+| Sau phần dọn thường của `cleanup_disk.ps1 -PackageCaches -ProjectBuild` | 38,6 GB | 75,4 GB |
+| Sau khi nén `docker_data.vhdx` (23/12 00:51) | 41,5 GB | 75,4 GB |
 
 Đã dọn: build cache Docker (6,35 GB → 0), snapshot emulator (4,0 GB), cache Gradle 9.5.0 (1,6 GB; daemon do đợt này khởi động đã dừng bằng `gradlew --stop`), cache npm và uv, `frontend/build`. Không đụng volume có tên (`arty_db-data`, `arty_redis-data`), dữ liệu, fixture, bằng chứng hay Thùng rác; không dùng `down -v` hay `system prune --volumes`. Volume vô danh mồ côi: 0.
 
-Nén `docker_data.vhdx` (`-CompactDocker -AcceptDockerRestart`): **BLOCKED**, hộp thoại UAC chờ owner bấm. File còn 23,0 GB trong khi Docker dùng khoảng 14 GB.
+Nén `docker_data.vhdx` (`-CompactDocker -AcceptDockerRestart`): **đã chạy** sau khi hộp thoại UAC được chấp nhận; file 23,0 → 21,7 GB (image Docker còn khoảng 14 GB, nên chỉ thu lại được một phần). Docker Desktop và `arty-db-1` đã bật lại (healthy, `pg_isready` nhận kết nối); volume `arty_db-data`, `arty_redis-data` còn. Container tạm của MCP `postgres-arty-dev` mất theo lần khởi động lại, nên MCP đó ngắt trong phiên này. Hai file `arty_preview_8081.log*` trong Temp không xóa được vì một tiến trình preview có từ trước đang giữ.
 
 ### Giới hạn và việc còn mở
 
