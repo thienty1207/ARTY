@@ -73,9 +73,15 @@ The preview exists only in debug builds. Everything in `lib/features/preview/` i
 
 Only the web build is verified; APK and iOS builds are not part of CI yet (iOS needs macOS and signing). The Inter font is not bundled yet, so the default font is used. The toolbar button (debug only) covers a small part of the top-right corner of the screen.
 
+## Navigation
+
+Five tab roots share one bottom bar (`lib/features/shell/app_shell.dart`, go_router `StatefulShellRoute.indexedStack`): `/`, `/analyze`, `/training`, `/progress`, `/profile`. Feature screens are root routes above the shell, so they hide the bar and have Back. Training, Progress and Profile show empty or guest states in release and synthetic samples in debug only. See [ADR-026](../docs/DECISIONS.md#adr-026).
+
+`dart run tool/verify_runtime_validation.dart` checks that the configuration limits are still enforced with assertions off (as in a release build); CI runs it after the tests.
+
 ## Video Input (SPEC-002)
 
-Route `/analysis/new` (Home → **New analysis**). Everything runs on the device: no backend, no network, no upload.
+Route `/analysis/new` (Home → **Analyze** → **Compare with Idol**). Everything runs on the device: no backend, no network, no upload.
 
 - **Limits** (`lib/features/video_input/domain/video_input_limits.dart`, approved by the Owner): per clip, at most 60 000 ms and 100 000 000 bytes (both inclusive; over the limit is rejected), recommended 10–30 s (advice only), exactly two clips, skill `shooting_basic`.
 - **Sources**: existing videos chosen with the system picker (`image_picker`). No camera, microphone, URL or cloud import.

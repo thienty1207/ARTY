@@ -5,6 +5,8 @@
 **Traceability:** F51 (mã mở rộng theo [ADR-024](../DECISIONS.md#adr-024); không thuộc 50 F + 6 B của PDF gốc)<br>
 **Phụ thuộc:** [SPEC-005-EVIDENCE-FEEDBACK.md](SPEC-005-EVIDENCE-FEEDBACK.md); [SPEC-007-AUTH-PROFILE.md](SPEC-007-AUTH-PROFILE.md); [SPEC-009-ASYNC-ANALYSIS-JOBS.md](SPEC-009-ASYNC-ANALYSIS-JOBS.md); [SPEC-011-SCORING-HIGHLIGHTS.md](SPEC-011-SCORING-HIGHLIGHTS.md); [SPEC-012-HISTORY-PROGRESS.md](SPEC-012-HISTORY-PROGRESS.md)
 
+**Điểm vào giao diện (Prompt 09, [ADR-026](../DECISIONS.md#adr-026)):** tab **Training** mở màn nền: trạng thái rỗng dẫn tới Analyze ở release, buổi tập mẫu ở debug. Không sinh buổi tập, không lưu tiến độ.
+
 > Mọi nội dung dưới đây là **đặc tả đề xuất**. Owner đã duyệt phạm vi và hướng sản phẩm ([ADR-024](../DECISIONS.md#adr-024)); tên trường, endpoint, ngưỡng hiệu năng và UI chi tiết chỉ trở thành hợp đồng khi SPEC này được triển khai và nghiệm thu. Chưa có dòng mã nào được viết.
 
 ## 1. Mục tiêu và phạm vi

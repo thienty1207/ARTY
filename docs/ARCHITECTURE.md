@@ -66,6 +66,13 @@ SPEC-001 tạo Flutter Web debug runner để xem app trong Brave và qua LAN. D
 
 Runner mặc định dùng `web-server` tại port cố định, bind LAN, chỉ dùng fake adapters và dữ liệu synthetic. Mở từ cùng mạng nội bộ. Không expose qua Internet, không đưa production secrets hoặc dữ liệu thật vào preview. Flutter web-server mode có giới hạn debug. SPEC-001 phải kiểm chứng lệnh và Hot Reload trên Brave với Flutter SDK đã pin. Device Preview không chứng nhận camera, native plugin, codec, hiệu năng hoặc giao diện native. Gọi Device Preview với `enabled: kDebugMode` hoặc cấu hình tương đương. Production release không đăng ký toolbar/gallery và phải chứng minh simulation tắt bằng release smoke evidence.
 
+### App shell, điều hướng và vòng đời trạng thái (Prompt 09, [ADR-026](DECISIONS.md#adr-026))
+- **Định tuyến.** `go_router` `StatefulShellRoute.indexedStack` với năm nhánh `/`, `/analyze`, `/training`, `/progress`, `/profile`, mỗi nhánh một navigator. Thanh tab là một widget duy nhất của shell. Màn tính năng (`/analysis/new`) là route trên root navigator nên che cả shell. Router là nguồn duy nhất của "tab đang chọn"; không có `selectedIndex` thứ hai.
+- **Vòng đời.** Trạng thái tab (dữ liệu xem, vị trí cuộn) sống cùng shell. Trạng thái của một lượt việc (phiên Video Input, clip, consent, player, file tạm) sống trong route của luồng và được giải phóng khi route bị đóng; không tab nào giữ video. Khi sheet hoặc màn tính năng nằm trên, `TickerMode` của shell tắt.
+- **Lịch sử trình duyệt.** Địa chỉ do router quản lý; trong luồng video, mỗi bước là một mục lịch sử riêng để Back/Forward lùi đúng bước, không tạo lịch sử vô hạn. Forward không khôi phục phiên đã đóng.
+- **Dữ liệu mẫu.** Nhà cung cấp dữ liệu của Home, Training, Progress, Profile chỉ trả dữ liệu mẫu khi `kPreviewEnabled` (bản debug). Bản release hiển thị trạng thái rỗng/khách và `scripts/check_release_build.py` kiểm tra chuỗi mẫu không có trong bundle.
+- **Backend** không đổi.
+
 ## 4. Media flow — 100 user upload
 1. App tạo local manifest, preview, consent; PoC có thể hoàn toàn local. Cloud flow: auth → POST uploads với metadata/size/content type, quota reservation.
 2. Server tạo object key không đoán được, scoped owner; trả presigned PUT hoặc multipart URLs. App stream file tới R2, không qua API, lưu upload ID/parts/ETags vào Drift, retry/resume part còn thiếu. Không gửi raw frame/Base64 qua bridge; không public bucket.

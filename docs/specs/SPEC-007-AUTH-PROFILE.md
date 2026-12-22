@@ -5,6 +5,8 @@
 **Traceability:** F01, F02, F03, F04, F05, F06, F07, F08<br>
 **Phụ thuộc:** [SPEC-001-FOUNDATION.md](SPEC-001-FOUNDATION.md). [ADR-021](../DECISIONS.md#adr-021) đã chốt ARTY tự quản lý xác thực bằng FastAPI và PostgreSQL.
 
+**Điểm vào giao diện (Prompt 09, [ADR-026](../DECISIONS.md#adr-026)):** tab **Profile** (và avatar trên Home) mở màn Profile nền: khách ở release, hồ sơ mẫu ở debug. Đăng ký, đăng nhập và sửa hồ sơ của SPEC này chưa làm.
+
 ## 1. Mục tiêu và phạm vi
 Đăng ký bằng email và mật khẩu, xác minh email, đăng nhập, khôi phục tài khoản, quản lý phiên và cập nhật hồ sơ, sở thích, mục tiêu.
 

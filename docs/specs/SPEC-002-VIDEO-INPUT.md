@@ -36,7 +36,7 @@ Không có manifest khi: chưa có clip nào, chỉ một clip (hợp lệ hay b
 | Chủ đề | Quy tắc |
 |---|---|
 | Hủy chọn file | Không đổi gì: clip cũ, câu trả lời, consent và cả lỗi chưa được xử lý trước đó đều giữ nguyên |
-| Chọn lỗi khi đang có clip (từ chối quyền, picker lỗi, không đọc được, vượt dung lượng, hết thời gian) | Clip cũ **được giữ và nói rõ là vẫn đang dùng**; có nút thử lại và giữ clip hiện tại. Chưa chọn một trong hai thì không qua bước, không có manifest |
+| Chọn lỗi khi đang có clip (từ chối quyền, picker lỗi, không đọc được, vượt dung lượng, hết thời gian) | Clip cũ (dùng được hay đang bị từ chối) **được giữ và nói rõ là vẫn đang dùng**; có nút thử lại và giữ clip hiện tại. Chưa chọn một trong hai thì không qua bước và **không có manifest ở cả hai trạng thái**: việc chờ quyết định được ưu tiên trước mọi kết luận cặp, kể cả `rejected` (Prompt 09) |
 | File mới đọc được nhưng vi phạm giới hạn (ví dụ dài quá 60 giây) | Thay clip cũ và hiện là bị từ chối |
 | Đang mở picker hoặc đang đọc file | Không có kết luận `ready` hay `rejected`; không bấm tiếp được; kết quả đến muộn của file đã bỏ không ghi đè và file tạm được xóa |
 | Consent xử lý | Gắn với **đúng cặp clip trên màn hình**. Thêm, xóa hoặc thay clip thì rút consent, hủy đo, xóa số đo và thu hồi manifest. Chỉ đo khi clip đó đã xác nhận quyền **và** consent còn hiệu lực |
@@ -44,9 +44,12 @@ Không có manifest khi: chưa có clip nào, chỉ một clip (hợp lệ hay b
 | Pick được Android trả lại sau khi đóng app | Không tự gán vai trò, không tự xác nhận quyền. Người dùng chọn video đó là của mình hay tham chiếu rồi xác nhận quyền; trước đó không đo, không có manifest |
 | Trả lời "Chưa chắc" về ánh sáng | Ghi `low_light_unsure_reported` (cảnh báo, không chặn), khác `low_light_reported`. "Chưa chắc" không bao giờ thành "Có" hay "Không" |
 | Manifest | Một hàm domain sinh cờ cho cả ghi và đọc. Từ chối: id không mờ hoặc trùng; cờ không khớp dữ kiện (mã, mức, nguồn); độ sáng thiếu phương pháp, ngoài 0–1, không consent hoặc trên clip bị từ chối; kích thước hiển thị không khớp kích thước và góc xoay. Lỗi không lặp lại nội dung file |
-| Giới hạn tùy chỉnh | Kết luận được tính lại từ metadata bằng giới hạn đang dùng ở mọi nơi; giới hạn vô nghĩa (≤ 0, khoảng gợi ý ngược) bị chặn khi tạo cấu hình |
+| Giới hạn tùy chỉnh | Kết luận được tính lại từ metadata bằng giới hạn đang dùng ở mọi nơi; giới hạn vô nghĩa (≤ 0, khoảng gợi ý ngược, độ sáng ngoài 0–1 hoặc NaN) ném lỗi khi tạo ở **mọi chế độ build**, không dựa vào `assert` (Prompt 09) |
 | Thumbnail | Android: JPEG do native tạo. Web: một khung hình cạnh dài ≤ 320 px do trình duyệt cắt trong trang, sau object URL được thu hồi cùng clip; lỗi hoặc quá 10 giây thì dùng hình thay thế. Cắt thumbnail không phải phân tích nội dung và không tạo số đo |
-| Điều hướng | Back lùi đúng một bước (Confirm → Review → Add → Home) và giữ clip, câu trả lời. Mở thẳng `/analysis/new` vẫn có đường về Home. Tải lại trang thì mất phiên (không lưu nháp) và không hiện bước thiếu dữ liệu |
+| Điều hướng | Lối vào: Home → tab Analyze → `Compare with Idol` (luồng che thanh tab, [ADR-026](../DECISIONS.md#adr-026)). Back (app bar, hệ thống, trình duyệt) lùi đúng một bước (Confirm → Review → Add) và giữ clip, câu trả lời; từ Add về màn đã mở luồng. Mở thẳng `/analysis/new` thì Back về Analyze. Forward không khôi phục phiên đã đóng. Tải lại trang thì mất phiên (không lưu nháp) và không hiện bước thiếu dữ liệu |
+| Metadata không thể có (Prompt 09) | Góc xoay chỉ 0/90/180/270; fps hữu hạn và > 0; độ sâu bit > 0. Adapter nền tảng đổi giá trị sai thành "không biết" (không đoán); nếu vẫn tới domain thì clip bị từ chối (`metadataInvalid`) và manifest từ chối ghi/đọc ở cả hai trạng thái |
+| Thời gian trong manifest (Prompt 09) | Chỉ `YYYY-MM-DDTHH:MM:SS`, tùy chọn phần lẻ 1–6 chữ số, và `Z`; kiểm ngày theo tháng (kể cả năm nhuận), giờ, phút, giây. Không để `DateTime` tự cuộn ngày sai. Không áp thứ tự giữa các mốc (chưa có yêu cầu) |
+| Số đo trong manifest (Prompt 09) | Độ sáng chỉ được ghi khi có consent, **đã xác nhận quyền của đúng clip đó** và clip không bị từ chối, ở cả `ready` lẫn `rejected` |
 
 Áp dụng quy ước ID, version, error envelope, timestamp, ownership và quota tại [ARCHITECTURE](../ARCHITECTURE.md). API mới phải có OpenAPI; local engine phải có schema fixture. Không tạo endpoint công khai nếu chỉ cần module nội bộ.
 
@@ -63,7 +66,7 @@ Không có manifest khi: chưa có clip nào, chỉ một clip (hợp lệ hay b
 | S002-T02 | File giả video hoặc > giới hạn | Nhập video | Từ chối, không tạo job |
 | S002-T03 | Chưa đồng ý xử lý hoặc không đủ toàn thân | Bấm phân tích | Không upload khi thiếu consent; video thiếu dữ liệu có cảnh báo rõ |
 
-**Regression bắt buộc** (không thêm test ID mới): thay video bị hủy, lỗi, thành công và kết quả đến muộn cho cả hai vai trò; consent sau khi đổi cặp; manifest đọc lại đúng bản đã ghi và từ chối bản tự mâu thuẫn; biên của giới hạn mặc định và tùy chỉnh; ma trận Có/Không/Chưa chắc; Back (nút trên app, hệ thống, trình duyệt) và hai lần kích hoạt trước khung hình kế tiếp. Nằm ở `frontend/test/video_input/prompt08_*_test.dart`.
+**Regression bắt buộc** (không thêm test ID mới): thay video bị hủy, lỗi, thành công và kết quả đến muộn cho cả hai vai trò; consent sau khi đổi cặp; manifest đọc lại đúng bản đã ghi và từ chối bản tự mâu thuẫn; biên của giới hạn mặc định và tùy chỉnh; ma trận Có/Không/Chưa chắc; Back (nút trên app, hệ thống, trình duyệt) và hai lần kích hoạt trước khung hình kế tiếp; metadata không thể có, thời gian sai, giới hạn sai khi tắt assert, ưu tiên lần thay chưa quyết, quyền của số đo, giải phóng file tạm, lối vào từ tab Analyze, đích của Back và thanh tab ẩn trong luồng. Nằm ở `frontend/test/` (gồm `video_input/prompt09_*`, `navigation_test.dart`, `system_overlay_test.dart`), `frontend/tool/verify_runtime_validation.dart` và `frontend/integration_test/`.
 
 ## 5. Nghiệm thu và bàn giao
 - Nếu SPEC có thay đổi UI, cung cấp screenshots và hướng dẫn preview, rồi chờ owner duyệt trước DONE theo [UI-REVIEW](../UI-REVIEW.md).

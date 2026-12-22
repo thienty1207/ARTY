@@ -1,0 +1,157 @@
+# PROMPT 09 RED: new tests against baseline 8de1bdf (before any fix), 2026-12-22
+# flutter test test/video_input/prompt09_{domain,limits,replacement,ui}_test.dart
+00:00 +1 -3: test/video_input/prompt09_domain_test.dart: B1: the reader refuses metadata that cannot exist frame_rate_fps -5 [E]
+00:00 +1 -4: test/video_input/prompt09_domain_test.dart: B1: the reader refuses metadata that cannot exist frame_rate_fps 0 [E]
+00:00 +1 -5: test/video_input/prompt09_domain_test.dart: B1: the reader refuses metadata that cannot exist frame_rate_fps -0.5 [E]
+00:00 +2 -6: test/video_input/prompt09_domain_test.dart: B1: the reader refuses metadata that cannot exist bit_depth -5 [E]
+00:00 +2 -7: test/video_input/prompt09_domain_test.dart: B1: the reader refuses metadata that cannot exist bit_depth -1 [E]
+00:00 +2 -8: test/video_input/prompt09_domain_test.dart: B1: the reader refuses metadata that cannot exist bit_depth 0 [E]
+00:00 +2 -9: test/video_input/prompt09_limits_test.dart: maxDurationMs 0 is refused with a real error, not an assertion [E]
+00:00 +2 -10: test/video_input/prompt09_domain_test.dart: B1: the reader refuses metadata that cannot exist rotation_degrees -5 with a matching display size [E]
+00:00 +2 -11: test/video_input/prompt09_domain_test.dart: B1: the reader refuses metadata that cannot exist rotation_degrees 45 with a matching display size [E]
+00:00 +2 -12: test/video_input/prompt09_limits_test.dart: maxDurationMs -1 is refused with a real error, not an assertion [E]
+00:00 +2 -13: test/video_input/prompt09_domain_test.dart: B1: the reader refuses metadata that cannot exist rotation_degrees -90 with a matching display size [E]
+00:00 +2 -14: test/video_input/prompt09_limits_test.dart: maxSizeBytes 0 is refused with a real error, not an assertion [E]
+00:00 +2 -15: test/video_input/prompt09_domain_test.dart: B1: the reader refuses metadata that cannot exist rotation_degrees 360 with a matching display size [E]
+00:00 +2 -16: test/video_input/prompt09_limits_test.dart: maxSizeBytes -1 is refused with a real error, not an assertion [E]
+00:00 +2 -17: test/video_input/prompt09_domain_test.dart: B1: the reader refuses metadata that cannot exist rotation_degrees 1 with a matching display size [E]
+00:00 +4 -18: test/video_input/prompt09_limits_test.dart: recommendedMinDurationMs -1 is refused with a real error, not an assertion [E]
+00:00 +7 -19: test/video_input/prompt09_limits_test.dart: recommended maximum below minimum is refused with a real error, not an assertion [E]
+00:00 +11 -20: test/video_input/prompt09_limits_test.dart: lowLightMeanLuma -0.1 is refused with a real error, not an assertion [E]
+00:00 +13 -21: test/video_input/prompt09_limits_test.dart: lowLightMeanLuma 1.01 is refused with a real error, not an assertion [E]
+00:00 +17 -22: test/video_input/prompt09_limits_test.dart: lowLightMeanLuma NaN is refused with a real error, not an assertion [E]
+00:00 +21 -23: test/video_input/prompt09_limits_test.dart: lowLightMeanLuma infinite is refused with a real error, not an assertion [E]
+00:00 +26 -24: test/video_input/prompt09_domain_test.dart: B1: the same rules judge a clip, a session and a new manifest frame rate -5: rejected, never ready, never written [E]
+00:00 +26 -25: test/video_input/prompt09_domain_test.dart: B1: the same rules judge a clip, a session and a new manifest frame rate 0: rejected, never ready, never written [E]
+00:00 +26 -26: test/video_input/prompt09_domain_test.dart: B1: the same rules judge a clip, a session and a new manifest frame rate NaN: rejected, never ready, never written [E]
+00:00 +26 -27: test/video_input/prompt09_domain_test.dart: B1: the same rules judge a clip, a session and a new manifest frame rate infinite: rejected, never ready, never written [E]
+00:00 +26 -28: test/video_input/prompt09_domain_test.dart: B1: the same rules judge a clip, a session and a new manifest bit depth -5: rejected, never ready, never written [E]
+00:00 +26 -29: test/video_input/prompt09_domain_test.dart: B1: the same rules judge a clip, a session and a new manifest bit depth 0: rejected, never ready, never written [E]
+00:00 +26 -30: test/video_input/prompt09_domain_test.dart: B1: the same rules judge a clip, a session and a new manifest rotation -5: rejected, never ready, never written [E]
+00:00 +26 -31: test/video_input/prompt09_domain_test.dart: B1: the same rules judge a clip, a session and a new manifest rotation 45: rejected, never ready, never written [E]
+00:00 +27 -32: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-02-29T09:00:00Z" [E]
+00:00 +27 -33: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-02-31T09:00:00Z" [E]
+00:00 +27 -34: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-04-31T09:00:00Z" [E]
+00:00 +27 -35: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-00-10T09:00:00Z" [E]
+00:00 +27 -36: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-13-01T09:00:00Z" [E]
+00:00 +27 -37: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-12-00T09:00:00Z" [E]
+00:00 +27 -38: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-12-32T09:00:00Z" [E]
+00:00 +27 -39: test/video_input/prompt09_replacement_test.dart: your video fine, reference too long; replacing personal: the permission is denied [E]
+00:00 +27 -40: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-12-18T24:00:00Z" [E]
+00:00 +27 -41: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-12-18T25:00:00Z" [E]
+00:00 +27 -42: test/video_input/prompt09_replacement_test.dart: your video fine, reference too long; replacing personal: the picker throws [E]
+00:00 +27 -43: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-12-18T09:60:00Z" [E]
+00:00 +27 -44: test/video_input/prompt09_replacement_test.dart: your video fine, reference too long; replacing personal: the file is unreadable [E]
+00:00 +27 -45: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-12-18T09:00:60Z" [E]
+00:00 +29 -46: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-12-18 09:00:00Z" [E]
+00:00 +29 -47: test/video_input/prompt09_replacement_test.dart: your video fine, reference too long; replacing personal: the file is not a video [E]
+00:00 +29 -48: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "20261218T090000Z" [E]
+00:00 +29 -49: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-12-18T09:00Z" [E]
+00:00 +29 -50: test/video_input/prompt09_replacement_test.dart: your video fine, reference too long; replacing personal: the file is over 100 MB [E]
+00:00 +30 -51: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant created_at refuses "2026-12-18T09:00:00.1234567Z" [E]
+00:00 +31 -52: test/video_input/prompt09_replacement_test.dart: your video fine, reference too long; replacing reference: the permission is denied [E]
+00:00 +36 -53: test/video_input/prompt09_replacement_test.dart: your video fine, reference too long; replacing reference: the picker throws [E]
+00:00 +38 -54: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-02-29T09:00:00Z" [E]
+00:00 +38 -55: test/video_input/prompt09_replacement_test.dart: your video fine, reference too long; replacing reference: the file is unreadable [E]
+00:00 +38 -56: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-02-31T09:00:00Z" [E]
+00:00 +38 -58: test/video_input/prompt09_replacement_test.dart: your video fine, reference too long; replacing reference: the file is not a video [E]
+00:00 +38 -58: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-04-31T09:00:00Z" [E]
+00:00 +38 -59: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-00-10T09:00:00Z" [E]
+00:00 +38 -60: test/video_input/prompt09_replacement_test.dart: your video fine, reference too long; replacing reference: the file is over 100 MB [E]
+00:00 +38 -61: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-13-01T09:00:00Z" [E]
+00:00 +38 -62: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-12-00T09:00:00Z" [E]
+00:00 +38 -63: test/video_input/prompt09_replacement_test.dart: your video too long, reference fine; replacing personal: the permission is denied [E]
+00:00 +38 -64: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-12-32T09:00:00Z" [E]
+00:00 +38 -66: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-12-18T24:00:00Z" [E]
+00:00 +38 -66: test/video_input/prompt09_replacement_test.dart: your video too long, reference fine; replacing personal: the picker throws [E]
+00:00 +38 -67: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-12-18T25:00:00Z" [E]
+00:00 +38 -68: test/video_input/prompt09_replacement_test.dart: your video too long, reference fine; replacing personal: the file is unreadable [E]
+00:00 +38 -69: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-12-18T09:60:00Z" [E]
+00:00 +38 -70: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-12-18T09:00:60Z" [E]
+00:00 +39 -71: test/video_input/prompt09_replacement_test.dart: your video too long, reference fine; replacing personal: the file is not a video [E]
+00:00 +40 -72: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-12-18 09:00:00Z" [E]
+00:00 +40 -73: test/video_input/prompt09_replacement_test.dart: your video too long, reference fine; replacing personal: the file is over 100 MB [E]
+00:00 +40 -74: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "20261218T090000Z" [E]
+00:00 +40 -75: test/video_input/prompt09_replacement_test.dart: your video too long, reference fine; replacing reference: the permission is denied [E]
+00:00 +40 -76: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-12-18T09:00Z" [E]
+00:00 +41 -77: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant processing_consent.granted_at refuses "2026-12-18T09:00:00.1234567Z" [E]
+00:00 +42 -78: test/video_input/prompt09_replacement_test.dart: your video too long, reference fine; replacing reference: the picker throws [E]
+00:01 +47 -79: test/video_input/prompt09_replacement_test.dart: your video too long, reference fine; replacing reference: the file is unreadable [E]
+00:01 +49 -80: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-02-29T09:00:00Z" [E]
+00:01 +49 -81: test/video_input/prompt09_replacement_test.dart: your video too long, reference fine; replacing reference: the file is not a video [E]
+00:01 +49 -82: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-02-31T09:00:00Z" [E]
+00:01 +49 -83: test/video_input/prompt09_replacement_test.dart: your video too long, reference fine; replacing reference: the file is over 100 MB [E]
+00:01 +49 -84: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-04-31T09:00:00Z" [E]
+00:01 +49 -85: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-00-10T09:00:00Z" [E]
+00:01 +49 -86: test/video_input/prompt09_replacement_test.dart: both too long; replacing personal: the permission is denied [E]
+00:01 +49 -87: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-13-01T09:00:00Z" [E]
+00:01 +49 -88: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-12-00T09:00:00Z" [E]
+00:01 +49 -89: test/video_input/prompt09_replacement_test.dart: both too long; replacing personal: the picker throws [E]
+00:01 +49 -90: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-12-32T09:00:00Z" [E]
+00:01 +49 -92: test/video_input/prompt09_replacement_test.dart: both too long; replacing personal: the file is unreadable [E]
+00:01 +49 -92: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-12-18T24:00:00Z" [E]
+00:01 +49 -93: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-12-18T25:00:00Z" [E]
+00:01 +49 -94: test/video_input/prompt09_replacement_test.dart: both too long; replacing personal: the file is not a video [E]
+00:01 +49 -95: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-12-18T09:60:00Z" [E]
+00:01 +49 -96: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-12-18T09:00:60Z" [E]
+00:01 +49 -97: test/video_input/prompt09_replacement_test.dart: both too long; replacing personal: the file is over 100 MB [E]
+00:01 +51 -98: test/video_input/prompt09_replacement_test.dart: both too long; replacing reference: the permission is denied [E]
+00:01 +51 -99: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-12-18 09:00:00Z" [E]
+00:01 +51 -101: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "20261218T090000Z" [E]
+00:01 +51 -101: test/video_input/prompt09_replacement_test.dart: both too long; replacing reference: the picker throws [E]
+00:01 +51 -102: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-12-18T09:00Z" [E]
+00:01 +52 -103: test/video_input/prompt09_replacement_test.dart: both too long; replacing reference: the file is unreadable [E]
+00:01 +52 -104: test/video_input/prompt09_domain_test.dart: B2: a time must be a real UTC instant rights_acknowledged_at refuses "2026-12-18T09:00:00.1234567Z" [E]
+00:01 +56 -105: test/video_input/prompt09_replacement_test.dart: both too long; replacing reference: the file is not a video [E]
+00:01 +62 -106: test/video_input/prompt09_replacement_test.dart: both too long; replacing reference: the file is over 100 MB [E]
+00:01 +71 -107: test/video_input/prompt09_domain_test.dart: B5: a measurement needs consent and the rights of that clip the same pair without the rights of that clip is refused [E]
+00:01 +84 -108: test/video_input/prompt09_domain_test.dart: B5: a measurement needs consent and the rights of that clip the writer drops a measurement of a clip without rights [E]
+00:01 +87 -109: test/video_input/prompt09_replacement_test.dart: after the failure, with a refused reference a probe that never answers is a failure too [E]
+00:01 +87 -110: test/video_input/prompt09_replacement_test.dart: after the failure, with a refused reference cancelling the next attempt leaves it open [E]
+00:01 +87 -111: test/video_input/prompt09_replacement_test.dart: after the failure, with a refused reference a retry that fails leaves it open [E]
+00:01 +91 -112: test/video_input/prompt09_replacement_test.dart: after the failure, with a refused reference a late brightness result does not rebuild the verdict [E]
+00:01 +91 -113: test/video_input/prompt09_replacement_test.dart: after the failure, with a refused reference a question answered while undecided builds nothing [E]
+00:01 +91 -114: test/video_input/prompt09_replacement_test.dart: a recovered pick moved onto a slot with an old failure is not treated as an unfinished replacement [E]
+00:01 +91 -115: test/video_input/prompt09_replacement_test.dart: random sequences keep the rule (several seeds) [E]
+00:05 +91 -116: test/video_input/prompt09_ui_test.dart: a failed replacement of the refused video offers both ways out and drops the verdict [E]
+00:06 +91 -117: test/video_input/prompt09_ui_test.dart: a failed replacement of the good video also drops the verdict [E]
+00:06 +91 -117: Some tests failed.
+
+# flutter test test/video_input/prompt09_resources_test.dart
+00:00 +0 -1: a usable video answered just before Remove is released once [E]
+  Expected: <1>
+    Actual: <2>
+00:00 +0 -2: a usable video answered just before the screen is left [E]
+  Expected: <1>
+    Actual: <2>
+00:00 +7 -2: Some tests failed.
+
+# dart run tool/verify_runtime_validation.dart   (assertions off)
+assertions: OFF (release behaviour)
+FAIL  refused: maxDurationMs 0
+FAIL  refused: maxDurationMs -60000
+FAIL  refused: maxSizeBytes 0
+FAIL  refused: recommendedMinDurationMs -1
+FAIL  refused: recommended maximum below minimum
+FAIL  refused: lowLightMeanLuma -0.5
+FAIL  refused: lowLightMeanLuma 2
+FAIL  refused: lowLightMeanLuma NaN
+FAIL  refused: lowLightMeanLuma infinity
+PASS  accepted: defaults
+PASS  accepted: boundaries
+PASS  accepted: maximum below advice
+PASS  accepted: luma 1
+result: 9 FAILED
+exit 1
+
+# Found during visual review, after the first round (RED observed before each fix, 2026-12-22/23)
+# flutter test test/analyze_card_test.dart   (before the card fix)
+390x844 1.0x en: darkening behind the title Expected >= 0.55, Actual 0.237
+320x568 2.0x vi, 430x932 2.0x en, 844x390 2.0x vi: Actual 0.0
+844x390: card bottom 369.0, expected <= bar top 327.0
+932x430: card bottom 369.0, expected <= bar top 367.0
+00:03 +0 -6: Some tests failed.
+# flutter test test/video_input/prompt09_ui_test.dart   (before the footer fix)
+Expected: exactly one matching candidate
+  Actual: Found 0 widgets with text "Try again or keep the current video to continue."
+00:03 +1 -1: Some tests failed.

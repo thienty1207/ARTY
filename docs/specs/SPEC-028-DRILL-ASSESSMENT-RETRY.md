@@ -5,6 +5,8 @@
 **Traceability:** F52, F53, F54 (mã mở rộng theo [ADR-024](../DECISIONS.md#adr-024); không thuộc 50 F + 6 B của PDF gốc)<br>
 **Phụ thuộc:** [SPEC-002-VIDEO-INPUT.md](SPEC-002-VIDEO-INPUT.md); [SPEC-004-MOTION-COMPARISON.md](SPEC-004-MOTION-COMPARISON.md); [SPEC-005-EVIDENCE-FEEDBACK.md](SPEC-005-EVIDENCE-FEEDBACK.md); [SPEC-008-DIRECT-UPLOAD.md](SPEC-008-DIRECT-UPLOAD.md); [SPEC-009-ASYNC-ANALYSIS-JOBS.md](SPEC-009-ASYNC-ANALYSIS-JOBS.md); [SPEC-010-CAPTURE.md](SPEC-010-CAPTURE.md); [SPEC-011-SCORING-HIGHLIGHTS.md](SPEC-011-SCORING-HIGHLIGHTS.md); [SPEC-012-HISTORY-PROGRESS.md](SPEC-012-HISTORY-PROGRESS.md); [SPEC-027-TRAINING-SESSION.md](SPEC-027-TRAINING-SESSION.md)
 
+**Điểm vào giao diện (Prompt 09, [ADR-026](../DECISIONS.md#adr-026)):** tab **Training** mới chỉ có màn nền ([SPEC-027](SPEC-027-TRAINING-SESSION.md)). Nộp bài, đánh giá và thử lại của SPEC này chưa làm.
+
 > Mọi nội dung dưới đây là **đặc tả đề xuất**. Owner đã duyệt phạm vi và hướng sản phẩm ([ADR-024](../DECISIONS.md#adr-024)). Ngưỡng, rubric, hạn mức, giá và thời hạn lưu **chưa được duyệt** và không được suy ra từ đây. Chưa có dòng mã nào được viết.
 
 ## 1. Mục tiêu và phạm vi

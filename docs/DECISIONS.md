@@ -29,6 +29,7 @@
 | ADR-023 | Accepted | [S002 video input is local-first: Android native probe through Pigeon, `image_picker` + `video_player` + `path_provider`, per-clip limits, self-assessed body visibility](#adr-023) | Owner decision 18/12/2026 (Prompt 4). Nothing is uploaded in S002; the versioned local manifest is the input of S003. |
 | ADR-024 | Accepted (scope and direction); technical detail Proposed | [Core loop Analyze → Compare → Understand → Train → Retry → Improve: add S027 Training Session and S028 Drill Assessment & Retry to Phase 2; 26 → 28 SPEC; extension codes F51–F54](#adr-024) | Owner change request 18/12/2026 (Prompt 5). Extends ADR-002 without changing its 50 F + 6 B baseline or any SPEC code. Thresholds, quotas, pricing, retention and the drill catalog are NOT approved here. |
 | ADR-025 | Accepted (behaviour); names are implementation detail | [S002 hardening: consent belongs to the pair of clips, a failed replacement keeps the old clip and blocks, one manifest check for writing and reading](#adr-025) | Owner authorisation 21/12/2026 (Prompt 08). Narrows ADR-023; manifest stays v1. |
+| ADR-026 | Accepted (navigation behaviour); names are implementation detail | [Persistent five-tab shell with full-screen feature routes; Analyze landing is the entry to the two-clip flow](#adr-026) | Owner authorisation 22/12/2026 (Prompt 09). Unknown stays unknown: no account, score or session is invented. SPEC statuses unchanged. |
 
 ## ADR-004 — MVP backend review
 
@@ -171,6 +172,29 @@ The modes above add no code: Compare with Idol is F27/F28/F31 (S004, S006), Anal
 **Trigger to revisit.** S003 persists or uploads a manifest (then a version bump and an explicit compatibility rule are required), or cloud consent is introduced (a separate consent, not this one).
 
 **Supersedes.** Nothing; narrows the consent and manifest clauses of ADR-023.
+
+## ADR-026
+
+**Accepted · 22/12/2026 · Owner authorisation: Prompt 09 (navigation architecture and the five main screens). Related: S001 (app shell), S002 (entry and Back), later S007, S012, S027, S028.** The Owner approved the behaviour below. Widget, provider and file names are implementation choices. No SPEC changes status.
+
+**Context.** Home was the only screen with a bottom bar: Training and Profile opened "not available" sheets, Analyze pushed the two-clip flow directly, and there was no place for further destinations without copying the bar. The status bar icons followed the phone theme, so they were black over the dark Home of a phone in Light mode.
+
+**Options considered.** (1) Copy the bar into each screen with a global selected index: two sources of truth for the current tab. (2) One Scaffold with an `IndexedStack` beside the router: addresses, deep links and browser history would not describe the tab. (3) A new navigation package: a dependency for something go_router already does. (4) go_router `StatefulShellRoute.indexedStack`, with feature screens as routes on the root navigator.
+
+**Decision.** Option (4).
+- Five branches: `/`, `/analyze`, `/training`, `/progress`, `/profile`. The router alone decides which tab is current; tapping the active tab only sends a "scroll to top" event.
+- Feature screens cover the shell and its bar. `/analysis/new` keeps its address and is opened from the `Compare with Idol` card of the Analyze tab. Back from its first step returns to the screen that opened it, or to Analyze when the address was opened directly. Android Back at a tab root other than Home goes to Home; at Home the system leaves the app.
+- While a sheet or a feature screen is on top, the tabs do not animate.
+- Training, Progress and Profile are foundation screens: production shows an honest empty or guest state; sample data exists only when the debug preview is enabled.
+- The status and navigation bar icons are set per screen from the background actually behind them.
+
+**Consequences.** Each tab keeps its screen and scroll position while the app runs; no tab keeps a video, a player or a session: those live inside the flow route and are released when it is popped. Deep links now include the four new paths. No new dependency, no backend or stored-data change. Home looks the same apart from its bar now belonging to the shell.
+
+**Validation / rollback.** `frontend/test/navigation_test.dart`, `responsive_tabs_test.dart`, `system_overlay_test.dart`, `analyze_card_test.dart`, browser and emulator runs in [the S002 report](../tests/evidence/SPEC-002/README.md#prompt-09--core-fixes--navigation-foundation). Rollback: revert the Prompt 09 shell commits; nothing stored depends on them.
+
+**Trigger to revisit.** A detail screen that must live inside a tab (a nested stack), or deep links to single results (S012, S027).
+
+**Supersedes.** Nothing; ADR-023, ADR-024 and ADR-025 stand.
 
 ## Superseded options
 - V1 TypeScript-first Svelte/Hono/Bun web-first → mobile Flutter, FastAPI V3.

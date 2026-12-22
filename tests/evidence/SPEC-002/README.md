@@ -153,7 +153,6 @@ Một lượt `code-review` mức high trên toàn bộ diff `3dba155..HEAD` (m�
 
 CI: run `50326940283` (commit `6e75f9f`) đỏ chỉ ở Ruff của script mới `check_docs_consistency.py` (job Flutter xanh); sửa ở `8729576`, run [`50327863236`](https://github.com/thienty1207/ARTY/actions/runs/50327863236) **success** cả ba job. CI không build APK và không chạy test trên thiết bị; hai việc đó chỉ có bằng chứng cục bộ ở trên.
 
-<!-- flutter-test-latest: 660 PASS, 1 SKIP -->
 <a name="home-20261220"></a>
 ## Home · 20/12/2026
 
@@ -518,3 +517,157 @@ Ngoài Git, không chứa dữ liệu cần giữ: thư mục tạm của phiên
 `cleanup_disk.ps1 -ReportOnly`, rồi `cleanup_disk.ps1 -ProjectBuild`: snapshot emulator (4 GB), cache Gradle (1,9 GB), `frontend/build` (2,1 GB), rác ARTY trong `%TEMP%`; script báo +9,1 GB. Phần còn lại là thư mục tạm của phiên. Daemon Gradle, Kotlin, emulator, server và app đối chứng do phiên này mở đã dừng trước. Hai file `arty_preview_8081.log*` đang bị một preview không do phiên này mở giữ nên để nguyên. Không chạy `-CompactDocker` (C trên 30 GB; VHDX 21,6 GB so với khoảng 19 GB Docker đang dùng). Volume có tên, container và dữ liệu PostgreSQL/Redis không bị đụng.
 
 Commit, push và CI: xem [dòng bàn giao](../../../docs/STATUS.md#claude-prompt08-20261221).
+
+<a name="prompt-09"></a>
+## Prompt 09 — Core Fixes & Navigation Foundation
+
+22–23/12/2026 · Claude Code · SPEC-002 vẫn `IN_REVIEW`, UI `PENDING OWNER REVIEW`. SPEC-001 `DONE`, SPEC-003/027/028 `PLANNED`. Không làm AI, chấm điểm, tập luyện thật, đăng nhập, upload, billing hay deploy.
+
+**Nền:** `8de1bdf18dbb704c150d5bb328333c0c8dc39a56`, cây sạch, HEAD = `origin/main`, `flutter test` 660 PASS + 1 SKIP. **Môi trường:** Windows 11 (10.0.26300), Flutter 3.50.3, Dart 3.14.3, Chromium qua playwright-cli, Android Emulator `Medium_Phone_API_37.0` (API 37, x86_64, `-no-snapshot-save`). `flutter doctor -v`: Android toolchain đạt; Chrome không có (web chạy bằng Chromium của Playwright và Edge); Visual Studio có cảnh báo (không liên quan).
+
+### Phát hiện của Codex và lỗi đã sửa
+
+Thứ tự làm: sửa B1–B6 và chạy cổng chất lượng trước, rồi mới làm giao diện. RED trên mã nền nằm ở [prompt09-red.txt](logs/prompt09-red.txt) (117 test domain/controller/UI đỏ, 2 test tài nguyên đỏ, công cụ kiểm giới hạn khi tắt assert đỏ 9 mục).
+
+| ID | Tái hiện | Nguyên nhân | Sửa | Test |
+|---|---|---|---|---|
+| B1 | Manifest `frame_rate_fps`, `bit_depth`, `rotation` = -5 được đọc là `ready` | Chỉ kiểm thời lượng/dung lượng; adapter chuyển thẳng giá trị nền tảng | Adapter đổi giá trị vô lý thành "không biết"; domain từ chối `metadataInvalid`; manifest từ chối ghi/đọc | `prompt09_domain_test`, `android_media_probe_test` |
+| B2 | Consent `2026-02-31`, `25:00` được chấp nhận | `DateTime.tryParse` tự cuộn ngày sai | Mẫu chặt `YYYY-MM-DDTHH:MM:SS[.f]Z` và kiểm từng khoảng | `prompt09_domain_test` |
+| B3 | Giới hạn vô nghĩa đi qua trong release | Chỉ `assert`, bị bỏ ở release | Factory ném `ArgumentError`; hằng `defaults`; `tool/verify_runtime_validation.dart` chạy trong CI khi tắt assert | `prompt09_limits_test`, công cụ CI |
+| B4 | Lần thay chưa quyết vẫn tạo manifest `rejected` | Nhánh từ chối được xét trước; clip bị từ chối bị loại khỏi "chờ quyết định" | Chờ quyết định trả `SessionIncomplete` trước mọi phán quyết; vùng clip bị từ chối cũng có Thử lại/Giữ; dòng chân trang theo cùng ưu tiên (sót, thấy khi xem ảnh) | `prompt09_replacement_test`, `prompt09_ui_test` |
+| B5 | Manifest `rejected` chứa độ sáng của clip chưa xác nhận quyền | Ghi/đọc chỉ xét consent và trạng thái | Cần thêm quyền của đúng clip | `prompt09_domain_test` |
+| B6 | Rà vòng đời bất đồng bộ | Đường "kết quả cũ" giải phóng media hai lần; chuyển vai trò pick khôi phục để lại lỗi cũ trên ô đích | Giải phóng đúng một lần; đặt lại ô đích | `prompt09_resources_test`, `android_media_probe_test` |
+| C1 | Đồng hồ/icon đen trên Home tối khi máy để Light | `MaterialApp` đặt overlay theo theme, không theo nền thật | `systemOverlayFor` + `AnnotatedRegion` theo từng màn | `system_overlay_test`; [ảnh release trên emulator](ui/prompt-09/android/) |
+| C4 | Cổng chất lượng trước khi làm UI | — | analyze sạch, 876 PASS + 1 SKIP, công cụ kiểm giới hạn đạt khi bật và tắt assert | — |
+
+**Lỗi do chính đợt này tạo ra, đã sửa trước commit:** nhãn thanh tab gãy giữa từ ở 320 px chữ 2× (test responsive); wordmark mở công cụ debug lộ vùng chạm 36 px (test tap target); thẻ Compare with Idol để chữ trắng trên nền trời sáng khi chữ to, và bị thanh tab che ở màn ngang (xem ảnh; test `analyze_card_test` RED rồi GREEN). **Có từ trước, chưa sửa:** `assets/home/shooting.jpg` (ảnh tạo bằng AI, chỉ hiện ở dữ liệu mẫu) có hình giống logo swoosh trên giày; nên thay trước khi dùng công khai.
+
+**Test cũ phải sửa vì yêu cầu điều hướng đổi** (không xóa, không bỏ qua): lối vào luồng video đi qua Analyze (`openVideoInput`); Back bước đầu về Analyze thay vì Home; `See all`/avatar mở tab thay vì sheet; `const VideoInputLimits()` → `VideoInputLimits.defaults`; một test giới hạn vô nghĩa đổi sang `throwsArgumentError`.
+
+### Kiến trúc điều hướng ([ADR-026](../../../docs/DECISIONS.md#adr-026))
+
+```text
+root navigator
+├─ StatefulShellRoute.indexedStack  → AppShell (một thanh tab)
+│   ├─ /          Home      (navigator riêng)
+│   ├─ /analyze   Analyze
+│   ├─ /training  Training
+│   ├─ /progress  Progress
+│   └─ /profile   Profile
+├─ /analysis/new  Video input (che cả shell, không có thanh tab)
+└─ /__preview/…   chỉ debug
+```
+
+- Router là nguồn duy nhất của tab đang chọn; chạm lại tab chỉ phát sự kiện "cuộn về đầu" (`tabReselectProvider`), tắt hoạt ảnh khi reduce motion.
+- Mỗi tab giữ cây màn hình và vị trí cuộn. Phiên video, clip, consent, player, file tạm chỉ sống trong route của luồng.
+- Back: Confirm → Review → Add → màn đã mở luồng; mở thẳng địa chỉ thì về Analyze. Android Back ở gốc tab khác Home → Home, ở Home → thoát. Browser Back/Forward theo lịch sử, Forward không hồi sinh phiên cũ, reload không khôi phục video.
+- Khi sheet hoặc luồng nằm trên, `TickerMode` của shell tắt (carousel chờ).
+
+### Màn hình: thật, nền, mẫu
+
+| Màn | Thật trong đợt này | Release | Debug (dữ liệu mẫu) |
+|---|---|---|---|
+| Home | Như trước; thanh tab chuyển vào shell | Rỗng trung thực (giống hệt ảnh Prompt 08: 0 điểm ảnh khác) | Điểm, biểu đồ, carousel, 2 kết quả gần đây |
+| Analyze | Thẻ `Compare with Idol` mở luồng thật; hai chế độ khác `Coming soon` | Không có "Recent analysis" | Thêm 2 kết quả mẫu |
+| Training | Nền | `Your training starts here` + `Analyze technique` | Buổi tập, bài gợi ý, lịch sử mẫu; `Continue training` chỉ báo là xem trước |
+| Progress | Nền | `No progress yet`, không điểm, không 0 | 74/100, biểu đồ, theo kỹ năng, lịch sử mẫu |
+| Profile | Nền | Khách, `Accounts are not available yet.` | `Sample Player` |
+
+Chuỗi mẫu là hằng Dart sau `kPreviewEnabled`; `check_release_build.py` thêm "Weak-foot finishing", "Cone weave at pace", "Sample Player", "Central midfielder" và ba đối chứng dương. Không có tài khoản, gói trả phí, đăng xuất hay xóa giả. Backend không đổi.
+
+### Lệnh và kết quả
+
+<!-- flutter-test-latest: 1251 PASS, 1 SKIP -->
+
+| Lệnh | Kết quả |
+|---|---|
+| `flutter pub get` | PASS, lockfile không đổi |
+| `flutter analyze` | PASS, không vấn đề |
+| `dart format --output=none --set-exit-if-changed lib test integration_test tool test_driver` | PASS |
+| `flutter test` | **1251 PASS + 1 SKIP** ([theo từng file](logs/prompt09-flutter-tests.txt); SKIP là test symlink cần quyền Windows, CI Linux chạy). Không có chạm hụt, overflow, `setState` sau dispose, timer còn treo, `Unhandled Exception`, `Bad state` |
+| `dart run tool/verify_runtime_validation.dart` | PASS khi tắt và bật assert |
+| `flutter build web --debug` / `--release` | PASS |
+| `python scripts/check_release_build.py --release … --debug …` | PASS `ALL CHECKS PASSED` |
+| `uv run --no-project python scripts/verify_test_isolation.py` (gồm toàn bộ cổng backend) | PASS 17/17 |
+| `uv run --locked ruff check .` / `uv run --locked pyright` (backend) | PASS / 0 lỗi |
+| `python scripts/check_docs_consistency.py` | PASS 22/22 |
+
+Test mới: `navigation_test` 35 (thanh tab, chọn/đọc màn hình, đường dẫn, không tạo phiên video, Back hệ thống, giữ cuộn, 120 lần đổi tab: 1 thanh, 1 Home, 6 navigator, không còn callback khung hình; tab ẩn không focus/không đọc), `responsive_tabs_test` 330 (5 tab × 8 cỡ × chữ 1×/2× × sáng/tối × EN/VI, thêm Dynamic Island dọc/ngang), `system_overlay_test` 3, `analyze_card_test` 6, `prompt09_*` 215, probe Android Dart 9.
+
+### Trình duyệt thật (Chromium qua playwright-cli)
+
+[prompt09_capture.js](../../e2e/prompt09_capture.js) ([điền chuỗi](../../e2e/prompt09_capture.py)) chạy bản release (và debug cho dữ liệu mẫu). Phần `flows` đạt 43 kiểm tra: đổi năm tab và địa chỉ; Home → Analyze → Compare with Idol → Add → Review → Confirm với hai file thật; browser Back từng bước, Forward mở phiên mới rỗng; Back app bar; mở thẳng `/analysis/new`, tải lại, Back về Analyze; tải lại từng tab; tải lại trong luồng không khôi phục video; Home giữ vị trí cuộn (392 = 392) và chạm lại về đầu. Không có lỗi trang hay lỗi console; console release không chứa địa chỉ blob, tên file video hay đường dẫn. Phần `video`: thay file hỏng giữ video cũ, đổi video rút consent và câu trả lời góc quay, cặp bị từ chối hoãn phán quyết khi còn lần thay chưa quyết.
+
+### Android (emulator, không phải điện thoại thật)
+
+- `flutter drive … video_input_flow_test.dart`: **11 ca PASS** ([log](logs/prompt09-android-flow.txt), [số đo](logs/prompt09-android-flow-metrics.json)), gồm ca mới: năm tab, luồng che thanh, Back hệ thống (qua `handlePopRoute`).
+- Probe Kotlin thật `android_probe_test` **22/22** (mọi metadata/phán quyết giống Prompt 08, chỉ khác thời gian đo; [ma trận](logs/prompt09-android-probe-matrix.json)); hủy đo native `android_cancel_test` **8/8** ([log](logs/prompt09-android-probe-cancel.txt)).
+- APK **release** x64 cài trên emulator, điều khiển bằng `adb input`, chụp cả thanh hệ thống: icon trắng trên Home tối ngay cả khi hệ thống Light, icon đen trên tab sáng, trở lại trắng sau Back; Back: luồng → Analyze, tab → Home, Home → thoát app.
+
+### Cảnh báo (phân loại)
+
+| Cảnh báo | Nguồn | Tái hiện | Ảnh hưởng | Xử lý |
+|---|---|---|---|---|
+| `Skipped 33 frames` (ca đầu), `Skipped 41 frames` và một `Davey! 706ms` (lúc đóng, sau khi test đã đạt); Prompt 08: 39/66/164/32 | Debug JIT + emulator (chưa chứng minh trên máy thật) | Có | Giật lúc dựng đầu và lúc đóng | Probe đã chạy trên executor riêng (đọc mã). APK release cùng emulator: không dòng `Skipped` nào của tiến trình ARTY khi mở app, đổi tab, đổi Light/Dark, mở/đóng luồng (dòng duy nhất là của Pixel Launcher). Đường chọn video release chưa đo |
+| `sending message to a Handler on a dead thread` (8 dòng, 4 lần; Prompt 08: 10 dòng) | MediaCodec của ExoPlayer (media3 1.9.2 qua `video_player`) sau `Release` | Có | Không thấy | Đọc mã: player dispose đúng một lần, gỡ listener. Ghi nhận upstream; không nâng dependency |
+| `NuMediaExtractor: failed to create` | Test cố ý đưa file văn bản đổi đuôi | Có | Không | Đúng dự kiến |
+| D1 `EngineFlutterView` đã dispose, D2 `image_picker_for_web` hoàn tất hai lần (Prompt 08) | Upstream | Không chạy lại đối chứng (SDK/dependency không đổi) | Như đã ghi | Lượt trình duyệt Prompt 09 không có lỗi trang/console |
+
+### Hiệu năng (quan sát, chưa đo khung hình)
+
+Chọn tới lúc hiện clip 2,1 s và 2,2 s; 100 MB 2,2 s; thay 12 lần 2,0–2,4 s, RSS 512 → 530 MB (Prompt 08: 526 → 535 MB). Đổi tab 120 lần không tích lũy widget/callback. Carousel đứng khi tab ẩn hoặc có sheet (test widget, chưa kiểm bằng mắt trên Android). Không đo frame timing hay bộ nhớ web.
+
+### Ảnh chụp
+
+**126 ảnh** trong [ui/prompt-09/](ui/prompt-09/): 98 web (`home/`, `analyze/`, `training/`, `progress/`, `profile/`, `navigation/`, `video-input/`; 53 release, 45 debug có dữ liệu mẫu) và 28 Android (19 debug từ `flutter drive`, 9 `p09-release-device-*` có thanh hệ thống). Cỡ: 320×568 (cả VI chữ 2×), 390×844, 430×932, 844×390, 820×1180, 1366×768, 1920×1080; sáng/tối; EN/VI. Video trong mọi ảnh là fixture tổng hợp. Tất cả đã xem qua contact sheet, các màn chính mở ở kích thước gốc. Đối chiếu Home trước/sau: bản release **giống hệt từng điểm ảnh** so với Prompt 08; bản debug chỉ khác slide carousel đang dừng.
+
+### Dọn đĩa
+
+| Thời điểm | Ổ C trống | Ổ D trống |
+|---|---|---|
+| Đầu đợt (22/12) | 40,2 GB | 75,5 GB |
+| Sau emulator, build Android và kiểm cách ly Docker (emulator đã tắt) | 24,6 GB | 74,0 GB |
+| Sau `cleanup_disk.ps1 -PackageCaches -ProjectBuild` | 38,6 GB | 75,4 GB |
+
+Đã dọn: build cache Docker (6,35 GB → 0), snapshot emulator (4,0 GB), cache Gradle 9.5.0 (1,6 GB; daemon do đợt này khởi động đã dừng bằng `gradlew --stop`), cache npm và uv, `frontend/build`. Không đụng volume có tên (`arty_db-data`, `arty_redis-data`), dữ liệu, fixture, bằng chứng hay Thùng rác; không dùng `down -v` hay `system prune --volumes`. Volume vô danh mồ côi: 0.
+
+Nén `docker_data.vhdx` (`-CompactDocker -AcceptDockerRestart`): **BLOCKED**, hộp thoại UAC chờ owner bấm. File còn 23,0 GB trong khi Docker dùng khoảng 14 GB.
+
+### Giới hạn và việc còn mở
+
+- **NOT RUN:** điện thoại Android/iPhone thật, iOS native, TalkBack, VoiceOver (ngữ nghĩa chỉ kiểm bằng test và cây semantics web), Safari/Firefox, chữ 2× trên web ngoài 320×568, chọn video bằng bộ chọn thật trên Android release.
+- **LIMITED:** khung hình Android chỉ trên emulator.
+- Training/Progress/Profile là màn nền; chưa có tính năng thật. Analyze My Technique và Compare with Myself chưa làm.
+- Manifest v1 chưa lưu câu trả lời góc quay (như Prompt 08).
+- **Bước kế tiếp:** Owner xem ảnh và preview, duyệt UI; Codex kiểm toán lại (xem dòng bàn giao trong [STATUS](../../../docs/STATUS.md#claude-prompt09-20261223)).
+
+### Từng file và mục đích (Prompt 09)
+
+| File | Loại | Mục đích |
+|---|---|---|
+| `.github/workflows/ci.yml` | Sửa | Thêm bước kiểm giới hạn khi tắt assert |
+| `frontend/lib/features/shell/{app_tab,app_bottom_navigation,app_shell,tab_reselect,tab_page,app_sheet,analysis_row,sample_text}.dart` | Thêm | Shell năm tab, khung màn chính, widget dùng chung tách từ Home |
+| `frontend/lib/features/analyze/analyze_screen.dart` | Thêm | Tab Analyze |
+| `frontend/lib/features/training/{training_data,training_screen}.dart` | Thêm | Tab Training nền |
+| `frontend/lib/features/progress/{progress_data,progress_screen}.dart` | Thêm | Tab Progress nền |
+| `frontend/lib/features/profile/{profile_data,profile_screen}.dart` | Thêm | Tab Profile nền |
+| `frontend/lib/core/router/app_router.dart` | Sửa | `StatefulShellRoute`, route luồng video ở root |
+| `frontend/lib/core/theme/app_theme.dart`, `frontend/lib/app.dart` | Sửa | Overlay hệ thống theo nền, `MainColors` |
+| `frontend/lib/features/shell/{home_screen,home_score}.dart` | Sửa | Home dùng shell; tách `TrendDelta`, `ScoreChart` |
+| `frontend/lib/features/preview/{preview_toolbar,video_input_scenarios,video_input_scenario_screen}.dart` | Sửa | Ẩn nút debug ở gốc tab; `VideoInputLimits.defaults` |
+| `frontend/lib/features/video_input/domain/{video_input_limits,video_manifest,video_metadata,video_session,video_validation}.dart` | Sửa | B1–B5 |
+| `frontend/lib/features/video_input/application/{video_input_controller,video_input_providers,video_input_state}.dart` | Sửa | B4, B6 |
+| `frontend/lib/features/video_input/presentation/{video_input_screen,video_input_view,video_texts,video_zone}.dart` | Sửa | Đích Back, chân trang, câu lỗi metadata, Thử lại/Giữ |
+| `frontend/lib/platform/android_media_probe.dart` | Sửa | Chuẩn hóa metadata |
+| `frontend/lib/l10n/app_en.arb`, `app_vi.arb`, `generated/app_localizations{,_en,_vi}.dart` | Sửa | Chuỗi mới; VI `Tiến độ` |
+| `frontend/test/{navigation_test,responsive_tabs_test,system_overlay_test,analyze_card_test}.dart`, `frontend/test/video_input/prompt09_{domain,limits,replacement,resources,ui}_test.dart` | Thêm | Regression |
+| `frontend/test/{app_shell_test,home_screen_test}.dart`, `test/support/pump_app.dart`, `test/platform/android_media_probe_test.dart`, `test/video_input/{arty_clip_files,prompt08_manifest,prompt08_regression,prompt08_ui,s002_acceptance,video_input_confirm_reveal,video_input_rejected_flow,video_input_screen,video_manifest_consistency,video_manifest,video_session,video_validator}_test.dart` | Sửa | Theo điều hướng và giới hạn mới |
+| `frontend/integration_test/{video_input_flow,android_probe}_test.dart`, `frontend/test_driver/integration_test.dart` | Sửa | Lối vào mới, ca điều hướng, ảnh vào `prompt-09/` |
+| `frontend/tool/verify_runtime_validation.dart` | Thêm | Kiểm giới hạn khi tắt assert |
+| `frontend/README.md` | Sửa | Điều hướng và lệnh kiểm mới |
+| `scripts/check_release_build.py` | Sửa | Chuỗi mẫu mới phải vắng trong release |
+| `tests/e2e/prompt09_capture.{js,py}` | Thêm | Luồng trình duyệt và chụp ảnh |
+| `tests/evidence/SPEC-002/{README.md, logs/prompt09-*, ui/prompt-09/}` | Thêm/Sửa | Bằng chứng |
+| `docs/{STATUS,DESIGN,ARCHITECTURE,DECISIONS}.md`, `docs/specs/SPEC-{002,007,012,027,028}-*.md` | Sửa | ADR-026, hợp đồng, điểm vào, bàn giao |
+
+Ngoài Git: script ghép ảnh và log thô trong thư mục tạm của phiên (không cần giữ); APK/bản web trong `frontend/build` (đã dọn); app test đã gỡ khỏi emulator.

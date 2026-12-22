@@ -5,6 +5,8 @@
 **Traceability:** F41, F42, F43<br>
 **Phụ thuộc:** [SPEC-007-AUTH-PROFILE.md](SPEC-007-AUTH-PROFILE.md); [SPEC-009-ASYNC-ANALYSIS-JOBS.md](SPEC-009-ASYNC-ANALYSIS-JOBS.md); [SPEC-011-SCORING-HIGHLIGHTS.md](SPEC-011-SCORING-HIGHLIGHTS.md)
 
+**Điểm vào giao diện (Prompt 09, [ADR-026](../DECISIONS.md#adr-026)):** tab **Progress** (và `See all` trên Home) mở màn Progress nền: trạng thái rỗng ở release, điểm và biểu đồ mẫu ở debug. Lịch sử thật của SPEC này chưa làm.
+
 ## 1. Mục tiêu và phạm vi
 Lịch sử, so sánh buổi tập, đồ thị tiến bộ.
 
