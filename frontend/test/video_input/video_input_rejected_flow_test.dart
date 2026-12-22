@@ -118,8 +118,7 @@ VideoInputState _state(WidgetTester tester) {
 
 Future<void> _open(WidgetTester tester, _Env env) async {
   await pumpArty(tester, overrides: env.overrides);
-  await tester.tap(find.text('Analyze technique'));
-  await tester.pumpAndSettle();
+  await openVideoInput(tester);
 }
 
 bool _continueEnabled(WidgetTester tester) =>

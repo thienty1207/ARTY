@@ -185,12 +185,15 @@ void main() {
 
     testWidgets('on the first step it leaves the screen', (tester) async {
       await pumpArty(tester, overrides: _overrides());
-      await tester.tap(find.text('Analyze technique'));
-      await tester.pumpAndSettle();
+      await openVideoInput(tester);
       expect(find.text('Step 1 of 3: Add videos'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Step 1 of 3: Add videos'), findsNothing);
+      // PROMPT 09: back to the Analyze tab it was opened from, then to Home.
+      expect(find.text('Choose your analysis mode'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(find.text('Analyze technique'), findsOneWidget);
     });
 

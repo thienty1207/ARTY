@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:arty/app.dart';
 import 'package:arty/features/preview/video_input_fakes.dart';
+import 'package:arty/features/shell/app_bottom_navigation.dart';
+import 'package:arty/features/shell/app_tab.dart';
 import 'package:arty/features/video_input/application/video_input_providers.dart';
 import 'package:arty/features/video_input/application/video_ports.dart';
 import 'package:arty/features/video_input/domain/video_clip.dart';
@@ -58,6 +60,16 @@ Future<void> pumpUntil(
     await tester.pump(const Duration(milliseconds: 100));
   }
   await tester.pump(const Duration(milliseconds: 300));
+}
+
+/// Home's button, then the Compare with Idol card on the Analyze tab.
+Future<void> openVideoInput(WidgetTester tester) async {
+  for (final key in ['home-analyze', 'analyze-compare-idol']) {
+    final target = find.byKey(ValueKey(key));
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
 }
 
 Finder _inSheet(Finder finder) =>
@@ -146,14 +158,57 @@ void main() {
     await binding.takeScreenshot('android-native-$name');
   }
 
+  testWidgets('five tabs, the video flow above them and the system back', (
+    tester,
+  ) async {
+    await start(tester, ['personal_h264_portrait_12s.mp4']);
+    Future<void> tab(String name) async {
+      await tester.tap(find.byKey(ValueKey('tab-$name')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppBottomNavigation), findsOneWidget);
+    }
+
+    /// The Android system back button, as the platform delivers it.
+    Future<void> systemBack() async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    AppTab current() => tester
+        .widget<AppBottomNavigation>(find.byType(AppBottomNavigation))
+        .current;
+
+    for (final name in ['analyze', 'training', 'progress', 'profile', 'home']) {
+      await tab(name);
+      await shot(tester, 'tab-$name');
+    }
+    await tab('training');
+    await systemBack();
+    expect(current(), AppTab.home);
+
+    await openVideoInput(tester);
+    expect(find.byType(AppBottomNavigation), findsNothing);
+    await chooseClip(tester);
+    await pumpUntil(tester, find.textContaining('12.0 s'));
+    await shot(tester, 'flow-covers-the-bar');
+    await systemBack();
+    expect(current(), AppTab.analyze);
+    // Opening the flow again starts an empty session.
+    await tester.tap(find.byKey(const ValueKey('analyze-compare-idol')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('12.0 s'), findsNothing);
+    await systemBack();
+    await systemBack();
+    expect(current(), AppTab.home);
+  });
+
   testWidgets('two valid clips reach ready on a real device', (tester) async {
     await start(tester, [
       'personal_h264_portrait_12s.mp4',
       'reference_h264_landscape_15s.mp4',
     ]);
     await shot(tester, 'home');
-    await tester.tap(find.text('Analyze technique'));
-    await tester.pumpAndSettle();
+    await openVideoInput(tester);
     await shot(tester, 'video-input-empty');
 
     final first = Stopwatch()..start();
@@ -203,8 +258,7 @@ void main() {
 
   testWidgets('a clip over 60 s is rejected with guidance', (tester) async {
     await start(tester, ['duration_61s.mp4']);
-    await tester.tap(find.text('Analyze technique'));
-    await tester.pumpAndSettle();
+    await openVideoInput(tester);
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('longer than 60 seconds'));
     expect(find.text("Can't be used"), findsOneWidget);
@@ -220,8 +274,7 @@ void main() {
       'duration_61s.mp4',
       'reference_h264_landscape_15s.mp4',
     ]);
-    await tester.tap(find.text('Analyze technique'));
-    await tester.pumpAndSettle();
+    await openVideoInput(tester);
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('12.0 s'));
     // One clip only: no verdict about a pair.
@@ -255,8 +308,7 @@ void main() {
 
   testWidgets('a text file renamed .mp4 is not accepted', (tester) async {
     await start(tester, ['fake_video.mp4']);
-    await tester.tap(find.text('Analyze technique'));
-    await tester.pumpAndSettle();
+    await openVideoInput(tester);
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('not a video'));
     await shot(tester, 'rejected-not-a-video');
@@ -264,8 +316,7 @@ void main() {
 
   testWidgets('a truncated file is reported as damaged', (tester) async {
     await start(tester, ['truncated.mp4']);
-    await tester.tap(find.text('Analyze technique'));
-    await tester.pumpAndSettle();
+    await openVideoInput(tester);
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('damaged'));
   });
@@ -277,8 +328,7 @@ void main() {
       'personal_h264_portrait_12s.mp4',
       'reference_h264_landscape_15s.mp4',
     ]);
-    await tester.tap(find.text('Analyze technique'));
-    await tester.pumpAndSettle();
+    await openVideoInput(tester);
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('12.0 s'));
     await chooseClip(tester);
@@ -298,8 +348,7 @@ void main() {
       'personal_h264_portrait_12s.mp4',
       'reference_h264_landscape_15s.mp4',
     ]);
-    await tester.tap(find.text('Analyze technique'));
-    await tester.pumpAndSettle();
+    await openVideoInput(tester);
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('12.0 s'));
     await chooseClip(tester);
@@ -329,8 +378,7 @@ void main() {
     'clips at the size limit: 100 000 000 bytes passes, one byte more fails',
     (tester) async {
       await start(tester, ['size_exact_100mb.mp4', 'size_over_100mb.mp4']);
-      await tester.tap(find.text('Analyze technique'));
-      await tester.pumpAndSettle();
+      await openVideoInput(tester);
       final big = Stopwatch()..start();
       await chooseClip(tester);
       await pumpUntil(tester, find.textContaining('100.00 MB'));
@@ -354,8 +402,7 @@ void main() {
             : 'reference_h264_landscape_15s.mp4',
     ];
     await start(tester, names);
-    await tester.tap(find.text('Analyze technique'));
-    await tester.pumpAndSettle();
+    await openVideoInput(tester);
     final times = <int>[];
     int rssMb() => ProcessInfo.currentRss ~/ (1024 * 1024);
     await chooseClip(tester);
@@ -389,8 +436,7 @@ void main() {
     var created = 0;
     await HttpOverrides.runWithHttpOverrides(() async {
       await start(tester, ['personal_h264_portrait_12s.mp4']);
-      await tester.tap(find.text('Analyze technique'));
-      await tester.pumpAndSettle();
+      await openVideoInput(tester);
       await chooseClip(tester);
       await pumpUntil(tester, find.textContaining('12.0 s'));
     }, _Spy(() => created++));

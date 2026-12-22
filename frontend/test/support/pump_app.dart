@@ -46,3 +46,15 @@ Future<void> pumpArty(
     await tester.pump(const Duration(milliseconds: 600));
   }
 }
+
+/// From Home, the way a user now reaches the two-video flow: the Analyze button, then the
+/// Compare with Idol card on the Analyze tab.
+Future<void> openVideoInput(WidgetTester tester) async {
+  for (final key in ['home-analyze', 'analyze-compare-idol']) {
+    final target = find.byKey(ValueKey(key));
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+}

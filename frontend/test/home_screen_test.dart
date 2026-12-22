@@ -50,12 +50,22 @@ void main() {
     expect(find.text('Dribbling'), findsOneWidget);
     expect(find.text('+6'), findsOneWidget);
     expect(find.bySemanticsLabel('ARTY'), findsWidgets);
+    // PROMPT 09: the history now has a home, the Progress tab.
     await tester.tap(find.text('See all'));
     await tester.pumpAndSettle();
-    expect(find.text('All analyses'), findsOneWidget);
-    await tester.tap(find.text('Shooting').last);
+    expect(find.text('Session history'), findsOneWidget);
+    final row = find.text('Shooting').last;
+    await tester.ensureVisible(row);
     await tester.pumpAndSettle();
-    expect(find.text('Sample data for preview only.'), findsOneWidget);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Sample data for preview only.'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('empty data has no sample promotions, history or score', (
@@ -95,10 +105,18 @@ void main() {
     },
   );
 
+  // PROMPT 09: both open the Analyze tab; the flow starts from Compare with Idol.
   for (final action in ['Analyze technique', 'Analyze']) {
-    testWidgets('$action opens video input', (tester) async {
+    testWidgets('$action opens the Analyze tab, then video input', (
+      tester,
+    ) async {
       await pumpArty(tester);
       await tester.tap(find.text(action));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose your analysis mode'), findsOneWidget);
+      expect(find.text('Step 1 of 3: Add videos'), findsNothing);
+      expect(find.byIcon(Icons.tune), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('analyze-compare-idol')));
       await tester.pumpAndSettle();
       expect(find.text('Step 1 of 3: Add videos'), findsOneWidget);
       expect(find.byIcon(Icons.tune), findsOneWidget);
@@ -121,29 +139,33 @@ void main() {
     expect(find.text('ARTY PREMIUM'), findsOneWidget);
   });
 
-  testWidgets('header and tab actions respond without entering another SPEC', (
+  testWidgets('notifications open a sheet over the whole screen', (
     tester,
   ) async {
     await pumpArty(tester);
-    for (final (target, content) in [
-      (find.byTooltip('Notifications'), 'No notifications yet.'),
-      (find.byTooltip('Profile'), 'This section is not available yet.'),
-      (find.text('Training'), 'This section is not available yet.'),
-      (find.text('Progress'), 'Skill score'),
-      (find.text('Profile'), 'This section is not available yet.'),
-    ]) {
-      await tester.tap(target);
-      await tester.pumpAndSettle();
-      expect(
-        find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.text(content),
-        ),
-        findsOneWidget,
-      );
-      await tester.tap(find.byType(CloseButton));
-      await tester.pumpAndSettle();
-    }
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('No notifications yet.'),
+      ),
+      findsOneWidget,
+    );
+    // It covers the bottom bar, as it did when Home owned the bar.
+    expect(find.text('Training').hitTestable(), findsNothing);
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
+  // PROMPT 09 replaced the "not available" sheets of the tabs with the screens themselves.
+  testWidgets('the avatar opens the Profile tab', (tester) async {
+    await pumpArty(tester);
+    await tester.tap(find.byTooltip('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sample Player'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
   });
 
   testWidgets('carousel stops on pause and resumes on demand', (tester) async {

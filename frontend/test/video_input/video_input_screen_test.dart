@@ -153,8 +153,8 @@ void main() {
   testWidgets('home has a real route to a new analysis', (tester) async {
     final env = _Env();
     await pumpArty(tester, overrides: env.overrides);
-    await tester.tap(find.text('Analyze technique'));
-    await tester.pumpAndSettle();
+    // PROMPT 09: Home opens the Analyze tab, and Compare with Idol opens the flow.
+    await openVideoInput(tester);
     expect(find.text('Your video'), findsOneWidget);
     expect(find.text('Reference video'), findsOneWidget);
     expect(find.text('Choose video'), findsNWidgets(2));
@@ -325,8 +325,7 @@ void main() {
   testWidgets('leaving the screen releases the clips', (tester) async {
     final env = _Env();
     await pumpArty(tester, overrides: env.overrides);
-    await tester.tap(find.text('Analyze technique'));
-    await tester.pumpAndSettle();
+    await openVideoInput(tester);
     await chooseClip(tester);
     await tester.pageBack();
     await tester.pumpAndSettle();

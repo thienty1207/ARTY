@@ -32,7 +32,12 @@ void main() {
   ]) {
     testWidgets('uses the ${brightness.name} design tokens', (tester) async {
       await pumpArty(tester, brightness: brightness);
-      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      // Home's own Scaffold (the outer one is the frame of the five tabs).
+      final scaffold = tester.widget<Scaffold>(
+        find
+            .ancestor(of: find.text('ARTY'), matching: find.byType(Scaffold))
+            .first,
+      );
       expect(
         Theme.of(tester.element(find.byType(Navigator).first)).brightness,
         brightness,

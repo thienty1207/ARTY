@@ -519,19 +519,26 @@ void main() {
   });
 
   group('B6: Back', () {
-    testWidgets('an address opened directly has a way Home', (tester) async {
+    // PROMPT 09 moved the parent of the flow from Home to the Analyze tab.
+    testWidgets('an address opened directly has a way back to Analyze', (
+      tester,
+    ) async {
       final script = _Script();
       await _start(tester, script);
       await _tap(tester, find.byType(BackButton));
+      expect(find.text('Choose your analysis mode'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('tab-home')));
       expect(find.text('Analyze technique'), findsOneWidget);
     });
 
-    testWidgets('from Home there is one Home under the flow', (tester) async {
+    testWidgets('from Home there is one Analyze tab under the flow', (
+      tester,
+    ) async {
       final script = _Script();
       await pumpArty(tester, overrides: script.overrides);
-      await _tap(tester, find.text('Analyze technique'));
+      await openVideoInput(tester);
       await _tap(tester, find.byType(BackButton));
-      expect(find.text('Analyze technique'), findsOneWidget);
+      expect(find.text('Choose your analysis mode'), findsOneWidget);
       expect(find.byType(BackButton), findsNothing);
     });
 
