@@ -597,6 +597,12 @@ abstract class AppLocalizations {
   /// **'This phone cannot play this video format. Record again in a standard format (H.264 or HEVC) or choose another video.'**
   String get viRejCodecUnsupported;
 
+  /// No description provided for @viRejMetadataInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'ARTY got details about this video that cannot be right, so it cannot be used. Choose a different video.'**
+  String get viRejMetadataInvalid;
+
   /// No description provided for @viFlagShorter.
   ///
   /// In en, this message translates to:
@@ -1237,6 +1243,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your first one will appear here. Nothing is shown until you have real results.'**
   String get homeEmptyBody;
+
+  /// No description provided for @analyzeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your analysis mode'**
+  String get analyzeSubtitle;
+
+  /// No description provided for @analyzeIdolTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with Idol'**
+  String get analyzeIdolTitle;
+
+  /// No description provided for @analyzeIdolBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare your technique with a reference video.'**
+  String get analyzeIdolBody;
+
+  /// No description provided for @analyzeMineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze My Technique'**
+  String get analyzeMineTitle;
+
+  /// No description provided for @analyzeMineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback from a single video of you.'**
+  String get analyzeMineBody;
+
+  /// No description provided for @analyzeSelfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with Myself'**
+  String get analyzeSelfTitle;
+
+  /// No description provided for @analyzeSelfBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare a new video with an earlier one of yours.'**
+  String get analyzeSelfBody;
+
+  /// No description provided for @soonBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get soonBadge;
+
+  /// No description provided for @soonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This mode is not available yet. ARTY cannot analyze with it.'**
+  String get soonBody;
+
+  /// No description provided for @trainingEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your training starts here'**
+  String get trainingEmptyTitle;
+
+  /// No description provided for @trainingEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze your technique to discover what to improve.'**
+  String get trainingEmptyBody;
+
+  /// No description provided for @trainingCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current session'**
+  String get trainingCurrent;
+
+  /// No description provided for @trainingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue training'**
+  String get trainingContinue;
+
+  /// No description provided for @trainingDrills.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended drills'**
+  String get trainingDrills;
+
+  /// No description provided for @trainingHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sessions'**
+  String get trainingHistory;
+
+  /// No description provided for @trainingDrillsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} drills done'**
+  String trainingDrillsDone(int done, int total);
+
+  /// No description provided for @trainingMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String trainingMinutes(int minutes);
+
+  /// No description provided for @trainingDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get trainingDone;
+
+  /// No description provided for @trainingNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get trainingNotStarted;
+
+  /// No description provided for @trainingPreviewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Training sessions are not available yet. This is sample data.'**
+  String get trainingPreviewOnly;
+
+  /// No description provided for @progressEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No progress yet'**
+  String get progressEmptyTitle;
+
+  /// No description provided for @progressEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your score and history appear after your first real analysis. Nothing is shown before that.'**
+  String get progressEmptyBody;
+
+  /// No description provided for @progressBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill breakdown'**
+  String get progressBreakdown;
+
+  /// No description provided for @progressHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Session history'**
+  String get progressHistory;
+
+  /// No description provided for @progressPassing.
+  ///
+  /// In en, this message translates to:
+  /// **'Passing'**
+  String get progressPassing;
+
+  /// No description provided for @progressFirstTouch.
+  ///
+  /// In en, this message translates to:
+  /// **'First touch'**
+  String get progressFirstTouch;
+
+  /// No description provided for @progressFourWeeksAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'4 weeks ago'**
+  String get progressFourWeeksAgo;
+
+  /// No description provided for @progressTwoWeeksAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'2 weeks ago'**
+  String get progressTwoWeeksAgo;
+
+  /// No description provided for @progressNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get progressNow;
+
+  /// No description provided for @progressChartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill score over the last 4 weeks, from {first} to {last} out of 100.'**
+  String progressChartLabel(int first, int last);
+
+  /// No description provided for @profileGuestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Player profile'**
+  String get profileGuestName;
+
+  /// No description provided for @profileGuestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts are not available yet.'**
+  String get profileGuestBody;
+
+  /// No description provided for @profileGroupPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get profileGroupPlayer;
+
+  /// No description provided for @profileEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEdit;
+
+  /// No description provided for @profilePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing position'**
+  String get profilePosition;
+
+  /// No description provided for @profileFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Dominant foot'**
+  String get profileFoot;
+
+  /// No description provided for @profileFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite player'**
+  String get profileFavourite;
+
+  /// No description provided for @profileGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Training goals'**
+  String get profileGoals;
+
+  /// No description provided for @profileGroupPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get profileGroupPreferences;
+
+  /// No description provided for @profileLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguage;
+
+  /// No description provided for @profileLanguageName.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get profileLanguageName;
+
+  /// No description provided for @profileLanguageInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'ARTY follows the language of your phone: English or Vietnamese.'**
+  String get profileLanguageInfo;
+
+  /// No description provided for @profileAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get profileAppearance;
+
+  /// No description provided for @profileAppearanceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows your phone'**
+  String get profileAppearanceValue;
+
+  /// No description provided for @profileAppearanceInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'ARTY follows your phone\'s light or dark setting. Home and the bottom bar are always dark.'**
+  String get profileAppearanceInfo;
+
+  /// No description provided for @profileGroupAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get profileGroupAccount;
+
+  /// No description provided for @profileAccountSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Account settings'**
+  String get profileAccountSettings;
+
+  /// No description provided for @profilePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get profilePrivacy;
+
+  /// No description provided for @profilePrivacyInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos you choose stay on this device. This version uploads nothing and has no account.'**
+  String get profilePrivacyInfo;
+
+  /// No description provided for @profileSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get profileSubscription;
+
+  /// No description provided for @profileGroupSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get profileGroupSupport;
+
+  /// No description provided for @profileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get profileHelp;
+
+  /// No description provided for @profileAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About ARTY'**
+  String get profileAbout;
+
+  /// No description provided for @profileAboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'ARTY is a football skills coach in early development. It does not score or analyze videos yet.'**
+  String get profileAboutBody;
 }
 
 class _AppLocalizationsDelegate

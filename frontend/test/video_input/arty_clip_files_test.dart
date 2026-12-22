@@ -52,7 +52,7 @@ void main() {
       id: 'c1',
       role: VideoRole.personal,
       metadata: meta,
-      validation: validateVideo(meta, const VideoInputLimits()),
+      validation: validateVideo(meta, VideoInputLimits.defaults),
       media: media,
       thumbnail: thumbnail,
     );

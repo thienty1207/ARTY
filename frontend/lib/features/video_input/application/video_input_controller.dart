@@ -208,6 +208,9 @@ class VideoInputController extends Notifier<VideoInputState> {
       _bump(to);
       _dropClip(from);
       _setSlot(from, const SlotState());
+      // The message of an earlier attempt on the empty target is not about this video; left in
+      // place it would look like a failed replacement of it.
+      _setSlot(to, const SlotState());
     }
     final confirmed = clip.copyWith(
       role: to,
@@ -268,8 +271,10 @@ class VideoInputController extends Notifier<VideoInputState> {
           roleUnconfirmed: rightsAt == null,
         );
         if (stale) {
+          // Once each: a usable clip holds its copy of the video, so releasing the clip releases
+          // it; a refused one never held it.
           await _releaseClip(clip);
-          await _releaseMedia(media);
+          if (clip.media == null) await _releaseMedia(media);
           return;
         }
         final previous = _held[role];
@@ -553,10 +558,11 @@ class VideoInputController extends Notifier<VideoInputState> {
 
   /// The one place that decides whether the session holds a pair-level `rejected` manifest.
   ///
-  /// A pair is refused as soon as both clips are known and one failed validation, and nothing
-  /// is still being picked or read. That does not depend on the user reaching Confirm (a refused
-  /// clip makes Confirm unreachable), so the result is derived from the facts here, in the one
-  /// place every change passes through, and never from `build()` of a widget.
+  /// A pair is refused as soon as both clips are known and one failed validation, nothing is
+  /// still being picked or read and no failed replacement waits for a decision (the same
+  /// [assessSession] rules as [prepare]). That does not depend on the user reaching Confirm (a
+  /// refused clip makes Confirm unreachable), so the result is derived from the facts here, in
+  /// the one place every change passes through, and never from `build()` of a widget.
   ///
   ///  * It is only ever `rejected`. `ready` stays the result of the user's final action
   ///    ([prepare]); this never produces one.
@@ -568,29 +574,21 @@ class VideoInputController extends Notifier<VideoInputState> {
   ///    never describes something that is no longer true (a later brightness result, for example,
   ///    gives a new manifest that carries it).
   VideoInputState _withRejection(VideoInputState s) {
-    final session = s.session;
-    final personal = session.personal;
-    final reference = session.reference;
-    final settled =
-        s.personal.activity == SlotActivity.idle &&
-        s.reference.activity == SlotActivity.idle;
-    final refused =
-        settled &&
-        personal != null &&
-        reference != null &&
-        (personal.rejected || reference.rejected);
     final current = s.manifest;
-    if (!refused) {
+    final assessment = assessSession(
+      s.session,
+      _limits,
+      now: _now(),
+      clipsChanging: s.clipsChanging,
+      unresolvedReplacements: s.unresolvedReplacements,
+    );
+    if (assessment is! SessionRejected) {
       return current?.status == ManifestStatus.rejected
           ? s.copyWith(clearManifest: true)
           : s;
     }
     if (current?.status == ManifestStatus.rejected) return s;
-    final manifest = VideoManifest.build(session, _limits, now: _now());
-    if (manifest == null || manifest.status != ManifestStatus.rejected) {
-      return s;
-    }
-    return s.copyWith(manifest: manifest);
+    return s.copyWith(manifest: assessment.manifest);
   }
 
   /// Applies a change and withdraws the manifest, because it no longer describes the session.

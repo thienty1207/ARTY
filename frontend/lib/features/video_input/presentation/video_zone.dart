@@ -20,8 +20,9 @@ Future<void> chooseVideo(
   if (ok) actions.pick(role);
 }
 
-/// What to say when the last attempt to choose a video for [role] gave nothing. With a usable
-/// clip still in the slot it says so and offers both ways out; otherwise it can be dismissed.
+/// What to say when the last attempt to choose a video for [role] gave nothing. With a clip
+/// still in the slot (usable or refused) it says so and offers both ways out, because nothing is
+/// judged until the user answers; an empty slot's message can simply be dismissed.
 Widget? slotFailureNotice(
   BuildContext context,
   VideoRole role,
@@ -32,8 +33,7 @@ Widget? slotFailureNotice(
   final reason = slot.failure;
   if (reason == null) return null;
   final l10n = texts.l10n;
-  final kept = slot.clip != null && !slot.clip!.rejected;
-  if (!kept) {
+  if (slot.clip == null) {
     return Notice(
       tone: NoticeTone.error,
       text: texts.rejection(reason),

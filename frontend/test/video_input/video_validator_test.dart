@@ -27,7 +27,7 @@ VideoMetadata meta({
   source: MetadataSource.androidNative,
 );
 
-const limits = VideoInputLimits();
+const limits = VideoInputLimits.defaults;
 
 Set<RejectionReason> rejectionsOf(VideoMetadata m) =>
     validateVideo(m, limits).rejections.toSet();

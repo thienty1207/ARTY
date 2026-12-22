@@ -87,7 +87,7 @@ void _refuses(Map<String, Object?> json, {VideoInputLimits? limits}) => expect(
 );
 
 void main() {
-  const defaults = VideoInputLimits();
+  const defaults = VideoInputLimits.defaults;
 
   /// A rejected manifest whose reference clip has TWO reasons: size and duration.
   Map<String, Object?> twoReasons() {
@@ -209,11 +209,11 @@ void main() {
   });
 
   group('the limits a manifest is read with', () {
-    const strict = VideoInputLimits(
+    final strict = VideoInputLimits(
       maxDurationMs: 20000,
       maxSizeBytes: 10000000,
     );
-    const generous = VideoInputLimits(
+    final generous = VideoInputLimits(
       maxDurationMs: 120000,
       maxSizeBytes: 500000000,
     );

@@ -47,7 +47,9 @@ class SessionRejected extends SessionAssessment {
 ///    measurement alone does not change the verdict on a pair that is already refused.
 ///  * [clipsChanging]: a picker is open or a file is being read, so the pair itself may be about
 ///    to change. No verdict of either kind.
-///  * [unresolvedReplacements]: slots where a new video failed and the old one is still held.
+///  * [unresolvedReplacements]: slots where a new video failed and the old one is still held,
+///    waiting for "Try again" or "Keep current". No verdict of either kind: the user has not
+///    said which videos the pair is.
 SessionAssessment assessSession(
   VideoInputSession session,
   VideoInputLimits limits, {
@@ -61,7 +63,10 @@ SessionAssessment assessSession(
     checksRunning: checksRunning || clipsChanging,
     unresolvedReplacements: unresolvedReplacements,
   );
-  if (clipsChanging) return SessionIncomplete(blockers);
+  // Before any verdict, `rejected` included.
+  if (clipsChanging || unresolvedReplacements.isNotEmpty) {
+    return SessionIncomplete(blockers);
+  }
   final personal = session.personal;
   final reference = session.reference;
   if (personal != null &&
@@ -104,14 +109,18 @@ class ManifestClip {
   });
 
   /// Describes [clip] as judged by [limits]. A brightness value is written only when the user
-  /// allowed analysis ([consented]) and the clip can be used at all.
+  /// allowed analysis ([consented]), confirmed the rights to this clip and the clip can be used
+  /// at all.
   factory ManifestClip.fromClip(
     VideoClip clip,
     VideoInputLimits limits, {
     required bool consented,
   }) {
     final rejections = clip.validationUnder(limits).rejections;
-    final luma = consented && rejections.isEmpty ? clip.measuredMeanLuma : null;
+    final luma =
+        consented && rejections.isEmpty && clip.rightsAcknowledgedAt != null
+        ? clip.measuredMeanLuma
+        : null;
     return ManifestClip(
       clipId: clip.id,
       role: clip.role,
@@ -363,7 +372,7 @@ class VideoManifest {
   /// edited or damaged file can never be taken for `ready`.
   static VideoManifest fromJson(
     Map<String, Object?> json, {
-    VideoInputLimits limits = const VideoInputLimits(),
+    VideoInputLimits limits = VideoInputLimits.defaults,
   }) {
     final version = json['schema_version'];
     if (version != kVideoManifestSchemaVersion) {
@@ -438,6 +447,12 @@ class VideoManifest {
     }
     _checkSessionFlags();
     for (final clip in [personal, reference]) {
+      // Refused for both statuses: a rejected manifest must not carry nonsense either.
+      if (clip.metadata.hasImpossibleValues) {
+        throw const ManifestFormatException(
+          'a clip has metadata that cannot exist',
+        );
+      }
       _checkMeasurementAndFlags(clip, limits);
       // The written reasons must be exactly the set the metadata gives under [limits]: none
       // missing, none extra, none repeated. Order carries no meaning. Comparing only the length
@@ -506,17 +521,20 @@ class VideoManifest {
     }
   }
 
-  /// A brightness number exists only for a usable clip analysed with consent, and the written
-  /// flags are exactly the ones the facts give: none missing, extra, repeated or relabelled.
+  /// A brightness number exists only for a usable clip analysed with consent and with the
+  /// rights to it confirmed (ADR-025), and the written flags are exactly the ones the facts
+  /// give: none missing, extra, repeated or relabelled.
   void _checkMeasurementAndFlags(ManifestClip clip, VideoInputLimits limits) {
     final luma = clip.measuredMeanLuma;
     if (luma != null) {
       if (!luma.isFinite || luma < 0 || luma > 1) {
         throw const ManifestFormatException('brightness is out of range');
       }
-      if (processingConsentAt == null || !clip.accepted) {
+      if (processingConsentAt == null ||
+          clip.rightsAcknowledgedAt == null ||
+          !clip.accepted) {
         throw const ManifestFormatException(
-          'brightness without consent or for a rejected clip',
+          'brightness without consent or rights, or for a rejected clip',
         );
       }
     }
@@ -630,15 +648,40 @@ bool? _boolOrNull(Map<String, Object?> json, String key) {
   throw ManifestFormatException('$key must be a boolean');
 }
 
+/// `YYYY-MM-DDTHH:MM:SS`, an optional fraction of 1 to 6 digits and `Z`: the only form that is
+/// written. Each number is then range checked, because `DateTime` would silently roll an
+/// impossible date (31 February, hour 25) over into another one.
+final _utcTime = RegExp(
+  r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,6}))?Z$',
+);
+
 DateTime _time(Map<String, Object?> json, String key) {
-  final text = _str(json, key);
   // Only UTC is written, so only UTC is read: an offset would silently shift the instant.
-  if (!text.endsWith('Z')) {
+  final match = _utcTime.firstMatch(_str(json, key));
+  if (match == null) {
     throw ManifestFormatException('$key must be a UTC time ending in Z');
   }
-  final t = DateTime.tryParse(text);
-  if (t == null) throw ManifestFormatException('$key is not a valid time');
-  return t.toUtc();
+  final [year, month, day, hour, minute, second] = [
+    for (var i = 1; i <= 6; i++) int.parse(match[i]!),
+  ];
+  // Day 0 of the next month is the last day of this one (leap years included).
+  final lastDay = month >= 1 && month <= 12
+      ? DateTime.utc(year, month + 1, 0).day
+      : 0;
+  if (day < 1 || day > lastDay || hour > 23 || minute > 59 || second > 59) {
+    throw ManifestFormatException('$key is not a valid time');
+  }
+  final micros = int.parse((match[7] ?? '').padRight(6, '0'));
+  return DateTime.utc(
+    year,
+    month,
+    day,
+    hour,
+    minute,
+    second,
+    micros ~/ 1000,
+    micros % 1000,
+  );
 }
 
 DateTime? _timeOrNull(Map<String, Object?> json, String key) =>

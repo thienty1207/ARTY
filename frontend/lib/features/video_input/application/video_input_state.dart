@@ -42,10 +42,10 @@ class SlotState {
   /// A picker is open or a file is being read: the clip of this slot may be about to change.
   bool get changing => activity != SlotActivity.idle;
 
-  /// A new video could not be used and a usable previous one is still here. Nothing may be
-  /// prepared until the user tries again or says to keep the previous one.
+  /// A new video could not be used and the previous one is still here, usable or refused. No
+  /// manifest may exist until the user tries again or says to keep the previous one.
   bool get unresolvedReplacement =>
-      clip != null && !clip!.rejected && failure != null && !changing;
+      clip != null && failure != null && !changing;
 
   SlotState copyWith({
     VideoClip? clip,

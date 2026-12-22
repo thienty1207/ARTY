@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 
-const limits = VideoInputLimits();
+const limits = VideoInputLimits.defaults;
 
 class Expect {
   const Expect({

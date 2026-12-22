@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// PROMPT 08 / B2, B3, B4. One domain check for writing and reading, judged by the limits it
 /// is given.
 
-const _limits = VideoInputLimits();
+const _limits = VideoInputLimits.defaults;
 final _now = DateTime.utc(2026, 12, 21, 8);
 
 VideoClip _clip(
@@ -249,7 +249,7 @@ void main() {
     }
 
     test('admitted at 60 s, built and read at 30 s', () {
-      const strict = VideoInputLimits(maxDurationMs: 30000);
+      final strict = VideoInputLimits(maxDurationMs: 30000);
       final s = _session(
         personal: _clip(VideoRole.personal, durationMs: 45000),
       );
@@ -263,7 +263,7 @@ void main() {
     });
 
     test('admitted at 30 s, built and read at 60 s', () {
-      const strict = VideoInputLimits(maxDurationMs: 30000);
+      final strict = VideoInputLimits(maxDurationMs: 30000);
       final s = _session(
         personal: _clip(
           VideoRole.personal,
@@ -300,7 +300,8 @@ void main() {
         () => VideoInputLimits(recommendedMaxDurationMs: 5000),
         () => VideoInputLimits(lowLightMeanLuma: 2),
       ]) {
-        expect(make, throwsA(isA<AssertionError>()));
+        // PROMPT 09 / B3: was `AssertionError`; an assert is removed from a release build.
+        expect(make, throwsArgumentError);
       }
     });
   });

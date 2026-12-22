@@ -11,7 +11,7 @@ import 'package:arty/features/video_input/domain/video_session.dart';
 import 'package:arty/features/video_input/domain/video_validation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const limits = VideoInputLimits();
+const limits = VideoInputLimits.defaults;
 final t0 = DateTime.utc(2026, 12, 18, 9);
 final t1 = DateTime.utc(2026, 12, 18, 9, 5);
 

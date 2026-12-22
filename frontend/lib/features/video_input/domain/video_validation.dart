@@ -21,6 +21,11 @@ enum RejectionReason {
   dimensionsUnreadable,
   containerUnsupported,
   codecUnsupported,
+
+  /// The platform reported a value that cannot exist (see [VideoMetadata.hasImpossibleValues]).
+  /// The adapters drop such values to "unknown", so this is the last line of defence. A manifest
+  /// is never written for such a clip.
+  metadataInvalid,
 }
 
 enum FlagSeverity { info, warning }
@@ -148,6 +153,10 @@ ValidationResult validateVideo(VideoMetadata m, VideoInputLimits limits) {
         ),
       );
     }
+  }
+
+  if (m.hasImpossibleValues) {
+    rejections.add(RejectionReason.metadataInvalid);
   }
 
   return ValidationResult(rejections: rejections, flags: flags);

@@ -114,14 +114,16 @@ class VideoInputSession {
         blockers.add(ReadinessBlocker(ReadinessIssue.clipMissing, role));
         continue;
       }
-      if (!clip.validationUnder(limits).accepted) {
-        blockers.add(ReadinessBlocker(ReadinessIssue.clipRejected, role));
-        continue;
-      }
+      // First, also for a refused clip: what the user decides about the new attempt changes
+      // which videos these are.
       if (unresolvedReplacements.contains(role)) {
         blockers.add(
           ReadinessBlocker(ReadinessIssue.replacementUnresolved, role),
         );
+      }
+      if (!clip.validationUnder(limits).accepted) {
+        blockers.add(ReadinessBlocker(ReadinessIssue.clipRejected, role));
+        continue;
       }
       if (clip.roleUnconfirmed) {
         // Confirming the role goes through the rights sheet, so one action settles both.

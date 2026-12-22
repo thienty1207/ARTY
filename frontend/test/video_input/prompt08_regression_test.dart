@@ -60,7 +60,7 @@ void main() {
     test('a clip over the passed maximum is not ready', () async {
       await readyUp(w);
       final session = w.state.session;
-      const stricter = VideoInputLimits(maxDurationMs: 8000);
+      final stricter = VideoInputLimits(maxDurationMs: 8000);
       final built = VideoManifest.build(
         session,
         stricter,
@@ -134,7 +134,8 @@ void main() {
       );
       w.controller.setAnswer(VideoRole.reference, Question.lighting, Answer.no);
       List<String> codes(VideoClip clip) => [
-        for (final flag in clip.flags(const VideoInputLimits())) flag.code.name,
+        for (final flag in clip.flags(VideoInputLimits.defaults))
+          flag.code.name,
       ];
       expect(
         codes(w.state.personal.clip!),

@@ -14,7 +14,7 @@ class VideoInputScenarioScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => VideoInputView(
     state: videoInputScenarioState(scenario),
-    limits: const VideoInputLimits(),
+    limits: VideoInputLimits.defaults,
     actions: VideoInputActions.none,
     initialStep: videoInputScenarioStep(scenario),
   );

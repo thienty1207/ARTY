@@ -30,6 +30,7 @@ class VideoInputView extends StatefulWidget {
     required this.actions,
     this.initialStep = FlowStep.add,
     this.history,
+    this.onExit,
   });
 
   final VideoInputState state;
@@ -39,6 +40,10 @@ class VideoInputView extends StatefulWidget {
 
   /// The browser history, when there is one.
   final FlowHistory? history;
+
+  /// Where Back leads from the first step when no screen is below this one (its address was
+  /// opened directly). `null` when there is a screen to return to.
+  final VoidCallback? onExit;
 
   /// Width from which the two clips sit side by side.
   static const double wideBreakpoint = 720;
@@ -193,7 +198,10 @@ class _VideoInputViewState extends State<VideoInputView> {
 
   String _addHelper(VideoInputState s, VideoTexts texts) {
     final l10n = texts.l10n;
-    if (_anyRejected(s)) return l10n.viAddFixRejected;
+    // An open replacement is answered first, also next to a refused clip (as on Review).
+    if (_anyRejected(s) && s.unresolvedReplacements.isEmpty) {
+      return l10n.viAddFixRejected;
+    }
     if (_anyBusy(s)) return l10n.viReading;
     if (s.unresolvedReplacements.isNotEmpty) return l10n.viFixReplacement;
     final missing = [
@@ -307,13 +315,23 @@ class _VideoInputViewState extends State<VideoInputView> {
     // step does it leave the screen, which ends the session and releases its files. Nothing is
     // saved for later. The system button and the app bar arrow arrive here; the browser's own
     // buttons move through [VideoInputView.history].
+    final onExit = widget.onExit;
     return PopScope(
-      canPop: step == FlowStep.add,
+      canPop: step == FlowStep.add && onExit == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _go(FlowStep.values[step.index - 1]);
+        if (didPop) return;
+        if (step == FlowStep.add) {
+          onExit?.call();
+        } else {
+          _go(FlowStep.values[step.index - 1]);
+        }
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.viTitle)),
+        appBar: AppBar(
+          // With nothing below, the app bar would draw no arrow of its own.
+          leading: onExit == null ? null : const BackButton(),
+          title: Text(l10n.viTitle),
+        ),
         body: SafeArea(
           child: Column(
             children: [

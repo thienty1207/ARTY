@@ -29,7 +29,7 @@ void main() {
   late World w;
   setUp(() => w = World());
   tearDown(() => w.dispose());
-  const limits = VideoInputLimits();
+  const limits = VideoInputLimits.defaults;
 
   test(
     'T01: two valid clips with rights and consent give a ready manifest',

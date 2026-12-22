@@ -5,6 +5,21 @@ enum DecodeSupport { supported, unsupported, unknown }
 /// measurement from a different source.
 enum MetadataSource { androidNative, videoPlayer, synthetic }
 
+/// The clockwise rotations a player can apply.
+const Set<int> kValidRotations = <int>{0, 90, 180, 270};
+
+/// An optional fact as a platform reported it, kept only when it can be true; otherwise it is
+/// `null` (unknown). Nothing is guessed. A platform adapter passes its values through these, so
+/// that a strange report does not turn a good video into an unusable one.
+int? normalizedRotation(int? degrees) =>
+    degrees == null || degrees % 90 != 0 ? null : degrees % 360;
+
+double? normalizedFrameRate(double? fps) =>
+    fps != null && fps.isFinite && fps > 0 ? fps : null;
+
+int? normalizedBitDepth(int? depth) =>
+    depth != null && depth > 0 ? depth : null;
+
 /// What the platform could tell us about one clip. Every optional field is `null` when the
 /// platform could not provide it. Nothing is guessed: no assumed 30 FPS, no assumed rotation.
 class VideoMetadata {
@@ -55,6 +70,14 @@ class VideoMetadata {
 
   final DecodeSupport decodeSupport;
   final MetadataSource source;
+
+  /// An optional value that is present but cannot exist: a rotation a player cannot apply, a
+  /// frame rate that is not a positive finite number, a bit depth that is not positive. Unknown
+  /// (`null`) is never impossible. Sizes and durations have their own rejection reasons.
+  bool get hasImpossibleValues =>
+      (rotationDegrees != null && !kValidRotations.contains(rotationDegrees)) ||
+      (frameRate != null && normalizedFrameRate(frameRate) == null) ||
+      (bitDepth != null && normalizedBitDepth(bitDepth) == null);
 
   bool get _quarterTurn => rotationDegrees == 90 || rotationDegrees == 270;
 

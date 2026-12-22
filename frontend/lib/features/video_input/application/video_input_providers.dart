@@ -14,7 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The limits every check uses. Override in one place to change them.
 final videoInputLimitsProvider = Provider<VideoInputLimits>(
-  (ref) => const VideoInputLimits(),
+  (ref) => VideoInputLimits.defaults,
 );
 
 /// Real adapters. Fakes are never the default: they exist only in tests and in the debug-only

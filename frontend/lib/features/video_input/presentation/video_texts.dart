@@ -66,6 +66,7 @@ class VideoTexts {
     RejectionReason.dimensionsUnreadable => l10n.viRejDimensionsUnreadable,
     RejectionReason.containerUnsupported => l10n.viRejContainerUnsupported,
     RejectionReason.codecUnsupported => l10n.viRejCodecUnsupported,
+    RejectionReason.metadataInvalid => l10n.viRejMetadataInvalid,
   };
 
   /// Text for a flag, or `null` for flags that are internal facts and not advice to the user.

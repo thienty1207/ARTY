@@ -153,11 +153,12 @@ ProbeOutcome mapNativeProbe(NativeProbeResult r) {
       videoCodec: r.videoCodec,
       width: r.width,
       height: r.height,
-      rotationDegrees: r.rotationDegrees,
-      frameRate: r.frameRate,
+      // A value the file cannot really have is "unknown", never passed on or guessed.
+      rotationDegrees: normalizedRotation(r.rotationDegrees),
+      frameRate: normalizedFrameRate(r.frameRate),
       hasVideoTrack: r.hasVideoTrack ?? false,
       hasAudioTrack: r.hasAudioTrack,
-      bitDepth: r.bitDepth,
+      bitDepth: normalizedBitDepth(r.bitDepth),
       decodeSupport: switch (r.decodeSupport) {
         NativeDecodeSupport.supported => DecodeSupport.supported,
         NativeDecodeSupport.unsupported => DecodeSupport.unsupported,

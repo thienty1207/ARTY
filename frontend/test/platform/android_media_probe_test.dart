@@ -141,6 +141,29 @@ void main() {
     expect(thumb.existsSync(), isFalse);
   });
 
+  // PROMPT 09 / B6: the native side may answer with a success after the owner gave up. The
+  // answer is thrown away and the frame it wrote does not stay on disk.
+  test('a success that arrives after the cancel leaves no thumbnail', () async {
+    final token = CancelToken();
+    final future = probe.probe(media, clipId: 'late', cancel: token);
+    await pumpEventQueue();
+    token.cancel();
+    await pumpEventQueue();
+    final dir = Directory('${tmp.path}/$kArtyMediaDir')..createSync();
+    final thumb = File('${dir.path}/thumb_late.jpg')
+      ..writeAsBytesSync([1, 2, 3]);
+    api.probes.single.$3.complete(
+      NativeProbeResult(
+        cancelled: false,
+        sizeBytes: 1000,
+        hasVideoTrack: true,
+        thumbnailPath: thumb.path,
+      ),
+    );
+    expect(await future, isA<ProbeCancelled>());
+    expect(thumb.existsSync(), isFalse);
+  });
+
   test('a late cancel names only its own task, never a newer one', () async {
     final first = CancelToken();
     final second = CancelToken();

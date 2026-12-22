@@ -293,6 +293,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This phone cannot play this video format. Record again in a standard format (H.264 or HEVC) or choose another video.';
 
   @override
+  String get viRejMetadataInvalid =>
+      'ARTY got details about this video that cannot be right, so it cannot be used. Choose a different video.';
+
+  @override
   String viFlagShorter(int minSeconds) {
     return 'Shorter than $minSeconds seconds: a very short clip gives less to compare.';
   }
@@ -719,4 +723,182 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homeEmptyBody =>
       'Your first one will appear here. Nothing is shown until you have real results.';
+
+  @override
+  String get analyzeSubtitle => 'Choose your analysis mode';
+
+  @override
+  String get analyzeIdolTitle => 'Compare with Idol';
+
+  @override
+  String get analyzeIdolBody =>
+      'Compare your technique with a reference video.';
+
+  @override
+  String get analyzeMineTitle => 'Analyze My Technique';
+
+  @override
+  String get analyzeMineBody => 'Feedback from a single video of you.';
+
+  @override
+  String get analyzeSelfTitle => 'Compare with Myself';
+
+  @override
+  String get analyzeSelfBody =>
+      'Compare a new video with an earlier one of yours.';
+
+  @override
+  String get soonBadge => 'Coming soon';
+
+  @override
+  String get soonBody =>
+      'This mode is not available yet. ARTY cannot analyze with it.';
+
+  @override
+  String get trainingEmptyTitle => 'Your training starts here';
+
+  @override
+  String get trainingEmptyBody =>
+      'Analyze your technique to discover what to improve.';
+
+  @override
+  String get trainingCurrent => 'Current session';
+
+  @override
+  String get trainingContinue => 'Continue training';
+
+  @override
+  String get trainingDrills => 'Recommended drills';
+
+  @override
+  String get trainingHistory => 'Recent sessions';
+
+  @override
+  String trainingDrillsDone(int done, int total) {
+    return '$done of $total drills done';
+  }
+
+  @override
+  String trainingMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get trainingDone => 'Done';
+
+  @override
+  String get trainingNotStarted => 'Not started';
+
+  @override
+  String get trainingPreviewOnly =>
+      'Training sessions are not available yet. This is sample data.';
+
+  @override
+  String get progressEmptyTitle => 'No progress yet';
+
+  @override
+  String get progressEmptyBody =>
+      'Your score and history appear after your first real analysis. Nothing is shown before that.';
+
+  @override
+  String get progressBreakdown => 'Skill breakdown';
+
+  @override
+  String get progressHistory => 'Session history';
+
+  @override
+  String get progressPassing => 'Passing';
+
+  @override
+  String get progressFirstTouch => 'First touch';
+
+  @override
+  String get progressFourWeeksAgo => '4 weeks ago';
+
+  @override
+  String get progressTwoWeeksAgo => '2 weeks ago';
+
+  @override
+  String get progressNow => 'Now';
+
+  @override
+  String progressChartLabel(int first, int last) {
+    return 'Skill score over the last 4 weeks, from $first to $last out of 100.';
+  }
+
+  @override
+  String get profileGuestName => 'Player profile';
+
+  @override
+  String get profileGuestBody => 'Accounts are not available yet.';
+
+  @override
+  String get profileGroupPlayer => 'Player';
+
+  @override
+  String get profileEdit => 'Edit profile';
+
+  @override
+  String get profilePosition => 'Playing position';
+
+  @override
+  String get profileFoot => 'Dominant foot';
+
+  @override
+  String get profileFavourite => 'Favourite player';
+
+  @override
+  String get profileGoals => 'Training goals';
+
+  @override
+  String get profileGroupPreferences => 'Preferences';
+
+  @override
+  String get profileLanguage => 'Language';
+
+  @override
+  String get profileLanguageName => 'English';
+
+  @override
+  String get profileLanguageInfo =>
+      'ARTY follows the language of your phone: English or Vietnamese.';
+
+  @override
+  String get profileAppearance => 'Appearance';
+
+  @override
+  String get profileAppearanceValue => 'Follows your phone';
+
+  @override
+  String get profileAppearanceInfo =>
+      'ARTY follows your phone\'s light or dark setting. Home and the bottom bar are always dark.';
+
+  @override
+  String get profileGroupAccount => 'Account';
+
+  @override
+  String get profileAccountSettings => 'Account settings';
+
+  @override
+  String get profilePrivacy => 'Privacy';
+
+  @override
+  String get profilePrivacyInfo =>
+      'Videos you choose stay on this device. This version uploads nothing and has no account.';
+
+  @override
+  String get profileSubscription => 'Subscription';
+
+  @override
+  String get profileGroupSupport => 'Support';
+
+  @override
+  String get profileHelp => 'Help';
+
+  @override
+  String get profileAbout => 'About ARTY';
+
+  @override
+  String get profileAboutBody =>
+      'ARTY is a football skills coach in early development. It does not score or analyze videos yet.';
 }

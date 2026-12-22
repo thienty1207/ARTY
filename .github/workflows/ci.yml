@@ -131,6 +131,8 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib/main.dart lib/app.dart lib/core lib/features lib/shared lib/platform test tool integration_test test_driver
       - run: flutter analyze
       - run: flutter test
+      - name: Runtime configuration checks with assertions off (as in a release build)
+        run: dart run tool/verify_runtime_validation.dart
       - name: Build web, debug (the preview) and release
         run: |
           flutter build web --debug --output build/web-debug

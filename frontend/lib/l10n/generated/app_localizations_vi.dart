@@ -58,7 +58,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTraining => 'Tập luyện';
 
   @override
-  String get homeProgress => 'Tiến bộ';
+  String get homeProgress => 'Tiến độ';
 
   @override
   String get homeProfile => 'Hồ sơ';
@@ -290,6 +290,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get viRejCodecUnsupported =>
       'Điện thoại này không phát được định dạng video này. Hãy quay lại bằng định dạng phổ biến (H.264 hoặc HEVC) hoặc chọn video khác.';
+
+  @override
+  String get viRejMetadataInvalid =>
+      'Thông tin máy đọc được về video này không hợp lệ nên ARTY không thể dùng. Hãy chọn video khác.';
 
   @override
   String viFlagShorter(int minSeconds) {
@@ -717,4 +721,181 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get homeEmptyBody =>
       'Phân tích đầu tiên sẽ hiện ở đây. Không có gì hiện ra cho đến khi bạn có kết quả thật.';
+
+  @override
+  String get analyzeSubtitle => 'Chọn cách phân tích';
+
+  @override
+  String get analyzeIdolTitle => 'So sánh với thần tượng';
+
+  @override
+  String get analyzeIdolBody =>
+      'So sánh kỹ thuật của bạn với video tham chiếu.';
+
+  @override
+  String get analyzeMineTitle => 'Phân tích kỹ thuật của tôi';
+
+  @override
+  String get analyzeMineBody => 'Nhận xét từ một video của bạn.';
+
+  @override
+  String get analyzeSelfTitle => 'So sánh với chính mình';
+
+  @override
+  String get analyzeSelfBody => 'So sánh video mới với video trước đó của bạn.';
+
+  @override
+  String get soonBadge => 'Sắp có';
+
+  @override
+  String get soonBody =>
+      'Chế độ này chưa khả dụng. ARTY chưa thể phân tích theo cách này.';
+
+  @override
+  String get trainingEmptyTitle => 'Bắt đầu tập luyện';
+
+  @override
+  String get trainingEmptyBody =>
+      'Phân tích kỹ thuật để tìm ra điểm cần cải thiện.';
+
+  @override
+  String get trainingCurrent => 'Buổi tập hiện tại';
+
+  @override
+  String get trainingContinue => 'Tiếp tục tập';
+
+  @override
+  String get trainingDrills => 'Bài tập gợi ý';
+
+  @override
+  String get trainingHistory => 'Buổi tập gần đây';
+
+  @override
+  String trainingDrillsDone(int done, int total) {
+    return 'Đã xong $done/$total bài';
+  }
+
+  @override
+  String trainingMinutes(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String get trainingDone => 'Đã xong';
+
+  @override
+  String get trainingNotStarted => 'Chưa bắt đầu';
+
+  @override
+  String get trainingPreviewOnly =>
+      'Tính năng tập luyện chưa khả dụng. Đây là dữ liệu mẫu.';
+
+  @override
+  String get progressEmptyTitle => 'Chưa có tiến độ';
+
+  @override
+  String get progressEmptyBody =>
+      'Điểm số và lịch sử sẽ xuất hiện sau lần phân tích thật đầu tiên. Trước đó không hiển thị số liệu nào.';
+
+  @override
+  String get progressBreakdown => 'Theo từng kỹ năng';
+
+  @override
+  String get progressHistory => 'Lịch sử phân tích';
+
+  @override
+  String get progressPassing => 'Chuyền bóng';
+
+  @override
+  String get progressFirstTouch => 'Khống chế bước một';
+
+  @override
+  String get progressFourWeeksAgo => '4 tuần trước';
+
+  @override
+  String get progressTwoWeeksAgo => '2 tuần trước';
+
+  @override
+  String get progressNow => 'Hiện tại';
+
+  @override
+  String progressChartLabel(int first, int last) {
+    return 'Điểm kỹ năng trong 4 tuần qua, từ $first đến $last trên 100.';
+  }
+
+  @override
+  String get profileGuestName => 'Hồ sơ cầu thủ';
+
+  @override
+  String get profileGuestBody => 'Tài khoản chưa khả dụng.';
+
+  @override
+  String get profileGroupPlayer => 'Cầu thủ';
+
+  @override
+  String get profileEdit => 'Chỉnh sửa hồ sơ';
+
+  @override
+  String get profilePosition => 'Vị trí thi đấu';
+
+  @override
+  String get profileFoot => 'Chân thuận';
+
+  @override
+  String get profileFavourite => 'Cầu thủ yêu thích';
+
+  @override
+  String get profileGoals => 'Mục tiêu tập luyện';
+
+  @override
+  String get profileGroupPreferences => 'Tùy chọn';
+
+  @override
+  String get profileLanguage => 'Ngôn ngữ';
+
+  @override
+  String get profileLanguageName => 'Tiếng Việt';
+
+  @override
+  String get profileLanguageInfo =>
+      'ARTY dùng ngôn ngữ của điện thoại: tiếng Anh hoặc tiếng Việt.';
+
+  @override
+  String get profileAppearance => 'Giao diện';
+
+  @override
+  String get profileAppearanceValue => 'Theo điện thoại';
+
+  @override
+  String get profileAppearanceInfo =>
+      'ARTY theo chế độ sáng hoặc tối của điện thoại. Trang chủ và thanh dưới luôn tối.';
+
+  @override
+  String get profileGroupAccount => 'Tài khoản';
+
+  @override
+  String get profileAccountSettings => 'Cài đặt tài khoản';
+
+  @override
+  String get profilePrivacy => 'Quyền riêng tư';
+
+  @override
+  String get profilePrivacyInfo =>
+      'Video bạn chọn chỉ nằm trên thiết bị này. Bản này không tải gì lên và chưa có tài khoản.';
+
+  @override
+  String get profileSubscription => 'Gói đăng ký';
+
+  @override
+  String get profileGroupSupport => 'Hỗ trợ';
+
+  @override
+  String get profileHelp => 'Trợ giúp';
+
+  @override
+  String get profileAbout => 'Giới thiệu ARTY';
+
+  @override
+  String get profileAboutBody =>
+      'ARTY là huấn luyện viên kỹ năng bóng đá đang được phát triển. Ứng dụng chưa chấm điểm hay phân tích video.';
 }

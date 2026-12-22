@@ -43,7 +43,7 @@ FlowStep videoInputScenarioStep(VideoInputScenario s) => switch (s) {
   _ => FlowStep.add,
 };
 
-const VideoInputLimits _limits = VideoInputLimits();
+const VideoInputLimits _limits = VideoInputLimits.defaults;
 final DateTime _at = DateTime.utc(2026, 12, 18, 9);
 
 const QualityAnswers _allYes = QualityAnswers(
