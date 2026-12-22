@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Semantic design tokens from docs/DESIGN.md §2 (Owner reference direction, 18/12/2026: dark
@@ -117,6 +118,28 @@ abstract final class Space {
 abstract final class Radii {
   static const double control = 12;
   static const double card = 16;
+}
+
+/// Status and navigation bar icons for what is really behind them: a [background] of
+/// `Brightness.dark` needs light icons. The system draws the bars; this only picks their colour.
+/// Put it in an `AnnotatedRegion`, so that it follows the screen on top and is undone when that
+/// screen is left.
+SystemUiOverlayStyle systemOverlayFor(
+  Brightness background, {
+  Color? navigationBarColor,
+}) {
+  final dark = background == Brightness.dark;
+  final icons = dark ? Brightness.light : Brightness.dark;
+  return SystemUiOverlayStyle(
+    // Edge to edge: the screen paints behind the bar.
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: icons, // Android
+    statusBarBrightness: background, // iOS
+    systemNavigationBarColor:
+        navigationBarColor ??
+        (dark ? ArtyColors.dark : ArtyColors.light).background,
+    systemNavigationBarIconBrightness: icons,
+  );
 }
 
 ThemeData buildTheme(Brightness brightness) {
@@ -241,7 +264,8 @@ ThemeData buildTheme(Brightness brightness) {
   );
 }
 
-/// Home has a dark sports palette, independent of the system brightness.
+/// Home has a dark sports palette, independent of the system brightness. The bottom bar uses it
+/// on every tab.
 abstract final class HomeColors {
   static const background = Color(0xFF050A10);
   static const lime = Color(0xFFCCFF33);
@@ -250,4 +274,64 @@ abstract final class HomeColors {
   static const secondary = Color(0xFFA0A8B4);
   static const line = Color(0xFF333A43);
   static const overlay = Color(0x99000000);
+}
+
+/// Colours of the five main screens: Home's palette when the phone is dark, the Light tokens
+/// when it is light, so that switching tabs does not shift the background. Home itself always
+/// uses [dark].
+class MainColors {
+  const MainColors._({
+    required this.background,
+    required this.surface,
+    required this.border,
+    required this.text,
+    required this.secondary,
+    required this.accent,
+    required this.onAccent,
+    required this.accentText,
+    required this.accentOutline,
+  });
+
+  final Color background;
+  final Color surface;
+  final Color border;
+  final Color text;
+  final Color secondary;
+
+  /// Fill of the call to action.
+  final Color accent;
+  final Color onAccent;
+
+  /// The accent used as text or icon on [background] or [surface].
+  final Color accentText;
+
+  /// Edge of an [accent] fill on a light surface.
+  final Color accentOutline;
+
+  static final MainColors dark = MainColors._(
+    background: HomeColors.background,
+    surface: ArtyColors.dark.surface,
+    border: HomeColors.line,
+    text: HomeColors.primary,
+    secondary: HomeColors.secondary,
+    accent: HomeColors.lime,
+    onAccent: HomeColors.ink,
+    accentText: HomeColors.lime,
+    accentOutline: ArtyColors.dark.accentOutline,
+  );
+
+  static final MainColors light = MainColors._(
+    background: ArtyColors.light.background,
+    surface: ArtyColors.light.surface,
+    border: ArtyColors.light.border,
+    text: ArtyColors.light.text,
+    secondary: ArtyColors.light.textSecondary,
+    accent: ArtyColors.light.accent,
+    onAccent: ArtyColors.light.onAccent,
+    accentText: ArtyColors.light.accentText,
+    accentOutline: ArtyColors.light.accentOutline,
+  );
+
+  static MainColors of(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? dark : light;
 }
