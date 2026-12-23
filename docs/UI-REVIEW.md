@@ -20,6 +20,15 @@ Device Preview covers layout-related properties such as screen size, density, sa
 
 Preview toolbar, gallery, mock routes and simulated device mode are debug-only. Call Device Preview with `enabled: kDebugMode` or an equivalent compile-time guard. Production release must explicitly disable Device Preview and must not register preview routes or controls. S001 records release smoke evidence showing these controls are unavailable.
 
+<a name="test-environment"></a>
+## Testing environment for the current phase (Owner, 23/12/2026)
+
+Testing in this phase runs on: the Android Studio Emulator (native debug build and release APK), Flutter Web on localhost, Chromium or Brave on the development computer, Playwright against localhost, widget and integration tests, and GitHub Actions on Linux.
+
+Deferred by the Owner and recorded as `DEFERRED BY OWNER / NOT RUN`, never as a pass: physical Android and iPhone devices, iOS native build and Xcode, Safari on iPhone, TalkBack and VoiceOver on physical devices, and thermal, battery and performance measurements on real phones. No review or test over the LAN is asked for in this phase; preview servers stay on localhost. The LAN preview feature itself stays.
+
+These items are still required before a release. This section does not approve any UI and does not approve a release.
+
 ## Per-SPEC screenshot and approval gate
 
 For each SPEC that changes UI, start with the [evidence template](../tests/EVIDENCE-TEMPLATE.md) and record the following in `tests/evidence/SPEC-NNN/README.md`.

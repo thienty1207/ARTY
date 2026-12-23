@@ -1,0 +1,15 @@
+Release APK on the emulator, 2026-12-23.
+
+$ aapt2 dump permissions app-release.apk
+package: app.arty.arty
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.WAKE_LOCK'
+permission: app.arty.arty.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='app.arty.arty.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+
+android.permission.INTERNET in the merged release manifest: no.
+Groups of the running release process (/proc/10772/status): 9997 20237 50237
+Group 3003 (inet), which Android requires to open an IP socket: absent
+
+ACCESS_NETWORK_STATE and WAKE_LOCK are merged from androidx.media3 1.9.2 (video_player), per the
+Gradle manifest merger report; neither lets the process open a connection.

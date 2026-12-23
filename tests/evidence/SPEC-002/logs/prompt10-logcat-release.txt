@@ -1,0 +1,8 @@
+Release APK run (Back matrix, system photo picker), logcat lines of interest. 2026-12-23.
+FATAL EXCEPTION 0, ANR 0, 'Handler on a dead thread' 0, Unhandled Exception 0, disposed EngineFlutterView 0, socket errors 0.
+ARTY process id 23599; 3241 is not ARTY.
+12-23 09:38:24.757   710   741 I ActivityManager: Start proc 23599:app.arty.arty/u0a239 for next-top-activity {app.arty.arty/app.arty.arty.MainActivity}
+12-23 09:39:05.154  3241  3241 I Choreographer: Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-23 09:43:59.031 23599 23599 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-23 09:45:50.989   710   741 I ActivityManager: Start proc 26623:app.arty.arty/u0a239 for next-top-activity {app.arty.arty/app.arty.arty.MainActivity}
+12-23 09:46:12.280  3241  3241 I Choreographer: Skipped 57 frames!  The application may be doing too much work on its main thread.

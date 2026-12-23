@@ -1,0 +1,55 @@
+I/flutter ( 4252): 02:05 +12: refusals and changes of mind keep everything on the device
+W/libbinder.Parcel( 4252): Expecting binder but got null!
+E/NuMediaExtractor( 4252): initMediaExtractor: failed to create MediaExtractor
+I/flutter ( 4252): ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+I/flutter ( 4252): The following TestFailure was thrown running a test:
+I/flutter ( 4252): Timed out waiting for Found 0 widgets with text containing 8.0 s: []
+I/flutter ( 4252):
+I/flutter ( 4252): When the exception was thrown, this was the stack:
+I/flutter ( 4252): #0      pumpUntil (<repo>/frontend/integration_test/video_input_flow_test.dart:69:7)
+I/flutter ( 4252): <asynchronous suspension>
+I/flutter ( 4252): #1      main.<anonymous closure> (<repo>/frontend/integration_test/video_input_flow_test.dart:647:5)
+I/flutter ( 4252): <asynchronous suspension>
+I/flutter ( 4252): #2      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+I/flutter ( 4252): <asynchronous suspension>
+I/flutter ( 4252): #3      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+I/flutter ( 4252): <asynchronous suspension>
+I/flutter ( 4252): #4      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
+I/flutter ( 4252): <asynchronous suspension>
+I/flutter ( 4252):
+I/flutter ( 4252): The test description was:
+I/flutter ( 4252):   refusals and changes of mind keep everything on the device
+I/flutter ( 4252): ════════════════════════════════════════════════════════════════════════════════════════════════════
+I/flutter ( 4252): 02:49 +12: refusals and changes of mind keep everything on the device [E]
+I/flutter ( 4252):   Test failed. See exception logs above.
+I/flutter ( 4252):   The test description was: refusals and changes of mind keep everything on the device
+I/flutter ( 4252):
+I/flutter ( 4252): 02:49 +12 -1: leaving while a 100 MB file is being read stops the work
+I/flutter ( 4252): 02:59 +13 -1: (tearDownAll)
+E/ConsumerBase( 4252): [ImageReader-1080x2400f1m3-4252-0] abandonLocked: ConsumerBase is abandoned!
+I/flutter ( 4252): S002_FLOW_METRICS {"first_clip_pick_to_shown_ms":2104,"second_clip_pick_to_shown_ms":2149,"exact_100mb_pick_to_shown_ms":2082,"initial_pick_count":1,"replacement_count":12,"total_pick_count":13,"replace_each_ms":[2093,1926,1947,1960,2048,1942,2006,1920,2041,2047,1949,1947],"replace_min_ms":1920,"replace_median_ms":1954,"replace_max_ms":2093,"replacement_rss_before_mb":538,"replacement_rss_after_mb":555,"replacement_rss_delta_mb":17,"replacement_rss_budget_mb":80,"thumbnails_held_after_replacements":1,"happy_path_network_attempts":0}
+I/flutter ( 4252): 03:00 +14 -1: Some tests failed.
+Failure Details:
+Failure in method: refusals and changes of mind keep everything on the device
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞═════════════════
+The following TestFailure was thrown running a test:
+Timed out waiting for Found 0 widgets with text containing 8.0 s:
+[]
+
+When the exception was thrown, this was the stack:
+#0      pumpUntil (<repo>/frontend/integration_test/video_input_flow_test.dart:69:7)
+<asynchronous suspension>
+#1      main.<anonymous closure> (<repo>/frontend/integration_test/video_input_flow_test.dart:647:5)
+<asynchronous suspension>
+#2      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#3      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#4      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
+<asynchronous suspension>
+
+The test description was:
+  refusals and changes of mind keep everything on the device
+═════════════════════════════════════════════════════════════════
+
+end of failure 1

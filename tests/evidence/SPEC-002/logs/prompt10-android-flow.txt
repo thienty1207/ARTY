@@ -1,0 +1,20 @@
+VMServiceFlutterDriver: Connecting to Flutter application at <vm-service>
+I/flutter ( 5297): 00:00 +0: (setUpAll)
+VMServiceFlutterDriver: Connected to Flutter application.
+I/flutter ( 5297): 00:00 +1: five tabs, the video flow above them and the system back
+I/flutter ( 5297): 00:20 +2: two valid clips reach ready on a real device
+I/flutter ( 5297): 00:36 +3: a clip over 60 s is rejected with guidance
+I/flutter ( 5297): 00:40 +4: a pair with a 61 s clip is refused as a pair, then recovers
+I/flutter ( 5297): 00:48 +5: a text file renamed .mp4 is not accepted
+I/flutter ( 5297): 00:52 +6: a truncated file is reported as damaged
+I/flutter ( 5297): 00:55 +7: answering "No" to the full body question warns and blocks
+I/flutter ( 5297): 01:02 +8: the preview player opens and plays a real clip
+I/flutter ( 5297): 01:11 +9: clips at the size limit: 100 000 000 bytes passes, one byte more fails
+I/flutter ( 5297): 01:17 +10: 12 completed video replacements stay within the RSS regression budget
+I/flutter ( 5297): 01:49 +11: the whole two-clip flow reaches ready and leaves, with no network connection
+I/flutter ( 5297): 02:05 +12: refusals and changes of mind keep everything on the device
+I/flutter ( 5297): 02:28 +13: leaving while a 100 MB file is being read stops the work
+I/flutter ( 5297): 02:37 +14: (tearDownAll)
+I/flutter ( 5297): S002_FLOW_METRICS {"first_clip_pick_to_shown_ms":2100,"second_clip_pick_to_shown_ms":2007,"exact_100mb_pick_to_shown_ms":2098,"initial_pick_count":1,"replacement_count":12,"total_pick_count":13,"replace_each_ms":[2115,2076,1967,1932,2074,1986,2075,1950,2075,2046,2065,1951],"replace_min_ms":1932,"replace_median_ms":2055,"replace_max_ms":2115,"replacement_rss_before_mb":542,"replacement_rss_after_mb":541,"replacement_rss_delta_mb":-1,"replacement_rss_budget_mb":80,"thumbnails_held_after_replacements":1,"happy_path_network_attempts":0,"negative_path_network_attempts":0}
+I/flutter ( 5297): 02:38 +15: All tests passed!
+All tests passed.

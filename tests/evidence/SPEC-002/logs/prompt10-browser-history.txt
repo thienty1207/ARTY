@@ -1,0 +1,58 @@
+Browser history cases, release web build with the Prompt 10 Forward fix, Chromium via playwright-cli, 2026-12-23.
+
+PASS  CASE01
+    expected: Back -> Analyze tab with the bar; opening again starts empty
+    actual:   tab Analyze, #/analyze; reopened: flow step 1, 0 clip(s), #/analyze
+PASS  CASE02
+    expected: Review, then Add, then Analyze, then Home; 2 clips and their answers kept until leaving
+    actual:   flow step 2, 2 clip(s), #/analyze, 2 clip(s) still answered; flow step 1, 2 clip(s), #/analyze; tab Analyze, #/analyze; tab Home,
+PASS  CASE03
+    expected: Fresh tab: browser Back returns to the page before (the start page), no loop; Forward shows an empty flow
+    actual:   history.length 2; opened: flow step 1, 0 clip(s), #/analysis/new; Back: about:blank; Forward: flow step 1, 0 clip(s), #/analysis/new
+PASS  CASE03c
+    expected: App bar Back on the direct entry -> Analyze tab; a later browser Back may only show an empty flow
+    actual:   app bar: tab Analyze, #/analyze; browser Back: flow step 1, 0 clip(s), #/analysis/new
+PASS  CASE03b
+    expected: Tab opened by a link: history.length 1, browser Back changes nothing
+    actual:   history.length 1; after Back: #/analysis/new
+PASS  CASE04
+    expected: Browser Back returns to the page that was there before (history respected)
+    actual:   left the app (version.json)
+PASS  CASE04b
+    expected: Browser Back returns to Home, where the address was typed
+    actual:   flow step 1, 0 clip(s), #/analysis/new; after Back: tab Home,
+PASS  CASE05
+    expected: Reload gives an empty step 1; Back -> previous page; Forward gives an empty flow
+    actual:   reload: flow step 1, 0 clip(s), #/analysis/new; Back: left the app (version.json); Forward: flow step 1, 0 clip(s), #/analysis/new
+PASS  CASE06
+    expected: Forward shows an empty step 1 (no Review/Confirm, no video); one Back leaves again
+    actual:   Forward x3: flow step 1, 0 clip(s), #/analyze | flow step 1, 0 clip(s), #/analyze | flow step 1, 0 clip(s), #/analyze; Back: tab Analyze, #/analyze
+PASS  CASE06b
+    expected: Back twice then Forward twice walks Review and Confirm with the clips still there
+    actual:   flow step 2, 2 clip(s), #/analyze; flow step 3, 0 clip(s), #/analyze
+PASS  CASE07
+    expected: Reload in step 2 keeps no video, answer or later step; Back reaches Analyze then Home
+    actual:   reload: tab Analyze, #/analyze; Back: flow step 1, 0 clip(s), #/analyze | tab Analyze, #/analyze | tab Home,
+PASS  CASE08
+    expected: Reload in step 3 keeps no video, answer or later step; Back reaches Analyze then Home
+    actual:   reload: tab Analyze, #/analyze; Back: flow step 1, 0 clip(s), #/analyze | tab Analyze, #/analyze | tab Home,
+PASS  CASE09
+    expected: Two quick Backs from Confirm -> Add with both clips; two more -> Home: one level per press, never more
+    actual:   flow step 1, 2 clip(s), #/analyze; tab Home,
+PASS  CASE09b
+    expected: A double click on the app bar arrow stays in the flow with both clips
+    actual:   flow step 2, 2 clip(s), #/analyze
+PASS  CASE10
+    expected: The replacement stays undecided, Confirm cannot be reached, leaving drops everything
+    actual:   undecided true; Back: flow step 1, 2 clip(s), #/analyze (choice still offered true); Forward: flow step 2, 2 clip(s), #/analyze | flow step 2, 2 clip(s), #/analyze, ready shown false; Back: flow step 1, 2 clip(s), #/analyze | tab Analyze, #/analyze; reopened: flow step 1, 0 clip(s), #/analyze
+PASS  CASE10b
+    expected: No Back press is wasted on the way out (each one visibly moves)
+    actual:   from flow step 2, 2 clip(s), #/analyze: flow step 1, 2 clip(s), #/analyze | tab Analyze, #/analyze
+PASS  CASE11
+    expected: App bar and browser Back both go Ready -> Review; the result is kept until leaving
+    actual:   app bar: flow step 2, 2 clip(s), #/analyze; Forward: flow step 3, 0 clip(s), #/analyze, ready true; browser Back: flow step 2, 2 clip(s), #/analyze | flow step 1, 2 clip(s), #/analyze | tab Analyze, #/analyze
+PASS  CASE12
+    expected: Back x4 to Home and Forward x4 to Profile, the bar and the address agreeing each time
+    actual:   tab Progress, #/progress | tab Training, #/training | tab Analyze, #/analyze | tab Home,  | tab Analyze, #/analyze | tab Training, #/training | tab Progress, #/progress | tab Profile, #/profile
+
+18 PASS, 0 FAIL, 10 screenshots

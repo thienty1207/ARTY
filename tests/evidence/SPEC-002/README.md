@@ -577,8 +577,6 @@ Chuỗi mẫu là hằng Dart sau `kPreviewEnabled`; `check_release_build.py` th
 
 ### Lệnh và kết quả
 
-<!-- flutter-test-latest: 1251 PASS, 1 SKIP -->
-
 | Lệnh | Kết quả |
 |---|---|
 | `flutter pub get` | PASS, lockfile không đổi |
@@ -672,3 +670,142 @@ Nén `docker_data.vhdx` (`-CompactDocker -AcceptDockerRestart`): **đã chạy**
 | `docs/{STATUS,DESIGN,ARCHITECTURE,DECISIONS}.md`, `docs/specs/SPEC-{002,007,012,027,028}-*.md` | Sửa | ADR-026, hợp đồng, điểm vào, bàn giao |
 
 Ngoài Git: script ghép ảnh và log thô trong thư mục tạm của phiên (không cần giữ); APK/bản web trong `frontend/build` (đã dọn); app test đã gỡ khỏi emulator.
+
+<a name="prompt-10"></a>
+## Prompt 10 — Final Verification & Regression Fixes
+
+23/12/2026 · Claude Code · SPEC-002 vẫn `IN_REVIEW`, UI `PENDING OWNER REVIEW`. SPEC-001 `DONE`, SPEC-003/027/028 `PLANNED`. Không làm AI, chấm điểm, upload, đăng nhập, tập luyện thật hay deploy.
+
+**Nền:** `525380493c7a63418c2d3fd426838929cf8ec97a`, cây sạch, HEAD = `origin/main`, `flutter test` 1251 PASS + 1 SKIP. **Mã đã thử:** `6db318e` (sửa Forward), `912e57a` (test W1, W2, Back hệ thống), `0ef7dc4` (test trình duyệt và APK release). **Môi trường:** Windows 11 (10.0.26300), Flutter 3.50.3, Dart 3.14.3, Chromium qua playwright-cli, web phục vụ tại `127.0.0.1`, Android Emulator `Medium_Phone_API_37.0` (API 37, x86_64, `-no-snapshot-save`).
+
+**Phạm vi thử (Owner):** không thử máy thật, iOS native hay qua LAN ở giai đoạn này ([UI-REVIEW](../../../docs/UI-REVIEW.md#test-environment)). Các mục đó là `DEFERRED BY OWNER / NOT RUN` và vẫn bắt buộc trước phát hành.
+
+<!-- flutter-test-latest: 1257 PASS, 1 SKIP -->
+
+### Bốn cảnh báo
+
+| ID | Cảnh báo (Codex Astra, Prompt 09) | Nguyên nhân | Sửa | Kết quả |
+|---|---|---|---|---|
+| W1 (HIGH) | Chưa chứng minh không dùng mạng trên cả luồng | Test cũ chỉ chọn một clip | Bộ ghi mạng có ca đối chứng, ba ca emulator, quét tĩnh, kiểm quyền APK release | **PASS**, trong giới hạn nêu dưới |
+| W2 (MEDIUM) | Số lần thay video và bộ nhớ đo chưa đúng | Không đúng 12 lần thay; chỉ ghi thời gian | Đúng 1 lần chọn đầu + 12 lần thay, kiểm từng lần, ghi RSS | **PASS** (một lượt đo) |
+| W3 (MEDIUM) | Phần đầu STATUS cũ | Mỗi đợt thêm đoạn mới mà không chuyển đoạn cũ đi | Viết gọn phần đầu; đoạn cũ chuyển nguyên văn xuống "Tóm tắt các đợt trước" | **PASS** |
+| W4 (HIGH) | Chưa đủ ca Back/Forward/tải lại thật của trình duyệt | Prompt 09 chỉ đi đường bình thường | 12 nhóm ca Playwright; sửa lỗi Forward tìm được | **PASS** (18/18) |
+
+### W1 · Cách ly mạng
+
+- **Quan sát được:** mọi `HttpClient` và `Socket.connect`/`startConnect` của Dart, qua `HttpOverrides` và `IOOverrides` toàn cục ([network_spy.dart](../../../frontend/test/support/network_spy.dart)). Ca đối chứng cố ý mở kết nối tới `192.0.2.1:9` từ zone của test và `Zone.root`: bị từ chối và được ghi lại, nên số 0 sau đó có nghĩa.
+- **Emulator, app thật, probe và thumbnail thật, picker giả:** (1) cả luồng hai clip Home → Analyze → Add → Review → Confirm → Ready → thoát, kiểm manifest, không lỗi chưa bắt; (2) các đường từ chối: chưa xác nhận quyền, clip 61 s, file giả, thay hỏng rồi Keep current, chọn lại, chưa consent, rút consent; (3) thoát khi đang đọc file 100 MB. `happy_path_network_attempts` 0, `negative_path_network_attempts` 0.
+- **Quét tĩnh** ([s002_no_network_client_test.dart](../../../frontend/test/video_input/s002_no_network_client_test.dart)): mã video input, `lib/platform` và Kotlin không dùng API mạng; `pubspec.yaml` không có gói mạng.
+- **APK release:** manifest đã gộp không có `INTERNET`; tiến trình đang chạy không thuộc nhóm `inet` (3003), nên Android không cho nó mở socket IP ([log](logs/prompt10-release-permissions.txt)). `ACCESS_NETWORK_STATE` và `WAKE_LOCK` do androidx.media3 1.9.2 gộp vào; chúng không cho mở kết nối nên không gỡ.
+- **Lưu lượng hạ tầng test:** bản debug có `INTERNET` để `flutter drive` nối VM service; đó là kết nối do công cụ mở vào app, không phải app gửi video đi.
+- **Giới hạn:** bộ ghi không thấy lưu lượng native (Kotlin, ExoPlayer, plugin), `RawSocket`/`SecureSocket` trực tiếp; bằng chứng cho phần native chỉ là quyền của APK release Android. Bộ chọn ảnh của hệ thống là tiến trình khác, có quyền riêng. Không đo web và iOS.
+
+### W2 · Thay video và bộ nhớ
+
+| Số đo | Prompt 09 (ghi lúc đó) | Prompt 10 |
+|---|---|---|
+| Lần chọn đầu / lần thay / tổng | không ghi (11 lần đo thời gian) | 1 / 12 / 13 |
+| Mỗi lần thay | 2,0–2,4 s | 1932–2115 ms, trung vị 2055 ms |
+| RSS trước → sau (chênh) | 512 → 530 MB (+18) | 542 → 541 MB (−1); lượt đầu 538 → 555 (+17) |
+| Ngân sách | dưới 80 MB | dưới 80 MB: trong ngân sách |
+| Thumbnail còn giữ sau 12 lần | không đo | 1 |
+
+[Số đo đầy đủ](logs/prompt10-android-flow-metrics.json). Đây là RSS của bản debug trên emulator, không chứng minh bộ nhớ không bao giờ tăng.
+
+**Rà vòng đời (đọc mã):** controller tự hủy cùng màn hình và khi đó hủy mọi `CancelToken`, giải phóng clip; decoder của probe `dispose` trong `finally`; player gỡ listener, `dispose` và trả blob URL; kết quả về muộn bị loại bằng generation, `_alive` và so token; thumbnail đi cùng clip, file sót được quét đầu phiên; file tạm chỉ xóa trong thư mục của ARTY và khi không còn clip nào dùng; listener lịch sử trình duyệt gỡ khi `dispose`; mã video input không tạo `Timer` riêng, chỉ `timeout` có hạn. Không thấy chỗ rò. Không đo số decoder hay heap native.
+
+### W4 · Back, Forward, tải lại
+
+Lỗi thật: sau khi rời luồng rồi bấm **Forward**, hoặc Forward tới Confirm khi một lần thay còn chưa quyết, mục lịch sử của bước sau được mở nhưng màn hình đứng ở bước trước; các lần Back tiếp theo không đổi gì. Trước khi sửa: [16 PASS, 2 FAIL](logs/prompt10-browser-history-before-fix.txt) (CASE06, CASE10b). Sửa ở `video_input_view.dart`: tự đi ngược về bước xa nhất hiển thị được. Test hồi quy (đỏ trước, xanh sau) ở `prompt08_ui_test.dart`. Sau khi sửa: [18 PASS, 0 FAIL](logs/prompt10-browser-history.txt).
+
+| Ca | Loại Back | Mong đợi | Thực tế | Kết quả |
+|---|---|---|---|---|
+| 01 đường bình thường | Trình duyệt | Về Analyze, mở lại thì rỗng | Đúng | PASS |
+| 02 từng bước | Trình duyệt | Confirm → Review → Add → Analyze → Home, giữ clip và câu trả lời | Đúng | PASS |
+| 03 mở thẳng URL, tab mới | Trình duyệt | Theo lịch sử, không lặp | Về trang trước (`about:blank`); tab không có trang trước thì không đổi gì | PASS (xem ghi chú) |
+| 03c mở thẳng URL | **App bar** | Về Analyze | Đúng; Back trình duyệt sau đó hiện luồng rỗng | PASS |
+| 04 có trang trước | Trình duyệt | Tôn trọng trang trước | Đúng | PASS |
+| 05 mở thẳng, tải lại | Trình duyệt + Forward | Bước 1 rỗng; không khôi phục | Đúng | PASS |
+| 06 Forward sau khi thoát | Forward | Bước 1 rỗng; một Back là ra | Đúng sau khi sửa | PASS |
+| 07, 08 tải lại ở Review / Confirm | Tải lại | Không giữ video, không hiện bước thiếu dữ liệu | Đúng | PASS |
+| 09 bấm Back hai lần liền | Trình duyệt; đúp vào app bar | Mỗi lần đúng một bước | Đúng | PASS |
+| 10 thay hỏng rồi Back | Trình duyệt | Không tới được Confirm; không lần Back vô tác dụng | Đúng sau khi sửa | PASS |
+| 11 từ Ready | **App bar** và trình duyệt | Ready → Review; giữ tới khi rời | Đúng | PASS |
+| 12 lịch sử tab | Back ×4, Forward ×4 | Thanh tab khớp địa chỉ | Đúng | PASS |
+| 11, 13 trên APK release | **App bar** và **Back Android** (`KEYCODE_BACK`), picker hệ thống | Confirm → Review → Add → Analyze → Home → thoát | [18 PASS, 0 FAIL](logs/prompt10-android-release-back.txt) | PASS |
+
+Số "clip" trong log trình duyệt đếm nút `Replace`, mà bước 3 không có, nên "0 clip" ở bước 3 không có nghĩa là mất clip.
+
+**Cần Owner xác nhận:** SPEC-002 ghi "Mở thẳng `/analysis/new` thì Back về Analyze". Mũi tên app bar và Back Android làm đúng vậy. Back của **trình duyệt** thì theo lịch sử trình duyệt; app không chèn mục giả để giữ người dùng lại. Đã ghi câu làm rõ, đánh dấu chờ xác nhận, trong SPEC-002.
+
+### Kiểm tra đã chạy
+
+| Lệnh | Môi trường | Kết quả |
+|---|---|---|
+| `flutter pub get` | host | PASS; lockfile không đổi |
+| `dart format --output=none --set-exit-if-changed lib test integration_test tool test_driver` | host | PASS (129 file) |
+| `flutter analyze` | host | PASS |
+| `flutter test` | host | **1257 PASS + 1 SKIP** (SKIP: test symlink cần quyền Windows, CI Linux chạy) |
+| `dart run tool/verify_runtime_validation.dart` | host | PASS |
+| `flutter build web --debug` / `--release`; `check_release_build.py` | host | PASS; `ALL CHECKS PASSED` |
+| `flutter drive … video_input_flow_test.dart` | emulator, debug | 13 ca PASS ([log](logs/prompt10-android-flow.txt)). Lượt đầu 12 PASS, 1 FAIL do test kỳ vọng sai thời lượng fixture (8,4 s, không phải 8,0 s; [log](logs/prompt10-android-flow-first-run.txt)) |
+| `flutter test integration_test/android_probe_test.dart` / `android_cancel_test.dart` | emulator | 22/22 / 8/8 PASS |
+| `s002_android_release.py --evidence prompt-10` | emulator, APK release | 18/18 PASS (xem quan sát dưới) |
+| `prompt09_capture.py` phần history, flows, video | Chromium, release | 18/18; 43 kiểm tra; đạt. Script dừng nếu có lỗi trang hoặc lỗi console: không lần nào dừng vì vậy |
+| phần tabs_release, tabs_debug, sizes (responsive) | Chromium | 23, 22, 28 kiểm tra đạt; ảnh vào `build/` (giao diện không đổi nên không lưu bộ `regression/`) |
+| `ruff check`, `pyright` (backend) | host | PASS / 0 lỗi |
+| backend pytest trên máy này | — | **NOT RUN** (mã backend không đổi; CI Linux chạy) |
+
+Lượt `flutter drive` chạy trước khi sửa lỗi Forward; chỗ sửa nằm trong listener lịch sử trình duyệt, không được đăng ký trên Android (`history` là `null`). Các lượt APK release, web và `flutter test` chạy trên mã đã sửa.
+
+### Cảnh báo và quan sát
+
+| Mục | Nguồn / mức | Tái hiện | Xử lý |
+|---|---|---|---|
+| Bấm Compare with Idol lại thấy tab Home (lượt đầu script release, ngay sau khi emulator khởi động nguội) | Chưa rõ | Không: ba lượt đầy đủ 18/18 và tám lần lặp riêng chuyển tiếp đó 8/8 | Logcat không có crash, ANR, khởi động lại hay lỗi Flutter; đọc mã không thấy đường nào từ thẻ đó về Home. **Để mở**, không kết luận là lỗi công cụ |
+| `Skipped 31/109/44 frames`, `Davey` 1880 và 757 ms | Debug JIT + emulator | Có | Chưa đo trên máy thật. APK release: một dòng `Skipped 37` sau khi rời app ở Home ([log](logs/prompt10-logcat-release.txt)) |
+| `NuMediaExtractor: failed to create` | Test cố ý đưa file hỏng | Có | Đúng dự kiến |
+| `Handler on a dead thread`, lỗi MediaCodec, `EngineFlutterView` đã dispose | Upstream (Prompt 08, 09) | Không thấy ở các lượt đợt này ([log](logs/prompt10-logcat-warnings.txt)) | Ghi nhận; không đổi SDK hay dependency |
+| `image_picker_for_web` hoàn tất hai lần | Upstream (Prompt 08) | Không thấy lỗi trang ở các lượt trình duyệt | Ghi nhận |
+
+### Ảnh
+
+47 ảnh mới trong [ui/prompt-10/](ui/prompt-10/): `android/` 23, `browser-history/` 10, `video-input/` 10, `navigation/` 4. Đã bỏ 5 ảnh trùng từng byte. Video trong ảnh là fixture tổng hợp. Ảnh các đợt trước không bị ghi đè: `flutter drive` và script trình duyệt nay chỉ ghi vào thư mục bằng chứng khi được chỉ định.
+
+### Dọn đĩa
+
+| Thời điểm | Ổ C trống | Ổ D trống |
+|---|---|---|
+| Đầu đợt | 43,5 GB | 75,4 GB |
+| Thấp nhất đo được (sau các bản build) | 27,7 GB | 74,0 GB |
+| Sau `cleanup_disk.ps1 -PackageCaches -ProjectBuild` | 37,1 GB | 75,4 GB |
+| Lần cuối, sau lượt APK release và emulator (`-ProjectBuild`) | 37,8 GB | 75,4 GB |
+
+Đã chạy `-ReportOnly` trước khi dọn. Đã dọn: snapshot emulator, cache Gradle, cache npm/uv, `frontend/build`; dừng daemon Gradle và emulator do đợt này khởi động. Hai file `arty_preview_8081.log*` trong Temp không xóa được vì một tiến trình có từ trước đang giữ. `docker_data.vhdx` 21,7 GB, **không nén**: đợt này không build image (build cache 0, volume vô danh 0) và ổ C trên 30 GB. `arty-db-1` healthy; `arty_db-data`, `arty_redis-data` còn. Không dùng `down -v` hay `system prune --volumes`.
+
+### Giới hạn và việc còn mở
+
+- **Chờ Owner:** duyệt UI, nghiệm thu S002, xác nhận hành vi Back của trình duyệt khi mở thẳng URL.
+- **Không chặn:** quan sát Home chưa giải thích được ở trên; `assets/home/shooting.jpg` (dữ liệu mẫu) có hình giống logo swoosh, nên thay trước khi dùng công khai (từ Prompt 09).
+- **Owner hoãn (`NOT RUN`):** điện thoại Android và iPhone thật, iOS native và Xcode, Safari iPhone, TalkBack/VoiceOver trên máy thật, nhiệt, pin và hiệu năng máy thật.
+- **Upstream:** các cảnh báo media3, engine web và `image_picker_for_web` ở trên.
+- Firefox và Safari desktop chưa chạy.
+
+### Từng file và mục đích (Prompt 10)
+
+| File | Loại | Mục đích |
+|---|---|---|
+| `frontend/lib/features/video_input/presentation/video_input_view.dart` | Sửa | Sửa lỗi Forward; thay đổi mã sản phẩm duy nhất |
+| `frontend/test/video_input/prompt08_ui_test.dart` | Sửa | Hai test hồi quy Forward |
+| `frontend/test/support/network_spy.dart` | Thêm | Bộ ghi mạng và ca đối chứng |
+| `frontend/test/video_input/{network_spy_test,s002_no_network_client_test}.dart` | Thêm | Kiểm bộ ghi; quét tĩnh mã |
+| `frontend/integration_test/video_input_flow_test.dart` | Sửa | W1, W2, Back từ bốn tab và ở Home |
+| `frontend/test_driver/integration_test.dart` | Sửa | Thư mục ảnh theo `ARTY_SCREENSHOT_DIR` |
+| `tests/e2e/prompt09_capture.js`, `prompt09_capture.py` | Sửa | Phần `history`; thư mục ảnh theo `--evidence` |
+| `tests/e2e/s002_android_release.py` | Thêm | Back và quyền trên APK release với picker hệ thống |
+| `docs/STATUS.md` | Sửa | Phần đầu, dòng S002, dòng bàn giao |
+| `docs/specs/SPEC-002-VIDEO-INPUT.md` | Sửa | Làm rõ Điều hướng, chờ Owner xác nhận |
+| `docs/UI-REVIEW.md`, `frontend/README.md` | Sửa | Môi trường thử giai đoạn này; lệnh chạy test |
+| `tests/evidence/SPEC-002/README.md`, `logs/prompt10-*`, `ui/prompt-10/` | Sửa / Thêm | Báo cáo, log, ảnh |
+
+Bàn giao: [dòng Prompt 10 trong STATUS](../../../docs/STATUS.md#claude-prompt10-20261223).
