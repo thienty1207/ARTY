@@ -12,6 +12,7 @@ import android.media.MediaMetadataRetriever
 import android.os.Build
 import android.os.Debug
 import android.os.SystemClock
+import android.util.Log
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
@@ -20,6 +21,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
@@ -73,7 +75,59 @@ private val MP4_BRANDS = setOf( // as MediaProbeHandler (S002)
 )
 private val QUICKTIME_FIRST_BOXES = setOf("moov", "mdat", "wide", "free", "skip", "pnot")
 
+private val MEDIA_BOXES = setOf("moov", "mdat", "moof")
+
+/**
+ * A media box that declares more bytes than the file holds: a partial copy or download, which
+ * MediaExtractor reads partway without any error (as `is_cut_off` of the Python reference).
+ */
+private fun isCutOff(video: File): Boolean = RandomAccessFile(video, "r").use { file ->
+    val size = file.length()
+    val header = ByteArray(16)
+    var offset = 0L
+    while (size - offset >= 8) {
+        val available = minOf(header.size.toLong(), size - offset).toInt()
+        file.seek(offset)
+        file.readFully(header, 0, available)
+        val box = String(header, 4, 4, Charsets.ISO_8859_1)
+        var length = ByteBuffer.wrap(header, 0, 4).int.toLong() and 0xffffffffL
+        var minimum = 8L
+        if (length == 1L) { // a 64-bit size follows the type
+            if (available < 16) return box in MEDIA_BOXES
+            length = ByteBuffer.wrap(header, 8, 8).long
+            minimum = 16L
+            if (length < 0) return box in MEDIA_BOXES
+        } else if (length == 0L) {
+            return false // runs to the end of the file
+        }
+        if (length < minimum) return false
+        if (length > size - offset) return box in MEDIA_BOXES
+        offset += length
+    }
+    false
+}
+
+/** A file the extractor cannot read: recognisably another container, or not a video at all. */
+private fun unreadable(video: File, detail: String): SpikeError {
+    val head = ByteArray(4)
+    val other = video.inputStream().use { it.read(head) == 4 } &&
+        (String(head, Charsets.ISO_8859_1) == "RIFF" || // AVI
+            head.contentEquals(byteArrayOf(0x1A, 0x45, 0xDF.toByte(), 0xA3.toByte()))) // Matroska
+    return SpikeError(if (other) "unsupported_container" else "not_a_video", detail)
+}
+
 private fun now() = SystemClock.elapsedRealtimeNanos() / 1e6
+
+private const val TAG = "pose_spike"
+
+/** Cleanup steps are independent: one that fails must not keep the others from running. */
+private inline fun quietly(step: String, block: () -> Unit) {
+    try {
+        block()
+    } catch (error: Exception) {
+        Log.w(TAG, "cleanup of $step failed: ${error.javaClass.simpleName}")
+    }
+}
 
 /**
  * One clip at a time: decoder and model are created for it and always released. Frames are converted
@@ -81,19 +135,30 @@ private fun now() = SystemClock.elapsedRealtimeNanos() / 1e6
  */
 class PoseExtractor(private val context: Context, private val registry: JSONObject) {
 
+    /**
+     * Returns only if nothing cancelled it: the stages "open", "model_init", "model_ready",
+     * "inference", "inferred" (both per frame) and "publish" (just before returning) each end with a
+     * cancellation check. [onStage] runs right before the check, so a test can cancel there.
+     */
     fun extract(
         video: File,
         variant: String,
         clipId: String,
         cancelled: AtomicBoolean = AtomicBoolean(false),
         timeoutMs: Long = 600_000,
+        onStage: (String) -> Unit = {},
         onFrame: (Int) -> Unit = {},
     ): Pair<JSONObject, Timings> {
+        val checkpoint: (String) -> Unit = { stage ->
+            onStage(stage)
+            if (cancelled.get()) throw SpikeError("cancelled")
+        }
         val started = now()
         val deadline = started + timeoutMs
         val timings = Timings()
         timings.pssBeforeKb = Debug.getPss()
         timings.pssPeakKb = timings.pssBeforeKb
+        checkpoint("open")
         val spec = modelSpec(variant)
         if (!video.isFile) throw SpikeError("file_missing")
         if (video.length() == 0L) throw SpikeError("file_empty")
@@ -106,55 +171,81 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
             try {
                 extractor.setDataSource(video.path)
             } catch (error: IOException) {
-                throw SpikeError("not_a_video", error.javaClass.simpleName)
+                throw unreadable(video, error.javaClass.simpleName)
             }
-            if (extractor.trackCount == 0) throw SpikeError("not_a_video", "no readable track")
+            if (extractor.trackCount == 0) throw unreadable(video, "no readable track")
             if (!isMp4OrMov(video)) throw SpikeError("unsupported_container")
             val track = (0 until extractor.trackCount).firstOrNull {
                 extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
             } ?: throw SpikeError("no_video_track")
-            val (rotation, frameCount) = metadata(video)
-            timings.expectedFrames = frameCount
+            if (isCutOff(video)) throw SpikeError("decode_failed", "the file is cut off")
+            val source = metadata(video)
+            timings.expectedFrames = source.frames
             val format = extractor.getTrackFormat(track)
-            val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) {
+            // ADR-023, inclusive and without slack, as the Python reference: the video track's
+            // length, else the container's (a longer sound track stretches it). Frames are checked
+            // again while decoding.
+            val trackUs = if (format.containsKey(MediaFormat.KEY_DURATION)) {
                 format.getLong(MediaFormat.KEY_DURATION)
             } else {
                 0L
             }
-            if (durationUs > (MAX_DURATION_MS + 500) * 1000) throw SpikeError("clip_too_long")
             extractor.selectTrack(track)
+            // Android counts an initial empty edit (a first frame shown late) in the track's
+            // length, FFmpeg does not; the limit is measured from the first frame.
+            val firstSampleUs = maxOf(0L, extractor.sampleTime)
+            val declaredUs = when {
+                trackUs > firstSampleUs -> trackUs - firstSampleUs
+                trackUs > 0 -> trackUs
+                else -> source.durationMs?.takeIf { it > 0 }?.let { it * 1000 }
+            }
+            if (declaredUs != null && declaredUs > MAX_DURATION_MS * 1000) throw SpikeError("clip_too_long")
             val mime = format.getString(MediaFormat.KEY_MIME)!!
             format.setInteger(
                 MediaFormat.KEY_COLOR_FORMAT,
                 MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible,
             )
-            codec = try {
-                MediaCodec.createDecoderByType(mime).also {
-                    it.configure(format, null, null, 0) // no surface: frames are never rotated for us
-                    it.start()
-                }
+            val decoder = try {
+                MediaCodec.createDecoderByType(mime)
             } catch (error: Exception) {
                 throw SpikeError("decode_unsupported", "$mime ${error.javaClass.simpleName}")
             }
-            timings.codecName = codec.name
+            codec = decoder // released below even when configure or start fails
+            try {
+                decoder.configure(format, null, null, 0) // no surface: frames are never rotated for us
+                decoder.start()
+            } catch (error: Exception) {
+                throw SpikeError("decode_unsupported", "$mime ${error.javaClass.simpleName}")
+            }
+            timings.codecName = decoder.name
 
+            checkpoint("model_init")
             val initStarted = now()
             landmarker = createLandmarker(spec)
             timings.modelInitMs = now() - initStarted
+            checkpoint("model_ready")
 
-            val run = Run(rotation, landmarker, timings, onFrame)
-            drain(extractor, codec, run, cancelled, deadline)
+            val run = Run(source.rotation, landmarker, timings, onFrame, checkpoint)
+            drain(extractor, decoder, run, cancelled, deadline)
             if (run.frames.length() == 0) throw SpikeError("no_frames")
+            if (declaredUs == null) {
+                // No declared length: the last frame lasts as long as the gap before it (as Python).
+                val end = run.lastPts + run.lastGap
+                if (end > MAX_DURATION_MS) throw SpikeError("clip_too_long")
+                if (end <= 0) throw SpikeError("duration_invalid")
+            }
             timings.totalMs = now() - started
             timings.pssPeakKb = maxOf(timings.pssPeakKb, Debug.getPss())
-            return sequence(run, spec, clipId, mime, codec.name) to timings
+            val sequence = sequence(run, spec, clipId, mime, decoder.name)
+            checkpoint("publish") // the completion point: after this the result exists
+            return sequence to timings
         } finally {
-            landmarker?.close()
+            quietly("landmarker") { landmarker?.close() }
             codec?.let {
-                runCatching { it.stop() }
-                it.release()
+                quietly("decoder stop") { it.stop() }
+                quietly("decoder release") { it.release() }
             }
-            extractor.release()
+            quietly("extractor") { extractor.release() }
         }
     }
 
@@ -191,10 +282,17 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
         }
     }
 
-    private fun metadata(video: File): Pair<Int, Int?> {
+    /** What the retriever says: the container's length (longest track), rotation and frame count. */
+    private class SourceMetadata(val rotation: Int, val frames: Int?, val durationMs: Long?)
+
+    private fun metadata(video: File): SourceMetadata {
         val retriever = MediaMetadataRetriever()
         try {
-            retriever.setDataSource(video.path)
+            try {
+                retriever.setDataSource(video.path)
+            } catch (error: RuntimeException) {
+                throw SpikeError("not_a_video", error.javaClass.simpleName)
+            }
             val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
                 ?.toIntOrNull() ?: 0
             if (rotation !in listOf(0, 90, 180, 270)) throw SpikeError("unsupported_rotation")
@@ -203,9 +301,10 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
             } else {
                 null
             }
-            return rotation to frames
+            val duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+            return SourceMetadata(rotation, frames, duration)
         } finally {
-            retriever.release()
+            quietly("retriever") { retriever.release() }
         }
     }
 
@@ -225,6 +324,7 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
         val landmarker: PoseLandmarker,
         val timings: Timings,
         val onFrame: (Int) -> Unit,
+        val checkpoint: (String) -> Unit,
     ) {
         val frames = JSONArray()
         var origin: Long? = null
@@ -233,6 +333,7 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
         var codedWidth = 0
         var codedHeight = 0
         var lastPts = 0L
+        var lastGap = 0L // between the last two usable frame times
     }
 
     private fun drain(
@@ -273,12 +374,22 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
                 progress = now()
                 val last = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
                 if (info.size > 0) {
-                    val image = codec.getOutputImage(output) ?: throw SpikeError("decode_failed", "no image")
+                    val image = codec.getOutputImage(output)
+                    if (image == null) {
+                        codec.releaseOutputBuffer(output, false)
+                        throw SpikeError("decode_failed", "no image")
+                    }
                     run.timings.decodeMs += now() - decodeStarted
                     val converted = now()
-                    val bitmap = convert(image, run, codec.outputFormat)
-                    image.close()
-                    codec.releaseOutputBuffer(output, false)
+                    val bitmap = try {
+                        convert(image, run, codec.outputFormat)
+                    } finally { // the buffer goes back even when the conversion fails
+                        try {
+                            image.close()
+                        } finally {
+                            codec.releaseOutputBuffer(output, false)
+                        }
+                    }
                     run.timings.preprocessMs += now() - converted
                     record(run, bitmap, Math.round(info.presentationTimeUs / 1000.0))
                     if (cancelled.get()) throw SpikeError("cancelled") // late result is dropped
@@ -315,7 +426,7 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
         run.onFrame(index)
         val origin = run.origin ?: sourcePts.also { run.origin = it }
         val pts = sourcePts - origin
-        if (pts > MAX_DURATION_MS + 1000) throw SpikeError("clip_too_long")
+        if (pts >= MAX_DURATION_MS) throw SpikeError("clip_too_long") // it would end past the limit
         val previous = run.previous
         if (pts < 0 || (previous != null && pts <= previous)) {
             run.frames.put(
@@ -324,9 +435,11 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
             )
             return
         }
+        run.lastGap = if (previous == null) 0 else pts - previous
         run.previous = pts
         run.lastPts = pts
         frame.put("pts_ms", pts)
+        run.checkpoint("inference")
         val started = now()
         val result = try {
             run.landmarker.detectForVideo(BitmapImageBuilder(bitmap).build(), pts)
@@ -334,6 +447,7 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
             throw SpikeError("inference_failed", error.javaClass.simpleName)
         }
         val elapsed = now() - started
+        run.checkpoint("inferred") // a result that arrives after a cancellation is dropped
         run.timings.inferenceMs += elapsed
         run.timings.inferenceEachMs.add(elapsed)
         val poses = result.landmarks()
