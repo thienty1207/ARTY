@@ -5,16 +5,24 @@ import 'package:arty/app.dart';
 import 'package:arty/features/preview/video_input_fakes.dart';
 import 'package:arty/features/shell/app_bottom_navigation.dart';
 import 'package:arty/features/shell/app_tab.dart';
+import 'package:arty/features/video_input/application/video_input_controller.dart';
 import 'package:arty/features/video_input/application/video_input_providers.dart';
+import 'package:arty/features/video_input/application/video_input_state.dart';
 import 'package:arty/features/video_input/application/video_ports.dart';
+import 'package:arty/features/video_input/data/arty_clip_files.dart';
 import 'package:arty/features/video_input/domain/video_clip.dart';
+import 'package:arty/features/video_input/domain/video_manifest.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
+import 'package:arty/features/video_input/presentation/video_input_screen.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+
+import '../test/support/network_spy.dart';
 
 /// SPEC-002 end to end on a real Android device or emulator.
 ///
@@ -23,6 +31,9 @@ import 'package:path_provider/path_provider.dart';
 /// Faked: only the system picker, which cannot be driven from a test; it hands back synthetic
 /// fixture files that scripts/s002_android_fixtures.ps1 copied into the app's private folder.
 /// Run with `flutter drive` (see tests/evidence/SPEC-002/README.md); screenshots are real captures.
+
+const _personal = 'personal_h264_portrait_12s.mp4';
+const _reference = 'reference_h264_landscape_15s.mp4';
 
 late Directory fixtures;
 final metrics = <String, Object?>{};
@@ -74,6 +85,49 @@ Future<void> openVideoInput(WidgetTester tester) async {
 
 Finder _inSheet(Finder finder) =>
     find.descendant(of: find.byType(BottomSheet), matching: finder);
+
+/// The live state of the session on screen. Read only: the app is driven through its widgets.
+VideoInputState stateOf(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(VideoInputScreen)))
+        .read(videoInputControllerProvider);
+
+Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// The Android system back button, as the platform delivers it.
+Future<void> systemBack(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+}
+
+AppTab currentTab(WidgetTester tester) => tester
+    .widget<AppBottomNavigation>(find.byType(AppBottomNavigation))
+    .current;
+
+/// Replace the clip behind [button] (`Replace` or `Replace video`), up to the picker.
+Future<void> replaceClip(
+  WidgetTester tester, {
+  String button = 'Replace',
+}) async {
+  await tapVisible(tester, find.text(button).first);
+  await tester.tap(_inSheet(find.byType(CheckboxListTile)));
+  await tester.pumpAndSettle();
+  await tester.tap(_inSheet(find.widgetWithText(FilledButton, 'Continue')));
+  await tester.pump();
+}
+
+/// ARTY's thumbnails on the device right now.
+Future<Set<String>> thumbnails() async {
+  final folder = Directory(await defaultThumbnailDirectory());
+  if (!folder.existsSync()) return {};
+  return {
+    for (final file in folder.listSync())
+      if (file.uri.pathSegments.last.startsWith('thumb_')) file.path,
+  };
+}
 
 /// Rights acknowledgement first, then the (fake) picker.
 Future<void> chooseClip(
@@ -168,38 +222,41 @@ void main() {
       expect(find.byType(AppBottomNavigation), findsOneWidget);
     }
 
-    /// The Android system back button, as the platform delivers it.
-    Future<void> systemBack() async {
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-    }
-
-    AppTab current() => tester
-        .widget<AppBottomNavigation>(find.byType(AppBottomNavigation))
-        .current;
-
     for (final name in ['analyze', 'training', 'progress', 'profile', 'home']) {
       await tab(name);
       await shot(tester, 'tab-$name');
     }
-    await tab('training');
-    await systemBack();
-    expect(current(), AppTab.home);
+    for (final name in ['profile', 'progress', 'training', 'analyze']) {
+      await tab(name);
+      await systemBack(tester);
+      expect(currentTab(tester), AppTab.home, reason: 'back from $name');
+    }
+    // At Home the system is asked to leave the app. The request is recorded, not carried out,
+    // because leaving would end the test.
+    final left = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'SystemNavigator.pop') left.add(call.method);
+      return null;
+    });
+    await systemBack(tester);
+    messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+    expect(left, hasLength(1));
 
     await openVideoInput(tester);
     expect(find.byType(AppBottomNavigation), findsNothing);
     await chooseClip(tester);
     await pumpUntil(tester, find.textContaining('12.0 s'));
     await shot(tester, 'flow-covers-the-bar');
-    await systemBack();
-    expect(current(), AppTab.analyze);
+    await systemBack(tester);
+    expect(currentTab(tester), AppTab.analyze);
     // Opening the flow again starts an empty session.
     await tester.tap(find.byKey(const ValueKey('analyze-compare-idol')));
     await tester.pumpAndSettle();
     expect(find.textContaining('12.0 s'), findsNothing);
-    await systemBack();
-    await systemBack();
-    expect(current(), AppTab.home);
+    await systemBack(tester);
+    await systemBack(tester);
+    expect(currentTab(tester), AppTab.home);
   });
 
   testWidgets('two valid clips reach ready on a real device', (tester) async {
@@ -392,64 +449,270 @@ void main() {
     },
   );
 
-  testWidgets('replacing a clip 12 times does not grow the process memory', (
-    tester,
-  ) async {
-    final names = [
-      for (var i = 0; i < 12; i++)
-        i.isEven
-            ? 'personal_h264_portrait_12s.mp4'
-            : 'reference_h264_landscape_15s.mp4',
-    ];
-    await start(tester, names);
-    await openVideoInput(tester);
-    final times = <int>[];
-    int rssMb() => ProcessInfo.currentRss ~/ (1024 * 1024);
-    await chooseClip(tester);
-    await pumpUntil(tester, find.textContaining(' s ·'));
-    final before = rssMb();
-    for (var i = 1; i < 12; i++) {
-      final watch = Stopwatch()..start();
-      final replace = find.text('Replace').first;
-      await tester.ensureVisible(replace);
-      await tester.tap(replace);
-      await tester.pumpAndSettle();
-      await tester.tap(_inSheet(find.byType(CheckboxListTile)));
-      await tester.pumpAndSettle();
-      await tester.tap(_inSheet(find.widgetWithText(FilledButton, 'Continue')));
-      await tester.pump();
-      await pumpUntil(
-        tester,
-        find.textContaining(i.isEven ? '12.0 s' : '15.0 s'),
-      );
-      times.add(watch.elapsedMilliseconds);
-    }
-    final after = rssMb();
-    metrics['replace_12x_rss_mb_before'] = before;
-    metrics['replace_12x_rss_mb_after'] = after;
-    metrics['replace_each_ms'] = times;
-    // Debug build, emulator: a loose bound that still catches a leak of whole videos.
-    expect(after - before, lessThan(80));
-  });
+  testWidgets(
+    '12 completed video replacements stay within the RSS regression budget',
+    (tester) async {
+      const replacements = 12;
+      const budgetMb = 80;
+      // The first pick, then one file for each replacement, alternating so that a new clip can
+      // never be mistaken for the one before it.
+      String fixtureFor(int i) => i.isEven ? _personal : _reference;
+      String durationFor(int i) => i.isEven ? '12.0 s' : '15.0 s';
+      final picker = await start(tester, [
+        for (var i = 0; i <= replacements; i++) fixtureFor(i),
+      ]);
+      final thumbnailsBefore = await thumbnails();
+      await openVideoInput(tester);
+      int rssMb() => ProcessInfo.currentRss ~/ (1024 * 1024);
+      VideoClip clip() => stateOf(tester).slot(VideoRole.personal).clip!;
 
-  testWidgets('the whole flow opens no network connection', (tester) async {
-    var created = 0;
-    await HttpOverrides.runWithHttpOverrides(() async {
-      await start(tester, ['personal_h264_portrait_12s.mp4']);
+      await chooseClip(tester);
+      await pumpUntil(tester, find.textContaining(durationFor(0)));
+      final initialPicks = picker.calls.length;
+      final before = rssMb();
+      final times = <int>[];
+      for (var i = 1; i <= replacements; i++) {
+        final previous = clip().id;
+        final watch = Stopwatch()..start();
+        await replaceClip(tester);
+        await pumpUntil(tester, find.textContaining(durationFor(i)));
+        times.add(watch.elapsedMilliseconds);
+
+        final slot = stateOf(tester).slot(VideoRole.personal);
+        expect(slot.activity, SlotActivity.idle, reason: 'replacement $i');
+        expect(slot.failure, isNull, reason: 'replacement $i');
+        expect(clip().id, isNot(previous), reason: 'replacement $i');
+        expect(clip().metadata.durationMs, i.isEven ? 12000 : 15000);
+        expect(find.textContaining(durationFor(i - 1)), findsNothing);
+        expect(tester.takeException(), isNull);
+      }
+      // Nothing that arrives late may take the last clip's place.
+      final last = clip().id;
+      await tester.pump(const Duration(seconds: 3));
+      expect(clip().id, last);
+      final after = rssMb();
+      // Only the clip on screen keeps a thumbnail: the twelve replaced ones were released.
+      final held = (await thumbnails()).difference(thumbnailsBefore);
+      expect(held, [clip().thumbnail!.filePath]);
+
+      final sorted = [...times]..sort();
+      final total = picker.calls.length;
+      metrics['initial_pick_count'] = initialPicks;
+      metrics['replacement_count'] = total - initialPicks;
+      metrics['total_pick_count'] = total;
+      metrics['replace_each_ms'] = times;
+      metrics['replace_min_ms'] = sorted.first;
+      metrics['replace_median_ms'] =
+          (sorted[sorted.length ~/ 2 - 1] + sorted[sorted.length ~/ 2]) ~/ 2;
+      metrics['replace_max_ms'] = sorted.last;
+      metrics['replacement_rss_before_mb'] = before;
+      metrics['replacement_rss_after_mb'] = after;
+      metrics['replacement_rss_delta_mb'] = after - before;
+      metrics['replacement_rss_budget_mb'] = budgetMb;
+      metrics['thumbnails_held_after_replacements'] = held.length;
+      expect(initialPicks, 1);
+      expect(total - initialPicks, replacements);
+      expect(total, replacements + 1);
+      expect(times, hasLength(replacements));
+      // Debug build on an emulator: a loose bound that still catches a leak of whole videos.
+      expect(after - before, lessThan(budgetMb));
+
+      await systemBack(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect((await thumbnails()).difference(thumbnailsBefore), isEmpty);
+    },
+  );
+
+  // The two tests below, and the one after them, watch dart:io with [NetworkSpy] from before the
+  // app starts until after the flow is left. Native code (the Kotlin probe, ExoPlayer) is outside
+  // what the spy can see.
+  testWidgets(
+    'the whole two-clip flow reaches ready and leaves, with no network connection',
+    (tester) async {
+      final spy = NetworkSpy()..install();
+      addTearDown(spy.uninstall);
+      await proveNetworkSpy(spy);
+      final picker = await start(tester, [_personal, _reference]);
+      final thumbnailsBefore = await thumbnails();
       await openVideoInput(tester);
       await chooseClip(tester);
       await pumpUntil(tester, find.textContaining('12.0 s'));
-    }, _Spy(() => created++));
-    expect(created, 0);
-  });
-}
+      await chooseClip(tester);
+      await pumpUntil(tester, find.textContaining('15.0 s'));
+      expect(picker.calls, [VideoRole.personal, VideoRole.reference]);
+      for (final role in VideoRole.values) {
+        final clip = stateOf(tester).slot(role).clip!;
+        expect(clip.validation.accepted, isTrue, reason: role.name);
+        expect(clip.rightsAcknowledgedAt, isNotNull, reason: role.name);
+        expect(File(clip.thumbnail!.filePath!).existsSync(), isTrue);
+      }
 
-class _Spy extends HttpOverrides {
-  _Spy(this.onCreate);
-  final void Function() onCreate;
-  @override
-  HttpClient createHttpClient(SecurityContext? context) {
-    onCreate();
-    throw StateError('no network expected');
-  }
+      await tapContinue(tester);
+      expect(find.text('Step 2 of 3: Review'), findsOneWidget);
+      await answerClip(tester);
+      await answerClip(tester);
+      await tapContinue(tester);
+      expect(find.text('Step 3 of 3: Confirm'), findsOneWidget);
+      await tapVisible(tester, find.text('Right'));
+      await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Yes'));
+      expect(stateOf(tester).session.processingConsentAt, isNull);
+      await tapVisible(tester, find.byType(SwitchListTile));
+      await waitUntilEnabled(tester);
+      final granted = stateOf(tester);
+      expect(granted.session.processingConsentAt, isNotNull);
+      // Consent given: the device measured the brightness of both clips.
+      for (final role in VideoRole.values) {
+        expect(granted.slot(role).clip!.measuredMeanLuma, isNotNull);
+      }
+      await tapVisible(tester, find.text('Prepare for analysis'));
+      expect(find.text('Videos ready'), findsOneWidget);
+      final manifest = stateOf(tester).manifest!;
+      expect(manifest.status, ManifestStatus.ready);
+      final json = jsonEncode(manifest.toJson());
+      expect(json, isNot(contains('http')));
+      expect(json, isNot(contains('.mp4')));
+      expect(json, isNot(contains(fixtures.path)));
+      await shot(tester, 'ready-under-network-spy');
+
+      // Out again with the system button: one step at a time, then back to where it was opened.
+      await systemBack(tester);
+      expect(find.text('Step 2 of 3: Review'), findsOneWidget);
+      await systemBack(tester);
+      expect(find.text('Step 1 of 3: Add videos'), findsOneWidget);
+      expect(stateOf(tester).manifest!.status, ManifestStatus.ready);
+      await systemBack(tester);
+      expect(find.byType(VideoInputScreen), findsNothing);
+      expect(currentTab(tester), AppTab.analyze);
+      await tester.pump(const Duration(seconds: 1));
+      expect((await thumbnails()).difference(thumbnailsBefore), isEmpty);
+      expect(tester.takeException(), isNull);
+      expect(spy.attempts, isEmpty);
+      metrics['happy_path_network_attempts'] = spy.attempts.length;
+    },
+  );
+
+  testWidgets('refusals and changes of mind keep everything on the device', (
+    tester,
+  ) async {
+    final spy = NetworkSpy()..install();
+    addTearDown(spy.uninstall);
+    await proveNetworkSpy(spy);
+    final picker = await start(tester, [
+      _personal,
+      'duration_61s.mp4',
+      _reference,
+      'fake_video.mp4',
+      'vfr_h264_8s.mp4',
+    ]);
+    await openVideoInput(tester);
+    VideoClip clip(VideoRole role) => stateOf(tester).slot(role).clip!;
+    bool continueEnabled() =>
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'))
+            .onPressed !=
+        null;
+
+    // Without the right to use it, the picker is never opened.
+    await tapVisible(tester, find.text('Choose video').first);
+    await tester.tap(_inSheet(find.text('Cancel')));
+    await tester.pumpAndSettle();
+    expect(picker.calls, isEmpty);
+    expect(stateOf(tester).slot(VideoRole.personal).clip, isNull);
+
+    // A clip over 60 s: the pair is refused, and replacing it lifts the refusal.
+    await chooseClip(tester);
+    await pumpUntil(tester, find.textContaining('12.0 s'));
+    await chooseClip(tester);
+    await pumpUntil(tester, find.textContaining('longer than 60 seconds'));
+    expect(find.text("These videos can't be compared yet"), findsOneWidget);
+    expect(continueEnabled(), isFalse);
+    await replaceClip(tester, button: 'Replace video');
+    await pumpUntil(tester, find.textContaining('15.0 s'));
+    expect(find.text("These videos can't be compared yet"), findsNothing);
+
+    // A file that is not a video, offered as a replacement: the old clip stays, nothing moves on.
+    final kept = clip(VideoRole.personal).id;
+    await replaceClip(tester);
+    await pumpUntil(tester, find.text('Keep current video'));
+    expect(clip(VideoRole.personal).id, kept);
+    expect(stateOf(tester).unresolvedReplacements, isNotEmpty);
+    expect(stateOf(tester).manifest, isNull);
+    expect(continueEnabled(), isFalse);
+    await tapVisible(tester, find.text('Keep current video'));
+    expect(stateOf(tester).unresolvedReplacements, isEmpty);
+    expect(clip(VideoRole.personal).id, kept);
+
+    // Another video after all.
+    await replaceClip(tester);
+    await pumpUntil(tester, find.textContaining('8.4 s'));
+    expect(clip(VideoRole.personal).id, isNot(kept));
+
+    await tapContinue(tester);
+    await answerClip(tester);
+    await answerClip(tester);
+    await tapContinue(tester);
+    await tapVisible(tester, find.text('Right'));
+    await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Yes'));
+    // Everything but the consent: not ready, and nothing was measured.
+    await waitUntilEnabled(tester);
+    await tapVisible(tester, find.text('Prepare for analysis'));
+    expect(find.text('Allow analysis on this phone.'), findsOneWidget);
+    expect(stateOf(tester).manifest, isNull);
+    for (final role in VideoRole.values) {
+      expect(clip(role).measuredMeanLuma, isNull, reason: role.name);
+    }
+
+    // Consent given, then taken back: the result and the measurements go.
+    await tapVisible(tester, find.byType(SwitchListTile));
+    await waitUntilEnabled(tester);
+    await tapVisible(tester, find.text('Prepare for analysis'));
+    expect(stateOf(tester).manifest!.status, ManifestStatus.ready);
+    await tapVisible(tester, find.byType(SwitchListTile));
+    expect(stateOf(tester).session.processingConsentAt, isNull);
+    expect(stateOf(tester).manifest, isNull);
+    expect(find.text('Videos ready'), findsNothing);
+    for (final role in VideoRole.values) {
+      expect(clip(role).measuredMeanLuma, isNull, reason: role.name);
+    }
+
+    await systemBack(tester);
+    await systemBack(tester);
+    await systemBack(tester);
+    expect(currentTab(tester), AppTab.analyze);
+    expect(tester.takeException(), isNull);
+    expect(spy.attempts, isEmpty);
+    metrics['negative_path_network_attempts'] = spy.attempts.length;
+  });
+
+  testWidgets('leaving while a 100 MB file is being read stops the work', (
+    tester,
+  ) async {
+    final spy = NetworkSpy()..install();
+    addTearDown(spy.uninstall);
+    await proveNetworkSpy(spy);
+    await start(tester, ['size_exact_100mb.mp4']);
+    final thumbnailsBefore = await thumbnails();
+    await openVideoInput(tester);
+    await chooseClip(tester);
+    expect(
+      stateOf(tester).slot(VideoRole.personal).activity,
+      SlotActivity.probing,
+      reason: 'the test must leave while the file is still being read',
+    );
+    await tester.binding.handlePopRoute();
+    // The native task is told to stop; give a late answer every chance to arrive.
+    for (var i = 0; i < 50; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(VideoInputScreen), findsNothing);
+    expect(currentTab(tester), AppTab.analyze);
+    expect((await thumbnails()).difference(thumbnailsBefore), isEmpty);
+    await tester.tap(find.byKey(const ValueKey('analyze-compare-idol')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('100.00 MB'), findsNothing);
+    expect(stateOf(tester).slot(VideoRole.personal).clip, isNull);
+    await systemBack(tester);
+    expect(tester.takeException(), isNull);
+    expect(spy.attempts, isEmpty);
+  });
 }
