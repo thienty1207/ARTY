@@ -8,14 +8,21 @@
 No API, no upload. The MediaPipe runtime contains a usage-metrics logger that reports to Google,
 so the tool refuses to run while the machine has a default network route unless
 ``--allow-network`` is given; in Docker use ``--network none``. Needs the ``worker`` extra.
+
+Ctrl+C or SIGTERM cancels (W9). Outputs are written aside and moved into place only when no
+cancellation has arrived by then; otherwise nothing is written and earlier outputs are kept.
 """
 
 import argparse
 import json
+import os
 import platform
+import shutil
 import signal
 import sys
-from collections.abc import Sequence
+import tempfile
+from collections.abc import Callable, Generator, Sequence
+from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -24,13 +31,14 @@ from app.modules.analysis.manifest_input import parse_manifest
 from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.analysis.session import (
     Adapters,
+    Cancellation,
     ClipTimes,
     analyze_session,
     analyze_single_clip,
 )
 from app.modules.pose.adapters.mediapipe_pose import NUM_POSES, MediaPipePoseEstimator
 from app.modules.pose.adapters.pyav_source import PyAVFrameSource
-from app.modules.pose.model_files import ModelError, resolve_model
+from app.modules.pose.model_files import ModelError, ModelSpec, resolve_model
 from app.modules.pose.ports import AnalysisCancelled, InputError
 
 ROUTES = Path("/proc/net/route")
@@ -101,16 +109,69 @@ def _parse(argv: Sequence[str]) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+@contextmanager
+def _cancellable() -> Generator[Callable[[], bool]]:
+    """Ctrl+C and SIGTERM set a flag; the previous handlers come back afterwards."""
+    seen: list[bool] = []
+
+    def cancel(_signal: int, _frame: object) -> None:
+        seen.append(True)
+
+    previous = {number: signal.signal(number, cancel) for number in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        yield lambda: bool(seen)
+    finally:
+        for number, handler in previous.items():
+            signal.signal(number, handler)
+
+
+class _Outputs:
+    """Files written aside, moved into place only by ``commit``; everything else is removed."""
+
+    def __init__(self) -> None:
+        self._staged: list[tuple[Path, Path]] = []
+        self._folders: list[Path] = []
+
+    def text(self, path: Path, content: str) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        aside = path.with_name(f".{path.name}.{os.getpid()}.part")
+        self._staged.append((aside, path))
+        aside.write_text(content, encoding="utf-8")
+
+    def folder(self, path: Path) -> Path:
+        """A temporary folder whose files are moved into ``path`` by ``commit``."""
+        path.parent.mkdir(parents=True, exist_ok=True)
+        aside = Path(tempfile.mkdtemp(prefix=".part-", dir=path.parent))
+        self._folders.append(aside)
+        self._staged.append((aside, path))
+        return aside
+
+    def commit(self) -> None:
+        for aside, path in self._staged:
+            if aside in self._folders:
+                path.mkdir(parents=True, exist_ok=True)
+                for file in aside.iterdir():
+                    file.replace(path / file.name)
+            else:
+                aside.replace(path)
+
+    def discard(self) -> None:
+        for aside, _path in self._staged:
+            if aside in self._folders:
+                shutil.rmtree(aside, ignore_errors=True)
+            else:
+                aside.unlink(missing_ok=True)
+
+
 def run(argv: Sequence[str]) -> int:
     args = _parse(argv)
     if network_reachable() and not args.allow_network:
         raise InputError("network_open", "disconnect (docker --network none) or --allow-network")
-    cancelled: list[bool] = []
+    with _cancellable() as cancelled:
+        return _run(args, Cancellation(cancelled))
 
-    def cancel(_signal: int, _frame: object) -> None:
-        cancelled.append(True)
 
-    signal.signal(signal.SIGINT, cancel)
+def _run(args: argparse.Namespace, cancel: Cancellation) -> int:
     rss_start = memory_kb("VmRSS")
     spec, model_path = resolve_model(args.variant, args.models)
     adapters = Adapters(
@@ -126,6 +187,8 @@ def run(argv: Sequence[str]) -> int:
                 raise InputError("rights_missing", "confirm with --i-have-rights")
             foot = None if args.dominant_foot == "unknown" else args.dominant_foot
             contacts = {k: int(v) for k, v in _pairs(args.contact, "--contact").items()}
+            if set(contacts) - {"single"}:
+                raise InputError("contact_unknown_clip", "--contact single=MS with --single")
             analysis, times = analyze_single_clip(
                 clip_id="single",
                 role="single",
@@ -133,7 +196,7 @@ def run(argv: Sequence[str]) -> int:
                 dominant_foot=foot,
                 adapters=adapters,
                 contact_pts_ms=contacts.get("single"),
-                should_cancel=lambda: bool(cancelled),
+                should_cancel=cancel,
             )
             files = {"single": args.single}
             result = PoseMotionResult(session_id=None, clips=[analysis])
@@ -147,7 +210,7 @@ def run(argv: Sequence[str]) -> int:
                 files,
                 adapters,
                 contacts=contacts,
-                should_cancel=lambda: bool(cancelled),
+                should_cancel=cancel,
             )
         runs.append(
             {
@@ -156,8 +219,30 @@ def run(argv: Sequence[str]) -> int:
             }
         )
     assert result is not None  # noqa: S101 - at least one run happened
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(result.model_dump_json(), encoding="utf-8")
+    cancel.check()
+    outputs = _Outputs()
+    try:
+        summaries = _write(args, outputs, result, files, spec, rss_start, runs)
+        cancel.check()  # the commit point: later cancellations find the outputs written
+        outputs.commit()
+    finally:
+        outputs.discard()
+    for line in summaries:
+        print(line)
+    return 0
+
+
+def _write(
+    args: argparse.Namespace,
+    outputs: _Outputs,
+    result: PoseMotionResult,
+    files: dict[str, Path],
+    spec: ModelSpec,
+    rss_start: int | None,
+    runs: list[dict[str, Any]],
+) -> list[str]:
+    """Stage every output; return the lines to print once they are in place."""
+    outputs.text(args.out, result.model_dump_json())
     if args.timings:
         report = {
             "variant": spec.variant,
@@ -171,8 +256,9 @@ def run(argv: Sequence[str]) -> int:
             "rss_kb_peak": memory_kb("VmHWM"),
             "runs": runs,
         }
-        args.timings.parent.mkdir(parents=True, exist_ok=True)
-        args.timings.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        outputs.text(args.timings, json.dumps(report, indent=2))
+    images = outputs.folder(args.overlay) if args.overlay else None
+    summaries: list[str] = []
     for clip in result.clips:
         summary = {
             "clip": clip.pose.role,
@@ -185,13 +271,13 @@ def run(argv: Sequence[str]) -> int:
                 for p in clip.motion.phases
             },
         }
-        print(json.dumps(summary))
-        if args.overlay:
+        summaries.append(json.dumps(summary))
+        if images is not None:
             from app.tools.pose_overlay import draw
 
-            names = draw(clip, files[clip.pose.clip_id], args.overlay, label=args.label)
-            print(json.dumps({"clip": clip.pose.role, "overlay": names}))
-    return 0
+            names = draw(clip, files[clip.pose.clip_id], images, label=args.label)
+            summaries.append(json.dumps({"clip": clip.pose.role, "overlay": names}))
+    return summaries
 
 
 def main(argv: Sequence[str] | None = None) -> int:

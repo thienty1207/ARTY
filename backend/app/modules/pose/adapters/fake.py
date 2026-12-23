@@ -8,7 +8,7 @@ from collections.abc import Callable, Iterator, Sequence
 from typing import Any
 
 from app.modules.pose.domain import DecoderInfo, ModelRef, Rotation
-from app.modules.pose.ports import DecodedFrame, RawLandmark
+from app.modules.pose.ports import DecodedFrame, FileFacts, RawLandmark
 
 FAKE_MODEL = ModelRef(
     model_id="fake",
@@ -30,7 +30,9 @@ class FakeFrameSource:
         width: int = 720,
         height: int = 1280,
         rotation: Rotation = 0,
+        facts: FileFacts | None = None,
     ) -> None:
+        self._facts = facts
         self._pts = list(pts_ms)
         self._size = (width, height)
         coded = (height, width) if rotation in (90, 270) else (width, height)
@@ -47,6 +49,10 @@ class FakeFrameSource:
     @property
     def decoder(self) -> DecoderInfo:
         return self._info
+
+    @property
+    def facts(self) -> FileFacts | None:
+        return self._facts
 
     @property
     def display_size(self) -> tuple[int, int]:

@@ -4,17 +4,24 @@ The file extension decides nothing: the demuxer must be the MP4/MOV one and a vi
 exist. FFmpeg may only read the local file (``protocol_whitelist=file``). Frames come in
 presentation order with their own PTS and are rotated upright as the display matrix says, which is
 clockwise ``(-frame.rotation) % 360`` degrees (Android reports the same angle).
+
+The 60 second limit (ADR-023) is inclusive and has no slack. The video track's declared length
+decides first (the container's only when the track states none, since a longer sound track
+stretches it); every decoded frame must then end within it, counted from the first frame.
+
+A file whose media data is cut off is refused before decoding (see ``is_cut_off``).
 """
 
 import importlib
 import importlib.metadata as metadata
 import time
 from collections.abc import Iterator
+from fractions import Fraction
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from app.modules.pose.domain import DecoderInfo, Rotation
-from app.modules.pose.ports import DecodedFrame, InputError
+from app.modules.pose.ports import DecodedFrame, FileFacts, InputError
 
 MAX_SIZE_BYTES = 100_000_000  # ADR-023
 MAX_DURATION_MS = 60_000
@@ -35,6 +42,58 @@ def is_mp4_or_mov(head: bytes) -> bool:
     return box in QUICKTIME_FIRST_BOXES
 
 
+MEDIA_BOXES = frozenset({b"moov", b"mdat", b"moof"})
+
+
+def is_cut_off(path: Path, size: int) -> bool:
+    """A media box that declares more bytes than the file holds: a partial copy or download.
+
+    FFmpeg may decode such a file partway without any error, which would pass a shorter clip off
+    as the whole one. Other boxes, and bytes that are not a box, are left to the demuxer.
+    """
+    with path.open("rb") as handle:
+        offset = 0
+        while size - offset >= 8:
+            handle.seek(offset)
+            header = handle.read(16)
+            length, minimum = int.from_bytes(header[:4], "big"), 8
+            if length == 1:  # a 64-bit size follows the type
+                if len(header) < 16:
+                    return header[4:8] in MEDIA_BOXES
+                length, minimum = int.from_bytes(header[8:16], "big"), 16
+            elif length == 0:  # runs to the end of the file
+                return False
+            if length < minimum:
+                return False
+            if length > size - offset:
+                return header[4:8] in MEDIA_BOXES
+            offset += length
+    return False
+
+
+def declared_duration_ms(stream: Any, container: Any) -> Fraction | None:
+    """The video track's declared length, or the container's when the track states none."""
+    if stream.duration is not None and stream.duration > 0 and stream.time_base is not None:
+        return Fraction(stream.duration) * Fraction(stream.time_base) * 1000
+    if container.duration is not None and container.duration > 0:  # microseconds
+        return Fraction(container.duration, 1000)
+    return None
+
+
+def frame_length_ms(frame: Any) -> Fraction | None:
+    """How long one decoded frame is shown, when the file says."""
+    if not frame.duration or frame.time_base is None:
+        return None
+    return Fraction(frame.duration) * Fraction(frame.time_base) * 1000
+
+
+def file_container(head: bytes) -> Literal["mp4", "mov"] | None:
+    """The name a probe writes for these first 12 bytes; None for a brandless old movie."""
+    if head[4:8] != b"ftyp":
+        return None
+    return "mov" if head[8:12] == b"qt  " else "mp4"
+
+
 def clockwise_rotation(reported: int | None) -> Rotation:
     """FFmpeg reports the display matrix counter-clockwise; turn it into the clockwise angle."""
     angle = (-(reported or 0)) % 360
@@ -47,6 +106,36 @@ def clockwise_rotation(reported: int | None) -> Rotation:
     if angle == 270:
         return 270
     raise InputError("unsupported_rotation", "rotation is not a quarter turn")
+
+
+class _Length:
+    """Where the decoded frames end, counted from the first timed one.
+
+    ``estimate`` (no declared length) takes the gap before a frame that states no length.
+    """
+
+    def __init__(self, limit_ms: int, *, estimate: bool) -> None:
+        self._estimate = estimate
+        self._limit = Fraction(limit_ms)
+        self._first: Fraction | None = None
+        self._previous: Fraction | None = None
+        self.end_ms = Fraction(0)
+
+    def add(self, frame: Any) -> None:
+        if frame.pts is None or frame.time_base is None:
+            return
+        at = Fraction(frame.pts) * Fraction(frame.time_base) * 1000
+        if self._first is None:
+            self._first = at
+        start = at - self._first
+        length = frame_length_ms(frame)
+        if length is None:  # unstated: the gap to the frame before is the best evidence
+            gap = start - self._previous if self._previous is not None else 0
+            length = max(Fraction(gap), Fraction(0)) if self._estimate else Fraction(0)
+        self._previous = start
+        self.end_ms = max(self.end_ms, start + length)
+        if self.end_ms > self._limit:
+            raise InputError("clip_too_long", "frames beyond the 60 second limit")
 
 
 class PyAVFrameSource:
@@ -64,6 +153,7 @@ class PyAVFrameSource:
             raise InputError("decoder_unavailable", "install the worker extra") from error
         if not path.is_file():
             raise InputError("file_missing")
+        self._max_duration_ms = max_duration_ms
         size = path.stat().st_size
         if size == 0:
             raise InputError("file_empty")
@@ -76,12 +166,12 @@ class PyAVFrameSource:
         try:
             with path.open("rb") as handle:
                 self._head = handle.read(12)
-            self._open_video(max_duration_ms)
+            self._open_video(path, size)
         except BaseException:
             self._container.close()
             raise
 
-    def _open_video(self, max_duration_ms: int) -> None:
+    def _open_video(self, path: Path, size: int) -> None:
         if "mp4" not in str(self._container.format.name).split(","):
             raise InputError("unsupported_container", "only MP4 and MOV")
         if not self._container.streams:  # e.g. a file cut before its index
@@ -90,9 +180,11 @@ class PyAVFrameSource:
             raise InputError("unsupported_container", "only MP4 and MOV")
         if not self._container.streams.video:
             raise InputError("no_video_track")
+        if is_cut_off(path, size):
+            raise InputError("decode_failed", "the file is cut off")
         stream = self._container.streams.video[0]
-        duration = self._container.duration
-        if duration is not None and duration / 1000 > max_duration_ms + 500:
+        self._declared_ms = declared_duration_ms(stream, self._container)
+        if self._declared_ms is not None and self._declared_ms > self._max_duration_ms:
             raise InputError("clip_too_long", "over 60 seconds")
         self._stream = stream
         self._iterator: Iterator[Any] = self._decode()
@@ -115,6 +207,26 @@ class PyAVFrameSource:
             coded_height=height,
         )
         self._size = (height, width) if self._rotation in (90, 270) else (width, height)
+        codec = stream.codec_context.codec
+        track = stream.duration
+        total = self._container.duration
+        self._facts = FileFacts(
+            size_bytes=size,
+            container=file_container(self._head),
+            video_codec=str(getattr(codec, "canonical_name", None) or codec.name),
+            track_duration_ms=None
+            if track is None or stream.time_base is None
+            else float(track * stream.time_base * 1000),
+            track_start_ms=None
+            if stream.start_time is None or stream.time_base is None
+            else float(stream.start_time * stream.time_base * 1000),
+            container_duration_ms=None if total is None else total / 1000,
+            coded_width=width,
+            coded_height=height,
+            rotation_degrees=self._rotation,
+            display_width=self._size[0],
+            display_height=self._size[1],
+        )
 
     def _decode(self) -> Iterator[Any]:
         try:
@@ -129,6 +241,10 @@ class PyAVFrameSource:
     @property
     def display_size(self) -> tuple[int, int]:
         return self._size
+
+    @property
+    def facts(self) -> FileFacts:
+        return self._facts
 
     @property
     def preprocess_ms(self) -> float:
@@ -152,9 +268,14 @@ class PyAVFrameSource:
         first, self._first = self._first, None
         if first is None:
             raise InputError("source_consumed", "a source is read once")
+        length = _Length(self._max_duration_ms, estimate=self._declared_ms is None)
+        length.add(first)
         yield self._decoded(first)
         for frame in self._iterator:
+            length.add(frame)
             yield self._decoded(frame)
+        if self._declared_ms is None and length.end_ms <= 0:
+            raise InputError("duration_invalid", "the video states no length")
 
     def close(self) -> None:
         self._container.close()

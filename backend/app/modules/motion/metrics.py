@@ -100,13 +100,16 @@ def _observation(
     scope: list[int],
     phase_id: PhaseId | None,
     bounds: tuple[int | None, int | None],
+    refused: str | None,
 ) -> MetricObservation:
     usable = [i for i in scope if math.isfinite(values[i])]
     total = len(scope)
     ratio = round(len(usable) / total, 4) if total else None
     value = None
     reason = None
-    if not total:
+    if refused is not None:
+        reason = refused
+    elif not total:
         reason = "no_frames"
     elif not usable:
         reason = "landmarks_unusable"
@@ -126,7 +129,7 @@ def _observation(
         start_pts_ms=bounds[0],
         end_pts_ms=bounds[1],
         coverage=Coverage(numerator=len(usable), denominator=total, ratio=ratio),
-        min_visibility=_visibility(sequence, metric_id, usable),
+        min_visibility=None if refused else _visibility(sequence, metric_id, usable),
         validity="measured" if value is not None else "unknown",
         uncertainty_reason=reason,
     )
@@ -137,8 +140,12 @@ def observations(
     arrays: dict[str, Any],
     phases: list[PhaseInterval],
     contact_pts_ms: int | None,
+    refused: str | None = None,
 ) -> list[MetricObservation]:
-    """One summary per metric for the clip and for each observed phase; one value at a mark."""
+    """One summary per metric for the clip and for each observed phase; one value at a mark.
+
+    ``refused`` (the clip cannot be read as one person) leaves every value unknown.
+    """
     everything = list(range(len(sequence.frames)))
     scopes: list[tuple[PhaseId | None, list[int], tuple[int | None, int | None]]] = [
         (None, everything, (0, sequence.duration_ms))
@@ -154,25 +161,29 @@ def observations(
         ]
         scopes.append((phase.phase_id, inside, (phase.start_pts_ms, phase.end_pts_ms)))
     result = [
-        _observation(sequence, metric_id, values, scope, phase_id, bounds)
+        _observation(sequence, metric_id, values, scope, phase_id, bounds, refused)
         for phase_id, scope, bounds in scopes
         for metric_id, values in arrays.items()
     ]
     if contact_pts_ms is not None:
-        result.extend(_at_mark(sequence, arrays, contact_pts_ms))
+        result.extend(_at_mark(sequence, arrays, contact_pts_ms, refused))
     return result
 
 
-def _at_mark(sequence: PoseSequence, arrays: dict[str, Any], mark: int) -> list[MetricObservation]:
+def _at_mark(
+    sequence: PoseSequence, arrays: dict[str, Any], mark: int, refused: str | None
+) -> list[MetricObservation]:
     timed = [
         (abs(f.pts_ms - mark), i) for i, f in enumerate(sequence.frames) if f.pts_ms is not None
     ]
     nearest = min(timed)[1] if timed and min(timed)[0] <= MARK_TOLERANCE_MS else None
     result: list[MetricObservation] = []
     for metric_id, values in arrays.items():
-        value = None if nearest is None else _number(values[nearest])
+        value = None if nearest is None or refused else _number(values[nearest])
         reason = None
-        if nearest is None:
+        if refused is not None:
+            reason = refused
+        elif nearest is None:
             reason = "no_frame_near_mark"
         elif value is None:
             reason = "landmarks_unusable"
@@ -195,7 +206,7 @@ def _at_mark(sequence: PoseSequence, arrays: dict[str, Any], mark: int) -> list[
                     ratio=None if nearest is None else float(value is not None),
                 ),
                 min_visibility=_visibility(
-                    sequence, metric_id, [] if nearest is None else [nearest]
+                    sequence, metric_id, [] if nearest is None or refused else [nearest]
                 ),
                 validity="measured" if value is not None else "unknown",
                 uncertainty_reason=reason,

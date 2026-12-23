@@ -2,9 +2,9 @@
 
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
-from app.modules.pose.domain import DecoderInfo, ModelRef
+from app.modules.pose.domain import DecoderInfo, ModelRef, Rotation
 
 
 class InputError(Exception):
@@ -35,9 +35,33 @@ class RawLandmark:
     presence: float
 
 
+@dataclass(frozen=True, slots=True)
+class FileFacts:
+    """What the decoder found in a file, to compare with what a manifest says about it."""
+
+    size_bytes: int
+    container: Literal["mp4", "mov"] | None
+    """None for an old QuickTime movie without a brand: a probe may have written either name."""
+    video_codec: str
+    track_duration_ms: float | None
+    track_start_ms: float | None
+    """When the first frame is shown: an initial empty edit, which Android counts in lengths."""
+    container_duration_ms: float | None
+    coded_width: int
+    coded_height: int
+    rotation_degrees: Rotation
+    display_width: int
+    display_height: int
+
+
 class FrameSource(Protocol):
     @property
     def decoder(self) -> DecoderInfo: ...
+
+    @property
+    def facts(self) -> FileFacts | None:
+        """The file behind the frames; None only for a double without one (never verified)."""
+        ...
 
     @property
     def display_size(self) -> tuple[int, int]: ...

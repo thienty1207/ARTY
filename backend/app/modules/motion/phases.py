@@ -7,7 +7,10 @@ the strike is the one that carries the foot highest (of nearly equal ones, the f
 steps keep the foot low, and faster motion after the kick (a landing, a jumping landmark) belongs
 to the follow-through. A second burst a second or more away that carries the foot about as high
 is a second action. Phases are never split into equal parts. When the evidence is missing,
-ambiguous or covers too few frames, the phase is unknown with a reason.
+ambiguous or covers too few frames, the phase is unknown with a reason. A contact mark at or
+before the top of the backswing, after the foot has slowed down, or far from the fastest moment
+contradicts the motion: the mark is kept, and the swing and follow-through are unknown, so the
+phases never overlap.
 
 Speeds are of the ankle relative to the hip of the same leg, in torso lengths per second from
 real timestamps, so frame rate (also variable) does not change the meaning of the thresholds. A
@@ -132,17 +135,39 @@ def kinematics(sequence: PoseSequence, points: Any, config: PhaseConfig) -> Kine
     return Kinematics(times, torso, hip_mid, ankle_speed, hip_speed, steady)
 
 
+def input_problem(sequence: PoseSequence, config: PhaseConfig) -> str | None:
+    """Why the clip cannot be read as one person, in order of priority (W11)."""
+    coverage = sequence.coverage
+    if not coverage.frames_analyzed:
+        return "no_usable_timestamp"
+    if not coverage.frames_with_one_pose and not coverage.frames_multiple_people:
+        return "no_person"
+    if coverage.frames_multiple_people > config.max_multiple_ratio * coverage.frames_decoded:
+        return "multiple_people"
+    if not coverage.frames_with_one_pose:
+        return "insufficient_coverage"
+    return None
+
+
 def _peak(values: Any) -> float:
     finite = values[np.isfinite(values)]
     return float(finite.max()) if finite.size else 0.0
 
 
 def kicking_side(
-    moves: Kinematics, points: Any, dominant_foot: Side | None, config: PhaseConfig
+    moves: Kinematics,
+    points: Any,
+    dominant_foot: Side | None,
+    config: PhaseConfig,
+    refused: str | None = None,
 ) -> KickingSide:
     side: Side | None = dominant_foot
     source: Any = "user_dominant_foot" if dominant_foot else None
     reason: str | None = None
+    if refused is not None:  # nothing is inferred from a clip that cannot be read
+        return KickingSide(
+            dominant_foot=dominant_foot, side=side, source=source, image_side=None, reason=refused
+        )
     if side is not None:
         other: Side = "right" if side == "left" else "left"
         mine, theirs = _peak(moves.ankle_speed[side]), _peak(moves.ankle_speed[other])
@@ -333,14 +358,12 @@ def segment(
     moves: Kinematics,
     contact_pts_ms: int | None,
     config: PhaseConfig,
+    refused: str | None = None,
 ) -> list[PhaseInterval]:
     clip = sequence.clip_id
     frames = sequence.frames
-    coverage = sequence.coverage
-    if not coverage.frames_with_one_pose:
-        return _all_unknown(clip, "no_person")
-    if coverage.frames_multiple_people > config.max_multiple_ratio * coverage.frames_decoded:
-        return _all_unknown(clip, "multiple_people")
+    if refused is not None:
+        return _all_unknown(clip, refused)
     if moves.torso is None:
         return _all_unknown(clip, "landmarks_unusable")
     if side.side is None or side.reason is not None:
@@ -425,8 +448,15 @@ def segment(
             "no_motion_after_peak",
         ),
     ]
+    top_ms = at(top)
+    settle_ms = at(settle)
+    # A ball cannot be struck while the leg still swings back, nor after the foot has slowed.
     mark_conflicts = contact_pts_ms is not None and (
         abs(contact_pts_ms - peak_ms) > config.max_mark_offset_ms
+        or (top_ms is not None and contact_pts_ms <= top_ms)
+        or (
+            settle_event == "ankle_slowed" and settle_ms is not None and contact_pts_ms >= settle_ms
+        )
     )
     result: list[PhaseInterval] = []
     for phase, start, end, start_event, end_event, missing in spans:
@@ -441,7 +471,7 @@ def segment(
         usable = sum(bool(leg[i]) for i in inside)
         ratio = round(usable / len(inside), 4) if inside else None
         covered = Coverage(numerator=usable, denominator=len(inside), ratio=ratio)
-        if ratio is None or ratio < config.min_phase_coverage:
+        if ratio is None or len(inside) < 2 or ratio < config.min_phase_coverage:
             result.append(_unknown(clip, phase, "insufficient_coverage"))
             continue
         result.append(

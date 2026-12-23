@@ -21,6 +21,8 @@ from app.modules.pose.adapters.pyav_source import (  # noqa: E402
 )
 from app.modules.pose.ports import InputError  # noqa: E402
 
+from tests.support.media import video  # noqa: E402
+
 WIDTH, HEIGHT = 96, 64  # coded size; the square sits in the coded top-left corner
 
 
@@ -175,6 +177,23 @@ def test_bad_input_is_refused_with_a_stable_code(tmp_path: Path) -> None:
     assert _code(tmp_path / "empty.mp4") == "file_empty"
     assert _code(tmp_path / "cut.mp4") == "decode_failed"  # never a silent partial read
     assert _code(tmp_path / "headless.mp4") == "not_a_video"
+
+
+@pytest.mark.parametrize("percent", [60, 80, 95])
+def test_a_cut_off_file_is_never_a_shorter_clip(tmp_path: Path, percent: int) -> None:
+    """FFmpeg reads such a small clip partway without an error (2 of 20 frames at 80%)."""
+    whole = video(tmp_path / "good.mp4", 2_000, movflags="faststart", size=(128, 128))
+    data = whole.read_bytes()
+    (tmp_path / "cut.mp4").write_bytes(data[: len(data) * percent // 100])
+    assert _code(tmp_path / "cut.mp4") == "decode_failed"
+
+
+@pytest.mark.parametrize("tail", [b"\0\0\0", b"\0\0\x10\0free", b"\0\0\0\0mdat"])
+def test_bytes_after_the_media_do_not_make_it_cut(tmp_path: Path, tail: bytes) -> None:
+    whole = video(tmp_path / "good.mp4", 1_000, movflags="faststart", size=(128, 128))
+    whole.write_bytes(whole.read_bytes() + tail)
+    _, pts, _ = _read(whole)
+    assert len(pts) == 10
 
 
 def test_audio_only_has_no_video_track(tmp_path: Path) -> None:

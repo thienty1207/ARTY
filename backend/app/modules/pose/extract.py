@@ -122,12 +122,14 @@ def extract_pose(
         if origin is None:
             origin = raw
         pts = raw - origin
-        if pts > max_duration_ms + 1000:
+        if pts >= max_duration_ms:  # a frame that starts at the limit already ends past it
             raise InputError("clip_too_long", "frames beyond the 60 second limit")
         if pts < 0 or (previous is not None and pts <= previous):
             frames.append(_skipped(index, raw, None, "bad_timestamp"))
             continue
         previous = pts
+        if should_cancel():  # decoding took time: nothing starts after a cancellation
+            raise AnalysisCancelled()
         started = time.perf_counter()
         poses = estimator.detect(decoded.image, pts)
         elapsed = (time.perf_counter() - started) * 1000

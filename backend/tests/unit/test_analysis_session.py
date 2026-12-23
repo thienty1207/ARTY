@@ -12,7 +12,7 @@ pytest.importorskip("numpy")
 from app.modules.analysis.manifest_input import parse_manifest, require_ready
 from app.modules.analysis.session import Adapters, analyze_session
 from app.modules.pose.adapters.fake import FakeEstimator, FakeFrameSource
-from app.modules.pose.ports import AnalysisCancelled, InputError
+from app.modules.pose.ports import AnalysisCancelled, FileFacts, InputError
 
 from tests.support import pose_synthetic as synthetic
 
@@ -143,6 +143,22 @@ def test_a_document_that_is_not_manifest_v1_is_invalid(data: str) -> None:
     assert caught.value.code == "manifest_invalid"
 
 
+# What the fake source "found" in its file: the facts the test manifest states.
+FACTS = FileFacts(
+    size_bytes=28428,
+    container="mp4",
+    video_codec="h264",
+    track_duration_ms=12_000,
+    track_start_ms=0,
+    container_duration_ms=12_000,
+    coded_width=640,
+    coded_height=360,
+    rotation_degrees=90,
+    display_width=360,
+    display_height=640,
+)
+
+
 class _Recorder:
     """One fake source and model per clip, remembering what was opened and closed."""
 
@@ -152,7 +168,7 @@ class _Recorder:
 
     def adapters(self) -> Adapters:
         def open_source(path: Path) -> FakeFrameSource:
-            source = FakeFrameSource([0, 40, 80], width=1280, height=720)
+            source = FakeFrameSource([0, 40, 80], width=1280, height=720, facts=FACTS)
             self.sources.append((path, source))
             return source
 
@@ -178,7 +194,8 @@ def test_two_clips_are_analysed_apart_and_never_mixed() -> None:
     )
     assert [c.pose.clip_id for c in result.clips] == [PERSONAL, REFERENCE]
     assert [c.pose.role for c in result.clips] == ["personal", "reference"]
-    assert [path.name for path, _ in recorder.sources] == ["personal.mp4", "reference.mp4"]
+    # each file is checked before any model runs, then opened again to be analysed
+    assert [path.name for path, _ in recorder.sources] == ["personal.mp4", "reference.mp4"] * 2
     assert len(recorder.estimators) == 2  # tracking state never crosses clips
     assert all(source.closed for _, source in recorder.sources)
     assert all(estimator.closed for estimator in recorder.estimators)
@@ -232,7 +249,7 @@ def test_each_clip_needs_its_own_file() -> None:
 
 
 def test_a_failing_model_load_still_closes_the_decoder() -> None:
-    source = FakeFrameSource([0])
+    source = FakeFrameSource([0], facts=FACTS)
 
     def broken() -> FakeEstimator:
         raise InputError("model_missing")

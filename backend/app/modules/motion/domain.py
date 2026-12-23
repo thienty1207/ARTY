@@ -4,7 +4,9 @@ Angles are 2D angles in the image plane of one camera. They are not anatomical j
 forces, speeds or distances, and nothing here is a score or a judgement of technique.
 """
 
-from typing import Literal
+from typing import Literal, Self
+
+from pydantic import model_validator
 
 from app.modules.pose.domain import Contract
 
@@ -88,3 +90,18 @@ class ClipMotion(Contract):
     series: list[MetricSeries]
     observations: list[MetricObservation]
     phases: list[PhaseInterval]
+
+    @model_validator(mode="after")
+    def _phases_are_ordered(self) -> Self:
+        """Observed phases run forward and never overlap (W10): a result cannot say otherwise."""
+        previous_end = 0
+        for phase in self.phases:
+            start, end = phase.start_pts_ms, phase.end_pts_ms
+            if phase.status == "unknown":
+                if start is not None or end is not None:
+                    raise ValueError("an unknown phase has no boundary")
+                continue
+            if start is None or end is None or not previous_end <= start < end:
+                raise ValueError("observed phases must be ordered and must not overlap")
+            previous_end = end
+        return self
