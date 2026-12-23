@@ -38,3 +38,10 @@ tests/evidence/**/*.mov
 
 # SPEC-002 generated synthetic video fixtures (two are about 100 MB). Regenerate with tests/fixtures/video/generate_fixtures.py
 tests/fixtures/video/generated/
+
+# Pose models (SPEC-003): downloaded by scripts/prepare_pose_models.py, checked by SHA-256, never committed
+/models/
+*.task
+
+# Licensed SPEC-003 videos and clips cut from them (scripts/prepare_pose_fixtures.py)
+tests/fixtures/pose/generated/

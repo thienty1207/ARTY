@@ -1,0 +1,976 @@
+{
+  "$defs": {
+    "ClipAnalysis": {
+      "additionalProperties": false,
+      "properties": {
+        "motion": {
+          "$ref": "#/$defs/ClipMotion"
+        },
+        "pose": {
+          "$ref": "#/$defs/PoseSequence"
+        }
+      },
+      "required": [
+        "pose",
+        "motion"
+      ],
+      "title": "ClipAnalysis",
+      "type": "object"
+    },
+    "ClipMotion": {
+      "additionalProperties": false,
+      "properties": {
+        "clip_id": {
+          "title": "Clip Id",
+          "type": "string"
+        },
+        "contact": {
+          "$ref": "#/$defs/ContactMark"
+        },
+        "kicking_side": {
+          "$ref": "#/$defs/KickingSide"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/MetricObservation"
+          },
+          "title": "Observations",
+          "type": "array"
+        },
+        "phases": {
+          "items": {
+            "$ref": "#/$defs/PhaseInterval"
+          },
+          "title": "Phases",
+          "type": "array"
+        },
+        "series": {
+          "items": {
+            "$ref": "#/$defs/MetricSeries"
+          },
+          "title": "Series",
+          "type": "array"
+        }
+      },
+      "required": [
+        "clip_id",
+        "kicking_side",
+        "contact",
+        "series",
+        "observations",
+        "phases"
+      ],
+      "title": "ClipMotion",
+      "type": "object"
+    },
+    "ContactMark": {
+      "additionalProperties": false,
+      "properties": {
+        "pts_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pts Ms"
+        },
+        "status": {
+          "enum": [
+            "user_marked",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "pts_ms"
+      ],
+      "title": "ContactMark",
+      "type": "object"
+    },
+    "Coverage": {
+      "additionalProperties": false,
+      "properties": {
+        "denominator": {
+          "title": "Denominator",
+          "type": "integer"
+        },
+        "numerator": {
+          "title": "Numerator",
+          "type": "integer"
+        },
+        "ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ratio"
+        }
+      },
+      "required": [
+        "numerator",
+        "denominator",
+        "ratio"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "DecoderInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "codec": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Codec"
+        },
+        "coded_height": {
+          "title": "Coded Height",
+          "type": "integer"
+        },
+        "coded_width": {
+          "title": "Coded Width",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "rotation_degrees": {
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ],
+          "title": "Rotation Degrees",
+          "type": "integer"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "codec",
+        "rotation_degrees",
+        "coded_width",
+        "coded_height"
+      ],
+      "title": "DecoderInfo",
+      "type": "object"
+    },
+    "FrameCoverage": {
+      "additionalProperties": false,
+      "properties": {
+        "frames_analyzed": {
+          "title": "Frames Analyzed",
+          "type": "integer"
+        },
+        "frames_decoded": {
+          "title": "Frames Decoded",
+          "type": "integer"
+        },
+        "frames_multiple_people": {
+          "title": "Frames Multiple People",
+          "type": "integer"
+        },
+        "frames_no_pose": {
+          "title": "Frames No Pose",
+          "type": "integer"
+        },
+        "frames_with_one_pose": {
+          "title": "Frames With One Pose",
+          "type": "integer"
+        },
+        "frames_without_usable_timestamp": {
+          "title": "Frames Without Usable Timestamp",
+          "type": "integer"
+        },
+        "pose_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pose Ratio"
+        },
+        "sampling": {
+          "title": "Sampling",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frames_decoded",
+        "frames_analyzed",
+        "frames_with_one_pose",
+        "frames_no_pose",
+        "frames_multiple_people",
+        "frames_without_usable_timestamp",
+        "sampling",
+        "pose_ratio"
+      ],
+      "title": "FrameCoverage",
+      "type": "object"
+    },
+    "KickingSide": {
+      "additionalProperties": false,
+      "properties": {
+        "dominant_foot": {
+          "anyOf": [
+            {
+              "enum": [
+                "left",
+                "right"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dominant Foot"
+        },
+        "image_side": {
+          "anyOf": [
+            {
+              "enum": [
+                "left",
+                "right"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Image Side"
+        },
+        "mirrored": {
+          "const": "not_detectable",
+          "default": "not_detectable",
+          "title": "Mirrored",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "side": {
+          "anyOf": [
+            {
+              "enum": [
+                "left",
+                "right"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Side"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "enum": [
+                "user_dominant_foot",
+                "motion_inference"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source"
+        }
+      },
+      "required": [
+        "dominant_foot",
+        "side",
+        "source",
+        "image_side",
+        "reason"
+      ],
+      "title": "KickingSide",
+      "type": "object"
+    },
+    "MetricObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "clip_id": {
+          "title": "Clip Id",
+          "type": "string"
+        },
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "end_pts_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "End Pts Ms"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "method_version": {
+          "title": "Method Version",
+          "type": "integer"
+        },
+        "metric_id": {
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "min_visibility": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Min Visibility"
+        },
+        "phase_id": {
+          "anyOf": [
+            {
+              "enum": [
+                "approach",
+                "preparation",
+                "swing",
+                "follow_through"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Phase Id"
+        },
+        "source": {
+          "const": "pose_landmarks_2d",
+          "default": "pose_landmarks_2d",
+          "title": "Source",
+          "type": "string"
+        },
+        "start_pts_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start Pts Ms"
+        },
+        "statistic": {
+          "enum": [
+            "median",
+            "at_mark"
+          ],
+          "title": "Statistic",
+          "type": "string"
+        },
+        "uncertainty_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Uncertainty Reason"
+        },
+        "unit": {
+          "const": "deg",
+          "title": "Unit",
+          "type": "string"
+        },
+        "validity": {
+          "enum": [
+            "measured",
+            "unknown"
+          ],
+          "title": "Validity",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "metric_id",
+        "clip_id",
+        "phase_id",
+        "statistic",
+        "value",
+        "unit",
+        "method",
+        "method_version",
+        "start_pts_ms",
+        "end_pts_ms",
+        "coverage",
+        "min_visibility",
+        "validity",
+        "uncertainty_reason"
+      ],
+      "title": "MetricObservation",
+      "type": "object"
+    },
+    "MetricSeries": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "method_version": {
+          "title": "Method Version",
+          "type": "integer"
+        },
+        "metric_id": {
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "unit": {
+          "const": "deg",
+          "title": "Unit",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "metric_id",
+        "unit",
+        "method",
+        "method_version",
+        "values"
+      ],
+      "title": "MetricSeries",
+      "type": "object"
+    },
+    "ModelRef": {
+      "additionalProperties": false,
+      "properties": {
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "runtime": {
+          "title": "Runtime",
+          "type": "string"
+        },
+        "runtime_version": {
+          "title": "Runtime Version",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "variant": {
+          "title": "Variant",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model_id",
+        "variant",
+        "version",
+        "sha256",
+        "runtime",
+        "runtime_version"
+      ],
+      "title": "ModelRef",
+      "type": "object"
+    },
+    "PhaseInterval": {
+      "additionalProperties": false,
+      "properties": {
+        "clip_id": {
+          "title": "Clip Id",
+          "type": "string"
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Coverage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "end_event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "End Event"
+        },
+        "end_pts_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "End Pts Ms"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "method_version": {
+          "title": "Method Version",
+          "type": "integer"
+        },
+        "phase_id": {
+          "enum": [
+            "approach",
+            "preparation",
+            "swing",
+            "follow_through"
+          ],
+          "title": "Phase Id",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "start_event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start Event"
+        },
+        "start_pts_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start Pts Ms"
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "validity": {
+          "enum": [
+            "experimental_not_coach_validated",
+            "unknown"
+          ],
+          "title": "Validity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "phase_id",
+        "clip_id",
+        "status",
+        "start_pts_ms",
+        "end_pts_ms",
+        "start_event",
+        "end_event",
+        "method",
+        "method_version",
+        "validity",
+        "coverage",
+        "reason"
+      ],
+      "title": "PhaseInterval",
+      "type": "object"
+    },
+    "PoseFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "landmarks": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Landmarks"
+        },
+        "poses_detected": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Poses Detected"
+        },
+        "pts_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pts Ms"
+        },
+        "source_pts_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Pts Ms"
+        },
+        "status": {
+          "enum": [
+            "pose",
+            "no_pose",
+            "multiple_people",
+            "no_timestamp",
+            "bad_timestamp"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "unusable": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "propertyNames": {
+                "enum": [
+                  "non_finite",
+                  "low_presence",
+                  "low_visibility",
+                  "out_of_frame"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unusable"
+        }
+      },
+      "required": [
+        "index",
+        "source_pts_ms",
+        "pts_ms",
+        "status",
+        "poses_detected"
+      ],
+      "title": "PoseFrame",
+      "type": "object"
+    },
+    "PoseSequence": {
+      "additionalProperties": false,
+      "properties": {
+        "clip_id": {
+          "title": "Clip Id",
+          "type": "string"
+        },
+        "coordinate_space": {
+          "const": "display_normalized",
+          "default": "display_normalized",
+          "title": "Coordinate Space",
+          "type": "string"
+        },
+        "coverage": {
+          "$ref": "#/$defs/FrameCoverage"
+        },
+        "decoder": {
+          "$ref": "#/$defs/DecoderInfo"
+        },
+        "display_height": {
+          "title": "Display Height",
+          "type": "integer"
+        },
+        "display_width": {
+          "title": "Display Width",
+          "type": "integer"
+        },
+        "duration_ms": {
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/PoseFrame"
+          },
+          "title": "Frames",
+          "type": "array"
+        },
+        "landmark_set": {
+          "const": "mediapipe_pose_33",
+          "default": "mediapipe_pose_33",
+          "title": "Landmark Set",
+          "type": "string"
+        },
+        "model": {
+          "$ref": "#/$defs/ModelRef"
+        },
+        "num_poses": {
+          "title": "Num Poses",
+          "type": "integer"
+        },
+        "role": {
+          "enum": [
+            "personal",
+            "reference",
+            "single"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "source": {
+          "enum": [
+            "python_reference",
+            "android_native",
+            "fake"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "start_source_pts_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start Source Pts Ms"
+        },
+        "thresholds": {
+          "$ref": "#/$defs/Thresholds"
+        }
+      },
+      "required": [
+        "clip_id",
+        "role",
+        "source",
+        "model",
+        "decoder",
+        "thresholds",
+        "num_poses",
+        "display_width",
+        "display_height",
+        "start_source_pts_ms",
+        "duration_ms",
+        "frames",
+        "coverage"
+      ],
+      "title": "PoseSequence",
+      "type": "object"
+    },
+    "Thresholds": {
+      "additionalProperties": false,
+      "properties": {
+        "edge_margin": {
+          "title": "Edge Margin",
+          "type": "number"
+        },
+        "min_presence": {
+          "title": "Min Presence",
+          "type": "number"
+        },
+        "min_visibility": {
+          "title": "Min Visibility",
+          "type": "number"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "min_visibility",
+        "min_presence",
+        "edge_margin",
+        "source"
+      ],
+      "title": "Thresholds",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "clips": {
+      "items": {
+        "$ref": "#/$defs/ClipAnalysis"
+      },
+      "title": "Clips",
+      "type": "array"
+    },
+    "contract": {
+      "const": "arty.pose_motion",
+      "default": "arty.pose_motion",
+      "title": "Contract",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "session_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Session Id"
+    },
+    "skill": {
+      "const": "shooting_basic",
+      "default": "shooting_basic",
+      "title": "Skill",
+      "type": "string"
+    }
+  },
+  "required": [
+    "session_id",
+    "clips"
+  ],
+  "title": "PoseMotionResult",
+  "type": "object"
+}

@@ -1,0 +1,463 @@
+"""``kick_leg_speed`` v0: experimental kick phases from kinematic events of one leg.
+
+This is a heuristic on 2D landmarks, not coach-validated. It does not detect the ball: contact
+is only what the user marks, otherwise unknown, and the swing/follow-through boundary is then the
+fastest ankle moment of the strike, named as such. Among the fast bursts that follow a knee bend,
+the strike is the one that carries the foot highest (of nearly equal ones, the first): running
+steps keep the foot low, and faster motion after the kick (a landing, a jumping landmark) belongs
+to the follow-through. A second burst a second or more away that carries the foot about as high
+is a second action. Phases are never split into equal parts. When the evidence is missing,
+ambiguous or covers too few frames, the phase is unknown with a reason.
+
+Speeds are of the ankle relative to the hip of the same leg, in torso lengths per second from
+real timestamps, so frame rate (also variable) does not change the meaning of the thresholds. A
+slowed-down (slow motion) recording has stretched timestamps and therefore reads as too slow.
+One-frame jumps of a knee or ankle are removed first; the PoseSequence keeps the raw values.
+"""
+
+from dataclasses import dataclass
+from typing import Any
+
+from app.modules.motion.domain import Coverage, KickingSide, PhaseId, PhaseInterval, Side
+from app.modules.motion.geometry import angle_at, midpoint, np
+from app.modules.pose.domain import PoseSequence
+from app.modules.pose.landmarks import INDEX
+
+METHOD = "kick_leg_speed"
+METHOD_VERSION = 0
+PHASES: tuple[PhaseId, ...] = ("approach", "preparation", "swing", "follow_through")
+
+
+@dataclass(frozen=True, slots=True)
+class PhaseConfig:
+    """Experimental values chosen by hand for the spike; none of them is validated."""
+
+    min_peak_speed: float = 10.0  # ankle speed; walking swings reach about 6, kicks far more
+    backswing_window_ms: int = 600
+    max_backswing_knee_deg: float = 150.0
+    preparation_window_ms: int = 1000
+    min_flexion_change_deg: float = 15.0
+    knee_tolerance_deg: float = 5.0  # a flat extreme counts until its last frame
+    settle_ratio: float = 0.3
+    settle_ms: int = 100
+    approach_hip_speed: float = 1.0
+    approach_ms: int = 300
+    approach_gap_ms: int = 500
+    strong_ratio: float = 0.7  # of the clip's fastest frame: a burst
+    burst_gap_ms: int = 100  # a shorter pause does not end a burst
+    carry_window_ms: int = 400  # how long after a burst its foot height is read
+    carry_tolerance: float = 0.25  # torso lengths: foot heights this close count as equal
+    second_action_gap_ms: int = 1000
+    second_action_margin: float = 0.6  # torso lengths lower than the strike and still an action
+    max_step_ms: int = 200
+    min_leg_ratio: float = 0.3
+    min_phase_coverage: float = 0.6
+    max_multiple_ratio: float = 0.1
+    side_ratio: float = 1.5
+    spike_ratio: float = 0.35  # torso lengths a one-frame jump must exceed to be removed
+    min_hip_separation: float = 0.15  # torso lengths between the hips to call an image side
+    max_mark_offset_ms: int = 500  # a contact mark further from the fastest moment contradicts it
+
+
+@dataclass(slots=True)
+class Kinematics:
+    times: list[int | None]
+    torso: float | None
+    hip_mid: Any
+    ankle_speed: dict[Side, Any]
+    hip_speed: dict[Side, Any]
+    points: Any
+    """Display pixels with one-frame leg jumps removed, used only to find phases."""
+
+
+def _despike(points: Any, torso: float, ratio: float) -> Any:
+    """Replace a leg joint that jumps away for one frame and straight back (legs swapped as they
+    cross) by the median of the three frames. Steady movement, including a turn, is unchanged."""
+    result = points.copy()
+    legs = [INDEX[f"{side}_{joint}"] for side in ("left", "right") for joint in ("knee", "ankle")]
+    for joint in legs:
+        for i in range(1, len(points) - 1):
+            window = points[i - 1 : i + 2, joint]
+            if np.isfinite(window).all():
+                middle = np.median(window, axis=0)
+                if np.linalg.norm(points[i, joint] - middle) > ratio * torso:
+                    result[i, joint] = middle
+    return result
+
+
+def _speed(values: Any, times: list[int | None], torso: float, max_step_ms: int) -> Any:
+    """|step| / dt in torso lengths per second between consecutive timed frames, median of 3."""
+    raw = np.full(len(times), np.nan)
+    previous: tuple[int, int] | None = None  # (frame, time)
+    for i, t in enumerate(times):
+        if t is None:
+            continue
+        if previous is not None:
+            j, before = previous
+            if 0 < t - before <= max_step_ms:
+                raw[i] = np.linalg.norm(values[i] - values[j]) / (t - before) * 1000 / torso
+        previous = (i, t)
+    smooth = raw.copy()
+    for i in range(len(raw)):
+        if np.isfinite(raw[i]):
+            window = raw[max(0, i - 1) : i + 2]
+            smooth[i] = np.nanmedian(window)
+    return smooth
+
+
+def kinematics(sequence: PoseSequence, points: Any, config: PhaseConfig) -> Kinematics:
+    times = [frame.pts_ms for frame in sequence.frames]
+    sides: tuple[Side, Side] = ("left", "right")
+    hip = {side: points[:, INDEX[f"{side}_hip"]] for side in sides}
+    hip_mid = midpoint(hip["left"], hip["right"])
+    lengths = np.concatenate(
+        [
+            np.linalg.norm(points[:, INDEX[f"{side}_shoulder"]] - hip[side], axis=-1)
+            for side in sides
+        ]
+    )
+    finite = lengths[np.isfinite(lengths)]
+    torso = float(np.median(finite)) if finite.size and np.median(finite) > 1 else None
+    if torso is None:
+        empty: dict[Side, Any] = {side: np.full(len(times), np.nan) for side in sides}
+        return Kinematics(times, None, hip_mid, empty, empty, points)
+    steady = _despike(points, torso, config.spike_ratio)
+    ankle_speed: dict[Side, Any] = {}
+    hip_speed: dict[Side, Any] = {}
+    for side in sides:
+        ankle = steady[:, INDEX[f"{side}_ankle"]]
+        ankle_speed[side] = _speed(ankle - hip[side], times, torso, config.max_step_ms)
+        along = np.stack([hip[side][:, 0], hip[side][:, 0] * 0], axis=-1)  # NaN stays NaN
+        hip_speed[side] = _speed(along, times, torso, config.max_step_ms)
+    return Kinematics(times, torso, hip_mid, ankle_speed, hip_speed, steady)
+
+
+def _peak(values: Any) -> float:
+    finite = values[np.isfinite(values)]
+    return float(finite.max()) if finite.size else 0.0
+
+
+def kicking_side(
+    moves: Kinematics, points: Any, dominant_foot: Side | None, config: PhaseConfig
+) -> KickingSide:
+    side: Side | None = dominant_foot
+    source: Any = "user_dominant_foot" if dominant_foot else None
+    reason: str | None = None
+    if side is not None:
+        other: Side = "right" if side == "left" else "left"
+        mine, theirs = _peak(moves.ankle_speed[side]), _peak(moves.ankle_speed[other])
+        if theirs >= config.min_peak_speed and theirs >= config.side_ratio * mine:
+            reason = "other_leg_moves_faster"
+    else:
+        left, right = _peak(moves.ankle_speed["left"]), _peak(moves.ankle_speed["right"])
+        fastest, slower = max(left, right), min(left, right)
+        if fastest < config.min_peak_speed:
+            reason = "no_kick_motion"
+        elif fastest < config.side_ratio * slower:
+            reason = "kicking_side_ambiguous"
+        else:
+            side = "left" if left > right else "right"
+            source = "motion_inference"
+    return KickingSide(
+        dominant_foot=dominant_foot,
+        side=side,
+        source=source,
+        image_side=None if side is None else _image_side(points, side, moves.torso, config),
+        reason=reason,
+    )
+
+
+def _image_side(points: Any, side: Side, torso: float | None, config: PhaseConfig) -> Side | None:
+    """Where the leg appears in the picture: its hip left or right of the other hip.
+
+    Null in a side view, where the hips overlap. Facing the camera, the anatomical right leg is
+    on the left of the picture; mirrored recordings cannot be told apart.
+    """
+    if torso is None:
+        return None
+    other = "right" if side == "left" else "left"
+    offset = points[:, INDEX[f"{side}_hip"], 0] - points[:, INDEX[f"{other}_hip"], 0]
+    offset = offset[np.isfinite(offset)]
+    if not offset.size or abs(np.median(offset)) < config.min_hip_separation * torso:
+        return None
+    return "right" if np.median(offset) > 0 else "left"
+
+
+def _unknown(clip_id: str, phase: PhaseId, reason: str) -> PhaseInterval:
+    return PhaseInterval(
+        phase_id=phase,
+        clip_id=clip_id,
+        status="unknown",
+        start_pts_ms=None,
+        end_pts_ms=None,
+        start_event=None,
+        end_event=None,
+        method=METHOD,
+        method_version=METHOD_VERSION,
+        validity="unknown",
+        coverage=None,
+        reason=reason,
+    )
+
+
+def _all_unknown(clip_id: str, reason: str) -> list[PhaseInterval]:
+    return [_unknown(clip_id, phase, reason) for phase in PHASES]
+
+
+def _window(times: list[int | None], low: int, high: int) -> list[int]:
+    return [i for i, t in enumerate(times) if t is not None and low <= t <= high]
+
+
+def _extreme(frames: list[int], values: Any, tolerance: float, *, highest: bool) -> int | None:
+    """The last frame within ``tolerance`` of the maximum (or minimum): where it is left."""
+    finite = [i for i in frames if np.isfinite(values[i])]
+    if not finite:
+        return None
+    sign = 1 if highest else -1
+    best = max(sign * values[i] for i in finite)
+    return max(i for i in finite if sign * values[i] >= best - tolerance)
+
+
+def _bursts(times: list[int | None], speed: Any, limit: float, gap_ms: int) -> list[list[int]]:
+    """Runs of frames at least ``limit`` fast, in time order."""
+    bursts: list[list[int]] = []
+    previous: int | None = None
+    for i, t in enumerate(times):
+        if t is None or not np.isfinite(speed[i]) or speed[i] < limit:
+            continue
+        if previous is None or t - previous > gap_ms:
+            bursts.append([])
+        bursts[-1].append(i)
+        previous = t
+    return bursts
+
+
+def _backswing(
+    times: list[int | None], knee_angles: Any, peak: int, config: PhaseConfig
+) -> int | None:
+    """The deepest knee bend shortly before ``peak``, when it is bent enough."""
+    peak_ms = times[peak]
+    assert peak_ms is not None  # noqa: S101
+    before = _window(times, peak_ms - config.backswing_window_ms, peak_ms)
+    top = _extreme(
+        [i for i in before if i < peak],  # noise can bend the knee again on the peak frame
+        knee_angles,
+        config.knee_tolerance_deg,
+        highest=False,
+    )
+    if top is None or knee_angles[top] > config.max_backswing_knee_deg:
+        return None
+    return top
+
+
+def _lowness(times: list[int | None], drop: Any, peak: int, window_ms: int) -> float:
+    """How far below its hip the foot stays at its highest from ``peak`` on (torso lengths)."""
+    peak_ms = times[peak]
+    assert peak_ms is not None  # noqa: S101
+    values = drop[_window(times, peak_ms, peak_ms + window_ms)]
+    values = values[np.isfinite(values)]
+    return float(values.min()) if values.size else float("inf")
+
+
+def _strike(
+    times: list[int | None], speed: Any, knee_angles: Any, drop: Any, config: PhaseConfig
+) -> tuple[int, int | None, bool]:
+    """The fastest frame of the strike's burst, its backswing, and whether there is a second action.
+
+    ``drop`` is the ankle below its hip in torso lengths.
+    """
+    bursts = _bursts(times, speed, config.strong_ratio * _peak(speed), config.burst_gap_ms)
+    peaks = [max(burst, key=lambda i: speed[i]) for burst in bursts]  # first of equal maxima
+    low = {i: _lowness(times, drop, i, config.carry_window_ms) for i in peaks}
+    swings = {i: _backswing(times, knee_angles, i, config) for i in peaks}
+    kicks = [i for i in peaks if swings[i] is not None]
+    peak = peaks[0]
+    if kicks:
+        limit = min(low[i] for i in kicks) + config.carry_tolerance
+        peak = next(i for i in kicks if low[i] <= limit)
+    peak_ms = times[peak]
+    assert peak_ms is not None  # noqa: S101
+    second = any(
+        abs(times[i] - peak_ms) >= config.second_action_gap_ms  # type: ignore[operator]
+        and low[i] <= low[peak] + config.second_action_margin
+        for i in peaks
+    )
+    return peak, swings[peak], second
+
+
+def _settle(times: list[int | None], speed: Any, peak: int, config: PhaseConfig) -> tuple[int, str]:
+    limit = config.settle_ratio * speed[peak]
+    start: tuple[int, int] | None = None  # (frame, time) where the ankle first slowed down
+    last = peak
+    for i, t in enumerate(times):
+        if t is None or i <= peak:
+            continue
+        last = i
+        if np.isfinite(speed[i]) and speed[i] < limit:
+            start = start or (i, t)
+            if t - start[1] >= config.settle_ms:
+                return start[0], "ankle_slowed"
+        else:
+            start = None
+    return last, "clip_end"
+
+
+def _approach_start(
+    moves: Kinematics, side: Side, onset_ms: int, config: PhaseConfig
+) -> int | None:
+    """First frame of the last run of hip movement that ends shortly before the flexion onset."""
+    run: list[int] = []
+    best: int | None = None
+    for i in _window(moves.times, 0, onset_ms):
+        speed = moves.hip_speed[side][i]
+        if np.isfinite(speed) and speed >= config.approach_hip_speed:
+            run.append(i)
+            continue
+        if run:
+            first, last = moves.times[run[0]], moves.times[run[-1]]
+            assert first is not None and last is not None  # noqa: S101
+            if last - first >= config.approach_ms and onset_ms - last <= config.approach_gap_ms:
+                best = run[0]
+            run = []
+    if run:
+        first, last = moves.times[run[0]], moves.times[run[-1]]
+        assert first is not None and last is not None  # noqa: S101
+        if last - first >= config.approach_ms:
+            best = run[0]
+    return best
+
+
+def segment(
+    sequence: PoseSequence,
+    side: KickingSide,
+    moves: Kinematics,
+    contact_pts_ms: int | None,
+    config: PhaseConfig,
+) -> list[PhaseInterval]:
+    clip = sequence.clip_id
+    frames = sequence.frames
+    coverage = sequence.coverage
+    if not coverage.frames_with_one_pose:
+        return _all_unknown(clip, "no_person")
+    if coverage.frames_multiple_people > config.max_multiple_ratio * coverage.frames_decoded:
+        return _all_unknown(clip, "multiple_people")
+    if moves.torso is None:
+        return _all_unknown(clip, "landmarks_unusable")
+    if side.side is None or side.reason is not None:
+        return _all_unknown(clip, side.reason or "kicking_side_unknown")
+    hip, knee, ankle = (
+        moves.points[:, INDEX[f"{side.side}_{joint}"]] for joint in ("hip", "knee", "ankle")
+    )
+    leg = np.isfinite(hip[:, 0]) & np.isfinite(knee[:, 0]) & np.isfinite(ankle[:, 0])
+    knee_angles = angle_at(hip, knee, ankle)
+    if leg.sum() < config.min_leg_ratio * len(frames):
+        return _all_unknown(clip, "insufficient_coverage")
+    speed = moves.ankle_speed[side.side]
+    if _peak(speed) < config.min_peak_speed:
+        return _all_unknown(clip, "no_kick_motion")
+    times = moves.times
+    drop = (ankle[:, 1] - hip[:, 1]) / moves.torso
+    peak, top, second = _strike(times, speed, knee_angles, drop, config)
+    if second:
+        return _all_unknown(clip, "multiple_actions")
+    peak_ms = times[peak]
+    assert peak_ms is not None  # noqa: S101
+
+    tolerance = config.knee_tolerance_deg
+    onset = None
+    if top is not None:
+        top_ms = times[top]
+        assert top_ms is not None  # noqa: S101
+        onset = _extreme(
+            _window(times, top_ms - config.preparation_window_ms, top_ms),
+            knee_angles,
+            tolerance,
+            highest=True,
+        )
+        if onset is not None and (
+            knee_angles[onset] - knee_angles[top] < config.min_flexion_change_deg
+            or times[onset] == top_ms
+        ):
+            onset = None
+    settle, settle_event = _settle(times, speed, peak, config)
+    boundary_ms = contact_pts_ms if contact_pts_ms is not None else peak_ms
+    boundary_event = "user_contact_mark" if contact_pts_ms is not None else "peak_ankle_speed"
+    approach = None
+    if onset is not None:
+        onset_ms = times[onset]
+        assert onset_ms is not None  # noqa: S101
+        approach = _approach_start(moves, side.side, onset_ms, config)
+
+    def at(i: int | None) -> int | None:
+        return None if i is None else times[i]
+
+    spans: list[tuple[PhaseId, int | None, int | None, str, str, str]] = [
+        (
+            "approach",
+            at(approach),
+            at(onset),
+            "hips_moving",
+            "knee_flexion_onset",
+            "no_approach_motion_observed",
+        ),
+        (
+            "preparation",
+            at(onset),
+            at(top),
+            "knee_flexion_onset",
+            "max_knee_flexion",
+            "no_knee_flexion_observed",
+        ),
+        (
+            "swing",
+            at(top),
+            boundary_ms,
+            "max_knee_flexion",
+            boundary_event,
+            "no_backswing_observed",
+        ),
+        (
+            "follow_through",
+            boundary_ms,
+            at(settle),
+            boundary_event,
+            settle_event,
+            "no_motion_after_peak",
+        ),
+    ]
+    mark_conflicts = contact_pts_ms is not None and (
+        abs(contact_pts_ms - peak_ms) > config.max_mark_offset_ms
+    )
+    result: list[PhaseInterval] = []
+    for phase, start, end, start_event, end_event, missing in spans:
+        by_mark = contact_pts_ms is not None and phase in ("swing", "follow_through")
+        if by_mark and (mark_conflicts or (None not in (start, end) and start >= end)):  # type: ignore[operator]
+            result.append(_unknown(clip, phase, "contact_mark_conflicts_with_motion"))
+            continue
+        if start is None or end is None or start >= end:
+            result.append(_unknown(clip, phase, missing))
+            continue
+        inside = _window(times, start, end)
+        usable = sum(bool(leg[i]) for i in inside)
+        ratio = round(usable / len(inside), 4) if inside else None
+        covered = Coverage(numerator=usable, denominator=len(inside), ratio=ratio)
+        if ratio is None or ratio < config.min_phase_coverage:
+            result.append(_unknown(clip, phase, "insufficient_coverage"))
+            continue
+        result.append(
+            PhaseInterval(
+                phase_id=phase,
+                clip_id=clip,
+                status="observed",
+                start_pts_ms=start,
+                end_pts_ms=end,
+                start_event=start_event,
+                end_event=end_event,
+                method=METHOD,
+                method_version=METHOD_VERSION,
+                validity="experimental_not_coach_validated",
+                coverage=covered,
+                reason=None,
+            )
+        )
+    return result

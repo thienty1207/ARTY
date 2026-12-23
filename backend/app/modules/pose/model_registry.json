@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "note": "The only pose models ARTY may load. SPEC-003 spike: Lite and Full are compared; neither is the production default (ADR-010 is Proposed).",
+  "models": [
+    {
+      "model_id": "pose_landmarker_lite",
+      "variant": "lite",
+      "version": "float16/1",
+      "file_name": "pose_landmarker_lite.task",
+      "size_bytes": 5777746,
+      "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+      "url": "https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite/resolve/105f65fd3484e46a25fe517a3722932d4392083c/pose_landmarker_lite.task",
+      "mirror_url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+      "model_license": "Apache-2.0",
+      "license_evidence": "MediaPipe BlazePose GHUM 3D model card, 'LICENSED UNDER Apache License, Version 2.0'",
+      "model_card_url": "https://storage.googleapis.com/mediapipe-assets/Model%20Card%20BlazePose%20GHUM%203D.pdf",
+      "source_page": "https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker",
+      "sdk_license": "Apache-2.0",
+      "inner_sha256": {
+        "pose_detector.tflite": "46837eb883e6ec75b52c5f5ff6a9b78bd35e66c13f95e8c3566c582d146cb1d9",
+        "pose_landmarks_detector.tflite": "ad6cfd3c903eb31a4ee788b809e45ecf9fa69923b69b9f3f2d9ae616ff433e58"
+      },
+      "mirror_note": "The storage.googleapis.com copy is byte-identical (checked 2026-12-23)."
+    },
+    {
+      "model_id": "pose_landmarker_full",
+      "variant": "full",
+      "version": "float16/1",
+      "file_name": "pose_landmarker_full.task",
+      "size_bytes": 9398198,
+      "sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+      "url": "https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Full/resolve/e356612f3ba14ec42a14f14d0d7d0a14d450de59/pose_landmarker_full.task",
+      "mirror_url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+      "model_license": "Apache-2.0",
+      "license_evidence": "MediaPipe BlazePose GHUM 3D model card, 'LICENSED UNDER Apache License, Version 2.0'",
+      "model_card_url": "https://storage.googleapis.com/mediapipe-assets/Model%20Card%20BlazePose%20GHUM%203D.pdf",
+      "source_page": "https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker",
+      "sdk_license": "Apache-2.0",
+      "inner_sha256": {
+        "pose_detector.tflite": "04f5a96483f8ce5913f8730ad2aa0c4c999c80a4b75653bc0e4712de18e104b2",
+        "pose_landmarks_detector.tflite": "82be6d591b9dad7d29fe21dc9fd892bf8b9602c458fb05209283de8282a0c488"
+      },
+      "mirror_note": "The storage.googleapis.com copy holds the same two .tflite files (same inner_sha256) in a zip with other entry timestamps, so its bundle SHA-256 is 5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1 (checked 2026-12-23)."
+    }
+  ]
+}
