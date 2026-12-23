@@ -100,7 +100,8 @@ flutter test integration_test/android_cancel_test.dart -d emulator-5554
 
 `flutter drive` writes its screenshots to the ignored `build/integration_screenshots`; set `ARTY_SCREENSHOT_DIR` to keep them as evidence.
 
-- **Release APK on the emulator** (system photo picker, Android Back, permissions), after `flutter build apk --release --target-platform android-x64`, from the repository root: `uv run --no-project python tests/e2e/s002_android_release.py`
-- **Browser Back, Forward and reload** (release build served on `127.0.0.1`): the `history` part of `tests/e2e/prompt09_capture.py`; the header of `prompt09_capture.js` lists the commands.
+- **Release APK on the emulator** (system photo picker, Android Back, no `INTERNET` permission), after `flutter build apk --release --target-platform android-x64`, from the repository root: `uv run --no-project python tests/e2e/s002_android_release.py`. Emulators only; it removes only the files it created (see the script header). Exit code 0 is a pass, 1 fail, 2 blocked, 3 limited.
+- **Browser suite** (Back, Forward, reload, direct URL, tabs, sizes), after `flutter build web` of `build/web-debug` and `build/web-release`, from the repository root: `uv run --no-project python tests/e2e/prompt09_run.py [--parts history]`. It serves both builds on `127.0.0.1`, runs them with `playwright-cli`, and exits 1 when any case fails, is missing or the page logs an error.
+- **The two runners above**, without a browser or an emulator (also run in CI): `node --test tests/harness/*.test.mjs` and `python -m unittest discover -s tests/harness`.
 
 `android/gradle.properties` sets `kotlin.incremental=false`: when the project and the pub cache are on different drives on Windows, Kotlin's incremental compiler fails for the image_picker and video_player plugins. The cost is slower Kotlin builds.

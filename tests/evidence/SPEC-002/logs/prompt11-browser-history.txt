@@ -1,0 +1,22 @@
+Browser Back, Forward and reload on the release build, Chromium, 2026-12-23. Required cases: 18. PASS: 18. FAIL: 0. Verdict: ok.
+
+id	result	expected	actual
+CASE01	PASS	Back -> Analyze tab with the bar; opening again starts empty	tab Analyze, #/analyze; reopened: flow step 1, 0 clip(s), #/analyze
+CASE02	PASS	Review, then Add, then Analyze, then Home; 2 clips and their answers kept until leaving	flow step 2, 2 clip(s), #/analyze, 2 clip(s) still answered; flow step 1, 2 clip(s), #/analyze; tab Analyze, #/analyze; tab Home, 
+CASE03	PASS	Fresh tab: browser Back returns to the page before (the start page), no loop; Forward shows an empty flow	history.length 2; opened: flow step 1, 0 clip(s), #/analysis/new; Back: about:blank; Forward: flow step 1, 0 clip(s), #/analysis/new
+CASE03c	PASS	App bar Back on the direct entry -> Analyze tab; a later browser Back may only show an empty flow	app bar: tab Analyze, #/analyze; browser Back: flow step 1, 0 clip(s), #/analysis/new
+CASE03b	PASS	Tab opened by a link: history.length 1, browser Back changes nothing	history.length 1; after Back: #/analysis/new
+CASE04	PASS	Browser Back returns to the page that was there before (history respected)	left the app (version.json)
+CASE04b	PASS	Browser Back returns to Home, where the address was typed	flow step 1, 0 clip(s), #/analysis/new; after Back: tab Home, 
+CASE05	PASS	Reload gives an empty step 1; Back -> previous page; Forward gives an empty flow	reload: flow step 1, 0 clip(s), #/analysis/new; Back: left the app (version.json); Forward: flow step 1, 0 clip(s), #/analysis/new
+CASE06	PASS	Forward shows an empty step 1 (no Review/Confirm, no video); one Back leaves again	Forward x3: flow step 1, 0 clip(s), #/analyze | flow step 1, 0 clip(s), #/analyze | flow step 1, 0 clip(s), #/analyze; Back: tab Analyze, #/analyze
+CASE06b	PASS	Back twice then Forward twice walks Review and Confirm with the clips still there	flow step 2, 2 clip(s), #/analyze; flow step 3, 2 clip(s), 2 summarised, #/analyze
+CASE07	PASS	Reload in step 2 keeps no video, answer or later step; Back reaches Analyze then Home	reload: tab Analyze, #/analyze; Back: flow step 1, 0 clip(s), #/analyze | tab Analyze, #/analyze | tab Home, 
+CASE08	PASS	Reload in step 3 keeps no video, answer or later step; Back reaches Analyze then Home	reload: tab Analyze, #/analyze; Back: flow step 1, 0 clip(s), #/analyze | tab Analyze, #/analyze | tab Home, 
+CASE09	PASS	Two quick Backs from Confirm -> Add with both clips; two more -> Home: one level per press, never more	flow step 1, 2 clip(s), #/analyze; tab Home, 
+CASE09b	PASS	A double click on the app bar arrow stays in the flow with both clips	flow step 2, 2 clip(s), #/analyze
+CASE10	PASS	The replacement stays undecided, Confirm cannot be reached, leaving drops everything	undecided true; Back: flow step 1, 2 clip(s), #/analyze (choice still offered true); Forward: flow step 2, 2 clip(s), #/analyze | flow step 2, 2 clip(s), #/analyze, ready shown false; Back: flow step 1, 2 clip(s), #/analyze | tab Analyze, #/analyze; reopened: flow step 1, 0 clip(s), #/analyze
+CASE10b	PASS	No Back press is wasted on the way out (each one visibly moves)	from flow step 2, 2 clip(s), #/analyze: flow step 1, 2 clip(s), #/analyze | tab Analyze, #/analyze
+CASE11	PASS	App bar and browser Back both go Ready -> Review; the videos and the result are kept until leaving	ready: flow step 3, 2 clip(s), 2 summarised, ready, #/analyze; app bar: flow step 2, 2 clip(s), #/analyze; Forward: flow step 3, 2 clip(s), 2 summarised, ready, #/analyze; browser Back: flow step 2, 2 clip(s), #/analyze | flow step 1, 2 clip(s), #/analyze | tab Analyze, #/analyze
+CASE12	PASS	Back x4 to Home and Forward x4 to Profile, the bar and the address agreeing each time	tab Progress, #/progress | tab Training, #/training | tab Analyze, #/analyze | tab Home,  | tab Analyze, #/analyze | tab Training, #/training | tab Progress, #/progress | tab Profile, #/profile
+

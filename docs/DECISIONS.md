@@ -30,6 +30,7 @@
 | ADR-024 | Accepted (scope and direction); technical detail Proposed | [Core loop Analyze → Compare → Understand → Train → Retry → Improve: add S027 Training Session and S028 Drill Assessment & Retry to Phase 2; 26 → 28 SPEC; extension codes F51–F54](#adr-024) | Owner change request 18/12/2026 (Prompt 5). Extends ADR-002 without changing its 50 F + 6 B baseline or any SPEC code. Thresholds, quotas, pricing, retention and the drill catalog are NOT approved here. |
 | ADR-025 | Accepted (behaviour); names are implementation detail | [S002 hardening: consent belongs to the pair of clips, a failed replacement keeps the old clip and blocks, one manifest check for writing and reading](#adr-025) | Owner authorisation 21/12/2026 (Prompt 08). Narrows ADR-023; manifest stays v1. |
 | ADR-026 | Accepted (navigation behaviour); names are implementation detail | [Persistent five-tab shell with full-screen feature routes; Analyze landing is the entry to the two-clip flow](#adr-026) | Owner authorisation 22/12/2026 (Prompt 09). Unknown stays unknown: no account, score or session is invented. SPEC statuses unchanged. |
+| ADR-027 | Accepted (behaviour) | [On the web the browser's Back follows real browser history; ADR-026's return to Analyze covers the app's Back and Android System Back](#adr-027) | Owner approval 23/12/2026 (Prompt 11). Clarifies ADR-026; no code change. |
 
 ## ADR-004 — MVP backend review
 
@@ -195,6 +196,34 @@ The modes above add no code: Compare with Idol is F27/F28/F31 (S004, S006), Anal
 **Trigger to revisit.** A detail screen that must live inside a tab (a nested stack), or deep links to single results (S012, S027).
 
 **Supersedes.** Nothing; ADR-023, ADR-024 and ADR-025 stand.
+
+## ADR-027
+
+**Accepted · 23/12/2026 · Owner approval: Prompt 11 ("Browser Back như em đề xuất"), of the proposal made after the Codex Astra audit. Related: S002; clarifies the Back clause of [ADR-026](#adr-026), which is not rewritten.**
+
+**Context.** ADR-026 says Back from the flow's first step returns to the screen that opened it, or to Analyze when `/analysis/new` was opened directly. A web page has two Backs: the app's own arrow and the browser's button, which follows the browser history. A directly opened URL has no earlier app entry there. Prompt 10 asked the Owner which behaviour is wanted.
+
+**Options considered.** (1) The browser's Back follows the real history. (2) The app pushes a synthetic history entry so that the browser's Back also lands on Analyze: it traps the user, changes what Back means on the web and complicates Forward and reload.
+
+**Decision.** Option (1):
+1. From Analyze → `Compare with Idol`, leaving the flow returns to Analyze.
+2. Back steps Confirm → Review → Add videos → Analyze.
+3. Opened directly (`/analysis/new` or `/#/analysis/new`), the app bar arrow always has a safe way to Analyze.
+4. Android System Back on a direct entry returns to Analyze (as ADR-026 says).
+5. The browser's Back on a directly opened URL follows the browser's real history.
+6. If there is an earlier page, the user may go back to it.
+7. If there is no earlier entry, the browser's Back doing nothing is acceptable.
+8. The app never adds a fake history entry to keep the user.
+9. The browser's Forward does not revive a closed video session.
+10. A reload does not restore lost videos or consent.
+
+**Consequences.** The app's arrow and the browser's button differ only on a direct entry. No code change: this is the behaviour Prompt 10 shipped.
+
+**Validation / rollback.** The `history` part of `tests/e2e/prompt09_capture.js`, run by `tests/e2e/prompt09_run.py` (cases CASE01–CASE12 with CASE03b for the direct entry without an earlier page); results in [the S002 report](../tests/evidence/SPEC-002/README.md#prompt-11). Rollback: none needed.
+
+**Trigger to revisit.** ARTY becomes an installed web app (PWA) without browser controls, or a detail screen needs a nested web history.
+
+**Supersedes.** Nothing.
 
 ## Superseded options
 - V1 TypeScript-first Svelte/Hono/Bun web-first → mobile Flutter, FastAPI V3.

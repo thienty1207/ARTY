@@ -1,0 +1,41 @@
+Android integration tests on the emulator (debug app), 2026-12-23, cold-booted Medium_Phone_API_37.0.
+
+== flutter test integration_test/android_probe_test.dart -d emulator-5554
+00:00 +0: (setUpAll)
+00:00 +0: probe personal_h264_portrait_12s.mp4
+00:00 +1: probe reference_h264_landscape_15s.mp4
+00:00 +2: probe hevc_landscape_8s.mp4
+00:01 +3: probe h264_landscape_10s.mov
+00:01 +4: probe hevc_portrait_10s.mov
+00:01 +5: probe hevc10bit_landscape_6s.mp4
+00:01 +6: probe rotated90_h264_10s.mp4
+00:01 +7: probe three_gp_h264_6s.3gp
+00:02 +8: probe vfr_h264_8s.mp4
+00:02 +9: probe with_audio_h264_10s.mp4
+00:02 +10: probe duration_60s.mp4
+00:02 +11: probe duration_61s.mp4
+00:02 +12: probe size_exact_100mb.mp4
+00:02 +13: probe size_over_100mb.mp4
+00:02 +14: probe audio_only.mp4
+00:02 +15: probe fake_video.mp4
+00:02 +16: probe truncated.mp4
+00:02 +17: probe empty.mp4
+00:03 +18: portrait clip gets a portrait thumbnail, rotated clip too
+00:03 +19: brightness: a dark clip measures darker than a bright one
+00:04 +20: a missing file is access denied, not a crash
+00:04 +21: metadata source is the Android adapter
+00:04 +22: (tearDownAll)
+00:04 +22: All tests passed!
+
+== flutter test integration_test/android_cancel_test.dart -d emulator-5554
+00:00 +0: (setUpAll)
+00:00 +0: baseline: an uncancelled measurement reads every requested frame
+00:01 +1: a running measurement stops before reading all its frames
+00:01 +2: the worker is free again right after a cancel (nothing keeps reading)
+00:02 +3: a task still waiting for the worker is dropped at once, without reading a frame
+00:03 +4: a cancel for a finished or unknown task does nothing
+00:04 +5: a cancelled probe returns nothing and leaves no thumbnail behind
+00:04 +6: a file over the size limit is refused before it is opened or thumbnailed
+00:04 +7: exactly 100 000 000 bytes is still read
+00:04 +8: (tearDownAll)
+00:05 +8: All tests passed!

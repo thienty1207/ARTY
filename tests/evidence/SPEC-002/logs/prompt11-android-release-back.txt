@@ -1,0 +1,26 @@
+CASE11 and CASE13 on the release APK, 2026-12-23: clips chosen with the Android system photo picker (synthetic fixtures), the app bar arrow and adb KEYCODE_BACK, the screen read with uiautomator.
+
+PASS  flow step 3: Confirm (Videos ready) -> app bar arrow -> flow step 2: Review   (expected: flow step 2)
+PASS  flow step 2: Review -> Continue -> flow step 3: Confirm (Videos ready)   (expected: flow step 3: Confirm (Videos ready))
+PASS  flow step 3: Confirm (Videos ready) -> Android Back -> flow step 2: Review   (expected: flow step 2)
+PASS  flow step 2: Review -> Android Back -> flow step 1: Add videos   (expected: flow step 1)
+PASS  flow step 1: Add videos -> Android Back -> tab Analyze   (expected: tab Analyze)
+PASS  tab Analyze -> Compare with Idol -> flow step 1: Add videos   (expected: flow step 1)
+PASS  the reopened flow holds no clip
+PASS  flow step 1: Add videos -> Android Back -> tab Analyze   (expected: tab Analyze)
+PASS  tab Analyze -> Android Back -> tab Home   (expected: tab Home)
+PASS  tab Home -> tap Analyze -> tab Analyze   (expected: tab Analyze)
+PASS  tab Analyze -> Android Back -> tab Home   (expected: tab Home)
+PASS  tab Home -> tap Training -> tab Training   (expected: tab Training)
+PASS  tab Training -> Android Back -> tab Home   (expected: tab Home)
+PASS  tab Home -> tap Progress -> tab Progress   (expected: tab Progress)
+PASS  tab Progress -> Android Back -> tab Home   (expected: tab Home)
+PASS  tab Home -> tap Profile -> tab Profile   (expected: tab Profile)
+PASS  tab Profile -> Android Back -> tab Home   (expected: tab Home)
+PASS  tab Home -> Android Back -> left the app (com.google.android.apps.nexuslauncher)   (expected: left the app)
+
+Overall: PASS
+Navigation: PASS (18 PASS, 0 FAIL)
+Manifest permission: PASS (no android.permission.INTERNET)
+Runtime, supplementary: PASS (not in the inet group (3003))
+Cleanup: PASS

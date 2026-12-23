@@ -1,0 +1,14 @@
+W7 on the emulator (2026-12-23): tests/e2e/s002_android_release.py run with files it did not create already on the device.
+Exit code 0, navigation 18/18, cleanup PASS. Path and first 12 hex digits of SHA-256, before the run:
+
+/data/local/tmp/sentinel-keep.txt e3cfc88e02f9
+/sdcard/Movies/arty_e2e/run-ffffffffffffffff/personal_h264_portrait_12s.mp4 e3cfc88e02f9
+/sdcard/Movies/arty_e2e/sentinel-keep.txt e3cfc88e02f9
+/sdcard/Movies/sentinel-keep.txt e3cfc88e02f9
+
+After the run (identical; the run's own folder and screen dump are gone, the pre-existing arty_e2e folder is kept):
+
+/data/local/tmp/sentinel-keep.txt e3cfc88e02f9
+/sdcard/Movies/arty_e2e/run-ffffffffffffffff/personal_h264_portrait_12s.mp4 e3cfc88e02f9
+/sdcard/Movies/arty_e2e/sentinel-keep.txt e3cfc88e02f9
+/sdcard/Movies/sentinel-keep.txt e3cfc88e02f9

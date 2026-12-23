@@ -1,0 +1,26 @@
+{
+  "apk": "frontend/build/app/outputs/flutter-apk/app-release.apk",
+  "apk_sha256": "cc28684c03abc0e1e4efd508864635d4bb2d7344cd266e41908c4db0f7574d07",
+  "package_name": "app.arty.arty",
+  "manifest_read_success": true,
+  "permissions": [
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.WAKE_LOCK",
+    "app.arty.arty.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "internet_permission_present": false,
+  "permission_check_status": "PASS",
+  "diagnostic_reason": "no android.permission.INTERNET",
+  "process_running": true,
+  "process_groups": [
+    "9997",
+    "20235",
+    "50235"
+  ],
+  "inet_group_present": false,
+  "runtime_check_status": "PASS",
+  "runtime_reason": "not in the inet group (3003)",
+  "navigation_status": "PASS",
+  "cleanup_left_behind": [],
+  "overall": "PASS"
+}

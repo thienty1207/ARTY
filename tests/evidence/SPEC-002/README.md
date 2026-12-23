@@ -8,7 +8,7 @@
 | Môi trường | Windows 11; Flutter 3.50.3 / Dart 3.14.3; Android Emulator API 37 x86_64 (`Medium_Phone`, `emulator-5554`, bản **debug**, khởi động `-no-snapshot`); Edge (Playwright) cho bản web; Python 3.14 + PyAV chỉ để sinh fixture và đối chiếu |
 | Gói mới (khóa trong `pubspec.lock`) | `image_picker 1.2.4` (Android `0.8.13+25`, iOS `0.8.13+16`), `video_player 2.14.1`, `path_provider 2.1.7`, dev: `pigeon 31.0.0`, `integration_test` (SDK). **Đợt này không thêm gói nào** (`pubspec.yaml` và `pubspec.lock` không đổi; `flutter pub get --enforce-lockfile` PASS) nên không có giấy phép mới cần rà. |
 | Dữ liệu và dịch vụ | Fixture video tổng hợp (`tests/fixtures/video/generate_fixtures.py`, `generated/` bị git-ignore); không video cá nhân; không gọi mạng; không backend/Docker khi chạy app |
-| Trạng thái SPEC | IN_REVIEW (theo [STATUS](../../../docs/STATUS.md#s002)); UI: **PENDING OWNER REVIEW** (giao diện đã được thiết kế lại ở PROMPT-05, Owner chưa duyệt) |
+| Trạng thái SPEC | **DONE** (theo [STATUS](../../../docs/STATUS.md#s002)); UI: **APPROVED** — Owner duyệt và đóng ngày 23/12/2026 ([Prompt 11](#prompt-11)). Bảng này và các mục trước Prompt 11 giữ đúng nội dung tại thời điểm viết. |
 
 Quyết định kiến trúc: [ADR-023](../../../docs/DECISIONS.md#adr-023) (giới hạn mỗi clip tối đa **60 000 ms** và **100 000 000 byte**, bao gồm giá trị bằng giới hạn; khuyến nghị 10–30 s chỉ là lời khuyên; đúng 2 clip; kỹ thuật duy nhất `shooting_basic`). Hướng sản phẩm mới: [ADR-024](../../../docs/DECISIONS.md#adr-024), thiết kế: [DESIGN](../../../docs/DESIGN.md).
 
@@ -114,7 +114,7 @@ Giao diện đã được thiết kế lại theo hướng Owner duyệt (tối 
 
 | Mục | Nội dung |
 |---|---|
-| Trạng thái UI | **PENDING OWNER REVIEW** (không tự duyệt) |
+| Trạng thái UI | **APPROVED** — Owner duyệt ngày 23/12/2026 ([Prompt 11](#prompt-11)); tại thời điểm viết mục này là PENDING OWNER REVIEW |
 | Mở preview | Từ gốc repo: `scripts\preview.ps1` (Brave: `http://localhost:8080`). Điện thoại cùng Wi-Fi: `scripts\preview.ps1 -Lan` (URL và QR hiện trong Preview gallery; IP riêng không đưa vào Git) |
 | Đường vào | Home → **Analyze technique** (route thật `/analysis/new`). Nhấn giữ logo → **Gallery → Video input (SPEC-002)**, 16 trạng thái synthetic, mỗi trạng thái mở đúng bước chứa nó |
 | Ảnh hiện hành | `ui/after/` — 92 ảnh: `after-<trạng thái>-<W>x<H>-<dark\|light>-<en\|vi>.png` (web, Device Preview debug) và `android-native-*.png` (emulator, thật). Phủ: Home, trống, một video, hai video, xem trước, câu hỏi chất lượng, bảng quyền, thiếu consent, không đủ toàn thân, thiếu sáng, file không hợp lệ, codec không hỗ trợ, quá dài, quá lớn, bị từ chối (cặp), sẵn sàng; EN và VI; tối và sáng; 320×568, 390×844, tablet 820×1180, ngang 844×390; chữ 200 %. Số đo thao tác và so sánh với ảnh tham chiếu: `ui/after/after-metrics.md` |
@@ -680,8 +680,6 @@ Ngoài Git: script ghép ảnh và log thô trong thư mục tạm của phiên 
 
 **Phạm vi thử (Owner):** không thử máy thật, iOS native hay qua LAN ở giai đoạn này ([UI-REVIEW](../../../docs/UI-REVIEW.md#test-environment)). Các mục đó là `DEFERRED BY OWNER / NOT RUN` và vẫn bắt buộc trước phát hành.
 
-<!-- flutter-test-latest: 1257 PASS, 1 SKIP -->
-
 ### Bốn cảnh báo
 
 | ID | Cảnh báo (Codex Astra, Prompt 09) | Nguyên nhân | Sửa | Kết quả |
@@ -809,3 +807,113 @@ Lượt `flutter drive` chạy trước khi sửa lỗi Forward; chỗ sửa n�
 | `tests/evidence/SPEC-002/README.md`, `logs/prompt10-*`, `ui/prompt-10/` | Sửa / Thêm | Báo cáo, log, ảnh |
 
 Bàn giao: [dòng Prompt 10 trong STATUS](../../../docs/STATUS.md#claude-prompt10-20261223).
+
+<a name="prompt-11"></a>
+## Prompt 11 — Final Regression & Owner Acceptance
+
+23/12/2026 · Claude Code · **SPEC-002 `DONE`, UI `APPROVED`**. SPEC-001 `DONE`. SPEC-003, S027 và S028 `PLANNED` tại thời điểm đóng; SPEC-003 bắt đầu ngay sau đó theo cùng Prompt 11. Không làm chấm điểm, upload, đăng nhập, tập luyện thật hay deploy.
+
+**Nền:** `69871d20061662826015669269ce7bcc41137ec8` (`main`, cây sạch, HEAD = `origin/main`). **Mã đã thử:** `93ae7b8` (W5), `146f650` (W6, W7), `675c440` (bước CI), `bdd413a` (`.gitignore`); mã ứng dụng không đổi so với nền. **Môi trường:** Windows 11 (10.0.26300), Flutter 3.50.3, Dart 3.14.3, Node 26, Python 3.14, Chromium qua playwright-cli 0.1.26, web phục vụ tại `127.0.0.1`, Android Emulator `Medium_Phone_API_37.0` (API 37, x86_64) **khởi động lạnh** (`-no-snapshot-load -no-snapshot-save`).
+
+<!-- flutter-test-latest: 1257 PASS, 1 SKIP -->
+
+### Owner phê duyệt
+
+| Nội dung | Ngày ghi nhận | Ghi chú |
+|---|---|---|
+| Giao diện đến hết Prompt 10: Home, Analyze, màn nền Training/Progress/Profile, thanh năm mục, luồng Video Input (Add, Review, Confirm, Ready, Rejected, thay video hỏng, cảnh báo), điều hướng giữa các tab, ẩn thanh ở luồng chi tiết | 23/12/2026 (Prompt 11) | Không bao gồm giao diện mới của SPEC-003 trở đi |
+| Hành vi Back của trình duyệt (10 điểm) | 23/12/2026 | [ADR-027](../../../docs/DECISIONS.md#adr-027) |
+| Cho phép đóng S002 khi W5–W7 xử lý xong, hồi quy PASS, T01–T03 PASS, không lỗi nghiệp vụ nghiêm trọng, tài liệu và bằng chứng đủ, ngoại lệ ghi rõ | 23/12/2026 | Thiết bị Android/iPhone thật, iOS native, Xcode, Safari iPhone, TalkBack/VoiceOver máy thật, nhiệt/pin/hiệu năng: `DEFERRED BY OWNER / NOT RUN` |
+
+Mốc thời gian: duyệt UI 23/12/2026 · xác nhận Back trình duyệt 23/12/2026 · hoàn tất kỹ thuật 23/12/2026 (các lượt dưới đây) · đóng SPEC 23/12/2026.
+
+### S002-T01/T02/T03 (chạy lại lượt này)
+
+| ID | Kết quả | Bằng chứng lượt này |
+|---|---|---|
+| S002-T01 | PASS (emulator) | Flow test: hai clip → "Videos ready" với thumbnail và thời lượng ([log](logs/prompt11-android-flow.txt)); APK release với picker hệ thống đi tới Confirm ([log](logs/prompt11-android-release-back.txt)) |
+| S002-T02 | PASS | Các đường từ chối trong flow test; probe native trên emulator 22/22 (file giả, hỏng, quá giới hạn); unit test trong `flutter test` |
+| S002-T03 | PASS | Consent và "đủ toàn thân" trong flow test và unit/widget test |
+
+Hồi quy các đợt Prompt 06–11: toàn bộ `flutter test`, ba integration test Android, bộ trình duyệt (cả history, flows, tabs, sizes, video) và kiểm tra APK release đều chạy lại, không ca nào đổi kết quả so với Prompt 10.
+
+### W5, W6, W7
+
+| ID | Vấn đề | Nguyên nhân gốc | Sửa | Trước | Sau |
+|---|---|---|---|---|---|
+| W5 | Bộ ca Back/Forward/tải lại có thể báo thành công dù có ca FAIL hoặc thiếu ca | Ca hỏng chỉ thành một dòng FAIL trong bảng; cuối hàm chỉ ném khi trang có lỗi; không đối chiếu ma trận. CASE06b/11 đếm nút `Replace` (bước 3 không có) nên không kiểm clip còn hay không | 18 ca bắt buộc, mỗi ca đúng một dòng PASS; FAIL, thiếu, trùng, lạ, không ca nào chạy hoặc lỗi trang đều làm cả lượt hỏng (vẫn chạy tiếp sau ca đầu hỏng, giữ expected/actual/mã ca, đếm tổng); đếm đúng theo từng bước, kiểm hai tóm tắt clip "12.0 s"/"15.0 s"; runner `prompt09_run.py` thoát 0 PASS / 1 FAIL / 2 BLOCKED | Chèn một khẳng định sai: runner cũ thoát **0** dù 17 PASS, 1 FAIL | Cùng lỗi chèn: thoát **1**; lượt chính thức [18/18, thoát 0](logs/prompt11-browser-history.txt) |
+| W6 | Kiểm tra release có thể đạt khi APK có `INTERNET` hoặc không đọc được quyền | Quyền chỉ được ghi vào log; mã thoát chỉ xét kết quả Back | Quyền là một cổng riêng: đọc manifest bằng aapt2, đúng package, có `INTERNET` → FAIL, không đọc được → BLOCKED; nhóm `inet` lúc chạy → FAIL nếu có, LIMITED nếu không đọc được; thoát 0 PASS / 1 FAIL / 2 BLOCKED / 3 LIMITED; in riêng Navigation, Manifest, Runtime, Overall; thêm JSON quyền | Lỗ hổng thấy khi đọc mã | Overall PASS; [JSON](logs/prompt11-release-permissions.json): không `INTERNET`, không thuộc nhóm 3003 |
+| W7 | Script ghi vào thư mục cố định rồi xóa cả thư mục | `mkdir -p /sdcard/Movies/arty_synthetic`, đẩy đè, rồi `rm -rf` thư mục và file dump cố định | Mỗi lượt một thư mục ngẫu nhiên dưới `/sdcard/Movies/arty_e2e`, không ghi đè, chỉ xóa đúng file đã tạo, thư mục chỉ khi rỗng và do mình tạo; lỗi dọn không che lỗi gốc; app đã cài sẵn → BLOCKED trừ `--replace-installed`; chỉ chạy trên emulator đã xác minh | Lỗ hổng thấy khi đọc mã | [Chạy khi trên máy có file lạ](logs/prompt11-android-release-sentinel.txt): mọi file không do lượt đó tạo còn nguyên byte |
+
+Test hồi quy trong `tests/harness/` (chạy trong CI job `frontend`): 13 ca Node cho luật kết luận và cả phần history với trang giả (ca đầu hỏng vẫn báo đủ 18 dòng FAIL), 12 ca Python cho runner, 34 ca cho script release bằng ADB giả (18 ca ma trận quyền, 16 ca sở hữu file). Lệnh: `node --test tests/harness/*.test.mjs` và `python -m unittest discover -s tests/harness -p "test_*.py"`.
+
+### D5 · Home sau "Compare with Idol" lúc emulator vừa khởi động
+
+**NOT REPRODUCED.** Lượt release ngay sau khởi động lạnh 18/18; probe ba vòng đủ các đường đi 33/33; logcat không có crash, ANR hay lỗi Flutter của app. Có một ANR của `com.google.android.as` (không phải ARTY) lúc CPU bị ép cao ngay sau boot. [Chi tiết](logs/prompt11-d5-navigation.txt). Không sửa app.
+
+### Kiểm tra đã chạy
+
+| Lệnh | Môi trường | Kết quả |
+|---|---|---|
+| `flutter pub get --enforce-lockfile` | host | PASS; lockfile không đổi |
+| `dart format --output=none --set-exit-if-changed lib test integration_test tool test_driver` | host | PASS |
+| `flutter analyze` | host | PASS |
+| `flutter test` | host | **1257 PASS + 1 SKIP** (SKIP: test symlink cần quyền Windows; CI Linux chạy) |
+| `dart run tool/verify_runtime_validation.dart` | host | PASS |
+| `flutter build web --debug` và `--release`; `scripts/check_release_build.py` | host | PASS; `ALL CHECKS PASSED` |
+| `node --test tests/harness/*.test.mjs`; `python -m unittest discover -s tests/harness` | host | 13/13 và 46/46 PASS |
+| `tests/e2e/prompt09_run.py --parts history --evidence prompt-11` | Chromium, release | 18/18 PASS, thoát 0 |
+| `tests/e2e/prompt09_run.py --parts flows,tabs_release,tabs_debug,sizes,video` | Chromium | 43 / 23 / 22 / 28 kiểm tra PASS, video 11 ảnh; thoát 0 |
+| `flutter build apk --release --target-platform android-x64` | host | PASS (19,7 MiB) |
+| `tests/e2e/s002_android_release.py --evidence prompt-11` | emulator, APK release | Overall PASS: Navigation 18/18, Manifest PASS, Runtime PASS, Cleanup PASS |
+| Cùng script khi máy có sẵn file lạ | emulator | PASS; file lạ không đổi |
+| Chạy lại đúng bản script được commit (sau khi sửa lint/định dạng, không đổi hành vi), khởi động lạnh | emulator, APK release | Overall PASS, Navigation 18/18, Manifest PASS, Cleanup PASS |
+| Probe D5 | emulator, APK release | 33/33 |
+| `flutter drive … video_input_flow_test.dart` | emulator, debug | 13/13 PASS ([log](logs/prompt11-android-flow.txt), [số đo](logs/prompt11-android-flow-metrics.json): 12 lần thay, RSS +14 MB trong ngân sách 80 MB, 0 lượt kết nối mạng) |
+| `flutter test integration_test/android_probe_test.dart` | emulator | 22/22 PASS ([log](logs/prompt11-android-probe-cancel.txt)) |
+| `flutter test integration_test/android_cancel_test.dart` | emulator | 8/8 PASS (cùng log) |
+| `scripts/check_docs_consistency.py` | host | 22/22 PASS |
+| Backend pytest trên máy này | — | **NOT RUN** ở phần S002 (mã backend không đổi; CI Linux chạy) |
+
+### Ảnh
+
+[ui/prompt-11/](ui/prompt-11/): `browser-history/` 10 ảnh từ lượt chính thức, `android/` ảnh chụp trong lượt APK release. Giao diện không đổi so với Prompt 10 nên không lưu thêm bộ regression. Video trong ảnh là fixture tổng hợp.
+
+### Dọn đĩa
+
+| Thời điểm | Ổ C trống | Ổ D trống |
+|---|---|---|
+| Đầu phiên Prompt 11 | 40,2 GB | 75,4 GB |
+| Sau build web và test | 36,6 GB | 75,2 GB |
+| Thấp nhất đo được (sau APK release, emulator, integration test) | 30,9 GB | 74,0 GB |
+| Sau `cleanup_disk.ps1` | 36,6 GB | 74,0 GB |
+
+Đã chạy `-ReportOnly` rồi `cleanup_disk.ps1`: xóa snapshot emulator 4,0 GB và cache Gradle 9.5.0 1,6 GB; hai file `arty_preview_8081.log*` không xóa được vì tiến trình có từ trước đang giữ. `docker_data.vhdx` 21,7 GB, không nén (phần này không build image, ổ C trên 30 GB). Đã dừng emulator và daemon Gradle/Kotlin do phần này khởi động. `arty-db-1` healthy, `pg_isready` nhận kết nối; `arty_db-data`, `arty_redis-data` còn. Không dùng `down -v` hay `system prune --volumes`.
+
+### Giới hạn và việc còn mở
+
+- Không còn mục chờ Owner của S002.
+- `DEFERRED BY OWNER / NOT RUN` (vẫn bắt buộc trước phát hành): điện thoại Android và iPhone thật, iOS native và Xcode, Safari iPhone, TalkBack/VoiceOver trên máy thật, nhiệt, pin, hiệu năng máy thật.
+- Ảnh mẫu `assets/home/shooting.jpg` có hình giống logo swoosh, nên thay trước khi dùng công khai (từ Prompt 09).
+- Giới hạn đo mạng của Prompt 10 vẫn đúng: lưu lượng native không được ghi; bằng chứng cho phần native là quyền của APK release.
+- Firefox và Safari desktop chưa chạy.
+
+<a name="prompt-11-files"></a>
+### Từng file và mục đích (Prompt 11, phần S002)
+
+| File | Loại | Mục đích |
+|---|---|---|
+| `tests/e2e/prompt09_capture.js` | Sửa | W5: ma trận bắt buộc và kết luận; locator theo bước; CASE02/06b/11/03b chặt hơn |
+| `tests/e2e/prompt09_capture.py` | Sửa | Hàm `write_scripts` dùng chung với runner |
+| `tests/e2e/prompt09_run.py` | Thêm | Runner có mã thoát; tự mở và đóng server của mình |
+| `tests/e2e/s002_android_release.py` | Sửa | W6 cổng quyền, W7 dọn theo sở hữu |
+| `tests/harness/history_runner.test.mjs`, `test_prompt09_run.py`, `test_s002_android_release.py` | Thêm | Test chống báo thành công giả |
+| `.github/workflows/ci.yml` | Sửa | Job `frontend` chạy `tests/harness/` |
+| `frontend/README.md` | Sửa | Lệnh chạy bộ trình duyệt, script release, test harness |
+| `frontend/android/.gitignore` | Sửa | Bỏ qua `.kotlin/` do Gradle sinh |
+| `docs/DECISIONS.md` | Sửa | Thêm ADR-027 (Back trình duyệt) |
+| `docs/specs/SPEC-002-VIDEO-INPUT.md` | Sửa | Điều hướng: Owner đã duyệt |
+| `docs/STATUS.md` | Sửa | Phần đầu, tiến độ, dòng S002, dòng bàn giao |
+| `tests/evidence/SPEC-002/README.md`, `logs/prompt11-*`, `ui/prompt-11/` | Sửa / Thêm | Báo cáo, log, ảnh |
+
+Bàn giao: [dòng Prompt 11 trong STATUS](../../../docs/STATUS.md#claude-prompt11-s002-20261223).

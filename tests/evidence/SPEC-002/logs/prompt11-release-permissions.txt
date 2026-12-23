@@ -1,0 +1,18 @@
+Release APK on the emulator, 2026-12-23.
+APK: frontend/build/app/outputs/flutter-apk/app-release.apk sha256 cc28684c03abc0e1e4efd508864635d4bb2d7344cd266e41908c4db0f7574d07 package app.arty.arty
+
+$ aapt2 dump permissions app-release.apk
+package: app.arty.arty
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.WAKE_LOCK'
+permission: app.arty.arty.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='app.arty.arty.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+
+android.permission.INTERNET in the merged release manifest: no
+Running release process (pid 3006) groups: 9997 20235 50235
+Group 3003 (inet): absent
+
+Overall: PASS
+Navigation: PASS (18 PASS, 0 FAIL)
+Manifest permission: PASS (no android.permission.INTERNET)
+Runtime, supplementary: PASS (not in the inet group (3003))

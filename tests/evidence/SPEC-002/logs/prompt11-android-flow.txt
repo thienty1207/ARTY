@@ -1,0 +1,19 @@
+VMServiceFlutterDriver: Connecting to Flutter application at <vm-service>
+I/flutter (11738): 00:00 +0: (setUpAll)
+VMServiceFlutterDriver: Connected to Flutter application.
+I/flutter (11738): 00:00 +1: five tabs, the video flow above them and the system back
+I/flutter (11738): 00:22 +2: two valid clips reach ready on a real device
+I/flutter (11738): 00:39 +3: a clip over 60 s is rejected with guidance
+I/flutter (11738): 00:43 +4: a pair with a 61 s clip is refused as a pair, then recovers
+I/flutter (11738): 00:51 +5: a text file renamed .mp4 is not accepted
+I/flutter (11738): 00:55 +6: a truncated file is reported as damaged
+I/flutter (11738): 00:58 +7: answering "No" to the full body question warns and blocks
+I/flutter (11738): 01:06 +8: the preview player opens and plays a real clip
+I/flutter (11738): 01:16 +9: clips at the size limit: 100 000 000 bytes passes, one byte more fails
+I/flutter (11738): 01:22 +10: 12 completed video replacements stay within the RSS regression budget
+I/flutter (11738): 01:56 +11: the whole two-clip flow reaches ready and leaves, with no network connection
+I/flutter (11738): 02:12 +12: refusals and changes of mind keep everything on the device
+I/flutter (11738): 02:35 +13: leaving while a 100 MB file is being read stops the work
+I/flutter (11738): 02:45 +14: (tearDownAll)
+I/flutter (11738): 02:46 +15: All tests passed!
+All tests passed.

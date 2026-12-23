@@ -1,0 +1,32 @@
+{
+  "first_clip_pick_to_shown_ms": 2163,
+  "second_clip_pick_to_shown_ms": 2218,
+  "exact_100mb_pick_to_shown_ms": 2123,
+  "initial_pick_count": 1,
+  "replacement_count": 12,
+  "total_pick_count": 13,
+  "replace_each_ms": [
+    2145,
+    2140,
+    2158,
+    2157,
+    2150,
+    2099,
+    2122,
+    2370,
+    2067,
+    2112,
+    2181,
+    2152
+  ],
+  "replace_min_ms": 2067,
+  "replace_median_ms": 2147,
+  "replace_max_ms": 2370,
+  "replacement_rss_before_mb": 540,
+  "replacement_rss_after_mb": 554,
+  "replacement_rss_delta_mb": 14,
+  "replacement_rss_budget_mb": 80,
+  "thumbnails_held_after_replacements": 1,
+  "happy_path_network_attempts": 0,
+  "negative_path_network_attempts": 0
+}

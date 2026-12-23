@@ -1,0 +1,50 @@
+D5 · "Compare with Idol shows Home after a cold boot" · 2026-12-23 · Android Emulator Medium_Phone_API_37.0 (API 37, x86_64),
+cold boot (-no-snapshot-load -no-snapshot-save), release APK. Result: NOT REPRODUCED. No app change.
+
+1. The release check right after the cold boot (the situation of the first sighting): 18/18 PASS
+   (prompt11-android-release-back.txt). Its logcat (41 390 lines) has no crash, ANR or Flutter error of app.arty.arty. One ANR of
+   another process, com.google.android.as (Android System Intelligence, onStopJob), 2 s after the app was first displayed,
+   while the CPU pressure was high (/proc/pressure/cpu some avg10 = 82.98).
+2. A focused probe, three cycles of: tap Analyze, Compare with Idol, Back, wait 3 s, reopen, Back, tap Home, Home -> Analyze ->
+   Compare with Idol, Back, leave the app and resume it, Compare again, Back. 33/33 PASS. Its logcat (17 025 lines) has no
+   FATAL, ANR, E/flutter or process death of the app.
+
+The hypothesis from Prompt 10 (a delayed second Back processed after the screen read "Analyze", on a busy just-booted device)
+fits the high CPU pressure measured here but is not proven.
+
+Probe results (time, cycle, step: observed screen):
+
+PASS  15:37:29.055  1 tap Analyze: tab Analyze   (expected: tab Analyze)
+PASS  15:37:36.726  1 Compare with Idol: flow step 1: Add videos   (expected: flow step 1)
+PASS  15:37:40.948  1 Back: tab Analyze   (expected: tab Analyze)
+PASS  15:37:46.291  1 still there 3 s later: tab Analyze   (expected: tab Analyze)
+PASS  15:37:53.997  1 reopen: flow step 1: Add videos   (expected: flow step 1)
+PASS  15:38:02.122  1 tap Home: tab Home   (expected: tab Home)
+PASS  15:38:13.649  1 from Home -> Analyze -> Compare: flow step 1: Add videos   (expected: flow step 1)
+PASS  15:38:17.833  1 Back: tab Analyze   (expected: tab Analyze)
+PASS  15:38:24.315  1 after resume: tab Analyze   (expected: tab Analyze)
+PASS  15:38:32.038  1 Compare after resume: flow step 1: Add videos   (expected: flow step 1)
+PASS  15:38:36.275  1 Back: tab Analyze   (expected: tab Analyze)
+PASS  15:38:42.536  2 tap Analyze: tab Analyze   (expected: tab Analyze)
+PASS  15:38:50.196  2 Compare with Idol: flow step 1: Add videos   (expected: flow step 1)
+PASS  15:38:54.408  2 Back: tab Analyze   (expected: tab Analyze)
+PASS  15:38:59.815  2 still there 3 s later: tab Analyze   (expected: tab Analyze)
+PASS  15:39:07.505  2 reopen: flow step 1: Add videos   (expected: flow step 1)
+PASS  15:39:15.610  2 tap Home: tab Home   (expected: tab Home)
+PASS  15:39:27.146  2 from Home -> Analyze -> Compare: flow step 1: Add videos   (expected: flow step 1)
+PASS  15:39:31.337  2 Back: tab Analyze   (expected: tab Analyze)
+PASS  15:39:37.812  2 after resume: tab Analyze   (expected: tab Analyze)
+PASS  15:39:45.450  2 Compare after resume: flow step 1: Add videos   (expected: flow step 1)
+PASS  15:39:49.741  2 Back: tab Analyze   (expected: tab Analyze)
+PASS  15:39:55.975  3 tap Analyze: tab Analyze   (expected: tab Analyze)
+PASS  15:40:03.596  3 Compare with Idol: flow step 1: Add videos   (expected: flow step 1)
+PASS  15:40:07.823  3 Back: tab Analyze   (expected: tab Analyze)
+PASS  15:40:13.229  3 still there 3 s later: tab Analyze   (expected: tab Analyze)
+PASS  15:40:20.937  3 reopen: flow step 1: Add videos   (expected: flow step 1)
+PASS  15:40:29.002  3 tap Home: tab Home   (expected: tab Home)
+PASS  15:40:40.546  3 from Home -> Analyze -> Compare: flow step 1: Add videos   (expected: flow step 1)
+PASS  15:40:44.798  3 Back: tab Analyze   (expected: tab Analyze)
+PASS  15:40:51.295  3 after resume: tab Analyze   (expected: tab Analyze)
+PASS  15:40:58.974  3 Compare after resume: flow step 1: Add videos   (expected: flow step 1)
+PASS  15:41:03.207  3 Back: tab Analyze   (expected: tab Analyze)
+33 PASS, 0 FAIL
