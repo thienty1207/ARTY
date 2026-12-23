@@ -146,3 +146,13 @@ jobs:
           name: release-scan
           path: release-scan.txt
           if-no-files-found: ignore
+      # The browser suite and the Android release check need a browser or an emulator; these tests
+      # prove, without one, that they fail when a case fails and only remove files they created.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Test harnesses fail when they should (browser runner, Android release check)
+        working-directory: .
+        run: |
+          node --test tests/harness/*.test.mjs
+          uv run --no-project python -m unittest discover -s tests/harness -p 'test_*.py'
