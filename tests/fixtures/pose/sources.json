@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "note": "Real video for SPEC-003 inference checks. Nothing here is committed except this file and, where the licence allows, a few overlay images. No personal, private or social-media video. Not ground truth for accuracy.",
+  "sources": [
+    {
+      "id": "punt",
+      "title": "Punt aussie rules GFC Gnangarra.ogv",
+      "page": "https://commons.wikimedia.org/wiki/File:Punt_aussie_rules_GFC_Gnangarra.ogv",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Punt_aussie_rules_GFC_Gnangarra.ogv",
+      "author": "Gnangarra",
+      "license": "CC BY 2.5 AU",
+      "license_url": "https://creativecommons.org/licenses/by/2.5/au/deed.en",
+      "size_bytes": 13654568,
+      "sha256": "0703c3c40b13dd2256b8497960b07d073bcf58c65ee746feb62f5c13d4a015b8",
+      "people": "An adult player in a public match; other people in the background, some possibly children.",
+      "committed_derivatives": "Numbers only; no images."
+    },
+    {
+      "id": "army-tour",
+      "title": "U S and U K soldiers participate in Armed Forces Entertainment All-Star Soccer Tour (1014554).webm",
+      "page": "https://commons.wikimedia.org/wiki/File:U_S_and_U_K_soldiers_participate_in_Armed_Forces_Entertainment_All-Star_Soccer_Tour_(1014554).webm",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/U_S_and_U_K_soldiers_participate_in_Armed_Forces_Entertainment_All-Star_Soccer_Tour_%281014554%29.webm",
+      "author": "U.S. Army video by Staff Sgt. Olivia Lauer",
+      "license": "Public domain (U.S. Government work)",
+      "license_url": "https://www.law.cornell.edu/uscode/text/17/105",
+      "size_bytes": 23960669,
+      "sha256": "ca069413a83e1b007ba8f49e803134ecc4ea0380654b86688b9401d3bdae63bf",
+      "people": "One adult alone in the kick shot; several adults in the two-people shot (numbers only for that one).",
+      "committed_derivatives": "A few overlay images with this credit. The appearance of U.S. Department of Defense visual information does not imply or constitute DoD endorsement."
+    }
+  ],
+  "clips": [
+    {"file": "real_single_kick.mp4", "source": "army-tour", "start_s": 11.78, "end_s": 12.38, "use": "one person, full body, run-up and kick (portrait 1080x1920)"},
+    {"file": "real_two_people.mp4", "source": "army-tour", "start_s": 13.8, "end_s": 14.4, "use": "two adults close to the camera and others behind: multiple-person behaviour (portrait 1080x1920)"},
+    {"file": "real_punt.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "use": "a real kicking motion with people in the background (1280x720)"},
+    {"file": "real_punt_vfr.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "drop_every": 3, "use": "variable frame rate with real movement: every third frame removed, times kept"},
+    {"file": "real_punt_rotated.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "rotate_metadata": 90, "use": "rotation metadata with real movement: stored sideways, displayed upright"},
+    {"file": "real_punt_hevc10.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "hevc_10bit": true, "use": "HEVC Main 10, as some phones record: decoder colour depth check"},
+    {"file": "real_punt_loop_06s.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "repeat_to_s": 6, "use": "timing only"},
+    {"file": "real_punt_loop_12s.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "repeat_to_s": 12, "use": "timing only"},
+    {"file": "real_punt_loop_30s.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "repeat_to_s": 30, "use": "timing only"},
+    {"file": "real_punt_loop_60s.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "repeat_to_s": 60, "use": "timing only"}
+  ]
+}

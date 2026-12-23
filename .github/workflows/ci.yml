@@ -92,6 +92,12 @@ jobs:
           # a local name because the runner keeps no local copy of it) is not a pass.
           printf 'FROM python:%s-slim\n' "$PYTHON_VERSION" | docker build -q -t arty-ci-nolabel:local -
           expect_refusal arty-ci-nolabel:local api "missing target metadata"
+      # Real MediaPipe inference on a synthetic video inside the worker image, networking off. The
+      # model comes from the pinned registry URL and is checked against its SHA-256.
+      - name: Pose inference smoke (SPEC-003)
+        run: |
+          uv run --no-project python scripts/prepare_pose_models.py --variant lite
+          uv run --no-project python scripts/smoke_pose_inference.py arty-ci-worker:local --variant lite
       - name: Images run CPython 3.14.11 (fails on any other version)
         run: |
           docker run --rm --pull never --entrypoint python arty-ci-api:local -m app.tools.check_python_version --expect "$PYTHON_VERSION"
