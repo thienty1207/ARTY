@@ -33,13 +33,9 @@ def destination(evidence: str | None) -> tuple[str, str]:
     return f"tests/evidence/SPEC-002/ui/{evidence}/", f"p{match.group(1)}"
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("out_dir", type=Path)
-    parser.add_argument("--evidence")
-    args = parser.parse_args()
-    out = args.out_dir
-    shots, prefix = destination(args.evidence)
+def write_scripts(out: Path, evidence: str | None) -> None:
+    """One filled script per part, in ``out``."""
+    shots, prefix = destination(evidence)
     out.mkdir(parents=True, exist_ok=True)
     template = (ROOT / "tests" / "e2e" / "prompt09_capture.js").read_text(encoding="utf-8")
     arb = json.dumps({lang: strings(lang) for lang in ("en", "vi")}, ensure_ascii=False)
@@ -47,6 +43,14 @@ def main() -> int:
         filled = template.replace("@@ARB@@", arb).replace("@@PART@@", part)
         filled = filled.replace("@@OUT@@", shots).replace("@@PREFIX@@", prefix)
         (out / f"prompt09_capture_{part}.js").write_text(filled, encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("out_dir", type=Path)
+    parser.add_argument("--evidence")
+    args = parser.parse_args()
+    write_scripts(args.out_dir, args.evidence)
     print(f"wrote {len(PARTS)} scripts")
     return 0
 

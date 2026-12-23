@@ -2,18 +2,21 @@
 // Run from the repository root:
 //   flutter build web --release --output build/web-release   (in frontend/)
 //   flutter build web --debug --output build/web-debug       (in frontend/)
-//   uv run --no-project python -m http.server 8765 --bind 127.0.0.1 -d frontend/build/web-release
-//   uv run --no-project python -m http.server 8766 --bind 127.0.0.1 -d frontend/build/web-debug
+//   uv run --no-project python tests/e2e/prompt09_run.py [--parts history] [--evidence prompt-NN]
+// The runner fills this template, serves both builds on 127.0.0.1, drives it with playwright-cli
+// and exits non-zero on any failed, missing or blocked part. By hand:
 //   uv run --no-project python tests/e2e/prompt09_capture.py <out-dir-for-the-filled-scripts>
 //   playwright-cli open && playwright-cli run-code --filename <out>/prompt09_capture_<part>.js
 //
-// Parts: history (browser Back, Forward and reload, release; returns a PASS/FAIL table),
+// Parts: history (browser Back, Forward and reload, release; a PASS/FAIL row per case),
 // flows (navigation and browser history, release), tabs_release (empty screens),
 // tabs_debug (sample data, debug build), sizes (viewports and 2x text), video (the two-video
 // flow after the navigation change). The .py puts the app's own EN/VI strings into this file.
 // A screenshot is taken only after the expected tab, address and text are on the page and two
 // frames in a row are identical. A page error or a console error stops the run. 2x text is set
-// by the root font size of the page.
+// by the root font size of the page. The history part never stops at the first failure: it runs
+// every case, then throws if any case failed, is missing or is repeated, with the whole report in
+// the message, so playwright-cli exits non-zero and no evidence is lost.
 async page => {
   const PART = '@@PART@@';
   const ARB = @@ARB@@;
@@ -168,6 +171,34 @@ async page => {
     return s;
   }
 
+  // Every history case one run must record, exactly once.
+  const HISTORY_CASES = [
+    'CASE01', 'CASE02', 'CASE03', 'CASE03b', 'CASE03c', 'CASE04', 'CASE04b', 'CASE05', 'CASE06',
+    'CASE06b', 'CASE07', 'CASE08', 'CASE09', 'CASE09b', 'CASE10', 'CASE10b', 'CASE11', 'CASE12',
+  ];
+
+  // BEGIN verdict (tests/harness/history_runner.test.mjs loads this block on its own)
+  // A run passes only if every required case was recorded once, every row is PASS and the page
+  // raised no error. An empty table, a missing or repeated case, a result other than PASS or a
+  // page error is a failure.
+  function historyVerdict(required, rows, problems) {
+    const faults = [];
+    if (required.length === 0) faults.push('no required case is listed');
+    if (rows.length === 0) faults.push('no case was executed');
+    const seen = new Map();
+    for (const row of rows) seen.set(row.id, (seen.get(row.id) ?? 0) + 1);
+    for (const id of required) if (!seen.has(id)) faults.push(`${id}: required case has no result`);
+    for (const [id, count] of seen) {
+      if (count > 1) faults.push(`${id}: recorded ${count} times`);
+      if (!required.includes(id)) faults.push(`${id}: not a required case`);
+    }
+    for (const row of rows) if (row.result !== 'PASS') faults.push(`${row.id}: ${row.result}`);
+    for (const problem of problems) faults.push(`page problem: ${problem}`);
+    const passed = rows.filter(row => row.result === 'PASS').length;
+    return { ok: faults.length === 0, required: required.length, recorded: rows.length, passed, failed: rows.length - passed, faults };
+  }
+  // END verdict
+
   // Where one element is on screen, to show that a tab kept its place.
   async function top(s, text) {
     const box = await s.p.locator('flt-semantics').filter({ hasText: new RegExp(text) }).last().boundingBox();
@@ -182,11 +213,16 @@ async page => {
     async history() {
       const BEFORE = 'version.json';
       const open_ = [];
-      const scenario = async (id, run) => {
+      // One scenario records the listed cases. If it throws, every case it has not recorded yet
+      // fails; if it throws after recording them all, that is a failure too (a page problem).
+      const scenario = async (ids, run) => {
         try {
           await run();
         } catch (e) {
-          table.push({ id, expected: 'runs to the end', actual: String(e.message ?? e).split('\n').slice(0, 3).join(' '), result: 'FAIL' });
+          const message = String(e.message ?? e).split('\n').slice(0, 3).join(' ');
+          const missing = ids.filter(id => !table.some(row => row.id === id));
+          for (const id of missing) table.push({ id, expected: 'runs to the end', actual: message, result: 'FAIL' });
+          if (!missing.length) problems.push(`${ids.join('+')} threw after recording its result: ${message}`);
         }
         while (open_.length) await open_.pop().done().catch(() => {});
       };
@@ -199,22 +235,34 @@ async page => {
         table.push({ id, expected, actual, result: ok ? 'PASS' : 'FAIL' });
       };
       // What is on screen: the address, the step of the flow (0 = not in the flow), the active
-      // tab when the bottom bar is shown, and which clips the flow holds.
+      // tab when the bottom bar is shown, and which clips the flow holds. Each step is counted with
+      // what that step shows: Add and Review have a Replace button per clip, Confirm has a summary
+      // row per clip (an Edit button and a thumbnail named with the clip's real duration).
+      const videos = [['viYourVideo', '12.0'], ['viReferenceVideo', '15.0']]; // the fixtures' seconds
       const where = async s => {
         await s.wait(1600);
         const text = await s.text();
         const bar = await s.navItems().count();
         const step = [1, 2, 3].find(n => text.includes(s.step(n))) ?? 0;
+        let clips = 0;
+        if (step) for (const [video] of videos) clips += await s.of(step === 3 ? 'viEdit' : 'viReplace', video).count();
         return {
           at: s.p.url().replace(s.base, ''),
           step,
           tab: bar === 5 ? (await s.p.locator('flt-semantics[aria-current="true"]').filter({ hasText: /\S/ }).first().innerText()).trim() : '',
-          clips: step ? (await s.of('viReplace', 'viYourVideo').count()) + (await s.of('viReplace', 'viReferenceVideo').count()) : 0,
+          clips,
+          summary: step === 3 ? videos.filter(([video, seconds]) => text.includes(
+            s.t('viThumbnailLabel', { clip: s.t(video), duration: s.t('viDurationSeconds', { seconds }) }))).length : 0,
+          ready: step === 3 && text.includes(s.t('viReadyTitle')),
           blank: text.trim() === '',
           app: s.p.url().startsWith(s.base) && !s.p.url().endsWith(BEFORE),
         };
       };
-      const show = w => !w.app ? `left the app (${w.at})` : w.blank ? 'blank page' : w.step ? `flow step ${w.step}, ${w.clips} clip(s), ${w.at}` : `tab ${w.tab || '(no bar)'}, ${w.at}`;
+      const show = w => !w.app ? `left the app (${w.at})` : w.blank ? 'blank page'
+        : w.step ? `flow step ${w.step}, ${w.clips} clip(s)${w.step === 3 ? `, ${w.summary} summarised${w.ready ? ', ready' : ''}` : ''}, ${w.at}`
+          : `tab ${w.tab || '(no bar)'}, ${w.at}`;
+      // Confirm (or Ready) still holding both videos, seen in its own summary.
+      const bothSummarised = w => w.step === 3 && w.clips === 2 && w.summary === 2;
       const back = async s => { await s.p.goBack(); return where(s); };
       const forward = async s => { await s.p.goForward(); return where(s); };
       const onTab = (s, w, name) => w.step === 0 && w.tab === s.t(name);
@@ -230,7 +278,7 @@ async page => {
       let length;
 
       // CASE01: Home -> Analyze -> flow, browser Back.
-      await scenario('CASE01', async () => {
+      await scenario(['CASE01'], async () => {
         let s = await start();
         await fromHome(s);
         let w = await back(s);
@@ -242,7 +290,7 @@ async page => {
       });
 
       // CASE02: Confirm -> Review -> Add -> Analyze, one step per press, clips and answers kept.
-      await scenario('CASE02', async () => {
+      await scenario(['CASE02'], async () => {
         s = await start();
         await fromHome(s);
         await s.toConfirm();
@@ -255,12 +303,12 @@ async page => {
         const home = await back(s);
         record('CASE02', 'Review, then Add, then Analyze, then Home; 2 clips and their answers kept until leaving',
           `${show(two)}, ${answered} clip(s) still answered; ${show(one)}; ${show(out)}; ${show(home)}`,
-          two.step === 2 && answered === 2 && one.step === 1 && one.clips === 2 && onTab(s, out, 'homeAnalyze') && onTab(s, home, 'homeTab'));
+          two.step === 2 && two.clips === 2 && answered === 2 && one.step === 1 && one.clips === 2 && onTab(s, out, 'homeAnalyze') && onTab(s, home, 'homeTab'));
       });
 
       // CASE03: the address typed into a fresh tab, then Back. The browser's start page is the
       // entry before it, so browser Back goes there; only app-owned Back leads to Analyze.
-      await scenario('CASE03', async () => {
+      await scenario(['CASE03', 'CASE03c'], async () => {
         s = await start();
         await s.go('/analysis/new');
         let length = await s.p.evaluate(() => history.length);
@@ -284,9 +332,9 @@ async page => {
       });
 
       // CASE03b: a tab with nothing before it (opened by a link): browser Back has nowhere to go.
-      await scenario('CASE03b', async () => {
-        {
-          const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', locale: 'en-US' });
+      await scenario(['CASE03b'], async () => {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', locale: 'en-US' });
+        try {
           const opener = await ctx.newPage();
           await opener.goto(RELEASE + BEFORE);
           const [popup] = await Promise.all([
@@ -294,6 +342,7 @@ async page => {
             opener.evaluate(u => { window.open(u); }, RELEASE + '#/analysis/new'),
           ]);
           popup.on('pageerror', e => problems.push('pageerror ' + String(e).slice(0, 300)));
+          popup.on('console', m => { if (m.type() === 'error') problems.push('console ' + m.text().slice(0, 300)); });
           await popup.waitForLoadState('load');
           await popup.waitForTimeout(4000);
           length = await popup.evaluate(() => history.length);
@@ -303,12 +352,13 @@ async page => {
           record('CASE03b', 'Tab opened by a link: history.length 1, browser Back changes nothing',
             `history.length ${length}; after Back: ${still.replace(RELEASE, '')}`,
             length === 1 && still.endsWith('#/analysis/new'));
+        } finally {
           await ctx.close();
         }
       });
 
       // CASE04: the address opened from another document: Back returns to that document.
-      await scenario('CASE04', async () => {
+      await scenario(['CASE04'], async () => {
         s = await start();
         await s.p.goto(s.base + BEFORE);
         await s.go('/analysis/new');
@@ -318,7 +368,7 @@ async page => {
       });
 
       // CASE04b: the address changed by hand while the app is open on Home.
-      await scenario('CASE04b', async () => {
+      await scenario(['CASE04b'], async () => {
         s = await start();
         await s.go('/');
         await s.p.goto(s.base + '#/analysis/new');
@@ -329,7 +379,7 @@ async page => {
       });
 
       // CASE05: direct address, two videos, reload, then Back and Forward.
-      await scenario('CASE05', async () => {
+      await scenario(['CASE05'], async () => {
         s = await start();
         await s.p.goto(s.base + BEFORE);
         await s.go('/analysis/new');
@@ -347,7 +397,7 @@ async page => {
       });
 
       // CASE06: leave from Confirm, then Forward as far as it goes, then Back again.
-      await scenario('CASE06', async () => {
+      await scenario(['CASE06'], async () => {
         s = await start();
         await fromHome(s);
         await s.toConfirm();
@@ -367,7 +417,7 @@ async page => {
       });
 
       // CASE06b: Forward inside the same session is still allowed.
-      await scenario('CASE06b', async () => {
+      await scenario(['CASE06b'], async () => {
         s = await start();
         await fromHome(s);
         await s.toConfirm();
@@ -375,11 +425,11 @@ async page => {
         const toReview = await forward(s);
         const toConfirm = await forward(s);
         record('CASE06b', 'Back twice then Forward twice walks Review and Confirm with the clips still there',
-          `${show(toReview)}; ${show(toConfirm)}`, toReview.step === 2 && toConfirm.step === 3);
+          `${show(toReview)}; ${show(toConfirm)}`, toReview.step === 2 && toReview.clips === 2 && bothSummarised(toConfirm));
       });
 
       // CASE07 and CASE08: reload in Review and in Confirm.
-      await scenario('CASE07/08', async () => {
+      await scenario(['CASE07', 'CASE08'], async () => {
         for (const [id, target] of [['CASE07', 2], ['CASE08', 3]]) {
           s = await start();
           await fromHome(s);
@@ -402,7 +452,7 @@ async page => {
       });
 
       // CASE09: two and three presses of Back faster than the screen can follow.
-      await scenario('CASE09', async () => {
+      await scenario(['CASE09', 'CASE09b'], async () => {
         s = await start();
         await fromHome(s);
         await s.toConfirm();
@@ -423,7 +473,7 @@ async page => {
       });
 
       // CASE10: a replacement that failed on Review, then Back, Forward, and leaving.
-      await scenario('CASE10', async () => {
+      await scenario(['CASE10', 'CASE10b'], async () => {
         s = await start();
         await fromHome(s);
         await s.toConfirm();
@@ -452,7 +502,7 @@ async page => {
       });
 
       // CASE11: from Ready, with the app bar and with the browser.
-      await scenario('CASE11', async () => {
+      await scenario(['CASE11'], async () => {
         s = await start();
         await fromHome(s);
         await s.toConfirm();
@@ -460,20 +510,21 @@ async page => {
         await s.click(s.btn(s.t('viPrepare')), 1500);
         await s.must(s.t('viReadyTitle'));
         await s.shot('browser-history', 'case11-ready');
+        const atReady = await where(s);
         await s.appBack();
         const byBar = await where(s);
         const again3 = await forward(s);
-        const stillReady = (await s.text()).includes(s.t('viReadyTitle'));
         const byBrowser = await back(s);
         const add = await back(s);
         const gone = await back(s);
-        record('CASE11', 'App bar and browser Back both go Ready -> Review; the result is kept until leaving',
-          `app bar: ${show(byBar)}; Forward: ${show(again3)}, ready ${stillReady}; browser Back: ${show(byBrowser)} | ${show(add)} | ${show(gone)}`,
-          byBar.step === 2 && again3.step === 3 && stillReady && byBrowser.step === 2 && add.step === 1 && add.clips === 2 && onTab(s, gone, 'homeAnalyze'));
+        record('CASE11', 'App bar and browser Back both go Ready -> Review; the videos and the result are kept until leaving',
+          `ready: ${show(atReady)}; app bar: ${show(byBar)}; Forward: ${show(again3)}; browser Back: ${show(byBrowser)} | ${show(add)} | ${show(gone)}`,
+          bothSummarised(atReady) && atReady.ready && byBar.step === 2 && byBar.clips === 2 && bothSummarised(again3) && again3.ready
+            && byBrowser.step === 2 && byBrowser.clips === 2 && add.step === 1 && add.clips === 2 && onTab(s, gone, 'homeAnalyze'));
       });
 
       // CASE12: the five tabs, all the way back and all the way forward.
-      await scenario('CASE12', async () => {
+      await scenario(['CASE12'], async () => {
         s = await start();
         await s.go('/');
         const order = [['analyze', 'homeAnalyze', '/analyze'], ['training', 'homeTraining', '/training'], ['progress', 'homeProgress', '/progress'], ['profile', 'homeProfile', '/profile']];
@@ -732,6 +783,12 @@ async page => {
   };
 
   await parts[PART]();
+  if (PART === 'history') {
+    const verdict = historyVerdict(HISTORY_CASES, table, problems);
+    const report = { part: PART, verdict, table, shots: shots.length, files: shots };
+    if (!verdict.ok) throw new Error('ARTY_HISTORY_REPORT ' + JSON.stringify(report));
+    return report;
+  }
   if (problems.length) throw new Error('page problems: ' + problems.slice(0, 5).join(' || '));
-  return { part: PART, shots: shots.length, files: shots, checks: checks.length, detail: PART === 'flows' ? checks : undefined, table: table.length ? table : undefined };
+  return { part: PART, shots: shots.length, files: shots, checks: checks.length, detail: PART === 'flows' ? checks : undefined };
 }
