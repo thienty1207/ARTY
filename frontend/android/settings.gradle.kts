@@ -24,3 +24,8 @@ plugins {
 }
 
 include(":app")
+
+// SPEC-003 / ADR-010 native pose spike (instrumentation tests only). Never part of app builds.
+if (providers.gradleProperty("arty.poseSpike").orNull == "true") {
+    include(":pose_spike")
+}
