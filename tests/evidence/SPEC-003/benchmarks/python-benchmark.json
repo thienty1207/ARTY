@@ -1,0 +1,534 @@
+[
+  {
+    "case": "loop12s_full_p1",
+    "variant": "full",
+    "num_poses": 1,
+    "frames": 361,
+    "clip_ms": 11999,
+    "pose_ratio": 0.9917,
+    "multiple_people_frames": 0,
+    "rss_mib_before_model": 51,
+    "rss_mib_peak": 306,
+    "runs": [
+      {
+        "model_init_ms": 2235.43,
+        "open_ms": 120.85,
+        "decode_ms": 1355.37,
+        "preprocess_ms": 288.47,
+        "inference_ms": 7467.61,
+        "conversion_ms": 85.88,
+        "metrics_ms": 8.62,
+        "segmentation_ms": 75.58,
+        "total_ms": 11368.41,
+        "first_inference_ms": 66.98,
+        "warm_inference_median_ms": 20.37,
+        "warm_inference_p95_ms": 22.27
+      },
+      {
+        "model_init_ms": 235.81,
+        "open_ms": 37.67,
+        "decode_ms": 1155.76,
+        "preprocess_ms": 219.88,
+        "inference_ms": 7463.28,
+        "conversion_ms": 85.1,
+        "metrics_ms": 8.29,
+        "segmentation_ms": 76.23,
+        "total_ms": 9079.5,
+        "first_inference_ms": 51.21,
+        "warm_inference_median_ms": 19.9,
+        "warm_inference_p95_ms": 24.49
+      }
+    ],
+    "phases": {
+      "approach": "multiple_actions",
+      "preparation": "multiple_actions",
+      "swing": "multiple_actions",
+      "follow_through": "multiple_actions"
+    },
+    "python": "3.14.11"
+  },
+  {
+    "case": "loop12s_full_p2",
+    "variant": "full",
+    "num_poses": 2,
+    "frames": 361,
+    "clip_ms": 11999,
+    "pose_ratio": 1.0,
+    "multiple_people_frames": 0,
+    "rss_mib_before_model": 51,
+    "rss_mib_peak": 296,
+    "runs": [
+      {
+        "model_init_ms": 1985.28,
+        "open_ms": 120.9,
+        "decode_ms": 1319.31,
+        "preprocess_ms": 276.26,
+        "inference_ms": 12213.58,
+        "conversion_ms": 87.18,
+        "metrics_ms": 10.15,
+        "segmentation_ms": 84.17,
+        "total_ms": 15840.7,
+        "first_inference_ms": 57.78,
+        "warm_inference_median_ms": 33.15,
+        "warm_inference_p95_ms": 38.31
+      },
+      {
+        "model_init_ms": 266.62,
+        "open_ms": 40.54,
+        "decode_ms": 1147.29,
+        "preprocess_ms": 226.57,
+        "inference_ms": 12828.68,
+        "conversion_ms": 84.88,
+        "metrics_ms": 11.07,
+        "segmentation_ms": 85.88,
+        "total_ms": 14486.07,
+        "first_inference_ms": 56.33,
+        "warm_inference_median_ms": 34.81,
+        "warm_inference_p95_ms": 41.4
+      }
+    ],
+    "phases": {
+      "approach": "multiple_actions",
+      "preparation": "multiple_actions",
+      "swing": "multiple_actions",
+      "follow_through": "multiple_actions"
+    },
+    "python": "3.14.11"
+  },
+  {
+    "case": "loop12s_lite_p1",
+    "variant": "lite",
+    "num_poses": 1,
+    "frames": 361,
+    "clip_ms": 11999,
+    "pose_ratio": 1.0,
+    "multiple_people_frames": 0,
+    "rss_mib_before_model": 51,
+    "rss_mib_peak": 288,
+    "runs": [
+      {
+        "model_init_ms": 2111.41,
+        "open_ms": 131.23,
+        "decode_ms": 1309.56,
+        "preprocess_ms": 296.57,
+        "inference_ms": 5901.41,
+        "conversion_ms": 80.04,
+        "metrics_ms": 11.62,
+        "segmentation_ms": 83.9,
+        "total_ms": 9648.16,
+        "first_inference_ms": 55.99,
+        "warm_inference_median_ms": 16.06,
+        "warm_inference_p95_ms": 18.95
+      },
+      {
+        "model_init_ms": 185.79,
+        "open_ms": 44.36,
+        "decode_ms": 1137.4,
+        "preprocess_ms": 225.41,
+        "inference_ms": 5665.07,
+        "conversion_ms": 84.94,
+        "metrics_ms": 8.45,
+        "segmentation_ms": 77.07,
+        "total_ms": 7219.95,
+        "first_inference_ms": 50.11,
+        "warm_inference_median_ms": 15.29,
+        "warm_inference_p95_ms": 19.39
+      }
+    ],
+    "phases": {
+      "approach": "multiple_actions",
+      "preparation": "multiple_actions",
+      "swing": "multiple_actions",
+      "follow_through": "multiple_actions"
+    },
+    "python": "3.14.11"
+  },
+  {
+    "case": "loop12s_lite_p2",
+    "variant": "lite",
+    "num_poses": 2,
+    "frames": 361,
+    "clip_ms": 11999,
+    "pose_ratio": 0.9917,
+    "multiple_people_frames": 3,
+    "rss_mib_before_model": 51,
+    "rss_mib_peak": 299,
+    "runs": [
+      {
+        "model_init_ms": 1911.44,
+        "open_ms": 118.12,
+        "decode_ms": 1343.33,
+        "preprocess_ms": 297.49,
+        "inference_ms": 10110.99,
+        "conversion_ms": 90.3,
+        "metrics_ms": 8.92,
+        "segmentation_ms": 81.24,
+        "total_ms": 13681.75,
+        "first_inference_ms": 47.79,
+        "warm_inference_median_ms": 27.3,
+        "warm_inference_p95_ms": 34.05
+      },
+      {
+        "model_init_ms": 175.62,
+        "open_ms": 38.9,
+        "decode_ms": 1135.13,
+        "preprocess_ms": 221.03,
+        "inference_ms": 9950.76,
+        "conversion_ms": 87.07,
+        "metrics_ms": 8.25,
+        "segmentation_ms": 75.37,
+        "total_ms": 11491.15,
+        "first_inference_ms": 45.69,
+        "warm_inference_median_ms": 26.86,
+        "warm_inference_p95_ms": 32.51
+      }
+    ],
+    "phases": {
+      "approach": "multiple_actions",
+      "preparation": "multiple_actions",
+      "swing": "multiple_actions",
+      "follow_through": "multiple_actions"
+    },
+    "python": "3.14.11"
+  },
+  {
+    "case": "loop30s_full_p2",
+    "variant": "full",
+    "num_poses": 2,
+    "frames": 901,
+    "clip_ms": 29997,
+    "pose_ratio": 1.0,
+    "multiple_people_frames": 0,
+    "rss_mib_before_model": 51,
+    "rss_mib_peak": 309,
+    "runs": [
+      {
+        "model_init_ms": 2193.24,
+        "open_ms": 148.8,
+        "decode_ms": 3312.54,
+        "preprocess_ms": 672.89,
+        "inference_ms": 31067.82,
+        "conversion_ms": 214.02,
+        "metrics_ms": 24.98,
+        "segmentation_ms": 196.22,
+        "total_ms": 37187.62,
+        "first_inference_ms": 60.86,
+        "warm_inference_median_ms": 33.54,
+        "warm_inference_p95_ms": 39.53
+      },
+      {
+        "model_init_ms": 274.19,
+        "open_ms": 41.09,
+        "decode_ms": 2848.19,
+        "preprocess_ms": 520.31,
+        "inference_ms": 30298.12,
+        "conversion_ms": 217.08,
+        "metrics_ms": 23.01,
+        "segmentation_ms": 193.38,
+        "total_ms": 33921.92,
+        "first_inference_ms": 64.89,
+        "warm_inference_median_ms": 32.72,
+        "warm_inference_p95_ms": 38.02
+      }
+    ],
+    "phases": {
+      "approach": "multiple_actions",
+      "preparation": "multiple_actions",
+      "swing": "multiple_actions",
+      "follow_through": "multiple_actions"
+    },
+    "python": "3.14.11"
+  },
+  {
+    "case": "loop30s_lite_p2",
+    "variant": "lite",
+    "num_poses": 2,
+    "frames": 901,
+    "clip_ms": 29997,
+    "pose_ratio": 0.99,
+    "multiple_people_frames": 9,
+    "rss_mib_before_model": 51,
+    "rss_mib_peak": 313,
+    "runs": [
+      {
+        "model_init_ms": 1933.92,
+        "open_ms": 119.11,
+        "decode_ms": 3304.78,
+        "preprocess_ms": 691.67,
+        "inference_ms": 25133.4,
+        "conversion_ms": 213.04,
+        "metrics_ms": 24.48,
+        "segmentation_ms": 198.13,
+        "total_ms": 30955.6,
+        "first_inference_ms": 54.95,
+        "warm_inference_median_ms": 27.17,
+        "warm_inference_p95_ms": 33.72
+      },
+      {
+        "model_init_ms": 205.04,
+        "open_ms": 41.94,
+        "decode_ms": 2879.65,
+        "preprocess_ms": 535.88,
+        "inference_ms": 24787.94,
+        "conversion_ms": 218.4,
+        "metrics_ms": 24.82,
+        "segmentation_ms": 184.95,
+        "total_ms": 28369.49,
+        "first_inference_ms": 50.51,
+        "warm_inference_median_ms": 26.8,
+        "warm_inference_p95_ms": 31.42
+      }
+    ],
+    "phases": {
+      "approach": "multiple_actions",
+      "preparation": "multiple_actions",
+      "swing": "multiple_actions",
+      "follow_through": "multiple_actions"
+    },
+    "python": "3.14.11"
+  },
+  {
+    "case": "loop60s_full_p2",
+    "variant": "full",
+    "num_poses": 2,
+    "frames": 1801,
+    "clip_ms": 59994,
+    "pose_ratio": 1.0,
+    "multiple_people_frames": 0,
+    "rss_mib_before_model": 51,
+    "rss_mib_peak": 344,
+    "runs": [
+      {
+        "model_init_ms": 1969.05,
+        "open_ms": 118.2,
+        "decode_ms": 6652.45,
+        "preprocess_ms": 1349.11,
+        "inference_ms": 61059.1,
+        "conversion_ms": 444.96,
+        "metrics_ms": 46.0,
+        "segmentation_ms": 375.48,
+        "total_ms": 70708.33,
+        "first_inference_ms": 58.81,
+        "warm_inference_median_ms": 33.47,
+        "warm_inference_p95_ms": 36.74
+      },
+      {
+        "model_init_ms": 240.93,
+        "open_ms": 40.71,
+        "decode_ms": 5757.02,
+        "preprocess_ms": 1037.96,
+        "inference_ms": 59958.35,
+        "conversion_ms": 434.52,
+        "metrics_ms": 45.71,
+        "segmentation_ms": 377.0,
+        "total_ms": 66897.91,
+        "first_inference_ms": 57.69,
+        "warm_inference_median_ms": 32.63,
+        "warm_inference_p95_ms": 36.53
+      }
+    ],
+    "phases": {
+      "approach": "multiple_actions",
+      "preparation": "multiple_actions",
+      "swing": "multiple_actions",
+      "follow_through": "multiple_actions"
+    },
+    "python": "3.14.11"
+  },
+  {
+    "case": "loop60s_lite_p2",
+    "variant": "lite",
+    "num_poses": 2,
+    "frames": 1801,
+    "clip_ms": 59994,
+    "pose_ratio": 0.99,
+    "multiple_people_frames": 18,
+    "rss_mib_before_model": 50,
+    "rss_mib_peak": 317,
+    "runs": [
+      {
+        "model_init_ms": 1915.12,
+        "open_ms": 119.27,
+        "decode_ms": 6653.84,
+        "preprocess_ms": 1377.95,
+        "inference_ms": 50004.69,
+        "conversion_ms": 429.25,
+        "metrics_ms": 45.67,
+        "segmentation_ms": 375.14,
+        "total_ms": 59584.85,
+        "first_inference_ms": 51.81,
+        "warm_inference_median_ms": 27.54,
+        "warm_inference_p95_ms": 30.99
+      },
+      {
+        "model_init_ms": 169.26,
+        "open_ms": 40.88,
+        "decode_ms": 5770.37,
+        "preprocess_ms": 1047.11,
+        "inference_ms": 49256.29,
+        "conversion_ms": 431.77,
+        "metrics_ms": 44.03,
+        "segmentation_ms": 372.73,
+        "total_ms": 56127.35,
+        "first_inference_ms": 46.33,
+        "warm_inference_median_ms": 26.96,
+        "warm_inference_p95_ms": 30.14
+      }
+    ],
+    "phases": {
+      "approach": "multiple_actions",
+      "preparation": "multiple_actions",
+      "swing": "multiple_actions",
+      "follow_through": "multiple_actions"
+    },
+    "python": "3.14.11"
+  },
+  {
+    "case": "punt3s_full_p2",
+    "variant": "full",
+    "num_poses": 2,
+    "frames": 97,
+    "clip_ms": 3200,
+    "pose_ratio": 1.0,
+    "multiple_people_frames": 0,
+    "rss_mib_before_model": 50,
+    "rss_mib_peak": 299,
+    "runs": [
+      {
+        "model_init_ms": 2094.68,
+        "open_ms": 129.42,
+        "decode_ms": 345.18,
+        "preprocess_ms": 78.38,
+        "inference_ms": 3289.47,
+        "conversion_ms": 24.23,
+        "metrics_ms": 4.09,
+        "segmentation_ms": 21.74,
+        "total_ms": 5920.86,
+        "first_inference_ms": 64.1,
+        "warm_inference_median_ms": 33.18,
+        "warm_inference_p95_ms": 37.86
+      },
+      {
+        "model_init_ms": 227.83,
+        "open_ms": 39.72,
+        "decode_ms": 305.99,
+        "preprocess_ms": 57.5,
+        "inference_ms": 3186.01,
+        "conversion_ms": 22.56,
+        "metrics_ms": 4.26,
+        "segmentation_ms": 21.57,
+        "total_ms": 3821.57,
+        "first_inference_ms": 42.6,
+        "warm_inference_median_ms": 32.09,
+        "warm_inference_p95_ms": 37.02
+      },
+      {
+        "model_init_ms": 230.91,
+        "open_ms": 38.7,
+        "decode_ms": 297.65,
+        "preprocess_ms": 56.11,
+        "inference_ms": 3233.19,
+        "conversion_ms": 23.08,
+        "metrics_ms": 4.3,
+        "segmentation_ms": 24.17,
+        "total_ms": 3868.11,
+        "first_inference_ms": 59.27,
+        "warm_inference_median_ms": 32.52,
+        "warm_inference_p95_ms": 38.17
+      }
+    ],
+    "phases": {
+      "approach": [
+        1833,
+        2300
+      ],
+      "preparation": [
+        2300,
+        2433
+      ],
+      "swing": [
+        2433,
+        2467
+      ],
+      "follow_through": [
+        2467,
+        2800
+      ]
+    },
+    "python": "3.14.11"
+  },
+  {
+    "case": "punt3s_lite_p2",
+    "variant": "lite",
+    "num_poses": 2,
+    "frames": 97,
+    "clip_ms": 3200,
+    "pose_ratio": 1.0,
+    "multiple_people_frames": 0,
+    "rss_mib_before_model": 51,
+    "rss_mib_peak": 286,
+    "runs": [
+      {
+        "model_init_ms": 2128.46,
+        "open_ms": 131.59,
+        "decode_ms": 355.16,
+        "preprocess_ms": 87.06,
+        "inference_ms": 3038.27,
+        "conversion_ms": 22.65,
+        "metrics_ms": 4.6,
+        "segmentation_ms": 21.93,
+        "total_ms": 5715.94,
+        "first_inference_ms": 67.83,
+        "warm_inference_median_ms": 29.33,
+        "warm_inference_p95_ms": 39.45
+      },
+      {
+        "model_init_ms": 189.8,
+        "open_ms": 41.83,
+        "decode_ms": 290.13,
+        "preprocess_ms": 60.29,
+        "inference_ms": 2903.38,
+        "conversion_ms": 22.62,
+        "metrics_ms": 4.81,
+        "segmentation_ms": 21.15,
+        "total_ms": 3488.51,
+        "first_inference_ms": 54.63,
+        "warm_inference_median_ms": 28.4,
+        "warm_inference_p95_ms": 36.95
+      },
+      {
+        "model_init_ms": 178.71,
+        "open_ms": 40.03,
+        "decode_ms": 302.18,
+        "preprocess_ms": 58.59,
+        "inference_ms": 2746.0,
+        "conversion_ms": 23.59,
+        "metrics_ms": 4.67,
+        "segmentation_ms": 21.74,
+        "total_ms": 3329.97,
+        "first_inference_ms": 49.88,
+        "warm_inference_median_ms": 27.74,
+        "warm_inference_p95_ms": 31.52
+      }
+    ],
+    "phases": {
+      "approach": [
+        1667,
+        2300
+      ],
+      "preparation": [
+        2300,
+        2433
+      ],
+      "swing": [
+        2433,
+        2500
+      ],
+      "follow_through": [
+        2500,
+        3000
+      ]
+    },
+    "python": "3.14.11"
+  }
+]

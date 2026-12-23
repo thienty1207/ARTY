@@ -13,7 +13,7 @@
 | ADR-007 | Accepted | MediaPipe + Gemini with custom motion/rubric engine | Pose data and algorithms measure; LLM explains only. Native inference/local-first when feasible; Python reference and server fallback. No self-training initially. |
 | ADR-008 | Accepted | PostgreSQL, SQLite/Drift, RevenueCat; Firebase Auth portion superseded | Based on V3 baseline; service and privacy terms/fees must be checked before launch. Identity selection is replaced by ADR-020. |
 | ADR-009 | Accepted | Accuracy/evidence/privacy first | Unknown not fake zero; validated rubric, timestamp links, no unauthorized video or endorsement. Report quality gates before commercial use. |
-| ADR-010 | Proposed | PoC reference pipeline Python first, native parity spike in phase 1 | Avoid developing two full pipelines before proving value. Device pose default only after benchmark; server fallback consented. Owner can choose native-first PoC. |
+| ADR-010 | Proposed | [PoC reference pipeline Python first, native parity spike in phase 1](#adr-010) | Avoid developing two full pipelines before proving value. Device pose default only after benchmark; server fallback consented. Owner can choose native-first PoC. |
 | ADR-011 | Proposed; limits part [approved for S002](#adr-023) on 18/12/2026 | Limits: 60s/100MB each, recommended 10–30s, 1 slot initially | Bound cost/RAM; tune by benchmarks, never imply 90-min support. Manual contact marker until ball tracking. Owner approved only the per-clip video limits for S002 (see ADR-023); the rest of ADR-011 stays Proposed. |
 | ADR-012 | Proposed | Beta 18+, retention draft 30d cloud video/7d temp/30d backup | Minimize minor/privacy risk and storage. Need legal/owner review, explain user exports and deletion limits. |
 | ADR-013 | Proposed | Performance and quality thresholds in ARCHITECTURE | Targets not measured; adjust after baseline and coach labels. Require sample size, abstention, evidence before enabling score. |
@@ -222,6 +222,42 @@ The modes above add no code: Compare with Idol is F27/F28/F31 (S004, S006), Anal
 **Validation / rollback.** The `history` part of `tests/e2e/prompt09_capture.js`, run by `tests/e2e/prompt09_run.py` (cases CASE01–CASE12 with CASE03b for the direct entry without an earlier page); results in [the S002 report](../tests/evidence/SPEC-002/README.md#prompt-11). Rollback: none needed.
 
 **Trigger to revisit.** ARTY becomes an installed web app (PWA) without browser controls, or a detail screen needs a nested web history.
+
+**Supersedes.** Nothing.
+
+## ADR-010
+
+**Proposed, Owner chưa chấp thuận · cập nhật 23/12/2026 (Prompt 11) với số đo spike của S003. Related: S003, S006, S027, S028.**
+
+**Context.** Baseline: Python reference trước, spike native parity trong phase 1; pose trên máy chỉ thành mặc định sau benchmark, server fallback phải có consent. S003 đã dựng cả hai với cùng model MediaPipe Pose Landmarker 1.4.0 (Lite, Full). Phần góc và giai đoạn đều do engine Python của ARTY tính.
+
+**Đã đo** ([báo cáo S003](../tests/evidence/SPEC-003/README.md), laptop và emulator, không phải điện thoại):
+- Cả hai chạy inference thật. PTS và kích thước dựng thẳng trùng ở mọi cặp clip×model; lệch khớp trung vị khoảng 1% chiều dài thân; lệch góc trung vị 0,2–2,0° trên clip một người thấy toàn thân.
+- ms/frame khi đã nóng (`num_poses=2`): emulator Lite 31–38, Full 35–41; Python trong Docker Lite khoảng 27, Full khoảng 33. Clip 60 s: emulator khoảng 116–120 s, Python khoảng 56–67 s. Ở spike Android, giải mã và chuyển màu tự viết chiếm gần một nửa thời gian và chưa tối ưu.
+- Spike Android không giải mã được HEVC 10-bit trên emulator (trả `decode_failed`); Python/FFmpeg đọc được. iPhone quay HDR tạo HEVC 10-bit.
+- MediaPipe có bộ ghi số liệu sử dụng gửi về Google. Trên Android không bỏ được thư viện gửi: bỏ thì inference lỗi.
+- Chưa đo thiết bị thật, nhiệt, pin, iOS.
+
+**Options.**
+
+| Tiêu chí | A. Python trên server trước | B. Android native-first | C. Hybrid, ưu tiên trên máy |
+|---|---|---|---|
+| Video rời máy | Có (cần upload S008, consent) | Không | Không mặc định; server chỉ khi người dùng đồng ý |
+| Offline | Không | Có | Có |
+| Định dạng video | Rộng (FFmpeg) | Theo codec của máy | Rộng nếu thêm fallback |
+| Bảo trì | Một pipeline | Engine chuyển động phải viết cho client | Engine Dart cho app, kiểm bằng kết quả chuẩn của Python |
+| Chi phí | Compute server | Không | Thấp, chỉ khi dùng fallback |
+| Telemetry MediaPipe | Worker chặn mạng được (đã chạy với `--network none`) | Phải xử lý trước phát hành | Như B |
+
+**Khuyến nghị: C.** Pose chạy trên máy bằng MediaPipe Tasks (Android trước, iOS sau). Engine chuyển động viết bằng Dart trong app và kiểm parity với bản Python qua hợp đồng `arty.pose_motion` v1. Python giữ làm bản tham chiếu, dùng đánh giá và làm fallback server về sau khi có consent. Lý do: video không rời máy (đúng AGENTS §4), chưa cần hạ tầng upload để có giá trị, và parity đã đo gần trùng.
+
+**Điều kiện trước khi chấp nhận.** (1) Benchmark trên điện thoại Android thật tầm trung với clip 60 s và hai clip, gồm nhiệt và pin. (2) Chọn cách xử lý telemetry: công bố trong chính sách quyền riêng tư; hoặc chặn tên miền gửi bằng Android Network Security Config (chưa kiểm chứng); hoặc chạy LiteRT trực tiếp thay MediaPipe Tasks (tốn công hơn). (3) Đọc được HEVC 10-bit hoặc báo rõ cho người dùng. (4) Có video được cấp phép kèm nhãn để đo độ chính xác.
+
+**Owner cần quyết.** Chọn A, B hoặc C; chấp nhận hay giảm thiểu telemetry; thời điểm đo trên thiết bị thật.
+
+**Validation / rollback.** Parity đo bằng `app.tools.pose_parity`. Đổi phương án trước khi tích hợp không tốn chi phí chuyển đổi vì app chưa dùng pipeline nào.
+
+**Trigger to revisit.** Thiết bị thật không đạt ngưỡng Owner chọn; MediaPipe đổi cách thu số liệu; có tính năng không chạy được trên máy.
 
 **Supersedes.** Nothing.
 

@@ -17,6 +17,7 @@ Verified with Flutter stable 3.50.3 / Dart 3.14.3 on Windows 11 and on `ubuntu-l
 | `integration_test/`, `test_driver/` | Tests that run on a real Android device or emulator (`android_probe_test.dart`, `video_input_flow_test.dart`) and the driver that saves their screenshots |
 | `lib/features/preview/` | **Debug only**: toolbar, screen gallery, synthetic states, Hot Reload probe, LAN QR card |
 | `lib/l10n/` | `app_en.arb`, `app_vi.arb`; generated code in `lib/l10n/generated/` (run `flutter gen-l10n` after editing the ARB files) |
+| `android/pose_spike/` | SPEC-003 native pose spike (ADR-010), instrumentation tests only. Gradle includes it only with `-Party.poseSpike=true`; app builds never contain it. How to run: [report](../tests/evidence/SPEC-003/README.md) |
 | `third_party/device_preview/` | Vendored `device_preview` 3.0.0 with a one-line fix for Flutter 3.50; see its `PATCH.md` for the reason and when to remove it |
 | `tool/lan_qr.dart` | Prints a QR code in the terminal (used by `scripts/preview.ps1`) |
 

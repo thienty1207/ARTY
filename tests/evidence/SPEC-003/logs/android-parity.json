@@ -1,0 +1,1792 @@
+{
+ "reference": "Python (PyAV + mediapipe-tasks-python 1.4.0)",
+ "other": "Android spike (MediaCodec + tasks-vision 1.4.0, emulator)",
+ "pairs": [
+  {
+   "clip": "real_punt",
+   "variant": "full",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "full",
+    "frames": 97,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      2800
+     ]
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "full",
+    "frames": 97,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      2800
+     ]
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 97,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 1013,
+    "median": 0.0085,
+    "p95": 0.0476,
+    "max": 0.524
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 97,
+     "median": 0.928,
+     "p95": 7.0074,
+     "max": 29.588,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 97,
+     "median": 0.684,
+     "p95": 3.6656,
+     "max": 6.867,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 97,
+     "median": 0.818,
+     "p95": 4.449,
+     "max": 76.369,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 89,
+     "median": 0.972,
+     "p95": 5.8698,
+     "max": 16.275,
+     "null_on_one_side_only": 3
+    },
+    "right_hip_angle": {
+     "count": 89,
+     "median": 0.71,
+     "p95": 3.6862,
+     "max": 11.821,
+     "null_on_one_side_only": 3
+    },
+    "right_elbow_angle": {
+     "count": 20,
+     "median": 1.2105,
+     "p95": 6.9008,
+     "max": 9.081,
+     "null_on_one_side_only": 1
+    },
+    "trunk_lean_image_plane": {
+     "count": 97,
+     "median": 0.195,
+     "p95": 1.1226,
+     "max": 1.946,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "real_punt_loop_12s",
+   "variant": "full",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "full",
+    "frames": 361,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": "multiple_actions",
+     "preparation": "multiple_actions",
+     "swing": "multiple_actions",
+     "follow_through": "multiple_actions"
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "full",
+    "frames": 361,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": "multiple_actions",
+     "preparation": "multiple_actions",
+     "swing": "multiple_actions",
+     "follow_through": "multiple_actions"
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 361,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 3755,
+    "median": 0.0084,
+    "p95": 0.0556,
+    "max": 0.725
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 361,
+     "median": 0.939,
+     "p95": 9.697,
+     "max": 39.301,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 361,
+     "median": 0.734,
+     "p95": 5.367,
+     "max": 20.36,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 361,
+     "median": 0.748,
+     "p95": 4.794,
+     "max": 81.3,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 329,
+     "median": 0.961,
+     "p95": 8.6748,
+     "max": 37.42,
+     "null_on_one_side_only": 7
+    },
+    "right_hip_angle": {
+     "count": 329,
+     "median": 0.723,
+     "p95": 6.48,
+     "max": 32.004,
+     "null_on_one_side_only": 7
+    },
+    "right_elbow_angle": {
+     "count": 66,
+     "median": 1.2255,
+     "p95": 8.2132,
+     "max": 17.26,
+     "null_on_one_side_only": 12
+    },
+    "trunk_lean_image_plane": {
+     "count": 361,
+     "median": 0.205,
+     "p95": 1.02,
+     "max": 4.656,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "real_punt_loop_60s",
+   "variant": "full",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "full",
+    "frames": 1801,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": "multiple_actions",
+     "preparation": "multiple_actions",
+     "swing": "multiple_actions",
+     "follow_through": "multiple_actions"
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "full",
+    "frames": 1801,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": "multiple_actions",
+     "preparation": "multiple_actions",
+     "swing": "multiple_actions",
+     "follow_through": "multiple_actions"
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 1801,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 18783,
+    "median": 0.0085,
+    "p95": 0.0566,
+    "max": 0.7255
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 1801,
+     "median": 0.78,
+     "p95": 9.599,
+     "max": 39.301,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 1801,
+     "median": 0.763,
+     "p95": 6.62,
+     "max": 20.36,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 1801,
+     "median": 0.789,
+     "p95": 7.513,
+     "max": 81.3,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 1650,
+     "median": 0.802,
+     "p95": 5.5516,
+     "max": 37.42,
+     "null_on_one_side_only": 21
+    },
+    "right_hip_angle": {
+     "count": 1650,
+     "median": 0.687,
+     "p95": 5.372,
+     "max": 32.004,
+     "null_on_one_side_only": 21
+    },
+    "right_elbow_angle": {
+     "count": 328,
+     "median": 1.769,
+     "p95": 9.2168,
+     "max": 17.26,
+     "null_on_one_side_only": 72
+    },
+    "trunk_lean_image_plane": {
+     "count": 1801,
+     "median": 0.21,
+     "p95": 1.119,
+     "max": 4.656,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "real_punt_rotated",
+   "variant": "full",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "full",
+    "frames": 97,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 90,
+    "kicking_side": "right",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      3200
+     ]
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "full",
+    "frames": 97,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 90,
+    "kicking_side": "right",
+    "phases": {
+     "approach": [
+      1800,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2500
+     ],
+     "follow_through": [
+      2500,
+      2767
+     ]
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 97,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 1016,
+    "median": 0.0084,
+    "p95": 0.0507,
+    "max": 0.7334
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 97,
+     "median": 1.095,
+     "p95": 4.9426,
+     "max": 32.104,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 97,
+     "median": 0.682,
+     "p95": 3.7486,
+     "max": 12.088,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 97,
+     "median": 0.813,
+     "p95": 3.4758,
+     "max": 13.706,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 92,
+     "median": 1.0855,
+     "p95": 7.7014,
+     "max": 23.326,
+     "null_on_one_side_only": 2
+    },
+    "right_hip_angle": {
+     "count": 92,
+     "median": 0.797,
+     "p95": 4.5636,
+     "max": 15.75,
+     "null_on_one_side_only": 2
+    },
+    "right_elbow_angle": {
+     "count": 20,
+     "median": 1.162,
+     "p95": 5.5183,
+     "max": 7.899,
+     "null_on_one_side_only": 3
+    },
+    "trunk_lean_image_plane": {
+     "count": 97,
+     "median": 0.222,
+     "p95": 0.8784,
+     "max": 1.149,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "real_punt_vfr",
+   "variant": "full",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "full",
+    "frames": 65,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": [
+      1133,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2533
+     ],
+     "follow_through": [
+      2533,
+      2733
+     ]
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "full",
+    "frames": 65,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2500
+     ],
+     "swing": [
+      2500,
+      2533
+     ],
+     "follow_through": [
+      2533,
+      2933
+     ]
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 65,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 675,
+    "median": 0.0089,
+    "p95": 0.0637,
+    "max": 1.0774
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 65,
+     "median": 0.999,
+     "p95": 6.435,
+     "max": 9.879,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 65,
+     "median": 0.619,
+     "p95": 5.8926,
+     "max": 17.494,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 65,
+     "median": 0.7,
+     "p95": 4.0968,
+     "max": 137.224,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 60,
+     "median": 1.214,
+     "p95": 7.1997,
+     "max": 26.739,
+     "null_on_one_side_only": 0
+    },
+    "right_hip_angle": {
+     "count": 60,
+     "median": 0.901,
+     "p95": 8.2993,
+     "max": 32.771,
+     "null_on_one_side_only": 0
+    },
+    "right_elbow_angle": {
+     "count": 10,
+     "median": 1.1015,
+     "p95": 2.9529,
+     "max": 3.353,
+     "null_on_one_side_only": 2
+    },
+    "trunk_lean_image_plane": {
+     "count": 65,
+     "median": 0.222,
+     "p95": 1.5432,
+     "max": 2.768,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "real_single_kick",
+   "variant": "full",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "full",
+    "frames": 18,
+    "pose_ratio": 1.0,
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "kicking_side": null,
+    "phases": {
+     "approach": "no_kick_motion",
+     "preparation": "no_kick_motion",
+     "swing": "no_kick_motion",
+     "follow_through": "no_kick_motion"
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "full",
+    "frames": 18,
+    "pose_ratio": 1.0,
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "kicking_side": null,
+    "phases": {
+     "approach": "no_kick_motion",
+     "preparation": "no_kick_motion",
+     "swing": "no_kick_motion",
+     "follow_through": "no_kick_motion"
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 18,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 213,
+    "median": 0.0028,
+    "p95": 0.0146,
+    "max": 0.0368
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 18,
+     "median": 0.314,
+     "p95": 1.2308,
+     "max": 1.751,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 18,
+     "median": 0.1975,
+     "p95": 0.7949,
+     "max": 1.055,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 16,
+     "median": 0.7485,
+     "p95": 1.905,
+     "max": 2.136,
+     "null_on_one_side_only": 1
+    },
+    "right_knee_angle": {
+     "count": 18,
+     "median": 0.312,
+     "p95": 1.0692,
+     "max": 1.11,
+     "null_on_one_side_only": 0
+    },
+    "right_hip_angle": {
+     "count": 18,
+     "median": 0.1825,
+     "p95": 0.5916,
+     "max": 0.782,
+     "null_on_one_side_only": 0
+    },
+    "right_elbow_angle": {
+     "count": 18,
+     "median": 0.328,
+     "p95": 2.5247,
+     "max": 2.659,
+     "null_on_one_side_only": 0
+    },
+    "trunk_lean_image_plane": {
+     "count": 18,
+     "median": 0.0765,
+     "p95": 0.3306,
+     "max": 0.459,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "real_two_people",
+   "variant": "full",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "full",
+    "frames": 18,
+    "pose_ratio": 0.1111,
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "kicking_side": null,
+    "phases": {
+     "approach": "multiple_people",
+     "preparation": "multiple_people",
+     "swing": "multiple_people",
+     "follow_through": "multiple_people"
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "full",
+    "frames": 18,
+    "pose_ratio": 0.1111,
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "kicking_side": null,
+    "phases": {
+     "approach": "multiple_people",
+     "preparation": "multiple_people",
+     "swing": "multiple_people",
+     "follow_through": "multiple_people"
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 18,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 22,
+    "median": 0.0116,
+    "p95": 0.4115,
+    "max": 0.4679
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 2,
+     "median": 0.891,
+     "p95": 1.6317,
+     "max": 1.714,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 2,
+     "median": 2.122,
+     "p95": 3.8788,
+     "max": 4.074,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 2,
+     "median": 4.43,
+     "p95": 8.2334,
+     "max": 8.656,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 2,
+     "median": 0.3585,
+     "p95": 0.3725,
+     "max": 0.374,
+     "null_on_one_side_only": 0
+    },
+    "right_hip_angle": {
+     "count": 2,
+     "median": 4.2985,
+     "p95": 8.0214,
+     "max": 8.435,
+     "null_on_one_side_only": 0
+    },
+    "right_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 1
+    },
+    "trunk_lean_image_plane": {
+     "count": 2,
+     "median": 0.3735,
+     "p95": 0.635,
+     "max": 0.664,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "synthetic_hevc_portrait",
+   "variant": "full",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "full",
+    "frames": 250,
+    "pose_ratio": 0.0,
+    "display": [
+     360,
+     640
+    ],
+    "rotation": 0,
+    "kicking_side": null,
+    "phases": {
+     "approach": "no_person",
+     "preparation": "no_person",
+     "swing": "no_person",
+     "follow_through": "no_person"
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "full",
+    "frames": 250,
+    "pose_ratio": 0.0,
+    "display": [
+     360,
+     640
+    ],
+    "rotation": 0,
+    "kicking_side": null,
+    "phases": {
+     "approach": "no_person",
+     "preparation": "no_person",
+     "swing": "no_person",
+     "follow_through": "no_person"
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 250,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 0,
+    "median": null,
+    "p95": null,
+    "max": null
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_hip_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "trunk_lean_image_plane": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "real_punt",
+   "variant": "lite",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "lite",
+    "frames": 97,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": [
+      1667,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2500
+     ],
+     "follow_through": [
+      2500,
+      3000
+     ]
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "lite",
+    "frames": 97,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": [
+      1667,
+      2267
+     ],
+     "preparation": [
+      2267,
+      2433
+     ],
+     "swing": [
+      2433,
+      2500
+     ],
+     "follow_through": [
+      2500,
+      3000
+     ]
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 97,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 998,
+    "median": 0.0105,
+    "p95": 0.0701,
+    "max": 1.1055
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 97,
+     "median": 1.125,
+     "p95": 11.346,
+     "max": 18.445,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 97,
+     "median": 0.739,
+     "p95": 4.3554,
+     "max": 16.639,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 97,
+     "median": 0.851,
+     "p95": 5.3858,
+     "max": 26.553,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 89,
+     "median": 1.374,
+     "p95": 11.4354,
+     "max": 31.027,
+     "null_on_one_side_only": 6
+    },
+    "right_hip_angle": {
+     "count": 89,
+     "median": 0.938,
+     "p95": 6.0642,
+     "max": 26.878,
+     "null_on_one_side_only": 6
+    },
+    "right_elbow_angle": {
+     "count": 14,
+     "median": 1.2485,
+     "p95": 6.4892,
+     "max": 11.058,
+     "null_on_one_side_only": 2
+    },
+    "trunk_lean_image_plane": {
+     "count": 97,
+     "median": 0.289,
+     "p95": 1.5092,
+     "max": 2.551,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "real_punt_loop_12s",
+   "variant": "lite",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "lite",
+    "frames": 361,
+    "pose_ratio": 0.9917,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": "multiple_actions",
+     "preparation": "multiple_actions",
+     "swing": "multiple_actions",
+     "follow_through": "multiple_actions"
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "lite",
+    "frames": 361,
+    "pose_ratio": 0.9889,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": "multiple_actions",
+     "preparation": "multiple_actions",
+     "swing": "multiple_actions",
+     "follow_through": "multiple_actions"
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 361,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 1,
+   "joint_offset_in_torso_lengths": {
+    "count": 3667,
+    "median": 0.0099,
+    "p95": 0.0694,
+    "max": 1.1038
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 357,
+     "median": 1.227,
+     "p95": 11.3204,
+     "max": 49.993,
+     "null_on_one_side_only": 1
+    },
+    "left_hip_angle": {
+     "count": 357,
+     "median": 0.817,
+     "p95": 6.968,
+     "max": 39.937,
+     "null_on_one_side_only": 1
+    },
+    "left_elbow_angle": {
+     "count": 357,
+     "median": 0.963,
+     "p95": 5.2124,
+     "max": 96.392,
+     "null_on_one_side_only": 1
+    },
+    "right_knee_angle": {
+     "count": 327,
+     "median": 1.096,
+     "p95": 11.987,
+     "max": 31.027,
+     "null_on_one_side_only": 8
+    },
+    "right_hip_angle": {
+     "count": 327,
+     "median": 0.899,
+     "p95": 6.99,
+     "max": 41.449,
+     "null_on_one_side_only": 8
+    },
+    "right_elbow_angle": {
+     "count": 47,
+     "median": 0.898,
+     "p95": 8.6745,
+     "max": 11.058,
+     "null_on_one_side_only": 8
+    },
+    "trunk_lean_image_plane": {
+     "count": 357,
+     "median": 0.274,
+     "p95": 1.3784,
+     "max": 5.432,
+     "null_on_one_side_only": 1
+    }
+   }
+  },
+  {
+   "clip": "real_punt_loop_60s",
+   "variant": "lite",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "lite",
+    "frames": 1801,
+    "pose_ratio": 0.99,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": "multiple_actions",
+     "preparation": "multiple_actions",
+     "swing": "multiple_actions",
+     "follow_through": "multiple_actions"
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "lite",
+    "frames": 1801,
+    "pose_ratio": 0.9811,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": "multiple_actions",
+     "preparation": "multiple_actions",
+     "swing": "multiple_actions",
+     "follow_through": "multiple_actions"
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 1801,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 16,
+   "joint_offset_in_torso_lengths": {
+    "count": 18242,
+    "median": 0.0103,
+    "p95": 0.0753,
+    "max": 1.1074
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 1767,
+     "median": 1.48,
+     "p95": 11.4873,
+     "max": 49.993,
+     "null_on_one_side_only": 16
+    },
+    "left_hip_angle": {
+     "count": 1767,
+     "median": 0.971,
+     "p95": 10.79,
+     "max": 39.937,
+     "null_on_one_side_only": 16
+    },
+    "left_elbow_angle": {
+     "count": 1767,
+     "median": 1.099,
+     "p95": 6.3125,
+     "max": 96.392,
+     "null_on_one_side_only": 16
+    },
+    "right_knee_angle": {
+     "count": 1634,
+     "median": 1.195,
+     "p95": 14.33,
+     "max": 31.027,
+     "null_on_one_side_only": 23
+    },
+    "right_hip_angle": {
+     "count": 1634,
+     "median": 0.961,
+     "p95": 9.105,
+     "max": 41.449,
+     "null_on_one_side_only": 23
+    },
+    "right_elbow_angle": {
+     "count": 271,
+     "median": 0.465,
+     "p95": 5.426,
+     "max": 11.058,
+     "null_on_one_side_only": 38
+    },
+    "trunk_lean_image_plane": {
+     "count": 1767,
+     "median": 0.287,
+     "p95": 0.954,
+     "max": 5.432,
+     "null_on_one_side_only": 16
+    }
+   }
+  },
+  {
+   "clip": "real_punt_rotated",
+   "variant": "lite",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "lite",
+    "frames": 97,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 90,
+    "kicking_side": "right",
+    "phases": {
+     "approach": [
+      1533,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      3200
+     ]
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "lite",
+    "frames": 97,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 90,
+    "kicking_side": "right",
+    "phases": {
+     "approach": [
+      1733,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      3200
+     ]
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 97,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 999,
+    "median": 0.0106,
+    "p95": 0.071,
+    "max": 0.5082
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 97,
+     "median": 1.095,
+     "p95": 7.9986,
+     "max": 27.42,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 97,
+     "median": 0.666,
+     "p95": 6.2244,
+     "max": 20.958,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 97,
+     "median": 1.25,
+     "p95": 8.7136,
+     "max": 103.586,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 88,
+     "median": 1.531,
+     "p95": 10.3477,
+     "max": 14.691,
+     "null_on_one_side_only": 4
+    },
+    "right_hip_angle": {
+     "count": 88,
+     "median": 1.163,
+     "p95": 5.3272,
+     "max": 21.543,
+     "null_on_one_side_only": 4
+    },
+    "right_elbow_angle": {
+     "count": 15,
+     "median": 1.959,
+     "p95": 12.8055,
+     "max": 28.545,
+     "null_on_one_side_only": 3
+    },
+    "trunk_lean_image_plane": {
+     "count": 97,
+     "median": 0.235,
+     "p95": 0.9872,
+     "max": 2.962,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "real_punt_vfr",
+   "variant": "lite",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "lite",
+    "frames": 65,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": [
+      1200,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": "insufficient_coverage",
+     "follow_through": [
+      2500,
+      2933
+     ]
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "lite",
+    "frames": 65,
+    "pose_ratio": 1.0,
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "kicking_side": "right",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": "insufficient_coverage",
+     "follow_through": [
+      2500,
+      2733
+     ]
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 65,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 669,
+    "median": 0.0093,
+    "p95": 0.0547,
+    "max": 1.5243
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 65,
+     "median": 0.825,
+     "p95": 6.9414,
+     "max": 36.81,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 65,
+     "median": 0.592,
+     "p95": 4.7938,
+     "max": 32.795,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 65,
+     "median": 0.924,
+     "p95": 4.9742,
+     "max": 34.967,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 58,
+     "median": 1.1555,
+     "p95": 7.2707,
+     "max": 16.614,
+     "null_on_one_side_only": 6
+    },
+    "right_hip_angle": {
+     "count": 58,
+     "median": 0.9745,
+     "p95": 3.3335,
+     "max": 10.173,
+     "null_on_one_side_only": 6
+    },
+    "right_elbow_angle": {
+     "count": 9,
+     "median": 0.756,
+     "p95": 6.0068,
+     "max": 7.074,
+     "null_on_one_side_only": 2
+    },
+    "trunk_lean_image_plane": {
+     "count": 65,
+     "median": 0.278,
+     "p95": 1.0446,
+     "max": 3.492,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "real_single_kick",
+   "variant": "lite",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "lite",
+    "frames": 18,
+    "pose_ratio": 1.0,
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "kicking_side": null,
+    "phases": {
+     "approach": "no_kick_motion",
+     "preparation": "no_kick_motion",
+     "swing": "no_kick_motion",
+     "follow_through": "no_kick_motion"
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "lite",
+    "frames": 18,
+    "pose_ratio": 1.0,
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "kicking_side": null,
+    "phases": {
+     "approach": "no_kick_motion",
+     "preparation": "no_kick_motion",
+     "swing": "no_kick_motion",
+     "follow_through": "no_kick_motion"
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 18,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 216,
+    "median": 0.0032,
+    "p95": 0.0138,
+    "max": 0.0377
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 18,
+     "median": 0.2665,
+     "p95": 1.189,
+     "max": 1.336,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 18,
+     "median": 0.1215,
+     "p95": 1.0217,
+     "max": 1.587,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 18,
+     "median": 1.0275,
+     "p95": 2.678,
+     "max": 2.712,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 18,
+     "median": 0.226,
+     "p95": 1.031,
+     "max": 1.167,
+     "null_on_one_side_only": 0
+    },
+    "right_hip_angle": {
+     "count": 18,
+     "median": 0.168,
+     "p95": 0.7268,
+     "max": 1.043,
+     "null_on_one_side_only": 0
+    },
+    "right_elbow_angle": {
+     "count": 18,
+     "median": 0.3135,
+     "p95": 1.5728,
+     "max": 5.567,
+     "null_on_one_side_only": 0
+    },
+    "trunk_lean_image_plane": {
+     "count": 18,
+     "median": 0.0725,
+     "p95": 0.3267,
+     "max": 0.603,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "real_two_people",
+   "variant": "lite",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "lite",
+    "frames": 18,
+    "pose_ratio": 0.1111,
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "kicking_side": null,
+    "phases": {
+     "approach": "multiple_people",
+     "preparation": "multiple_people",
+     "swing": "multiple_people",
+     "follow_through": "multiple_people"
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "lite",
+    "frames": 18,
+    "pose_ratio": 0.1111,
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "kicking_side": null,
+    "phases": {
+     "approach": "multiple_people",
+     "preparation": "multiple_people",
+     "swing": "multiple_people",
+     "follow_through": "multiple_people"
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 18,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 23,
+    "median": 0.0082,
+    "p95": 0.0194,
+    "max": 0.0194
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 2,
+     "median": 1.902,
+     "p95": 2.9235,
+     "max": 3.037,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 2,
+     "median": 1.4345,
+     "p95": 1.8651,
+     "max": 1.913,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 2,
+     "median": 0.6925,
+     "p95": 1.2627,
+     "max": 1.326,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 2,
+     "median": 1.0415,
+     "p95": 1.7034,
+     "max": 1.777,
+     "null_on_one_side_only": 0
+    },
+    "right_hip_angle": {
+     "count": 2,
+     "median": 0.851,
+     "p95": 1.5512,
+     "max": 1.629,
+     "null_on_one_side_only": 0
+    },
+    "right_elbow_angle": {
+     "count": 1,
+     "median": 7.892,
+     "p95": 7.892,
+     "max": 7.892,
+     "null_on_one_side_only": 0
+    },
+    "trunk_lean_image_plane": {
+     "count": 2,
+     "median": 0.134,
+     "p95": 0.1898,
+     "max": 0.196,
+     "null_on_one_side_only": 0
+    }
+   }
+  },
+  {
+   "clip": "synthetic_hevc_portrait",
+   "variant": "lite",
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "variant": "lite",
+    "frames": 250,
+    "pose_ratio": 0.0,
+    "display": [
+     360,
+     640
+    ],
+    "rotation": 0,
+    "kicking_side": null,
+    "phases": {
+     "approach": "no_person",
+     "preparation": "no_person",
+     "swing": "no_person",
+     "follow_through": "no_person"
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "variant": "lite",
+    "frames": 250,
+    "pose_ratio": 0.0,
+    "display": [
+     360,
+     640
+    ],
+    "rotation": 0,
+    "kicking_side": null,
+    "phases": {
+     "approach": "no_person",
+     "preparation": "no_person",
+     "swing": "no_person",
+     "follow_through": "no_person"
+    }
+   },
+   "same_model_file": true,
+   "frames_matched_by_source_pts": 250,
+   "all_source_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 0,
+    "median": null,
+    "p95": null,
+    "max": null
+   },
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_hip_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "trunk_lean_image_plane": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    }
+   }
+  }
+ ]
+}

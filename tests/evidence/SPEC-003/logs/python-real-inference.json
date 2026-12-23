@@ -1,0 +1,997 @@
+[
+ {
+  "clip": "real_single_kick",
+  "variant": "lite",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "h264",
+   "rotation_degrees": 0,
+   "coded_width": 1080,
+   "coded_height": 1920
+  },
+  "display": [
+   1080,
+   1920
+  ],
+  "duration_ms": 567,
+  "coverage": {
+   "frames_decoded": 18,
+   "frames_analyzed": 18,
+   "frames_with_one_pose": 18,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 1.0
+  },
+  "kicking_side": {
+   "dominant_foot": null,
+   "side": null,
+   "source": null,
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": "no_kick_motion"
+  },
+  "phases": {
+   "approach": {
+    "unknown": "no_kick_motion"
+   },
+   "preparation": {
+    "unknown": "no_kick_motion"
+   },
+   "swing": {
+    "unknown": "no_kick_motion"
+   },
+   "follow_through": {
+    "unknown": "no_kick_motion"
+   }
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 157.613,
+   "left_hip_angle": 163.3,
+   "left_elbow_angle": 161.238,
+   "right_knee_angle": 170.176,
+   "right_hip_angle": 169.762,
+   "right_elbow_angle": 167.483,
+   "trunk_lean_image_plane": -0.396
+  }
+ },
+ {
+  "clip": "real_single_kick",
+  "variant": "full",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "h264",
+   "rotation_degrees": 0,
+   "coded_width": 1080,
+   "coded_height": 1920
+  },
+  "display": [
+   1080,
+   1920
+  ],
+  "duration_ms": 567,
+  "coverage": {
+   "frames_decoded": 18,
+   "frames_analyzed": 18,
+   "frames_with_one_pose": 18,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 1.0
+  },
+  "kicking_side": {
+   "dominant_foot": null,
+   "side": null,
+   "source": null,
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": "no_kick_motion"
+  },
+  "phases": {
+   "approach": {
+    "unknown": "no_kick_motion"
+   },
+   "preparation": {
+    "unknown": "no_kick_motion"
+   },
+   "swing": {
+    "unknown": "no_kick_motion"
+   },
+   "follow_through": {
+    "unknown": "no_kick_motion"
+   }
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 159.538,
+   "left_hip_angle": 164.216,
+   "left_elbow_angle": 161.689,
+   "right_knee_angle": 163.409,
+   "right_hip_angle": 170.162,
+   "right_elbow_angle": 165.775,
+   "trunk_lean_image_plane": -0.054
+  }
+ },
+ {
+  "clip": "real_punt",
+  "variant": "lite",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "h264",
+   "rotation_degrees": 0,
+   "coded_width": 1280,
+   "coded_height": 720
+  },
+  "display": [
+   1280,
+   720
+  ],
+  "duration_ms": 3200,
+  "coverage": {
+   "frames_decoded": 97,
+   "frames_analyzed": 97,
+   "frames_with_one_pose": 97,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 1.0
+  },
+  "kicking_side": {
+   "dominant_foot": null,
+   "side": "right",
+   "source": "motion_inference",
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": null
+  },
+  "phases": {
+   "approach": [
+    1667,
+    2300
+   ],
+   "preparation": [
+    2300,
+    2433
+   ],
+   "swing": [
+    2433,
+    2500
+   ],
+   "follow_through": [
+    2500,
+    3000
+   ]
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 152.077,
+   "left_hip_angle": 167.924,
+   "left_elbow_angle": 141.629,
+   "right_knee_angle": 138.468,
+   "right_hip_angle": 156.589,
+   "right_elbow_angle": 170.793,
+   "trunk_lean_image_plane": -10.276
+  }
+ },
+ {
+  "clip": "real_punt",
+  "variant": "full",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "h264",
+   "rotation_degrees": 0,
+   "coded_width": 1280,
+   "coded_height": 720
+  },
+  "display": [
+   1280,
+   720
+  ],
+  "duration_ms": 3200,
+  "coverage": {
+   "frames_decoded": 97,
+   "frames_analyzed": 97,
+   "frames_with_one_pose": 97,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 1.0
+  },
+  "kicking_side": {
+   "dominant_foot": null,
+   "side": null,
+   "source": null,
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": "kicking_side_ambiguous"
+  },
+  "phases": {
+   "approach": {
+    "unknown": "kicking_side_ambiguous"
+   },
+   "preparation": {
+    "unknown": "kicking_side_ambiguous"
+   },
+   "swing": {
+    "unknown": "kicking_side_ambiguous"
+   },
+   "follow_through": {
+    "unknown": "kicking_side_ambiguous"
+   }
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 150.057,
+   "left_hip_angle": 169.543,
+   "left_elbow_angle": 142.538,
+   "right_knee_angle": 137.029,
+   "right_hip_angle": 151.518,
+   "right_elbow_angle": 170.257,
+   "trunk_lean_image_plane": -9.855
+  }
+ },
+ {
+  "clip": "real_punt",
+  "variant": "lite",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "h264",
+   "rotation_degrees": 0,
+   "coded_width": 1280,
+   "coded_height": 720
+  },
+  "display": [
+   1280,
+   720
+  ],
+  "duration_ms": 3200,
+  "coverage": {
+   "frames_decoded": 97,
+   "frames_analyzed": 97,
+   "frames_with_one_pose": 97,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 1.0
+  },
+  "kicking_side": {
+   "dominant_foot": "right",
+   "side": "right",
+   "source": "user_dominant_foot",
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": null
+  },
+  "phases": {
+   "approach": [
+    1667,
+    2300
+   ],
+   "preparation": [
+    2300,
+    2433
+   ],
+   "swing": [
+    2433,
+    2500
+   ],
+   "follow_through": [
+    2500,
+    3000
+   ]
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 152.077,
+   "left_hip_angle": 167.924,
+   "left_elbow_angle": 141.629,
+   "right_knee_angle": 138.468,
+   "right_hip_angle": 156.589,
+   "right_elbow_angle": 170.793,
+   "trunk_lean_image_plane": -10.276
+  }
+ },
+ {
+  "clip": "real_punt",
+  "variant": "full",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "h264",
+   "rotation_degrees": 0,
+   "coded_width": 1280,
+   "coded_height": 720
+  },
+  "display": [
+   1280,
+   720
+  ],
+  "duration_ms": 3200,
+  "coverage": {
+   "frames_decoded": 97,
+   "frames_analyzed": 97,
+   "frames_with_one_pose": 97,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 1.0
+  },
+  "kicking_side": {
+   "dominant_foot": "right",
+   "side": "right",
+   "source": "user_dominant_foot",
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": null
+  },
+  "phases": {
+   "approach": [
+    1833,
+    2300
+   ],
+   "preparation": [
+    2300,
+    2433
+   ],
+   "swing": [
+    2433,
+    2467
+   ],
+   "follow_through": [
+    2467,
+    2800
+   ]
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 150.057,
+   "left_hip_angle": 169.543,
+   "left_elbow_angle": 142.538,
+   "right_knee_angle": 137.029,
+   "right_hip_angle": 151.518,
+   "right_elbow_angle": 170.257,
+   "trunk_lean_image_plane": -9.855
+  }
+ },
+ {
+  "clip": "real_punt_vfr",
+  "variant": "lite",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "h264",
+   "rotation_degrees": 0,
+   "coded_width": 1280,
+   "coded_height": 720
+  },
+  "display": [
+   1280,
+   720
+  ],
+  "duration_ms": 3200,
+  "coverage": {
+   "frames_decoded": 65,
+   "frames_analyzed": 65,
+   "frames_with_one_pose": 65,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 1.0
+  },
+  "kicking_side": {
+   "dominant_foot": "right",
+   "side": "right",
+   "source": "user_dominant_foot",
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": null
+  },
+  "phases": {
+   "approach": [
+    1200,
+    2300
+   ],
+   "preparation": [
+    2300,
+    2433
+   ],
+   "swing": {
+    "unknown": "insufficient_coverage"
+   },
+   "follow_through": [
+    2500,
+    2933
+   ]
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 148.446,
+   "left_hip_angle": 166.737,
+   "left_elbow_angle": 141.432,
+   "right_knee_angle": 136.976,
+   "right_hip_angle": 152.458,
+   "right_elbow_angle": 169.209,
+   "trunk_lean_image_plane": -10.845
+  }
+ },
+ {
+  "clip": "real_punt_vfr",
+  "variant": "full",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "h264",
+   "rotation_degrees": 0,
+   "coded_width": 1280,
+   "coded_height": 720
+  },
+  "display": [
+   1280,
+   720
+  ],
+  "duration_ms": 3200,
+  "coverage": {
+   "frames_decoded": 65,
+   "frames_analyzed": 65,
+   "frames_with_one_pose": 65,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 1.0
+  },
+  "kicking_side": {
+   "dominant_foot": "right",
+   "side": "right",
+   "source": "user_dominant_foot",
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": null
+  },
+  "phases": {
+   "approach": [
+    1133,
+    2300
+   ],
+   "preparation": [
+    2300,
+    2433
+   ],
+   "swing": [
+    2433,
+    2533
+   ],
+   "follow_through": [
+    2533,
+    2733
+   ]
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 149.37,
+   "left_hip_angle": 168.758,
+   "left_elbow_angle": 142.108,
+   "right_knee_angle": 135.984,
+   "right_hip_angle": 149.57,
+   "right_elbow_angle": 162.429,
+   "trunk_lean_image_plane": -9.48
+  }
+ },
+ {
+  "clip": "real_punt_rotated",
+  "variant": "lite",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "h264",
+   "rotation_degrees": 90,
+   "coded_width": 720,
+   "coded_height": 1280
+  },
+  "display": [
+   1280,
+   720
+  ],
+  "duration_ms": 3200,
+  "coverage": {
+   "frames_decoded": 97,
+   "frames_analyzed": 97,
+   "frames_with_one_pose": 97,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 1.0
+  },
+  "kicking_side": {
+   "dominant_foot": "right",
+   "side": "right",
+   "source": "user_dominant_foot",
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": null
+  },
+  "phases": {
+   "approach": [
+    1533,
+    2300
+   ],
+   "preparation": [
+    2300,
+    2433
+   ],
+   "swing": [
+    2433,
+    2467
+   ],
+   "follow_through": [
+    2467,
+    3200
+   ]
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 152.292,
+   "left_hip_angle": 167.612,
+   "left_elbow_angle": 142.244,
+   "right_knee_angle": 138.017,
+   "right_hip_angle": 152.776,
+   "right_elbow_angle": 170.862,
+   "trunk_lean_image_plane": -10.48
+  }
+ },
+ {
+  "clip": "real_punt_rotated",
+  "variant": "full",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "h264",
+   "rotation_degrees": 90,
+   "coded_width": 720,
+   "coded_height": 1280
+  },
+  "display": [
+   1280,
+   720
+  ],
+  "duration_ms": 3200,
+  "coverage": {
+   "frames_decoded": 97,
+   "frames_analyzed": 97,
+   "frames_with_one_pose": 97,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 1.0
+  },
+  "kicking_side": {
+   "dominant_foot": "right",
+   "side": "right",
+   "source": "user_dominant_foot",
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": null
+  },
+  "phases": {
+   "approach": [
+    1833,
+    2300
+   ],
+   "preparation": [
+    2300,
+    2433
+   ],
+   "swing": [
+    2433,
+    2467
+   ],
+   "follow_through": [
+    2467,
+    3200
+   ]
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 150.388,
+   "left_hip_angle": 168.699,
+   "left_elbow_angle": 141.178,
+   "right_knee_angle": 138.355,
+   "right_hip_angle": 151.636,
+   "right_elbow_angle": 165.302,
+   "trunk_lean_image_plane": -9.029
+  }
+ },
+ {
+  "clip": "real_punt_hevc10",
+  "variant": "lite",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "hevc",
+   "rotation_degrees": 0,
+   "coded_width": 1280,
+   "coded_height": 720
+  },
+  "display": [
+   1280,
+   720
+  ],
+  "duration_ms": 3200,
+  "coverage": {
+   "frames_decoded": 97,
+   "frames_analyzed": 97,
+   "frames_with_one_pose": 97,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 1.0
+  },
+  "kicking_side": {
+   "dominant_foot": "right",
+   "side": "right",
+   "source": "user_dominant_foot",
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": null
+  },
+  "phases": {
+   "approach": [
+    1733,
+    2267
+   ],
+   "preparation": [
+    2267,
+    2433
+   ],
+   "swing": [
+    2433,
+    2467
+   ],
+   "follow_through": [
+    2467,
+    2800
+   ]
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 149.694,
+   "left_hip_angle": 166.809,
+   "left_elbow_angle": 141.298,
+   "right_knee_angle": 141.797,
+   "right_hip_angle": 157.662,
+   "right_elbow_angle": 171.141,
+   "trunk_lean_image_plane": -9.927
+  }
+ },
+ {
+  "clip": "real_punt_hevc10",
+  "variant": "full",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "hevc",
+   "rotation_degrees": 0,
+   "coded_width": 1280,
+   "coded_height": 720
+  },
+  "display": [
+   1280,
+   720
+  ],
+  "duration_ms": 3200,
+  "coverage": {
+   "frames_decoded": 97,
+   "frames_analyzed": 97,
+   "frames_with_one_pose": 97,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 1.0
+  },
+  "kicking_side": {
+   "dominant_foot": "right",
+   "side": "right",
+   "source": "user_dominant_foot",
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": null
+  },
+  "phases": {
+   "approach": [
+    1833,
+    2300
+   ],
+   "preparation": [
+    2300,
+    2433
+   ],
+   "swing": [
+    2433,
+    2500
+   ],
+   "follow_through": [
+    2500,
+    2700
+   ]
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 149.13,
+   "left_hip_angle": 168.343,
+   "left_elbow_angle": 141.77,
+   "right_knee_angle": 136.264,
+   "right_hip_angle": 150.091,
+   "right_elbow_angle": 166.502,
+   "trunk_lean_image_plane": -9.289
+  }
+ },
+ {
+  "clip": "real_two_people",
+  "variant": "lite",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "h264",
+   "rotation_degrees": 0,
+   "coded_width": 1080,
+   "coded_height": 1920
+  },
+  "display": [
+   1080,
+   1920
+  ],
+  "duration_ms": 567,
+  "coverage": {
+   "frames_decoded": 18,
+   "frames_analyzed": 18,
+   "frames_with_one_pose": 2,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 16,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 0.1111
+  },
+  "kicking_side": {
+   "dominant_foot": null,
+   "side": null,
+   "source": null,
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": "no_kick_motion"
+  },
+  "phases": {
+   "approach": {
+    "unknown": "multiple_people"
+   },
+   "preparation": {
+    "unknown": "multiple_people"
+   },
+   "swing": {
+    "unknown": "multiple_people"
+   },
+   "follow_through": {
+    "unknown": "multiple_people"
+   }
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 174.048,
+   "left_hip_angle": 168.142,
+   "left_elbow_angle": 171.989,
+   "right_knee_angle": 178.28,
+   "right_hip_angle": 168.031,
+   "right_elbow_angle": 170.528,
+   "trunk_lean_image_plane": 3.585
+  }
+ },
+ {
+  "clip": "real_two_people",
+  "variant": "full",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "h264",
+   "rotation_degrees": 0,
+   "coded_width": 1080,
+   "coded_height": 1920
+  },
+  "display": [
+   1080,
+   1920
+  ],
+  "duration_ms": 567,
+  "coverage": {
+   "frames_decoded": 18,
+   "frames_analyzed": 18,
+   "frames_with_one_pose": 2,
+   "frames_no_pose": 0,
+   "frames_multiple_people": 16,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 0.1111
+  },
+  "kicking_side": {
+   "dominant_foot": null,
+   "side": null,
+   "source": null,
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": "no_kick_motion"
+  },
+  "phases": {
+   "approach": {
+    "unknown": "multiple_people"
+   },
+   "preparation": {
+    "unknown": "multiple_people"
+   },
+   "swing": {
+    "unknown": "multiple_people"
+   },
+   "follow_through": {
+    "unknown": "multiple_people"
+   }
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": 171.254,
+   "left_hip_angle": 174.479,
+   "left_elbow_angle": 164.448,
+   "right_knee_angle": 168.788,
+   "right_hip_angle": 172.093,
+   "right_elbow_angle": 169.709,
+   "trunk_lean_image_plane": 4.016
+  }
+ },
+ {
+  "clip": "synthetic_hevc_portrait",
+  "variant": "lite",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "hevc",
+   "rotation_degrees": 0,
+   "coded_width": 360,
+   "coded_height": 640
+  },
+  "display": [
+   360,
+   640
+  ],
+  "duration_ms": 9960,
+  "coverage": {
+   "frames_decoded": 250,
+   "frames_analyzed": 250,
+   "frames_with_one_pose": 0,
+   "frames_no_pose": 250,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 0.0
+  },
+  "kicking_side": {
+   "dominant_foot": null,
+   "side": null,
+   "source": null,
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": "no_kick_motion"
+  },
+  "phases": {
+   "approach": {
+    "unknown": "no_person"
+   },
+   "preparation": {
+    "unknown": "no_person"
+   },
+   "swing": {
+    "unknown": "no_person"
+   },
+   "follow_through": {
+    "unknown": "no_person"
+   }
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": null,
+   "left_hip_angle": null,
+   "left_elbow_angle": null,
+   "right_knee_angle": null,
+   "right_hip_angle": null,
+   "right_elbow_angle": null,
+   "trunk_lean_image_plane": null
+  }
+ },
+ {
+  "clip": "synthetic_hevc_portrait",
+  "variant": "full",
+  "runtime": "mediapipe-tasks-python 1.4.0",
+  "model_sha256": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+  "decoder": {
+   "name": "pyav",
+   "version": "19.1.0",
+   "codec": "hevc",
+   "rotation_degrees": 0,
+   "coded_width": 360,
+   "coded_height": 640
+  },
+  "display": [
+   360,
+   640
+  ],
+  "duration_ms": 9960,
+  "coverage": {
+   "frames_decoded": 250,
+   "frames_analyzed": 250,
+   "frames_with_one_pose": 0,
+   "frames_no_pose": 250,
+   "frames_multiple_people": 0,
+   "frames_without_usable_timestamp": 0,
+   "sampling": "all_frames",
+   "pose_ratio": 0.0
+  },
+  "kicking_side": {
+   "dominant_foot": null,
+   "side": null,
+   "source": null,
+   "image_side": null,
+   "mirrored": "not_detectable",
+   "reason": "no_kick_motion"
+  },
+  "phases": {
+   "approach": {
+    "unknown": "no_person"
+   },
+   "preparation": {
+    "unknown": "no_person"
+   },
+   "swing": {
+    "unknown": "no_person"
+   },
+   "follow_through": {
+    "unknown": "no_person"
+   }
+  },
+  "angles_median_over_clip_deg": {
+   "left_knee_angle": null,
+   "left_hip_angle": null,
+   "left_elbow_angle": null,
+   "right_knee_angle": null,
+   "right_hip_angle": null,
+   "right_elbow_angle": null,
+   "trunk_lean_image_plane": null
+  }
+ }
+]

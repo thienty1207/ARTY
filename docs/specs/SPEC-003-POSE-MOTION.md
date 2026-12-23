@@ -16,7 +16,7 @@ Giải mã, trích xuất pose, tính góc và phân đoạn kỹ thuật cho c�
 Ngoài phạm vi: chức năng thuộc SPEC khác và các phase sau; không mở rộng nếu chưa có ADR được duyệt.
 
 ## 2. Input / output và hợp đồng
-Input: clip manifest; output: versioned PoseSequence, MetricObservation, PhaseInterval, coverage; native MediaPipe hoặc Python reference worker, timestamp ms theo PTS.
+Input: clip manifest; output: versioned PoseSequence, MetricObservation, PhaseInterval, coverage; native MediaPipe hoặc Python reference worker, timestamp ms theo PTS. Hợp đồng kết quả là `arty.pose_motion` v1: [schema](../../tests/contract/pose_motion.v1.schema.json), [ví dụ](../../tests/contract/pose_motion.v1.example.json).
 
 Áp dụng quy ước ID, version, error envelope, timestamp, ownership và quota tại [ARCHITECTURE](../ARCHITECTURE.md). API mới phải có OpenAPI; local engine phải có schema fixture. Không tạo endpoint công khai nếu chỉ cần module nội bộ.
 

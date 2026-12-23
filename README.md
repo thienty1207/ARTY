@@ -79,5 +79,10 @@ Yêu cầu: Git, [uv](https://docs.astral.sh/uv/) (đã dùng 0.13.15, tự tả
 | Flutter: build web debug và release | `flutter build web --debug --output build/web-debug` và `flutter build web --release --output build/web-release` |
 | Bản release không có preview | `python scripts/check_release_build.py --release frontend/build/web-release --debug frontend/build/web-debug` |
 | Xem app | `scripts\preview.ps1` |
+| SPEC-003: tải hai model pose đúng checksum vào `models/pose/` (Git bỏ qua) | `uv run --no-project python scripts/prepare_pose_models.py` |
+| SPEC-003: tải và cắt video thử có giấy phép (cần image test) | `uv run --no-project python scripts/prepare_pose_fixtures.py` |
+| SPEC-003: inference thật trong image worker, không mạng | `docker build -t arty-ci-worker:local --target worker backend`, rồi `uv run --no-project python scripts/smoke_pose_inference.py arty-ci-worker:local` |
+
+Pipeline pose chạy trên file local bằng `python -m app.tools.pose_spike` trong image có extra `worker`, với `docker run --network none`; lệnh mẫu và spike Android nằm trong [báo cáo S003](tests/evidence/SPEC-003/README.md). Đây là spike theo ADR-010, app chưa gọi pipeline nào.
 
 Tra một request lỗi: mọi response có header `X-Request-ID` (lỗi lặp lại ở `error.request_id`); chạy `docker compose logs api worker | findstr <request_id>` (PowerShell) hoặc `grep` để lấy các dòng JSON của request đó. Chi tiết, giới hạn của bộ lọc log và cách chạy API ngoài Docker ở [backend/README](backend/README.md). CI chạy các lệnh trên ở [.github/workflows/ci.yml](.github/workflows/ci.yml).
