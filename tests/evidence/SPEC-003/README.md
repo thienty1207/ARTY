@@ -98,6 +98,7 @@ Ba lỗi chọn cú đá tìm thấy khi so hai nền tảng và hai bản mã h
 Giới hạn quan sát được:
 
 - Ở khoảnh khắc chân đá đi qua chân trụ (nhòe chuyển động), Lite và Full lệch nhau: trên `real_punt`, mốc bắt đầu approach lệch 166 ms, cuối follow-through 200 ms, cuối swing 33 ms. Mốc chạm bóng cần người dùng đánh dấu.
+- **Góc theo giai đoạn chưa ổn định.** Trên `real_punt` (chân thuận phải), trung vị góc gối phải trong swing là 108° (Lite, 2 frame) và 131° (Full, 2 frame); góc hông trong approach là 152° và 131° (hai khoảng approach cũng khác nhau). Trung vị cả clip chỉ lệch không quá 5°. Ở 30 fps swing chỉ dài 2–3 frame: chưa dùng số theo giai đoạn để so sánh hay chấm điểm.
 - Đá nhẹ nhìn từ phía trước: chuyển động chủ yếu theo chiều sâu, 2D chỉ thấy khoảng 8 lần chiều dài thân mỗi giây (ngưỡng 10) → `no_kick_motion`.
 - Clip lặp nhiều cú (đo thời gian) trả `multiple_actions`.
 
