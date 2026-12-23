@@ -7,7 +7,8 @@
 //   uv run --no-project python tests/e2e/prompt09_capture.py <out-dir-for-the-filled-scripts>
 //   playwright-cli open && playwright-cli run-code --filename <out>/prompt09_capture_<part>.js
 //
-// Parts: flows (navigation and browser history, release), tabs_release (empty screens),
+// Parts: history (browser Back, Forward and reload, release; returns a PASS/FAIL table),
+// flows (navigation and browser history, release), tabs_release (empty screens),
 // tabs_debug (sample data, debug build), sizes (viewports and 2x text), video (the two-video
 // flow after the navigation change). The .py puts the app's own EN/VI strings into this file.
 // A screenshot is taken only after the expected tab, address and text are on the page and two
@@ -18,7 +19,8 @@ async page => {
   const ARB = @@ARB@@;
   const RELEASE = 'http://127.0.0.1:8765/';
   const DEBUG = 'http://127.0.0.1:8766/';
-  const OUT = 'tests/evidence/SPEC-002/ui/prompt-09/';
+  const OUT = '@@OUT@@';
+  const PREFIX = '@@PREFIX@@';
   const FX = 'tests/fixtures/video/generated/';
   const P = 'personal_h264_portrait_12s.mp4';
   const R = 'reference_h264_landscape_15s.mp4';
@@ -27,6 +29,7 @@ async page => {
   const checks = [];
   const problems = [];
   const consoleLines = [];
+  const table = [];
 
   async function session({ w = 390, h = 844, scheme = 'dark', lang = 'en', scale = 1, base = RELEASE } = {}) {
     const ctx = await browser.newContext({
@@ -119,7 +122,7 @@ async page => {
     s.shot = async (folder, name, ...expected) => {
       if (expected.length) await s.must(...expected);
       await s.stable();
-      const file = `${folder}/p09-${name}-${tag}.png`;
+      const file = `${folder}/${PREFIX}-${name}-${tag}.png`;
       await p.screenshot({ path: OUT + file });
       shots.push(file);
     };
@@ -173,6 +176,326 @@ async page => {
   }
 
   const parts = {
+    // PROMPT 10 / W4: the browser's own Back, Forward and reload (page.goBack and friends, never
+    // an app button), on the release build. Every case is measured and recorded; a FAIL does not
+    // stop the run, so one run shows all of the behaviour.
+    async history() {
+      const BEFORE = 'version.json';
+      const open_ = [];
+      const scenario = async (id, run) => {
+        try {
+          await run();
+        } catch (e) {
+          table.push({ id, expected: 'runs to the end', actual: String(e.message ?? e).split('\n').slice(0, 3).join(' '), result: 'FAIL' });
+        }
+        while (open_.length) await open_.pop().done().catch(() => {});
+      };
+      const start = async options => {
+        const s = await session(options);
+        open_.push(s);
+        return s;
+      };
+      const record = (id, expected, actual, ok) => {
+        table.push({ id, expected, actual, result: ok ? 'PASS' : 'FAIL' });
+      };
+      // What is on screen: the address, the step of the flow (0 = not in the flow), the active
+      // tab when the bottom bar is shown, and which clips the flow holds.
+      const where = async s => {
+        await s.wait(1600);
+        const text = await s.text();
+        const bar = await s.navItems().count();
+        const step = [1, 2, 3].find(n => text.includes(s.step(n))) ?? 0;
+        return {
+          at: s.p.url().replace(s.base, ''),
+          step,
+          tab: bar === 5 ? (await s.p.locator('flt-semantics[aria-current="true"]').filter({ hasText: /\S/ }).first().innerText()).trim() : '',
+          clips: step ? (await s.of('viReplace', 'viYourVideo').count()) + (await s.of('viReplace', 'viReferenceVideo').count()) : 0,
+          blank: text.trim() === '',
+          app: s.p.url().startsWith(s.base) && !s.p.url().endsWith(BEFORE),
+        };
+      };
+      const show = w => !w.app ? `left the app (${w.at})` : w.blank ? 'blank page' : w.step ? `flow step ${w.step}, ${w.clips} clip(s), ${w.at}` : `tab ${w.tab || '(no bar)'}, ${w.at}`;
+      const back = async s => { await s.p.goBack(); return where(s); };
+      const forward = async s => { await s.p.goForward(); return where(s); };
+      const onTab = (s, w, name) => w.step === 0 && w.tab === s.t(name);
+      const open = async s => { await s.click(s.starts(s.t('analyzeIdolTitle')), 1800); };
+      const fromHome = async s => {
+        await s.go('/');
+        await s.tab('analyze');
+        await open(s);
+      };
+
+      let s;
+      let w;
+      let length;
+
+      // CASE01: Home -> Analyze -> flow, browser Back.
+      await scenario('CASE01', async () => {
+        let s = await start();
+        await fromHome(s);
+        let w = await back(s);
+        await s.shot('browser-history', 'case01-back-to-analyze');
+        await open(s);
+        const again = await where(s);
+        record('CASE01', 'Back -> Analyze tab with the bar; opening again starts empty',
+          `${show(w)}; reopened: ${show(again)}`, onTab(s, w, 'homeAnalyze') && again.step === 1 && again.clips === 0);
+      });
+
+      // CASE02: Confirm -> Review -> Add -> Analyze, one step per press, clips and answers kept.
+      await scenario('CASE02', async () => {
+        s = await start();
+        await fromHome(s);
+        await s.toConfirm();
+        const two = await back(s);
+        const answered = (await s.text()).split(s.t('viStatusChecked')).length - 1;
+        await s.shot('browser-history', 'case02-review-kept');
+        const one = await back(s);
+        await s.shot('browser-history', 'case02-add-kept');
+        const out = await back(s);
+        const home = await back(s);
+        record('CASE02', 'Review, then Add, then Analyze, then Home; 2 clips and their answers kept until leaving',
+          `${show(two)}, ${answered} clip(s) still answered; ${show(one)}; ${show(out)}; ${show(home)}`,
+          two.step === 2 && answered === 2 && one.step === 1 && one.clips === 2 && onTab(s, out, 'homeAnalyze') && onTab(s, home, 'homeTab'));
+      });
+
+      // CASE03: the address typed into a fresh tab, then Back. The browser's start page is the
+      // entry before it, so browser Back goes there; only app-owned Back leads to Analyze.
+      await scenario('CASE03', async () => {
+        s = await start();
+        await s.go('/analysis/new');
+        let length = await s.p.evaluate(() => history.length);
+        const direct = await where(s);
+        await s.p.goBack();
+        await s.wait(1600);
+        const leftTo = s.p.url();
+        await s.p.goForward();
+        await s.ready();
+        const forwardAgain = await where(s);
+        record('CASE03', 'Fresh tab: browser Back returns to the page before (the start page), no loop; Forward shows an empty flow',
+          `history.length ${length}; opened: ${show(direct)}; Back: ${leftTo}; Forward: ${show(forwardAgain)}`,
+          direct.step === 1 && leftTo === 'about:blank' && forwardAgain.step === 1 && forwardAgain.clips === 0);
+        await s.appBack();
+        const byArrow = await where(s);
+        await s.shot('browser-history', 'case03-direct-app-bar-back');
+        const thenBrowser = await back(s);
+        record('CASE03c', 'App bar Back on the direct entry -> Analyze tab; a later browser Back may only show an empty flow',
+          `app bar: ${show(byArrow)}; browser Back: ${show(thenBrowser)}`,
+          onTab(s, byArrow, 'homeAnalyze') && !thenBrowser.blank && thenBrowser.clips === 0);
+      });
+
+      // CASE03b: a tab with nothing before it (opened by a link): browser Back has nowhere to go.
+      await scenario('CASE03b', async () => {
+        {
+          const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', locale: 'en-US' });
+          const opener = await ctx.newPage();
+          await opener.goto(RELEASE + BEFORE);
+          const [popup] = await Promise.all([
+            opener.waitForEvent('popup'),
+            opener.evaluate(u => { window.open(u); }, RELEASE + '#/analysis/new'),
+          ]);
+          popup.on('pageerror', e => problems.push('pageerror ' + String(e).slice(0, 300)));
+          await popup.waitForLoadState('load');
+          await popup.waitForTimeout(4000);
+          length = await popup.evaluate(() => history.length);
+          await popup.evaluate(() => history.back());
+          await popup.waitForTimeout(2000);
+          const still = popup.url();
+          record('CASE03b', 'Tab opened by a link: history.length 1, browser Back changes nothing',
+            `history.length ${length}; after Back: ${still.replace(RELEASE, '')}`,
+            length === 1 && still.endsWith('#/analysis/new'));
+          await ctx.close();
+        }
+      });
+
+      // CASE04: the address opened from another document: Back returns to that document.
+      await scenario('CASE04', async () => {
+        s = await start();
+        await s.p.goto(s.base + BEFORE);
+        await s.go('/analysis/new');
+        w = await back(s);
+        record('CASE04', 'Browser Back returns to the page that was there before (history respected)',
+          show(w), s.p.url().endsWith(BEFORE));
+      });
+
+      // CASE04b: the address changed by hand while the app is open on Home.
+      await scenario('CASE04b', async () => {
+        s = await start();
+        await s.go('/');
+        await s.p.goto(s.base + '#/analysis/new');
+        const typed = await where(s);
+        w = await back(s);
+        record('CASE04b', 'Browser Back returns to Home, where the address was typed',
+          `${show(typed)}; after Back: ${show(w)}`, typed.step === 1 && onTab(s, w, 'homeTab'));
+      });
+
+      // CASE05: direct address, two videos, reload, then Back and Forward.
+      await scenario('CASE05', async () => {
+        s = await start();
+        await s.p.goto(s.base + BEFORE);
+        await s.go('/analysis/new');
+        await s.addBoth();
+        await s.next();
+        await s.reload();
+        const reloaded = await where(s);
+        w = await back(s);
+        await s.p.goForward();
+        await s.ready();
+        const returned = await where(s);
+        record('CASE05', 'Reload gives an empty step 1; Back -> previous page; Forward gives an empty flow',
+          `reload: ${show(reloaded)}; Back: ${show(w)}; Forward: ${show(returned)}`,
+          reloaded.step === 1 && reloaded.clips === 0 && w.at.endsWith(BEFORE) && returned.step === 1 && returned.clips === 0);
+      });
+
+      // CASE06: leave from Confirm, then Forward as far as it goes, then Back again.
+      await scenario('CASE06', async () => {
+        s = await start();
+        await fromHome(s);
+        await s.toConfirm();
+        await back(s); await back(s); await back(s);
+        const forwards = [];
+        for (let i = 0; i < 3; i++) forwards.push(await forward(s));
+        await s.shot('browser-history', 'case06-forward-after-leaving');
+        const backs = [];
+        for (let i = 0; i < 4; i++) {
+          const next = await back(s);
+          backs.push(next);
+          if (onTab(s, next, 'homeAnalyze')) break;
+        }
+        record('CASE06', 'Forward shows an empty step 1 (no Review/Confirm, no video); one Back leaves again',
+          `Forward x3: ${forwards.map(show).join(' | ')}; Back: ${backs.map(show).join(' | ')}`,
+          forwards.every(f => f.step === 1 && f.clips === 0) && backs.length === 1);
+      });
+
+      // CASE06b: Forward inside the same session is still allowed.
+      await scenario('CASE06b', async () => {
+        s = await start();
+        await fromHome(s);
+        await s.toConfirm();
+        await back(s); await back(s);
+        const toReview = await forward(s);
+        const toConfirm = await forward(s);
+        record('CASE06b', 'Back twice then Forward twice walks Review and Confirm with the clips still there',
+          `${show(toReview)}; ${show(toConfirm)}`, toReview.step === 2 && toConfirm.step === 3);
+      });
+
+      // CASE07 and CASE08: reload in Review and in Confirm.
+      await scenario('CASE07/08', async () => {
+        for (const [id, target] of [['CASE07', 2], ['CASE08', 3]]) {
+          s = await start();
+          await fromHome(s);
+          if (target === 3) await s.toConfirm();
+          else { await s.addBoth(); await s.next(); }
+          await s.reload();
+          const after = await where(s);
+          await s.shot('browser-history', `${id.toLowerCase()}-after-reload`);
+          const presses = [];
+          for (let i = 0; i < 4; i++) {
+            const next = await back(s);
+            presses.push(next);
+            if (!next.app || onTab(s, next, 'homeTab')) break;
+          }
+          const fresh = after.step === 0 ? true : after.step === 1 && after.clips === 0;
+          record(id, `Reload in step ${target} keeps no video, answer or later step; Back reaches Analyze then Home`,
+            `reload: ${show(after)}; Back: ${presses.map(show).join(' | ')}`,
+            fresh && !after.blank && presses.every(p => p.app && !p.blank && p.clips === 0 && p.step <= 1) && onTab(s, presses[presses.length - 1], 'homeTab'));
+        }
+      });
+
+      // CASE09: two and three presses of Back faster than the screen can follow.
+      await scenario('CASE09', async () => {
+        s = await start();
+        await fromHome(s);
+        await s.toConfirm();
+        await s.p.evaluate(() => { history.back(); setTimeout(() => history.back(), 20); });
+        const twice = await where(s);
+        await s.p.evaluate(() => { history.back(); setTimeout(() => history.back(), 20); });
+        const then = await where(s);
+        record('CASE09', 'Two quick Backs from Confirm -> Add with both clips; two more -> Home: one level per press, never more',
+          `${show(twice)}; ${show(then)}`,
+          twice.step === 1 && twice.clips === 2 && then.app && onTab(s, then, 'homeTab'));
+
+        s = await start();
+        await fromHome(s);
+        await s.toConfirm();
+        await s.p.getByRole('button', { name: 'Back' }).first().dblclick();
+        w = await where(s);
+        record('CASE09b', 'A double click on the app bar arrow stays in the flow with both clips', show(w), (w.step === 2) || (w.step === 1 && w.clips === 2));
+      });
+
+      // CASE10: a replacement that failed on Review, then Back, Forward, and leaving.
+      await scenario('CASE10', async () => {
+        s = await start();
+        await fromHome(s);
+        await s.toConfirm();
+        await back(s);
+        await s.choose(s.of('viReplace', 'viYourVideo'), 'truncated.mp4');
+        const undecided = (await s.text()).includes(s.t('viReplaceKeptOld'));
+        const down = await back(s);
+        const stillOpen = (await s.text()).includes(s.t('viKeepCurrent'));
+        const up = await forward(s);
+        const further = await forward(s);
+        const ready = (await s.text()).includes(s.t('viReadyTitle'));
+        await s.shot('browser-history', 'case10-undecided-replacement');
+        const leaving = [];
+        for (let i = 0; i < 5; i++) {
+          const next = await back(s);
+          leaving.push(next);
+          if (onTab(s, next, 'homeAnalyze')) break;
+        }
+        await open(s);
+        const reopened = await where(s);
+        record('CASE10', 'The replacement stays undecided, Confirm cannot be reached, leaving drops everything',
+          `undecided ${undecided}; Back: ${show(down)} (choice still offered ${stillOpen}); Forward: ${show(up)} | ${show(further)}, ready shown ${ready}; Back: ${leaving.map(show).join(' | ')}; reopened: ${show(reopened)}`,
+          undecided && down.step === 1 && stillOpen && up.step <= 2 && further.step <= 2 && !ready && reopened.step === 1 && reopened.clips === 0);
+        record('CASE10b', 'No Back press is wasted on the way out (each one visibly moves)',
+          `from ${show(further)}: ${leaving.map(show).join(' | ')}`, leaving.every((x, i) => show(x) !== show(i ? leaving[i - 1] : further)));
+      });
+
+      // CASE11: from Ready, with the app bar and with the browser.
+      await scenario('CASE11', async () => {
+        s = await start();
+        await fromHome(s);
+        await s.toConfirm();
+        await s.consent();
+        await s.click(s.btn(s.t('viPrepare')), 1500);
+        await s.must(s.t('viReadyTitle'));
+        await s.shot('browser-history', 'case11-ready');
+        await s.appBack();
+        const byBar = await where(s);
+        const again3 = await forward(s);
+        const stillReady = (await s.text()).includes(s.t('viReadyTitle'));
+        const byBrowser = await back(s);
+        const add = await back(s);
+        const gone = await back(s);
+        record('CASE11', 'App bar and browser Back both go Ready -> Review; the result is kept until leaving',
+          `app bar: ${show(byBar)}; Forward: ${show(again3)}, ready ${stillReady}; browser Back: ${show(byBrowser)} | ${show(add)} | ${show(gone)}`,
+          byBar.step === 2 && again3.step === 3 && stillReady && byBrowser.step === 2 && add.step === 1 && add.clips === 2 && onTab(s, gone, 'homeAnalyze'));
+      });
+
+      // CASE12: the five tabs, all the way back and all the way forward.
+      await scenario('CASE12', async () => {
+        s = await start();
+        await s.go('/');
+        const order = [['analyze', 'homeAnalyze', '/analyze'], ['training', 'homeTraining', '/training'], ['progress', 'homeProgress', '/progress'], ['profile', 'homeProfile', '/profile']];
+        const path = () => s.p.url().split('#')[1] ?? '/';
+        for (const [name] of order) await s.tab(name);
+        const trail = [];
+        let good = true;
+        for (const [, key, hash] of [order[2], order[1], order[0], ['home', 'homeTab', '/']]) {
+          const next = await back(s);
+          trail.push(show(next));
+          good = good && onTab(s, next, key) && path() === hash;
+        }
+        for (const [, key, hash] of order) {
+          const next = await forward(s);
+          trail.push(show(next));
+          good = good && onTab(s, next, key) && path() === hash;
+        }
+        await s.shot('browser-history', 'case12-forward-to-profile');
+        record('CASE12', 'Back x4 to Home and Forward x4 to Profile, the bar and the address agreeing each time', trail.join(' | '), good);
+      });
+    },
+
     async flows() {
       let s = await session();
       await s.go('/');
@@ -410,5 +733,5 @@ async page => {
 
   await parts[PART]();
   if (problems.length) throw new Error('page problems: ' + problems.slice(0, 5).join(' || '));
-  return { part: PART, shots: shots.length, files: shots, checks: checks.length, detail: PART === 'flows' ? checks : undefined };
+  return { part: PART, shots: shots.length, files: shots, checks: checks.length, detail: PART === 'flows' ? checks : undefined, table: table.length ? table : undefined };
 }
