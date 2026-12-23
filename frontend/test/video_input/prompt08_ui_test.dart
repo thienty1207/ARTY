@@ -280,6 +280,52 @@ void main() {
     });
   });
 
+  // PROMPT 10 / W4: the browser's Forward can land on the entry of a step that can no longer
+  // be shown. Left there, the next Back presses change nothing on screen.
+  group('W4: the browser Forward', () {
+    testWidgets('into a step without videos is walked back at once', (
+      tester,
+    ) async {
+      // As after leaving the flow and pressing Forward once: an empty session on the first
+      // entry, with the entries of the closed session still ahead of it.
+      final history = _History()..entries.addAll([1, 2]);
+      await _start(tester, _Script(), history: history);
+      for (final steps in [1, 2]) {
+        history.go(steps);
+        await tester.pumpAndSettle();
+        expect(find.text('Step 1 of 3: Add videos'), findsOneWidget);
+        expect(
+          history.at,
+          0,
+          reason: 'Forward $steps left a Back press unused',
+        );
+      }
+    });
+
+    testWidgets('to Confirm while a replacement is open stays on Review', (
+      tester,
+    ) async {
+      final history = _History();
+      final script = _Script();
+      await _start(tester, script, history: history);
+      await _toConfirm(tester, script);
+      await _tap(tester, find.widgetWithText(OutlinedButton, 'Back'));
+      script.next[VideoRole.personal]!.add(
+        const PickFailed(RejectionReason.accessDenied),
+      );
+      await _choose(tester, find.text('Replace').first);
+      history.go(1);
+      await tester.pumpAndSettle();
+      expect(find.text('Step 2 of 3: Review'), findsOneWidget);
+      expect(history.depth, 1);
+      // Once the choice is made, the same Forward works.
+      await _tap(tester, find.text('Keep current video'));
+      history.go(1);
+      await tester.pumpAndSettle();
+      expect(find.text('Step 3 of 3: Confirm'), findsOneWidget);
+    });
+  });
+
   group('B5: a recovered pick', () {
     testWidgets('asks which video it is and for the rights', (tester) async {
       final script = _Script()

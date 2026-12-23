@@ -163,10 +163,17 @@ class _VideoInputViewState extends State<VideoInputView> {
     _stopListening = history.listen((index) {
       if (!mounted) return;
       _leavingDepth = null;
-      setState(
-        () =>
-            _step = FlowStep.values[index.clamp(0, FlowStep.values.length - 1)],
-      );
+      final wanted =
+          FlowStep.values[index.clamp(0, FlowStep.values.length - 1)];
+      // The browser's Forward can land on the entry of a step that cannot be shown: its
+      // videos or answers are gone. Staying there would leave Back presses that change
+      // nothing on screen, so walk back to the furthest step there is.
+      final reachable = _reachable(widget.state);
+      if (wanted.index > reachable.index) {
+        history.go(reachable.index - index);
+        return;
+      }
+      setState(() => _step = wanted);
     });
     // A reload can land on the entry of a later step, but its session is gone.
     if (history.depth > _step.index) history.go(_step.index - history.depth);
