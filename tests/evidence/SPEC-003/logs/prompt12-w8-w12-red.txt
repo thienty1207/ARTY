@@ -1,0 +1,511 @@
+# Prompt 12 RED run: the new W8-W12 tests against the unchanged c8ff106 code (2026-12-23T16:13Z, arty-test-check:local, --network none)
+.FFFFFFFFFFF.F.F.F..FF......FFF..FFF.....FF.F......FFFFFF.FFF..................FF.......FF.................F................F..FF..FFF.FFFF...FFFF..F.FFFFFF.F....FFFF....FF.F..FF...F.F.FF.....F...........F.F.FFFF.F......F.F.FF...FFF....F.FFFF.FFFFFF..
+=============================================================================================== FAILURES ===============================================================================================
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:75: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:75: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:54: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:54: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:54: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:54: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:54: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:54: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:54: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:54: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:54: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:54: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:54: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:54: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:209: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_analysis_files.py:223: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE AnalysisCancelled
+/src/tests/unit/test_analysis_cancellation.py:56: Failed: DID NOT RAISE AnalysisCancelled
+E   Failed: DID NOT RAISE AnalysisCancelled
+/src/tests/unit/test_analysis_cancellation.py:56: Failed: DID NOT RAISE AnalysisCancelled
+E   Failed: DID NOT RAISE AnalysisCancelled
+/src/tests/unit/test_analysis_cancellation.py:56: Failed: DID NOT RAISE AnalysisCancelled
+E   AssertionError: assert 0 == 130
+     +  where 0 = <function main at 0x7c3c16b86da0>(['--single', '/tmp/pytest-of-root/pytest-0/cancel0/personal.mp4', '--i-have-rights', '--variant', 'lite', '--out', ...])
+     +    where <function main at 0x7c3c16b86da0> = pose_spike.main
+     +    and   ['--single', '/tmp/pytest-of-root/pytest-0/cancel0/personal.mp4', '--i-have-rights', '--variant', 'lite', '--out', ...] = _argv(PosixPath('/tmp/pytest-of-root/pytest-0/cancel0/personal.mp4'), PosixPath('/tmp/pytest-of-root/pytest-0/test_the_tool_writes_nothing_w0/out'))
+----------------------------------------------------------------------------------------- Captured stdout call -----------------------------------------------------------------------------------------
+{"clip": "single", "frames": 100, "pose_ratio": 1.0, "multiple_people": 0, "side": null, "phases": {"approach": "no_kick_motion", "preparation": "no_kick_motion", "swing": "no_kick_motion", "follow_through": "no_kick_motion"}}
+/src/tests/unit/test_analysis_cancellation.py:237: AssertionError: assert 0 == 130
+E   AssertionError: assert 0 == 130
+     +  where 0 = <function main at 0x7c3c16b86da0>(['--single', '/tmp/pytest-of-root/pytest-0/cancel0/personal.mp4', '--i-have-rights', '--variant', 'lite', '--out', ...])
+     +    where <function main at 0x7c3c16b86da0> = pose_spike.main
+     +    and   ['--single', '/tmp/pytest-of-root/pytest-0/cancel0/personal.mp4', '--i-have-rights', '--variant', 'lite', '--out', ...] = _argv(PosixPath('/tmp/pytest-of-root/pytest-0/cancel0/personal.mp4'), PosixPath('/tmp/pytest-of-root/pytest-0/test_a_cancel_while_the_images0/out'), '--overlay', '/tmp/pytest-of-root/pytest-0/test_a_cancel_while_the_images0/out/images')
+     +      where '/tmp/pytest-of-root/pytest-0/test_a_cancel_while_the_images0/out/images' = str((PosixPath('/tmp/pytest-of-root/pytest-0/test_a_cancel_while_the_images0/out') / 'images'))
+----------------------------------------------------------------------------------------- Captured stdout call -----------------------------------------------------------------------------------------
+{"clip": "single", "frames": 100, "pose_ratio": 1.0, "multiple_people": 0, "side": null, "phases": {"approach": "no_kick_motion", "preparation": "no_kick_motion", "swing": "no_kick_motion", "follow_through": "no_kick_motion"}}
+{"clip": "single", "overlay": ["frame.jpg"]}
+/src/tests/unit/test_analysis_cancellation.py:254: AssertionError: assert 0 == 130
+E   assert False
+     +  where False = callable(<Handlers.SIG_DFL: 0>)
+----------------------------------------------------------------------------------------- Captured stdout call -----------------------------------------------------------------------------------------
+{"clip": "single", "frames": 100, "pose_ratio": 1.0, "multiple_people": 0, "side": null, "phases": {"approach": "no_kick_motion", "preparation": "no_kick_motion", "swing": "no_kick_motion", "follow_through": "no_kick_motion"}}
+/src/tests/unit/test_analysis_cancellation.py:271: assert False
+E   AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1200 end_pts_ms=1867 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=21, denominator=21, ratio=1.0) reason=None
+/src/tests/support/phases.py:19: AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1200 end_pts_ms=1867 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=21, denominator=21, ratio=1.0) reason=None
+E   AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1350 end_pts_ms=1867 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=16, denominator=16, ratio=1.0) reason=None
+/src/tests/support/phases.py:19: AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1350 end_pts_ms=1867 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=16, denominator=16, ratio=1.0) reason=None
+E   AssertionError: phase_id='swing' clip_id='clip-synthetic' status='observed' start_pts_ms=1433 end_pts_ms=1450 start_event='max_knee_flexion' end_event='user_contact_mark' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=1, denominator=1, ratio=1.0) reason=None
+/src/tests/support/phases.py:21: AssertionError: phase_id='swing' clip_id='clip-synthetic' status='observed' start_pts_ms=1433 end_pts_ms=1450 start_event='max_knee_flexion' end_event='user_contact_mark' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=1, denominator=1, ratio=1.0) reason=None
+E   AssertionError: PhaseInterval(phase_id='follow_through', clip_id='clip-synthetic', status='observed', start_pts_ms=1200, end_pts_ms=18..., validity='experimental_not_coach_validated', coverage=Coverage(numerator=21, denominator=21, ratio=1.0), reason=None)
+    assert 'observed' == 'unknown'
+      
+      - unknown
+      + observed
+/src/tests/unit/test_motion_contact.py:35: AssertionError: PhaseInterval(phase_id='follow_through', clip_id='clip-synthetic', status='observed', start_pts_ms=1200, end_pts_ms=18..., validity='experimental_not_coach_validated', coverage=Coverage(numerator=21, denominator=21, ratio=1.0), reason=None)
+E   AssertionError: PhaseInterval(phase_id='follow_through', clip_id='clip-synthetic', status='observed', start_pts_ms=1350, end_pts_ms=18..., validity='experimental_not_coach_validated', coverage=Coverage(numerator=16, denominator=16, ratio=1.0), reason=None)
+    assert 'observed' == 'unknown'
+      
+      - unknown
+      + observed
+/src/tests/unit/test_motion_contact.py:35: AssertionError: PhaseInterval(phase_id='follow_through', clip_id='clip-synthetic', status='observed', start_pts_ms=1350, end_pts_ms=18..., validity='experimental_not_coach_validated', coverage=Coverage(numerator=16, denominator=16, ratio=1.0), reason=None)
+E   AssertionError: PhaseInterval(phase_id='follow_through', clip_id='clip-synthetic', status='observed', start_pts_ms=1433, end_pts_ms=18..., validity='experimental_not_coach_validated', coverage=Coverage(numerator=14, denominator=14, ratio=1.0), reason=None)
+    assert 'observed' == 'unknown'
+      
+      - unknown
+      + observed
+/src/tests/unit/test_motion_contact.py:35: AssertionError: PhaseInterval(phase_id='follow_through', clip_id='clip-synthetic', status='observed', start_pts_ms=1433, end_pts_ms=18..., validity='experimental_not_coach_validated', coverage=Coverage(numerator=14, denominator=14, ratio=1.0), reason=None)
+E   AssertionError: PhaseInterval(phase_id='swing', clip_id='clip-synthetic', status='observed', start_pts_ms=1433, end_pts_ms=1867, start..., validity='experimental_not_coach_validated', coverage=Coverage(numerator=14, denominator=14, ratio=1.0), reason=None)
+    assert 'observed' == 'unknown'
+      
+      - unknown
+      + observed
+/src/tests/unit/test_motion_contact.py:35: AssertionError: PhaseInterval(phase_id='swing', clip_id='clip-synthetic', status='observed', start_pts_ms=1433, end_pts_ms=1867, start..., validity='experimental_not_coach_validated', coverage=Coverage(numerator=14, denominator=14, ratio=1.0), reason=None)
+E   AssertionError: PhaseInterval(phase_id='swing', clip_id='clip-synthetic', status='observed', start_pts_ms=1433, end_pts_ms=1900, start..., validity='experimental_not_coach_validated', coverage=Coverage(numerator=15, denominator=15, ratio=1.0), reason=None)
+    assert 'observed' == 'unknown'
+      
+      - unknown
+      + observed
+/src/tests/unit/test_motion_contact.py:35: AssertionError: PhaseInterval(phase_id='swing', clip_id='clip-synthetic', status='observed', start_pts_ms=1433, end_pts_ms=1900, start..., validity='experimental_not_coach_validated', coverage=Coverage(numerator=15, denominator=15, ratio=1.0), reason=None)
+E   AssertionError: PhaseInterval(phase_id='swing', clip_id='clip-synthetic', status='observed', start_pts_ms=1433, end_pts_ms=2000, start..., validity='experimental_not_coach_validated', coverage=Coverage(numerator=18, denominator=18, ratio=1.0), reason=None)
+    assert 'observed' == 'unknown'
+      
+      - unknown
+      + observed
+/src/tests/unit/test_motion_contact.py:35: AssertionError: PhaseInterval(phase_id='swing', clip_id='clip-synthetic', status='observed', start_pts_ms=1433, end_pts_ms=2000, start..., validity='experimental_not_coach_validated', coverage=Coverage(numerator=18, denominator=18, ratio=1.0), reason=None)
+E   AssertionError: PhaseInterval(phase_id='swing', clip_id='clip-synthetic', status='observed', start_pts_ms=1433, end_pts_ms=1450, start...=0, validity='experimental_not_coach_validated', coverage=Coverage(numerator=1, denominator=1, ratio=1.0), reason=None)
+    assert 'observed' == 'unknown'
+      
+      - unknown
+      + observed
+/src/tests/unit/test_motion_contact.py:35: AssertionError: PhaseInterval(phase_id='swing', clip_id='clip-synthetic', status='observed', start_pts_ms=1433, end_pts_ms=1450, start...=0, validity='experimental_not_coach_validated', coverage=Coverage(numerator=1, denominator=1, ratio=1.0), reason=None)
+E   AssertionError: assert {None, 'appro...'preparation'} <= {None, 'appro...'preparation'}
+      
+      Extra items in the left set:
+      'follow_through'
+/src/tests/unit/test_motion_contact.py:82: AssertionError: assert {None, 'appro...'preparation'} <= {None, 'appro...'preparation'}
+E   Failed: DID NOT RAISE ValidationError
+/src/tests/unit/test_motion_contact.py:89: Failed: DID NOT RAISE ValidationError
+E   AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1155 end_pts_ms=1862 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=19, denominator=19, ratio=1.0) reason=None
+/src/tests/support/phases.py:19: AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1155 end_pts_ms=1862 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=19, denominator=19, ratio=1.0) reason=None
+E   AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1125 end_pts_ms=1917 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=10, denominator=10, ratio=1.0) reason=None
+/src/tests/support/phases.py:19: AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1125 end_pts_ms=1917 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=10, denominator=10, ratio=1.0) reason=None
+E   AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1412 end_pts_ms=1862 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=13, denominator=13, ratio=1.0) reason=None
+/src/tests/support/phases.py:19: AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1412 end_pts_ms=1862 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=13, denominator=13, ratio=1.0) reason=None
+E   AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1375 end_pts_ms=1917 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=7, denominator=7, ratio=1.0) reason=None
+/src/tests/support/phases.py:19: AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1375 end_pts_ms=1917 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=7, denominator=7, ratio=1.0) reason=None
+E   AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1875 end_pts_ms=1917 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=1, denominator=1, ratio=1.0) reason=None
+/src/tests/support/phases.py:21: AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1875 end_pts_ms=1917 start_event='user_contact_mark' end_event='ankle_slowed' method='kick_leg_speed' method_version=0 validity='experimental_not_coach_validated' coverage=Coverage(numerator=1, denominator=1, ratio=1.0) reason=None
+E   AssertionError: assert {'no_person'} == {'multiple_people'}
+      
+      Extra items in the left set:
+      'no_person'
+      Extra items in the right set:
+      'multiple_people'
+      Use -v to get more diff
+/src/tests/unit/test_motion_input.py:30: AssertionError: assert {'no_person'} == {'multiple_people'}
+E   AssertionError: assert {'no_person'} == {'insufficient_coverage'}
+      
+      Extra items in the left set:
+      'no_person'
+      Extra items in the right set:
+      'insufficient_coverage'
+      Use -v to get more diff
+/src/tests/unit/test_motion_input.py:45: AssertionError: assert {'no_person'} == {'insufficient_coverage'}
+E   AssertionError: assert {'no_person'} == {'multiple_people'}
+      
+      Extra items in the left set:
+      'no_person'
+      Extra items in the right set:
+      'multiple_people'
+      Use -v to get more diff
+/src/tests/unit/test_motion_input.py:50: AssertionError: assert {'no_person'} == {'multiple_people'}
+E   AssertionError: assert {'no_person'} == {'insufficient_coverage'}
+      
+      Extra items in the left set:
+      'no_person'
+      Extra items in the right set:
+      'insufficient_coverage'
+      Use -v to get more diff
+/src/tests/unit/test_motion_input.py:64: AssertionError: assert {'no_person'} == {'insufficient_coverage'}
+E   AssertionError: assert {'no_person'} == {'multiple_people'}
+      
+      Extra items in the left set:
+      'no_person'
+      Extra items in the right set:
+      'multiple_people'
+      Use -v to get more diff
+/src/tests/unit/test_motion_input.py:64: AssertionError: assert {'no_person'} == {'multiple_people'}
+E   AssertionError: assert {'no_person'} == {'no_usable_timestamp'}
+      
+      Extra items in the left set:
+      'no_person'
+      Extra items in the right set:
+      'no_usable_timestamp'
+      Use -v to get more diff
+/src/tests/unit/test_motion_input.py:71: AssertionError: assert {'no_person'} == {'no_usable_timestamp'}
+E   AssertionError: assert {('measured',...6, 0.99), ...} == {('unknown', None, None)}
+      
+      Extra items in the left set:
+      ('measured', 180.0, 0.99)
+      ('measured', 95.002, 0.99)
+      ('measured', 176.0, 0.99)
+      ('measured', 0.0, 0.99)
+      ('measured', 170.003, 0.99)...
+      
+      ...Full output truncated, use '-vv' to show
+/src/tests/unit/test_motion_input.py:86: AssertionError: assert {('measured',...6, 0.99), ...} == {('unknown', None, None)}
+E   AssertionError: assert {'landmarks_unusable'} == {'multiple_people'}
+      
+      Extra items in the left set:
+      'landmarks_unusable'
+      Extra items in the right set:
+      'multiple_people'
+      Use -v to get more diff
+/src/tests/unit/test_motion_input.py:89: AssertionError: assert {'landmarks_unusable'} == {'multiple_people'}
+E   AssertionError: assert (None, None, 'no_kick_motion') == (None, None, ...tiple_people')
+      
+      At index 2 diff: 'no_kick_motion' != 'multiple_people'
+      Use -v to get more diff
+/src/tests/unit/test_motion_input.py:97: AssertionError: assert (None, None, 'no_kick_motion') == (None, None, ...tiple_people')
+E   AssertionError: assert ('right', 'us...t_foot', None) == ('right', 'us...tiple_people')
+      
+      At index 2 diff: None != 'multiple_people'
+      Use -v to get more diff
+/src/tests/unit/test_motion_input.py:103: AssertionError: assert ('right', 'us...t_foot', None) == ('right', 'us...tiple_people')
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_duration_limits.py:72: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_duration_limits.py:72: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_duration_limits.py:72: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_duration_limits.py:72: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_duration_limits.py:55: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_duration_limits.py:55: Failed: DID NOT RAISE InputError
+E   app.modules.pose.ports.InputError: clip_too_long: over 60 seconds
+/src/app/modules/pose/adapters/pyav_source.py:96: app.modules.pose.ports.InputError: clip_too_long: over 60 seconds
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_duration_limits.py:55: Failed: DID NOT RAISE InputError
+E   AssertionError: the declared length must be read through declared_duration_ms
+    assert []
+/src/tests/unit/test_duration_limits.py:123: AssertionError: the declared length must be read through declared_duration_ms
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_duration_limits.py:55: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_duration_limits.py:55: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_duration_limits.py:146: Failed: DID NOT RAISE InputError
+E   AttributeError: module 'app.modules.pose.adapters.pyav_source' has no attribute 'declared_duration_ms'
+/src/tests/unit/test_duration_limits.py:178: AttributeError: module 'app.modules.pose.adapters.pyav_source' has no attribute 'declared_duration_ms'
+E   assert 6006.0 <= (6 * 1000)
+----------------------------------------------------------------------------------------- Captured stdout call -----------------------------------------------------------------------------------------
+loop.mp4: 180 frames, last at 5972 ms
+/src/tests/unit/test_cut_clip.py:29: assert 6006.0 <= (6 * 1000)
+E   assert 12011.3125 <= (12 * 1000)
+----------------------------------------------------------------------------------------- Captured stdout call -----------------------------------------------------------------------------------------
+loop.mp4: 360 frames, last at 11978 ms
+/src/tests/unit/test_cut_clip.py:29: assert 12011.3125 <= (12 * 1000)
+E   assert 60023.3125 <= (60 * 1000)
+----------------------------------------------------------------------------------------- Captured stdout call -----------------------------------------------------------------------------------------
+loop.mp4: 1799 frames, last at 59990 ms
+/src/tests/unit/test_cut_clip.py:29: assert 60023.3125 <= (60 * 1000)
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   AssertionError: assert 'accept' == 'refuse'
+      
+      - refuse
+      + accept
+/src/tests/unit/test_manifest_contract.py:56: AssertionError: assert 'accept' == 'refuse'
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_manifest_contract.py:63: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_manifest_contract.py:63: Failed: DID NOT RAISE InputError
+E   Failed: DID NOT RAISE InputError
+/src/tests/unit/test_manifest_contract.py:63: Failed: DID NOT RAISE InputError
+======================================================================================= short test summary info ========================================================================================
+FAILED tests/unit/test_analysis_files.py::test_the_example_manifest_does_not_fit_another_video[59000] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_the_example_manifest_does_not_fit_another_video[60400] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_facts_that_do_not_match_the_file_are_refused_before_inference[size] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_facts_that_do_not_match_the_file_are_refused_before_inference[duration] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_facts_that_do_not_match_the_file_are_refused_before_inference[width] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_facts_that_do_not_match_the_file_are_refused_before_inference[rotation] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_facts_that_do_not_match_the_file_are_refused_before_inference[container] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_facts_that_do_not_match_the_file_are_refused_before_inference[codec] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_facts_that_do_not_match_the_file_are_refused_before_inference[second_clip] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_swapped_files_are_refused - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_one_file_for_two_different_clips_is_a_mapping_error - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_an_extra_file_is_refused - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_the_duration_may_differ_only_by_rounding[101-False] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_the_duration_may_differ_only_by_rounding[-101-False] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_a_file_replaced_after_the_check_is_refused - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_files.py::test_a_contact_mark_for_a_clip_that_does_not_exist_is_refused - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_analysis_cancellation.py::test_cancelling_during_the_motion_of_a_clip_returns_nothing[reference] - Failed: DID NOT RAISE AnalysisCancelled
+FAILED tests/unit/test_analysis_cancellation.py::test_cancelling_after_the_last_motion_returns_nothing - Failed: DID NOT RAISE AnalysisCancelled
+FAILED tests/unit/test_analysis_cancellation.py::test_a_cancellation_that_was_seen_is_final - Failed: DID NOT RAISE AnalysisCancelled
+FAILED tests/unit/test_analysis_cancellation.py::test_the_tool_writes_nothing_when_cancelled_after_the_analysis - AssertionError: assert 0 == 130
+FAILED tests/unit/test_analysis_cancellation.py::test_a_cancel_while_the_images_are_drawn_writes_nothing - AssertionError: assert 0 == 130
+FAILED tests/unit/test_analysis_cancellation.py::test_the_tool_handles_termination_too - assert False
+FAILED tests/unit/test_motion_contact.py::test_no_contact_mark_makes_the_phases_overlap[1200] - AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=120...
+FAILED tests/unit/test_motion_contact.py::test_no_contact_mark_makes_the_phases_overlap[1350] - AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=135...
+FAILED tests/unit/test_motion_contact.py::test_no_contact_mark_makes_the_phases_overlap[1450] - AssertionError: phase_id='swing' clip_id='clip-synthetic' status='observed' start_pts_ms=1433 end_pts...
+FAILED tests/unit/test_motion_contact.py::test_a_mark_before_the_backswing_ends_conflicts[1200] - AssertionError: PhaseInterval(phase_id='follow_through', clip_id='clip-synthetic', status='observed...
+FAILED tests/unit/test_motion_contact.py::test_a_mark_before_the_backswing_ends_conflicts[1350] - AssertionError: PhaseInterval(phase_id='follow_through', clip_id='clip-synthetic', status='observed...
+FAILED tests/unit/test_motion_contact.py::test_a_mark_before_the_backswing_ends_conflicts[1433] - AssertionError: PhaseInterval(phase_id='follow_through', clip_id='clip-synthetic', status='observed...
+FAILED tests/unit/test_motion_contact.py::test_a_mark_after_the_foot_has_settled_conflicts[1867] - AssertionError: PhaseInterval(phase_id='swing', clip_id='clip-synthetic', status='observed', start...
+FAILED tests/unit/test_motion_contact.py::test_a_mark_after_the_foot_has_settled_conflicts[1900] - AssertionError: PhaseInterval(phase_id='swing', clip_id='clip-synthetic', status='observed', start...
+FAILED tests/unit/test_motion_contact.py::test_a_mark_after_the_foot_has_settled_conflicts[2000] - AssertionError: PhaseInterval(phase_id='swing', clip_id='clip-synthetic', status='observed', start...
+FAILED tests/unit/test_motion_contact.py::test_a_swing_of_one_frame_is_not_observed - AssertionError: PhaseInterval(phase_id='swing', clip_id='clip-synthetic', status='observed', start_pts_ms=1433,...
+FAILED tests/unit/test_motion_contact.py::test_an_unknown_phase_gets_no_angles - AssertionError: assert {None, 'appro...'preparation'} <= {None, 'appro...'preparation'}
+FAILED tests/unit/test_motion_contact.py::test_a_result_with_overlapping_phases_cannot_be_built - Failed: DID NOT RAISE ValidationError
+FAILED tests/unit/test_motion_contact.py::test_every_kind_of_clip_keeps_the_invariant[0.45-vfr] - AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1...
+FAILED tests/unit/test_motion_contact.py::test_every_kind_of_clip_keeps_the_invariant[0.45-12fps] - AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms...
+FAILED tests/unit/test_motion_contact.py::test_every_kind_of_clip_keeps_the_invariant[0.55-vfr] - AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms=1...
+FAILED tests/unit/test_motion_contact.py::test_every_kind_of_clip_keeps_the_invariant[0.55-12fps] - AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms...
+FAILED tests/unit/test_motion_contact.py::test_every_kind_of_clip_keeps_the_invariant[0.75-12fps] - AssertionError: phase_id='follow_through' clip_id='clip-synthetic' status='observed' start_pts_ms...
+FAILED tests/unit/test_motion_input.py::test_two_people_in_every_frame_are_several_people_not_nobody - AssertionError: assert {'no_person'} == {'multiple_people'}
+FAILED tests/unit/test_motion_input.py::test_few_crowded_frames_and_otherwise_nobody_is_too_little - AssertionError: assert {'no_person'} == {'insufficient_coverage'}
+FAILED tests/unit/test_motion_input.py::test_many_crowded_frames_among_empty_ones_are_several_people - AssertionError: assert {'no_person'} == {'multiple_people'}
+FAILED tests/unit/test_motion_input.py::test_the_threshold_without_any_single_person_frame[6-insufficient_coverage] - AssertionError: assert {'no_person'} == {'insufficient_coverage'}
+FAILED tests/unit/test_motion_input.py::test_the_threshold_without_any_single_person_frame[7-multiple_people] - AssertionError: assert {'no_person'} == {'multiple_people'}
+FAILED tests/unit/test_motion_input.py::test_frames_without_a_usable_time_are_said_so - AssertionError: assert {'no_person'} == {'no_usable_timestamp'}
+FAILED tests/unit/test_motion_input.py::test_a_refused_input_reports_no_measurement[0.2] - AssertionError: assert {('measured',...6, 0.99), ...} == {('unknown', None, None)}
+FAILED tests/unit/test_motion_input.py::test_a_refused_input_reports_no_measurement[1.0] - AssertionError: assert {'landmarks_unusable'} == {'multiple_people'}
+FAILED tests/unit/test_motion_input.py::test_an_inferred_side_of_a_refused_input_names_the_input_problem - AssertionError: assert (None, None, 'no_kick_motion') == (None, None, ...tiple_people')
+FAILED tests/unit/test_motion_input.py::test_the_users_foot_is_kept_for_a_refused_input_but_not_segmented - AssertionError: assert ('right', 'us...t_foot', None) == ('right', 'us...tiple_people')
+FAILED tests/unit/test_duration_limits.py::test_over_the_limit_is_refused_before_any_model[60001] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_duration_limits.py::test_over_the_limit_is_refused_before_any_model[60027] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_duration_limits.py::test_over_the_limit_is_refused_before_any_model[60400] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_duration_limits.py::test_over_the_limit_is_refused_before_any_model[60500] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_duration_limits.py::test_the_length_counts_from_the_first_frame[60001-False] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_duration_limits.py::test_uneven_frame_times_are_measured_the_same[60001-False] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_duration_limits.py::test_a_longer_sound_track_does_not_make_the_video_longer - app.modules.pose.ports.InputError: clip_too_long: over 60 seconds
+FAILED tests/unit/test_duration_limits.py::test_a_short_sound_track_does_not_hide_a_long_video - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_duration_limits.py::test_without_a_declared_length_the_frames_decide[60000-True] - AssertionError: the declared length must be read through declared_duration_ms
+FAILED tests/unit/test_duration_limits.py::test_without_a_declared_length_the_frames_decide[60001-False] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_duration_limits.py::test_no_length_at_all_is_not_a_valid_duration - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_duration_limits.py::test_a_frame_starting_at_the_limit_is_refused[60000-False] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_duration_limits.py::test_the_declared_length_is_exact - AttributeError: module 'app.modules.pose.adapters.pyav_source' has no attribute 'declared_duration_ms'
+FAILED tests/unit/test_cut_clip.py::test_a_looped_segment_is_no_longer_than_asked[6] - assert 6006.0 <= (6 * 1000)
+FAILED tests/unit/test_cut_clip.py::test_a_looped_segment_is_no_longer_than_asked[12] - assert 12011.3125 <= (12 * 1000)
+FAILED tests/unit/test_cut_clip.py::test_a_looped_segment_is_no_longer_than_asked[60] - assert 60023.3125 <= (60 * 1000)
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[schema_version true] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[schema_version 1.0] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[cloud_processing 0] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[consent time without Z] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[consent time with an offset] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[consent time with 7 fraction digits] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[rights time with an offset] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[no created_at] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[created_at as a number] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[session_id with a newline] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[duration 60000 ms without its flag] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[duration 9000 ms without its flag] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[negative frame rate] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[frame rate zero] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[frame rate true] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[unknown frame rate without its flag] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[bit depth zero] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[has_audio_track as text] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[decode support unknown without its flag] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[another metadata source] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[no metadata_source] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[brightness out of range] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[brightness by another method] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[dark clip without the measured flag] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[lighting no without its flag] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[a flag the facts do not support] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[a relabelled flag] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[a repeated flag] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[quality flags missing] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[two session flags] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[a clip flag at session level] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_the_shared_cases[session flags missing] - AssertionError: assert 'accept' == 'refuse'
+FAILED tests/unit/test_manifest_contract.py::test_numbers_that_json_cannot_hold_are_refused[NaN] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_manifest_contract.py::test_numbers_that_json_cannot_hold_are_refused[Infinity] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_manifest_contract.py::test_numbers_that_json_cannot_hold_are_refused[-Infinity] - Failed: DID NOT RAISE InputError
+100 failed, 151 passed in 27.31s

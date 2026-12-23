@@ -1,0 +1,22 @@
+# Android spike at c8ff106 (baseline extractor) with the new shared clips, emulator API 37 x86_64, network off. Model: Lite.
+{
+  "bad_decode_failed__cut_off.mp4": "expected decode_failed, got accepted frames=1 duration=0",
+  "bad_file_empty__empty.mp4": "expected file_empty, got file_empty",
+  "bad_no_video_track__audio_only.mp4": "expected no_video_track, got no_video_track",
+  "bad_not_a_video__text.mp4": "expected not_a_video, got not_a_video",
+  "bad_not_a_video__without_index.mp4": "expected not_a_video, got not_a_video",
+  "bad_unsupported_container__3gp.mp4": "expected unsupported_container, got unsupported_container",
+  "bad_unsupported_container__avi.mp4": "expected unsupported_container, got not_a_video",
+  "limit_clip_too_long__fragmented_61000ms.mp4": "expected clip_too_long, got accepted frames=61 duration=60000",
+  "limit_clip_too_long__track_60001ms.mp4": "expected clip_too_long, got accepted frames=3 duration=59000",
+  "limit_clip_too_long__track_60027ms.mp4": "expected clip_too_long, got accepted frames=3 duration=59000",
+  "limit_clip_too_long__track_60400ms.mp4": "expected clip_too_long, got accepted frames=3 duration=59000",
+  "limit_clip_too_long__track_61000ms.mp4": "expected clip_too_long, got clip_too_long",
+  "limit_ok__first_frame_at_5000ms.mp4": "expected accepted, got clip_too_long",
+  "limit_ok__fragmented_3000ms.mp4": "expected accepted, got accepted frames=30 duration=2900",
+  "limit_ok__sound_longer_than_video.mp4": "expected accepted, got accepted frames=3 duration=59000",
+  "limit_ok__track_1ms.mp4": "expected accepted, got accepted frames=1 duration=0",
+  "limit_ok__track_59999ms.mp4": "expected accepted, got accepted frames=3 duration=59000",
+  "limit_ok__track_60000ms.mp4": "expected accepted, got accepted frames=3 duration=59000",
+  "limit_ok__uneven_frame_times.mp4": "expected accepted, got accepted frames=8 duration=59950"
+}

@@ -3,8 +3,9 @@
     python scripts/prepare_pose_fixtures.py [--image arty-test-check:local] [--only FILE]
 
 Sources and licences are listed in tests/fixtures/pose/sources.json. Output goes to
-tests/fixtures/pose/generated/ (git-ignored). Cutting runs in the test image with no network.
-Standard library only on the host.
+tests/fixtures/pose/generated/ (git-ignored), each clip with <name>.facts.json: what a decoder reads
+back (frames, lengths, size, SHA-256). A looped clip longer than asked is an error. Cutting runs in
+the test image with no network. Standard library only on the host.
 """
 
 import argparse
@@ -75,7 +76,15 @@ def main() -> int:
                 command += [flag, str(clip[key])]
         if clip.get("hevc_10bit"):
             command.append("--hevc-10bit")
-        subprocess.run(command, check=True)
+        output = subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True).stdout
+        facts = json.loads(output.strip().splitlines()[-1])
+        record = generated / f"{Path(clip['file']).stem}.facts.json"
+        record.write_text(json.dumps(facts, indent=1) + "\n", encoding="utf-8")
+        frames, end, digest = facts["frames"], facts["end_ms"], facts["sha256"][:12]
+        print(f"{clip['file']}: {frames} frames, {end} ms, {digest}")
+        limit = clip.get("repeat_to_s")
+        if limit is not None and max(facts["end_ms"], facts["track_ms"]) > float(limit) * 1000:
+            raise SystemExit(f"{clip['file']} is longer than the {limit} s asked for")
     return 0
 
 

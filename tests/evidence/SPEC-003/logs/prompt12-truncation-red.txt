@@ -1,0 +1,14 @@
+# Prompt 12, truncated files: run before the fix (new tests, unchanged decoder)
+>       assert _code(tmp_path / "cut.mp4") == "decode_failed"
+E       Failed: DID NOT RAISE InputError
+>       assert _code(tmp_path / "cut.mp4") == "decode_failed"
+E       Failed: DID NOT RAISE InputError
+_______________________________________________________________ test_the_bad_files_the_device_spike_runs[bad_decode_failed__cut_off.mp4] _______________________________________________________________
+name = 'bad_decode_failed__cut_off.mp4'
+            "bad_decode_failed__cut_off.mp4",
+path = PosixPath('/tmp/pytest-of-root/pytest-0/shared0/bad_decode_failed__cut_off.mp4'), code = 'decode_failed'
+E       Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_pyav_source.py::test_a_cut_off_file_is_never_a_shorter_clip[80] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_pyav_source.py::test_a_cut_off_file_is_never_a_shorter_clip[95] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_duration_limits.py::test_the_bad_files_the_device_spike_runs[bad_decode_failed__cut_off.mp4] - Failed: DID NOT RAISE InputError
+3 failed, 10 passed, 63 deselected in 2.66s

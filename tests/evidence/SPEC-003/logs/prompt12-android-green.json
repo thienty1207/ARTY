@@ -1,0 +1,47 @@
+{
+ "note": "Android spike after the Prompt 12 fixes, emulator API 37 x86_64, network off; am instrument: OK (8 tests).",
+ "limits": {
+  "limit_clip_too_long__fragmented_61000ms.mp4": "clip_too_long",
+  "limit_clip_too_long__track_60001ms.mp4": "clip_too_long",
+  "limit_clip_too_long__track_60027ms.mp4": "clip_too_long",
+  "limit_clip_too_long__track_60400ms.mp4": "clip_too_long",
+  "limit_clip_too_long__track_61000ms.mp4": "clip_too_long",
+  "limit_ok__first_frame_at_5000ms.mp4": "accepted",
+  "limit_ok__fragmented_3000ms.mp4": "accepted",
+  "limit_ok__sound_longer_than_video.mp4": "accepted",
+  "limit_ok__track_1ms.mp4": "accepted",
+  "limit_ok__track_59999ms.mp4": "accepted",
+  "limit_ok__track_60000ms.mp4": "accepted",
+  "limit_ok__uneven_frame_times.mp4": "accepted"
+ },
+ "size_bytes": {
+  "99999999": "accepted",
+  "100000000": "accepted",
+  "100000001": "file_too_large"
+ },
+ "bad_inputs": {
+  "bad_decode_failed__cut_off.mp4": "decode_failed",
+  "bad_decode_failed__hevc10_main10.mp4": "decode_failed",
+  "bad_file_empty__empty.mp4": "file_empty",
+  "bad_no_video_track__audio_only.mp4": "no_video_track",
+  "bad_not_a_video__text.mp4": "not_a_video",
+  "bad_not_a_video__without_index.mp4": "not_a_video",
+  "bad_unsupported_container__3gp.mp4": "unsupported_container",
+  "bad_unsupported_container__avi.mp4": "unsupported_container"
+ },
+ "cancel_stages": {
+  "open": "cancelled after 1 stage(s)",
+  "model_init": "cancelled after 2 stage(s)",
+  "model_ready": "cancelled after 3 stage(s)",
+  "inference": "cancelled after 4 stage(s)",
+  "inferred": "cancelled after 5 stage(s)",
+  "publish": "cancelled after 134 stage(s)"
+ },
+ "broken_models": {
+  "model_checksum_mismatch": "4 times",
+  "model_size_mismatch": "4 times",
+  "model_missing": "4 times",
+  "model_load_failed": "4 times"
+ },
+ "lifecycle": "cancel@5 ok, timeout ok, unknown model ok, 8 aborts then run ok"
+}

@@ -4,15 +4,18 @@
         [--drop-every 3] [--rotate-metadata 90] [--hevc-10bit]
 
 For preparing licensed test fixtures. Frames keep their real spacing (milliseconds); a repeated
-segment starts one frame interval after the previous copy. ``--drop-every`` removes frames but
+segment starts one frame interval after the previous copy and stops with the last frame that ends
+within ``--repeat-to``, so the video is never longer than asked. ``--drop-every`` removes frames but
 keeps the times of the rest (variable frame rate). ``--rotate-metadata`` stores the picture turned
 and marks it to be turned back, as phones do. ``--hevc-10bit`` writes HEVC Main 10, the depth
 some phones record. Needs the ``worker`` extra.
 """
 
 import argparse
+import hashlib
 import importlib
 import itertools
+import json
 import statistics
 import sys
 from collections.abc import Sequence
@@ -42,20 +45,25 @@ def read_segment(av: Any, path: Path, start: float, end: float) -> list[tuple[in
     return [(at - first, image) for at, image in frames]
 
 
-def timeline(times: Sequence[int], repeat_to_ms: int | None) -> list[tuple[int, int]]:
-    """(presentation ms, source index) of every output frame."""
+def timeline(times: Sequence[int], repeat_to_ms: int | None) -> list[tuple[int, int, int]]:
+    """(presentation ms, source index, shown for ms) of every output frame.
+
+    A repetition includes a frame only when it ends by ``repeat_to_ms``.
+    """
     steps = [b - a for a, b in itertools.pairwise(times)]
-    period = times[-1] + (round(statistics.median(steps)) if steps else 40)
+    step = round(statistics.median(steps)) if steps else 40
+    lengths = [*steps, step]
     if repeat_to_ms is None:
-        return [(at, i) for i, at in enumerate(times)]
-    result: list[tuple[int, int]] = []
+        return [(at, i, lengths[i]) for i, at in enumerate(times)]
+    period = times[-1] + step
+    result: list[tuple[int, int, int]] = []
     copy = 0
     while True:
         for i, at in enumerate(times):
             moment = copy * period + at
-            if moment >= repeat_to_ms:
+            if moment + lengths[i] > repeat_to_ms:
                 return result
-            result.append((moment, i))
+            result.append((moment, i, lengths[i]))
         copy += 1
 
 
@@ -63,10 +71,13 @@ def write(
     av: Any,
     path: Path,
     frames: list[tuple[int, Any]],
-    plan: list[tuple[int, int]],
+    plan: list[tuple[int, int, int]],
     rotate: int = 0,
     ten_bit: bool = False,
+    exact_end: bool = False,
 ) -> None:
+    """``exact_end`` writes each frame's duration (without reordering), so the track ends with the
+    last frame; other clips are encoded as before."""
     np: Any = importlib.import_module("numpy")
     if rotate:  # stored turned counter-clockwise; the player turns it back clockwise
         frames = [(at, np.ascontiguousarray(np.rot90(image, rotate // 90))) for at, image in frames]
@@ -78,17 +89,61 @@ def write(
         context.pix_fmt = "yuv420p10le" if ten_bit else "yuv420p"
         context.time_base = Fraction(1, 1000)
         context.options = {"preset": "veryfast", "crf": "18"}
+        if exact_end:
+            context.options |= {"bf": "0"}
         if ten_bit:
             context.options |= {"x265-params": "log-level=none:profile=main10"}
         if rotate:
             stream.set_display_rotation(-rotate)
-        for moment, index in plan:
+        lengths = {moment: length for moment, _index, length in plan}
+
+        def mux(packets: list[Any]) -> None:
+            for packet in packets:
+                if exact_end:
+                    moment = round(packet.pts * packet.time_base * 1000)
+                    packet.duration = round(lengths[moment] / (packet.time_base * 1000))
+                output.mux(packet)
+
+        for moment, index, _length in plan:
             image = frames[index][1][: context.height, : context.width]
             frame = av.VideoFrame.from_ndarray(image, format="rgb24")
             frame = frame.reformat(format=context.pix_fmt)
             frame.pts, frame.time_base = moment, Fraction(1, 1000)
-            output.mux(stream.encode(frame))
-        output.mux(stream.encode())
+            mux(stream.encode(frame))
+        mux(stream.encode())
+
+
+def measure(av: Any, path: Path) -> dict[str, Any]:
+    """What a decoder reads back from a written clip: the numbers a benchmark relies on."""
+    with av.open(str(path), options={"protocol_whitelist": "file"}) as container:
+        stream = container.streams.video[0]
+        base = stream.time_base
+        times: list[float] = []
+        ends: list[float] = []
+        turned = 0
+        for frame in container.decode(stream):
+            at = float(frame.pts * base * 1000)
+            times.append(at)
+            ends.append(at + float((frame.duration or 0) * base * 1000))
+            turned = (-(frame.rotation or 0)) % 360
+        length = None if stream.duration is None else float(stream.duration * base * 1000)
+        codec = stream.codec_context
+        facts: dict[str, Any] = {
+            "frames": len(times),
+            "track_ms": None if length is None else round(length, 3),
+            "end_ms": round(max(ends) - times[0], 3),
+            "first_pts_ms": round(times[0], 3),
+            "last_pts_ms": round(times[-1], 3),
+            "mean_fps": None
+            if len(times) < 2
+            else round((len(times) - 1) * 1000 / (times[-1] - times[0]), 3),
+            "coded_width": codec.width,
+            "coded_height": codec.height,
+            "rotation_degrees": turned,
+            "codec": codec.name,
+        }
+    data = path.read_bytes()
+    return facts | {"size_bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -113,8 +168,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     repeat_to_ms = None if args.repeat_to is None else round(args.repeat_to * 1000)
     plan = timeline([at for at, _ in frames], repeat_to_ms)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    write(av, args.output, frames, plan, args.rotate_metadata, args.hevc_10bit)
-    print(f"{args.output.name}: {len(plan)} frames, last at {plan[-1][0]} ms")
+    write(
+        av,
+        args.output,
+        frames,
+        plan,
+        args.rotate_metadata,
+        args.hevc_10bit,
+        exact_end=repeat_to_ms is not None,
+    )
+    # The last line is the machine-readable record that scripts/prepare_pose_fixtures.py keeps.
+    print(json.dumps({"file": args.output.name, **measure(av, args.output)}))
     return 0
 
 

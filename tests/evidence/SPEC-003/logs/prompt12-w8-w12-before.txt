@@ -1,0 +1,30 @@
+== W8 manifest describes 28428 bytes, 12000 ms, display 360x640
+   file is 1966331 bytes, 60400 ms, 64x64
+   expected: refused before inference
+   actual  : ACCEPTED: personal 604 frames, reference 604 frames
+   personal_video.metadata.frame_rate_fps=-1: expected refused, actual ACCEPTED
+   personal_video.metadata.bit_depth=0: expected refused, actual ACCEPTED
+   processing_consent.cloud_processing=0: expected refused, actual ACCEPTED
+   processing_consent.granted_at='2026-12-18T09:00:00': expected refused, actual ACCEPTED
+   personal_video.rights_acknowledged_at='2026-12-18T16:00:00+07:00': expected refused, actual ACCEPTED
+   schema_version=True: expected refused, actual ACCEPTED
+   session_id='abc\n': expected refused, actual ACCEPTED
+   personal_video.quality_flags=[{'code': 'low_light_reported', 'severity': 'warning', 'source': 'user_reported'}]: expected refused, actual ACCEPTED
+== W9 cancel while the reference clip's motion is computed
+   expected: AnalysisCancelled, no result
+   actual  : RETURNED 2 clips although cancelled=True
+== W10 synthetic.kick, right foot, contact mark
+   mark 1200: OVERLAP | approach 33-1067 | preparation 1067-1433 | swing contact_mark_conflicts_with_motion | follow_through 1200-1867
+   mark 1350: OVERLAP | approach 33-1067 | preparation 1067-1433 | swing contact_mark_conflicts_with_motion | follow_through 1350-1867
+   mark 1600: ordered | approach 33-1067 | preparation 1067-1433 | swing 1433-1600 | follow_through 1600-1867
+   mark 1900: ordered | approach 33-1067 | preparation 1067-1433 | swing 1433-1900 | follow_through contact_mark_conflicts_with_motion
+== W11 two people in 100% of frames
+   coverage: {'frames_decoded': 78, 'frames_with_one_pose': 0, 'frames_no_pose': 0, 'frames_multiple_people': 78}
+   expected phase reason multiple_people, actual {'no_person'}
+   without a dominant foot the side reason is no_kick_motion
+== W12 duration hard limit 60 000 ms
+   file 60001 ms: expected clip_too_long, actual ACCEPTED 600 frames, last pts 59900
+   file 60027 ms: expected clip_too_long, actual ACCEPTED 600 frames, last pts 59900
+   file 60400 ms: expected clip_too_long, actual ACCEPTED 604 frames, last pts 60300
+   file 60500 ms: expected clip_too_long, actual ACCEPTED 605 frames, last pts 60400
+   file 61000 ms: expected clip_too_long, actual refused: clip_too_long: over 60 seconds

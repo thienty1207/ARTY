@@ -1,0 +1,35 @@
+"""The fixture cutter: a repeated segment must end within the asked length (W12 fixtures)."""
+
+import importlib
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+pytest.importorskip("av")
+pytest.importorskip("numpy")
+
+from app.tools import cut_clip
+
+from tests.support.media import video
+
+
+def _track_ms(path: Path) -> float:
+    av: Any = importlib.import_module("av")
+    with av.open(str(path)) as container:
+        stream = container.streams.video[0]
+        return float(stream.duration * stream.time_base * 1000)
+
+
+@pytest.mark.parametrize("seconds", [6, 12, 60])
+def test_a_looped_segment_is_no_longer_than_asked(tmp_path: Path, seconds: int) -> None:
+    ticks = [round(i * 1001 / 30) for i in range(96)]  # 29.97 fps, 3.2 s
+    source = video(tmp_path / "source.mp4", 3_203, ticks=ticks)
+    out = tmp_path / "loop.mp4"
+    assert cut_clip.main([str(source), str(out), "--end", "3.2", "--repeat-to", str(seconds)]) == 0
+    length = _track_ms(out)
+    assert seconds * 1000 - 40 < length <= seconds * 1000
+    av: Any = importlib.import_module("av")
+    facts = cut_clip.measure(av, out)
+    assert facts["end_ms"] <= seconds * 1000
+    assert abs(facts["end_ms"] - length) < 1

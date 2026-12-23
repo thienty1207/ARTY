@@ -1,0 +1,517 @@
+{
+ "note": "The same files read by Android (MediaExtractor, MediaMetadataRetriever) and PyAV 19.1.0; duration difference is |Android track - PyAV track|, or with PyAV's start added when smaller.",
+ "largest_duration_difference_ms": 0.688,
+ "files": {
+  "bad_decode_failed__cut_off.mp4": {
+   "android": {
+    "size_bytes": 1600,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 2000000,
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 2000,
+    "rotation_degrees": 0,
+    "frame_count": 20
+   },
+   "pyav": {
+    "size_bytes": 1600,
+    "track_ms": 2000.0,
+    "start_ms": 0.0,
+    "container_ms": 2000.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   },
+   "duration_difference_ms": 0.0
+  },
+  "bad_decode_failed__hevc10_main10.mp4": {
+   "android": {
+    "size_bytes": 3833876,
+    "first_sample_time_us": 0,
+    "video_mime": "video/hevc",
+    "track_duration_us": 3234000,
+    "width": 1280,
+    "height": 720,
+    "container_duration_ms": 3234,
+    "rotation_degrees": 0,
+    "frame_count": 97
+   },
+   "pyav": {
+    "size_bytes": 3833876,
+    "track_ms": 3233.3125,
+    "start_ms": 0.0,
+    "container_ms": 3233.313,
+    "rotation": 0,
+    "width": 1280,
+    "height": 720
+   },
+   "duration_difference_ms": 0.688
+  },
+  "bad_file_empty__empty.mp4": {
+   "android": {
+    "size_bytes": 0,
+    "extractor_error": "IOException",
+    "retriever_error": "RuntimeException"
+   },
+   "pyav": {
+    "size_bytes": 0,
+    "error": "InvalidDataError"
+   }
+  },
+  "bad_no_video_track__audio_only.mp4": {
+   "android": {
+    "size_bytes": 1006,
+    "container_duration_ms": 2048
+   },
+   "pyav": {
+    "size_bytes": 1006,
+    "error": "IndexError"
+   }
+  },
+  "bad_not_a_video__text.mp4": {
+   "android": {
+    "size_bytes": 19,
+    "extractor_error": "IOException",
+    "retriever_error": "RuntimeException"
+   },
+   "pyav": {
+    "size_bytes": 19,
+    "error": "InvalidDataError"
+   }
+  },
+  "bad_not_a_video__without_index.mp4": {
+   "android": {
+    "size_bytes": 600
+   },
+   "pyav": {
+    "size_bytes": 600,
+    "error": "InvalidDataError"
+   }
+  },
+  "bad_unsupported_container__3gp.mp4": {
+   "android": {
+    "size_bytes": 1882,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 2000000,
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 2000,
+    "rotation_degrees": 0,
+    "frame_count": 20
+   },
+   "pyav": {
+    "size_bytes": 1882,
+    "track_ms": 2000.0,
+    "start_ms": 0.0,
+    "container_ms": 2000.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   },
+   "duration_difference_ms": 0.0
+  },
+  "bad_unsupported_container__avi.mp4": {
+   "android": {
+    "size_bytes": 54798,
+    "extractor_error": "IOException",
+    "retriever_error": "RuntimeException"
+   },
+   "pyav": {
+    "size_bytes": 54798,
+    "track_ms": 2000.0,
+    "start_ms": 0.0,
+    "container_ms": 2000.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   }
+  },
+  "limit_clip_too_long__fragmented_61000ms.mp4": {
+   "android": {
+    "size_bytes": 3170,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 0,
+    "rotation_degrees": 0
+   },
+   "pyav": {
+    "size_bytes": 3170,
+    "track_ms": 61000.0,
+    "start_ms": 0.0,
+    "container_ms": 61000.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   }
+  },
+  "limit_clip_too_long__track_60001ms.mp4": {
+   "android": {
+    "size_bytes": 1579,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 60001000,
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 60001,
+    "rotation_degrees": 0,
+    "frame_count": 3
+   },
+   "pyav": {
+    "size_bytes": 1579,
+    "track_ms": 60001.0,
+    "start_ms": 0.0,
+    "container_ms": 60001.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   },
+   "duration_difference_ms": 0.0
+  },
+  "limit_clip_too_long__track_60027ms.mp4": {
+   "android": {
+    "size_bytes": 1579,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 60027000,
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 60027,
+    "rotation_degrees": 0,
+    "frame_count": 3
+   },
+   "pyav": {
+    "size_bytes": 1579,
+    "track_ms": 60027.0,
+    "start_ms": 0.0,
+    "container_ms": 60027.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   },
+   "duration_difference_ms": 0.0
+  },
+  "limit_clip_too_long__track_60400ms.mp4": {
+   "android": {
+    "size_bytes": 1579,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 60400000,
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 60400,
+    "rotation_degrees": 0,
+    "frame_count": 3
+   },
+   "pyav": {
+    "size_bytes": 1579,
+    "track_ms": 60400.0,
+    "start_ms": 0.0,
+    "container_ms": 60400.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   },
+   "duration_difference_ms": 0.0
+  },
+  "limit_clip_too_long__track_61000ms.mp4": {
+   "android": {
+    "size_bytes": 1579,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 61000000,
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 61000,
+    "rotation_degrees": 0,
+    "frame_count": 3
+   },
+   "pyav": {
+    "size_bytes": 1579,
+    "track_ms": 61000.0,
+    "start_ms": 0.0,
+    "container_ms": 61000.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   },
+   "duration_difference_ms": 0.0
+  },
+  "limit_ok__first_frame_at_5000ms.mp4": {
+   "android": {
+    "size_bytes": 1591,
+    "first_sample_time_us": 5000000,
+    "video_mime": "video/avc",
+    "track_duration_us": 64999000,
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 64999,
+    "rotation_degrees": 0,
+    "frame_count": 3
+   },
+   "pyav": {
+    "size_bytes": 1591,
+    "track_ms": 59999.0,
+    "start_ms": 5000.0,
+    "container_ms": 59999.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   },
+   "duration_difference_ms": 0.0
+  },
+  "limit_ok__fragmented_3000ms.mp4": {
+   "android": {
+    "size_bytes": 2359,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 0,
+    "rotation_degrees": 0
+   },
+   "pyav": {
+    "size_bytes": 2359,
+    "track_ms": 3000.0,
+    "start_ms": 0.0,
+    "container_ms": 3000.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   }
+  },
+  "limit_ok__sound_longer_than_video.mp4": {
+   "android": {
+    "size_bytes": 6946,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 59900000,
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 60544,
+    "rotation_degrees": 0,
+    "frame_count": 3
+   },
+   "pyav": {
+    "size_bytes": 6946,
+    "track_ms": 59900.0,
+    "start_ms": 0.0,
+    "container_ms": 60544.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   },
+   "duration_difference_ms": 0.0
+  },
+  "limit_ok__track_1ms.mp4": {
+   "android": {
+    "size_bytes": 1487,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 1000,
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 1,
+    "rotation_degrees": 0,
+    "frame_count": 1
+   },
+   "pyav": {
+    "size_bytes": 1487,
+    "track_ms": 1.0,
+    "start_ms": 0.0,
+    "container_ms": 1.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   },
+   "duration_difference_ms": 0.0
+  },
+  "limit_ok__track_59999ms.mp4": {
+   "android": {
+    "size_bytes": 1579,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 59999000,
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 59999,
+    "rotation_degrees": 0,
+    "frame_count": 3
+   },
+   "pyav": {
+    "size_bytes": 1579,
+    "track_ms": 59999.0,
+    "start_ms": 0.0,
+    "container_ms": 59999.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   },
+   "duration_difference_ms": 0.0
+  },
+  "limit_ok__track_60000ms.mp4": {
+   "android": {
+    "size_bytes": 1579,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 60000000,
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 60000,
+    "rotation_degrees": 0,
+    "frame_count": 3
+   },
+   "pyav": {
+    "size_bytes": 1579,
+    "track_ms": 60000.0,
+    "start_ms": 0.0,
+    "container_ms": 60000.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   },
+   "duration_difference_ms": 0.0
+  },
+  "limit_ok__uneven_frame_times.mp4": {
+   "android": {
+    "size_bytes": 1746,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 60000000,
+    "width": 128,
+    "height": 128,
+    "container_duration_ms": 60000,
+    "rotation_degrees": 0,
+    "frame_count": 8
+   },
+   "pyav": {
+    "size_bytes": 1746,
+    "track_ms": 60000.0,
+    "start_ms": 0.0,
+    "container_ms": 60000.0,
+    "rotation": 0,
+    "width": 128,
+    "height": 128
+   },
+   "duration_difference_ms": 0.0
+  },
+  "real_punt.mp4": {
+   "android": {
+    "size_bytes": 4190590,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 3234000,
+    "width": 1280,
+    "height": 720,
+    "container_duration_ms": 3234,
+    "rotation_degrees": 0,
+    "frame_count": 97
+   },
+   "pyav": {
+    "size_bytes": 4190590,
+    "track_ms": 3233.3125,
+    "start_ms": 0.0,
+    "container_ms": 3233.313,
+    "rotation": 0,
+    "width": 1280,
+    "height": 720
+   },
+   "duration_difference_ms": 0.688
+  },
+  "real_punt_rotated.mp4": {
+   "android": {
+    "size_bytes": 4262693,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 3234000,
+    "width": 720,
+    "height": 1280,
+    "container_duration_ms": 3234,
+    "rotation_degrees": 90,
+    "frame_count": 97
+   },
+   "pyav": {
+    "size_bytes": 4262693,
+    "track_ms": 3233.3125,
+    "start_ms": 0.0,
+    "container_ms": 3233.313,
+    "rotation": 90,
+    "width": 720,
+    "height": 1280
+   },
+   "duration_difference_ms": 0.688
+  },
+  "real_punt_vfr.mp4": {
+   "android": {
+    "size_bytes": 3494750,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 3234000,
+    "width": 1280,
+    "height": 720,
+    "container_duration_ms": 3234,
+    "rotation_degrees": 0,
+    "frame_count": 65
+   },
+   "pyav": {
+    "size_bytes": 3494750,
+    "track_ms": 3233.3125,
+    "start_ms": 0.0,
+    "container_ms": 3233.313,
+    "rotation": 0,
+    "width": 1280,
+    "height": 720
+   },
+   "duration_difference_ms": 0.688
+  },
+  "real_single_kick.mp4": {
+   "android": {
+    "size_bytes": 1195736,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 601000,
+    "width": 1080,
+    "height": 1920,
+    "container_duration_ms": 601,
+    "rotation_degrees": 0,
+    "frame_count": 18
+   },
+   "pyav": {
+    "size_bytes": 1195736,
+    "track_ms": 600.3125,
+    "start_ms": 0.0,
+    "container_ms": 600.313,
+    "rotation": 0,
+    "width": 1080,
+    "height": 1920
+   },
+   "duration_difference_ms": 0.688
+  },
+  "real_two_people.mp4": {
+   "android": {
+    "size_bytes": 1473537,
+    "first_sample_time_us": 0,
+    "video_mime": "video/avc",
+    "track_duration_us": 601000,
+    "width": 1080,
+    "height": 1920,
+    "container_duration_ms": 601,
+    "rotation_degrees": 0,
+    "frame_count": 18
+   },
+   "pyav": {
+    "size_bytes": 1473537,
+    "track_ms": 600.3125,
+    "start_ms": 0.0,
+    "container_ms": 600.313,
+    "rotation": 0,
+    "width": 1080,
+    "height": 1920
+   },
+   "duration_difference_ms": 0.688
+  }
+ }
+}
