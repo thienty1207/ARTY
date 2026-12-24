@@ -6,16 +6,16 @@ from typing import Any
 
 import pytest
 from app.modules.analysis.result import ClipAnalysis
-from app.modules.analysis.session import ClipTimes
 from app.modules.pose.extract import StageTimes
-from app.tools.pose_spike import _timing_row  # pyright: ignore[reportPrivateUsage]
 
 from tests.support.pose_synthetic import clip, kick
 
 
 def _row(each: list[float]) -> dict[str, Any]:
-    pytest.importorskip("numpy")
+    pytest.importorskip("numpy")  # the engine needs it; the host CI job has none
+    from app.modules.analysis.session import ClipTimes
     from app.modules.motion.analyze import analyze_clip
+    from app.tools.pose_spike import _timing_row  # pyright: ignore[reportPrivateUsage]
 
     sequence = clip(kick, seconds=0.5)
     analysis = ClipAnalysis(pose=sequence, motion=analyze_clip(sequence, dominant_foot="right"))

@@ -6,7 +6,6 @@ from typing import Any
 
 import pytest
 from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
-from app.modules.motion.analyze import analyze_clip
 from app.tools.dataset import Dataset, evaluate, inventory, load, schema
 from pydantic import ValidationError
 
@@ -70,6 +69,8 @@ def test_the_inventory_names_the_gaps() -> None:
 
 
 def _predictions() -> dict[str, PoseMotionResult]:
+    from app.modules.motion.analyze import analyze_clip  # needs numpy
+
     results: dict[str, PoseMotionResult] = {}
     for fixture_id, pose, facts in dataset_build.synthetic():
         foot = facts["foot"] if facts["foot"] != "unknown" else None
