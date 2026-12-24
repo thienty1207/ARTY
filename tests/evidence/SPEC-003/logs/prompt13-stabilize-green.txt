@@ -1,0 +1,33 @@
+# Prompt 13: the experimental landmark stabilisers on synthetic skeletons (arty-test-check:local)
+# python -m pytest -v tests/unit/test_stabilize.py
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /src
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 21 items
+
+tests/unit/test_stabilize.py::test_only_the_positions_of_usable_landmarks_change[median] PASSED [  4%]
+tests/unit/test_stabilize.py::test_only_the_positions_of_usable_landmarks_change[hampel] PASSED [  9%]
+tests/unit/test_stabilize.py::test_only_the_positions_of_usable_landmarks_change[ema] PASSED [ 14%]
+tests/unit/test_stabilize.py::test_only_the_positions_of_usable_landmarks_change[one_euro] PASSED [ 19%]
+tests/unit/test_stabilize.py::test_a_still_point_stays_where_it_is[median] PASSED [ 23%]
+tests/unit/test_stabilize.py::test_a_still_point_stays_where_it_is[hampel] PASSED [ 28%]
+tests/unit/test_stabilize.py::test_a_still_point_stays_where_it_is[ema] PASSED [ 33%]
+tests/unit/test_stabilize.py::test_a_still_point_stays_where_it_is[one_euro] PASSED [ 38%]
+tests/unit/test_stabilize.py::test_a_one_frame_jump_is_removed[median] PASSED [ 42%]
+tests/unit/test_stabilize.py::test_a_one_frame_jump_is_removed[hampel] PASSED [ 47%]
+tests/unit/test_stabilize.py::test_hampel_keeps_a_real_move_that_stays PASSED [ 52%]
+tests/unit/test_stabilize.py::test_causal_methods_do_not_look_ahead[ema] PASSED [ 57%]
+tests/unit/test_stabilize.py::test_causal_methods_do_not_look_ahead[one_euro] PASSED [ 61%]
+tests/unit/test_stabilize.py::test_nothing_is_filtered_across_a_crowded_frame[median] PASSED [ 66%]
+tests/unit/test_stabilize.py::test_nothing_is_filtered_across_a_crowded_frame[hampel] PASSED [ 71%]
+tests/unit/test_stabilize.py::test_nothing_is_filtered_across_a_crowded_frame[ema] PASSED [ 76%]
+tests/unit/test_stabilize.py::test_nothing_is_filtered_across_a_crowded_frame[one_euro] PASSED [ 80%]
+tests/unit/test_stabilize.py::test_nothing_is_filtered_across_a_long_gap[median] PASSED [ 85%]
+tests/unit/test_stabilize.py::test_nothing_is_filtered_across_a_long_gap[hampel] PASSED [ 90%]
+tests/unit/test_stabilize.py::test_nothing_is_filtered_across_a_long_gap[ema] PASSED [ 95%]
+tests/unit/test_stabilize.py::test_nothing_is_filtered_across_a_long_gap[one_euro] PASSED [100%]
+
+============================== 21 passed in 2.95s ==============================

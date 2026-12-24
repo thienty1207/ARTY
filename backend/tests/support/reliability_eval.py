@@ -46,13 +46,16 @@ def _fraction(frame: int, joint: int, axis: int) -> float:
     return value - math.floor(value)
 
 
-def _noisy(bodies: list[list[RawLandmark]], amplitude: float) -> list[list[RawLandmark]]:
-    """Each landmark of each frame moved by up to ``amplitude`` pixels of a 1280x720 frame."""
+def _noisy(
+    bodies: list[list[RawLandmark]], amplitude: float, seed: int = 0
+) -> list[list[RawLandmark]]:
+    """Each landmark of each frame moved by up to ``amplitude`` pixels of a 1280x720 frame; the
+    seed picks another, equally reproducible pattern."""
     return [
         [
             RawLandmark(
-                p.x + (_fraction(f, j, 0) - 0.5) * 2 * amplitude / 1280,
-                p.y + (_fraction(f, j, 1) - 0.5) * 2 * amplitude / 720,
+                p.x + (_fraction(f + 10_000 * seed, j, 0) - 0.5) * 2 * amplitude / 1280,
+                p.y + (_fraction(f + 10_000 * seed, j, 1) - 0.5) * 2 * amplitude / 720,
                 p.z,
                 p.visibility,
                 p.presence,
@@ -125,7 +128,7 @@ def build(scenario: dict[str, Any], *, clean: bool = False) -> PoseSequence:
             hidden += ["right_ankle"]
         frames.append(landmarks(body, 1280, 720, hidden=hidden))
     if not clean and scenario.get("noise"):
-        frames = _noisy(frames, scenario["noise"])
+        frames = _noisy(frames, scenario["noise"], scenario.get("seed", 0))
     for i, person in enumerate(frames):
         count = 1 if clean else scenario.get("people", {}).get(i, 1)
         bodies.append([person] * count)
