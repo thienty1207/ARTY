@@ -1,0 +1,430 @@
+"""Build the committed evaluation manifest: synthetic items with analytic truth, licensed clips.
+
+    python -m tests.support.dataset_build OUT_DIR
+
+Synthetic truth comes from the generator's own joint angles (not from the engine's geometry); video
+clips carry no labels yet. ``OUT_DIR`` receives dataset.json and dataset.schema.json
+(tests/fixtures/football/).
+"""
+
+import hashlib
+import json
+import math
+import sys
+from collections.abc import Callable, Sequence
+from itertools import pairwise
+from pathlib import Path
+from typing import Any
+
+from app.modules.pose.domain import PoseSequence
+from app.tools.dataset import (
+    AngleReference,
+    Annotation,
+    Condition,
+    Dataset,
+    Item,
+    License,
+    PhaseReference,
+    Reference,
+    Source,
+    schema,
+)
+
+from tests.support.pose_synthetic import (
+    Body,
+    _leg,  # pyright: ignore[reportPrivateUsage]
+    clip,
+    kick,
+    smooth,
+    standing,
+    two_kicks,
+    walking,
+)
+
+GENERATOR = "tests/support/pose_synthetic.py"
+VERSION = "1"
+# Arm points relative to the hip: shoulder (0, -150), elbow (20, -80), wrist (60, -50).
+ELBOW = math.degrees(math.acos((-20 * 40 - 70 * 30) / (math.hypot(20, 70) * math.hypot(40, 30))))
+
+
+def _times(fps: float, seconds: float = 2.6) -> list[int]:
+    return [round(i * 1000 / fps) for i in range(int(seconds * fps))]
+
+
+VFR = [t for i, t in enumerate(_times(30)) if i % 3 != 2]
+
+
+def _kick_joints(t: float) -> tuple[float, float]:
+    """(thigh, knee) of the kicking leg, as tests/support/pose_synthetic.kick defines them."""
+    stride = 8 * math.sin(2 * math.pi * 1.5 * t) if t < 1.0 else 0.0
+    thigh = stride - 30 * smooth(t, 1.0, 1.4) + 120 * smooth(t, 1.4, 1.9)
+    knee = 175 - 105 * smooth(t, 1.05, 1.4) + 100 * smooth(t, 1.4, 1.7)
+    return thigh, knee
+
+
+def _walking_joints(t: float, side: str) -> tuple[float, float]:
+    phase = 2 * math.pi * 0.9 * t + (0.0 if side == "right" else math.pi)
+    return 25 * math.sin(phase), 165 - 20 * max(0.0, math.cos(phase))
+
+
+def _peak_ankle_ms(joints: Callable[[float], tuple[float, float]]) -> int:
+    """The moment the kicking ankle moves fastest relative to its hip, at 1 ms resolution."""
+
+    def ankle(t: float) -> tuple[float, float]:
+        return _leg((0.0, 0.0), *joints(t))[1]
+
+    def speed(ms: int) -> float:
+        (x0, y0), (x1, y1) = ankle((ms - 1) / 1000), ankle((ms + 1) / 1000)
+        return math.hypot(x1 - x0, y1 - y0)
+
+    return max(range(1_200, 2_000), key=speed)
+
+
+Joints = Callable[[float, str], tuple[float, float]]
+
+
+def _angles(joints: Joints, times: Sequence[int], sides: dict[str, str]) -> list[AngleReference]:
+    """Knee, hip, elbow and trunk truth at every 200 ms; ``sides`` maps metric side -> leg."""
+    references: list[AngleReference] = []
+    for t in times:
+        for side, leg in sides.items():
+            thigh, knee = joints(t / 1000, leg)
+            for metric, value in (
+                (f"{side}_knee_angle", knee),
+                (f"{side}_hip_angle", 180 - abs(thigh)),
+                (f"{side}_elbow_angle", ELBOW),
+            ):
+                degrees = round(value, 3)
+                references.append(
+                    AngleReference(
+                        metric_id=metric, time_ms=t, degrees=degrees, uncertainty_degrees=0.5
+                    )
+                )
+        references.append(
+            AngleReference(
+                metric_id="trunk_lean_image_plane", time_ms=t, degrees=0.0, uncertainty_degrees=0.5
+            )
+        )
+    return references
+
+
+def _kick(t: float, leg: str) -> tuple[float, float]:
+    return _kick_joints(t) if leg == "right" else (0.0, 176.0)
+
+
+def _standing(_t: float, _leg_name: str) -> tuple[float, float]:
+    return 0.0, 178.0
+
+
+def _walk(t: float, leg: str) -> tuple[float, float]:
+    return _walking_joints(t, leg)
+
+
+def _phases(times: Sequence[int]) -> list[PhaseReference]:
+    frame = max(1, round((times[-1] - times[0]) / (len(times) - 1)))
+    peak = _peak_ankle_ms(_kick_joints)
+    return [
+        PhaseReference(phase_id="approach", start_ms=0, end_ms=1_050, uncertainty_ms=100),
+        PhaseReference(phase_id="preparation", start_ms=1_050, end_ms=1_400, uncertainty_ms=frame),
+        PhaseReference(phase_id="swing", start_ms=1_400, end_ms=peak, uncertainty_ms=frame),
+        PhaseReference(phase_id="follow_through", start_ms=peak, end_ms=None, uncertainty_ms=frame),
+    ]
+
+
+def _mirrored(motion: Callable[[float], Body]) -> Callable[[float], Body]:
+    swap = {"left": "right", "right": "left"}
+
+    def body(t: float) -> Body:
+        return {f"{swap[k.split('_')[0]]}_{k.split('_', 1)[1]}": v for k, v in motion(t).items()}
+
+    return body
+
+
+def _shifted(motion: Callable[[float], Body], dx: float) -> Callable[[float], Body]:
+    return lambda t: {k: (x + dx, y) for k, (x, y) in motion(t).items()}
+
+
+def synthetic() -> list[tuple[str, PoseSequence, dict[str, Any]]]:
+    """(fixture id, the pose document a model would give, the manifest facts) per item."""
+    specs: list[dict[str, Any]] = [
+        {"id": "syn-kick-30fps", "times": _times(30)},
+        {"id": "syn-kick-24fps", "times": _times(24)},
+        {"id": "syn-kick-25fps", "times": _times(25)},
+        {"id": "syn-kick-60fps", "times": _times(60)},
+        {"id": "syn-kick-vfr", "times": VFR, "conditions": ["variable_frame_rate"]},
+        {"id": "syn-kick-left", "times": _times(30), "motion": _mirrored(kick), "foot": "left"},
+        {
+            "id": "syn-kick-arm-occluded",
+            "times": _times(30),
+            "hidden": {i: ("right_elbow",) for i in range(32, 44)},
+            "conditions": ["occlusion"],
+        },
+        {
+            "id": "syn-kick-second-person",
+            "times": _times(30),
+            "people": {44: 2},
+            "conditions": ["multiple_people"],
+        },
+        {
+            "id": "syn-kick-out-of-frame",
+            "times": _times(30),
+            "motion": _shifted(kick, 650.0),
+            "conditions": ["out_of_frame"],
+        },
+        {
+            "id": "syn-nobody",
+            "times": _times(30),
+            "people": {i: 0 for i in range(78)},
+            "phases": [],
+            "sampled": [],
+            "skill": "none",
+            "conditions": ["no_people"],
+            "foot": "unknown",
+        },
+        {
+            "id": "syn-two-kicks",
+            "times": _times(30, 4.2),
+            "motion": two_kicks,
+            "joints": lambda t, leg: _kick(t if t < 2.2 else t - 1.5, leg),
+            "phases": [],
+            "conditions": ["multiple_shots"],
+        },
+        {
+            "id": "syn-walking",
+            "times": _times(30),
+            "motion": walking,
+            "joints": _walk,
+            "phases": [],
+            "skill": "walking",
+            "conditions": ["non_shot_motion"],
+            "foot": "unknown",
+        },
+        {
+            "id": "syn-standing",
+            "times": _times(30),
+            "motion": standing,
+            "joints": _standing,
+            "phases": [],
+            "skill": "standing",
+            "conditions": ["non_shot_motion"],
+            "foot": "unknown",
+        },
+    ]
+    items: list[tuple[str, PoseSequence, dict[str, Any]]] = []
+    for spec in specs:
+        times: list[int] = spec["times"]
+        hidden: dict[int, tuple[str, ...]] = spec.get("hidden", {})
+        people: dict[int, int] = spec.get("people", {})
+        pose = clip(
+            spec.get("motion", kick),
+            pts_ms=times,
+            hidden=lambda i, hidden=hidden: hidden.get(i, ()),
+            people=lambda i, people=people: people.get(i, 1),
+        )
+        joints: Joints = spec.get("joints", _kick)
+        legs = (
+            {"left": "right", "right": "left"}
+            if spec.get("foot") == "left"
+            else {
+                "left": "left",
+                "right": "right",
+            }
+        )
+        phases = spec.get("phases")
+        if phases is None:
+            phases = _phases(times)
+        sampled = spec.get("sampled")
+        if sampled is None:
+            sampled = [t for t in times if t % 200 < (times[1] - times[0])]
+        items.append(
+            (
+                spec["id"],
+                pose,
+                {
+                    "foot": spec.get("foot", "right"),
+                    "skill": spec.get("skill", "shooting_basic"),
+                    "conditions": spec.get("conditions", []),
+                    "reference": Reference(
+                        phases=phases,
+                        angles=_angles(joints, sampled, legs),
+                        contact_ms=None,
+                        contact_uncertainty_ms=None,
+                    ),
+                    "times": times,
+                },
+            )
+        )
+    return items
+
+
+def _rounded(value: Any) -> Any:
+    """Floats to 6 decimals, so that the checksum does not depend on the platform's last bit."""
+    if isinstance(value, float):
+        return round(value, 6)
+    if isinstance(value, dict):
+        return {k: _rounded(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_rounded(v) for v in value]
+    return value
+
+
+def _synthetic_item(fixture_id: str, pose: PoseSequence, facts: dict[str, Any]) -> Item:
+    times: list[int] = facts["times"]
+    steps = {b - a for a, b in pairwise(times)}
+    document = json.dumps(_rounded(pose.model_dump(mode="json")), sort_keys=True).encode()
+    conditions: list[Condition] = facts["conditions"]
+    return Item(
+        fixture_id=fixture_id,
+        source=Source(type="synthetic_generator", description=GENERATOR, url=None, author="ARTY"),
+        license=License(name="ARTY project", url=None, redistribution="allowed"),
+        sha256=hashlib.sha256(document).hexdigest(),
+        width=pose.display_width,
+        height=pose.display_height,
+        fps=None if max(steps) - min(steps) > 1 else round(1000 / (sum(steps) / len(steps)), 3),
+        timing="variable" if max(steps) - min(steps) > 1 else "constant",
+        rotation_degrees=0,
+        duration_ms=pose.duration_ms,
+        sport="synthetic",
+        skill=facts["skill"],
+        dominant_foot=facts["foot"],
+        camera_view="side",
+        conditions=conditions,
+        annotation=Annotation(
+            status="synthetic",
+            annotator="generator",
+            version=VERSION,
+            reference=facts["reference"],
+        ),
+        limits="A 2D skeleton without a video or a model: it tests the computation, never a model.",
+    )
+
+
+# The licensed clips cut by scripts/prepare_pose_fixtures.py (facts recorded there); unlabelled.
+VIDEO: tuple[dict[str, Any], ...] = (
+    {
+        "id": "lic-punt",
+        "file": "real_punt.mp4",
+        "sha256": "388800a88eaa5c8de31d2d94f53b0ebacf70ba206b27f5fff5c3e7dd0511965b",
+        "size": (1280, 720),
+        "duration_ms": 3200,
+        "fps": 30.0,
+        "source": "punt",
+        "sport": "australian_rules",
+        "skill": "punt_kick",
+        "conditions": ["good_light", "multiple_people"],
+    },
+    {
+        "id": "lic-punt-vfr",
+        "file": "real_punt_vfr.mp4",
+        "sha256": "5cd625ce98180a8e6d7c017f08b31579aca02663dc34db5f77159b08a514faad",
+        "size": (1280, 720),
+        "duration_ms": 3200,
+        "fps": None,
+        "source": "punt",
+        "sport": "australian_rules",
+        "skill": "punt_kick",
+        "conditions": ["good_light", "multiple_people", "variable_frame_rate"],
+    },
+    {
+        "id": "lic-punt-rotated",
+        "file": "real_punt_rotated.mp4",
+        "sha256": "954877fcd0848267ea617780f700011f86799484cba46de137ed6635d0edc5c8",
+        "size": (720, 1280),
+        "rotation": 90,
+        "duration_ms": 3200,
+        "fps": 30.0,
+        "source": "punt",
+        "sport": "australian_rules",
+        "skill": "punt_kick",
+        "conditions": ["good_light", "multiple_people", "rotation_metadata"],
+    },
+    {
+        "id": "lic-single-kick",
+        "file": "real_single_kick.mp4",
+        "sha256": "e4ac5cb656bed38600d121975de7e63d3f9f21af1c0c10d0d6fd4d3829f03099",
+        "size": (1080, 1920),
+        "duration_ms": 567,
+        "fps": 29.982,
+        "source": "army-tour",
+        "sport": "football",
+        "skill": "shooting_basic",
+        "conditions": ["good_light"],
+    },
+    {
+        "id": "lic-two-people",
+        "file": "real_two_people.mp4",
+        "sha256": "6ad4fddf69caf70d22bab8814f3ca8f74e5bb9ecbe8c2dff6daf871943451a26",
+        "size": (1080, 1920),
+        "duration_ms": 567,
+        "fps": 29.982,
+        "source": "army-tour",
+        "sport": "football",
+        "skill": "none",
+        "conditions": ["good_light", "multiple_people"],
+    },
+)
+
+
+def _video_item(spec: dict[str, Any], sources: dict[str, dict[str, Any]]) -> Item:
+    source = sources[spec["source"]]
+    width, height = spec["size"]
+    return Item(
+        fixture_id=spec["id"],
+        source=Source(
+            type="licensed_download",
+            description=f"{source['title']} ({spec['file']}, cut by cut_clip)",
+            url=source["page"],
+            author=source["author"],
+        ),
+        license=License(
+            name=source["license"],
+            url=source["license_url"],
+            redistribution="numbers_only" if spec["source"] == "punt" else "allowed",
+        ),
+        sha256=spec["sha256"],
+        width=width,
+        height=height,
+        fps=spec["fps"],
+        timing="variable" if spec["fps"] is None else "constant",
+        rotation_degrees=spec.get("rotation", 0),
+        duration_ms=spec["duration_ms"],
+        sport=spec["sport"],
+        skill=spec["skill"],
+        dominant_foot="unknown",
+        camera_view="unknown",
+        conditions=spec["conditions"],
+        annotation=Annotation(status="unlabeled", annotator=None, version=None, reference=None),
+        limits="No human annotation yet; model outputs on it are never ground truth.",
+    )
+
+
+def build_dataset(sources_file: Path) -> Dataset:
+    listing = json.loads(sources_file.read_text(encoding="utf-8"))
+    sources = {s["id"]: s for s in listing["sources"]}
+    items = [_synthetic_item(*entry) for entry in synthetic()]
+    items += [_video_item(spec, sources) for spec in VIDEO]
+    return Dataset(items=items)
+
+
+def write(folder: Path, sources_file: Path) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    dataset = build_dataset(sources_file)
+    (folder / "dataset.json").write_text(
+        dataset.model_dump_json(indent=1) + "\n", encoding="utf-8", newline="\n"
+    )
+    (folder / "dataset.schema.json").write_text(
+        json.dumps(schema(), indent=1) + "\n", encoding="utf-8", newline="\n"
+    )
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if len(arguments) != 1:
+        raise SystemExit(__doc__)
+    root = Path(__file__).resolve().parents[3]
+    write(Path(arguments[0]), root / "tests" / "fixtures" / "pose" / "sources.json")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

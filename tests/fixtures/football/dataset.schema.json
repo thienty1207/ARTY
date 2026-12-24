@@ -1,0 +1,456 @@
+{
+ "$defs": {
+  "AngleReference": {
+   "additionalProperties": false,
+   "properties": {
+    "metric_id": {
+     "title": "Metric Id",
+     "type": "string"
+    },
+    "time_ms": {
+     "title": "Time Ms",
+     "type": "integer"
+    },
+    "degrees": {
+     "title": "Degrees",
+     "type": "number"
+    },
+    "uncertainty_degrees": {
+     "title": "Uncertainty Degrees",
+     "type": "number"
+    }
+   },
+   "required": [
+    "metric_id",
+    "time_ms",
+    "degrees",
+    "uncertainty_degrees"
+   ],
+   "title": "AngleReference",
+   "type": "object"
+  },
+  "Annotation": {
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "enum": [
+      "synthetic",
+      "human",
+      "coach_reviewed",
+      "model_prediction",
+      "unlabeled",
+      "disputed"
+     ],
+     "title": "Status",
+     "type": "string"
+    },
+    "annotator": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Annotator"
+    },
+    "version": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Version"
+    },
+    "reference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Reference"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "status",
+    "annotator",
+    "version",
+    "reference"
+   ],
+   "title": "Annotation",
+   "type": "object"
+  },
+  "Item": {
+   "additionalProperties": false,
+   "properties": {
+    "fixture_id": {
+     "title": "Fixture Id",
+     "type": "string"
+    },
+    "source": {
+     "$ref": "#/$defs/Source"
+    },
+    "license": {
+     "$ref": "#/$defs/License"
+    },
+    "sha256": {
+     "title": "Sha256",
+     "type": "string"
+    },
+    "width": {
+     "title": "Width",
+     "type": "integer"
+    },
+    "height": {
+     "title": "Height",
+     "type": "integer"
+    },
+    "fps": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Fps"
+    },
+    "timing": {
+     "enum": [
+      "constant",
+      "variable"
+     ],
+     "title": "Timing",
+     "type": "string"
+    },
+    "rotation_degrees": {
+     "enum": [
+      0,
+      90,
+      180,
+      270
+     ],
+     "title": "Rotation Degrees",
+     "type": "integer"
+    },
+    "duration_ms": {
+     "title": "Duration Ms",
+     "type": "integer"
+    },
+    "sport": {
+     "enum": [
+      "football",
+      "australian_rules",
+      "synthetic",
+      "none"
+     ],
+     "title": "Sport",
+     "type": "string"
+    },
+    "skill": {
+     "enum": [
+      "shooting_basic",
+      "punt_kick",
+      "walking",
+      "standing",
+      "none"
+     ],
+     "title": "Skill",
+     "type": "string"
+    },
+    "dominant_foot": {
+     "enum": [
+      "left",
+      "right",
+      "unknown"
+     ],
+     "title": "Dominant Foot",
+     "type": "string"
+    },
+    "camera_view": {
+     "enum": [
+      "side",
+      "front",
+      "rear",
+      "front_diagonal",
+      "rear_diagonal",
+      "unknown"
+     ],
+     "title": "Camera View",
+     "type": "string"
+    },
+    "conditions": {
+     "items": {
+      "enum": [
+       "good_light",
+       "low_light",
+       "motion_blur",
+       "occlusion",
+       "out_of_frame",
+       "multiple_people",
+       "no_people",
+       "non_shot_motion",
+       "multiple_shots",
+       "variable_frame_rate",
+       "rotation_metadata"
+      ],
+      "type": "string"
+     },
+     "title": "Conditions",
+     "type": "array"
+    },
+    "annotation": {
+     "$ref": "#/$defs/Annotation"
+    },
+    "limits": {
+     "title": "Limits",
+     "type": "string"
+    }
+   },
+   "required": [
+    "fixture_id",
+    "source",
+    "license",
+    "sha256",
+    "width",
+    "height",
+    "fps",
+    "timing",
+    "rotation_degrees",
+    "duration_ms",
+    "sport",
+    "skill",
+    "dominant_foot",
+    "camera_view",
+    "conditions",
+    "annotation",
+    "limits"
+   ],
+   "title": "Item",
+   "type": "object"
+  },
+  "License": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "url": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Url"
+    },
+    "redistribution": {
+     "enum": [
+      "allowed",
+      "numbers_only",
+      "not_allowed"
+     ],
+     "title": "Redistribution",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "url",
+    "redistribution"
+   ],
+   "title": "License",
+   "type": "object"
+  },
+  "PhaseReference": {
+   "additionalProperties": false,
+   "properties": {
+    "phase_id": {
+     "enum": [
+      "approach",
+      "preparation",
+      "swing",
+      "follow_through"
+     ],
+     "title": "Phase Id",
+     "type": "string"
+    },
+    "start_ms": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Start Ms"
+    },
+    "end_ms": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "End Ms"
+    },
+    "uncertainty_ms": {
+     "title": "Uncertainty Ms",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "phase_id",
+    "start_ms",
+    "end_ms",
+    "uncertainty_ms"
+   ],
+   "title": "PhaseReference",
+   "type": "object"
+  },
+  "Reference": {
+   "additionalProperties": false,
+   "properties": {
+    "phases": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/PhaseReference"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Phases"
+    },
+    "angles": {
+     "items": {
+      "$ref": "#/$defs/AngleReference"
+     },
+     "title": "Angles",
+     "type": "array"
+    },
+    "contact_ms": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Contact Ms"
+    },
+    "contact_uncertainty_ms": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Contact Uncertainty Ms"
+    }
+   },
+   "required": [
+    "phases",
+    "angles",
+    "contact_ms",
+    "contact_uncertainty_ms"
+   ],
+   "title": "Reference",
+   "type": "object"
+  },
+  "Source": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "enum": [
+      "synthetic_generator",
+      "licensed_download",
+      "owner_recording"
+     ],
+     "title": "Type",
+     "type": "string"
+    },
+    "description": {
+     "title": "Description",
+     "type": "string"
+    },
+    "url": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Url"
+    },
+    "author": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Author"
+    }
+   },
+   "required": [
+    "type",
+    "description",
+    "url",
+    "author"
+   ],
+   "title": "Source",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "schema_name": {
+   "const": "arty.evaluation_dataset",
+   "default": "arty.evaluation_dataset",
+   "title": "Schema Name",
+   "type": "string"
+  },
+  "schema_version": {
+   "const": 1,
+   "default": 1,
+   "title": "Schema Version",
+   "type": "integer"
+  },
+  "items": {
+   "items": {
+    "$ref": "#/$defs/Item"
+   },
+   "title": "Items",
+   "type": "array"
+  }
+ },
+ "required": [
+  "items"
+ ],
+ "title": "Dataset",
+ "type": "object"
+}

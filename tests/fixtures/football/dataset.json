@@ -1,0 +1,7822 @@
+{
+ "schema_name": "arty.evaluation_dataset",
+ "schema_version": 1,
+ "items": [
+  {
+   "fixture_id": "syn-kick-30fps",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "e16ddb8940ba086068c15eb3505393bbc9ea2f321fdb605cac6c74ebdd18601f",
+   "width": 1280,
+   "height": 720,
+   "fps": 29.851,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 2567,
+   "sport": "synthetic",
+   "skill": "shooting_basic",
+   "dominant_foot": "right",
+   "camera_view": "side",
+   "conditions": [],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [
+      {
+       "phase_id": "approach",
+       "start_ms": 0,
+       "end_ms": 1050,
+       "uncertainty_ms": 100
+      },
+      {
+       "phase_id": "preparation",
+       "start_ms": 1050,
+       "end_ms": 1400,
+       "uncertainty_ms": 33
+      },
+      {
+       "phase_id": "swing",
+       "start_ms": 1400,
+       "end_ms": 1600,
+       "uncertainty_ms": 33
+      },
+      {
+       "phase_id": "follow_through",
+       "start_ms": 1600,
+       "end_ms": null,
+       "uncertainty_ms": 33
+      }
+     ],
+     "angles": [
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 0,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 0,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 0,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 200,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 200,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 400,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 400,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 600,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 600,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 800,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 800,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1000,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1200,
+       "degrees": 134.182,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1200,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1400,
+       "degrees": 70.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1400,
+       "degrees": 150.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1600,
+       "degrees": 145.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1600,
+       "degrees": 168.541,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1800,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1800,
+       "degrees": 101.459,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2000,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2000,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2200,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2200,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2400,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2400,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      }
+     ],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "syn-kick-24fps",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "538903731a4b912b192aff5bfc435c36035ed4c18a70885296219cb52dacea21",
+   "width": 1280,
+   "height": 720,
+   "fps": 24.096,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 2542,
+   "sport": "synthetic",
+   "skill": "shooting_basic",
+   "dominant_foot": "right",
+   "camera_view": "side",
+   "conditions": [],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [
+      {
+       "phase_id": "approach",
+       "start_ms": 0,
+       "end_ms": 1050,
+       "uncertainty_ms": 100
+      },
+      {
+       "phase_id": "preparation",
+       "start_ms": 1050,
+       "end_ms": 1400,
+       "uncertainty_ms": 42
+      },
+      {
+       "phase_id": "swing",
+       "start_ms": 1400,
+       "end_ms": 1600,
+       "uncertainty_ms": 42
+      },
+      {
+       "phase_id": "follow_through",
+       "start_ms": 1600,
+       "end_ms": null,
+       "uncertainty_ms": 42
+      }
+     ],
+     "angles": [
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 0,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 0,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 0,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 208,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 208,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 208,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 208,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 208,
+       "degrees": 172.599,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 208,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 208,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 417,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 417,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 417,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 417,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 417,
+       "degrees": 174.325,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 417,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 417,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 625,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 625,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 625,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 625,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 625,
+       "degrees": 176.939,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 625,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 625,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 833,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 833,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 833,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 833,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 833,
+       "degrees": 172.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 833,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 833,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1000,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1208,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1208,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1208,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1208,
+       "degrees": 130.48,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1208,
+       "degrees": 164.058,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1208,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1208,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1417,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1417,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1417,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1417,
+       "degrees": 70.79,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1417,
+       "degrees": 150.342,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1417,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1417,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1625,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1625,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1625,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1625,
+       "degrees": 155.355,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1625,
+       "degrees": 159.386,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1625,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1625,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1833,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1833,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1833,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1833,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1833,
+       "degrees": 95.239,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1833,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1833,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2000,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2000,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2208,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2208,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2208,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2208,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2208,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2208,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2208,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2417,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2417,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2417,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2417,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2417,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2417,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2417,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      }
+     ],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "syn-kick-25fps",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "d92090c9061341e80afe9288f26d8e4a4d904cf1a5624233e66e028ef09d7987",
+   "width": 1280,
+   "height": 720,
+   "fps": 25.0,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 2560,
+   "sport": "synthetic",
+   "skill": "shooting_basic",
+   "dominant_foot": "right",
+   "camera_view": "side",
+   "conditions": [],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [
+      {
+       "phase_id": "approach",
+       "start_ms": 0,
+       "end_ms": 1050,
+       "uncertainty_ms": 100
+      },
+      {
+       "phase_id": "preparation",
+       "start_ms": 1050,
+       "end_ms": 1400,
+       "uncertainty_ms": 40
+      },
+      {
+       "phase_id": "swing",
+       "start_ms": 1400,
+       "end_ms": 1600,
+       "uncertainty_ms": 40
+      },
+      {
+       "phase_id": "follow_through",
+       "start_ms": 1600,
+       "end_ms": null,
+       "uncertainty_ms": 40
+      }
+     ],
+     "angles": [
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 0,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 0,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 0,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 200,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 200,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 400,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 400,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 600,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 600,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 800,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 800,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1000,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1200,
+       "degrees": 134.182,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1200,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1400,
+       "degrees": 70.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1400,
+       "degrees": 150.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1600,
+       "degrees": 145.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1600,
+       "degrees": 168.541,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1800,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1800,
+       "degrees": 101.459,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2000,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2000,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2200,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2200,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2400,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2400,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      }
+     ],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "syn-kick-60fps",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "2b88c477f31758155dff8a9577a85b3dbb31124bf6bd68dbf0eec571d8eb5e9e",
+   "width": 1280,
+   "height": 720,
+   "fps": 60.606,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 2583,
+   "sport": "synthetic",
+   "skill": "shooting_basic",
+   "dominant_foot": "right",
+   "camera_view": "side",
+   "conditions": [],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [
+      {
+       "phase_id": "approach",
+       "start_ms": 0,
+       "end_ms": 1050,
+       "uncertainty_ms": 100
+      },
+      {
+       "phase_id": "preparation",
+       "start_ms": 1050,
+       "end_ms": 1400,
+       "uncertainty_ms": 17
+      },
+      {
+       "phase_id": "swing",
+       "start_ms": 1400,
+       "end_ms": 1600,
+       "uncertainty_ms": 17
+      },
+      {
+       "phase_id": "follow_through",
+       "start_ms": 1600,
+       "end_ms": null,
+       "uncertainty_ms": 17
+      }
+     ],
+     "angles": [
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 0,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 0,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 0,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 200,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 200,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 400,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 400,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 600,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 600,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 800,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 800,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1000,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1200,
+       "degrees": 134.182,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1200,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1400,
+       "degrees": 70.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1400,
+       "degrees": 150.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1600,
+       "degrees": 145.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1600,
+       "degrees": 168.541,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1800,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1800,
+       "degrees": 101.459,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2000,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2000,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2200,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2200,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2400,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2400,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      }
+     ],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "syn-kick-vfr",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "0423c6e67972eaa9226af8041b85d575f334a5e28e226c0672366fb98da972ed",
+   "width": 1280,
+   "height": 720,
+   "fps": null,
+   "timing": "variable",
+   "rotation_degrees": 0,
+   "duration_ms": 2533,
+   "sport": "synthetic",
+   "skill": "shooting_basic",
+   "dominant_foot": "right",
+   "camera_view": "side",
+   "conditions": [
+    "variable_frame_rate"
+   ],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [
+      {
+       "phase_id": "approach",
+       "start_ms": 0,
+       "end_ms": 1050,
+       "uncertainty_ms": 100
+      },
+      {
+       "phase_id": "preparation",
+       "start_ms": 1050,
+       "end_ms": 1400,
+       "uncertainty_ms": 50
+      },
+      {
+       "phase_id": "swing",
+       "start_ms": 1400,
+       "end_ms": 1600,
+       "uncertainty_ms": 50
+      },
+      {
+       "phase_id": "follow_through",
+       "start_ms": 1600,
+       "end_ms": null,
+       "uncertainty_ms": 50
+      }
+     ],
+     "angles": [
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 0,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 0,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 0,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 200,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 200,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 400,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 400,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 600,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 600,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 800,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 800,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1000,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1200,
+       "degrees": 134.182,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1200,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1400,
+       "degrees": 70.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1400,
+       "degrees": 150.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1600,
+       "degrees": 145.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1600,
+       "degrees": 168.541,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1800,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1800,
+       "degrees": 101.459,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2000,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2000,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2200,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2200,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2400,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2400,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      }
+     ],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "syn-kick-left",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "9b6cc8edf2215a2fb973684841f3d86c9dbc541487848edfdd5ff495b523ef89",
+   "width": 1280,
+   "height": 720,
+   "fps": 29.851,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 2567,
+   "sport": "synthetic",
+   "skill": "shooting_basic",
+   "dominant_foot": "left",
+   "camera_view": "side",
+   "conditions": [],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [
+      {
+       "phase_id": "approach",
+       "start_ms": 0,
+       "end_ms": 1050,
+       "uncertainty_ms": 100
+      },
+      {
+       "phase_id": "preparation",
+       "start_ms": 1050,
+       "end_ms": 1400,
+       "uncertainty_ms": 33
+      },
+      {
+       "phase_id": "swing",
+       "start_ms": 1400,
+       "end_ms": 1600,
+       "uncertainty_ms": 33
+      },
+      {
+       "phase_id": "follow_through",
+       "start_ms": 1600,
+       "end_ms": null,
+       "uncertainty_ms": 33
+      }
+     ],
+     "angles": [
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 0,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 0,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 0,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 200,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 200,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 400,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 400,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 600,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 600,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 800,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 800,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1000,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1200,
+       "degrees": 134.182,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1200,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1400,
+       "degrees": 70.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1400,
+       "degrees": 150.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1600,
+       "degrees": 145.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1600,
+       "degrees": 168.541,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1800,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1800,
+       "degrees": 101.459,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2000,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2000,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2200,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2200,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2400,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2400,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      }
+     ],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "syn-kick-arm-occluded",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "8f5b51de6572261d0931f3d108162b964f6b2b91f8eee6549a6e00a914ee4ed0",
+   "width": 1280,
+   "height": 720,
+   "fps": 29.851,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 2567,
+   "sport": "synthetic",
+   "skill": "shooting_basic",
+   "dominant_foot": "right",
+   "camera_view": "side",
+   "conditions": [
+    "occlusion"
+   ],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [
+      {
+       "phase_id": "approach",
+       "start_ms": 0,
+       "end_ms": 1050,
+       "uncertainty_ms": 100
+      },
+      {
+       "phase_id": "preparation",
+       "start_ms": 1050,
+       "end_ms": 1400,
+       "uncertainty_ms": 33
+      },
+      {
+       "phase_id": "swing",
+       "start_ms": 1400,
+       "end_ms": 1600,
+       "uncertainty_ms": 33
+      },
+      {
+       "phase_id": "follow_through",
+       "start_ms": 1600,
+       "end_ms": null,
+       "uncertainty_ms": 33
+      }
+     ],
+     "angles": [
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 0,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 0,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 0,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 200,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 200,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 400,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 400,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 600,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 600,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 800,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 800,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1000,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1200,
+       "degrees": 134.182,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1200,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1400,
+       "degrees": 70.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1400,
+       "degrees": 150.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1600,
+       "degrees": 145.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1600,
+       "degrees": 168.541,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1800,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1800,
+       "degrees": 101.459,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2000,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2000,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2200,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2200,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2400,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2400,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      }
+     ],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "syn-kick-second-person",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "b355e25f6024c31d003c205cb6ef561d21b81bfd261e927fc2e6a4c27a77b781",
+   "width": 1280,
+   "height": 720,
+   "fps": 29.851,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 2567,
+   "sport": "synthetic",
+   "skill": "shooting_basic",
+   "dominant_foot": "right",
+   "camera_view": "side",
+   "conditions": [
+    "multiple_people"
+   ],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [
+      {
+       "phase_id": "approach",
+       "start_ms": 0,
+       "end_ms": 1050,
+       "uncertainty_ms": 100
+      },
+      {
+       "phase_id": "preparation",
+       "start_ms": 1050,
+       "end_ms": 1400,
+       "uncertainty_ms": 33
+      },
+      {
+       "phase_id": "swing",
+       "start_ms": 1400,
+       "end_ms": 1600,
+       "uncertainty_ms": 33
+      },
+      {
+       "phase_id": "follow_through",
+       "start_ms": 1600,
+       "end_ms": null,
+       "uncertainty_ms": 33
+      }
+     ],
+     "angles": [
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 0,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 0,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 0,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 200,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 200,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 400,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 400,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 600,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 600,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 800,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 800,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1000,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1200,
+       "degrees": 134.182,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1200,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1400,
+       "degrees": 70.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1400,
+       "degrees": 150.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1600,
+       "degrees": 145.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1600,
+       "degrees": 168.541,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1800,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1800,
+       "degrees": 101.459,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2000,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2000,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2200,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2200,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2400,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2400,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      }
+     ],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "syn-kick-out-of-frame",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "00ef7ae5c62c372ca6bb9875ce18985c686df26f1908cf5b5d29b7976b01b3d4",
+   "width": 1280,
+   "height": 720,
+   "fps": 29.851,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 2567,
+   "sport": "synthetic",
+   "skill": "shooting_basic",
+   "dominant_foot": "right",
+   "camera_view": "side",
+   "conditions": [
+    "out_of_frame"
+   ],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [
+      {
+       "phase_id": "approach",
+       "start_ms": 0,
+       "end_ms": 1050,
+       "uncertainty_ms": 100
+      },
+      {
+       "phase_id": "preparation",
+       "start_ms": 1050,
+       "end_ms": 1400,
+       "uncertainty_ms": 33
+      },
+      {
+       "phase_id": "swing",
+       "start_ms": 1400,
+       "end_ms": 1600,
+       "uncertainty_ms": 33
+      },
+      {
+       "phase_id": "follow_through",
+       "start_ms": 1600,
+       "end_ms": null,
+       "uncertainty_ms": 33
+      }
+     ],
+     "angles": [
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 0,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 0,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 0,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 200,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 200,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 400,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 400,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 600,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 600,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 800,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 800,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1000,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1200,
+       "degrees": 134.182,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1200,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1400,
+       "degrees": 70.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1400,
+       "degrees": 150.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1600,
+       "degrees": 145.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1600,
+       "degrees": 168.541,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1800,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1800,
+       "degrees": 101.459,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2000,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2000,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2200,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2200,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2400,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2400,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      }
+     ],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "syn-nobody",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "af27696090209d3bffdcfc77869a3cb4ffad0436005be2b01c1c6fb70dbe4470",
+   "width": 1280,
+   "height": 720,
+   "fps": 29.851,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 2567,
+   "sport": "synthetic",
+   "skill": "none",
+   "dominant_foot": "unknown",
+   "camera_view": "side",
+   "conditions": [
+    "no_people"
+   ],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [],
+     "angles": [],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "syn-two-kicks",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "8766eeadbd4da80ec657ff44d86f2f6a13e1f08bee5e30d006a60a277466619e",
+   "width": 1280,
+   "height": 720,
+   "fps": 29.851,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 4167,
+   "sport": "synthetic",
+   "skill": "shooting_basic",
+   "dominant_foot": "right",
+   "camera_view": "side",
+   "conditions": [
+    "multiple_shots"
+   ],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [],
+     "angles": [
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 0,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 0,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 0,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 200,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 200,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 400,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 400,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 600,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 600,
+       "degrees": 175.298,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 800,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 800,
+       "degrees": 172.392,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1000,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1200,
+       "degrees": 134.182,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1200,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1400,
+       "degrees": 70.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1400,
+       "degrees": 150.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1600,
+       "degrees": 145.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1600,
+       "degrees": 168.541,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1800,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1800,
+       "degrees": 101.459,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2000,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2000,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2200,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2200,
+       "degrees": 177.528,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2400,
+       "degrees": 175.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2400,
+       "degrees": 173.528,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2600,
+       "degrees": 169.801,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2600,
+       "degrees": 175.607,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2800,
+       "degrees": 89.767,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2800,
+       "degrees": 154.393,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 3000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 3000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 3000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 3000,
+       "degrees": 95.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 3000,
+       "degrees": 161.459,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 3000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 3000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 3200,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 3200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 3200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 3200,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 3200,
+       "degrees": 131.459,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 3200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 3200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 3400,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 3400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 3400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 3400,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 3400,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 3400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 3400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 3600,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 3600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 3600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 3600,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 3600,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 3600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 3600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 3800,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 3800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 3800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 3800,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 3800,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 3800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 3800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 4000,
+       "degrees": 176.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 4000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 4000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 4000,
+       "degrees": 170.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 4000,
+       "degrees": 90.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 4000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 4000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      }
+     ],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "syn-walking",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "f453b4cf937748369ffaf8add31211bb806b8a004a1292c3ccb44e16349d3d10",
+   "width": 1280,
+   "height": 720,
+   "fps": 29.851,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 2567,
+   "sport": "synthetic",
+   "skill": "walking",
+   "dominant_foot": "unknown",
+   "camera_view": "side",
+   "conditions": [
+    "non_shot_motion"
+   ],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [],
+     "angles": [
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 0,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 0,
+       "degrees": 145.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 0,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 200,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 200,
+       "degrees": 157.379,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 200,
+       "degrees": 156.484,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 200,
+       "degrees": 157.379,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 400,
+       "degrees": 152.252,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 400,
+       "degrees": 160.737,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 400,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 400,
+       "degrees": 160.737,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 600,
+       "degrees": 145.628,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 600,
+       "degrees": 173.783,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 600,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 600,
+       "degrees": 173.783,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 800,
+       "degrees": 161.252,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 800,
+       "degrees": 155.443,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 800,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 800,
+       "degrees": 155.443,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1000,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1000,
+       "degrees": 165.305,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1000,
+       "degrees": 148.82,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1000,
+       "degrees": 165.305,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1200,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1200,
+       "degrees": 167.956,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1200,
+       "degrees": 147.474,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1200,
+       "degrees": 167.956,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1400,
+       "degrees": 163.744,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1400,
+       "degrees": 155.049,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1400,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1400,
+       "degrees": 155.049,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1600,
+       "degrees": 146.404,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1600,
+       "degrees": 170.797,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1600,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1600,
+       "degrees": 170.797,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1800,
+       "degrees": 150.421,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1800,
+       "degrees": 162.886,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1800,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1800,
+       "degrees": 162.886,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2000,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2000,
+       "degrees": 156.224,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2000,
+       "degrees": 158.82,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2000,
+       "degrees": 156.224,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2200,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2200,
+       "degrees": 176.867,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2200,
+       "degrees": 145.158,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2200,
+       "degrees": 176.867,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2400,
+       "degrees": 165.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2400,
+       "degrees": 158.892,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2400,
+       "degrees": 154.283,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2400,
+       "degrees": 158.892,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      }
+     ],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "syn-standing",
+   "source": {
+    "type": "synthetic_generator",
+    "description": "tests/support/pose_synthetic.py",
+    "url": null,
+    "author": "ARTY"
+   },
+   "license": {
+    "name": "ARTY project",
+    "url": null,
+    "redistribution": "allowed"
+   },
+   "sha256": "279c738edad49a1da49ef32df4a42bcd1458ea45b2eb8eb573640e64a08783c1",
+   "width": 1280,
+   "height": 720,
+   "fps": 29.851,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 2567,
+   "sport": "synthetic",
+   "skill": "standing",
+   "dominant_foot": "unknown",
+   "camera_view": "side",
+   "conditions": [
+    "non_shot_motion"
+   ],
+   "annotation": {
+    "status": "synthetic",
+    "annotator": "generator",
+    "version": "1",
+    "reference": {
+     "phases": [],
+     "angles": [
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 0,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 0,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 0,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 0,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 0,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 200,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 200,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 400,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 400,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 600,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 600,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 800,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 800,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1000,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1000,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1200,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1200,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1400,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1400,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1600,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1600,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1600,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1600,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1600,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 1800,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 1800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 1800,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 1800,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 1800,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 1800,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2000,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2000,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2000,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2000,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2000,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2200,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2200,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2200,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2200,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2200,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_knee_angle",
+       "time_ms": 2400,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_hip_angle",
+       "time_ms": 2400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "left_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_knee_angle",
+       "time_ms": 2400,
+       "degrees": 178.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_hip_angle",
+       "time_ms": 2400,
+       "degrees": 180.0,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "right_elbow_angle",
+       "time_ms": 2400,
+       "degrees": 142.815,
+       "uncertainty_degrees": 0.5
+      },
+      {
+       "metric_id": "trunk_lean_image_plane",
+       "time_ms": 2400,
+       "degrees": 0.0,
+       "uncertainty_degrees": 0.5
+      }
+     ],
+     "contact_ms": null,
+     "contact_uncertainty_ms": null
+    }
+   },
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+  },
+  {
+   "fixture_id": "lic-punt",
+   "source": {
+    "type": "licensed_download",
+    "description": "Punt aussie rules GFC Gnangarra.ogv (real_punt.mp4, cut by cut_clip)",
+    "url": "https://commons.wikimedia.org/wiki/File:Punt_aussie_rules_GFC_Gnangarra.ogv",
+    "author": "Gnangarra"
+   },
+   "license": {
+    "name": "CC BY 2.5 AU",
+    "url": "https://creativecommons.org/licenses/by/2.5/au/deed.en",
+    "redistribution": "numbers_only"
+   },
+   "sha256": "388800a88eaa5c8de31d2d94f53b0ebacf70ba206b27f5fff5c3e7dd0511965b",
+   "width": 1280,
+   "height": 720,
+   "fps": 30.0,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 3200,
+   "sport": "australian_rules",
+   "skill": "punt_kick",
+   "dominant_foot": "unknown",
+   "camera_view": "unknown",
+   "conditions": [
+    "good_light",
+    "multiple_people"
+   ],
+   "annotation": {
+    "status": "unlabeled",
+    "annotator": null,
+    "version": null,
+    "reference": null
+   },
+   "limits": "No human annotation yet; model outputs on it are never ground truth."
+  },
+  {
+   "fixture_id": "lic-punt-vfr",
+   "source": {
+    "type": "licensed_download",
+    "description": "Punt aussie rules GFC Gnangarra.ogv (real_punt_vfr.mp4, cut by cut_clip)",
+    "url": "https://commons.wikimedia.org/wiki/File:Punt_aussie_rules_GFC_Gnangarra.ogv",
+    "author": "Gnangarra"
+   },
+   "license": {
+    "name": "CC BY 2.5 AU",
+    "url": "https://creativecommons.org/licenses/by/2.5/au/deed.en",
+    "redistribution": "numbers_only"
+   },
+   "sha256": "5cd625ce98180a8e6d7c017f08b31579aca02663dc34db5f77159b08a514faad",
+   "width": 1280,
+   "height": 720,
+   "fps": null,
+   "timing": "variable",
+   "rotation_degrees": 0,
+   "duration_ms": 3200,
+   "sport": "australian_rules",
+   "skill": "punt_kick",
+   "dominant_foot": "unknown",
+   "camera_view": "unknown",
+   "conditions": [
+    "good_light",
+    "multiple_people",
+    "variable_frame_rate"
+   ],
+   "annotation": {
+    "status": "unlabeled",
+    "annotator": null,
+    "version": null,
+    "reference": null
+   },
+   "limits": "No human annotation yet; model outputs on it are never ground truth."
+  },
+  {
+   "fixture_id": "lic-punt-rotated",
+   "source": {
+    "type": "licensed_download",
+    "description": "Punt aussie rules GFC Gnangarra.ogv (real_punt_rotated.mp4, cut by cut_clip)",
+    "url": "https://commons.wikimedia.org/wiki/File:Punt_aussie_rules_GFC_Gnangarra.ogv",
+    "author": "Gnangarra"
+   },
+   "license": {
+    "name": "CC BY 2.5 AU",
+    "url": "https://creativecommons.org/licenses/by/2.5/au/deed.en",
+    "redistribution": "numbers_only"
+   },
+   "sha256": "954877fcd0848267ea617780f700011f86799484cba46de137ed6635d0edc5c8",
+   "width": 720,
+   "height": 1280,
+   "fps": 30.0,
+   "timing": "constant",
+   "rotation_degrees": 90,
+   "duration_ms": 3200,
+   "sport": "australian_rules",
+   "skill": "punt_kick",
+   "dominant_foot": "unknown",
+   "camera_view": "unknown",
+   "conditions": [
+    "good_light",
+    "multiple_people",
+    "rotation_metadata"
+   ],
+   "annotation": {
+    "status": "unlabeled",
+    "annotator": null,
+    "version": null,
+    "reference": null
+   },
+   "limits": "No human annotation yet; model outputs on it are never ground truth."
+  },
+  {
+   "fixture_id": "lic-single-kick",
+   "source": {
+    "type": "licensed_download",
+    "description": "U S and U K soldiers participate in Armed Forces Entertainment All-Star Soccer Tour (1014554).webm (real_single_kick.mp4, cut by cut_clip)",
+    "url": "https://commons.wikimedia.org/wiki/File:U_S_and_U_K_soldiers_participate_in_Armed_Forces_Entertainment_All-Star_Soccer_Tour_(1014554).webm",
+    "author": "U.S. Army video by Staff Sgt. Olivia Lauer"
+   },
+   "license": {
+    "name": "Public domain (U.S. Government work)",
+    "url": "https://www.law.cornell.edu/uscode/text/17/105",
+    "redistribution": "allowed"
+   },
+   "sha256": "e4ac5cb656bed38600d121975de7e63d3f9f21af1c0c10d0d6fd4d3829f03099",
+   "width": 1080,
+   "height": 1920,
+   "fps": 29.982,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 567,
+   "sport": "football",
+   "skill": "shooting_basic",
+   "dominant_foot": "unknown",
+   "camera_view": "unknown",
+   "conditions": [
+    "good_light"
+   ],
+   "annotation": {
+    "status": "unlabeled",
+    "annotator": null,
+    "version": null,
+    "reference": null
+   },
+   "limits": "No human annotation yet; model outputs on it are never ground truth."
+  },
+  {
+   "fixture_id": "lic-two-people",
+   "source": {
+    "type": "licensed_download",
+    "description": "U S and U K soldiers participate in Armed Forces Entertainment All-Star Soccer Tour (1014554).webm (real_two_people.mp4, cut by cut_clip)",
+    "url": "https://commons.wikimedia.org/wiki/File:U_S_and_U_K_soldiers_participate_in_Armed_Forces_Entertainment_All-Star_Soccer_Tour_(1014554).webm",
+    "author": "U.S. Army video by Staff Sgt. Olivia Lauer"
+   },
+   "license": {
+    "name": "Public domain (U.S. Government work)",
+    "url": "https://www.law.cornell.edu/uscode/text/17/105",
+    "redistribution": "allowed"
+   },
+   "sha256": "6ad4fddf69caf70d22bab8814f3ca8f74e5bb9ecbe8c2dff6daf871943451a26",
+   "width": 1080,
+   "height": 1920,
+   "fps": 29.982,
+   "timing": "constant",
+   "rotation_degrees": 0,
+   "duration_ms": 567,
+   "sport": "football",
+   "skill": "none",
+   "dominant_foot": "unknown",
+   "camera_view": "unknown",
+   "conditions": [
+    "good_light",
+    "multiple_people"
+   ],
+   "annotation": {
+    "status": "unlabeled",
+    "annotator": null,
+    "version": null,
+    "reference": null
+   },
+   "limits": "No human annotation yet; model outputs on it are never ground truth."
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+# Prompt 13: the evaluation dataset manifest and validator (arty-test-check:local)
+# python -m pytest -v tests/unit/test_dataset.py
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /src
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 11 items
+
+tests/unit/test_dataset.py::test_the_committed_manifest_and_schema_are_what_the_builder_writes PASSED [  9%]
+tests/unit/test_dataset.py::test_a_claim_it_cannot_back_is_refused[change0-social video] PASSED [ 18%]
+tests/unit/test_dataset.py::test_a_claim_it_cannot_back_is_refused[change1-social video] PASSED [ 27%]
+tests/unit/test_dataset.py::test_a_claim_it_cannot_back_is_refused[change2-sha256] PASSED [ 36%]
+tests/unit/test_dataset.py::test_a_claim_it_cannot_back_is_refused[change3-no ground truth] PASSED [ 45%]
+tests/unit/test_dataset.py::test_a_claim_it_cannot_back_is_refused[change4-no ground truth] PASSED [ 54%]
+tests/unit/test_dataset.py::test_a_claim_it_cannot_back_is_refused[change5-needs a reference] PASSED [ 63%]
+tests/unit/test_dataset.py::test_references_outside_the_clip_overlapping_phases_and_repeated_ids_are_refused PASSED [ 72%]
+tests/unit/test_dataset.py::test_the_inventory_names_the_gaps PASSED     [ 81%]
+tests/unit/test_dataset.py::test_the_engine_matches_the_independent_synthetic_angles PASSED [ 90%]
+tests/unit/test_dataset.py::test_a_disputed_label_is_kept_but_not_scored PASSED [100%]
+
+============================== 11 passed in 3.15s ==============================
