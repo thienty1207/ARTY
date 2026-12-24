@@ -4,23 +4,21 @@
 //   flutter drive --profile --driver=test_driver/integration_test.dart \
 //     --target=integration_test/motion_engine_benchmark_test.dart -d emulator-5554
 //
-// It prints one "MOTION_TIMING {json}" line. An emulator is not a phone.
-import 'dart:convert';
-
+// The driver writes the timings to build/integration_response_data.json (a log line would be cut
+// at about 1 KB). An emulator is not a phone.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 import '../tool/motion_timing.dart';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('motion engine timings on this device', (tester) async {
     await tester.runAsync(() async {
       final report = await timeMotionEngine();
       expect(report['clips'], isNotEmpty);
-      // ignore: avoid_print
-      print('MOTION_TIMING ${jsonEncode(report)}');
+      binding.reportData = {'motion_timing': report};
     });
   }, timeout: const Timeout(Duration(minutes: 20)));
 }
