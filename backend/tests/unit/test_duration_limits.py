@@ -203,6 +203,9 @@ def test_the_clips_the_device_spike_runs(shared: dict[str, Path], expected: str,
         "bad_no_video_track__audio_only.mp4",
         "bad_unsupported_container__3gp.mp4",
         "bad_unsupported_container__avi.mp4",
+        "bad_unsupported_pixel_aspect__pasp.mp4",
+        "bad_unsupported_pixel_aspect__vui.mp4",
+        "bad_unsupported_size_change__half.mp4",
     ],
 )
 def test_the_bad_files_the_device_spike_runs(shared: dict[str, Path], name: str) -> None:

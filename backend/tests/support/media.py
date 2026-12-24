@@ -75,6 +75,84 @@ def video(
     return path
 
 
+def _annexb(size: tuple[int, int], frames: int, sar: str | None = None) -> list[Any]:
+    """H.264 packets whose parameter sets travel in-band, so that one track may change them."""
+    av: Any = importlib.import_module("av")
+    numpy: Any = importlib.import_module("numpy")
+    width, height = size
+    encoder = av.CodecContext.create("libx264", "w")
+    encoder.width, encoder.height, encoder.pix_fmt = width, height, "yuv420p"
+    encoder.time_base = Fraction(1, 30)
+    params = "repeat-headers=1:bframes=0:annexb=1" + (f":sar={sar}" if sar else "")
+    encoder.options = {"x264-params": params, "preset": "ultrafast"}
+    packets: list[Any] = []
+    for index in range(frames):
+        image = numpy.full((height, width, 3), 40 + index * 10, numpy.uint8)
+        frame = av.VideoFrame.from_ndarray(image, format="rgb24").reformat(format="yuv420p")
+        frame.pts, frame.time_base = index, Fraction(1, 30)
+        packets += encoder.encode(frame)
+    return packets + list(encoder.encode())
+
+
+def _mux(
+    path: Path,
+    packets: list[Any],
+    size: tuple[int, int],
+    sample_aspect_ratio: Fraction | None = None,
+) -> Path:
+    """The packets in an MP4 track of ``size``, with a ``pasp`` box when a ratio is given."""
+    av: Any = importlib.import_module("av")
+    with av.open(str(path), "w", format="mp4") as output:
+        stream = output.add_stream("libx264", rate=30)
+        context = stream.codec_context
+        context.width, context.height, context.pix_fmt = size[0], size[1], "yuv420p"
+        if sample_aspect_ratio is not None:
+            context.sample_aspect_ratio = sample_aspect_ratio
+        for index, source in enumerate(packets):
+            packet = av.Packet(bytes(source))
+            packet.stream, packet.time_base = stream, Fraction(1, 30)
+            packet.pts = packet.dts = index
+            packet.duration, packet.is_keyframe = 1, source.is_keyframe
+            output.mux(packet)
+    return path
+
+
+def anamorphic_video(path: Path, *, in_stream: bool, in_container: bool) -> Path:
+    """320x240 samples declared 2:1 by the H.264 sequence parameter set (in the ``avcC`` record and
+    the stream alike), by the MP4 ``pasp`` box, or by both."""
+    av: Any = importlib.import_module("av")
+    numpy: Any = importlib.import_module("numpy")
+    encoded = path.with_name(f"{path.stem}.source.mp4")
+    with av.open(str(encoded), "w", format="mp4") as output:
+        stream = output.add_stream("libx264", rate=30)
+        context = stream.codec_context
+        context.width, context.height, context.pix_fmt = 320, 240, "yuv420p"
+        sar = {"x264-params": "sar=2/1"} if in_stream else {}
+        context.options = {"preset": "ultrafast", "bf": "0", **sar}
+        for index in range(6):
+            image = numpy.full((240, 320, 3), 40 + index * 10, numpy.uint8)
+            frame = av.VideoFrame.from_ndarray(image, format="rgb24").reformat(format="yuv420p")
+            output.mux(stream.encode(frame))
+        output.mux(stream.encode())
+    if not in_container:
+        encoded.replace(path)
+        return path
+    with av.open(str(encoded)) as source, av.open(str(path), "w", format="mp4") as output:
+        stream = output.add_stream_from_template(source.streams.video[0])
+        stream.codec_context.sample_aspect_ratio = Fraction(2, 1)  # written as the pasp box
+        for packet in source.demux(video=0):
+            if packet.dts is not None:  # the last one only flushes
+                packet.stream = stream
+                output.mux(packet)
+    encoded.unlink()
+    return path
+
+
+def size_change_video(path: Path) -> Path:
+    """One track of 6 frames at 320x240 and then 6 frames at 160x120."""
+    return _mux(path, _annexb((320, 240), 6) + _annexb((160, 120), 6), (320, 240))
+
+
 def padded(source: Path, target: Path, size_bytes: int) -> Path:
     """A copy of ``source`` exactly ``size_bytes`` long: a ``free`` box that readers skip."""
     data = source.read_bytes()
@@ -155,3 +233,29 @@ def manifest_for(personal: Path, reference: Path) -> dict[str, Any]:
         "reference_video": clip_entry(REFERENCE, "reference", reference),
         "session_quality_flags": [],
     }
+
+
+def moving_shapes_video(path: Path, *, size: tuple[int, int], frames: int, fps: int = 30) -> Path:
+    """A gradient with boxes that move, and no person: something for a model to find nothing in."""
+    av: Any = importlib.import_module("av")
+    numpy: Any = importlib.import_module("numpy")
+    width, height = size
+    ramp = numpy.linspace(40, 200, width, dtype=numpy.uint8)
+    with av.open(str(path), "w", format="mp4") as output:
+        stream = output.add_stream("libx264", rate=fps)
+        context = stream.codec_context
+        context.width, context.height, context.pix_fmt = width, height, "yuv420p"
+        context.time_base = Fraction(1, fps)
+        context.options = {"preset": "medium", "bf": "0"}
+        for number in range(frames):
+            image = numpy.zeros((height, width, 3), numpy.uint8)
+            image[:, :] = numpy.stack([ramp, ramp[::-1], ramp // 2], axis=-1)
+            for box, colour in enumerate(((220, 40, 40), (40, 200, 60), (50, 60, 220))):
+                left = (number * (8 + 4 * box) + box * width // 3) % (width - width // 10)
+                top = height // 6 + box * height // 4
+                image[top : top + height // 8, left : left + width // 10] = colour
+            frame = av.VideoFrame.from_ndarray(image, format="rgb24").reformat(format="yuv420p")
+            frame.pts, frame.time_base = number, Fraction(1, fps)
+            output.mux(stream.encode(frame))
+        output.mux(stream.encode())
+    return path

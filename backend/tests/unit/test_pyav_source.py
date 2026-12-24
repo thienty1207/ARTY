@@ -21,7 +21,11 @@ from app.modules.pose.adapters.pyav_source import (  # noqa: E402
 )
 from app.modules.pose.ports import InputError  # noqa: E402
 
-from tests.support.media import video  # noqa: E402
+from tests.support.media import (  # noqa: E402
+    anamorphic_video,
+    size_change_video,
+    video,
+)
 
 WIDTH, HEIGHT = 96, 64  # coded size; the square sits in the coded top-left corner
 
@@ -249,3 +253,22 @@ def test_a_source_is_read_once_and_closed_even_when_refused(
         PyAVFrameSource(path, max_duration_ms=-600)
     with pytest.raises(AssertionError):  # a closed container has no streams to decode
         assert list(opened[0].decode(video=0))
+
+
+@pytest.mark.parametrize(
+    ("in_stream", "in_container"), [(True, False), (False, True), (True, True)]
+)
+def test_non_square_pixels_are_refused_wherever_they_are_declared(
+    tmp_path: Path, in_stream: bool, in_container: bool
+) -> None:
+    path = anamorphic_video(tmp_path / "wide.mp4", in_stream=in_stream, in_container=in_container)
+    assert _code(path) == "unsupported_pixel_aspect"
+
+
+def test_a_picture_size_that_changes_part_way_is_refused(tmp_path: Path) -> None:
+    """Landmarks are normalised to one picture size; another one cannot be measured with it."""
+    path = size_change_video(tmp_path / "change.mp4")
+    with av.open(str(path)) as container:  # FFmpeg reads both sizes without any error
+        sizes = [(f.width, f.height) for f in container.decode(video=0)]
+    assert sizes == [(320, 240)] * 6 + [(160, 120)] * 6
+    assert _code(path) == "unsupported_size_change"

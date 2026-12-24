@@ -1,11 +1,12 @@
 """Input files that the Python tests and the Android pose spike both run.
 
-    python -m tests.support.device_clips OUTPUT_DIR
+    python -m tests.support.device_clips OUTPUT_DIR [--bench]
 
 ``limit_<expected>__<case>.mp4`` are the ADR-023 boundary clips: ``ok`` must be accepted, anything
 else is the stable code it must be refused with. Their video track is exactly the length in the
 name; long ones have only three frames so that a device decodes them quickly.
 ``bad_<code>__<case>.mp4`` must be refused with that code.
+``--bench`` writes only the benchmark's synthetic clip without a person.
 """
 
 import importlib
@@ -14,7 +15,12 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from tests.support.media import video
+from tests.support.media import (
+    anamorphic_video,
+    moving_shapes_video,
+    size_change_video,
+    video,
+)
 
 _SPARSE = (0, 30_000, 59_000)
 _UNEVEN = (0, 40, 1_000, 1_033, 30_000, 45_000, 59_000, 59_950)
@@ -67,6 +73,9 @@ def _bad_inputs(folder: Path) -> dict[str, Path]:
             "no_video_track__audio_only",
             "unsupported_container__3gp",
             "unsupported_container__avi",
+            "unsupported_pixel_aspect__pasp",
+            "unsupported_pixel_aspect__vui",
+            "unsupported_size_change__half",
         )
     }
     paths["not_a_video__text"].write_text("this is not a video")
@@ -81,6 +90,9 @@ def _bad_inputs(folder: Path) -> dict[str, Path]:
     _audio_only(paths["no_video_track__audio_only"])
     video(paths["unsupported_container__3gp"], 2_000, container="3gp", size=SIZE)
     video(paths["unsupported_container__avi"], 2_000, container="avi", size=SIZE)
+    anamorphic_video(paths["unsupported_pixel_aspect__pasp"], in_stream=False, in_container=True)
+    anamorphic_video(paths["unsupported_pixel_aspect__vui"], in_stream=True, in_container=False)
+    size_change_video(paths["unsupported_size_change__half"])
     return paths
 
 
@@ -101,12 +113,21 @@ def write_bad_inputs(folder: Path) -> list[Path]:
     return sorted(_bad_inputs(folder).values())
 
 
+def write_bench_clips(folder: Path) -> list[Path]:
+    """The benchmark's clip without a person, at the size of the real ones."""
+    folder.mkdir(parents=True, exist_ok=True)
+    return [moving_shapes_video(folder / "no_person_3000ms.mp4", size=(1280, 720), frames=90)]
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = list(sys.argv[1:] if argv is None else argv)
+    bench = "--bench" in arguments
+    arguments = [a for a in arguments if a != "--bench"]
     if len(arguments) != 1:
         raise SystemExit(__doc__)
     folder = Path(arguments[0])
-    for path in write_limits(folder) + write_bad_inputs(folder):
+    paths = write_bench_clips(folder) if bench else write_limits(folder) + write_bad_inputs(folder)
+    for path in paths:
         print(f"{path.name}: {path.stat().st_size} bytes")
     return 0
 
