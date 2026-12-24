@@ -62,7 +62,9 @@ def test_the_python_engine_gives_the_recorded_answer(case: dict[str, Any]) -> No
         _same(verdicts, case["expected_reliability"], f"{case['name']}.reliability")
 
 
-@pytest.mark.parametrize("case", DOCUMENT["refusals"], ids=[r["name"] for r in DOCUMENT["refusals"]])
+@pytest.mark.parametrize(
+    "case", DOCUMENT["refusals"], ids=[r["name"] for r in DOCUMENT["refusals"]]
+)
 def test_refused_requests_keep_their_code(case: dict[str, Any]) -> None:
     pose = PoseSequence.model_validate(case["pose"])
     with pytest.raises(InputError) as error:

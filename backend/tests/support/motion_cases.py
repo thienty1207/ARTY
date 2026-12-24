@@ -45,9 +45,7 @@ def _times(fps: float, seconds: float = 2.6) -> list[int]:
 
 def _rounded_points(body: list[RawLandmark]) -> list[RawLandmark]:
     """5 decimals, as the Android producer writes them; keeps the file small and exact."""
-    return [
-        RawLandmark(round(p.x, 5), round(p.y, 5), p.z, p.visibility, p.presence) for p in body
-    ]
+    return [RawLandmark(round(p.x, 5), round(p.y, 5), p.z, p.visibility, p.presence) for p in body]
 
 
 def _pose(
@@ -119,8 +117,16 @@ def geometry_cases() -> list[dict[str, Any]]:
     ]
     cases += [
         ("ankle_on_knee", _still(_leg_body((600.0, 400.0))), None),
-        ("ankle_low_visibility", _still(_angle_body(90), edit=_set("right_ankle", visibility=0.2)), None),
-        ("ankle_low_presence", _still(_angle_body(90), edit=_set("right_ankle", presence=0.2)), None),
+        (
+            "ankle_low_visibility",
+            _still(_angle_body(90), edit=_set("right_ankle", visibility=0.2)),
+            None,
+        ),
+        (
+            "ankle_low_presence",
+            _still(_angle_body(90), edit=_set("right_ankle", presence=0.2)),
+            None,
+        ),
         ("ankle_out_of_frame", _still(_angle_body(90), edit=_set("right_ankle", x=1.2)), None),
     ]
     missing = _still(_angle_body(90)).model_dump(mode="json")
@@ -246,7 +252,10 @@ def session_cases() -> list[dict[str, Any]]:
     personal = _pose(kick, _times(15), role="personal", clip_id="clip-personal")
     reference = _pose(_mirrored(kick), _times(24), role="reference", clip_id="clip-reference")
     sessions = []
-    for name, contacts in (("two_different_clips", {}), ("contact_on_both", {"clip-personal": 1600, "clip-reference": 1583})):
+    for name, contacts in (
+        ("two_different_clips", {}),
+        ("contact_on_both", {"clip-personal": 1600, "clip-reference": 1583}),
+    ):
         motions = [
             analyze_clip(personal, dominant_foot="right", contact_pts_ms=contacts.get("clip-personal")),
             analyze_clip(reference, dominant_foot=None, contact_pts_ms=contacts.get("clip-reference")),
