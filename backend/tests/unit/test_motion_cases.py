@@ -91,4 +91,5 @@ def test_the_synthetic_part_is_what_the_generator_builds() -> None:
         "single_kick_lite_python",
         "two_people_lite_python",
         "punt_vfr_lite_libyuv",
+        "punt_rotated_lite_libyuv",
     }
