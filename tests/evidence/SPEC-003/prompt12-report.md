@@ -2,6 +2,8 @@
 
 Báo cáo của Prompt 12 (23–24/12/2026, UTC+7), nối tiếp [báo cáo Prompt 11](README.md). Số đo và kết luận của Prompt 11 giữ nguyên làm lịch sử.
 
+> **Có đính chính** (Prompt 13): [cuối báo cáo](#prompt13-errata).
+
 | Mục | Nội dung |
 |---|---|
 | Phiên bản | Nhánh `main`, nền `c8ff106fb42f802e4b053ab59e526dad4da307c5` cộng thay đổi của Prompt 12; commit ghi trong [Handoff log](../../../docs/STATUS.md#handoff-log) |
@@ -392,3 +394,12 @@ Thử số liệu MediaPipe (mục E): cài APK thường rồi APK `-Party.spik
 - Bước kiểm video của app (SPEC-002) có thể từ chối clip có đoạn trống đầu dài (từ chối an toàn, không mở lại S002).
 - Chưa có video có nhãn tham chiếu để đo độ chính xác.
 - Build spike cảnh báo `:pose_spike` còn áp Kotlin Gradle Plugin; Flutter bản sau có thể không chấp nhận (chỉ ảnh hưởng spike).
+
+## <a name="prompt13-errata"></a>Đính chính (Prompt 13, 24/12/2026)
+
+Đọc lại dữ liệu thô của Prompt 12 (cùng clip, cùng file model; không chạy lại thiết bị) bằng công cụ đã sửa ở commit `80d1a43` (W13–W15). Phần trên giữ nguyên làm lịch sử. Số đủ 30 cặp: [prompt13-pose-parity.json](benchmarks/prompt13-pose-parity.json).
+
+1. **Góc từng khung, Python ↔ Android.** Mục C ghi “tới 137°”. Đúng là **tới 138,7°** (Python ↔ libyuv, Full, clip VFR); 137,2° chỉ là Python ↔ Kotlin, câu trên lấy số lớn nhất của một cặp. Kotlin ↔ libyuv 60,9° và các số theo giai đoạn (53,5° Kotlin ↔ libyuv, 74,8° Python ↔ Kotlin, 76,7° Python ↔ libyuv) đúng.
+2. **Quan sát theo giai đoạn bị bỏ sót (W15).** Công cụ cũ chỉ duyệt quan sát của bên tham chiếu. Ở clip VFR với model Lite, bản libyuv nhận ra giai đoạn swing trong khi Kotlin và Python để `unknown`: **7 quan sát swing chỉ có ở libyuv** đã không được đếm (ở cả cặp Kotlin ↔ libyuv và Python ↔ libyuv). Như vậy đầu vào chỉ lệch tối đa 1 mức có thể làm có hoặc không có hẳn một giai đoạn.
+3. **Ghép khung (W14):** không đổi gì trên dữ liệu này: mỗi cặp pipeline ghép đủ 590 khung của 10 cặp clip × model, không thiếu hay trùng thời điểm.
+4. **Benchmark (W13):** validator mới đọc lại 52 dòng × 3 lượt của cả bản release và debug: không thấy lượt thiếu, trùng hay số không hợp lệ, trung vị tính lại khớp đúng file đã commit. Trạng thái vẫn là **UNVERIFIED** vì lần đó không ghi kế hoạch trước khi đo. Trung vị và p95 suy luận mỗi khung của lần đó lấy phần tử giữa trên và làm tròn chỉ số xuống (P13-02), lệch nhẹ so với định nghĩa chuẩn; file commit không có số từng khung nên không tính lại.
