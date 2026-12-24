@@ -13,7 +13,7 @@
 | ADR-007 | Accepted | MediaPipe + Gemini with custom motion/rubric engine | Pose data and algorithms measure; LLM explains only. Native inference/local-first when feasible; Python reference and server fallback. No self-training initially. |
 | ADR-008 | Accepted | PostgreSQL, SQLite/Drift, RevenueCat; Firebase Auth portion superseded | Based on V3 baseline; service and privacy terms/fees must be checked before launch. Identity selection is replaced by ADR-020. |
 | ADR-009 | Accepted | Accuracy/evidence/privacy first | Unknown not fake zero; validated rubric, timestamp links, no unauthorized video or endorsement. Report quality gates before commercial use. |
-| ADR-010 | Proposed | [PoC reference pipeline Python first, native parity spike in phase 1](#adr-010) | Avoid developing two full pipelines before proving value. Device pose default only after benchmark; server fallback consented. Owner can choose native-first PoC. |
+| ADR-010 | Accepted (architecture: C, hybrid on-device first); release conditions open | [PoC reference pipeline Python first, native parity spike in phase 1](#adr-010) | Avoid developing two full pipelines before proving value. Device pose default only after benchmark; server fallback consented. Owner chose C on 24/12/2026. |
 | ADR-011 | Proposed; limits part [approved for S002](#adr-023) on 18/12/2026 | Limits: 60s/100MB each, recommended 10–30s, 1 slot initially | Bound cost/RAM; tune by benchmarks, never imply 90-min support. Manual contact marker until ball tracking. Owner approved only the per-clip video limits for S002 (see ADR-023); the rest of ADR-011 stays Proposed. |
 | ADR-012 | Proposed | Beta 18+, retention draft 30d cloud video/7d temp/30d backup | Minimize minor/privacy risk and storage. Need legal/owner review, explain user exports and deletion limits. |
 | ADR-013 | Proposed | Performance and quality thresholds in ARCHITECTURE | Targets not measured; adjust after baseline and coach labels. Require sample size, abstention, evidence before enabling score. |
@@ -31,6 +31,7 @@
 | ADR-025 | Accepted (behaviour); names are implementation detail | [S002 hardening: consent belongs to the pair of clips, a failed replacement keeps the old clip and blocks, one manifest check for writing and reading](#adr-025) | Owner authorisation 21/12/2026 (Prompt 08). Narrows ADR-023; manifest stays v1. |
 | ADR-026 | Accepted (navigation behaviour); names are implementation detail | [Persistent five-tab shell with full-screen feature routes; Analyze landing is the entry to the two-clip flow](#adr-026) | Owner authorisation 22/12/2026 (Prompt 09). Unknown stays unknown: no account, score or session is invented. SPEC statuses unchanged. |
 | ADR-027 | Accepted (behaviour) | [On the web the browser's Back follows real browser history; ADR-026's return to Analyze covers the app's Back and Android System Back](#adr-027) | Owner approval 23/12/2026 (Prompt 11). Clarifies ADR-026; no code change. |
+| ADR-028 | Accepted for the experiment only | [libyuv in the Android pose spike for YUV→ARGB](#adr-028) | Owner authorisation 24/12/2026 (Prompt 12). Not approved for the app. |
 
 ## ADR-004 — MVP backend review
 
@@ -227,7 +228,7 @@ The modes above add no code: Compare with Idol is F27/F28/F31 (S004, S006), Anal
 
 ## ADR-010
 
-**Proposed, Owner chưa chấp thuận · cập nhật 23/12/2026 (Prompt 11) với số đo spike của S003. Related: S003, S006, S027, S028.**
+**Accepted: phương án C (kiến trúc) · 24/12/2026 · Owner chọn tại Prompt 12; điều kiện phát hành còn mở. Đề xuất ngày 23/12/2026 bên dưới giữ nguyên làm lịch sử; [quyết định](#quyết-định-của-owner-24122026-prompt-12) ở cuối mục. Related: S003, S006, S027, S028.**
 
 **Context.** Baseline: Python reference trước, spike native parity trong phase 1; pose trên máy chỉ thành mặc định sau benchmark, server fallback phải có consent. S003 đã dựng cả hai với cùng model MediaPipe Pose Landmarker 1.4.0 (Lite, Full). Phần góc và giai đoạn đều do engine Python của ARTY tính.
 
@@ -258,6 +259,41 @@ The modes above add no code: Compare with Idol is F27/F28/F31 (S004, S006), Anal
 **Validation / rollback.** Parity đo bằng `app.tools.pose_parity`. Đổi phương án trước khi tích hợp không tốn chi phí chuyển đổi vì app chưa dùng pipeline nào.
 
 **Trigger to revisit.** Thiết bị thật không đạt ngưỡng Owner chọn; MediaPipe đổi cách thu số liệu; có tính năng không chạy được trên máy.
+
+**Supersedes.** Nothing.
+
+### Quyết định của Owner (24/12/2026, Prompt 12)
+
+Owner chọn **C: hybrid, ưu tiên trên máy**. Được duyệt: giao diện Flutter/Dart; Kotlin native cho media Android (Swift sau cho iOS); MediaPipe Pose Landmarker; thư viện native có sẵn (libyuv thử trong spike, [ADR-028](#adr-028)); engine chuyển động Dart khi phù hợp, kiểm parity với Python; Python/PyAV/NumPy làm bản tham chiếu; FastAPI/PostgreSQL/Redis/Celery giữ nguyên. Video người dùng mặc định xử lý trên máy, không tự tải lên. Xử lý trên server chỉ là fallback tương lai, cần consent, quota và SPEC riêng; Prompt 12 không triển khai. Không Rust trong Prompt 12; [ADR-022](#adr-022) giữ nguyên.
+
+**Chưa duyệt:** sẵn sàng production, gửi telemetry, model mặc định (Lite hay Full), độ chính xác AI.
+
+**Điều kiện phát hành còn mở:** (1) đo trên điện thoại Android thật; (2) cách xử lý telemetry MediaPipe đã kiểm chứng ([báo cáo Prompt 12](../tests/evidence/SPEC-003/prompt12-report.md), mục E: bỏ đăng ký backend `CctBackendFactory` làm sự kiện bị từ chối trước khi lưu trên emulator; là phương án ứng viên, chưa áp vào app, chưa kiểm trên bản release có `INTERNET`; câu hỏi đồng ý của người dùng còn mở); (3) HEVC 10-bit đọc được hoặc báo rõ cho người dùng; (4) video được cấp phép kèm nhãn để đo độ chính xác; (5) **pose từng khung không ổn định**: cùng clip, cùng model, đầu vào chỉ lệch ±1 mức màu (Kotlin so libyuv) làm góc từng khung lệch tới hàng chục độ và có mốc giai đoạn đổi; trước khi hiện số cho người dùng cần quy tắc số mẫu tối thiểu hoặc độ bất định, do HLV/Owner duyệt.
+
+**Validation.** Như trên, thêm parity Python/Kotlin/libyuv trong [prompt12-pose-parity.json](../tests/evidence/SPEC-003/benchmarks/prompt12-pose-parity.json).
+
+## ADR-028
+
+**Accepted cho thử nghiệm · 24/12/2026 · Owner cho tích hợp libyuv thử nghiệm (Prompt 12). Chưa duyệt đưa vào app. Related: S003.**
+
+**Context.** Spike Android đổi YUV 4:2:0 của bộ giải mã thành ARGB bằng vòng lặp Kotlin viết tay, chiếm khoảng 30% thời gian ở Prompt 11 (clip 12 s: 7,2 / 23,1 s). MediaPipe Tasks trên Android chỉ nhận Bitmap `ARGB_8888`, `android.media.Image` RGBA hoặc `ByteBuffer` ([tài liệu](https://developers.google.com/edge/mediapipe/solutions/prepare_data)), nên không bỏ được bước đổi màu.
+
+**Options.** (1) Tối ưu vòng Kotlin (vẫn CPU, không SIMD). (2) libyuv: thư viện C++ có SIMD của dự án Chromium, AOSP dùng. (3) Đổi màu trên GPU (giải mã ra Surface → OpenGL → `ImageReader` RGBA): có thể nhanh hơn nhưng phức tạp hơn, chưa thử. (4) Rust: không (ADR-022, Prompt 12).
+
+**Decision and scope.** Chọn (2), chỉ trong `frontend/android/pose_spike`:
+- Nguồn `https://chromium.googlesource.com/libyuv/libyuv`, commit `1e2e3a35993609da1d89ac170b907719d555f4b3` (Chromium 158.0.8127.138 ghim trong DEPS; `LIBYUV_VERSION` 1974).
+- `scripts/prepare_libyuv.py` lấy vào `third_party/libyuv/` (git-ignore) và kiểm commit, cây sạch, phiên bản, SHA-256 `d19aa17e5822261224eff264979d4e4558658fcb0b0139fb26bab1e2cb366f38` trên các file build đọc. Không commit mã bên thứ ba hay binary.
+- Build bằng NDK 28.2, CMake 3.22.1, `-O3`, `LIBYUV_UNLIMITED_DATA` (như Android.bp của AOSP, để hệ số U→B của BT.601/709 không bị chặn ở 2,0), tắt JPEG; liên kết tĩnh vào `arty_yuv.so` (cầu JNI tối thiểu).
+- `FrameConverter` chung cho bản Kotlin tham chiếu và libyuv. Trường hợp libyuv không làm được (crop lẻ, ảnh lẻ cỡ có xoay, bố cục chroma tổng quát khi xoay) quay về Kotlin, có đếm và ghi `converter_used`, không âm thầm.
+- Phụ thuộc kèm (chỉ androidTest của spike): `androidx.media3:media3-container:1.9.2` (Apache-2.0, đúng bản `video_player` đang dùng) để đọc pixel aspect trong SPS; `MediaExtractor` chỉ báo hộp `pasp`.
+
+**License.** BSD-3-Clause (`LICENSE`) và cấp quyền sáng chế (`PATENTS`). Nếu đưa vào app phải có trong thông báo giấy phép.
+
+**Consequences.** Build spike cần NDK và một lần tải nguồn; build app và CI không đổi. Hai bộ đổi màu lệch nhau tối đa 1 mức, nhưng chênh đó đủ làm pose từng khung đổi (ADR-010): thay bộ đổi màu là thay đầu vào model, phải đo lại parity.
+
+**Validation / rollback.** `PixelConversionTest`, `app.tools.frame_parity`, `scripts/spike_bench.py`, kiểm release APK không có thư viện; số đo trong [báo cáo Prompt 12](../tests/evidence/SPEC-003/prompt12-report.md). Rollback: xóa `src/main/cpp`, khối cmake trong `build.gradle.kts` và `prepare_libyuv.py`; bản Kotlin vẫn còn.
+
+**Trigger to revisit.** Quyết định đưa pipeline vào app; đo trên điện thoại thật (đường NEON khác SIMD x86); libyuv có lỗ hổng hoặc cần bản mới.
 
 **Supersedes.** Nothing.
 

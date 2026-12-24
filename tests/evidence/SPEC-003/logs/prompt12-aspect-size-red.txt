@@ -1,0 +1,6 @@
+# Before the fix (commit aee5ed8 code, clean fixtures; Prompt 12, 2026-12-24).
+E       Failed: DID NOT RAISE InputError
+E       Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_pyav_source.py::test_non_square_pixels_are_refused_wherever_they_are_declared[False-True] - Failed: DID NOT RAISE InputError
+FAILED tests/unit/test_pyav_source.py::test_a_picture_size_that_changes_part_way_is_refused - Failed: DID NOT RAISE InputError
+2 failed, 2 passed, 33 deselected in 1.65s

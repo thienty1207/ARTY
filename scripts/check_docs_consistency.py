@@ -459,7 +459,9 @@ def main() -> int:
         "16 ADR-024 says what is Owner-approved and what is not (no blanket acceptance of proposed ADRs)",  # noqa: E501
         bool(m)
         and "Not approved by this ADR" in adr
-        and all(re.search(rf"\| ADR-0{n} \| Proposed", adr) for n in (10, 12, 13, 14, 15, 16, 18)),
+        # ADR-010: the Owner chose option C on 24/12/2026 for the architecture only.
+        and bool(re.search(r"\| ADR-010 \| Accepted \(architecture: C[^|]*conditions open", adr))
+        and all(re.search(rf"\| ADR-0{n} \| Proposed", adr) for n in (12, 13, 14, 15, 16, 18)),
     )
 
     width = max(len(r[0]) for r in results)

@@ -1,5 +1,7 @@
 # SPEC-003 · Pose Motion
 
+Đợt sau (Prompt 12, 23–24/12/2026): [báo cáo Prompt 12](prompt12-report.md). Owner đã chọn phương án C của ADR-010. Nội dung bên dưới là báo cáo Prompt 11, giữ nguyên làm lịch sử.
+
 | Mục | Nội dung |
 |---|---|
 | Ngày | 23/12/2026 (UTC+7) |

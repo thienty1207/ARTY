@@ -14,4 +14,6 @@ Cấu trúc chính:
 
 Android spike xuất đúng `PoseSequence` v1. Python đọc bằng `PoseSequence.model_validate_json` rồi chạy cùng engine tính góc và giai đoạn (`app.tools.pose_parity`). `VideoManifest` v1 của S002 không đổi: engine chỉ đọc manifest, đường dẫn file là tham số lúc chạy và không được ghi vào kết quả.
 
+Từ Prompt 12, hợp đồng kiểm thêm (schema JSON không đổi): các giai đoạn `observed` phải theo thứ tự và không chồng nhau (`ClipMotion`); `VideoManifest` v1 được kiểm chặt như bộ kiểm của Dart và đối chiếu với file thật (`file_mismatch`). Xem [báo cáo Prompt 12](../prompt12-report.md), mục A.
+
 Đổi hợp đồng phải qua ADR.

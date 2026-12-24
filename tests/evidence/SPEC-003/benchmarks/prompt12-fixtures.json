@@ -1,6 +1,21 @@
 {
- "note": "Fixtures regenerated in Prompt 12 (cut_clip fixed: loops end within the asked length); values read back with PyAV 19.1.0. Sources and licences: tests/fixtures/pose/sources.json. The clips without repetition are byte-identical to Prompt 11's.",
+ "note": "Fixtures regenerated in Prompt 12 (cut_clip fixed: loops end within the asked length); values read back with PyAV 19.1.0. Sources and licences: tests/fixtures/pose/sources.json. The clips without repetition are byte-identical to Prompt 11's. no_person_3000ms.mp4 is synthetic (backend/tests/support/device_clips.py --bench), used by the benchmarks.",
  "clips": [
+  {
+   "file": "no_person_3000ms.mp4",
+   "frames": 90,
+   "track_ms": 3000.0,
+   "end_ms": 3000.0,
+   "first_pts_ms": 0.0,
+   "last_pts_ms": 2966.667,
+   "mean_fps": 30.0,
+   "coded_width": 1280,
+   "coded_height": 720,
+   "rotation_degrees": 0,
+   "codec": "h264",
+   "size_bytes": 52571,
+   "sha256": "545a72f79f59a05bf6abe07970f367e3dde099c55154599c470aebd2fab906a1"
+  },
   {
    "file": "real_punt.mp4",
    "frames": 97,

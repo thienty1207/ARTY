@@ -1,0 +1,7382 @@
+[
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "no_person_3000ms.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 90,
+  "total_ms": {
+   "n": 3,
+   "median": 3854.91,
+   "min": 3803.01,
+   "max": 3955.71
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 3949.88,
+   "min": 3901.14,
+   "max": 4051.84
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 149,
+   "min": 142.77,
+   "max": 156.4
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 187.76,
+   "min": 183.2,
+   "max": 189.92
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 482.99,
+   "min": 477.86,
+   "max": 491.4
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1496.23,
+   "min": 1483.73,
+   "max": 1521.7
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 21.5,
+   "min": 21.5,
+   "max": 23.34
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 1298.75,
+   "min": 1285.95,
+   "max": 1325.08
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 66.21,
+   "min": 65.52,
+   "max": 68.61
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 1434.93,
+   "min": 1376.91,
+   "max": 1517.36
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 2.61,
+   "min": 2.47,
+   "max": 3.32
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 0.94,
+   "min": 0.78,
+   "max": 1.71
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 22.92,
+   "min": 20.93,
+   "max": 25.55
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 15.8,
+   "min": 14.46,
+   "max": 16.62
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 19.23,
+   "min": 18.44,
+   "max": 20.52
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 108231,
+   "min": 108089,
+   "max": 108428
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 40807,
+   "min": 40389,
+   "max": 41000
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 70989,
+   "min": 70983,
+   "max": 71248
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 64316,
+   "min": 64292,
+   "max": 64340
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 16116,
+   "min": 15532,
+   "max": 16120
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 4,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 63,
+   "min": 62,
+   "max": 64
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 34308096,
+   "min": 34275328,
+   "max": 34308096
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "real_punt.mp4",
+  "kind": "cold",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 6337.01,
+   "min": 6335.87,
+   "max": 6524.02
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 6433.83,
+   "min": 6432.84,
+   "max": 6619.98
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 185.32,
+   "min": 157.97,
+   "max": 186.51
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 179.29,
+   "min": 177.82,
+   "max": 194.24
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1188.21,
+   "min": 1150.79,
+   "max": 1215.72
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1627.25,
+   "min": 1624.99,
+   "max": 1669.51
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 23.03,
+   "min": 20.2,
+   "max": 33.86
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 1423.88,
+   "min": 1418.05,
+   "max": 1424.12
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 70.21,
+   "min": 65.5,
+   "max": 71.89
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 3015.58,
+   "min": 2992.03,
+   "max": 3169.26
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 6.8,
+   "min": 6.62,
+   "max": 7.08
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 6.15,
+   "min": 5.55,
+   "max": 6.28
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 58.65,
+   "min": 54.58,
+   "max": 63.88
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 31.36,
+   "min": 30.51,
+   "max": 32.12
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 39.39,
+   "min": 37.54,
+   "max": 42.98
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 130597,
+   "min": 130502,
+   "max": 130842
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 38903,
+   "min": 38182,
+   "max": 43286
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 75137,
+   "min": 75045,
+   "max": 75397
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 86956,
+   "min": 86920,
+   "max": 87016
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 18196,
+   "min": 17608,
+   "max": 18208
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 262696,
+   "min": 262508,
+   "max": 262704
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 3,
+   "min": 3,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 53,
+   "min": 53,
+   "max": 64
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 36340000,
+   "min": 36306944,
+   "max": 36372480
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "real_punt.mp4",
+  "kind": "pair-second",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 6254.76,
+   "min": 6241.15,
+   "max": 6313.02
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 6355.93,
+   "min": 6347.79,
+   "max": 6414.74
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 165.27,
+   "min": 148.59,
+   "max": 173.21
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 182.97,
+   "min": 176.04,
+   "max": 192.67
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1164.03,
+   "min": 1153.62,
+   "max": 1201.9
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1613.62,
+   "min": 1599.04,
+   "max": 1667.42
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 38.88,
+   "min": 21.68,
+   "max": 46.75
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 1398.59,
+   "min": 1391.48,
+   "max": 1424.43
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 72.32,
+   "min": 70.27,
+   "max": 73.39
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 2988.63,
+   "min": 2958.07,
+   "max": 2989.43
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 5.76,
+   "min": 5.15,
+   "max": 6.31
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 5.9,
+   "min": 4.98,
+   "max": 6.83
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 54.03,
+   "min": 52.85,
+   "max": 59.35
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 30.27,
+   "min": 29.69,
+   "max": 30.79
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 38.91,
+   "min": 38.11,
+   "max": 39.45
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 131158,
+   "min": 131097,
+   "max": 131477
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 50097,
+   "min": 48582,
+   "max": 50813
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 76130,
+   "min": 75941,
+   "max": 76485
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87000,
+   "min": 86968,
+   "max": 87072
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 18268,
+   "min": 17684,
+   "max": 18276
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 4,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 63,
+   "min": 59,
+   "max": 64
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 36372480,
+   "min": 36339712,
+   "max": 36372480
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "real_punt.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 6440.76,
+   "min": 6165.26,
+   "max": 6442.21
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 6537.88,
+   "min": 6269.59,
+   "max": 6545.55
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 180.12,
+   "min": 169.34,
+   "max": 181.23
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 184.75,
+   "min": 176.37,
+   "max": 189.9
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1154.42,
+   "min": 1134.69,
+   "max": 1180.7
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1639.76,
+   "min": 1634,
+   "max": 1706.04
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 36.9,
+   "min": 28.46,
+   "max": 60.8
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 1420.42,
+   "min": 1416.43,
+   "max": 1445.31
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 68.56,
+   "min": 64.68,
+   "max": 70.5
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 3098.79,
+   "min": 2877.82,
+   "max": 3100.72
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 5.71,
+   "min": 5.64,
+   "max": 6.33
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 5.72,
+   "min": 5.59,
+   "max": 6.23
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 59.76,
+   "min": 48.49,
+   "max": 62.93
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 31.59,
+   "min": 28.59,
+   "max": 31.99
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 39.2,
+   "min": 36.96,
+   "max": 40.6
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 130914,
+   "min": 130707,
+   "max": 131064
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 44236,
+   "min": 38376,
+   "max": 45074
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 75571,
+   "min": 75228,
+   "max": 75741
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87032,
+   "min": 86984,
+   "max": 87036
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 18208,
+   "min": 17616,
+   "max": 18212
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 263936,
+   "min": 263864,
+   "max": 264776
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 3,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 60,
+   "min": 50,
+   "max": 62
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 36405456,
+   "min": 36372480,
+   "max": 36405456
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "real_punt_hevc10.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": null,
+  "wall_ms": {
+   "n": 3,
+   "median": 576.99,
+   "min": 557.57,
+   "max": 591.43
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "real_punt_loop_12s.mp4",
+  "kind": "pair-first",
+  "runs": 3,
+  "frames": 360,
+  "total_ms": {
+   "n": 3,
+   "median": 22414.9,
+   "min": 22202.46,
+   "max": 22510.1
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 22528.71,
+   "min": 22326.09,
+   "max": 22628.61
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 184.96,
+   "min": 177.48,
+   "max": 194.6
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 185.24,
+   "min": 184.73,
+   "max": 191.61
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 4392.62,
+   "min": 4324.16,
+   "max": 4464.1
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 6066.2,
+   "min": 6036.55,
+   "max": 6070.34
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 117.55,
+   "min": 109.31,
+   "max": 148.6
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 5203.04,
+   "min": 5197.23,
+   "max": 5213.21
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 253.86,
+   "min": 247.25,
+   "max": 259.9
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 11077.51,
+   "min": 10989.72,
+   "max": 11227.84
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 19.44,
+   "min": 18.87,
+   "max": 19.58
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 19.73,
+   "min": 18.37,
+   "max": 21.37
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 57.86,
+   "min": 52.62,
+   "max": 63.06
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 30.49,
+   "min": 30.33,
+   "max": 31.49
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 39.08,
+   "min": 38.44,
+   "max": 39.93
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 135134,
+   "min": 134606,
+   "max": 135403
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 45256,
+   "min": 44407,
+   "max": 45828
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 75770,
+   "min": 75761,
+   "max": 76225
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87260,
+   "min": 87096,
+   "max": 87288
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 20612,
+   "min": 19952,
+   "max": 20652
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 6,
+   "min": 5,
+   "max": 6
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 119,
+   "min": 107,
+   "max": 120
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 43548672,
+   "min": 43491328,
+   "max": 43548672
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "real_punt_loop_12s.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 360,
+  "total_ms": {
+   "n": 3,
+   "median": 22292.7,
+   "min": 21838.99,
+   "max": 22567.01
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 22400.09,
+   "min": 21959.14,
+   "max": 22692.71
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 160.73,
+   "min": 133.88,
+   "max": 164.35
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 170.41,
+   "min": 167.3,
+   "max": 194.26
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 4331.81,
+   "min": 4264.96,
+   "max": 4355.85
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 6072.58,
+   "min": 6050.07,
+   "max": 6155.66
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 138,
+   "min": 137.97,
+   "max": 150.1
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 5205.95,
+   "min": 5202.74,
+   "max": 5265.23
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 254.32,
+   "min": 238.96,
+   "max": 259.85
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 11018.02,
+   "min": 10759.43,
+   "max": 11335.87
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 19.46,
+   "min": 18.85,
+   "max": 21.3
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 18.37,
+   "min": 18.06,
+   "max": 19.66
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 50.34,
+   "min": 45.2,
+   "max": 56.64
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 29.87,
+   "min": 29.15,
+   "max": 31.47
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 39.92,
+   "min": 37.93,
+   "max": 40.01
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 134720,
+   "min": 134312,
+   "max": 135122
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 44690,
+   "min": 41792,
+   "max": 44954
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 75736,
+   "min": 75734,
+   "max": 75890
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87140,
+   "min": 87104,
+   "max": 87252
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 20608,
+   "min": 19908,
+   "max": 20612
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 267824,
+   "min": 267780,
+   "max": 268088
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 6,
+   "min": 5,
+   "max": 6
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 115,
+   "min": 108,
+   "max": 131
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 43491328,
+   "min": 43483136,
+   "max": 43556864
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "real_punt_loop_12s.mp4+real_punt.mp4",
+  "kind": "pair",
+  "runs": 3,
+  "frames": null,
+  "wall_ms": {
+   "n": 3,
+   "median": 28908.02,
+   "min": 28697.02,
+   "max": 29069.89
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "real_punt_loop_30s.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 900,
+  "total_ms": {
+   "n": 3,
+   "median": 55345.08,
+   "min": 54772.3,
+   "max": 55427.39
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 55506.92,
+   "min": 54937.02,
+   "max": 55622.38
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 156.75,
+   "min": 153.7,
+   "max": 177.67
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 185.95,
+   "min": 183.29,
+   "max": 194.83
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 10885.78,
+   "min": 10746.45,
+   "max": 10941.08
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 15213.2,
+   "min": 15210.15,
+   "max": 15335.54
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 352.28,
+   "min": 328.62,
+   "max": 379.86
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 13090.05,
+   "min": 13079.68,
+   "max": 13148.86
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 637.34,
+   "min": 624.64,
+   "max": 654.88
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 27725.53,
+   "min": 27201.78,
+   "max": 27792.55
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 51.05,
+   "min": 49.62,
+   "max": 51.69
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 62.09,
+   "min": 60.39,
+   "max": 91.7
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 56.12,
+   "min": 51,
+   "max": 56.94
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 30.74,
+   "min": 29.87,
+   "max": 31
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 39.15,
+   "min": 39.12,
+   "max": 39.26
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 138470,
+   "min": 138439,
+   "max": 138853
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 39159,
+   "min": 39045,
+   "max": 39419
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 82028,
+   "min": 81873,
+   "max": 82295
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87124,
+   "min": 87124,
+   "max": 87196
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 24352,
+   "min": 23544,
+   "max": 24368
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 273276,
+   "min": 272492,
+   "max": 274092
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 8,
+   "min": 8,
+   "max": 8
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 178,
+   "min": 174,
+   "max": 180
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 57946112,
+   "min": 57843712,
+   "max": 57966592
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "real_punt_loop_60s.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 1800,
+  "total_ms": {
+   "n": 3,
+   "median": 110654.76,
+   "min": 109996.12,
+   "max": 110781.16
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 110856.78,
+   "min": 110223.09,
+   "max": 110994.76
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 157.87,
+   "min": 122.24,
+   "max": 167.59
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 184.14,
+   "min": 178.1,
+   "max": 185.57
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 21836.07,
+   "min": 21506.27,
+   "max": 21846.38
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 30404.17,
+   "min": 30397.77,
+   "max": 30522.36
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 687.7,
+   "min": 642.46,
+   "max": 709.26
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 26207.01,
+   "min": 26105.41,
+   "max": 26419.26
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 1313.13,
+   "min": 1267.1,
+   "max": 1359.59
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 55719.9,
+   "min": 55472.63,
+   "max": 55788.2
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 100.39,
+   "min": 99.62,
+   "max": 101.69
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 108.75,
+   "min": 105.95,
+   "max": 136.36
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 59.55,
+   "min": 58.86,
+   "max": 66.76
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 30.78,
+   "min": 30.77,
+   "max": 30.94
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 39.77,
+   "min": 39.68,
+   "max": 40.02
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 145951,
+   "min": 145913,
+   "max": 146218
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 39255,
+   "min": 39077,
+   "max": 39503
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 86231,
+   "min": 85994,
+   "max": 86557
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87172,
+   "min": 87100,
+   "max": 87276
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 31000,
+   "min": 30656,
+   "max": 31376
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 12,
+   "min": 12,
+   "max": 12
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 340,
+   "min": 314,
+   "max": 384
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 81965056,
+   "min": 81928192,
+   "max": 82059264
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "real_punt_rotated.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 6359.1,
+   "min": 6210.43,
+   "max": 6374.42
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 6468.01,
+   "min": 6318.02,
+   "max": 6475.43
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 177.71,
+   "min": 160.21,
+   "max": 182.03
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 182.34,
+   "min": 177.18,
+   "max": 184.77
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1157.06,
+   "min": 1105.54,
+   "max": 1181.43
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1706.11,
+   "min": 1694.38,
+   "max": 1736.6
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 51.74,
+   "min": 32.03,
+   "max": 63.78
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 1475.25,
+   "min": 1450.92,
+   "max": 1490.86
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 63.85,
+   "min": 62.24,
+   "max": 69.72
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 2964.98,
+   "min": 2832.58,
+   "max": 3055.1
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 5.39,
+   "min": 5.18,
+   "max": 5.52
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 5.69,
+   "min": 5.25,
+   "max": 6.7
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 51.72,
+   "min": 47.09,
+   "max": 60
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 30.32,
+   "min": 27.64,
+   "max": 30.86
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 37.49,
+   "min": 37.49,
+   "max": 38.93
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 131153,
+   "min": 131127,
+   "max": 131498
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 42411,
+   "min": 40604,
+   "max": 45069
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 73877,
+   "min": 73767,
+   "max": 74284
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87168,
+   "min": 87088,
+   "max": 87220
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 18236,
+   "min": 17648,
+   "max": 18236
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 4,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 62,
+   "min": 61,
+   "max": 63
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 36372480,
+   "min": 36372480,
+   "max": 36405248
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "real_punt_vfr.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 65,
+  "total_ms": {
+   "n": 3,
+   "median": 4438.66,
+   "min": 4375.41,
+   "max": 4498.03
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 4547.61,
+   "min": 4470.81,
+   "max": 4604.49
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 176.41,
+   "min": 155.96,
+   "max": 179.57
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 184.87,
+   "min": 173.65,
+   "max": 186.49
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 881.05,
+   "min": 775.34,
+   "max": 906.39
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1099.48,
+   "min": 1086.61,
+   "max": 1158.07
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 21.36,
+   "min": 13.67,
+   "max": 70.79
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 955.22,
+   "min": 942.87,
+   "max": 961.07
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 49.14,
+   "min": 47.54,
+   "max": 51.61
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 1985.4,
+   "min": 1976.16,
+   "max": 2059.48
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 3.8,
+   "min": 3.39,
+   "max": 4.28
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 4.58,
+   "min": 4.13,
+   "max": 4.59
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 53.86,
+   "min": 44.4,
+   "max": 63.09
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 30.61,
+   "min": 29.94,
+   "max": 32.46
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 37.19,
+   "min": 36.38,
+   "max": 37.99
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 131271,
+   "min": 131229,
+   "max": 131594
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 45195,
+   "min": 40584,
+   "max": 45425
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 74953,
+   "min": 74911,
+   "max": 75406
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87168,
+   "min": 87100,
+   "max": 87192
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 17432,
+   "min": 16836,
+   "max": 17436
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 3,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 63,
+   "min": 52,
+   "max": 64
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 35553280,
+   "min": 35487744,
+   "max": 35553280
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "full",
+  "clip": "real_two_people.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 18,
+  "total_ms": {
+   "n": 3,
+   "median": 2065.24,
+   "min": 1993.39,
+   "max": 2148
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 2157.62,
+   "min": 2087.76,
+   "max": 2251.58
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 176.77,
+   "min": 156.46,
+   "max": 185.13
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 184.42,
+   "min": 182.06,
+   "max": 185.82
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 345.16,
+   "min": 327.21,
+   "max": 346.25
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 683.25,
+   "min": 678.01,
+   "max": 696.56
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 33.19,
+   "min": 28.33,
+   "max": 42.71
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 588.05,
+   "min": 583.53,
+   "max": 592.08
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 33.34,
+   "min": 30.75,
+   "max": 34.13
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 645.55,
+   "min": 562.39,
+   "max": 745.31
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 0.54,
+   "min": 0.49,
+   "max": 0.68
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 0.87,
+   "min": 0.54,
+   "max": 1.6
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 56.92,
+   "min": 50.17,
+   "max": 69.33
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 36.13,
+   "min": 29.46,
+   "max": 39.52
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 41.36,
+   "min": 36.49,
+   "max": 44.24
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 141987,
+   "min": 141905,
+   "max": 142248
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 44101,
+   "min": 43871,
+   "max": 45564
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 84629,
+   "min": 84395,
+   "max": 84808
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 91628,
+   "min": 91628,
+   "max": 91664
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 22512,
+   "min": 21924,
+   "max": 22512
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 4,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 62,
+   "min": 62,
+   "max": 64
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 40738816,
+   "min": 40738816,
+   "max": 40738816
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "no_person_3000ms.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 90,
+  "total_ms": {
+   "n": 3,
+   "median": 3873.13,
+   "min": 3871.68,
+   "max": 3882.07
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 3969.4,
+   "min": 3961.55,
+   "max": 3970.8
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 160.85,
+   "min": 150.14,
+   "max": 163.79
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 157.31,
+   "min": 153.15,
+   "max": 172.15
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 499.2,
+   "min": 496.8,
+   "max": 507.97
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1528.43,
+   "min": 1506.47,
+   "max": 1533.21
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 21.67,
+   "min": 21.25,
+   "max": 24.98
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 1325.66,
+   "min": 1310.33,
+   "max": 1325.7
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 66.76,
+   "min": 64.33,
+   "max": 69.05
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 1417.43,
+   "min": 1414.73,
+   "max": 1443.33
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 2.81,
+   "min": 2.47,
+   "max": 2.92
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 1.23,
+   "min": 0.61,
+   "max": 1.35
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 26.14,
+   "min": 21.03,
+   "max": 27.8
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 15.12,
+   "min": 14.91,
+   "max": 15.72
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 20.41,
+   "min": 19.38,
+   "max": 20.94
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 96259,
+   "min": 95969,
+   "max": 96320
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 49813,
+   "min": 48927,
+   "max": 50736
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 61608,
+   "min": 61341,
+   "max": 61671
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 55764,
+   "min": 55720,
+   "max": 55920
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 12576,
+   "min": 11992,
+   "max": 12576
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 3,
+   "min": 3,
+   "max": 3
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 46,
+   "min": 43,
+   "max": 46
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 23347200,
+   "min": 23347200,
+   "max": 23347200
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "real_punt.mp4",
+  "kind": "cold",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 6359.25,
+   "min": 6303.3,
+   "max": 7506.29
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 6474.88,
+   "min": 6422.97,
+   "max": 7631.95
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 229.48,
+   "min": 192.74,
+   "max": 1426.47
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 231.53,
+   "min": 222.72,
+   "max": 277.78
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1152.12,
+   "min": 1124.38,
+   "max": 1155.25
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1707.92,
+   "min": 1692.89,
+   "max": 1715.43
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 57.26,
+   "min": 32.66,
+   "max": 60.85
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 1457.51,
+   "min": 1449.98,
+   "max": 1459.26
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 68.3,
+   "min": 65.26,
+   "max": 69.83
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 2858.95,
+   "min": 2780.35,
+   "max": 2934.26
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 8.64,
+   "min": 8.35,
+   "max": 9.17
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 6.43,
+   "min": 6.28,
+   "max": 8.57
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 67.61,
+   "min": 66.68,
+   "max": 70.5
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 29.11,
+   "min": 27.91,
+   "max": 30.18
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 36.22,
+   "min": 36.2,
+   "max": 36.29
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 118609,
+   "min": 118262,
+   "max": 118769
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 10806,
+   "min": 10634,
+   "max": 10811
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 67858,
+   "min": 67738,
+   "max": 67967
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 78828,
+   "min": 78764,
+   "max": 78876
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 14660,
+   "min": 14084,
+   "max": 14668
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 248972,
+   "min": 248640,
+   "max": 252884
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 3,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 60,
+   "min": 59,
+   "max": 65
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 25707600,
+   "min": 25707600,
+   "max": 26012672
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "real_punt.mp4",
+  "kind": "pair-second",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 6027.92,
+   "min": 5981.57,
+   "max": 6071.03
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 6128.02,
+   "min": 6076.89,
+   "max": 6184.33
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 188.53,
+   "min": 184.63,
+   "max": 198.77
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 153.84,
+   "min": 152.11,
+   "max": 158.74
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1141.75,
+   "min": 1086.52,
+   "max": 1155.96
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1668.88,
+   "min": 1642.8,
+   "max": 1682.06
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 43.68,
+   "min": 33.49,
+   "max": 54.28
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 1420.29,
+   "min": 1406.15,
+   "max": 1429.73
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 70.66,
+   "min": 70.35,
+   "max": 71.83
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 2741.29,
+   "min": 2709.82,
+   "max": 2768.03
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 5.28,
+   "min": 4.91,
+   "max": 5.57
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 5.44,
+   "min": 5.36,
+   "max": 6.31
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 51.07,
+   "min": 50.71,
+   "max": 61.54
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 27.89,
+   "min": 27.39,
+   "max": 28.27
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 36.11,
+   "min": 34.67,
+   "max": 36.57
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 119972,
+   "min": 119831,
+   "max": 120156
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 45319,
+   "min": 45096,
+   "max": 45592
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 68296,
+   "min": 68147,
+   "max": 68564
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 78684,
+   "min": 78680,
+   "max": 78724
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 14724,
+   "min": 14144,
+   "max": 14732
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 3,
+   "min": 3,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 46,
+   "min": 46,
+   "max": 51
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 25509888,
+   "min": 25477120,
+   "max": 25542656
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "real_punt.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 5932.13,
+   "min": 5908.23,
+   "max": 6103.95
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 6023.17,
+   "min": 6012.1,
+   "max": 6198.23
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 180.15,
+   "min": 149.76,
+   "max": 182.4
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 155.4,
+   "min": 149,
+   "max": 161.24
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1140.61,
+   "min": 1098.47,
+   "max": 1148.27
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1653.37,
+   "min": 1639,
+   "max": 1653.68
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 34.49,
+   "min": 28.56,
+   "max": 54.5
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 1416.53,
+   "min": 1415.26,
+   "max": 1422.8
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 68.86,
+   "min": 66.52,
+   "max": 73.26
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 2693.95,
+   "min": 2655.15,
+   "max": 2819.01
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 6.28,
+   "min": 6,
+   "max": 6.68
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 5.88,
+   "min": 5.58,
+   "max": 5.91
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 48.76,
+   "min": 46,
+   "max": 48.89
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 28.88,
+   "min": 27.19,
+   "max": 28.97
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 34.63,
+   "min": 32.99,
+   "max": 36.83
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 119438,
+   "min": 119228,
+   "max": 119808
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 41121,
+   "min": 40189,
+   "max": 47013
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 67290,
+   "min": 66944,
+   "max": 67652
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 78552,
+   "min": 78516,
+   "max": 78808
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 14668,
+   "min": 14088,
+   "max": 14676
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 262696,
+   "min": 262508,
+   "max": 262704
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 3,
+   "min": 3,
+   "max": 3
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 46,
+   "min": 45,
+   "max": 46
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 25509888,
+   "min": 25477120,
+   "max": 25542656
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "real_punt_hevc10.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": null,
+  "wall_ms": {
+   "n": 3,
+   "median": 628.81,
+   "min": 554.79,
+   "max": 1674.97
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "real_punt_loop_12s.mp4",
+  "kind": "pair-first",
+  "runs": 3,
+  "frames": 360,
+  "total_ms": {
+   "n": 3,
+   "median": 21169.59,
+   "min": 21123.12,
+   "max": 21459.74
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 21293.65,
+   "min": 21244.56,
+   "max": 21576.67
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 158.96,
+   "min": 133.1,
+   "max": 159.68
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 160.25,
+   "min": 152.57,
+   "max": 198.33
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 4353.57,
+   "min": 4296.89,
+   "max": 4486.26
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 6064.66,
+   "min": 5953.1,
+   "max": 6169.47
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 148.03,
+   "min": 76.99,
+   "max": 184.78
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 5231.08,
+   "min": 5165.52,
+   "max": 5252.77
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 249.16,
+   "min": 235.68,
+   "max": 251.43
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 9925.12,
+   "min": 9912.99,
+   "max": 10282.6
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 20.19,
+   "min": 18.26,
+   "max": 21.38
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 21.55,
+   "min": 20.98,
+   "max": 24.88
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 59.6,
+   "min": 56.59,
+   "max": 59.81
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 27.14,
+   "min": 27.03,
+   "max": 28.91
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 36.66,
+   "min": 35.18,
+   "max": 36.75
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 128801,
+   "min": 128710,
+   "max": 129146
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 52400,
+   "min": 51928,
+   "max": 52779
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 69407,
+   "min": 69292,
+   "max": 69928
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 88336,
+   "min": 88144,
+   "max": 88372
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 16320,
+   "min": 15772,
+   "max": 16412
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 5,
+   "min": 5,
+   "max": 6
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 97,
+   "min": 83,
+   "max": 109
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 32628736,
+   "min": 32587776,
+   "max": 32653312
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "real_punt_loop_12s.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 360,
+  "total_ms": {
+   "n": 3,
+   "median": 21218.67,
+   "min": 20932.97,
+   "max": 21235.3
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 21327.15,
+   "min": 21049.75,
+   "max": 21354.91
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 168.93,
+   "min": 157.13,
+   "max": 178.88
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 161.46,
+   "min": 155.02,
+   "max": 162.56
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 4382.68,
+   "min": 4223.98,
+   "max": 4527.2
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 6091.37,
+   "min": 6041.35,
+   "max": 6137.14
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 116.18,
+   "min": 98.57,
+   "max": 157.83
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 5237.29,
+   "min": 5222.36,
+   "max": 5263.86
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 245.82,
+   "min": 238.29,
+   "max": 254.2
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 9850.29,
+   "min": 9795.52,
+   "max": 10008.86
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 20.73,
+   "min": 19.87,
+   "max": 21.97
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 20.4,
+   "min": 19.25,
+   "max": 22.46
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 49.31,
+   "min": 48.51,
+   "max": 60.55
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 27.39,
+   "min": 27.15,
+   "max": 27.53
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 35.77,
+   "min": 35.16,
+   "max": 36.64
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 122342,
+   "min": 122267,
+   "max": 122559
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 49741,
+   "min": 47900,
+   "max": 50017
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 69057,
+   "min": 69008,
+   "max": 69176
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 78812,
+   "min": 78736,
+   "max": 78852
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 16388,
+   "min": 15724,
+   "max": 16404
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 263936,
+   "min": 263864,
+   "max": 264776
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 5,
+   "min": 5,
+   "max": 5
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 95,
+   "min": 94,
+   "max": 103
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 32628736,
+   "min": 32595968,
+   "max": 32653312
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "real_punt_loop_12s.mp4+real_punt.mp4",
+  "kind": "pair",
+  "runs": 3,
+  "frames": null,
+  "wall_ms": {
+   "n": 3,
+   "median": 27463.78,
+   "min": 27404.13,
+   "max": 27736.18
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "real_punt_loop_30s.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 900,
+  "total_ms": {
+   "n": 3,
+   "median": 52565.55,
+   "min": 52496.01,
+   "max": 52707.28
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 52731.78,
+   "min": 52657.69,
+   "max": 52873.75
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 172.07,
+   "min": 152.46,
+   "max": 193.62
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 169.2,
+   "min": 155.79,
+   "max": 172.29
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 10847.39,
+   "min": 10588.34,
+   "max": 10900.15
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 15285.52,
+   "min": 15214.41,
+   "max": 15410.87
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 374.14,
+   "min": 338.74,
+   "max": 427.01
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 13142.21,
+   "min": 13080.32,
+   "max": 13181.82
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 642.05,
+   "min": 606.01,
+   "max": 642.35
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 24991.7,
+   "min": 24950.96,
+   "max": 25105.57
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 49.28,
+   "min": 48.78,
+   "max": 53.05
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 69.15,
+   "min": 67.85,
+   "max": 69.22
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 54.76,
+   "min": 48.73,
+   "max": 55.44
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 27.93,
+   "min": 27.88,
+   "max": 28
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 36.24,
+   "min": 36.08,
+   "max": 36.7
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 127427,
+   "min": 127095,
+   "max": 128329
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 46998,
+   "min": 42458,
+   "max": 49052
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 73717,
+   "min": 73155,
+   "max": 74173
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 79232,
+   "min": 78840,
+   "max": 79260
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 20440,
+   "min": 20424,
+   "max": 20792
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 267824,
+   "min": 267780,
+   "max": 268088
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 8,
+   "min": 8,
+   "max": 9
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 184,
+   "min": 180,
+   "max": 194
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 47334000,
+   "min": 47305328,
+   "max": 47378432
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "real_punt_loop_60s.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 1800,
+  "total_ms": {
+   "n": 3,
+   "median": 105755.38,
+   "min": 104788.97,
+   "max": 106266.84
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 105970.43,
+   "min": 105007.79,
+   "max": 106491.13
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 177.61,
+   "min": 177.11,
+   "max": 193.15
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 162.31,
+   "min": 154.98,
+   "max": 163.92
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 21758.5,
+   "min": 21500.54,
+   "max": 21831.41
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 30498.45,
+   "min": 30457.49,
+   "max": 30732.13
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 841.76,
+   "min": 688.46,
+   "max": 882.24
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 26193.69,
+   "min": 26127.47,
+   "max": 26279.44
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 1290.43,
+   "min": 1275.68,
+   "max": 1336.78
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 50847.58,
+   "min": 49886.63,
+   "max": 51380.14
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 102.47,
+   "min": 100.08,
+   "max": 104.09
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 124.55,
+   "min": 116.11,
+   "max": 131.25
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 48.59,
+   "min": 48.53,
+   "max": 61.87
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 28.5,
+   "min": 27.46,
+   "max": 28.99
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 36.86,
+   "min": 36.83,
+   "max": 37.43
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 134959,
+   "min": 134609,
+   "max": 135884
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 39456,
+   "min": 39125,
+   "max": 39479
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 80472,
+   "min": 80034,
+   "max": 80943
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 79268,
+   "min": 79208,
+   "max": 79276
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 27708,
+   "min": 27300,
+   "max": 27776
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 273276,
+   "min": 272492,
+   "max": 274092
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 12,
+   "min": 12,
+   "max": 12
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 350,
+   "min": 322,
+   "max": 350
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 71229440,
+   "min": 71159808,
+   "max": 71258112
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "real_punt_rotated.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 6177,
+   "min": 5880.63,
+   "max": 6401.06
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 6281.69,
+   "min": 5984.63,
+   "max": 6512.08
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 186.68,
+   "min": 177.72,
+   "max": 191.65
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 158.36,
+   "min": 147.77,
+   "max": 166.53
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1144.81,
+   "min": 1092.82,
+   "max": 1207.85
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1700.96,
+   "min": 1668.61,
+   "max": 1766.78
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 50.99,
+   "min": 26.91,
+   "max": 84.75
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 1463.28,
+   "min": 1460.29,
+   "max": 1484.96
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 67.49,
+   "min": 66.35,
+   "max": 68.7
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 2835.92,
+   "min": 2563.74,
+   "max": 3013.98
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 5.49,
+   "min": 5.22,
+   "max": 5.71
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 6.35,
+   "min": 5.91,
+   "max": 6.78
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 56.2,
+   "min": 48.53,
+   "max": 58.68
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 29.31,
+   "min": 24.67,
+   "max": 30.82
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 35.46,
+   "min": 34.23,
+   "max": 36.84
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 119859,
+   "min": 119773,
+   "max": 120152
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 49473,
+   "min": 46231,
+   "max": 50750
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 67967,
+   "min": 67849,
+   "max": 68132
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 78792,
+   "min": 78776,
+   "max": 78844
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 14700,
+   "min": 14112,
+   "max": 14700
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 3,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 53,
+   "min": 48,
+   "max": 54
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 25444352,
+   "min": 25444352,
+   "max": 25477120
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "real_punt_vfr.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 65,
+  "total_ms": {
+   "n": 3,
+   "median": 4257.82,
+   "min": 4219.19,
+   "max": 4386.74
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 4359.98,
+   "min": 4327.71,
+   "max": 4488.58
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 184.74,
+   "min": 180.73,
+   "max": 228.8
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 163.02,
+   "min": 158.96,
+   "max": 165.65
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 864.25,
+   "min": 824.35,
+   "max": 874.76
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1132.74,
+   "min": 1099.52,
+   "max": 1143.05
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 21.63,
+   "min": 17.85,
+   "max": 72.3
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 941.61,
+   "min": 941.05,
+   "max": 962.16
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 48.75,
+   "min": 44.72,
+   "max": 50.66
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 1845.75,
+   "min": 1801.78,
+   "max": 1876.86
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 3.5,
+   "min": 3.2,
+   "max": 3.55
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 4.2,
+   "min": 4.19,
+   "max": 5.85
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 53.08,
+   "min": 48.88,
+   "max": 56.14
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 27.88,
+   "min": 27.44,
+   "max": 28.46
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 34.98,
+   "min": 33.9,
+   "max": 35.28
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 119353,
+   "min": 119303,
+   "max": 119640
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 39259,
+   "min": 38845,
+   "max": 39562
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 67073,
+   "min": 66911,
+   "max": 67368
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 78788,
+   "min": 78712,
+   "max": 78804
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 13896,
+   "min": 13304,
+   "max": 13900
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 3,
+   "min": 3,
+   "max": 3
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 49,
+   "min": 47,
+   "max": 49
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 24592384,
+   "min": 24592384,
+   "max": 24657920
+  }
+ },
+ {
+  "label": "release",
+  "converter": "kotlin",
+  "model": "lite",
+  "clip": "real_two_people.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 18,
+  "total_ms": {
+   "n": 3,
+   "median": 1965.29,
+   "min": 1954.57,
+   "max": 1995.8
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 2070.02,
+   "min": 2056.35,
+   "max": 2118.79
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 180.23,
+   "min": 175.36,
+   "max": 196.15
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 158.49,
+   "min": 154.04,
+   "max": 168.42
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 340,
+   "min": 246.06,
+   "max": 388.42
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 711.74,
+   "min": 651.55,
+   "max": 769.5
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 49.85,
+   "min": 24.01,
+   "max": 96.25
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 592.19,
+   "min": 570.23,
+   "max": 594.57
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 33.14,
+   "min": 32.3,
+   "max": 34.28
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 552,
+   "min": 514.54,
+   "max": 607.72
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 0.62,
+   "min": 0.51,
+   "max": 0.63
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 0.78,
+   "min": 0.77,
+   "max": 1.74
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 60.42,
+   "min": 47.71,
+   "max": 64.83
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 29.6,
+   "min": 24.42,
+   "max": 32.45
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 39.27,
+   "min": 35.3,
+   "max": 43.9
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 130103,
+   "min": 129937,
+   "max": 130356
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 47187,
+   "min": 46637,
+   "max": 50080
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 76489,
+   "min": 76408,
+   "max": 77043
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 83292,
+   "min": 83220,
+   "max": 83332
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 18968,
+   "min": 18380,
+   "max": 18972
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 283824,
+   "min": 283520,
+   "max": 285636
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 3,
+   "min": 3,
+   "max": 3
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 45,
+   "min": 44,
+   "max": 48
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 29810688,
+   "min": 29777920,
+   "max": 29810688
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "no_person_3000ms.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 90,
+  "total_ms": {
+   "n": 3,
+   "median": 2445.01,
+   "min": 2342.43,
+   "max": 2578.45
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 2530.87,
+   "min": 2427.19,
+   "max": 2675.39
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 160.04,
+   "min": 153.11,
+   "max": 162.55
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 180.85,
+   "min": 164.55,
+   "max": 183.99
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 445.79,
+   "min": 442.72,
+   "max": 472.99
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 184.46,
+   "min": 172.48,
+   "max": 200.13
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 61.95,
+   "min": 58.53,
+   "max": 74.45
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 1330.35,
+   "min": 1309.62,
+   "max": 1486.11
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 3.12,
+   "min": 2.6,
+   "max": 3.84
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 0.94,
+   "min": 0.94,
+   "max": 1.3
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 19.88,
+   "min": 16.25,
+   "max": 21.82
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 14.33,
+   "min": 14.23,
+   "max": 16.06
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 19.08,
+   "min": 18.16,
+   "max": 20.76
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 104304,
+   "min": 104058,
+   "max": 105819
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 41468,
+   "min": 41046,
+   "max": 43167
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 66514,
+   "min": 65988,
+   "max": 68335
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 64604,
+   "min": 64532,
+   "max": 64620
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 11128,
+   "min": 10544,
+   "max": 11128
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 3,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 61,
+   "min": 47,
+   "max": 63
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 29134848,
+   "min": 29102080,
+   "max": 29134848
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "real_punt.mp4",
+  "kind": "cold",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 4849.82,
+   "min": 4809.7,
+   "max": 5151.14
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 4950.31,
+   "min": 4918.23,
+   "max": 5246.77
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 175.34,
+   "min": 164.41,
+   "max": 176.38
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 191.81,
+   "min": 177.49,
+   "max": 203.12
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1074.72,
+   "min": 1040.72,
+   "max": 1110.48
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 254.71,
+   "min": 233.23,
+   "max": 272.75
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 128.5,
+   "min": 89.53,
+   "max": 132.83
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 2988.16,
+   "min": 2980.11,
+   "max": 3278.26
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 7.76,
+   "min": 6.94,
+   "max": 8.19
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 6.04,
+   "min": 5.71,
+   "max": 6.57
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 56.23,
+   "min": 49.92,
+   "max": 117.51
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 30.87,
+   "min": 30.77,
+   "max": 32.3
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 38.44,
+   "min": 37.24,
+   "max": 45
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 125983,
+   "min": 125835,
+   "max": 127844
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 40872,
+   "min": 38133,
+   "max": 44379
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 70475,
+   "min": 69947,
+   "max": 72526
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 86884,
+   "min": 86868,
+   "max": 87072
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 13208,
+   "min": 12628,
+   "max": 13212
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 257440,
+   "min": 257176,
+   "max": 258144
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 3,
+   "max": 5
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 68,
+   "min": 57,
+   "max": 75
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 31264768,
+   "min": 31223808,
+   "max": 31396128
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "real_punt.mp4",
+  "kind": "pair-second",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 4749.08,
+   "min": 4738.65,
+   "max": 4804.81
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 4860.72,
+   "min": 4839.52,
+   "max": 4897.78
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 170.25,
+   "min": 139.17,
+   "max": 178.42
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 183.26,
+   "min": 159.27,
+   "max": 189.85
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1116.09,
+   "min": 1082.15,
+   "max": 1141.89
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 236.76,
+   "min": 184.61,
+   "max": 269.09
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 110.5,
+   "min": 90.38,
+   "max": 111.93
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 2947.85,
+   "min": 2893.12,
+   "max": 2985.88
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 5.13,
+   "min": 4.77,
+   "max": 5.37
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 5.68,
+   "min": 5.63,
+   "max": 6.56
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 62.07,
+   "min": 51.64,
+   "max": 66.35
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 30.28,
+   "min": 28.79,
+   "max": 31.15
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 37.2,
+   "min": 36.46,
+   "max": 37.73
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 126838,
+   "min": 126543,
+   "max": 128276
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 40236,
+   "min": 39802,
+   "max": 50382
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 71715,
+   "min": 71653,
+   "max": 73340
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 86912,
+   "min": 86824,
+   "max": 86972
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 13280,
+   "min": 12700,
+   "max": 13280
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 4,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 65,
+   "min": 60,
+   "max": 72
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 31297536,
+   "min": 31256576,
+   "max": 31330304
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "real_punt.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 4842.68,
+   "min": 4615.38,
+   "max": 5017.09
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 4934.02,
+   "min": 4711.63,
+   "max": 5122.03
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 178.81,
+   "min": 128.19,
+   "max": 205.05
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 175.84,
+   "min": 171.47,
+   "max": 178.98
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1155.46,
+   "min": 1155.2,
+   "max": 1167.37
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 191.76,
+   "min": 188.02,
+   "max": 203.87
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 74.79,
+   "min": 66.37,
+   "max": 79.91
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 3035.77,
+   "min": 2743.64,
+   "max": 3175.93
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 5.78,
+   "min": 5.74,
+   "max": 6.45
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 6.05,
+   "min": 5.76,
+   "max": 6.37
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 55.53,
+   "min": 55.31,
+   "max": 60.9
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 31.11,
+   "min": 27.04,
+   "max": 32.51
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 39.91,
+   "min": 37.15,
+   "max": 41.15
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 126353,
+   "min": 126301,
+   "max": 128034
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 43333,
+   "min": 40836,
+   "max": 44901
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 70847,
+   "min": 70831,
+   "max": 72390
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87008,
+   "min": 86976,
+   "max": 87080
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 13220,
+   "min": 12632,
+   "max": 13224
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 259436,
+   "min": 259300,
+   "max": 260092
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 4,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 63,
+   "min": 56,
+   "max": 65
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 31297744,
+   "min": 31256784,
+   "max": 31330304
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "real_punt_hevc10.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": null,
+  "wall_ms": {
+   "n": 3,
+   "median": 561.86,
+   "min": 555.95,
+   "max": 583.6
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "real_punt_loop_12s.mp4",
+  "kind": "pair-first",
+  "runs": 3,
+  "frames": 360,
+  "total_ms": {
+   "n": 3,
+   "median": 16676.09,
+   "min": 16446.96,
+   "max": 16974.44
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 16799.11,
+   "min": 16555.47,
+   "max": 17095.63
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 173.69,
+   "min": 154.54,
+   "max": 178.45
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 185.89,
+   "min": 166.85,
+   "max": 187.15
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 4186.05,
+   "min": 4058.78,
+   "max": 4296.71
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 808.15,
+   "min": 734.82,
+   "max": 924.73
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 341.54,
+   "min": 263.24,
+   "max": 461.66
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 10788.52,
+   "min": 10745.09,
+   "max": 11171.81
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 20.02,
+   "min": 17.82,
+   "max": 20.11
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 26.32,
+   "min": 23.6,
+   "max": 26.7
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 59.75,
+   "min": 48.52,
+   "max": 60.21
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 30.04,
+   "min": 29.33,
+   "max": 31.11
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 38.87,
+   "min": 38.77,
+   "max": 39.51
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 129782,
+   "min": 129536,
+   "max": 131396
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 45470,
+   "min": 44656,
+   "max": 46730
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 73404,
+   "min": 72990,
+   "max": 73978
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87248,
+   "min": 87168,
+   "max": 87320
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 15228,
+   "min": 14596,
+   "max": 15292
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 6,
+   "min": 6,
+   "max": 6
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 125,
+   "min": 110,
+   "max": 126
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 38277120,
+   "min": 38244352,
+   "max": 38375424
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "real_punt_loop_12s.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 360,
+  "total_ms": {
+   "n": 3,
+   "median": 16614.28,
+   "min": 16523.73,
+   "max": 17190.82
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 16765.7,
+   "min": 16641.25,
+   "max": 17298.07
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 160.97,
+   "min": 120.86,
+   "max": 179.6
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 172.41,
+   "min": 163.83,
+   "max": 182.37
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 4189.67,
+   "min": 4088.46,
+   "max": 4409.16
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 803.59,
+   "min": 676.22,
+   "max": 871.81
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 357.63,
+   "min": 210.38,
+   "max": 376.87
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 10937.66,
+   "min": 10776.92,
+   "max": 11275.42
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 20.16,
+   "min": 19.97,
+   "max": 22.38
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 25.49,
+   "min": 22.8,
+   "max": 27.23
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 50.99,
+   "min": 44.61,
+   "max": 60.24
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 30.73,
+   "min": 29.7,
+   "max": 31.39
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 40.05,
+   "min": 39.82,
+   "max": 40.09
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 129370,
+   "min": 129082,
+   "max": 130772
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 40962,
+   "min": 39843,
+   "max": 43611
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 72980,
+   "min": 72976,
+   "max": 74590
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87024,
+   "min": 87008,
+   "max": 87068
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 15220,
+   "min": 14552,
+   "max": 15228
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 263072,
+   "min": 262992,
+   "max": 263732
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 6,
+   "min": 6,
+   "max": 6
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 116,
+   "min": 100,
+   "max": 116
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 38342656,
+   "min": 38301696,
+   "max": 38342656
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "real_punt_loop_12s.mp4+real_punt.mp4",
+  "kind": "pair",
+  "runs": 3,
+  "frames": null,
+  "wall_ms": {
+   "n": 3,
+   "median": 21701.41,
+   "min": 21417.69,
+   "max": 22028.7
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "real_punt_loop_30s.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 900,
+  "total_ms": {
+   "n": 3,
+   "median": 41180.18,
+   "min": 40376.77,
+   "max": 41240.66
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 41336.6,
+   "min": 40508.01,
+   "max": 41399.23
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 159.32,
+   "min": 154.01,
+   "max": 174.97
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 177.37,
+   "min": 169.51,
+   "max": 181.56
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 10526.47,
+   "min": 10511.81,
+   "max": 10578.4
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 1925.54,
+   "min": 1825.84,
+   "max": 2069.71
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 797.95,
+   "min": 782.25,
+   "max": 927.88
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 27085.84,
+   "min": 26628.51,
+   "max": 27240.45
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 47.66,
+   "min": 46.76,
+   "max": 49.8
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 58.56,
+   "min": 50.79,
+   "max": 61.56
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 52.97,
+   "min": 50.76,
+   "max": 54.05
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 29.97,
+   "min": 29.64,
+   "max": 30.17
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 38.56,
+   "min": 38.01,
+   "max": 38.97
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 134535,
+   "min": 133870,
+   "max": 135576
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 39349,
+   "min": 39288,
+   "max": 41148
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 75689,
+   "min": 75528,
+   "max": 76064
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87216,
+   "min": 87064,
+   "max": 87256
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 18540,
+   "min": 18368,
+   "max": 18556
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 272396,
+   "min": 272300,
+   "max": 272616
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 10,
+   "min": 10,
+   "max": 10
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 251,
+   "min": 251,
+   "max": 280
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 52887552,
+   "min": 52850688,
+   "max": 52891648
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "real_punt_loop_60s.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 1800,
+  "total_ms": {
+   "n": 3,
+   "median": 82632.26,
+   "min": 81038.82,
+   "max": 82900.15
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 82856.34,
+   "min": 81240.99,
+   "max": 83123.17
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 180.67,
+   "min": 139.59,
+   "max": 235.8
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 182.03,
+   "min": 162.74,
+   "max": 190.45
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 21403.77,
+   "min": 21123.55,
+   "max": 21627.1
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 3702.7,
+   "min": 3588.77,
+   "max": 4014.41
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 1539.92,
+   "min": 1421.46,
+   "max": 1668.76
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 54743.81,
+   "min": 53524.58,
+   "max": 55040.34
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 96.76,
+   "min": 96.04,
+   "max": 103.06
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 125.5,
+   "min": 110.52,
+   "max": 132.72
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 56.21,
+   "min": 48.29,
+   "max": 58.61
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 30.33,
+   "min": 29.87,
+   "max": 30.76
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 39.67,
+   "min": 39.18,
+   "max": 39.88
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 140866,
+   "min": 140768,
+   "max": 142203
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 39798,
+   "min": 39432,
+   "max": 41285
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 83564,
+   "min": 83266,
+   "max": 84259
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87276,
+   "min": 87172,
+   "max": 87320
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 24920,
+   "min": 24740,
+   "max": 25016
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 14,
+   "min": 14,
+   "max": 14
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 463,
+   "min": 427,
+   "max": 476
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 76640256,
+   "min": 76546048,
+   "max": 76652544
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "real_punt_rotated.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 4820.86,
+   "min": 4731.87,
+   "max": 4952.16
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 4938.03,
+   "min": 4836.4,
+   "max": 5062.03
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 146.17,
+   "min": 131.72,
+   "max": 149.36
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 174.63,
+   "min": 159.17,
+   "max": 174.91
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1104.76,
+   "min": 1079.11,
+   "max": 1191.97
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 271.63,
+   "min": 259.56,
+   "max": 302.78
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 86.29,
+   "min": 65.34,
+   "max": 100.21
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 58.12,
+   "min": 51.89,
+   "max": 59.56
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 2989.79,
+   "min": 2890.3,
+   "max": 3029.33
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 5.67,
+   "min": 4.75,
+   "max": 5.8
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 6.37,
+   "min": 6.08,
+   "max": 6.53
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 51.39,
+   "min": 45.87,
+   "max": 54.91
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 31.17,
+   "min": 29.81,
+   "max": 31.52
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 38.09,
+   "min": 38.08,
+   "max": 38.28
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 128104,
+   "min": 128066,
+   "max": 129795
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 46088,
+   "min": 45818,
+   "max": 46443
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 70898,
+   "min": 70776,
+   "max": 72469
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87092,
+   "min": 87060,
+   "max": 87188
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 14600,
+   "min": 14008,
+   "max": 14604
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 4,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 60,
+   "min": 54,
+   "max": 66
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 32673792,
+   "min": 32673792,
+   "max": 32673792
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "real_punt_vfr.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 65,
+  "total_ms": {
+   "n": 3,
+   "median": 3392.54,
+   "min": 3386.16,
+   "max": 3657.4
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 3487.87,
+   "min": 3485.63,
+   "max": 3759.82
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 148.92,
+   "min": 144.74,
+   "max": 163.95
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 181.73,
+   "min": 156.99,
+   "max": 186.7
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 836.92,
+   "min": 797.83,
+   "max": 885.38
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 141.49,
+   "min": 108.29,
+   "max": 172.55
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 69.96,
+   "min": 36.78,
+   "max": 90.91
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 1988.73,
+   "min": 1971.51,
+   "max": 2215.77
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 3.83,
+   "min": 3.32,
+   "max": 3.9
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 4.26,
+   "min": 4.02,
+   "max": 5.19
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 55.02,
+   "min": 41.64,
+   "max": 58.21
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 31.05,
+   "min": 31,
+   "max": 33.53
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 38.65,
+   "min": 36.54,
+   "max": 40.14
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 126840,
+   "min": 126766,
+   "max": 128599
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 46322,
+   "min": 39708,
+   "max": 54889
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 70756,
+   "min": 70490,
+   "max": 72283
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 87204,
+   "min": 87108,
+   "max": 87276
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 12448,
+   "min": 11864,
+   "max": 12460
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 3,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 66,
+   "min": 46,
+   "max": 66
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 30470144,
+   "min": 30437376,
+   "max": 30470144
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "full",
+  "clip": "real_two_people.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 18,
+  "total_ms": {
+   "n": 3,
+   "median": 1506.76,
+   "min": 1349.38,
+   "max": 1512.19
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 1622,
+   "min": 1429.99,
+   "max": 1627.93
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 173.91,
+   "min": 154.4,
+   "max": 184.11
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 175.08,
+   "min": 170.3,
+   "max": 179.45
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 364.34,
+   "min": 356.23,
+   "max": 385.04
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 68.46,
+   "min": 63.97,
+   "max": 98.64
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 31.52,
+   "min": 29.54,
+   "max": 57.98
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 654.69,
+   "min": 543.75,
+   "max": 683.83
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 0.55,
+   "min": 0.53,
+   "max": 0.63
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 1.08,
+   "min": 0.87,
+   "max": 1.15
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 54.78,
+   "min": 53.44,
+   "max": 63.48
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 36.85,
+   "min": 27.15,
+   "max": 37.69
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 42.72,
+   "min": 34.14,
+   "max": 43.63
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 131436,
+   "min": 131282,
+   "max": 133315
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 41308,
+   "min": 41138,
+   "max": 43059
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 73740,
+   "min": 73522,
+   "max": 75591
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 91652,
+   "min": 91584,
+   "max": 91860
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 11356,
+   "min": 10772,
+   "max": 11356
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 4,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 61,
+   "min": 56,
+   "max": 65
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 29290496,
+   "min": 29290496,
+   "max": 29323264
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "no_person_3000ms.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 90,
+  "total_ms": {
+   "n": 3,
+   "median": 2438.58,
+   "min": 2418.21,
+   "max": 2467.29
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 2531.47,
+   "min": 2522.05,
+   "max": 2569.06
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 136.81,
+   "min": 120.69,
+   "max": 158.16
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 163.08,
+   "min": 149.98,
+   "max": 163.98
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 462.6,
+   "min": 444.46,
+   "max": 472.48
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 184.22,
+   "min": 184.07,
+   "max": 186.82
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 72.7,
+   "min": 66.17,
+   "max": 78.33
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 1389.54,
+   "min": 1348.46,
+   "max": 1439.98
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 2.65,
+   "min": 2.61,
+   "max": 2.68
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 1.23,
+   "min": 0.97,
+   "max": 1.62
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 26.85,
+   "min": 20.56,
+   "max": 28.81
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 14.63,
+   "min": 14.41,
+   "max": 15.33
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 20.23,
+   "min": 18.49,
+   "max": 21.59
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 91984,
+   "min": 91694,
+   "max": 93627
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 49472,
+   "min": 48535,
+   "max": 50418
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 57216,
+   "min": 56994,
+   "max": 58927
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 55852,
+   "min": 55784,
+   "max": 55884
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 7588,
+   "min": 7004,
+   "max": 7592
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 3,
+   "min": 3,
+   "max": 3
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 45,
+   "min": 35,
+   "max": 46
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 18239488,
+   "min": 18239488,
+   "max": 18239488
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "real_punt.mp4",
+  "kind": "cold",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 5140.11,
+   "min": 4812.8,
+   "max": 5553.16
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 5251.24,
+   "min": 4927.72,
+   "max": 5652.3
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 246.4,
+   "min": 213.53,
+   "max": 306.37
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 293.46,
+   "min": 240.61,
+   "max": 436.75
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1098.7,
+   "min": 1092.32,
+   "max": 1230.98
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 252.8,
+   "min": 204.48,
+   "max": 277.46
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 117.11,
+   "min": 64.7,
+   "max": 144.06
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 3004.12,
+   "min": 2853.19,
+   "max": 3287.81
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 9.26,
+   "min": 7.87,
+   "max": 13.44
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 6.35,
+   "min": 6.19,
+   "max": 9.9
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 81.04,
+   "min": 63.99,
+   "max": 142.17
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 30.84,
+   "min": 29.34,
+   "max": 31.81
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 41.5,
+   "min": 36.43,
+   "max": 45.58
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 113741,
+   "min": 113641,
+   "max": 115600
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 10809,
+   "min": 10660,
+   "max": 10814
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 61495,
+   "min": 61333,
+   "max": 63216
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 78884,
+   "min": 78716,
+   "max": 78924
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 9516,
+   "min": 8952,
+   "max": 9524
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 245212,
+   "min": 244916,
+   "max": 249504
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 5,
+   "min": 5,
+   "max": 5
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 85,
+   "min": 85,
+   "max": 115
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 20755520,
+   "min": 20558912,
+   "max": 21060608
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "real_punt.mp4",
+  "kind": "pair-second",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 4370.87,
+   "min": 4174.26,
+   "max": 4456.1
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 4475.08,
+   "min": 4278.94,
+   "max": 4558.73
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 160.61,
+   "min": 139.57,
+   "max": 179.26
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 157.11,
+   "min": 150.69,
+   "max": 158.92
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1114.85,
+   "min": 1084.06,
+   "max": 1160.69
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 224.85,
+   "min": 193.53,
+   "max": 249.15
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 104.51,
+   "min": 82.29,
+   "max": 107.05
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 2576.47,
+   "min": 2395.4,
+   "max": 2622.24
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 5.42,
+   "min": 4.68,
+   "max": 5.49
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 6.08,
+   "min": 5.45,
+   "max": 7.09
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 49.46,
+   "min": 46.42,
+   "max": 55.15
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 25.65,
+   "min": 22.51,
+   "max": 26.59
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 34.85,
+   "min": 34.36,
+   "max": 36.45
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 115608,
+   "min": 115178,
+   "max": 117326
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 45462,
+   "min": 41578,
+   "max": 46152
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 62264,
+   "min": 62098,
+   "max": 63854
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 78804,
+   "min": 78660,
+   "max": 78868
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 9588,
+   "min": 9156,
+   "max": 9588
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 3,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 61,
+   "min": 40,
+   "max": 67
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 20492288,
+   "min": 20369408,
+   "max": 20557824
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "real_punt.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 4546.12,
+   "min": 4504.46,
+   "max": 4546.53
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 4638.49,
+   "min": 4603.73,
+   "max": 4655.1
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 159.25,
+   "min": 157.89,
+   "max": 175.12
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 147.23,
+   "min": 143.42,
+   "max": 178.28
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1125.25,
+   "min": 1121.82,
+   "max": 1155.14
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 195.49,
+   "min": 191.44,
+   "max": 270.25
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 72.25,
+   "min": 68.96,
+   "max": 128.12
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 2701.4,
+   "min": 2701.06,
+   "max": 2746.78
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 6.47,
+   "min": 6.04,
+   "max": 6.83
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 5.97,
+   "min": 5.29,
+   "max": 7.34
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 54.66,
+   "min": 53.43,
+   "max": 59.99
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 27.52,
+   "min": 27.38,
+   "max": 28.68
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 35.99,
+   "min": 34.68,
+   "max": 36.93
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 114678,
+   "min": 114669,
+   "max": 119796
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 40558,
+   "min": 40211,
+   "max": 43399
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 61054,
+   "min": 60865,
+   "max": 62744
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 78596,
+   "min": 78492,
+   "max": 78640
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 9528,
+   "min": 9528,
+   "max": 12164
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 257440,
+   "min": 257176,
+   "max": 258144
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 4,
+   "min": 4,
+   "max": 5
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 63,
+   "min": 58,
+   "max": 64
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 20492288,
+   "min": 20459520,
+   "max": 20492288
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "real_punt_hevc10.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": null,
+  "wall_ms": {
+   "n": 3,
+   "median": 565.8,
+   "min": 539.32,
+   "max": 663.04
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "real_punt_loop_12s.mp4",
+  "kind": "pair-first",
+  "runs": 3,
+  "frames": 360,
+  "total_ms": {
+   "n": 3,
+   "median": 15528.34,
+   "min": 15507.85,
+   "max": 15632.01
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 15653.26,
+   "min": 15632.01,
+   "max": 15757.37
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 157.21,
+   "min": 155.32,
+   "max": 179.22
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 154.76,
+   "min": 146.27,
+   "max": 165.1
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 4206.51,
+   "min": 4183.4,
+   "max": 4256.09
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 875.57,
+   "min": 802.9,
+   "max": 881.56
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 353.95,
+   "min": 326.48,
+   "max": 399.23
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 9758.75,
+   "min": 9603.47,
+   "max": 9831.66
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 20.07,
+   "min": 19.25,
+   "max": 20.7
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 22.25,
+   "min": 21.75,
+   "max": 26.26
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 50.9,
+   "min": 45.87,
+   "max": 59.21
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 26.97,
+   "min": 25.97,
+   "max": 27.73
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 36.79,
+   "min": 35.51,
+   "max": 37.03
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 124530,
+   "min": 124172,
+   "max": 126116
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 52960,
+   "min": 52646,
+   "max": 54506
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 63464,
+   "min": 63018,
+   "max": 66522
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 88256,
+   "min": 88168,
+   "max": 88288
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 11052,
+   "min": 10456,
+   "max": 11092
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 7,
+   "min": 7,
+   "max": 7
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 153,
+   "min": 120,
+   "max": 163
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 27701248,
+   "min": 27570176,
+   "max": 27742208
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "real_punt_loop_12s.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 360,
+  "total_ms": {
+   "n": 3,
+   "median": 15641.41,
+   "min": 14949.2,
+   "max": 15780.25
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 15767.64,
+   "min": 15071.1,
+   "max": 15895.87
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 165.56,
+   "min": 134.07,
+   "max": 186.23
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 149.93,
+   "min": 138.59,
+   "max": 152.45
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 4170.58,
+   "min": 4117.51,
+   "max": 4264.34
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 834.03,
+   "min": 736.69,
+   "max": 897.23
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 310.2,
+   "min": 301.96,
+   "max": 421.39
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 9776.55,
+   "min": 9362.37,
+   "max": 9985.05
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 19.53,
+   "min": 19.35,
+   "max": 21.64
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 21.63,
+   "min": 20.64,
+   "max": 26.75
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 48.75,
+   "min": 46.98,
+   "max": 51.5
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 26.34,
+   "min": 25.46,
+   "max": 27.68
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 35.48,
+   "min": 35.32,
+   "max": 36.58
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 117845,
+   "min": 117255,
+   "max": 119244
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 46343,
+   "min": 43478,
+   "max": 47103
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 62651,
+   "min": 62563,
+   "max": 66050
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 78860,
+   "min": 78696,
+   "max": 78872
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 10552,
+   "min": 10452,
+   "max": 11000
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 259436,
+   "min": 259300,
+   "max": 260092
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 7,
+   "min": 6,
+   "max": 7
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 144,
+   "min": 101,
+   "max": 158
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 27742208,
+   "min": 27635712,
+   "max": 27840512
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "real_punt_loop_12s.mp4+real_punt.mp4",
+  "kind": "pair",
+  "runs": 3,
+  "frames": null,
+  "wall_ms": {
+   "n": 3,
+   "median": 20225.64,
+   "min": 19962.18,
+   "max": 20268.03
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "real_punt_loop_30s.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 900,
+  "total_ms": {
+   "n": 3,
+   "median": 38345.64,
+   "min": 38223.68,
+   "max": 39179.96
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 38496.43,
+   "min": 38366.68,
+   "max": 39329.77
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 153.27,
+   "min": 143.76,
+   "max": 174.04
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 158.52,
+   "min": 146.55,
+   "max": 165.5
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 10556.89,
+   "min": 10455.71,
+   "max": 10722.7
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 2034.3,
+   "min": 1900.19,
+   "max": 2220.28
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 822.45,
+   "min": 768.41,
+   "max": 967.58
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 24429.38,
+   "min": 24190.23,
+   "max": 24965.7
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 50.3,
+   "min": 49.23,
+   "max": 53.8
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 58.03,
+   "min": 57.37,
+   "max": 64.4
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 51.27,
+   "min": 47.35,
+   "max": 54.05
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 26.99,
+   "min": 26.8,
+   "max": 27.84
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 35.84,
+   "min": 35.27,
+   "max": 35.96
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 122817,
+   "min": 122571,
+   "max": 123914
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 39219,
+   "min": 39144,
+   "max": 41090
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 68416,
+   "min": 68201,
+   "max": 69760
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 79180,
+   "min": 79160,
+   "max": 79272
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 14524,
+   "min": 14064,
+   "max": 14552
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 263072,
+   "min": 262992,
+   "max": 263732
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 11,
+   "min": 11,
+   "max": 12
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 291,
+   "min": 275,
+   "max": 312
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 42455040,
+   "min": 42381936,
+   "max": 42480240
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "real_punt_loop_60s.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 1800,
+  "total_ms": {
+   "n": 3,
+   "median": 77123.94,
+   "min": 76712.31,
+   "max": 77586.04
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 77346.26,
+   "min": 76924.52,
+   "max": 77817.03
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 157.75,
+   "min": 132.48,
+   "max": 190.43
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 154.67,
+   "min": 141.66,
+   "max": 155.79
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 21233.17,
+   "min": 21059.63,
+   "max": 21463.56
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 3919.24,
+   "min": 3798.89,
+   "max": 4122.69
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 1557.69,
+   "min": 1535.68,
+   "max": 1621.06
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 49493.01,
+   "min": 49128.93,
+   "max": 49594.15
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 99.09,
+   "min": 94.64,
+   "max": 99.94
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 122.58,
+   "min": 117.28,
+   "max": 134.64
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 48.31,
+   "min": 47.72,
+   "max": 50.38
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 27.3,
+   "min": 27.16,
+   "max": 27.68
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 36.43,
+   "min": 36.43,
+   "max": 36.44
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 130515,
+   "min": 130124,
+   "max": 131190
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 39673,
+   "min": 39336,
+   "max": 41016
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 75656,
+   "min": 75241,
+   "max": 75868
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 79176,
+   "min": 79160,
+   "max": 79200
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 21588,
+   "min": 21584,
+   "max": 21636
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 272396,
+   "min": 272300,
+   "max": 272616
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 16,
+   "min": 16,
+   "max": 16
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 500,
+   "min": 456,
+   "max": 527
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 66236416,
+   "min": 66174976,
+   "max": 66281472
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "real_punt_rotated.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 97,
+  "total_ms": {
+   "n": 3,
+   "median": 4521.45,
+   "min": 4508.51,
+   "max": 4531.49
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 4624.34,
+   "min": 4597.86,
+   "max": 4635.95
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 159.59,
+   "min": 153.84,
+   "max": 168.36
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 154.94,
+   "min": 148.34,
+   "max": 162.86
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 1112.05,
+   "min": 1096.03,
+   "max": 1157.42
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 305.27,
+   "min": 221.18,
+   "max": 329.93
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 102.04,
+   "min": 73.62,
+   "max": 143.55
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 67.97,
+   "min": 51.21,
+   "max": 68.68
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 2637.47,
+   "min": 2616.44,
+   "max": 2690.02
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 5.46,
+   "min": 4.93,
+   "max": 5.68
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 6.26,
+   "min": 5.76,
+   "max": 6.47
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 52.24,
+   "min": 40.27,
+   "max": 61.14
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 26.98,
+   "min": 24.8,
+   "max": 27.88
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 34.98,
+   "min": 34.91,
+   "max": 35.13
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 116936,
+   "min": 116706,
+   "max": 118663
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 49234,
+   "min": 48032,
+   "max": 51307
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 65040,
+   "min": 64734,
+   "max": 66763
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 78908,
+   "min": 78836,
+   "max": 78916
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 11064,
+   "min": 10484,
+   "max": 11068
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 3,
+   "min": 3,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 48,
+   "min": 45,
+   "max": 54
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 21819392,
+   "min": 21721088,
+   "max": 21852160
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "real_punt_vfr.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 65,
+  "total_ms": {
+   "n": 3,
+   "median": 3199.04,
+   "min": 3088.01,
+   "max": 3295.72
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 3304.86,
+   "min": 3186.6,
+   "max": 3394.53
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 158.71,
+   "min": 133.26,
+   "max": 168.81
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 154.44,
+   "min": 151.6,
+   "max": 156.99
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 859.62,
+   "min": 777.76,
+   "max": 890.23
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 139.39,
+   "min": 133.93,
+   "max": 220.97
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 60.62,
+   "min": 57.46,
+   "max": 120.71
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 1750.84,
+   "min": 1703.94,
+   "max": 1869.71
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 3.46,
+   "min": 3.29,
+   "max": 3.59
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 4.29,
+   "min": 4.25,
+   "max": 4.87
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 52.07,
+   "min": 46.04,
+   "max": 57.65
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 26.38,
+   "min": 25.38,
+   "max": 28.86
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 36.02,
+   "min": 35.29,
+   "max": 36.46
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 115070,
+   "min": 114796,
+   "max": 116629
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 39868,
+   "min": 39770,
+   "max": 41535
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 62722,
+   "min": 62504,
+   "max": 64437
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 78848,
+   "min": 78760,
+   "max": 78884
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 8912,
+   "min": 8320,
+   "max": 8912
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 3,
+   "min": 3,
+   "max": 4
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 49,
+   "min": 47,
+   "max": 52
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 19542016,
+   "min": 19476480,
+   "max": 19542016
+  }
+ },
+ {
+  "label": "release",
+  "converter": "libyuv",
+  "model": "lite",
+  "clip": "real_two_people.mp4",
+  "kind": "single",
+  "runs": 3,
+  "frames": 18,
+  "total_ms": {
+   "n": 3,
+   "median": 1325.56,
+   "min": 1243.15,
+   "max": 1377.38
+  },
+  "wall_ms": {
+   "n": 3,
+   "median": 1431.59,
+   "min": 1339.3,
+   "max": 1465.27
+  },
+  "open_ms": {
+   "n": 3,
+   "median": 162.39,
+   "min": 151.87,
+   "max": 183.09
+  },
+  "model_init_ms": {
+   "n": 3,
+   "median": 152.31,
+   "min": 141.11,
+   "max": 158.26
+  },
+  "decode_ms": {
+   "n": 3,
+   "median": 375.46,
+   "min": 372.07,
+   "max": 404.54
+  },
+  "preprocess_ms": {
+   "n": 3,
+   "median": 65.18,
+   "min": 64.36,
+   "max": 65.43
+  },
+  "copy_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rotate_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "convert_ms": {
+   "n": 3,
+   "median": 38.26,
+   "min": 30.8,
+   "max": 40.66
+  },
+  "bitmap_ms": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "inference_ms": {
+   "n": 3,
+   "median": 531.54,
+   "min": 448.22,
+   "max": 567.61
+  },
+  "landmark_ms": {
+   "n": 3,
+   "median": 0.61,
+   "min": 0.52,
+   "max": 0.64
+  },
+  "serialize_ms": {
+   "n": 3,
+   "median": 0.97,
+   "min": 0.58,
+   "max": 0.98
+  },
+  "first_inference_ms": {
+   "n": 3,
+   "median": 51.75,
+   "min": 48.59,
+   "max": 59.92
+  },
+  "warm_inference_median_ms": {
+   "n": 3,
+   "median": 24.5,
+   "min": 22.44,
+   "max": 31.74
+  },
+  "warm_inference_p95_ms": {
+   "n": 3,
+   "median": 36.52,
+   "min": 30.56,
+   "max": 37.52
+  },
+  "pss_peak_kb": {
+   "n": 3,
+   "median": 119854,
+   "min": 119696,
+   "max": 124241
+  },
+  "pss_before_kb": {
+   "n": 3,
+   "median": 47913,
+   "min": 47614,
+   "max": 48112
+  },
+  "pss_after_kb": {
+   "n": 3,
+   "median": 66164,
+   "min": 65958,
+   "max": 68247
+  },
+  "native_heap_peak_kb": {
+   "n": 3,
+   "median": 83364,
+   "min": 83304,
+   "max": 85588
+  },
+  "java_heap_peak_kb": {
+   "n": 3,
+   "median": 7820,
+   "min": 7240,
+   "max": 7820
+  },
+  "graphics_peak_kb": {
+   "n": 3,
+   "median": 0,
+   "min": 0,
+   "max": 0
+  },
+  "vm_hwm_kb": {
+   "n": 3,
+   "median": 278280,
+   "min": 277980,
+   "max": 279572
+  },
+  "gc_count": {
+   "n": 3,
+   "median": 3,
+   "min": 3,
+   "max": 3
+  },
+  "gc_time_ms": {
+   "n": 3,
+   "median": 45,
+   "min": 38,
+   "max": 47
+  },
+  "allocated_bytes": {
+   "n": 3,
+   "median": 18427904,
+   "min": 18362368,
+   "max": 18427904
+  }
+ }
+]

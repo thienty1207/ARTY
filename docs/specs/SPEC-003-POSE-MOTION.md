@@ -21,7 +21,7 @@ Input: clip manifest; output: versioned PoseSequence, MetricObservation, PhaseIn
 Áp dụng quy ước ID, version, error envelope, timestamp, ownership và quota tại [ARCHITECTURE](../ARCHITECTURE.md). API mới phải có OpenAPI; local engine phải có schema fixture. Không tạo endpoint công khai nếu chỉ cần module nội bộ.
 
 ## 3. Quy tắc triển khai
-- ADR-010 chưa được duyệt: chỉ làm spike so sánh Python và native bằng dữ liệu tổng hợp hoặc có quyền; lựa chọn pipeline chính cần owner duyệt trước khi triển khai phần phụ thuộc lựa chọn đó.
+- [ADR-010](../DECISIONS.md#adr-010): Owner chọn phương án C (hybrid, ưu tiên trên máy) ngày 24/12/2026. Điều kiện phát hành còn mở (thiết bị thật, telemetry, HEVC 10-bit, video có nhãn, độ ổn định của pose) phải đạt trước khi đưa pipeline vào app; spike chỉ dùng dữ liệu tổng hợp hoặc có quyền. Bản đổi màu libyuv chỉ ở spike ([ADR-028](../DECISIONS.md#adr-028)).
 - Trong lần so sánh này, dùng MediaPipe cho pose và NumPy cho tính góc ở bản Python. Chuyển kết quả thư viện sang schema ARTY ở mục 2. Ghi riêng thời gian giải mã, chạy model và tính chỉ số trên cùng clip theo [ADR-022](../DECISIONS.md#adr-022).
 - Chỉ một người; không tự gán danh tính cầu thủ. Đọc frame tuần tự, giữ timestamp gốc; không mặc định FPS cố định.
 - 33 landmark, visibility/presence, hệ tọa độ, orientation; chuẩn hóa kích thước/chân thuận, không biến 2D thành số đo vật lý.

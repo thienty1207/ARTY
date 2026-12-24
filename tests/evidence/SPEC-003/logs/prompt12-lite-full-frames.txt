@@ -1,0 +1,25 @@
+Prompt 12: Lite vs Full on real_punt.mp4, right leg. Sources: python reference (py), Android Kotlin (kt), Android libyuv (yuv).
+Python commands: app.tools.pose_spike --single real_punt.mp4 (lite, full); Android: pose spike results; script reads both with app.tools.pose_parity._sequence and analyze_clip.
+('py', 'lite') swing 2433 2500 right_knee 107.705 2/3 measured None
+('py', 'full') swing 2433 2467 right_knee 130.742 2/2 measured None
+('kt', 'lite') swing 2433 2500 right_knee 101.89 2/3 measured None
+('kt', 'full') swing 2433 2467 right_knee 133.491 2/2 measured None
+('yuv', 'lite') swing 2433 2500 right_knee 106.041 2/3 measured None
+('yuv', 'full') swing 2433 2467 right_knee 129.151 2/2 measured None
+frame pts | right knee deg (vis of knee, ankle) per source; * = usable flag off
+66 2200 py-lite  146.4 (0.68,0.79) | py-full -* (0.33,0.62) | kt-lite  149.5 (0.81,0.89) | kt-full -* (0.39,0.66) | yuv-lite  147.0 (0.82,0.90) | yuv-full -* (0.39,0.67)
+67 2233 py-lite  134.7 (0.77,0.89) | py-full -* (0.43,0.74) | kt-lite  135.1 (0.79,0.90) | kt-full -* (0.47,0.81) | yuv-lite  135.1 (0.78,0.90) | yuv-full -* (0.47,0.81)
+68 2267 py-lite  171.5 (0.95,0.98) | py-full  167.4 (0.58,0.84) | kt-lite  174.0 (0.96,0.99) | kt-full  168.8 (0.61,0.86) | yuv-lite  173.8 (0.96,0.99) | yuv-full  169.4 (0.64,0.87)
+69 2300 py-lite  168.2 (0.93,0.97) | py-full  168.3 (0.96,0.99) | kt-lite  168.1 (0.93,0.97) | kt-full  168.3 (0.96,0.99) | yuv-lite  168.2 (0.93,0.97) | yuv-full  166.8 (0.96,0.99)
+70 2333 py-lite  163.0 (0.97,0.99) | py-full  154.8 (0.97,0.99) | kt-lite  161.4 (0.97,0.99) | kt-full  157.7 (0.97,0.99) | yuv-lite  161.0 (0.97,0.99) | yuv-full  157.7 (0.98,0.99)
+71 2367 py-lite  141.8 (0.94,0.99) | py-full  131.6 (0.93,0.98) | kt-lite  140.0 (0.93,0.99) | kt-full  131.5 (0.93,0.98) | yuv-lite  139.8 (0.94,0.99) | yuv-full  131.9 (0.93,0.98)
+72 2400 py-lite  108.1 (0.99,1.00) | py-full  106.2 (0.92,0.98) | kt-lite  105.7 (0.99,1.00) | kt-full  105.4 (0.98,0.99) | yuv-lite  104.6 (0.99,1.00) | yuv-full  105.5 (0.98,0.99)
+73 2433 py-lite   83.8 (0.99,1.00) | py-full   94.6 (0.63,0.94) | kt-lite   77.0 (0.99,1.00) | kt-full  100.5 (0.68,0.95) | yuv-lite   84.9 (0.99,1.00) | yuv-full   92.0 (0.67,0.95)
+74 2467 py-lite  131.6 (0.70,0.75) | py-full  166.9 (0.81,0.95) | kt-lite  126.7 (0.70,0.77) | kt-full  166.4 (0.80,0.94) | yuv-lite  127.2 (0.71,0.78) | yuv-full  166.3 (0.80,0.95)
+75 2500 py-lite -* (0.48,0.56) | py-full   97.2 (0.83,0.82) | kt-lite -* (0.50,0.58) | kt-full   97.8 (0.85,0.84) | yuv-lite -* (0.46,0.54) | yuv-full   98.0 (0.84,0.84)
+76 2533 py-lite  127.2 (0.71,0.84) | py-full  137.3 (0.95,0.97) | kt-lite  127.5 (0.69,0.83) | kt-full  136.0 (0.95,0.97) | yuv-lite  127.3 (0.69,0.83) | yuv-full  135.8 (0.95,0.96)
+77 2567 py-lite  173.1 (0.85,0.91) | py-full  164.5 (0.96,0.97) | kt-lite  165.2 (0.87,0.92) | kt-full  164.4 (0.96,0.98) | yuv-lite  165.6 (0.88,0.92) | yuv-full  164.9 (0.96,0.97)
+78 2600 py-lite  173.4 (0.91,0.97) | py-full  174.0 (0.99,1.00) | kt-lite  177.0 (0.84,0.93) | kt-full  174.0 (0.99,0.99) | yuv-lite  177.7 (0.85,0.94) | yuv-full  173.2 (0.99,0.99)
+79 2633 py-lite  137.1 (0.95,0.97) | py-full  167.1 (0.99,1.00) | kt-lite  133.0 (0.95,0.97) | kt-full  166.6 (0.99,1.00) | yuv-lite  135.8 (0.94,0.97) | yuv-full  167.8 (0.99,1.00)
+80 2667 py-lite  118.2 (0.96,0.99) | py-full  145.2 (0.98,0.99) | kt-lite  123.7 (0.96,0.99) | kt-full  146.5 (0.99,1.00) | yuv-lite  125.0 (0.95,0.99) | yuv-full  143.0 (0.99,1.00)
+81 2700 py-lite  122.6 (0.98,1.00) | py-full  125.2 (0.99,1.00) | kt-lite  121.8 (0.98,1.00) | kt-full  127.4 (0.99,1.00) | yuv-lite  125.1 (0.99,1.00) | yuv-full  124.4 (0.99,1.00)

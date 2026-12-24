@@ -16,3 +16,9 @@ Video thật tải bằng `uv run --no-project python scripts/prepare_pose_fixtu
 | [U.S. Army · All-Star Soccer Tour](https://commons.wikimedia.org/wiki/File:U_S_and_U_K_soldiers_participate_in_Armed_Forces_Entertainment_All-Star_Soccer_Tour_(1014554).webm) | Public domain (tác phẩm của Chính phủ Mỹ), U.S. Army video by Staff Sgt. Olivia Lauer | `ca069413a83e1b007ba8f49e803134ecc4ea0380654b86688b9401d3bdae63bf` | Vài ảnh overlay của cảnh một người, đã làm mờ mặt |
 
 Việc dùng hình ảnh của Bộ Quốc phòng Mỹ không ngụ ý Bộ xác nhận hay ủng hộ ARTY. Không dùng video riêng tư của Owner, video mạng xã hội hay video cầu thủ nổi tiếng.
+
+## Thêm ở Prompt 12
+
+- Số đọc lại của mọi clip sau khi sửa `cut_clip` (clip lặp không dài hơn mức yêu cầu): [`../benchmarks/prompt12-fixtures.json`](../benchmarks/prompt12-fixtures.json). `real_punt_hevc10` là HEVC Main 10 `yuv420p10le`, SDR.
+- [`backend/tests/support/device_clips.py`](../../../../backend/tests/support/device_clips.py) sinh clip biên 60 s và 100.000.000 byte (`limit_*`) cùng file lỗi (`bad_*`: cắt cụt, đổi kích thước giữa chừng, pixel không vuông khai ở `pasp` hoặc SPS, …), dùng chung cho Python và Android. Các file này là dữ liệu tổng hợp.
+- `python -m tests.support.device_clips THU_MUC --bench` sinh `no_person_3000ms.mp4` (1280×720, 90 khung, nền chuyển màu và các hộp di chuyển, không có người) cho benchmark.
