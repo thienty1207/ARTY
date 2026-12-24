@@ -12,10 +12,10 @@ used, so that MediaPipe's usage metrics cannot leave.
 
 Before anything runs, plan.json states what must come back: the session, the build variant, the APK
 and clip checksums, converters, models, clips with the outcome expected for each (``--expect``; a
-``--hevc-main10`` clip is expected to decode only if the device declares a Main 10 decoder), pairs
-and rounds. The check then fails on anything missing, repeated, unexpected, mixed from another run
-or not a finite measurement. Folders without a plan (made before Prompt 13) can at best be
-UNVERIFIED.
+``--hevc-main10`` clip is expected to be refused as decode_unsupported, because the spike reads
+8-bit pictures only, whatever the device can decode), pairs and rounds. The check then fails on
+anything missing, repeated, unexpected, mixed from another run or not a finite measurement. Folders
+without a plan (made before Prompt 13) can at best be UNVERIFIED.
 
 Exit codes: 0 verified complete; 1 problems found; 2 the run could not start; 3 no problem found
 but nothing to verify against (UNVERIFIED).
@@ -44,6 +44,9 @@ RUNNER = f"{PACKAGE}/androidx.test.runner.AndroidJUnitRunner"
 RESULTS = f"/sdcard/Android/data/{PACKAGE}/files/results/bench"
 CONVERTERS = ("kotlin", "libyuv")
 PLAN_SCHEMA = "arty.spike_bench.plan/1"
+# PoseExtractor reads 8-bit pictures only: a 10-bit stream is refused before a decoder is made.
+PIPELINE_BIT_DEPTH = 8
+TEN_BIT_OUTCOME = "decode_unsupported"
 EXIT_PASS, EXIT_FAIL, EXIT_BLOCKED, EXIT_UNVERIFIED = 0, 1, 2, 3
 # Every successful extraction reports these; all are finite and not negative.
 TIMINGS = (
@@ -104,10 +107,11 @@ def build_plan(
     for name in names:
         expected = expect.get(name, "ok")
         if name in hevc_main10:
-            expected = "ok" if device.get("hevc_main10_decoder") else "decode_unsupported"
+            expected = TEN_BIT_OUTCOME
         entries.append({"name": name, "expected": expected, **assets[name]})
     return {
         "schema": PLAN_SCHEMA,
+        "pipeline_bit_depth": PIPELINE_BIT_DEPTH,
         "session": uuid.uuid4().hex,
         "created_utc": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
         "label": label,

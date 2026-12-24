@@ -1,0 +1,68 @@
+# Prompt 13 RED: the Android spike before the Phase D fixes (emulator Medium_Phone_API_37.0, offline)
+# PoseLifecycleTest, then PoseSpikeTest#badInputsGetStableCodes
+app.arty.posespike.PoseLifecycleTest:.
+Error in picturesThePipelineCannotReadAreRefusedBeforeADecoderOrModelIsMade(app.arty.posespike.PoseLifecycleTest):
+org.junit.ComparisonFailure: bad_decode_unsupported__hevc_main10.mp4 expected:<decode_[unsupport]ed> but was:<decode_[fail]ed>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at app.arty.posespike.PoseLifecycleTest.picturesThePipelineCannotReadAreRefusedBeforeADecoderOrModelIsMade(PoseLifecycleTest.kt:157)
+.
+Error in aCleanupThatFailsNeitherHidesTheResultNorTheFirstError(app.arty.posespike.PoseLifecycleTest):
+org.junit.ComparisonFailure: image.closed expected:<[accept]ed> but was:<[decode_fail]ed>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at app.arty.posespike.PoseLifecycleTest.aCleanupThatFailsNeitherHidesTheResultNorTheFirstError(PoseLifecycleTest.kt:103)
+
+Error in aRunPastItsDeadlineIsATimeoutEvenAfterTheLastFrame(app.arty.posespike.PoseLifecycleTest):
+org.junit.ComparisonFailure: publish expected:<[timeout]> but was:<[accepted]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at app.arty.posespike.PoseLifecycleTest.aRunPastItsDeadlineIsATimeoutEvenAfterTheLastFrame(PoseLifecycleTest.kt:143)
+
+Error in aFailedStepReportsItsCodeReleasesEverythingAndTheNextRunWorks(app.arty.posespike.PoseLifecycleTest):
+java.lang.AssertionError: image.get: output.dequeued/output.released expected:<5> but was:<4>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at app.arty.posespike.PoseLifecycleTest.assertReleased(PoseLifecycleTest.kt:69)
+	at app.arty.posespike.PoseLifecycleTest.aFailedStepReportsItsCodeReleasesEverythingAndTheNextRunWorks(PoseLifecycleTest.kt:89)
+
+
+Time: 108.247
+There were 4 failures:
+1) picturesThePipelineCannotReadAreRefusedBeforeADecoderOrModelIsMade(app.arty.posespike.PoseLifecycleTest)
+org.junit.ComparisonFailure: bad_decode_unsupported__hevc_main10.mp4 expected:<decode_[unsupport]ed> but was:<decode_[fail]ed>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at app.arty.posespike.PoseLifecycleTest.picturesThePipelineCannotReadAreRefusedBeforeADecoderOrModelIsMade(PoseLifecycleTest.kt:157)
+2) aCleanupThatFailsNeitherHidesTheResultNorTheFirstError(app.arty.posespike.PoseLifecycleTest)
+org.junit.ComparisonFailure: image.closed expected:<[accept]ed> but was:<[decode_fail]ed>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at app.arty.posespike.PoseLifecycleTest.aCleanupThatFailsNeitherHidesTheResultNorTheFirstError(PoseLifecycleTest.kt:103)
+3) aRunPastItsDeadlineIsATimeoutEvenAfterTheLastFrame(app.arty.posespike.PoseLifecycleTest)
+org.junit.ComparisonFailure: publish expected:<[timeout]> but was:<[accepted]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at app.arty.posespike.PoseLifecycleTest.aRunPastItsDeadlineIsATimeoutEvenAfterTheLastFrame(PoseLifecycleTest.kt:143)
+4) aFailedStepReportsItsCodeReleasesEverythingAndTheNextRunWorks(app.arty.posespike.PoseLifecycleTest)
+java.lang.AssertionError: image.get: output.dequeued/output.released expected:<5> but was:<4>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at app.arty.posespike.PoseLifecycleTest.assertReleased(PoseLifecycleTest.kt:69)
+	at app.arty.posespike.PoseLifecycleTest.aFailedStepReportsItsCodeReleasesEverythingAndTheNextRunWorks(PoseLifecycleTest.kt:89)
+
+FAILURES!!!
+Tests run: 6,  Failures: 4
+
+app.arty.posespike.PoseSpikeTest:
+Error in badInputsGetStableCodes(app.arty.posespike.PoseSpikeTest):
+org.junit.ComparisonFailure: bad_decode_unsupported__hevc_main10.mp4 expected:<decode_[unsupport]ed> but was:<decode_[fail]ed>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at app.arty.posespike.PoseSpikeTest.badInputsGetStableCodes(PoseSpikeTest.kt:89)
+
+
+Time: 2.516
+There was 1 failure:
+1) badInputsGetStableCodes(app.arty.posespike.PoseSpikeTest)
+org.junit.ComparisonFailure: bad_decode_unsupported__hevc_main10.mp4 expected:<decode_[unsupport]ed> but was:<decode_[fail]ed>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at app.arty.posespike.PoseSpikeTest.badInputsGetStableCodes(PoseSpikeTest.kt:89)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1

@@ -40,6 +40,10 @@ class YuvPlanes(
     }
 }
 
+/** PQ and HLG pictures need tone mapping, which this pipeline does not have. */
+internal fun isHdr(transfer: Int) =
+    transfer == MediaFormat.COLOR_TRANSFER_ST2084 || transfer == MediaFormat.COLOR_TRANSFER_HLG
+
 /** How the decoder's samples become RGB; the order is the matrix number of the JNI bridge. */
 enum class ColorMatrix {
     BT601_LIMITED,
@@ -56,6 +60,11 @@ enum class ColorMatrix {
             fun has(key: String, value: Int) = format.containsKey(key) && format.getInteger(key) == value
             if (has(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT2020)) {
                 throw SpikeError("unsupported_pixel_format", "BT.2020 colours")
+            }
+            if (format.containsKey(MediaFormat.KEY_COLOR_TRANSFER) &&
+                isHdr(format.getInteger(MediaFormat.KEY_COLOR_TRANSFER))
+            ) {
+                throw SpikeError("unsupported_pixel_format", "HDR transfer")
             }
             val full = has(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_FULL)
             return if (has(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)) {
@@ -97,6 +106,9 @@ abstract class FrameConverter(val width: Int, val height: Int, val rotation: Int
     protected val bitmap: Bitmap = Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888)
 
     abstract fun upright(frame: YuvPlanes, matrix: ColorMatrix): Bitmap
+
+    /** Frees the reused bitmap; the converter is not used after this. */
+    fun close() = bitmap.recycle()
 
     companion object {
         /** "kotlin" or "libyuv"; Kotlin, visibly, when the native library cannot be loaded. */

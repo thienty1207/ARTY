@@ -1,14 +1,14 @@
 """Cut (and optionally repeat) part of a video into an H.264 MP4 with the same frame times.
 
     python -m app.tools.cut_clip INPUT OUTPUT --start 11.78 --end 12.38 [--repeat-to 30]
-        [--drop-every 3] [--rotate-metadata 90] [--hevc-10bit]
+        [--drop-every 3] [--rotate-metadata 90] [--hevc-8bit | --hevc-10bit]
 
 For preparing licensed test fixtures. Frames keep their real spacing (milliseconds); a repeated
 segment starts one frame interval after the previous copy and stops with the last frame that ends
 within ``--repeat-to``, so the video is never longer than asked. ``--drop-every`` removes frames but
 keeps the times of the rest (variable frame rate). ``--rotate-metadata`` stores the picture turned
-and marks it to be turned back, as phones do. ``--hevc-10bit`` writes HEVC Main 10, the depth
-some phones record. Needs the ``worker`` extra.
+and marks it to be turned back, as phones do. ``--hevc-8bit`` writes HEVC Main and ``--hevc-10bit``
+HEVC Main 10, as some phones record. Needs the ``worker`` extra.
 """
 
 import argparse
@@ -75,6 +75,7 @@ def write(
     rotate: int = 0,
     ten_bit: bool = False,
     exact_end: bool = False,
+    hevc: bool = False,
 ) -> None:
     """``exact_end`` writes each frame's duration (without reordering), so the track ends with the
     last frame; other clips are encoded as before."""
@@ -83,7 +84,7 @@ def write(
         frames = [(at, np.ascontiguousarray(np.rot90(image, rotate // 90))) for at, image in frames]
     height, width = frames[0][1].shape[:2]
     with av.open(str(path), "w", format="mp4") as output:
-        stream = output.add_stream("libx265" if ten_bit else "libx264", rate=30)
+        stream = output.add_stream("libx265" if ten_bit or hevc else "libx264", rate=30)
         context = stream.codec_context
         context.width, context.height = width - width % 2, height - height % 2
         context.pix_fmt = "yuv420p10le" if ten_bit else "yuv420p"
@@ -91,8 +92,9 @@ def write(
         context.options = {"preset": "veryfast", "crf": "18"}
         if exact_end:
             context.options |= {"bf": "0"}
-        if ten_bit:
-            context.options |= {"x265-params": "log-level=none:profile=main10"}
+        if ten_bit or hevc:
+            profile = "main10" if ten_bit else "main"
+            context.options |= {"x265-params": f"log-level=none:profile={profile}"}
         if rotate:
             stream.set_display_rotation(-rotate)
         lengths = {moment: length for moment, _index, length in plan}
@@ -159,7 +161,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--drop-every", type=int, choices=range(2, 11), metavar="N")
     parser.add_argument("--rotate-metadata", type=int, choices=[90, 180, 270], default=0)
-    parser.add_argument("--hevc-10bit", action="store_true")
+    depth = parser.add_mutually_exclusive_group()
+    depth.add_argument("--hevc-8bit", action="store_true")
+    depth.add_argument("--hevc-10bit", action="store_true")
     args = parser.parse_args(argv)
     av: Any = importlib.import_module("av")
     frames = read_segment(av, args.input, args.start, args.end)
@@ -176,6 +180,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         args.rotate_metadata,
         args.hevc_10bit,
         exact_end=repeat_to_ms is not None,
+        hevc=args.hevc_8bit,
     )
     # The last line is the machine-readable record that scripts/prepare_pose_fixtures.py keeps.
     print(json.dumps({"file": args.output.name, **measure(av, args.output)}))

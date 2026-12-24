@@ -148,6 +148,35 @@ def anamorphic_video(path: Path, *, in_stream: bool, in_container: bool) -> Path
     return path
 
 
+def _flat_video(path: Path, encoder: str, pix_fmt: str, options: dict[str, str]) -> Path:
+    """12 frames of flat grey at 320x240 (device decoders have minimum sizes)."""
+    av: Any = importlib.import_module("av")
+    numpy: Any = importlib.import_module("numpy")
+    with av.open(str(path), "w", format="mp4") as output:
+        stream = output.add_stream(encoder, rate=30)
+        context = stream.codec_context
+        context.width, context.height, context.pix_fmt = 320, 240, pix_fmt
+        context.options = {"preset": "ultrafast", **options}
+        for index in range(12):
+            image = numpy.full((240, 320, 3), 40 + index * 10, numpy.uint8)
+            frame = av.VideoFrame.from_ndarray(image, format="rgb24").reformat(format=pix_fmt)
+            output.mux(stream.encode(frame))
+        output.mux(stream.encode())
+    return path
+
+
+def hevc_main10_video(path: Path) -> Path:
+    """HEVC Main 10 (yuv420p10le), the depth some phones record."""
+    params = {"x265-params": "log-level=none:profile=main10"}
+    return _flat_video(path, "libx265", "yuv420p10le", params)
+
+
+def hlg_video(path: Path) -> Path:
+    """8-bit H.264 that declares BT.2020 colours with the HLG (HDR) transfer."""
+    params = "colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc"
+    return _flat_video(path, "libx264", "yuv420p", {"x264-params": params, "bf": "0"})
+
+
 def size_change_video(path: Path) -> Path:
     """One track of 6 frames at 320x240 and then 6 frames at 160x120."""
     return _mux(path, _annexb((320, 240), 6) + _annexb((160, 120), 6), (320, 240))

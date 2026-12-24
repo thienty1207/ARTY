@@ -185,12 +185,15 @@ private fun squarePixels(format: MediaFormat): Boolean {
     return width <= 0 || height <= 0 || width == height
 }
 
+/** What the sequence parameter set says about the pictures; square 8-bit SDR when it says nothing. */
+private class StreamInfo(val aspect: Float = 1f, val bitDepth: Int = 8, val colorTransfer: Int = -1)
+
 /**
- * The pixel aspect ratio the H.264 or HEVC sequence parameter set declares (VUI), 1 when it says
- * nothing: MediaExtractor reports only the MP4 `pasp` box, and the emulator's decoder neither.
+ * From the H.264 or HEVC sequence parameter set (VUI): MediaExtractor reports only the MP4 `pasp`
+ * box for the aspect ratio, and the emulator's decoder neither.
  */
-private fun streamAspectRatio(format: MediaFormat, mime: String): Float {
-    val csd = format.getByteBuffer("csd-0") ?: return 1f
+private fun streamInfo(format: MediaFormat, mime: String): StreamInfo {
+    val csd = format.getByteBuffer("csd-0") ?: return StreamInfo()
     val data = ByteArray(csd.remaining()).also { csd.duplicate().get(it) }
     var i = 0
     while (i + 3 < data.size) {
@@ -199,10 +202,14 @@ private fun streamAspectRatio(format: MediaFormat, mime: String): Float {
             val type = data[start].toInt()
             try {
                 if (mime == MediaFormat.MIMETYPE_VIDEO_AVC && type and 0x1f == 7) {
-                    return NalUnitUtil.parseSpsNalUnit(data, start, data.size).pixelWidthHeightRatio
+                    val sps = NalUnitUtil.parseSpsNalUnit(data, start, data.size)
+                    val depth = 8 + maxOf(sps.bitDepthLumaMinus8, sps.bitDepthChromaMinus8)
+                    return StreamInfo(sps.pixelWidthHeightRatio, depth, sps.colorTransfer)
                 }
                 if (mime == MediaFormat.MIMETYPE_VIDEO_HEVC && type shr 1 and 0x3f == 33) {
-                    return NalUnitUtil.parseH265SpsNalUnit(data, start, data.size, null).pixelWidthHeightRatio
+                    val sps = NalUnitUtil.parseH265SpsNalUnit(data, start, data.size, null)
+                    val depth = 8 + maxOf(sps.bitDepthLumaMinus8, sps.bitDepthChromaMinus8)
+                    return StreamInfo(sps.pixelWidthHeightRatio, depth, sps.colorTransfer)
                 }
             } catch (error: RuntimeException) {
                 throw SpikeError("decode_failed", "unreadable parameter set")
@@ -212,12 +219,20 @@ private fun streamAspectRatio(format: MediaFormat, mime: String): Float {
             i++
         }
     }
-    return 1f
+    return StreamInfo()
 }
 
 private fun now() = SystemClock.elapsedRealtimeNanos() / 1e6
 
 private const val TAG = "pose_spike"
+
+/**
+ * Resource events for the lifecycle tests, called before a setup call and after a release. Whatever it
+ * throws stands in for that call failing.
+ */
+fun interface Probe {
+    fun at(event: String)
+}
 
 /** Cleanup steps are independent: one that fails must not keep the others from running. */
 private inline fun quietly(step: String, block: () -> Unit) {
@@ -253,11 +268,21 @@ private class Source(
     val rotation: Int,
     val declaredUs: Long?,
     val frameCount: Int?,
+    private val probe: Probe,
 ) : AutoCloseable {
     override fun close() {
-        quietly("decoder stop") { codec.stop() }
-        quietly("decoder release") { codec.release() }
-        quietly("extractor") { extractor.release() }
+        quietly("decoder stop") {
+            codec.stop()
+            probe.at("codec.stopped")
+        }
+        quietly("decoder release") {
+            codec.release()
+            probe.at("codec.released")
+        }
+        quietly("extractor") {
+            extractor.release()
+            probe.at("extractor.released")
+        }
     }
 }
 
@@ -270,6 +295,7 @@ class PoseExtractor(
     private val context: Context,
     private val registry: JSONObject,
     private val converterName: String = "kotlin",
+    private val probe: Probe = Probe {},
 ) {
 
     /**
@@ -286,12 +312,14 @@ class PoseExtractor(
         onStage: (String) -> Unit = {},
         onFrame: (Int) -> Unit = {},
     ): Pair<JSONObject, Timings> {
+        val started = now()
+        val deadline = started + timeoutMs
         val checkpoint: (String) -> Unit = { stage ->
             onStage(stage)
             if (cancelled.get()) throw SpikeError("cancelled")
+            // Also after the last frame: a result ready past the deadline is not returned (P13-04).
+            if (now() > deadline) throw SpikeError("timeout")
         }
-        val started = now()
-        val deadline = started + timeoutMs
         val timings = Timings()
         timings.converterRequested = converterName
         timings.debuggable = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
@@ -304,6 +332,7 @@ class PoseExtractor(
         val spec = modelSpec(variant)
         var source: Source? = null
         var landmarker: PoseLandmarker? = null
+        var decoded: Run? = null // for the cleanup
         try {
             val opened = open(video).also { source = it }
             timings.expectedFrames = opened.frameCount
@@ -313,10 +342,11 @@ class PoseExtractor(
             checkpoint("model_init")
             val initStarted = now()
             val model = createLandmarker(spec).also { landmarker = it }
+            probe.at("model.created")
             timings.modelInitMs = now() - initStarted
             checkpoint("model_ready")
 
-            val run = Run(opened.rotation, model, timings, onFrame, checkpoint)
+            val run = Run(opened.rotation, model, timings, onFrame, checkpoint).also { decoded = it }
             drain(opened, timings, cancelled, deadline, { image, matrix -> convert(image, matrix, run) }) {
                     bitmap, sourcePts ->
                 record(run, bitmap, sourcePts)
@@ -346,7 +376,13 @@ class PoseExtractor(
             checkpoint("publish") // the completion point: after this the result exists
             return sequence to timings
         } finally {
-            quietly("landmarker") { landmarker?.close() }
+            quietly("landmarker") {
+                landmarker?.let {
+                    it.close()
+                    probe.at("model.released")
+                }
+            }
+            quietly("bitmap") { decoded?.converter?.close() } // after the model that read it
             source?.close()
             val after = Debug.MemoryInfo()
             Debug.getMemoryInfo(after)
@@ -371,7 +407,9 @@ class PoseExtractor(
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
         try {
+            probe.at("extractor.created")
             try {
+                probe.at("extractor.open")
                 extractor.setDataSource(video.path)
             } catch (error: IOException) {
                 throw unreadable(video, error.javaClass.simpleName)
@@ -385,8 +423,19 @@ class PoseExtractor(
             val source = metadata(video)
             val format = extractor.getTrackFormat(track)
             val mime = format.getString(MediaFormat.KEY_MIME)!!
-            if (!squarePixels(format) || streamAspectRatio(format, mime) != 1f) {
+            val stream = streamInfo(format, mime)
+            if (!squarePixels(format) || stream.aspect != 1f) {
                 throw SpikeError("unsupported_pixel_aspect", "track")
+            }
+            // The converters read 8-bit SDR pictures only: refused before a decoder or model is made.
+            if (stream.bitDepth > 8) throw SpikeError("decode_unsupported", "$mime ${stream.bitDepth}-bit")
+            val declaredTransfer = if (format.containsKey(MediaFormat.KEY_COLOR_TRANSFER)) {
+                format.getInteger(MediaFormat.KEY_COLOR_TRANSFER)
+            } else {
+                stream.colorTransfer
+            }
+            if (isHdr(stream.colorTransfer) || isHdr(declaredTransfer)) {
+                throw SpikeError("unsupported_pixel_format", "HDR transfer")
             }
             // ADR-023, inclusive and without slack, as the Python reference: the video track's
             // length, else the container's (a longer sound track stretches it). Frames are checked
@@ -411,21 +460,33 @@ class PoseExtractor(
                 MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible,
             )
             val decoder = try {
+                probe.at("codec.create")
                 MediaCodec.createDecoderByType(mime)
             } catch (error: Exception) {
                 throw SpikeError("decode_unsupported", "$mime ${error.javaClass.simpleName}")
             }
             codec = decoder // released below even when configure or start fails
+            probe.at("codec.created")
             try {
+                probe.at("codec.configure")
                 decoder.configure(format, null, null, 0) // no surface: frames are never rotated for us
+                probe.at("codec.start")
                 decoder.start()
             } catch (error: Exception) {
                 throw SpikeError("decode_unsupported", "$mime ${error.javaClass.simpleName}")
             }
-            return Source(extractor, decoder, mime, source.rotation, declaredUs, source.frames)
+            return Source(extractor, decoder, mime, source.rotation, declaredUs, source.frames, probe)
         } catch (error: Throwable) {
-            codec?.let { quietly("decoder release") { it.release() } }
-            quietly("extractor") { extractor.release() }
+            codec?.let {
+                quietly("decoder release") {
+                    it.release()
+                    probe.at("codec.released")
+                }
+            }
+            quietly("extractor") {
+                extractor.release()
+                probe.at("extractor.released")
+            }
             throw error
         }
     }
@@ -457,6 +518,7 @@ class PoseExtractor(
             .setNumPoses(NUM_POSES)
             .build()
         return try {
+            probe.at("model.create")
             PoseLandmarker.createFromOptions(context, options)
         } catch (error: RuntimeException) {
             throw SpikeError("model_load_failed", error.javaClass.simpleName)
@@ -519,7 +581,7 @@ class PoseExtractor(
      * Decodes every frame. [convert] reads each Image before its buffer goes back to the decoder;
      * [consume] then gets the result with the frame's time in milliseconds.
      */
-    private fun <T> drain(
+    private fun <T : Any> drain(
         source: Source,
         timings: Timings,
         cancelled: AtomicBoolean,
@@ -565,28 +627,41 @@ class PoseExtractor(
                 }
                 progress = now()
                 val last = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
-                if (info.size > 0) {
-                    val image = codec.getOutputImage(output)
-                    if (image == null) {
-                        codec.releaseOutputBuffer(output, false)
-                        throw SpikeError("decode_failed", "no image")
-                    }
-                    timings.decodeMs += now() - decodeStarted
-                    val converting = now()
-                    val converted = try {
-                        convert(image, matrix ?: ColorMatrix.of(codec.outputFormat).also { matrix = it })
-                    } finally { // the buffer goes back even when the conversion fails
+                var picture: T? = null
+                var converting = 0.0
+                try {
+                    probe.at("output.dequeued")
+                    if (info.size > 0) {
+                        probe.at("image.get")
+                        val image = codec.getOutputImage(output) ?: throw SpikeError("decode_failed", "no image")
                         try {
-                            image.close()
-                        } finally {
-                            codec.releaseOutputBuffer(output, false)
+                            probe.at("image.acquired")
+                            timings.decodeMs += now() - decodeStarted
+                            converting = now()
+                            val colors = matrix ?: ColorMatrix.of(codec.outputFormat).also { matrix = it }
+                            picture = try {
+                                probe.at("convert")
+                                convert(image, colors)
+                            } catch (error: RuntimeException) {
+                                throw SpikeError("convert_failed", error.javaClass.simpleName)
+                            }
+                        } finally { // a cleanup that fails must not replace the first error
+                            quietly("image") {
+                                image.close()
+                                probe.at("image.closed")
+                            }
                         }
                     }
+                } finally { // the buffer goes back to the decoder whatever failed above
+                    quietly("output buffer") {
+                        codec.releaseOutputBuffer(output, false)
+                        probe.at("output.released")
+                    }
+                }
+                picture?.let {
                     timings.preprocessMs += now() - converting
-                    consume(converted, Math.round(info.presentationTimeUs / 1000.0))
+                    consume(it, Math.round(info.presentationTimeUs / 1000.0))
                     if (cancelled.get()) throw SpikeError("cancelled") // late result is dropped
-                } else {
-                    codec.releaseOutputBuffer(output, false)
                 }
                 if (last) return
             } catch (error: MediaCodec.CodecException) {
@@ -633,6 +708,7 @@ class PoseExtractor(
         run.checkpoint("inference")
         val started = now()
         val result = try {
+            probe.at("detect")
             run.landmarker.detectForVideo(BitmapImageBuilder(bitmap).build(), pts)
         } catch (error: RuntimeException) {
             throw SpikeError("inference_failed", error.javaClass.simpleName)

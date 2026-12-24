@@ -35,6 +35,7 @@
     {"file": "real_punt.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "use": "a real kicking motion with people in the background (1280x720)"},
     {"file": "real_punt_vfr.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "drop_every": 3, "use": "variable frame rate with real movement: every third frame removed, times kept"},
     {"file": "real_punt_rotated.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "rotate_metadata": 90, "use": "rotation metadata with real movement: stored sideways, displayed upright"},
+    {"file": "real_punt_hevc8.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "hevc_8bit": true, "use": "HEVC Main (8-bit): HEVC itself must stay readable"},
     {"file": "real_punt_hevc10.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "hevc_10bit": true, "use": "HEVC Main 10, as some phones record: decoder colour depth check"},
     {"file": "real_punt_loop_06s.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "repeat_to_s": 6, "use": "timing only"},
     {"file": "real_punt_loop_12s.mp4", "source": "punt", "start_s": 0.0, "end_s": 3.2, "repeat_to_s": 12, "use": "timing only"},

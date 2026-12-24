@@ -11,6 +11,7 @@ pytest.importorskip("numpy")
 
 from app.tools import cut_clip
 
+from tests.support import device_clips
 from tests.support.media import video
 
 
@@ -33,3 +34,27 @@ def test_a_looped_segment_is_no_longer_than_asked(tmp_path: Path, seconds: int) 
     facts = cut_clip.measure(av, out)
     assert facts["end_ms"] <= seconds * 1000
     assert abs(facts["end_ms"] - length) < 1
+
+
+def _stream(path: Path) -> tuple[str, str, int]:
+    av: Any = importlib.import_module("av")
+    with av.open(str(path)) as container:
+        context = container.streams.video[0].codec_context
+        frame = next(container.decode(video=0))
+        return context.name, frame.format.name, int(frame.color_trc)
+
+
+def test_an_hevc_clip_is_8_bit_main(tmp_path: Path) -> None:
+    source = video(tmp_path / "source.mp4", 400)
+    out = tmp_path / "hevc8.mp4"
+    assert cut_clip.main([str(source), str(out), "--end", "0.4", "--hevc-8bit"]) == 0
+    codec, pixels, _ = _stream(out)
+    assert (codec, pixels) == ("hevc", "yuv420p")
+
+
+def test_the_device_only_inputs_are_what_their_names_say(tmp_path: Path) -> None:
+    paths = {p.name: p for p in device_clips.write_device_only_inputs(tmp_path)}
+    main10 = _stream(paths["bad_decode_unsupported__hevc_main10.mp4"])
+    assert main10[:2] == ("hevc", "yuv420p10le")
+    codec, pixels, transfer = _stream(paths["bad_unsupported_pixel_format__hlg.mp4"])
+    assert (codec, pixels, transfer) == ("h264", "yuv420p", 18)  # ARIB STD-B67, HLG

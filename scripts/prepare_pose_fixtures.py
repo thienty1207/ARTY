@@ -74,6 +74,8 @@ def main() -> int:
         ):
             if key in clip:
                 command += [flag, str(clip[key])]
+        if clip.get("hevc_8bit"):
+            command.append("--hevc-8bit")
         if clip.get("hevc_10bit"):
             command.append("--hevc-10bit")
         output = subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True).stdout

@@ -324,10 +324,11 @@ class Plans(unittest.TestCase):
         # 2 cold + 3 clips x 2 models + 2 models x 1 pair x 3 entries
         self.assertEqual(len(runs), 2 + 6 + 6)
 
-    def test_a_device_that_declares_main10_must_decode_it(self) -> None:
+    def test_a_main10_decoder_does_not_make_the_8_bit_pipeline_read_10_bit(self) -> None:
         plan = make_plan(device={"hevc_main10_decoder": True})
         runs = bench.expected_runs(plan)
-        self.assertEqual(runs["single", "lite", "real_punt_hevc10.mp4"], "ok")
+        self.assertEqual(plan["pipeline_bit_depth"], 8)
+        self.assertEqual(runs["single", "lite", "real_punt_hevc10.mp4"], "decode_unsupported")
 
     def test_an_expectation_for_a_clip_not_measured_is_refused(self) -> None:
         with self.assertRaises(bench.Blocked):

@@ -5,7 +5,8 @@
 ``limit_<expected>__<case>.mp4`` are the ADR-023 boundary clips: ``ok`` must be accepted, anything
 else is the stable code it must be refused with. Their video track is exactly the length in the
 name; long ones have only three frames so that a device decodes them quickly.
-``bad_<code>__<case>.mp4`` must be refused with that code.
+``bad_<code>__<case>.mp4`` must be refused with that code; the device-only ones only by the Android
+spike, because the Python reference converts 10-bit and HDR pictures itself.
 ``--bench`` writes only the benchmark's synthetic clip without a person.
 """
 
@@ -17,6 +18,8 @@ from typing import Any
 
 from tests.support.media import (
     anamorphic_video,
+    hevc_main10_video,
+    hlg_video,
     moving_shapes_video,
     size_change_video,
     video,
@@ -113,6 +116,15 @@ def write_bad_inputs(folder: Path) -> list[Path]:
     return sorted(_bad_inputs(folder).values())
 
 
+def write_device_only_inputs(folder: Path) -> list[Path]:
+    """Pictures the device pipeline cannot read: it has no 10-bit or HDR path."""
+    folder.mkdir(parents=True, exist_ok=True)
+    return [
+        hevc_main10_video(folder / "bad_decode_unsupported__hevc_main10.mp4"),
+        hlg_video(folder / "bad_unsupported_pixel_format__hlg.mp4"),
+    ]
+
+
 def write_bench_clips(folder: Path) -> list[Path]:
     """The benchmark's clip without a person, at the size of the real ones."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -126,7 +138,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(arguments) != 1:
         raise SystemExit(__doc__)
     folder = Path(arguments[0])
-    paths = write_bench_clips(folder) if bench else write_limits(folder) + write_bad_inputs(folder)
+    if bench:
+        paths = write_bench_clips(folder)
+    else:
+        paths = write_limits(folder) + write_bad_inputs(folder) + write_device_only_inputs(folder)
     for path in paths:
         print(f"{path.name}: {path.stat().st_size} bytes")
     return 0
