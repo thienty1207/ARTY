@@ -1,0 +1,587 @@
+{
+ "note": "Prompt 13, app.tools.frame_parity --expect (6 frames of the licensed punt clips dumped by PixelConversionTest on the emulator, final code), in the test image with --network none.",
+ "frames": [
+  {
+   "clip": "real_punt.mp4",
+   "frame": 0,
+   "matrix": "BT601_LIMITED",
+   "pixels": 921600,
+   "planes_identical_to_ffmpeg": true,
+   "pyav_vs_formula": {
+    "mean": [
+     1.0477,
+     1.4707,
+     1.0203
+    ],
+    "signed_mean": [
+     -1.0477,
+     -1.4707,
+     -1.0203
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.5828
+   },
+   "kotlin_vs_formula": {
+    "mean": [
+     0.0228,
+     0.0516,
+     0.0172
+    ],
+    "signed_mean": [
+     -0.0226,
+     -0.0514,
+     0.0114
+    ],
+    "largest": [
+     1,
+     1,
+     1
+    ],
+    "percent_over_2": 0.0
+   },
+   "kotlin_vs_pyav": {
+    "mean": [
+     1.0252,
+     1.4193,
+     1.0318
+    ],
+    "signed_mean": [
+     1.0252,
+     1.4193,
+     1.0318
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.4465
+   },
+   "libyuv_vs_formula": {
+    "mean": [
+     0.0505,
+     0.0608,
+     0.0122
+    ],
+    "signed_mean": [
+     -0.0504,
+     -0.0607,
+     0.0017
+    ],
+    "largest": [
+     1,
+     1,
+     1
+    ],
+    "percent_over_2": 0.0
+   },
+   "libyuv_vs_pyav": {
+    "mean": [
+     0.9973,
+     1.41,
+     1.022
+    ],
+    "signed_mean": [
+     0.9973,
+     1.41,
+     1.022
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.4148
+   }
+  },
+  {
+   "clip": "real_punt.mp4",
+   "frame": 48,
+   "matrix": "BT601_LIMITED",
+   "pixels": 921600,
+   "planes_identical_to_ffmpeg": true,
+   "pyav_vs_formula": {
+    "mean": [
+     1.0368,
+     1.4599,
+     1.0304
+    ],
+    "signed_mean": [
+     -1.0368,
+     -1.4599,
+     -1.0304
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.5543
+   },
+   "kotlin_vs_formula": {
+    "mean": [
+     0.0237,
+     0.0502,
+     0.0171
+    ],
+    "signed_mean": [
+     -0.0236,
+     -0.0499,
+     0.0115
+    ],
+    "largest": [
+     1,
+     1,
+     1
+    ],
+    "percent_over_2": 0.0
+   },
+   "kotlin_vs_pyav": {
+    "mean": [
+     1.0132,
+     1.41,
+     1.0419
+    ],
+    "signed_mean": [
+     1.0132,
+     1.41,
+     1.0419
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.4247
+   },
+   "libyuv_vs_formula": {
+    "mean": [
+     0.0507,
+     0.0592,
+     0.0121
+    ],
+    "signed_mean": [
+     -0.0505,
+     -0.0591,
+     0.002
+    ],
+    "largest": [
+     1,
+     1,
+     1
+    ],
+    "percent_over_2": 0.0
+   },
+   "libyuv_vs_pyav": {
+    "mean": [
+     0.9863,
+     1.4008,
+     1.0324
+    ],
+    "signed_mean": [
+     0.9863,
+     1.4008,
+     1.0324
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.3983
+   }
+  },
+  {
+   "clip": "real_punt_rotated.mp4",
+   "frame": 0,
+   "matrix": "BT601_LIMITED",
+   "pixels": 921600,
+   "planes_identical_to_ffmpeg": true,
+   "pyav_vs_formula": {
+    "mean": [
+     1.0454,
+     1.4722,
+     1.0185
+    ],
+    "signed_mean": [
+     -1.0454,
+     -1.4722,
+     -1.0185
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.5799
+   },
+   "kotlin_vs_formula": {
+    "mean": [
+     0.0232,
+     0.0516,
+     0.0169
+    ],
+    "signed_mean": [
+     -0.023,
+     -0.0515,
+     0.0114
+    ],
+    "largest": [
+     1,
+     1,
+     1
+    ],
+    "percent_over_2": 0.0
+   },
+   "kotlin_vs_pyav": {
+    "mean": [
+     1.0225,
+     1.4207,
+     1.0299
+    ],
+    "signed_mean": [
+     1.0225,
+     1.4207,
+     1.0299
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.4424
+   },
+   "libyuv_vs_formula": {
+    "mean": [
+     0.0518,
+     0.0608,
+     0.012
+    ],
+    "signed_mean": [
+     -0.0518,
+     -0.0607,
+     0.002
+    ],
+    "largest": [
+     1,
+     1,
+     1
+    ],
+    "percent_over_2": 0.0
+   },
+   "libyuv_vs_pyav": {
+    "mean": [
+     0.9936,
+     1.4115,
+     1.0205
+    ],
+    "signed_mean": [
+     0.9936,
+     1.4115,
+     1.0205
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.4094
+   }
+  },
+  {
+   "clip": "real_punt_rotated.mp4",
+   "frame": 48,
+   "matrix": "BT601_LIMITED",
+   "pixels": 921600,
+   "planes_identical_to_ffmpeg": true,
+   "pyav_vs_formula": {
+    "mean": [
+     1.0349,
+     1.4578,
+     1.0302
+    ],
+    "signed_mean": [
+     -1.0349,
+     -1.4578,
+     -1.0302
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.5393
+   },
+   "kotlin_vs_formula": {
+    "mean": [
+     0.024,
+     0.0501,
+     0.0174
+    ],
+    "signed_mean": [
+     -0.0237,
+     -0.0499,
+     0.0119
+    ],
+    "largest": [
+     1,
+     1,
+     1
+    ],
+    "percent_over_2": 0.0
+   },
+   "kotlin_vs_pyav": {
+    "mean": [
+     1.0112,
+     1.408,
+     1.042
+    ],
+    "signed_mean": [
+     1.0112,
+     1.408,
+     1.042
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.4041
+   },
+   "libyuv_vs_formula": {
+    "mean": [
+     0.0507,
+     0.059,
+     0.0121
+    ],
+    "signed_mean": [
+     -0.0506,
+     -0.0589,
+     0.0021
+    ],
+    "largest": [
+     1,
+     1,
+     1
+    ],
+    "percent_over_2": 0.0
+   },
+   "libyuv_vs_pyav": {
+    "mean": [
+     0.9844,
+     1.399,
+     1.0322
+    ],
+    "signed_mean": [
+     0.9844,
+     1.399,
+     1.0322
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.3763
+   }
+  },
+  {
+   "clip": "real_punt_vfr.mp4",
+   "frame": 0,
+   "matrix": "BT601_LIMITED",
+   "pixels": 921600,
+   "planes_identical_to_ffmpeg": true,
+   "pyav_vs_formula": {
+    "mean": [
+     1.0452,
+     1.4696,
+     1.0179
+    ],
+    "signed_mean": [
+     -1.0452,
+     -1.4696,
+     -1.0179
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.5783
+   },
+   "kotlin_vs_formula": {
+    "mean": [
+     0.023,
+     0.0515,
+     0.0171
+    ],
+    "signed_mean": [
+     -0.0228,
+     -0.0513,
+     0.0115
+    ],
+    "largest": [
+     1,
+     1,
+     1
+    ],
+    "percent_over_2": 0.0
+   },
+   "kotlin_vs_pyav": {
+    "mean": [
+     1.0224,
+     1.4183,
+     1.0294
+    ],
+    "signed_mean": [
+     1.0224,
+     1.4183,
+     1.0294
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.4375
+   },
+   "libyuv_vs_formula": {
+    "mean": [
+     0.051,
+     0.0604,
+     0.0121
+    ],
+    "signed_mean": [
+     -0.051,
+     -0.0604,
+     0.002
+    ],
+    "largest": [
+     1,
+     1,
+     1
+    ],
+    "percent_over_2": 0.0
+   },
+   "libyuv_vs_pyav": {
+    "mean": [
+     0.9942,
+     1.4093,
+     1.0199
+    ],
+    "signed_mean": [
+     0.9942,
+     1.4093,
+     1.0199
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.4063
+   }
+  },
+  {
+   "clip": "real_punt_vfr.mp4",
+   "frame": 48,
+   "matrix": "BT601_LIMITED",
+   "pixels": 921600,
+   "planes_identical_to_ffmpeg": true,
+   "pyav_vs_formula": {
+    "mean": [
+     1.0136,
+     1.4805,
+     1.0549
+    ],
+    "signed_mean": [
+     -1.0136,
+     -1.4805,
+     -1.0549
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.5086
+   },
+   "kotlin_vs_formula": {
+    "mean": [
+     0.0228,
+     0.0521,
+     0.0165
+    ],
+    "signed_mean": [
+     -0.0227,
+     -0.0519,
+     0.0117
+    ],
+    "largest": [
+     1,
+     1,
+     1
+    ],
+    "percent_over_2": 0.0
+   },
+   "kotlin_vs_pyav": {
+    "mean": [
+     0.9909,
+     1.4286,
+     1.0666
+    ],
+    "signed_mean": [
+     0.9909,
+     1.4286,
+     1.0666
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.3681
+   },
+   "libyuv_vs_formula": {
+    "mean": [
+     0.0434,
+     0.0609,
+     0.0126
+    ],
+    "signed_mean": [
+     -0.0433,
+     -0.0608,
+     0.0043
+    ],
+    "largest": [
+     1,
+     1,
+     1
+    ],
+    "percent_over_2": 0.0
+   },
+   "libyuv_vs_pyav": {
+    "mean": [
+     0.9703,
+     1.4197,
+     1.0592
+    ],
+    "signed_mean": [
+     0.9703,
+     1.4197,
+     1.0592
+    ],
+    "largest": [
+     2,
+     3,
+     2
+    ],
+    "percent_over_2": 0.3466
+   }
+  }
+ ]
+}

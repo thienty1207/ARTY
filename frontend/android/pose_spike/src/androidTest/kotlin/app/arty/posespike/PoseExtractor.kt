@@ -168,6 +168,44 @@ private fun isCutOff(video: File): Boolean = RandomAccessFile(video, "r").use { 
     false
 }
 
+/**
+ * Whether the MP4/QuickTime boxes declare a video track (a `hdlr` of type `vide`), readable or not:
+ * MediaExtractor hides tracks of codecs it does not know (ProRes, Motion JPEG).
+ */
+private fun declaresVideo(video: File): Boolean = RandomAccessFile(video, "r").use { file ->
+    val header = ByteArray(16)
+    fun search(from: Long, to: Long): Boolean {
+        var offset = from
+        while (to - offset >= 8) {
+            file.seek(offset)
+            file.readFully(header, 0, 8)
+            var length = ByteBuffer.wrap(header, 0, 4).int.toLong() and 0xffffffffL
+            val type = String(header, 4, 4, Charsets.ISO_8859_1)
+            var body = offset + 8
+            if (length == 1L) {
+                if (to - body < 8) return false
+                file.readFully(header, 8, 8)
+                length = ByteBuffer.wrap(header, 8, 8).long
+                body += 8
+            } else if (length == 0L) {
+                length = to - offset
+            }
+            if (length < body - offset || length > to - offset) return false
+            val end = offset + length
+            if (type == "hdlr" && end - body >= 12) {
+                file.seek(body + 8) // version and flags, then pre_defined (QuickTime: component type)
+                file.readFully(header, 0, 4)
+                if (String(header, 0, 4, Charsets.ISO_8859_1) == "vide") return true
+            } else if (type in setOf("moov", "trak", "mdia") && search(body, end)) {
+                return true
+            }
+            offset = end
+        }
+        return false
+    }
+    search(0, file.length())
+}
+
 /** A file the extractor cannot read: recognisably another container, or not a video at all. */
 private fun unreadable(video: File, detail: String): SpikeError {
     val head = ByteArray(4)
@@ -414,11 +452,14 @@ class PoseExtractor(
             } catch (error: IOException) {
                 throw unreadable(video, error.javaClass.simpleName)
             }
-            if (extractor.trackCount == 0) throw unreadable(video, "no readable track")
+            val unknownCodec = { SpikeError("decode_unsupported", "a video track the device cannot read") }
+            if (extractor.trackCount == 0) {
+                throw if (isMp4OrMov(video) && declaresVideo(video)) unknownCodec() else unreadable(video, "no readable track")
+            }
             if (!isMp4OrMov(video)) throw SpikeError("unsupported_container")
             val track = (0 until extractor.trackCount).firstOrNull {
                 extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
-            } ?: throw SpikeError("no_video_track")
+            } ?: throw if (declaresVideo(video)) unknownCodec() else SpikeError("no_video_track")
             if (isCutOff(video)) throw SpikeError("decode_failed", "the file is cut off")
             val source = metadata(video)
             val format = extractor.getTrackFormat(track)

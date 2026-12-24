@@ -148,15 +148,17 @@ def anamorphic_video(path: Path, *, in_stream: bool, in_container: bool) -> Path
     return path
 
 
-def _flat_video(path: Path, encoder: str, pix_fmt: str, options: dict[str, str]) -> Path:
+def _flat_video(
+    path: Path, encoder: str, pix_fmt: str, options: dict[str, str], container: str = "mp4"
+) -> Path:
     """12 frames of flat grey at 320x240 (device decoders have minimum sizes)."""
     av: Any = importlib.import_module("av")
     numpy: Any = importlib.import_module("numpy")
-    with av.open(str(path), "w", format="mp4") as output:
+    with av.open(str(path), "w", format=container) as output:
         stream = output.add_stream(encoder, rate=30)
         context = stream.codec_context
         context.width, context.height, context.pix_fmt = 320, 240, pix_fmt
-        context.options = {"preset": "ultrafast", **options}
+        context.options = options
         for index in range(12):
             image = numpy.full((240, 320, 3), 40 + index * 10, numpy.uint8)
             frame = av.VideoFrame.from_ndarray(image, format="rgb24").reformat(format=pix_fmt)
@@ -167,14 +169,25 @@ def _flat_video(path: Path, encoder: str, pix_fmt: str, options: dict[str, str])
 
 def hevc_main10_video(path: Path) -> Path:
     """HEVC Main 10 (yuv420p10le), the depth some phones record."""
-    params = {"x265-params": "log-level=none:profile=main10"}
+    params = {"preset": "ultrafast", "x265-params": "log-level=none:profile=main10"}
     return _flat_video(path, "libx265", "yuv420p10le", params)
 
 
 def hlg_video(path: Path) -> Path:
     """8-bit H.264 that declares BT.2020 colours with the HLG (HDR) transfer."""
     params = "colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc"
-    return _flat_video(path, "libx264", "yuv420p", {"x264-params": params, "bf": "0"})
+    options = {"preset": "ultrafast", "x264-params": params, "bf": "0"}
+    return _flat_video(path, "libx264", "yuv420p", options)
+
+
+def prores_video(path: Path) -> Path:
+    """ProRes in QuickTime, as some phones can record; phones rarely decode it."""
+    return _flat_video(path, "prores_ks", "yuv422p10le", {}, container="mov")
+
+
+def mjpeg_video(path: Path) -> Path:
+    """Motion JPEG in QuickTime, an old camera format."""
+    return _flat_video(path, "mjpeg", "yuvj420p", {}, container="mov")
 
 
 def size_change_video(path: Path) -> Path:

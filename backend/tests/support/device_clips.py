@@ -20,7 +20,9 @@ from tests.support.media import (
     anamorphic_video,
     hevc_main10_video,
     hlg_video,
+    mjpeg_video,
     moving_shapes_video,
+    prores_video,
     size_change_video,
     video,
 )
@@ -122,6 +124,8 @@ def write_device_only_inputs(folder: Path) -> list[Path]:
     return [
         hevc_main10_video(folder / "bad_decode_unsupported__hevc_main10.mp4"),
         hlg_video(folder / "bad_unsupported_pixel_format__hlg.mp4"),
+        prores_video(folder / "bad_decode_unsupported__prores.mov"),
+        mjpeg_video(folder / "bad_decode_unsupported__mjpeg.mov"),
     ]
 
 

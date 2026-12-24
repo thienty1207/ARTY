@@ -19,6 +19,6 @@ Việc dùng hình ảnh của Bộ Quốc phòng Mỹ không ngụ ý Bộ xác
 
 ## Thêm ở Prompt 12
 
-- Số đọc lại của mọi clip sau khi sửa `cut_clip` (clip lặp không dài hơn mức yêu cầu): [`../benchmarks/prompt12-fixtures.json`](../benchmarks/prompt12-fixtures.json). `real_punt_hevc10` là HEVC Main 10 `yuv420p10le`, SDR.
-- [`backend/tests/support/device_clips.py`](../../../../backend/tests/support/device_clips.py) sinh clip biên 60 s và 100.000.000 byte (`limit_*`) cùng file lỗi (`bad_*`: cắt cụt, đổi kích thước giữa chừng, pixel không vuông khai ở `pasp` hoặc SPS, …), dùng chung cho Python và Android. Các file này là dữ liệu tổng hợp.
+- Số đọc lại của mọi clip sau khi sửa `cut_clip` (clip lặp không dài hơn mức yêu cầu): [`../benchmarks/prompt12-fixtures.json`](../benchmarks/prompt12-fixtures.json). `real_punt_hevc10` là HEVC Main 10 `yuv420p10le`, SDR. Từ Prompt 13 có thêm `real_punt_hevc8` (HEVC Main 8-bit, cùng đoạn punt).
+- [`backend/tests/support/device_clips.py`](../../../../backend/tests/support/device_clips.py) sinh clip biên 60 s và 100.000.000 byte (`limit_*`) cùng file lỗi (`bad_*`: cắt cụt, đổi kích thước giữa chừng, pixel không vuông khai ở `pasp` hoặc SPS, …), dùng chung cho Python và Android. Các file này là dữ liệu tổng hợp. Từ Prompt 13 có thêm file chỉ spike Android từ chối (bản Python đọc được): HEVC Main 10 và ProRes, MJPEG (`decode_unsupported`), H.264 khai HLG (`unsupported_pixel_format`).
 - `python -m tests.support.device_clips THU_MUC --bench` sinh `no_person_3000ms.mp4` (1280×720, 90 khung, nền chuyển màu và các hộp di chuyển, không có người) cho benchmark.

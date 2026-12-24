@@ -1,0 +1,39 @@
+# Prompt 13 GREEN on the final spike code: offline emulator Medium_Phone_API_37.0, default (no-backend) APK.
+# PoseSpikeTest + PoseLifecycleTest per converter, PixelConversionTest (frames dumped), PoseBenchmark#stability.
+== tests_kotlin.txt
+app.arty.posespike.PoseSpikeTest:........
+app.arty.posespike.PoseLifecycleTest:......
+
+Time: 249.669
+
+OK (14 tests)
+== tests_libyuv.txt
+app.arty.posespike.PoseSpikeTest:........
+app.arty.posespike.PoseLifecycleTest:......
+
+Time: 201.038
+
+OK (14 tests)
+== pixels.txt
+app.arty.posespike.PixelConversionTest:...
+
+Time: 56.622
+
+OK (3 tests)
+== stability_kotlin.txt
+app.arty.posespike.PoseBenchmark:.
+
+Time: 164.154
+
+OK (1 test)
+== stability_libyuv.txt
+app.arty.posespike.PoseBenchmark:.
+
+Time: 123.902
+
+OK (1 test)
+== results/kotlin/bad_inputs.json
+{"bad_decode_failed__cut_off.mp4":"decode_failed","bad_decode_unsupported__hevc_main10.mp4":"decode_unsupported","bad_decode_unsupported__mjpeg.mov":"decode_unsupported","bad_decode_unsupported__prores.mov":"decode_unsupported","bad_file_empty__empty.mp4":"file_empty","bad_no_video_track__audio_only.mp4":"no_video_track","bad_not_a_video__text.mp4":"not_a_video","bad_not_a_video__without_index.mp4":"not_a_video","bad_unsupported_container__3gp.mp4":"unsupported_container","bad_unsupported_container__avi.mp4":"unsupported_container","bad_unsupported_pixel_aspect__pasp.mp4":"unsupported_pixel_aspect","bad_unsupported_pixel_aspect__vui.mp4":"unsupported_pixel_aspect","bad_unsupported_pixel_format__hlg.mp4":"unsupported_pixel_format","bad_unsupported_size_change__half.mp4":"unsupported_size_change"}
+== stability kotlin: 20 runs ok, 20 cancels, 5 timeouts; PSS peak MiB first 5 [133, 144, 133, 144, 133], last 5 [145, 134, 145, 134, 145], max 145
+== stability libyuv: 20 runs ok, 20 cancels, 5 timeouts; PSS peak MiB first 5 [128, 140, 129, 140, 129], last 5 [140, 129, 140, 129, 140], max 140
+== pose outputs: all 20 kotlin/libyuv pose documents (lite, full x 5 clips) byte identical to Prompt 12's
