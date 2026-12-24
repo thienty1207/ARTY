@@ -1,0 +1,22 @@
+# Prompt 13: every spike instrumentation test with the default (no-backend) test APK, offline emulator
+# Prompt 12 ran this suite on its no-backend APK with 7 PASS 1 FAIL (the HEVC 10-bit expectation).
+== tests_kotlin.txt
+app.arty.posespike.PoseSpikeTest:........
+app.arty.posespike.PoseLifecycleTest:......
+
+Time: 234.501
+
+OK (14 tests)
+== tests_libyuv.txt
+app.arty.posespike.PoseSpikeTest:........
+app.arty.posespike.PoseLifecycleTest:......
+
+Time: 245.689
+
+OK (14 tests)
+== pixels.txt
+app.arty.posespike.PixelConversionTest:...
+
+Time: 59.55
+
+OK (3 tests)
