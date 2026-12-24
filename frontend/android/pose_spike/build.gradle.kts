@@ -14,8 +14,9 @@ val libyuvDir = providers.gradleProperty("arty.libyuvDir").orNull?.let { file(it
 // -Party.spikeRelease=true builds the test APK from the release variant: not debuggable, so ART
 // compiles the Kotlin reference as it would in the app.
 val releaseTests = providers.gradleProperty("arty.spikeRelease").orNull == "true"
-// -Party.spikeNoBackend=true: MediaPipe's metrics have no upload backend (ADR-010 experiment).
-val noBackend = providers.gradleProperty("arty.spikeNoBackend").orNull == "true"
+// MediaPipe's usage metrics have no upload backend (ADR-010), so no new event is stored.
+// -Party.spikeBackend=true keeps the backend as MediaPipe ships it, to compare against.
+val keepBackend = providers.gradleProperty("arty.spikeBackend").orNull == "true"
 
 android {
     namespace = "app.arty.posespike"
@@ -62,7 +63,7 @@ android {
 // The variant API, because the android {} source sets cannot be typed with android.newDsl=false.
 androidComponents {
     onVariants { variant ->
-        if (noBackend) {
+        if (!keepBackend) {
             variant.androidTest?.sources?.manifests?.addStaticManifestFile("src/noBackend/AndroidManifest.xml")
         }
         val assets = variant.androidTest?.sources?.assets ?: return@onVariants

@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- ADR-010 experiment, only with -Party.spikeNoBackend=true: without the CCT backend
-         registration datatransport refuses new events instead of queueing them (Prompt 12 report). -->
+    <!-- ADR-010, unless -Party.spikeBackend=true: without the CCT backend registration
+         datatransport refuses new events instead of queueing them (Prompt 12 report). -->
     <application>
         <service
             android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"

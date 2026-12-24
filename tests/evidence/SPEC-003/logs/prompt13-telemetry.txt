@@ -1,0 +1,65 @@
+# Prompt 13, ADR-010: MediaPipe usage metrics with and without the upload backend (offline emulator)
+# scratch script p13_telemetry.sh: control = debug APK with -Party.spikeBackend=true; upgrade = the default
+# (no-backend) APK installed over it; fresh = default APK on a clean install, both converters twice.
+# Each extraction runs Lite and Full on real_punt.mp4. The network stayed off; nothing was captured on
+# the wire, and the package has no INTERNET permission, so no event could be sent.
+
+== control
+Success
+OK (1 test)
+OK (1 test)
+db control: events=24 payload_bytes=1466 chunked=0 contexts=[('cct', 0, 24)]
+log: stored=24 refused=0 http=0
+upload jobs: 1
+permissions: android.permission.ACCESS_NETWORK_STATE android.permission.REORDER_TASKS
+== upgrade
+Success
+OK (1 test)
+OK (1 test)
+db upgrade: events=24 payload_bytes=1466 chunked=0 contexts=[('cct', 0, 24)]
+log: stored=0 refused=24 http=0
+upload jobs: 1
+permissions: android.permission.ACCESS_NETWORK_STATE android.permission.REORDER_TASKS
+== fresh
+Success
+OK (1 test)
+OK (1 test)
+OK (1 test)
+OK (1 test)
+db fresh: events=0 payload_bytes=0 chunked=0 contexts=[]
+log: stored=0 refused=48 http=0
+upload jobs: 0
+permissions: android.permission.ACCESS_NETWORK_STATE android.permission.REORDER_TASKS
+== pose outputs against the control
+upgrade_kotlin lite__real_punt.json: identical
+upgrade_kotlin full__real_punt.json: identical
+upgrade_libyuv lite__real_punt.json: identical
+upgrade_libyuv full__real_punt.json: identical
+fresh_kotlin lite__real_punt.json: identical
+fresh_kotlin full__real_punt.json: identical
+fresh_libyuv lite__real_punt.json: identical
+fresh_libyuv full__real_punt.json: identical
+fresh2_kotlin lite__real_punt.json: identical
+fresh2_kotlin full__real_punt.json: identical
+fresh2_libyuv lite__real_punt.json: identical
+fresh2_libyuv full__real_punt.json: identical
+done
+
+[exited with code 0]
+
+== release test APK manifest without backend (processReleaseAndroidTestManifest, -Party.spikeRelease=true)
+CctBackendFactory occurrences: 0
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.REORDER_TASKS" />
+android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+
+== transitive dependencies of the spike test APK (MediaPipe brings them; ARTY adds none itself)
+com.google.android.datatransport:transport-api:3.0.0
+com.google.android.datatransport:transport-backend-cct:3.1.0
+com.google.android.datatransport:transport-runtime:3.1.0
+com.google.firebase:firebase-encoders-json:18.0.0
+com.google.firebase:firebase-encoders-proto:16.0.0
+com.google.firebase:firebase-encoders:17.0.0
+com.google.mediapipe:tasks-core:1.4.0
+com.google.mediapipe:tasks-vision:1.4.0
