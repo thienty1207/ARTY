@@ -1,0 +1,659 @@
+/// `kick_leg_speed` v0: experimental kick phases from the kinematic events of one leg, the same
+/// heuristic as `backend/app/modules/motion/phases.py` (see its documentation). Not coach
+/// validated; contact is only what the user marks; phases are never split into equal parts.
+library;
+
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'geometry.dart';
+import 'motion_result.dart';
+import 'numbers.dart';
+import 'pose_landmarks.dart';
+import 'pose_sequence.dart';
+
+const phaseMethod = 'kick_leg_speed';
+const phaseMethodVersion = 0;
+
+/// Experimental values chosen by hand for the spike; none of them is validated.
+class PhaseConfig {
+  const PhaseConfig({
+    this.minPeakSpeed = 10.0,
+    this.backswingWindowMs = 600,
+    this.maxBackswingKneeDeg = 150.0,
+    this.preparationWindowMs = 1000,
+    this.minFlexionChangeDeg = 15.0,
+    this.kneeToleranceDeg = 5.0,
+    this.settleRatio = 0.3,
+    this.settleMs = 100,
+    this.approachHipSpeed = 1.0,
+    this.approachMs = 300,
+    this.approachGapMs = 500,
+    this.strongRatio = 0.7,
+    this.burstGapMs = 100,
+    this.carryWindowMs = 400,
+    this.carryTolerance = 0.25,
+    this.secondActionGapMs = 1000,
+    this.secondActionMargin = 0.6,
+    this.maxStepMs = 200,
+    this.minLegRatio = 0.3,
+    this.minPhaseCoverage = 0.6,
+    this.maxMultipleRatio = 0.1,
+    this.sideRatio = 1.5,
+    this.spikeRatio = 0.35,
+    this.minHipSeparation = 0.15,
+    this.maxMarkOffsetMs = 500,
+  });
+
+  final double minPeakSpeed;
+  final int backswingWindowMs;
+  final double maxBackswingKneeDeg;
+  final int preparationWindowMs;
+  final double minFlexionChangeDeg;
+  final double kneeToleranceDeg;
+  final double settleRatio;
+  final int settleMs;
+  final double approachHipSpeed;
+  final int approachMs;
+  final int approachGapMs;
+  final double strongRatio;
+  final int burstGapMs;
+  final int carryWindowMs;
+  final double carryTolerance;
+  final int secondActionGapMs;
+  final double secondActionMargin;
+  final int maxStepMs;
+  final double minLegRatio;
+  final double minPhaseCoverage;
+  final double maxMultipleRatio;
+  final double sideRatio;
+  final double spikeRatio;
+  final double minHipSeparation;
+  final int maxMarkOffsetMs;
+}
+
+class Kinematics {
+  Kinematics({
+    required this.times,
+    required this.torso,
+    required this.ankleSpeed,
+    required this.hipSpeed,
+    required this.points,
+  });
+
+  final List<int?> times;
+  final double? torso;
+  final Map<Side, Float64List> ankleSpeed;
+  final Map<Side, Float64List> hipSpeed;
+
+  /// Display pixels with one-frame leg jumps removed, used only to find phases.
+  final Points points;
+}
+
+int _joint(Side side, String name) => landmarkIndex['${side.name}_$name']!;
+
+/// Replace a leg joint that jumps away for one frame and straight back by the median of the
+/// three frames.
+Points _despike(Points points, double torso, double ratio) {
+  final result = points.copy();
+  final legs = [
+    for (final side in Side.values)
+      for (final joint in const ['knee', 'ankle']) _joint(side, joint),
+  ];
+  for (final j in legs) {
+    for (var i = 1; i < points.frames - 1; i++) {
+      final xs = [for (var k = i - 1; k <= i + 1; k++) points.x(k, j)];
+      final ys = [for (var k = i - 1; k <= i + 1; k++) points.y(k, j)];
+      if (xs.any((v) => !v.isFinite) || ys.any((v) => !v.isFinite)) continue;
+      final mx = median(xs);
+      final my = median(ys);
+      final dx = points.x(i, j) - mx;
+      final dy = points.y(i, j) - my;
+      if (math.sqrt(dx * dx + dy * dy) > ratio * torso) {
+        result.set(i, j, mx, my);
+      }
+    }
+  }
+  return result;
+}
+
+/// |step| / dt in torso lengths per second between consecutive timed frames, median of 3.
+Float64List _speed(
+  Float64List xs,
+  Float64List ys,
+  List<int?> times,
+  double torso,
+  int maxStepMs,
+) {
+  final raw = Float64List(times.length)..fillRange(0, times.length, double.nan);
+  int? previous;
+  int? before;
+  for (var i = 0; i < times.length; i++) {
+    final t = times[i];
+    if (t == null) continue;
+    if (previous != null) {
+      final dt = t - before!;
+      if (dt > 0 && dt <= maxStepMs) {
+        final dx = xs[i] - xs[previous];
+        final dy = ys[i] - ys[previous];
+        raw[i] = math.sqrt(dx * dx + dy * dy) / dt * 1000 / torso;
+      }
+    }
+    previous = i;
+    before = t;
+  }
+  final smooth = Float64List.fromList(raw);
+  for (var i = 0; i < raw.length; i++) {
+    if (raw[i].isFinite) {
+      smooth[i] = nanMedian([
+        for (var k = math.max(0, i - 1); k < math.min(raw.length, i + 2); k++)
+          raw[k],
+      ]);
+    }
+  }
+  return smooth;
+}
+
+Kinematics kinematics(
+  PoseSequence sequence,
+  Points points,
+  PhaseConfig config,
+) {
+  final times = [for (final f in sequence.frames) f.ptsMs];
+  final n = times.length;
+  final lengths = <double>[];
+  for (final side in Side.values) {
+    final shoulder = _joint(side, 'shoulder');
+    final hip = _joint(side, 'hip');
+    for (var i = 0; i < n; i++) {
+      final dx = points.x(i, shoulder) - points.x(i, hip);
+      final dy = points.y(i, shoulder) - points.y(i, hip);
+      final length = math.sqrt(dx * dx + dy * dy);
+      if (length.isFinite) lengths.add(length);
+    }
+  }
+  final torso = lengths.isNotEmpty && median(lengths) > 1
+      ? median(lengths)
+      : null;
+  if (torso == null) {
+    final empty = {
+      for (final side in Side.values)
+        side: Float64List(n)..fillRange(0, n, double.nan),
+    };
+    return Kinematics(
+      times: times,
+      torso: null,
+      ankleSpeed: empty,
+      hipSpeed: empty,
+      points: points,
+    );
+  }
+  final steady = _despike(points, torso, config.spikeRatio);
+  final ankleSpeed = <Side, Float64List>{};
+  final hipSpeed = <Side, Float64List>{};
+  for (final side in Side.values) {
+    final ankle = _joint(side, 'ankle');
+    final hip = _joint(side, 'hip');
+    final ax = Float64List(n);
+    final ay = Float64List(n);
+    final hx = Float64List(n);
+    final hz = Float64List(n);
+    for (var i = 0; i < n; i++) {
+      ax[i] = steady.x(i, ankle) - points.x(i, hip);
+      ay[i] = steady.y(i, ankle) - points.y(i, hip);
+      hx[i] = points.x(i, hip);
+      hz[i] = points.x(i, hip) * 0; // NaN stays NaN
+    }
+    ankleSpeed[side] = _speed(ax, ay, times, torso, config.maxStepMs);
+    hipSpeed[side] = _speed(hx, hz, times, torso, config.maxStepMs);
+  }
+  return Kinematics(
+    times: times,
+    torso: torso,
+    ankleSpeed: ankleSpeed,
+    hipSpeed: hipSpeed,
+    points: steady,
+  );
+}
+
+/// Why the clip cannot be read as one person, in order of priority (W11).
+String? inputProblem(PoseSequence sequence, PhaseConfig config) {
+  final c = sequence.coverage;
+  if (c.framesAnalyzed == 0) return 'no_usable_timestamp';
+  if (c.framesWithOnePose == 0 && c.framesMultiplePeople == 0) {
+    return 'no_person';
+  }
+  if (c.framesMultiplePeople > config.maxMultipleRatio * c.framesDecoded) {
+    return 'multiple_people';
+  }
+  if (c.framesWithOnePose == 0) return 'insufficient_coverage';
+  return null;
+}
+
+KickingSide kickingSide(
+  Kinematics moves,
+  Points points,
+  Side? dominantFoot,
+  PhaseConfig config, [
+  String? refused,
+]) {
+  var side = dominantFoot;
+  String? source = dominantFoot != null ? 'user_dominant_foot' : null;
+  String? reason;
+  if (refused != null) {
+    // Nothing is inferred from a clip that cannot be read.
+    return KickingSide(
+      dominantFoot: dominantFoot,
+      side: side,
+      source: source,
+      imageSide: null,
+      reason: refused,
+    );
+  }
+  if (side != null) {
+    final mine = peakOf(moves.ankleSpeed[side]!);
+    final theirs = peakOf(moves.ankleSpeed[side.other]!);
+    if (theirs >= config.minPeakSpeed && theirs >= config.sideRatio * mine) {
+      reason = 'other_leg_moves_faster';
+    }
+  } else {
+    final left = peakOf(moves.ankleSpeed[Side.left]!);
+    final right = peakOf(moves.ankleSpeed[Side.right]!);
+    final fastest = math.max(left, right);
+    final slower = math.min(left, right);
+    if (fastest < config.minPeakSpeed) {
+      reason = 'no_kick_motion';
+    } else if (fastest < config.sideRatio * slower) {
+      reason = 'kicking_side_ambiguous';
+    } else {
+      side = left > right ? Side.left : Side.right;
+      source = 'motion_inference';
+    }
+  }
+  return KickingSide(
+    dominantFoot: dominantFoot,
+    side: side,
+    source: source,
+    imageSide: side == null
+        ? null
+        : _imageSide(points, side, moves.torso, config),
+    reason: reason,
+  );
+}
+
+/// Where the leg appears in the picture; null in a side view, where the hips overlap.
+Side? _imageSide(Points points, Side side, double? torso, PhaseConfig config) {
+  if (torso == null) return null;
+  final mine = _joint(side, 'hip');
+  final theirs = _joint(side.other, 'hip');
+  final offsets = [
+    for (var i = 0; i < points.frames; i++)
+      if ((points.x(i, mine) - points.x(i, theirs)).isFinite)
+        points.x(i, mine) - points.x(i, theirs),
+  ];
+  if (offsets.isEmpty) return null;
+  final middle = median(offsets);
+  if (middle.abs() < config.minHipSeparation * torso) return null;
+  return middle > 0 ? Side.right : Side.left;
+}
+
+PhaseInterval _unknownPhase(String clipId, PhaseId phase, String reason) =>
+    PhaseInterval(
+      phaseId: phase,
+      clipId: clipId,
+      status: unknown,
+      startPtsMs: null,
+      endPtsMs: null,
+      startEvent: null,
+      endEvent: null,
+      method: phaseMethod,
+      methodVersion: phaseMethodVersion,
+      validity: unknown,
+      coverage: null,
+      reason: reason,
+    );
+
+List<PhaseInterval> _allUnknown(String clipId, String reason) => [
+  for (final phase in PhaseId.values) _unknownPhase(clipId, phase, reason),
+];
+
+List<int> _window(List<int?> times, int low, int high) => [
+  for (var i = 0; i < times.length; i++)
+    if (times[i] case final t? when low <= t && t <= high) i,
+];
+
+/// The last frame within [tolerance] of the maximum (or minimum): where it is left.
+int? _extreme(
+  Iterable<int> frames,
+  Float64List values,
+  double tolerance, {
+  required bool highest,
+}) {
+  final finite = [
+    for (final i in frames)
+      if (values[i].isFinite) i,
+  ];
+  if (finite.isEmpty) return null;
+  final sign = highest ? 1.0 : -1.0;
+  var best = sign * values[finite.first];
+  for (final i in finite) {
+    best = math.max(best, sign * values[i]);
+  }
+  return finite.lastWhere((i) => sign * values[i] >= best - tolerance);
+}
+
+/// Runs of frames at least [limit] fast, in time order.
+List<List<int>> _bursts(
+  List<int?> times,
+  Float64List speed,
+  double limit,
+  int gapMs,
+) {
+  final bursts = <List<int>>[];
+  int? previous;
+  for (var i = 0; i < times.length; i++) {
+    final t = times[i];
+    if (t == null || !speed[i].isFinite || speed[i] < limit) continue;
+    if (previous == null || t - previous > gapMs) bursts.add([]);
+    bursts.last.add(i);
+    previous = t;
+  }
+  return bursts;
+}
+
+/// The deepest knee bend shortly before [peak], when it is bent enough.
+int? _backswing(
+  List<int?> times,
+  Float64List knee,
+  int peak,
+  PhaseConfig config,
+) {
+  final peakMs = times[peak]!;
+  final before = _window(times, peakMs - config.backswingWindowMs, peakMs);
+  final top = _extreme(
+    before.where(
+      (i) => i < peak,
+    ), // noise can bend the knee again on the peak frame
+    knee,
+    config.kneeToleranceDeg,
+    highest: false,
+  );
+  if (top == null || knee[top] > config.maxBackswingKneeDeg) return null;
+  return top;
+}
+
+/// How far below its hip the foot stays at its highest from [peak] on (torso lengths).
+double _lowness(List<int?> times, Float64List drop, int peak, int windowMs) {
+  final peakMs = times[peak]!;
+  var lowest = double.infinity;
+  for (final i in _window(times, peakMs, peakMs + windowMs)) {
+    if (drop[i].isFinite) lowest = math.min(lowest, drop[i]);
+  }
+  return lowest;
+}
+
+/// The fastest frame of the strike's burst, its backswing and whether there is a second action.
+(int, int?, bool) _strike(
+  List<int?> times,
+  Float64List speed,
+  Float64List knee,
+  Float64List drop,
+  PhaseConfig config,
+) {
+  final bursts = _bursts(
+    times,
+    speed,
+    config.strongRatio * peakOf(speed),
+    config.burstGapMs,
+  );
+  final peaks = [
+    for (final burst in bursts)
+      burst.reduce((best, i) => speed[i] > speed[best] ? i : best),
+  ];
+  final low = {
+    for (final i in peaks) i: _lowness(times, drop, i, config.carryWindowMs),
+  };
+  final swings = {for (final i in peaks) i: _backswing(times, knee, i, config)};
+  final kicks = [
+    for (final i in peaks)
+      if (swings[i] != null) i,
+  ];
+  var peak = peaks.first;
+  if (kicks.isNotEmpty) {
+    final limit =
+        kicks.map((i) => low[i]!).reduce(math.min) + config.carryTolerance;
+    peak = kicks.firstWhere((i) => low[i]! <= limit);
+  }
+  final peakMs = times[peak]!;
+  final second = peaks.any(
+    (i) =>
+        (times[i]! - peakMs).abs() >= config.secondActionGapMs &&
+        low[i]! <= low[peak]! + config.secondActionMargin,
+  );
+  return (peak, swings[peak], second);
+}
+
+(int, String) _settle(
+  List<int?> times,
+  Float64List speed,
+  int peak,
+  PhaseConfig config,
+) {
+  final limit = config.settleRatio * speed[peak];
+  (int, int)? start; // (frame, time) where the ankle first slowed down
+  var last = peak;
+  for (var i = peak + 1; i < times.length; i++) {
+    final t = times[i];
+    if (t == null) continue;
+    last = i;
+    if (speed[i].isFinite && speed[i] < limit) {
+      start ??= (i, t);
+      if (t - start.$2 >= config.settleMs) return (start.$1, 'ankle_slowed');
+    } else {
+      start = null;
+    }
+  }
+  return (last, 'clip_end');
+}
+
+/// First frame of the last run of hip movement that ends shortly before the flexion onset.
+int? _approachStart(
+  Kinematics moves,
+  Side side,
+  int onsetMs,
+  PhaseConfig config,
+) {
+  var run = <int>[];
+  int? best;
+  for (final i in _window(moves.times, 0, onsetMs)) {
+    final speed = moves.hipSpeed[side]![i];
+    if (speed.isFinite && speed >= config.approachHipSpeed) {
+      run.add(i);
+      continue;
+    }
+    if (run.isNotEmpty) {
+      final first = moves.times[run.first]!;
+      final last = moves.times[run.last]!;
+      if (last - first >= config.approachMs &&
+          onsetMs - last <= config.approachGapMs) {
+        best = run.first;
+      }
+      run = [];
+    }
+  }
+  if (run.isNotEmpty &&
+      moves.times[run.last]! - moves.times[run.first]! >= config.approachMs) {
+    best = run.first;
+  }
+  return best;
+}
+
+List<PhaseInterval> segment(
+  PoseSequence sequence,
+  KickingSide side,
+  Kinematics moves,
+  int? contactPtsMs,
+  PhaseConfig config, [
+  String? refused,
+]) {
+  final clip = sequence.clipId;
+  if (refused != null) return _allUnknown(clip, refused);
+  if (moves.torso == null) return _allUnknown(clip, 'landmarks_unusable');
+  final leg = side.side;
+  if (leg == null || side.reason != null) {
+    return _allUnknown(clip, side.reason ?? 'kicking_side_unknown');
+  }
+  final points = moves.points;
+  final n = sequence.frames.length;
+  final hip = _joint(leg, 'hip');
+  final knee = _joint(leg, 'knee');
+  final ankle = _joint(leg, 'ankle');
+  final legSeen = [
+    for (var i = 0; i < n; i++)
+      points.x(i, hip).isFinite &&
+          points.x(i, knee).isFinite &&
+          points.x(i, ankle).isFinite,
+  ];
+  final kneeAngles = Float64List(n);
+  for (var i = 0; i < n; i++) {
+    kneeAngles[i] = angleAt(
+      points.x(i, hip),
+      points.y(i, hip),
+      points.x(i, knee),
+      points.y(i, knee),
+      points.x(i, ankle),
+      points.y(i, ankle),
+    );
+  }
+  if (legSeen.where((seen) => seen).length < config.minLegRatio * n) {
+    return _allUnknown(clip, 'insufficient_coverage');
+  }
+  final speed = moves.ankleSpeed[leg]!;
+  if (peakOf(speed) < config.minPeakSpeed) {
+    return _allUnknown(clip, 'no_kick_motion');
+  }
+  final times = moves.times;
+  final drop = Float64List(n);
+  for (var i = 0; i < n; i++) {
+    drop[i] = (points.y(i, ankle) - points.y(i, hip)) / moves.torso!;
+  }
+  final (peak, top, second) = _strike(times, speed, kneeAngles, drop, config);
+  if (second) return _allUnknown(clip, 'multiple_actions');
+  final peakMs = times[peak]!;
+
+  final tolerance = config.kneeToleranceDeg;
+  int? onset;
+  if (top != null) {
+    final topMs = times[top]!;
+    onset = _extreme(
+      _window(times, topMs - config.preparationWindowMs, topMs),
+      kneeAngles,
+      tolerance,
+      highest: true,
+    );
+    if (onset != null &&
+        (kneeAngles[onset] - kneeAngles[top] < config.minFlexionChangeDeg ||
+            times[onset] == topMs)) {
+      onset = null;
+    }
+  }
+  final (settle, settleEvent) = _settle(times, speed, peak, config);
+  final boundaryMs = contactPtsMs ?? peakMs;
+  final boundaryEvent = contactPtsMs != null
+      ? 'user_contact_mark'
+      : 'peak_ankle_speed';
+  final approach = onset == null
+      ? null
+      : _approachStart(moves, leg, times[onset]!, config);
+
+  int? at(int? i) => i == null ? null : times[i];
+
+  final spans = <(PhaseId, int?, int?, String, String, String)>[
+    (
+      PhaseId.approach,
+      at(approach),
+      at(onset),
+      'hips_moving',
+      'knee_flexion_onset',
+      'no_approach_motion_observed',
+    ),
+    (
+      PhaseId.preparation,
+      at(onset),
+      at(top),
+      'knee_flexion_onset',
+      'max_knee_flexion',
+      'no_knee_flexion_observed',
+    ),
+    (
+      PhaseId.swing,
+      at(top),
+      boundaryMs,
+      'max_knee_flexion',
+      boundaryEvent,
+      'no_backswing_observed',
+    ),
+    (
+      PhaseId.followThrough,
+      boundaryMs,
+      at(settle),
+      boundaryEvent,
+      settleEvent,
+      'no_motion_after_peak',
+    ),
+  ];
+  final topMs = at(top);
+  final settleMs = at(settle);
+  // A ball cannot be struck while the leg still swings back, nor after the foot has slowed.
+  final markConflicts =
+      contactPtsMs != null &&
+      ((contactPtsMs - peakMs).abs() > config.maxMarkOffsetMs ||
+          (topMs != null && contactPtsMs <= topMs) ||
+          (settleEvent == 'ankle_slowed' &&
+              settleMs != null &&
+              contactPtsMs >= settleMs));
+  final result = <PhaseInterval>[];
+  for (final (phase, start, end, startEvent, endEvent, missing) in spans) {
+    final byMark =
+        contactPtsMs != null &&
+        (phase == PhaseId.swing || phase == PhaseId.followThrough);
+    if (byMark &&
+        (markConflicts || (start != null && end != null && start >= end))) {
+      result.add(
+        _unknownPhase(clip, phase, 'contact_mark_conflicts_with_motion'),
+      );
+      continue;
+    }
+    if (start == null || end == null || start >= end) {
+      result.add(_unknownPhase(clip, phase, missing));
+      continue;
+    }
+    final inside = _window(times, start, end);
+    final usable = inside.where((i) => legSeen[i]).length;
+    final ratio = inside.isEmpty
+        ? null
+        : roundHalfEven(usable / inside.length, 4);
+    final covered = Coverage(usable, inside.length, ratio);
+    if (ratio == null || inside.length < 2 || ratio < config.minPhaseCoverage) {
+      result.add(_unknownPhase(clip, phase, 'insufficient_coverage'));
+      continue;
+    }
+    result.add(
+      PhaseInterval(
+        phaseId: phase,
+        clipId: clip,
+        status: 'observed',
+        startPtsMs: start,
+        endPtsMs: end,
+        startEvent: startEvent,
+        endEvent: endEvent,
+        method: phaseMethod,
+        methodVersion: phaseMethodVersion,
+        validity: 'experimental_not_coach_validated',
+        coverage: covered,
+        reason: null,
+      ),
+    );
+  }
+  return result;
+}
