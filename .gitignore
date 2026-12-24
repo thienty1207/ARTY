@@ -45,3 +45,6 @@ tests/fixtures/video/generated/
 
 # Licensed SPEC-003 videos and clips cut from them (scripts/prepare_pose_fixtures.py)
 tests/fixtures/pose/generated/
+
+# Third-party sources fetched at a pinned revision (scripts/prepare_libyuv.py), never committed
+/third_party/

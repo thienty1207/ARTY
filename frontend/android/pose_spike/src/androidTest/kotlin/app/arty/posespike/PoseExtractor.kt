@@ -1,8 +1,8 @@
 package app.arty.posespike
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
-import android.graphics.ImageFormat
 import android.media.Image
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Debug
 import android.os.SystemClock
 import android.util.Log
+import androidx.media3.container.NalUnitUtil
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
@@ -30,33 +31,87 @@ import java.util.concurrent.atomic.AtomicBoolean
 class SpikeError(val code: String, detail: String = "") :
     Exception(if (detail.isEmpty()) code else "$code: $detail")
 
-/** Wall-clock milliseconds measured on this device; never estimated. */
+/**
+ * Wall-clock milliseconds and memory measured on this device; never estimated. Stage times are on
+ * the calling thread; the codec decodes in another process at the same time.
+ */
 class Timings {
+    var openMs = 0.0
     var modelInitMs = 0.0
     var decodeMs = 0.0
     var preprocessMs = 0.0
+    val conversion = ConversionTimes()
     var inferenceMs = 0.0
+    var landmarkMs = 0.0
+    var serializeMs = 0.0
     var totalMs = 0.0
     val inferenceEachMs = ArrayList<Double>()
     var pssBeforeKb = 0L
     var pssPeakKb = 0L
+    var pssAfterKb = 0L
+    var javaHeapPeakKb = 0L
+    var nativeHeapPeakKb = 0L
+    var graphicsPeakKb = 0L
+    var vmRssKb = 0L
+    var vmHwmKb = 0L
+    var gcCount = 0L
+    var gcTimeMs = 0L
+    var allocatedBytes = 0L
     var codecName = ""
     var expectedFrames: Int? = null
+    var frames = 0
+    var converterRequested = ""
+    var converterUsed: String? = null
+    var fallbackFrames = 0
+    var chromaLayouts: List<String> = emptyList()
+    var colorMatrix: String? = null
+    var debuggable = false
 
     fun toJson(): JSONObject {
         val warm = inferenceEachMs.drop(1).sorted()
-        return JSONObject()
+        val json = JSONObject()
+            .put("open_ms", round2(openMs))
             .put("model_init_ms", round2(modelInitMs))
             .put("decode_ms", round2(decodeMs))
             .put("preprocess_ms", round2(preprocessMs))
+            .put("copy_ms", round2(conversion.copyMs))
+            .put("rotate_ms", round2(conversion.rotateMs))
+            .put("convert_ms", round2(conversion.convertMs))
+            .put("bitmap_ms", round2(conversion.bitmapMs))
             .put("inference_ms", round2(inferenceMs))
+            .put("landmark_ms", round2(landmarkMs))
+            .put("serialize_ms", round2(serializeMs))
             .put("total_ms", round2(totalMs))
             .put("first_inference_ms", inferenceEachMs.firstOrNull()?.let(::round2) ?: JSONObject.NULL)
             .put("warm_inference_median_ms", warm.getOrNull(warm.size / 2)?.let(::round2) ?: JSONObject.NULL)
+            .put(
+                "warm_inference_p95_ms",
+                warm.getOrNull((0.95 * (warm.size - 1)).toInt())?.let(::round2) ?: JSONObject.NULL,
+            )
             .put("pss_before_kb", pssBeforeKb)
             .put("pss_peak_kb", pssPeakKb)
+            .put("pss_after_kb", pssAfterKb)
+            .put("java_heap_peak_kb", javaHeapPeakKb)
+            .put("native_heap_peak_kb", nativeHeapPeakKb)
+            .put("graphics_peak_kb", graphicsPeakKb)
+            .put("vm_rss_kb", vmRssKb)
+            .put("vm_hwm_kb", vmHwmKb)
+            .put("gc_count", gcCount)
+            .put("gc_time_ms", gcTimeMs)
+            .put("allocated_bytes", allocatedBytes)
             .put("codec", codecName)
             .put("container_frame_count", expectedFrames ?: JSONObject.NULL)
+            .put("frames", frames)
+            .put("converter_requested", converterRequested)
+            .put("converter_used", converterUsed ?: JSONObject.NULL)
+            .put("converter_fallback_frames", fallbackFrames)
+            .put("chroma_layouts", JSONArray(chromaLayouts))
+            .put("color_matrix", colorMatrix ?: JSONObject.NULL)
+            .put("debuggable", debuggable)
+        if (converterUsed == "libyuv") {
+            json.put("libyuv_version", Libyuv.version()).put("libyuv_cpu", Libyuv.cpu())
+        }
+        return json
     }
 
     private fun round2(value: Double) = Math.round(value * 100) / 100.0
@@ -116,6 +171,44 @@ private fun unreadable(video: File, detail: String): SpikeError {
     return SpikeError(if (other) "unsupported_container" else "not_a_video", detail)
 }
 
+/** A pixel aspect ratio stated as other than 1:1 (the Python reference refuses those too). */
+private fun squarePixels(format: MediaFormat): Boolean {
+    // MediaFormat.KEY_PIXEL_ASPECT_RATIO_WIDTH and _HEIGHT, named constants only from API 30.
+    val width = if (format.containsKey("sar-width")) format.getInteger("sar-width") else 0
+    val height = if (format.containsKey("sar-height")) format.getInteger("sar-height") else 0
+    return width <= 0 || height <= 0 || width == height
+}
+
+/**
+ * The pixel aspect ratio the H.264 or HEVC sequence parameter set declares (VUI), 1 when it says
+ * nothing: MediaExtractor reports only the MP4 `pasp` box, and the emulator's decoder neither.
+ */
+private fun streamAspectRatio(format: MediaFormat, mime: String): Float {
+    val csd = format.getByteBuffer("csd-0") ?: return 1f
+    val data = ByteArray(csd.remaining()).also { csd.duplicate().get(it) }
+    var i = 0
+    while (i + 3 < data.size) {
+        if (data[i].toInt() == 0 && data[i + 1].toInt() == 0 && data[i + 2].toInt() == 1) {
+            val start = i + 3 // the NAL unit header
+            val type = data[start].toInt()
+            try {
+                if (mime == MediaFormat.MIMETYPE_VIDEO_AVC && type and 0x1f == 7) {
+                    return NalUnitUtil.parseSpsNalUnit(data, start, data.size).pixelWidthHeightRatio
+                }
+                if (mime == MediaFormat.MIMETYPE_VIDEO_HEVC && type shr 1 and 0x3f == 33) {
+                    return NalUnitUtil.parseH265SpsNalUnit(data, start, data.size, null).pixelWidthHeightRatio
+                }
+            } catch (error: RuntimeException) {
+                throw SpikeError("decode_failed", "unreadable parameter set")
+            }
+            i = start
+        } else {
+            i++
+        }
+    }
+    return 1f
+}
+
 private fun now() = SystemClock.elapsedRealtimeNanos() / 1e6
 
 private const val TAG = "pose_spike"
@@ -129,11 +222,49 @@ private inline fun quietly(step: String, block: () -> Unit) {
     }
 }
 
+private fun sampleMemory(timings: Timings) {
+    val info = Debug.MemoryInfo()
+    Debug.getMemoryInfo(info)
+    fun stat(name: String) = info.getMemoryStat(name)?.toLongOrNull() ?: 0L
+    timings.pssPeakKb = maxOf(timings.pssPeakKb, info.totalPss.toLong())
+    timings.javaHeapPeakKb = maxOf(timings.javaHeapPeakKb, stat("summary.java-heap"))
+    timings.nativeHeapPeakKb = maxOf(timings.nativeHeapPeakKb, stat("summary.native-heap"))
+    timings.graphicsPeakKb = maxOf(timings.graphicsPeakKb, stat("summary.graphics"))
+}
+
+/** A `kB` line of /proc/self/status, for example VmHWM, the process's peak resident size. */
+private fun statusKb(key: String): Long = File("/proc/self/status").useLines { lines ->
+    lines.firstOrNull { it.startsWith("$key:") }?.split(Regex("\\s+"))?.getOrNull(1)?.toLongOrNull() ?: 0L
+}
+
+private fun runtimeStat(name: String): Long = Debug.getRuntimeStat(name)?.toLongOrNull() ?: 0L
+
+/** An opened clip: checked, its video track selected and its decoder started. */
+private class Source(
+    val extractor: MediaExtractor,
+    val codec: MediaCodec,
+    val mime: String,
+    val rotation: Int,
+    val declaredUs: Long?,
+    val frameCount: Int?,
+) : AutoCloseable {
+    override fun close() {
+        quietly("decoder stop") { codec.stop() }
+        quietly("decoder release") { codec.release() }
+        quietly("extractor") { extractor.release() }
+    }
+}
+
 /**
  * One clip at a time: decoder and model are created for it and always released. Frames are converted
- * one by one into the same buffers; nothing keeps the video in memory.
+ * one by one into the same buffers; nothing keeps the video in memory. [converterName] is "kotlin" or
+ * "libyuv".
  */
-class PoseExtractor(private val context: Context, private val registry: JSONObject) {
+class PoseExtractor(
+    private val context: Context,
+    private val registry: JSONObject,
+    private val converterName: String = "kotlin",
+) {
 
     /**
      * Returns only if nothing cancelled it: the stages "open", "model_init", "model_ready",
@@ -156,17 +287,83 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
         val started = now()
         val deadline = started + timeoutMs
         val timings = Timings()
-        timings.pssBeforeKb = Debug.getPss()
-        timings.pssPeakKb = timings.pssBeforeKb
+        timings.converterRequested = converterName
+        timings.debuggable = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        val gcCount = runtimeStat("art.gc.gc-count")
+        val gcTime = runtimeStat("art.gc.gc-time")
+        val allocated = runtimeStat("art.gc.bytes-allocated")
+        sampleMemory(timings)
+        timings.pssBeforeKb = timings.pssPeakKb
         checkpoint("open")
         val spec = modelSpec(variant)
+        var source: Source? = null
+        var landmarker: PoseLandmarker? = null
+        try {
+            val opened = open(video).also { source = it }
+            timings.expectedFrames = opened.frameCount
+            timings.codecName = opened.codec.name
+            timings.openMs = now() - started
+
+            checkpoint("model_init")
+            val initStarted = now()
+            val model = createLandmarker(spec).also { landmarker = it }
+            timings.modelInitMs = now() - initStarted
+            checkpoint("model_ready")
+
+            val run = Run(opened.rotation, model, timings, onFrame, checkpoint)
+            drain(opened, timings, cancelled, deadline, { image, matrix -> convert(image, matrix, run) }) {
+                    bitmap, sourcePts ->
+                record(run, bitmap, sourcePts)
+            }
+            if (run.frames.length() == 0) throw SpikeError("no_frames")
+            if (opened.declaredUs == null) {
+                // No declared length: the last frame lasts as long as the gap before it (as Python).
+                val end = run.lastPts + run.lastGap
+                if (end > MAX_DURATION_MS) throw SpikeError("clip_too_long")
+                if (end <= 0) throw SpikeError("duration_invalid")
+            }
+            timings.totalMs = now() - started
+            sampleMemory(timings)
+            timings.vmRssKb = statusKb("VmRSS")
+            timings.vmHwmKb = statusKb("VmHWM")
+            timings.gcCount = runtimeStat("art.gc.gc-count") - gcCount
+            timings.gcTimeMs = runtimeStat("art.gc.gc-time") - gcTime
+            timings.allocatedBytes = runtimeStat("art.gc.bytes-allocated") - allocated
+            timings.frames = run.frames.length()
+            val used = run.converter
+            timings.converterUsed = used?.implementation
+            timings.fallbackFrames = used?.fallbackFrames ?: 0
+            timings.chromaLayouts = used?.layouts?.toList().orEmpty()
+            val serializeStarted = now()
+            val sequence = sequence(run, spec, clipId, opened.mime, opened.codec.name)
+            timings.serializeMs = now() - serializeStarted
+            checkpoint("publish") // the completion point: after this the result exists
+            return sequence to timings
+        } finally {
+            quietly("landmarker") { landmarker?.close() }
+            source?.close()
+            val after = Debug.MemoryInfo()
+            Debug.getMemoryInfo(after)
+            timings.pssAfterKb = after.totalPss.toLong()
+        }
+    }
+
+    /** Every decoded frame of [video] with the matrix its colours need; no pose model is loaded. */
+    fun forEachFrame(video: File, onImage: (YuvPlanes, ColorMatrix, Int) -> Unit) {
+        open(video).use { source ->
+            drain(source, Timings(), AtomicBoolean(false), now() + 600_000, { image, matrix ->
+                onImage(YuvPlanes.of(image), matrix, source.rotation)
+            }) { _, _ -> }
+        }
+    }
+
+    private fun open(video: File): Source {
         if (!video.isFile) throw SpikeError("file_missing")
         if (video.length() == 0L) throw SpikeError("file_empty")
         if (video.length() > MAX_SIZE_BYTES) throw SpikeError("file_too_large")
 
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
-        var landmarker: PoseLandmarker? = null
         try {
             try {
                 extractor.setDataSource(video.path)
@@ -180,8 +377,11 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
             } ?: throw SpikeError("no_video_track")
             if (isCutOff(video)) throw SpikeError("decode_failed", "the file is cut off")
             val source = metadata(video)
-            timings.expectedFrames = source.frames
             val format = extractor.getTrackFormat(track)
+            val mime = format.getString(MediaFormat.KEY_MIME)!!
+            if (!squarePixels(format) || streamAspectRatio(format, mime) != 1f) {
+                throw SpikeError("unsupported_pixel_aspect", "track")
+            }
             // ADR-023, inclusive and without slack, as the Python reference: the video track's
             // length, else the container's (a longer sound track stretches it). Frames are checked
             // again while decoding.
@@ -200,7 +400,6 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
                 else -> source.durationMs?.takeIf { it > 0 }?.let { it * 1000 }
             }
             if (declaredUs != null && declaredUs > MAX_DURATION_MS * 1000) throw SpikeError("clip_too_long")
-            val mime = format.getString(MediaFormat.KEY_MIME)!!
             format.setInteger(
                 MediaFormat.KEY_COLOR_FORMAT,
                 MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible,
@@ -217,35 +416,11 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
             } catch (error: Exception) {
                 throw SpikeError("decode_unsupported", "$mime ${error.javaClass.simpleName}")
             }
-            timings.codecName = decoder.name
-
-            checkpoint("model_init")
-            val initStarted = now()
-            landmarker = createLandmarker(spec)
-            timings.modelInitMs = now() - initStarted
-            checkpoint("model_ready")
-
-            val run = Run(source.rotation, landmarker, timings, onFrame, checkpoint)
-            drain(extractor, decoder, run, cancelled, deadline)
-            if (run.frames.length() == 0) throw SpikeError("no_frames")
-            if (declaredUs == null) {
-                // No declared length: the last frame lasts as long as the gap before it (as Python).
-                val end = run.lastPts + run.lastGap
-                if (end > MAX_DURATION_MS) throw SpikeError("clip_too_long")
-                if (end <= 0) throw SpikeError("duration_invalid")
-            }
-            timings.totalMs = now() - started
-            timings.pssPeakKb = maxOf(timings.pssPeakKb, Debug.getPss())
-            val sequence = sequence(run, spec, clipId, mime, decoder.name)
-            checkpoint("publish") // the completion point: after this the result exists
-            return sequence to timings
-        } finally {
-            quietly("landmarker") { landmarker?.close() }
-            codec?.let {
-                quietly("decoder stop") { it.stop() }
-                quietly("decoder release") { it.release() }
-            }
+            return Source(extractor, decoder, mime, source.rotation, declaredUs, source.frames)
+        } catch (error: Throwable) {
+            codec?.let { quietly("decoder release") { it.release() } }
             quietly("extractor") { extractor.release() }
+            throw error
         }
     }
 
@@ -318,7 +493,7 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
         brand == "qt  " || brand.lowercase() in MP4_BRANDS
     }
 
-    /** What one decode pass keeps: counts, frame records and reusable buffers. */
+    /** What one decode pass keeps: counts, frame records and the converter with its buffers. */
     private class Run(
         val rotation: Int,
         val landmarker: PoseLandmarker,
@@ -329,21 +504,27 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
         val frames = JSONArray()
         var origin: Long? = null
         var previous: Long? = null
-        var converter: YuvConverter? = null
-        var codedWidth = 0
-        var codedHeight = 0
+        var converter: FrameConverter? = null
         var lastPts = 0L
         var lastGap = 0L // between the last two usable frame times
     }
 
-    private fun drain(
-        extractor: MediaExtractor,
-        codec: MediaCodec,
-        run: Run,
+    /**
+     * Decodes every frame. [convert] reads each Image before its buffer goes back to the decoder;
+     * [consume] then gets the result with the frame's time in milliseconds.
+     */
+    private fun <T> drain(
+        source: Source,
+        timings: Timings,
         cancelled: AtomicBoolean,
         deadline: Double,
+        convert: (Image, ColorMatrix) -> T,
+        consume: (T, Long) -> Unit,
     ) {
+        val extractor = source.extractor
+        val codec = source.codec
         val info = MediaCodec.BufferInfo()
+        var matrix: ColorMatrix? = null
         var inputDone = false
         var progress = now()
         while (true) {
@@ -368,7 +549,12 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
                 }
                 val output = codec.dequeueOutputBuffer(info, 10_000)
                 if (output < 0) {
-                    run.timings.decodeMs += now() - decodeStarted
+                    if (output == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                        val format = codec.outputFormat
+                        if (!squarePixels(format)) throw SpikeError("unsupported_pixel_aspect", "decoder output")
+                        matrix = ColorMatrix.of(format)
+                    }
+                    timings.decodeMs += now() - decodeStarted
                     continue
                 }
                 progress = now()
@@ -379,10 +565,10 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
                         codec.releaseOutputBuffer(output, false)
                         throw SpikeError("decode_failed", "no image")
                     }
-                    run.timings.decodeMs += now() - decodeStarted
-                    val converted = now()
-                    val bitmap = try {
-                        convert(image, run, codec.outputFormat)
+                    timings.decodeMs += now() - decodeStarted
+                    val converting = now()
+                    val converted = try {
+                        convert(image, matrix ?: ColorMatrix.of(codec.outputFormat).also { matrix = it })
                     } finally { // the buffer goes back even when the conversion fails
                         try {
                             image.close()
@@ -390,8 +576,8 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
                             codec.releaseOutputBuffer(output, false)
                         }
                     }
-                    run.timings.preprocessMs += now() - converted
-                    record(run, bitmap, Math.round(info.presentationTimeUs / 1000.0))
+                    timings.preprocessMs += now() - converting
+                    consume(converted, Math.round(info.presentationTimeUs / 1000.0))
                     if (cancelled.get()) throw SpikeError("cancelled") // late result is dropped
                 } else {
                     codec.releaseOutputBuffer(output, false)
@@ -406,18 +592,17 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
         }
     }
 
-    private fun convert(image: Image, run: Run, format: MediaFormat): Bitmap {
-        // The converter reads 8-bit planes; a 10-bit (P010) buffer would turn into noise.
-        if (image.format != ImageFormat.YUV_420_888 || image.planes[0].pixelStride != 1) {
-            throw SpikeError("unsupported_pixel_format", "format ${image.format}")
+    private fun convert(image: Image, matrix: ColorMatrix, run: Run): Bitmap {
+        val planes = YuvPlanes.of(image)
+        val converter = run.converter ?: FrameConverter.create(
+            converterName, planes.width, planes.height, run.rotation, run.timings.conversion,
+        ).also { run.converter = it }
+        // One picture size per clip: landmarks are normalised to it.
+        if (planes.width != converter.width || planes.height != converter.height) {
+            throw SpikeError("unsupported_size_change")
         }
-        val crop = image.cropRect
-        val converter = run.converter ?: YuvConverter(crop.width(), crop.height(), run.rotation, format).also {
-            run.converter = it
-            run.codedWidth = crop.width()
-            run.codedHeight = crop.height()
-        }
-        return converter.upright(image)
+        run.timings.colorMatrix = matrix.name
+        return converter.upright(planes, matrix)
     }
 
     private fun record(run: Run, bitmap: Bitmap, sourcePts: Long) {
@@ -450,6 +635,7 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
         run.checkpoint("inferred") // a result that arrives after a cancellation is dropped
         run.timings.inferenceMs += elapsed
         run.timings.inferenceEachMs.add(elapsed)
+        val landmarking = now()
         val poses = result.landmarks()
         if (poses.size == 1) {
             val rows = JSONArray()
@@ -471,7 +657,8 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
                 .put("poses_detected", poses.size)
         }
         run.frames.put(frame)
-        if (index % 30 == 0) run.timings.pssPeakKb = maxOf(run.timings.pssPeakKb, Debug.getPss())
+        run.timings.landmarkMs += now() - landmarking
+        if (index % 30 == 0) sampleMemory(run.timings)
     }
 
     private fun reason(v: FloatArray): String? = when {
@@ -496,7 +683,7 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
                 else -> untimed++
             }
         }
-        val turned = run.rotation == 90 || run.rotation == 270
+        val converter = run.converter!!
         return JSONObject()
             .put("schema_version", 1)
             .put("clip_id", clipId)
@@ -519,8 +706,8 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
                     .put("version", "api${Build.VERSION.SDK_INT} $codecName")
                     .put("codec", mapOf("video/avc" to "h264", "video/hevc" to "hevc")[mime] ?: mime)
                     .put("rotation_degrees", run.rotation)
-                    .put("coded_width", run.codedWidth)
-                    .put("coded_height", run.codedHeight),
+                    .put("coded_width", converter.width)
+                    .put("coded_height", converter.height),
             )
             .put(
                 "thresholds",
@@ -534,8 +721,8 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
             .put("coordinate_space", "display_normalized")
             .put("landmark_set", "mediapipe_pose_33")
             .put("num_poses", NUM_POSES)
-            .put("display_width", if (turned) run.codedHeight else run.codedWidth)
-            .put("display_height", if (turned) run.codedWidth else run.codedHeight)
+            .put("display_width", converter.outWidth)
+            .put("display_height", converter.outHeight)
             .put("start_source_pts_ms", run.origin ?: JSONObject.NULL)
             .put("duration_ms", run.lastPts)
             .put("frames", run.frames)
@@ -551,71 +738,5 @@ class PoseExtractor(private val context: Context, private val registry: JSONObje
                     .put("sampling", "all_frames")
                     .put("pose_ratio", Math.round(one * 1e4 / run.frames.length()) / 1e4),
             )
-    }
-}
-
-/**
- * YUV_420_888 (cropped) to an upright ARGB bitmap, rotated clockwise exactly once. Colour standard
- * and range follow the decoder's output format; BT.601 limited when it says nothing (as FFmpeg).
- */
-private class YuvConverter(
-    private val width: Int,
-    private val height: Int,
-    private val rotation: Int,
-    format: MediaFormat,
-) {
-    private val turned = rotation == 90 || rotation == 270
-    private val outWidth = if (turned) height else width
-    private val outHeight = if (turned) width else height
-    private val pixels = IntArray(width * height)
-    private val bitmap = Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888)
-    private val full = format.containsKey(MediaFormat.KEY_COLOR_RANGE) &&
-        format.getInteger(MediaFormat.KEY_COLOR_RANGE) == MediaFormat.COLOR_RANGE_FULL
-    private val bt709 = format.containsKey(MediaFormat.KEY_COLOR_STANDARD) &&
-        format.getInteger(MediaFormat.KEY_COLOR_STANDARD) == MediaFormat.COLOR_STANDARD_BT709
-    private var planes = Array(3) { ByteArray(0) }
-
-    fun upright(image: Image): Bitmap {
-        val crop = image.cropRect
-        val source = image.planes
-        for (i in 0..2) {
-            val buffer = source[i].buffer
-            if (planes[i].size != buffer.remaining()) planes[i] = ByteArray(buffer.remaining())
-            buffer.get(planes[i])
-        }
-        val (yData, uData, vData) = Triple(planes[0], planes[1], planes[2])
-        val yRow = source[0].rowStride
-        val yStep = source[0].pixelStride
-        val cRow = source[1].rowStride
-        val cStep = source[1].pixelStride
-        val yScale = if (full) 256 else 298
-        val yOffset = if (full) 0 else 16
-        val (rv, gu, gv, bu) = when {
-            full -> listOf(359, 88, 183, 454)
-            bt709 -> listOf(459, 55, 136, 541)
-            else -> listOf(409, 100, 208, 516)
-        }
-        for (row in 0 until height) {
-            val lumaLine = (row + crop.top) * yRow + crop.left * yStep
-            val chromaLine = ((row + crop.top) shr 1) * cRow
-            for (column in 0 until width) {
-                val c = ((yData[lumaLine + column * yStep].toInt() and 0xff) - yOffset) * yScale + 128
-                val chroma = chromaLine + ((column + crop.left) shr 1) * cStep
-                val d = (uData[chroma].toInt() and 0xff) - 128
-                val e = (vData[chroma].toInt() and 0xff) - 128
-                val r = ((c + rv * e) shr 8).coerceIn(0, 255)
-                val g = ((c - gu * d - gv * e) shr 8).coerceIn(0, 255)
-                val b = ((c + bu * d) shr 8).coerceIn(0, 255)
-                val target = when (rotation) {
-                    90 -> column * outWidth + (height - 1 - row)
-                    180 -> (height - 1 - row) * outWidth + (width - 1 - column)
-                    270 -> (width - 1 - column) * outWidth + row
-                    else -> row * outWidth + column
-                }
-                pixels[target] = -0x1000000 or (r shl 16) or (g shl 8) or b
-            }
-        }
-        bitmap.setPixels(pixels, 0, outWidth, 0, 0, outWidth, outHeight)
-        return bitmap
     }
 }

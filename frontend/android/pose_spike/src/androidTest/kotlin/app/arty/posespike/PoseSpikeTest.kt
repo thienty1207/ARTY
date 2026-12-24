@@ -3,6 +3,7 @@ package app.arty.posespike
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
+import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONObject
@@ -19,16 +20,17 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * Runs the native extraction on the videos packed into this test APK. Files named
  * `bad_<code>__name.ext` must be refused with that code; `limit_<ok|code>__name.mp4` are the
- * ADR-023 boundary clips of backend/tests/support/limit_clips.py. Results go to files/results for
- * adb.
+ * ADR-023 boundary clips of backend/tests/support/device_clips.py. `-e converter libyuv` runs the
+ * same checks with libyuv. Results go to the app's external files/results/<converter> for adb.
  */
 @RunWith(AndroidJUnit4::class)
 class PoseSpikeTest {
     private val context = InstrumentationRegistry.getInstrumentation().context
     private val target = InstrumentationRegistry.getInstrumentation().targetContext
-    private val results = File(target.filesDir, "results").apply { mkdirs() }
+    private val converter = InstrumentationRegistry.getArguments().getString("converter") ?: "kotlin"
+    private val results = File(target.getExternalFilesDir(null), "results/$converter").apply { mkdirs() }
     private val registry = JSONObject(context.assets.open("model_registry.json").reader().readText())
-    private val extractor = PoseExtractor(context, registry)
+    private val extractor = PoseExtractor(context, registry, converter)
     private val videos = context.assets.list("").orEmpty().filter { it.endsWith(".mp4") || it.endsWith(".mov") }.sorted()
     private val good = videos.filterNot { it.startsWith("bad_") || it.startsWith("limit_") }
 
@@ -59,9 +61,15 @@ class PoseSpikeTest {
                 val file = copy(name)
                 val stem = name.substringBeforeLast('.')
                 val (sequence, timings) = extractor.extract(file, variant, stem)
-                File(results, "${variant}__$stem.json").writeText(sequence.toString())
+                val started = SystemClock.elapsedRealtimeNanos()
+                val text = sequence.toString()
+                timings.serializeMs += (SystemClock.elapsedRealtimeNanos() - started) / 1e6
+                File(results, "${variant}__$stem.json").writeText(text)
                 File(results, "${variant}__$stem.timings.json").writeText(timings.toJson().toString())
                 assertTrue(name, sequence.getJSONArray("frames").length() > 0)
+                // A silent fallback to Kotlin must not pass as a libyuv result.
+                assertEquals(name, converter, timings.converterUsed)
+                assertEquals(name, 0, timings.fallbackFrames)
                 file.delete()
             }
         }
@@ -206,7 +214,7 @@ class PoseSpikeTest {
             (0 until models.length()).map(models::getJSONObject)
                 .filter { it.getString("variant") == "lite" }
                 .forEach(change)
-            return PoseExtractor(context, copy)
+            return PoseExtractor(context, copy, converter)
         }
         val cases = listOf(
             "model_checksum_mismatch" to broken { it.put("sha256", "0".repeat(64)) },
@@ -266,6 +274,13 @@ class PoseSpikeTest {
                     }
                     facts.put("width", format.getInteger(MediaFormat.KEY_WIDTH))
                     facts.put("height", format.getInteger(MediaFormat.KEY_HEIGHT))
+                    for (key in listOf("sar-width", "sar-height", "color-standard", "color-range")) {
+                        if (format.containsKey(key)) facts.put(key, format.getInteger(key))
+                    }
+                    format.getByteBuffer("csd-0")?.let { csd -> // the parameter sets the decoder gets
+                        val head = ByteArray(minOf(csd.remaining(), 64)).also { csd.duplicate().get(it) }
+                        facts.put("csd0_hex", head.joinToString("") { "%02x".format(it) })
+                    }
                 }
         } catch (error: Exception) {
             facts.put("extractor_error", error.javaClass.simpleName)
