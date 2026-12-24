@@ -12,13 +12,13 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from app.modules.pose.domain import (
-    FrameCoverage,
     PoseFrame,
     PoseSequence,
     Role,
     Source,
     Thresholds,
     UnusableReason,
+    frame_coverage,
 )
 from app.modules.pose.ports import (
     AnalysisCancelled,
@@ -193,21 +193,4 @@ def _skipped(index: int, raw: int | None, pts: int | None, status: str) -> PoseF
             "status": status,
             "poses_detected": None,
         }
-    )
-
-
-def frame_coverage(frames: list[PoseFrame]) -> FrameCoverage:
-    one = sum(f.status == "pose" for f in frames)
-    none = sum(f.status == "no_pose" for f in frames)
-    several = sum(f.status == "multiple_people" for f in frames)
-    untimed = sum(f.status in ("no_timestamp", "bad_timestamp") for f in frames)
-    return FrameCoverage(
-        frames_decoded=len(frames),
-        frames_analyzed=one + none + several,
-        frames_with_one_pose=one,
-        frames_no_pose=none,
-        frames_multiple_people=several,
-        frames_without_usable_timestamp=untimed,
-        sampling="all_frames",
-        pose_ratio=round(one / len(frames), 4) if frames else None,
     )

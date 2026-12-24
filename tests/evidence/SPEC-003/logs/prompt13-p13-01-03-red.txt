@@ -1,0 +1,267 @@
+.FFFFFF.FFF                                                              [100%]
+=================================== FAILURES ===================================
+____________ test_coverage_that_hides_the_crowded_frames_is_refused ____________
+
+    def test_coverage_that_hides_the_crowded_frames_is_refused() -> None:
+        data = _data(people=2)
+        coverage = data["coverage"]
+        coverage["frames_with_one_pose"] += coverage["frames_multiple_people"]
+        coverage["frames_multiple_people"] = 0
+        coverage["pose_ratio"] = 1.0
+>       _refused(data, "coverage does not match the frames")
+
+tests/unit/test_pose_consistency.py:36:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+data = {'schema_version': 1, 'clip_id': 'clip-synthetic', 'role': 'single', 'source': 'fake', ...}
+needle = 'coverage does not match the frames'
+
+    def _refused(data: dict[str, Any], needle: str) -> None:
+>       with pytest.raises(ValidationError, match=needle):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_pose_consistency.py:22: Failed
+_______ test_the_crowded_clip_cannot_be_measured_through_false_coverage ________
+
+    def test_the_crowded_clip_cannot_be_measured_through_false_coverage() -> None:
+        pytest.importorskip("numpy")
+        from app.modules.motion.analyze import analyze_clip
+
+        data = _data(people=2)
+        data["coverage"].update(frames_with_one_pose=30, frames_multiple_people=0, pose_ratio=1.0)
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_pose_consistency.py:45: Failed
+_____________________ test_frames_out_of_order_are_refused _____________________
+
+    def test_frames_out_of_order_are_refused() -> None:
+        data = _data()
+        data["frames"][3]["index"] = 4
+>       _refused(data, "frame indexes")
+
+tests/unit/test_pose_consistency.py:52:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+data = {'schema_version': 1, 'clip_id': 'clip-synthetic', 'role': 'single', 'source': 'fake', ...}
+needle = 'frame indexes'
+
+    def _refused(data: dict[str, Any], needle: str) -> None:
+>       with pytest.raises(ValidationError, match=needle):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_pose_consistency.py:22: Failed
+_________________ test_analysed_times_must_increase_from_zero __________________
+
+    def test_analysed_times_must_increase_from_zero() -> None:
+        data = _data()
+        data["frames"][5]["pts_ms"] = data["frames"][4]["pts_ms"]
+>       _refused(data, "times of analysed frames")
+
+tests/unit/test_pose_consistency.py:58:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+data = {'schema_version': 1, 'clip_id': 'clip-synthetic', 'role': 'single', 'source': 'fake', ...}
+needle = 'times of analysed frames'
+
+    def _refused(data: dict[str, Any], needle: str) -> None:
+>       with pytest.raises(ValidationError, match=needle):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_pose_consistency.py:22: Failed
+_________________ test_a_refused_frame_has_no_time_of_its_own __________________
+
+    def test_a_refused_frame_has_no_time_of_its_own() -> None:
+        data = _data()
+        data["frames"][5].update(status="bad_timestamp", poses_detected=None)
+        data["frames"][5].pop("landmarks")
+        data["frames"][5].pop("unusable", None)
+        data["coverage"].update(
+            frames_analyzed=29, frames_with_one_pose=29, frames_without_usable_timestamp=1,
+            pose_ratio=round(29 / 30, 4),
+        )  # fmt: skip
+>       _refused(data, "a frame without a usable time")
+
+tests/unit/test_pose_consistency.py:70:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+data = {'schema_version': 1, 'clip_id': 'clip-synthetic', 'role': 'single', 'source': 'fake', ...}
+needle = 'a frame without a usable time'
+
+    def _refused(data: dict[str, Any], needle: str) -> None:
+>       with pytest.raises(ValidationError, match=needle):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_pose_consistency.py:22: Failed
+_________________ test_the_duration_is_the_last_analysed_time __________________
+
+    def test_the_duration_is_the_last_analysed_time() -> None:
+        data = _data()
+        data["duration_ms"] += 1000
+>       _refused(data, "duration_ms")
+
+tests/unit/test_pose_consistency.py:76:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+data = {'schema_version': 1, 'clip_id': 'clip-synthetic', 'role': 'single', 'source': 'fake', ...}
+needle = 'duration_ms'
+
+    def _refused(data: dict[str, Any], needle: str) -> None:
+>       with pytest.raises(ValidationError, match=needle):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_pose_consistency.py:22: Failed
+_______ test_the_warm_median_of_an_even_count_is_between_the_middle_two ________
+
+    def test_the_warm_median_of_an_even_count_is_between_the_middle_two() -> None:
+        row = _row([99.0, 20.0, 30.0, 40.0, 50.0])
+>       assert row["warm_inference_median_ms"] == 35.0
+E       assert 40.0 == 35.0
+
+tests/unit/test_pose_tools.py:30: AssertionError
+__________________ test_the_warm_95th_percentile_interpolates __________________
+
+    def test_the_warm_95th_percentile_interpolates() -> None:
+        row = _row([99.0, *[float(v) for v in range(1, 21)]])
+>       assert row["warm_inference_p95_ms"] == pytest.approx(19.05)
+E       assert 19.0 == 19.05 ± 1.9e-05
+E
+E         comparison failed
+E         Obtained: 19.0
+E         Expected: 19.05 ± 1.9e-05
+
+tests/unit/test_pose_tools.py:35: AssertionError
+_____ test_frame_parity_cannot_pass_without_knowing_which_frames_to_expect _____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_frame_parity_cannot_pass_0')
+
+    def test_frame_parity_cannot_pass_without_knowing_which_frames_to_expect(tmp_path: Path) -> None:
+        from app.tools.frame_parity import main
+
+        folder = tmp_path / "dumps"
+        folder.mkdir()
+        _dumps(folder, tmp_path)
+        arguments = ["--dumps", str(folder), "--clips", str(tmp_path)]
+>       assert main(arguments) == 3  # measured, but nothing to check completeness against
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 0 == 3
+E        +  where 0 = <function main at 0x72e13d9dac40>(['--dumps', '/tmp/pytest-of-root/pytest-0/test_frame_parity_cannot_pass_0/dumps', '--clips', '/tmp/pytest-of-root/pytest-0/test_frame_parity_cannot_pass_0'])
+
+tests/unit/test_pose_tools.py:63: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[
+  {
+    "clip": "moving.mp4",
+    "frame": 0,
+    "matrix": "BT601_LIMITED",
+    "pixels": 3072,
+    "planes_identical_to_ffmpeg": true,
+    "pyav_vs_formula": {
+      "mean": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "signed_mean": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "largest": [
+        0,
+        0,
+        0
+      ],
+      "percent_over_2": 0.0
+    },
+    "kotlin_vs_formula": {
+      "mean": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "signed_mean": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "largest": [
+        0,
+        0,
+        0
+      ],
+      "percent_over_2": 0.0
+    },
+    "kotlin_vs_pyav": {
+      "mean": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "signed_mean": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "largest": [
+        0,
+        0,
+        0
+      ],
+      "percent_over_2": 0.0
+    },
+    "libyuv_vs_formula": {
+      "mean": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "signed_mean": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "largest": [
+        0,
+        0,
+        0
+      ],
+      "percent_over_2": 0.0
+    },
+    "libyuv_vs_pyav": {
+      "mean": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "signed_mean": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "largest": [
+        0,
+        0,
+        0
+      ],
+      "percent_over_2": 0.0
+    }
+  }
+]
+=========================== short test summary info ============================
+FAILED tests/unit/test_pose_consistency.py::test_coverage_that_hides_the_crowded_frames_is_refused
+FAILED tests/unit/test_pose_consistency.py::test_the_crowded_clip_cannot_be_measured_through_false_coverage
+FAILED tests/unit/test_pose_consistency.py::test_frames_out_of_order_are_refused
+FAILED tests/unit/test_pose_consistency.py::test_analysed_times_must_increase_from_zero
+FAILED tests/unit/test_pose_consistency.py::test_a_refused_frame_has_no_time_of_its_own
+FAILED tests/unit/test_pose_consistency.py::test_the_duration_is_the_last_analysed_time
+FAILED tests/unit/test_pose_tools.py::test_the_warm_median_of_an_even_count_is_between_the_middle_two
+FAILED tests/unit/test_pose_tools.py::test_the_warm_95th_percentile_interpolates
+FAILED tests/unit/test_pose_tools.py::test_frame_parity_cannot_pass_without_knowing_which_frames_to_expect
+9 failed, 2 passed in 2.75s

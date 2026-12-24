@@ -1,0 +1,56 @@
+# Prompt 13 RED: W13 benchmark completeness, old scripts/spike_bench.py (paths shown as <repo>)
+FFFFF
+======================================================================
+FAIL: test_a_missing_converter_is_not_a_pass (tests.harness.test_spike_bench.LegacyFolders.test_a_missing_converter_is_not_a_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>\tests\harness\test_spike_bench.py", line 101, in test_a_missing_converter_is_not_a_pass
+    self.assertNotEqual(code, 0, output)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 1 rows, 0 problems
+
+
+======================================================================
+FAIL: test_a_negative_timing_is_not_a_pass (tests.harness.test_spike_bench.LegacyFolders.test_a_negative_timing_is_not_a_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>\tests\harness\test_spike_bench.py", line 117, in test_a_negative_timing_is_not_a_pass
+    self.assertNotEqual(code, 0, output)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 2 rows, 0 problems
+
+
+======================================================================
+FAIL: test_a_timing_that_is_not_a_number_is_not_a_pass (tests.harness.test_spike_bench.LegacyFolders.test_a_timing_that_is_not_a_number_is_not_a_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>\tests\harness\test_spike_bench.py", line 109, in test_a_timing_that_is_not_a_number_is_not_a_pass
+    self.assertNotEqual(code, 0, output)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 2 rows, 0 problems
+
+
+======================================================================
+FAIL: test_an_empty_folder_is_not_a_pass (tests.harness.test_spike_bench.LegacyFolders.test_an_empty_folder_is_not_a_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>\tests\harness\test_spike_bench.py", line 84, in test_an_empty_folder_is_not_a_pass
+    self.assertNotEqual(code, 0, output)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 0 rows, 0 problems
+
+
+======================================================================
+FAIL: test_one_run_without_timings_is_not_a_pass (tests.harness.test_spike_bench.LegacyFolders.test_one_run_without_timings_is_not_a_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>\tests\harness\test_spike_bench.py", line 91, in test_one_run_without_timings_is_not_a_pass
+    self.assertNotEqual(code, 0, output)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 1 rows, 0 problems
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.100s
+
+FAILED (failures=5)

@@ -1,0 +1,238 @@
+....FFFFFFFFFFFFF                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_a_sequence_with_repeated_times_matches_itself[times0] __________
+
+times = [0, 33, 33, 66, 99, 132, ...]
+
+    @pytest.mark.parametrize("times", [REPEATED, [0, 33, 33, 33, 33, 66, 99, 99, 132]])
+    def test_a_sequence_with_repeated_times_matches_itself(times: list[int]) -> None:
+        sequence = clip(kick, pts_ms=times)
+        report = compare(sequence, _android(sequence), "right")
+>       assert _differences(report) == (0, 0)
+E       assert (1, 7) == (0, 0)
+E
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/unit/test_pose_parity.py:116: AssertionError
+__________ test_a_sequence_with_repeated_times_matches_itself[times1] __________
+
+times = [0, 33, 33, 33, 33, 66, ...]
+
+    @pytest.mark.parametrize("times", [REPEATED, [0, 33, 33, 33, 33, 66, 99, 99, 132]])
+    def test_a_sequence_with_repeated_times_matches_itself(times: list[int]) -> None:
+        sequence = clip(kick, pts_ms=times)
+        report = compare(sequence, _android(sequence), "right")
+>       assert _differences(report) == (0, 0)
+E       assert (2, 14) == (0, 0)
+E
+E         At index 0 diff: 2 != 0
+E         Use -v to get more diff
+
+tests/unit/test_pose_parity.py:116: AssertionError
+________________ test_frames_without_a_time_are_not_guessed_at _________________
+
+    def test_frames_without_a_time_are_not_guessed_at() -> None:
+        times = [0, 33, None, 99, 132, None, 198, 231]
+        bodies = [[landmarks(kick((t or 0) / 1000), 1280, 720)] for t in times]
+        sequence = synthetic_sequence(bodies, times)
+        report = compare(sequence, _android(sequence), "right")
+        assert _differences(report) == (0, 0)
+>       matching = report["matching"]
+                   ^^^^^^^^^^^^^^^^^^
+E       KeyError: 'matching'
+
+tests/unit/test_pose_parity.py:131: KeyError
+_______ test_matching_reads_the_same_from_both_sides[reference0-other0] ________
+
+reference = [0, 33, 33, 66, 99], other = [0, 33, 66, 99]
+
+    @pytest.mark.parametrize(
+        ("reference", "other"),
+        [
+            ([0, 33, 33, 66, 99], [0, 33, 66, 99]),  # one side has the repeat
+            ([0, 33, 66, 99, 132], [0, 33, 99, 132]),  # one frame missing
+            ([0, 33, 66, 99], [0, 33, 50, 66, 99]),  # one frame extra
+            ([0, 33, 66, 50, 99], [0, 33, 66, 99]),  # a time that goes back
+            ([0, 40, 120, 160, 400], [0, 40, 120, 160, 400]),  # variable rate
+        ],
+    )
+    def test_matching_reads_the_same_from_both_sides(
+        reference: list[int], other: list[int]
+    ) -> None:
+        one, two = clip(kick, pts_ms=reference), clip(kick, pts_ms=other)
+>       forward = compare(one, two, "right")["matching"]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'matching'
+
+tests/unit/test_pose_parity.py:151: KeyError
+_______ test_matching_reads_the_same_from_both_sides[reference1-other1] ________
+
+reference = [0, 33, 66, 99, 132], other = [0, 33, 99, 132]
+
+    @pytest.mark.parametrize(
+        ("reference", "other"),
+        [
+            ([0, 33, 33, 66, 99], [0, 33, 66, 99]),  # one side has the repeat
+            ([0, 33, 66, 99, 132], [0, 33, 99, 132]),  # one frame missing
+            ([0, 33, 66, 99], [0, 33, 50, 66, 99]),  # one frame extra
+            ([0, 33, 66, 50, 99], [0, 33, 66, 99]),  # a time that goes back
+            ([0, 40, 120, 160, 400], [0, 40, 120, 160, 400]),  # variable rate
+        ],
+    )
+    def test_matching_reads_the_same_from_both_sides(
+        reference: list[int], other: list[int]
+    ) -> None:
+        one, two = clip(kick, pts_ms=reference), clip(kick, pts_ms=other)
+>       forward = compare(one, two, "right")["matching"]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'matching'
+
+tests/unit/test_pose_parity.py:151: KeyError
+_______ test_matching_reads_the_same_from_both_sides[reference2-other2] ________
+
+reference = [0, 33, 66, 99], other = [0, 33, 50, 66, 99]
+
+    @pytest.mark.parametrize(
+        ("reference", "other"),
+        [
+            ([0, 33, 33, 66, 99], [0, 33, 66, 99]),  # one side has the repeat
+            ([0, 33, 66, 99, 132], [0, 33, 99, 132]),  # one frame missing
+            ([0, 33, 66, 99], [0, 33, 50, 66, 99]),  # one frame extra
+            ([0, 33, 66, 50, 99], [0, 33, 66, 99]),  # a time that goes back
+            ([0, 40, 120, 160, 400], [0, 40, 120, 160, 400]),  # variable rate
+        ],
+    )
+    def test_matching_reads_the_same_from_both_sides(
+        reference: list[int], other: list[int]
+    ) -> None:
+        one, two = clip(kick, pts_ms=reference), clip(kick, pts_ms=other)
+>       forward = compare(one, two, "right")["matching"]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'matching'
+
+tests/unit/test_pose_parity.py:151: KeyError
+_______ test_matching_reads_the_same_from_both_sides[reference3-other3] ________
+
+reference = [0, 33, 66, 50, 99], other = [0, 33, 66, 99]
+
+    @pytest.mark.parametrize(
+        ("reference", "other"),
+        [
+            ([0, 33, 33, 66, 99], [0, 33, 66, 99]),  # one side has the repeat
+            ([0, 33, 66, 99, 132], [0, 33, 99, 132]),  # one frame missing
+            ([0, 33, 66, 99], [0, 33, 50, 66, 99]),  # one frame extra
+            ([0, 33, 66, 50, 99], [0, 33, 66, 99]),  # a time that goes back
+            ([0, 40, 120, 160, 400], [0, 40, 120, 160, 400]),  # variable rate
+        ],
+    )
+    def test_matching_reads_the_same_from_both_sides(
+        reference: list[int], other: list[int]
+    ) -> None:
+        one, two = clip(kick, pts_ms=reference), clip(kick, pts_ms=other)
+>       forward = compare(one, two, "right")["matching"]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'matching'
+
+tests/unit/test_pose_parity.py:151: KeyError
+_______ test_matching_reads_the_same_from_both_sides[reference4-other4] ________
+
+reference = [0, 40, 120, 160, 400], other = [0, 40, 120, 160, 400]
+
+    @pytest.mark.parametrize(
+        ("reference", "other"),
+        [
+            ([0, 33, 33, 66, 99], [0, 33, 66, 99]),  # one side has the repeat
+            ([0, 33, 66, 99, 132], [0, 33, 99, 132]),  # one frame missing
+            ([0, 33, 66, 99], [0, 33, 50, 66, 99]),  # one frame extra
+            ([0, 33, 66, 50, 99], [0, 33, 66, 99]),  # a time that goes back
+            ([0, 40, 120, 160, 400], [0, 40, 120, 160, 400]),  # variable rate
+        ],
+    )
+    def test_matching_reads_the_same_from_both_sides(
+        reference: list[int], other: list[int]
+    ) -> None:
+        one, two = clip(kick, pts_ms=reference), clip(kick, pts_ms=other)
+>       forward = compare(one, two, "right")["matching"]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'matching'
+
+tests/unit/test_pose_parity.py:151: KeyError
+___ test_a_repeat_on_one_side_keeps_the_analysed_frame_and_reports_the_extra ___
+
+    def test_a_repeat_on_one_side_keeps_the_analysed_frame_and_reports_the_extra() -> None:
+        one, two = clip(kick, pts_ms=[0, 33, 33, 66, 99]), clip(kick, pts_ms=[0, 33, 66, 99])
+        report = compare(one, two, "right")
+>       assert report["matching"]["unmatched_reference"] == [2]  # the later, refused frame
+               ^^^^^^^^^^^^^^^^^^
+E       KeyError: 'matching'
+
+tests/unit/test_pose_parity.py:165: KeyError
+_________ test_frames_of_different_status_are_compared_not_paired_away _________
+
+    def test_frames_of_different_status_are_compared_not_paired_away() -> None:
+        sequence = clip(kick)
+        data = sequence.model_dump()
+        data["frames"][10] = {
+            "index": 10,
+            "source_pts_ms": data["frames"][10]["source_pts_ms"],
+            "pts_ms": data["frames"][10]["pts_ms"],
+            "status": "no_pose",
+            "poses_detected": 0,
+        }
+        data["coverage"]["frames_with_one_pose"] -= 1
+        data["coverage"]["frames_no_pose"] += 1
+        data["coverage"]["pose_ratio"] = round(
+            data["coverage"]["frames_with_one_pose"] / data["coverage"]["frames_decoded"], 4
+        )
+        report = compare(sequence, PoseSequence.model_validate(data), "right")
+        assert report["frames_with_different_status"] == 1
+>       assert report["matching"]["matched_frames"] == len(sequence.frames)
+               ^^^^^^^^^^^^^^^^^^
+E       KeyError: 'matching'
+
+tests/unit/test_pose_parity.py:187: KeyError
+______________ test_observations_are_compared_in_both_directions _______________
+
+    def test_observations_are_compared_in_both_directions() -> None:
+        one, two = clip(kick), _without_swing()
+        forward = compare(one, two, "right")["observations"]
+        backward = compare(two, one, "right")["observations"]
+>       assert len(forward["validity_differs"]) == len(backward["validity_differs"])
+E       AssertionError: assert 28 == 0
+E        +  where 28 = len(['approach/left_knee_angle', 'approach/left_hip_angle', 'approach/left_elbow_angle', 'approach/right_knee_angle', 'approach/right_hip_angle', 'approach/right_elbow_angle', ...])
+E        +  and   0 = len([])
+
+tests/unit/test_pose_parity.py:202: AssertionError
+_______________ test_a_missing_observation_is_not_an_unknown_one _______________
+
+    def test_a_missing_observation_is_not_an_unknown_one() -> None:
+        sequence = clip(kick)
+        result = compare(sequence, _without_swing(), "right")["observations"]
+>       missing = set(result["only_in_reference"]) | set(result["only_in_other"])
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'only_in_reference'
+
+tests/unit/test_pose_parity.py:216: KeyError
+_________________ test_an_observation_listed_twice_is_reported _________________
+
+    def test_an_observation_listed_twice_is_reported() -> None:
+>       from app.tools.pose_parity import observation_differences
+E       ImportError: cannot import name 'observation_differences' from 'app.tools.pose_parity' (/src/app/tools/pose_parity.py)
+
+tests/unit/test_pose_parity.py:222: ImportError
+=========================== short test summary info ============================
+FAILED tests/unit/test_pose_parity.py::test_a_sequence_with_repeated_times_matches_itself[times0]
+FAILED tests/unit/test_pose_parity.py::test_a_sequence_with_repeated_times_matches_itself[times1]
+FAILED tests/unit/test_pose_parity.py::test_frames_without_a_time_are_not_guessed_at
+FAILED tests/unit/test_pose_parity.py::test_matching_reads_the_same_from_both_sides[reference0-other0]
+FAILED tests/unit/test_pose_parity.py::test_matching_reads_the_same_from_both_sides[reference1-other1]
+FAILED tests/unit/test_pose_parity.py::test_matching_reads_the_same_from_both_sides[reference2-other2]
+FAILED tests/unit/test_pose_parity.py::test_matching_reads_the_same_from_both_sides[reference3-other3]
+FAILED tests/unit/test_pose_parity.py::test_matching_reads_the_same_from_both_sides[reference4-other4]
+FAILED tests/unit/test_pose_parity.py::test_a_repeat_on_one_side_keeps_the_analysed_frame_and_reports_the_extra
+FAILED tests/unit/test_pose_parity.py::test_frames_of_different_status_are_compared_not_paired_away
+FAILED tests/unit/test_pose_parity.py::test_observations_are_compared_in_both_directions
+FAILED tests/unit/test_pose_parity.py::test_a_missing_observation_is_not_an_unknown_one
+FAILED tests/unit/test_pose_parity.py::test_an_observation_listed_twice_is_reported
+13 failed, 4 passed in 3.08s

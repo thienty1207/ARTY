@@ -1,0 +1,23 @@
+# Prompt 13 GREEN: P13-01..03 (arty-test-check:local, 2026-12-24)
+# python -m pytest -v tests/unit/test_pose_consistency.py tests/unit/test_pose_tools.py
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /src
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 11 items
+
+tests/unit/test_pose_consistency.py::test_an_untouched_sequence_is_accepted PASSED [  9%]
+tests/unit/test_pose_consistency.py::test_coverage_that_hides_the_crowded_frames_is_refused PASSED [ 18%]
+tests/unit/test_pose_consistency.py::test_the_crowded_clip_cannot_be_measured_through_false_coverage PASSED [ 27%]
+tests/unit/test_pose_consistency.py::test_frames_out_of_order_are_refused PASSED [ 36%]
+tests/unit/test_pose_consistency.py::test_analysed_times_must_increase_from_zero PASSED [ 45%]
+tests/unit/test_pose_consistency.py::test_a_refused_frame_has_no_time_of_its_own PASSED [ 54%]
+tests/unit/test_pose_consistency.py::test_the_duration_is_the_last_analysed_time PASSED [ 63%]
+tests/unit/test_pose_consistency.py::test_a_pose_ratio_rounded_half_up_is_still_the_same_ratio PASSED [ 72%]
+tests/unit/test_pose_tools.py::test_the_warm_median_of_an_even_count_is_between_the_middle_two PASSED [ 81%]
+tests/unit/test_pose_tools.py::test_the_warm_95th_percentile_interpolates PASSED [ 90%]
+tests/unit/test_pose_tools.py::test_frame_parity_cannot_pass_without_knowing_which_frames_to_expect PASSED [100%]
+
+============================== 11 passed in 2.00s ==============================

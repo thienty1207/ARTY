@@ -1,15 +1,16 @@
 """Compare frames dumped by the Android pose spike with the same frames decoded by PyAV.
 
-    python -m app.tools.frame_parity --dumps DIR --clips DIR [--out report.json]
+    python -m app.tools.frame_parity --dumps DIR --clips DIR --expect clip_0,clip_48 [--out r.json]
 
 ``--dumps`` holds, for each frame, ``<clip>_<n>.json`` (width, height, rotation, frame, matrix),
 ``.i420`` (the decoder's cropped planes, unrotated) and ``.kotlin.argb`` / ``.libyuv.argb`` (the
 converters' upright output, 32-bit big-endian ARGB).
 
-The planes should be byte-identical to FFmpeg's, as H.264 decoding is bit-exact; the exit code is 1
-when they are not. The RGB pictures are measured, not judged, against PyAV's (what the Python
-reference gives the model) and against the exact BT.601/709 formula with nearest-sample chroma.
-Needs the ``worker`` extra.
+The planes should be byte-identical to FFmpeg's, as H.264 decoding is bit-exact. The RGB pictures
+are measured, not judged, against PyAV's (what the Python reference gives the model) and against the
+exact BT.601/709 formula with nearest-sample chroma. Exit code 0: every expected frame
+(``--expect``) was compared and its planes are identical; 1: a plane differs or a frame is missing;
+3: nothing states which frames to expect (UNVERIFIED). Needs the ``worker`` extra.
 """
 
 import argparse
@@ -121,6 +122,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--dumps", type=Path, required=True)
     parser.add_argument("--clips", type=Path, required=True)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--expect", default="", help="comma separated dump names, e.g. clip_0")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     av: Any = importlib.import_module("av")
     numpy: Any = importlib.import_module("numpy")
@@ -132,7 +134,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.out:
         args.out.write_text(text + "\n", encoding="utf-8", newline="\n")
     print(text)
-    return 0 if all(entry["planes_identical_to_ffmpeg"] for entry in report) else 1
+    if not all(entry["planes_identical_to_ffmpeg"] for entry in report):
+        return 1
+    expected = {name for name in args.expect.split(",") if name}
+    if not expected:
+        print("UNVERIFIED: no --expect, so missing frames cannot be noticed", file=sys.stderr)
+        return 3
+    missing = sorted(expected - {dump.stem for dump in dumps})
+    if missing:
+        print(f"missing frame dumps: {', '.join(missing)}", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

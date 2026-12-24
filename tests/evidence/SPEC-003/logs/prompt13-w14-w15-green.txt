@@ -1,0 +1,29 @@
+# Prompt 13 GREEN: W14/W15 parity (arty-test-check:local, 2026-12-24)
+# python -m pytest -v tests/unit/test_pose_parity.py
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /src
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 17 items
+
+tests/unit/test_pose_parity.py::test_the_same_extraction_differs_in_nothing PASSED [  5%]
+tests/unit/test_pose_parity.py::test_a_moved_knee_and_a_lost_frame_are_reported PASSED [ 11%]
+tests/unit/test_pose_parity.py::test_visibility_usability_and_phases_are_compared PASSED [ 17%]
+tests/unit/test_pose_parity.py::test_the_command_reads_a_sequence_or_a_result PASSED [ 23%]
+tests/unit/test_pose_parity.py::test_a_sequence_with_repeated_times_matches_itself[times0] PASSED [ 29%]
+tests/unit/test_pose_parity.py::test_a_sequence_with_repeated_times_matches_itself[times1] PASSED [ 35%]
+tests/unit/test_pose_parity.py::test_frames_without_a_time_are_not_guessed_at PASSED [ 41%]
+tests/unit/test_pose_parity.py::test_matching_reads_the_same_from_both_sides[reference0-other0] PASSED [ 47%]
+tests/unit/test_pose_parity.py::test_matching_reads_the_same_from_both_sides[reference1-other1] PASSED [ 52%]
+tests/unit/test_pose_parity.py::test_matching_reads_the_same_from_both_sides[reference2-other2] PASSED [ 58%]
+tests/unit/test_pose_parity.py::test_matching_reads_the_same_from_both_sides[reference3-other3] PASSED [ 64%]
+tests/unit/test_pose_parity.py::test_matching_reads_the_same_from_both_sides[reference4-other4] PASSED [ 70%]
+tests/unit/test_pose_parity.py::test_a_repeat_on_one_side_keeps_the_analysed_frame_and_reports_the_extra PASSED [ 76%]
+tests/unit/test_pose_parity.py::test_frames_of_different_status_are_compared_not_paired_away PASSED [ 82%]
+tests/unit/test_pose_parity.py::test_observations_are_compared_in_both_directions PASSED [ 88%]
+tests/unit/test_pose_parity.py::test_a_missing_observation_is_not_an_unknown_one PASSED [ 94%]
+tests/unit/test_pose_parity.py::test_an_observation_listed_twice_is_reported PASSED [100%]
+
+============================== 17 passed in 2.50s ==============================

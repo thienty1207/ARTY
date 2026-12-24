@@ -7,6 +7,13 @@
 PoseMotionResult, whose first clip is taken. Both are analysed here by the same Python motion
 engine, so the Android side only supplies the pose. Differences are measured against the reference,
 not against ground truth. Every frame is kept, including those without a pose.
+
+Frames are matched one to one by their source time (W14). Frames that share a time are matched in
+order when both sides have as many of them; otherwise the analysed frames and the refused ones are
+matched separately, and a group whose counts still differ is left unmatched and listed as
+ambiguous. Frames without a time are never matched. Nothing is invented from a frame rate.
+Observations are compared over the union of both sides (W15), so swapping the sides only swaps
+the two directional lists.
 """
 
 import argparse
@@ -19,7 +26,7 @@ from typing import Any
 
 from app.modules.analysis.result import PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
-from app.modules.motion.domain import ClipMotion, Side
+from app.modules.motion.domain import ClipMotion, MetricObservation, Side
 from app.modules.motion.geometry import np, pixel_points
 from app.modules.pose.domain import PoseFrame, PoseSequence
 from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
@@ -91,22 +98,116 @@ def _boundaries(mine: ClipMotion, theirs: ClipMotion) -> dict[str, Any]:
     return result
 
 
-def _observations(mine: ClipMotion, theirs: ClipMotion) -> dict[str, Any]:
-    keyed = {(o.phase_id, o.metric_id, o.statistic): o for o in theirs.observations}
-    differences: list[float] = []
-    validity_differs: list[str] = []
-    for a in mine.observations:
-        b = keyed.get((a.phase_id, a.metric_id, a.statistic))
-        name = f"{a.phase_id or 'clip'}/{a.metric_id}"
-        if b is None or a.validity != b.validity:
-            validity_differs.append(name)
+def _by_key(motion: ClipMotion) -> tuple[dict[str, MetricObservation], list[str]]:
+    """Observations by phase, metric and statistic; names listed twice are returned apart."""
+    table: dict[str, MetricObservation] = {}
+    repeated: list[str] = []
+    for o in motion.observations:
+        name = f"{o.phase_id or 'clip'}/{o.metric_id}"
+        if o.statistic != "median":
+            name = f"{name}@{o.statistic}"
+        if name in table:
+            repeated.append(name)
+        else:
+            table[name] = o
+    return table, repeated
+
+
+def observation_differences(mine: ClipMotion, theirs: ClipMotion) -> dict[str, Any]:
+    """Every observation of either side. A missing one is not an unknown one."""
+    a_table, a_repeated = _by_key(mine)
+    b_table, b_repeated = _by_key(theirs)
+    both = [name for name in a_table if name in b_table]
+    only_reference = sorted(set(a_table) - set(b_table))
+    only_other = sorted(set(b_table) - set(a_table))
+    incompatible: list[str] = []
+    validity: list[str] = []
+    measured_reference: list[str] = []
+    measured_other: list[str] = []
+    reasons: list[str] = []
+    coverage: list[str] = []
+    values: list[float] = []
+    changed_values: list[str] = []
+    for name in both:
+        a, b = a_table[name], b_table[name]
+        if (a.unit, a.method, a.method_version) != (b.unit, b.method, b.method_version):
+            incompatible.append(name)
+            continue
+        if (a.coverage.numerator, a.coverage.denominator) != (
+            b.coverage.numerator,
+            b.coverage.denominator,
+        ):
+            coverage.append(name)
+        if a.validity != b.validity:
+            validity.append(name)
+            (measured_reference if a.validity == "measured" else measured_other).append(name)
         elif a.value is not None and b.value is not None:
-            differences.append(abs(a.value - b.value))
+            values.append(abs(a.value - b.value))
+            if a.value != b.value:
+                changed_values.append(name)
+        elif a.uncertainty_reason != b.uncertainty_reason:
+            reasons.append(name)
+    different = {*only_reference, *only_other, *incompatible, *validity, *reasons, *coverage}
     return {
-        "compared": len(mine.observations),
-        "validity_differs": validity_differs,
-        "value_difference_degrees": _spread(differences),
+        "compared": len(both),
+        "only_in_reference": only_reference,
+        "only_in_other": only_other,
+        "duplicate_keys": sorted({*a_repeated, *b_repeated}),
+        "incompatible": sorted(incompatible),
+        "validity_differs": sorted(validity),
+        "measured_in_reference_only": sorted(measured_reference),
+        "measured_in_other_only": sorted(measured_other),
+        "reason_differs": sorted(reasons),
+        "coverage_differs": sorted(coverage),
+        "value_difference_degrees": _spread(values),
+        "total_differences": len(different | set(changed_values)),
     }
+
+
+def _by_time(sequence: PoseSequence) -> dict[int, list[int]]:
+    times: dict[int, list[int]] = {}
+    for position, frame in enumerate(sequence.frames):
+        if frame.source_pts_ms is not None:
+            times.setdefault(frame.source_pts_ms, []).append(position)
+    return times
+
+
+def match_frames(
+    reference: PoseSequence, other: PoseSequence
+) -> tuple[list[tuple[int, int]], dict[str, Any]]:
+    """One-to-one pairs of frame positions, and what could not be paired (see the module)."""
+    mine, theirs = _by_time(reference), _by_time(other)
+    pairs: list[tuple[int, int]] = []
+    ambiguous: list[int] = []
+    for time, a in mine.items():
+        b = theirs.get(time, [])
+        if len(a) == len(b):
+            pairs.extend(zip(a, b, strict=True))
+            continue
+        for analysed in (True, False):
+            some = [i for i in a if (reference.frames[i].pts_ms is not None) == analysed]
+            others = [j for j in b if (other.frames[j].pts_ms is not None) == analysed]
+            if len(some) == len(others):
+                pairs.extend(zip(some, others, strict=True))
+            elif some and others:
+                ambiguous.append(time)
+    pairs.sort()
+    matched = {i for i, _ in pairs}, {j for _, j in pairs}
+    report: dict[str, Any] = {
+        "matched_frames": len(pairs),
+        "unmatched_reference": [i for i in range(len(reference.frames)) if i not in matched[0]],
+        "unmatched_other": [j for j in range(len(other.frames)) if j not in matched[1]],
+        "duplicate_timestamps_reference": sum(len(a) > 1 for a in mine.values()),
+        "duplicate_timestamps_other": sum(len(b) > 1 for b in theirs.values()),
+        "missing_timestamps_reference": sum(f.source_pts_ms is None for f in reference.frames),
+        "missing_timestamps_other": sum(f.source_pts_ms is None for f in other.frames),
+        "ambiguous_timestamps": sorted(set(ambiguous)),
+        "coverage_reference": round(len(pairs) / len(reference.frames), 4)
+        if reference.frames
+        else None,
+        "coverage_other": round(len(pairs) / len(other.frames), 4) if other.frames else None,
+    }
+    return pairs, report
 
 
 def compare(
@@ -115,12 +216,7 @@ def compare(
     mine = analyze_clip(reference, dominant_foot=dominant_foot)
     theirs = analyze_clip(other, dominant_foot=dominant_foot)
     left, right = pixel_points(reference), pixel_points(other)
-    by_time = {f.source_pts_ms: i for i, f in enumerate(other.frames)}
-    pairs = [
-        (i, by_time[f.source_pts_ms])
-        for i, f in enumerate(reference.frames)
-        if f.source_pts_ms in by_time
-    ]
+    pairs, matching = match_frames(reference, other)
     torsos = [
         float(np.linalg.norm(left[i, INDEX[f"{s}_shoulder"]] - left[i, INDEX[f"{s}_hip"]]))
         for i, _ in pairs
@@ -172,6 +268,7 @@ def compare(
         "same_thresholds": reference.thresholds == other.thresholds,
         "same_num_poses": reference.num_poses == other.num_poses,
         "frames_matched_by_source_pts": len(pairs),
+        "matching": matching,
         "all_source_pts_equal": [f.source_pts_ms for f in reference.frames]
         == [f.source_pts_ms for f in other.frames],
         "all_relative_pts_equal": [f.pts_ms for f in reference.frames]
@@ -183,7 +280,7 @@ def compare(
         "presence_difference": _spread(presence),
         "landmarks_usable_on_one_side_only": usable_on_one_side,
         "angle_difference_degrees": angles,
-        "observations": _observations(mine, theirs),
+        "observations": observation_differences(mine, theirs),
         "phase_boundary_difference_ms": _boundaries(mine, theirs),
     }
 

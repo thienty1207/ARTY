@@ -83,11 +83,8 @@ class Timings {
             .put("serialize_ms", round2(serializeMs))
             .put("total_ms", round2(totalMs))
             .put("first_inference_ms", inferenceEachMs.firstOrNull()?.let(::round2) ?: JSONObject.NULL)
-            .put("warm_inference_median_ms", warm.getOrNull(warm.size / 2)?.let(::round2) ?: JSONObject.NULL)
-            .put(
-                "warm_inference_p95_ms",
-                warm.getOrNull((0.95 * (warm.size - 1)).toInt())?.let(::round2) ?: JSONObject.NULL,
-            )
+            .put("warm_inference_median_ms", percentile(warm, 0.5)?.let(::round2) ?: JSONObject.NULL)
+            .put("warm_inference_p95_ms", percentile(warm, 0.95)?.let(::round2) ?: JSONObject.NULL)
             .put("pss_before_kb", pssBeforeKb)
             .put("pss_peak_kb", pssPeakKb)
             .put("pss_after_kb", pssAfterKb)
@@ -115,6 +112,15 @@ class Timings {
     }
 
     private fun round2(value: Double) = Math.round(value * 100) / 100.0
+}
+
+/** Linear interpolation between the closest ranks of `ordered`, as the Python reference. */
+internal fun percentile(ordered: List<Double>, share: Double): Double? {
+    if (ordered.isEmpty()) return null
+    val position = share * (ordered.size - 1)
+    val low = position.toInt()
+    val high = minOf(low + 1, ordered.size - 1)
+    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
 }
 
 private const val MAX_SIZE_BYTES = 100_000_000L

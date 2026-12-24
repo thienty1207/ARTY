@@ -10,6 +10,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -32,9 +33,24 @@ class PoseBenchmark {
 
     private val models = list("models", "lite,full")
 
+    /** Checksum of each copied clip, so that a result names the bytes it was measured on. */
+    private val checksums = HashMap<String, String>()
+
     private fun copy(name: String): File {
         val file = File(target.cacheDir, name)
-        context.assets.open(name).use { input -> file.outputStream().use { input.copyTo(it) } }
+        val digest = MessageDigest.getInstance("SHA-256")
+        context.assets.open(name).use { input ->
+            file.outputStream().use { output ->
+                val buffer = ByteArray(1 shl 16)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                    output.write(buffer, 0, count)
+                }
+            }
+        }
+        checksums[name] = digest.digest().joinToString("") { "%02x".format(it) }
         return file
     }
 
@@ -44,6 +60,7 @@ class PoseBenchmark {
     private fun run(file: File, variant: String, kind: String, keep: String? = null): JSONObject {
         Runtime.getRuntime().gc() // the previous run's garbage is not this run's
         val entry = JSONObject().put("clip", file.name).put("model", variant).put("kind", kind)
+            .put("sha256", checksums[file.name] ?: JSONObject.NULL)
         val started = now()
         try {
             val (sequence, timings) = extractor.extract(file, variant, file.name.substringBeforeLast('.'))
@@ -67,7 +84,13 @@ class PoseBenchmark {
         val clips = list("clips", "real_punt.mp4")
         val pairs = list("pairs", "").map { it.split('+') }
         val runs = JSONArray()
-        val report = JSONObject().put("converter", converter).put("runs", runs)
+        // The host's plan (scripts/spike_bench.py) checks that the report is its own.
+        val report = JSONObject().put("converter", converter)
+            .put("session", arguments.getString("session") ?: JSONObject.NULL)
+            .put("round", arguments.getString("round")?.toIntOrNull() ?: JSONObject.NULL)
+            .put("models", JSONArray(models))
+            .put("clips", JSONArray(clips))
+            .put("runs", runs)
         val files = (clips + pairs.flatten()).distinct().associateWith(::copy)
         for (variant in models) runs.put(run(files.getValue(clips.first()), variant, "cold"))
         for (name in clips) {

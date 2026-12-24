@@ -1,0 +1,36 @@
+# Prompt 13 GREEN: W13 benchmark completeness (host, 2026-12-24)
+# python -m unittest tests.harness.test_spike_bench -v
+test_a_missing_converter_is_not_a_pass (tests.harness.test_spike_bench.LegacyFolders.test_a_missing_converter_is_not_a_pass) ... ok
+test_a_negative_timing_is_not_a_pass (tests.harness.test_spike_bench.LegacyFolders.test_a_negative_timing_is_not_a_pass) ... ok
+test_a_timing_that_is_not_a_number_is_not_a_pass (tests.harness.test_spike_bench.LegacyFolders.test_a_timing_that_is_not_a_number_is_not_a_pass) ... ok
+test_an_empty_folder_is_not_a_pass (tests.harness.test_spike_bench.LegacyFolders.test_an_empty_folder_is_not_a_pass) ... ok
+test_one_run_without_timings_is_not_a_pass (tests.harness.test_spike_bench.LegacyFolders.test_one_run_without_timings_is_not_a_pass) ... ok
+test_a_clip_other_than_the_planned_one (tests.harness.test_spike_bench.Planned.test_a_clip_other_than_the_planned_one) ... ok
+test_a_complete_session_passes (tests.harness.test_spike_bench.Planned.test_a_complete_session_passes) ... ok
+test_a_debuggable_build_in_a_release_session (tests.harness.test_spike_bench.Planned.test_a_debuggable_build_in_a_release_session) ... ok
+test_a_folder_the_plan_does_not_expect (tests.harness.test_spike_bench.Planned.test_a_folder_the_plan_does_not_expect) ... ok
+test_a_missing_bench_file (tests.harness.test_spike_bench.Planned.test_a_missing_bench_file) ... ok
+test_a_missing_frame_count (tests.harness.test_spike_bench.Planned.test_a_missing_frame_count) ... ok
+test_a_missing_model_clip_or_kind (tests.harness.test_spike_bench.Planned.test_a_missing_model_clip_or_kind) ... ok
+test_a_missing_pose_file_and_a_changed_pose (tests.harness.test_spike_bench.Planned.test_a_missing_pose_file_and_a_changed_pose) ... ok
+test_a_missing_round_and_a_missing_converter (tests.harness.test_spike_bench.Planned.test_a_missing_round_and_a_missing_converter) ... ok
+test_a_repeated_result (tests.harness.test_spike_bench.Planned.test_a_repeated_result) ... ok
+test_a_round_copied_over_another (tests.harness.test_spike_bench.Planned.test_a_round_copied_over_another) ... ok
+test_a_truncated_bench_file (tests.harness.test_spike_bench.Planned.test_a_truncated_bench_file) ... ok
+test_an_expected_refusal_that_decodes_instead_is_a_failure (tests.harness.test_spike_bench.Planned.test_an_expected_refusal_that_decodes_instead_is_a_failure) ... ok
+test_an_unplanned_result (tests.harness.test_spike_bench.Planned.test_an_unplanned_result) ... ok
+test_another_converter_or_a_fallback (tests.harness.test_spike_bench.Planned.test_another_converter_or_a_fallback) ... ok
+test_frame_counts_that_differ_between_runs (tests.harness.test_spike_bench.Planned.test_frame_counts_that_differ_between_runs) ... ok
+test_missing_or_unusable_timings (tests.harness.test_spike_bench.Planned.test_missing_or_unusable_timings) ... ok
+test_results_of_another_session (tests.harness.test_spike_bench.Planned.test_results_of_another_session) ... ok
+test_stale_results_are_never_reused (tests.harness.test_spike_bench.Planned.test_stale_results_are_never_reused) ... ok
+test_the_expected_refusal_must_happen_with_that_code (tests.harness.test_spike_bench.Planned.test_the_expected_refusal_must_happen_with_that_code) ... ok
+test_a_device_that_declares_main10_must_decode_it (tests.harness.test_spike_bench.Plans.test_a_device_that_declares_main10_must_decode_it) ... ok
+test_an_expectation_for_a_clip_not_measured_is_refused (tests.harness.test_spike_bench.Plans.test_an_expectation_for_a_clip_not_measured_is_refused) ... ok
+test_every_combination_is_expected_once (tests.harness.test_spike_bench.Plans.test_every_combination_is_expected_once) ... ok
+test_main10_support_is_read_from_the_codec_list (tests.harness.test_spike_bench.Plans.test_main10_support_is_read_from_the_codec_list) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 2.273s
+
+OK

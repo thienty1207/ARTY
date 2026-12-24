@@ -19,6 +19,7 @@ import os
 import platform
 import shutil
 import signal
+import statistics
 import sys
 import tempfile
 from collections.abc import Callable, Generator, Sequence
@@ -72,6 +73,14 @@ def _pairs(values: Sequence[str], what: str) -> dict[str, str]:
     return result
 
 
+def _percentile(ordered: Sequence[float], share: float) -> float:
+    """Linear interpolation between the closest ranks (NumPy's default)."""
+    position = share * (len(ordered) - 1)
+    low = int(position)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+
+
 def _timing_row(times: ClipTimes, analysis: ClipAnalysis) -> dict[str, Any]:
     row = asdict(times)
     stages = row.pop("stages")
@@ -79,8 +88,8 @@ def _timing_row(times: ClipTimes, analysis: ClipAnalysis) -> dict[str, Any]:
     warm = sorted(each[1:])
     row.update(stages)
     row["first_inference_ms"] = each[0] if each else None
-    row["warm_inference_median_ms"] = warm[len(warm) // 2] if warm else None
-    row["warm_inference_p95_ms"] = warm[int(0.95 * (len(warm) - 1))] if warm else None
+    row["warm_inference_median_ms"] = statistics.median(warm) if warm else None
+    row["warm_inference_p95_ms"] = _percentile(warm, 0.95) if warm else None
     row["coverage"] = analysis.pose.coverage.model_dump(mode="json")
     row["duration_ms"] = analysis.pose.duration_ms
     return {k: round(v, 2) if isinstance(v, float) else v for k, v in row.items()}
