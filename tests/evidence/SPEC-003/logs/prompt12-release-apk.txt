@@ -1,0 +1,23 @@
+Prompt 12: release APK built from the final app code (flutter build apk --release --target-platform android-x64).
+sha256 a2e8d38b13289bca2c5e7e4f9fa4683e127ea7544041d6730b031552137798da
+
+$ aapt2 dump permissions app-release.apk
+package: app.arty.arty
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.WAKE_LOCK'
+permission: app.arty.arty.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='app.arty.arty.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+
+76 entries; native libraries: ['lib/arm64-v8a/libdartjni.so', 'lib/armeabi-v7a/libdartjni.so', 'lib/x86_64/libapp.so', 'lib/x86_64/libdartjni.so', 'lib/x86_64/libflutter.so']
+entries matching models, videos, spike, libyuv, gallery or preview: []
+classes.dex contains 'app/arty/posespike': False
+classes.dex contains 'arty_yuv': False
+classes.dex contains 'com/google/mediapipe': False
+classes.dex contains 'datatransport': False
+classes.dex contains 'PoseLandmarker': False
+classes.dex contains 'DevicePreview': False
+libapp.so contains 'Screen gallery': False
+libapp.so contains 'DevicePreview': False
+libapp.so contains 'LAN preview': False
+libapp.so contains 'Sample Player': False
+libapp.so contains 'package:device_preview/src/binding/binding.dart': True

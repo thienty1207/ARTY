@@ -1,0 +1,17 @@
+Prompt 12: MediaPipe metrics queue (com.google.android.datatransport.events of the test package), emulator API 37.
+APKs from the same code, neither with INTERNET: normal, and -Party.spikeNoBackend=true.
+
+step 1 normal, fresh, offline: events=6 payload_bytes=364
+step 2 normal, network on, upload job forced: events=6 payload_bytes=364
+step 3 no-backend installed over it, offline: events=6 payload_bytes=364
+step 4 no-backend, network on, job forced: events=6 payload_bytes=364
+step 5 no-backend, fresh, offline: events=0 payload_bytes=0
+
+Log (normal build):
+  TransportRuntime.SQLiteEventStore: Storing event with priority=DEFAULT, name=COREML_ON_DEVICE_SOLUTIONS for destination cct
+  destination of the event: https://firebaselogging.googleapis.com/v0cc/log/batch?format=json_proto3
+  TransportRuntime.JobInfoScheduler: Scheduling upload for context TransportContext(cct, DEFAULT, <endpoint>) ... Attempt 2, then 3 (network on, not sent)
+Log (no-backend build):
+  BackendRegistry: Could not retrieve metadata, returning empty list of transport backends.
+  TransportRuntime: Transport backend 'cct' is not registered   (6 times per run)
+Pose output with the no-backend APK, libyuv, 5 short clips x Lite/Full: 10/10 files byte-identical to the normal APK.

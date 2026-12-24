@@ -65,6 +65,7 @@ Ba lỗi phát hiện thêm khi làm phần B, cũng đã sửa:
 - Build NDK 28.2, CMake 3.22.1, `-O3 -DNDEBUG -DLIBYUV_UNLIMITED_DATA`, liên kết tĩnh vào `arty_yuv.so`; chỉ có trong `:pose_spike` (`-Party.poseSpike=true`).
 - Kotlin tham chiếu và libyuv chung interface `FrameConverter`; chọn bằng tham số `converter`. libyuv chuyển thẳng từ buffer của codec khi không xoay; khi xoay thì xoay I420 rồi đổi màu. Trường hợp libyuv không làm được (crop lẻ, ảnh lẻ cỡ có xoay, bố cục chroma tổng quát khi xoay) dùng Kotlin và được đếm (`converter_fallback_frames`).
 - Trên emulator, mọi clip giải mã thật đều chạy bằng libyuv (`converter_used=libyuv`, 0 khung fallback), bộ giải mã `c2.goldfish.h264.decoder` trả lớp I420, `libyuv` báo CPU `ssse3 avx2`. Đường NEON trên điện thoại ARM chưa đo.
+- Vòng đời (B4): bitmap và buffer làm việc dùng lại cho cả clip; không giữ khung thô. Lỗi khi đổi màu vẫn đóng `Image` và trả buffer; lỗi giải mã, model, timeout, hủy, đổi kích thước hình đều giải phóng (có test). Nhánh `configure`/`start` của bộ giải mã thất bại có giải phóng trong mã nhưng **chưa có test kích hoạt**.
 
 ## C. Độ đúng
 
@@ -80,6 +81,8 @@ Ngưỡng đặt trước lần chạy đầu: so công thức BT.601/709 số t
 | Kotlin ↔ libyuv | 3 clip thật (97 + 97 + 65 khung), mọi điểm ảnh | ≤ 0,024 | 1 |
 | Mỗi bộ ↔ công thức | 3 clip thật, mỗi điểm thứ 13 | ≈ 0,25 | < 0,7 |
 
+Số điểm ảnh đã so: 3,5 triệu (Kotlin) và 1,5 triệu (libyuv, giữa hai bộ) ở ca tổng hợp; 89 triệu mỗi clip thật giữa hai bộ. Tỷ lệ điểm lệch quá 2 mức: 0% ở mọi phép so; không có lỗi đổi kênh, crop hay góc xoay (0 ca hỏng trong 1.536). Ca tổng hợp dùng vạch màu (trắng, vàng, lục lam, lá, hồng, đỏ, dương, đen, xám) và nhiễu, kích thước 64×48, 65×47, 48×64, 2×2.
+
 Đối chiếu với FFmpeg trên khung 0 và 48 đã dump từ máy (`app.tools.frame_parity`, 6 khung 1280×720):
 
 - Mặt phẳng Y, U, V **trùng từng byte** với FFmpeg ở cả 6 khung (giải mã H.264 chính xác từng bit).
@@ -92,7 +95,10 @@ Cùng 5 clip có giấy phép, cùng file model (SHA-256), `num_poses=2`, VIDEO 
 
 - PTS gốc và PTS tương đối, kích thước dựng thẳng, góc xoay, trạng thái từng khung (một người/nhiều người): **trùng 30/30 cặp**.
 - MediaPipe trên emulator tất định: chạy lại ở tiến trình khác cho đúng từng số landmark (libyuv lần 1 ↔ lần 3, và Kotlin sau refactor ↔ Kotlin Phase A, 10/10 file).
-- Độ lệch khớp (12 khớp thân) trung vị 0,001–0,012 chiều dài thân giữa mọi cặp.
+- Độ lệch khớp (12 khớp thân) trung vị 0,001–0,012 chiều dài thân giữa mọi cặp. p95 theo clip: tối đa 0,05 (Kotlin ↔ libyuv), 0,41 (Python ↔ Android).
+- Góc từng khung, p95 theo clip và khớp: tối đa 7° (Kotlin ↔ libyuv), 13° (Python ↔ Android).
+- **Giá trị theo giai đoạn** (số sẽ hiện cho người dùng): phần lớn lệch dưới vài độ, nhưng tối đa 53° (Kotlin ↔ libyuv, Lite, clip xoay) và 77° (Python ↔ Android, Full, VFR; một giá trị khuỷu tay đo được ở một bên mà bên kia không).
+- Mốc giai đoạn lệch tối đa 367 ms (Kotlin ↔ libyuv), 700 ms (Python ↔ Android). Clip thử không có mốc chạm bóng do người dùng đánh dấu, nên `contact` là `unknown` ở cả ba.
 - **Nhưng từng khung không ổn định.** Kotlin ↔ libyuv (đầu vào chỉ lệch ≤ 1 mức) vẫn có: góc lệch tới 60,9° ở một khung (lite, VFR), landmark lệch tới 0,87 chiều dài thân, mốc kết thúc follow-through đổi 367 ms (lite, rotated), một pha quan sát được ở một bên mà bên kia không. Python ↔ Android: góc lệch tới 137° ở một khung (khuỷu tay), mốc bắt đầu approach lệch tới 700 ms, một giá trị đo được ở bên này nhưng unknown ở bên kia. Visibility ở các khung đó vẫn cao (0,6–1,0), tức visibility không báo được sự bất ổn.
 - Kết luận: parity tuyệt đối giữa hai nền tảng không đạt được với model này; so sánh phải theo thống kê, và **chưa được hiện số góc/giai đoạn cho người dùng khi chưa có quy tắc độ bất định** (điều kiện 5 của ADR-010).
 
@@ -102,12 +108,14 @@ Số theo từng khung: [prompt12-lite-full-frames.txt](logs/prompt12-lite-full-
 
 - Pha swing chỉ dài 1–2 bước khung: Lite `[2433, 2500]` ms (3 khung, khung 2500 ms có visibility gối 0,48 < 0,5 nên bỏ), Full `[2433, 2467]` ms. Cả hai model thực ra dùng **đúng 2 khung giống nhau** (2433, 2467 ms); "trung vị" của 2 mẫu là trung bình.
 - Hai model lệch nhau 11° ở khung 2433 và 35° ở khung 2467, đúng lúc chân đá nhanh nhất và nhòe (Lite 83,8° → 131,6°; Full 94,6° → 166,9°). Kotlin, libyuv và Python cho khác biệt cùng chiều (trung vị lệch 23°, 32°, 23°), nên đó là khác biệt của model, không phải của pipeline hay mốc giai đoạn.
+- Đã xét thêm: `presence` của cả hai ở khung 2433 và 2467 đều ≈ 1,0 nên không giải thích được (visibility gối 0,67–0,99); engine không làm mượt, chỉ lấy trung vị khung dùng được; cả hai đọc cùng khung, cùng thời điểm; chỉ có một góc máy nên chưa tách được ảnh hưởng của góc nhìn hay che khuất.
 - Quỹ đạo gối của cả hai dao động phi vật lý quanh lúc chạm (Full: 166,9° rồi 97,2° sau 33 ms), nên không kết luận model nào đúng; chưa có nhãn tham chiếu.
 - `coverage 2/2` **không** đồng nghĩa đáng tin. Đề xuất (thử nghiệm, chưa được HLV duyệt, chưa đổi code): giá trị theo giai đoạn cần ≥ 3 khung dùng được, thiếu thì `unknown`/`too_few_frames`; quay ≥ 60 fps cho động tác nhanh. Không chọn model mặc định theo tốc độ, không chỉnh ngưỡng cho khớp.
 
 ### HEVC 10-bit và pixel không vuông
 
 - Fixture `real_punt_hevc10` là HEVC Main 10 `yuv420p10le` (SDR, không có metadata HDR). Python/FFmpeg giải mã được; spike trên emulator trả `decode_failed`, không crash, không sinh pose từ khung sai màu, không tự tải lên. Bộ đổi màu từ chối BT.2020 bằng `unsupported_pixel_format`. Video HDR của iPhone chưa thử được.
+- Bộ giải mã được chọn là `c2.goldfish.hevc.decoder` (profile Main10 = 2 trong luồng). Cả bộ này và `c2.android.hevc.decoder` chỉ khai profile Main và MainStill, không khai Main10, nên không bộ nào của emulator đọc được; `configure` vẫn nhận và lỗi chỉ hiện ở header. Cải tiến chưa làm: kiểm khả năng của bộ giải mã trước và trả `decode_unsupported`. Lỗi chạy: `failed to call decoder function for header` → `UNKNOWN_ERROR` → `decode_failed`; không có metadata HDR (color-standard và transfer = 0). [Bằng chứng](logs/prompt12-codec-audit.txt).
 - Pixel không vuông: Python và Android cùng từ chối `unsupported_pixel_aspect` (dù khai ở `pasp` hay SPS), không kéo giãn rồi đo.
 
 ## D. Hiệu năng (emulator x86_64, không phải điện thoại)
@@ -171,8 +179,31 @@ Lịch sử Prompt 11 (APK debug, mã cũ: 12 s 23,1 s; 60 s 115,6 s) không so 
 | chuyển landmark | 6 | 6 | 102 | 99 |
 | tạo JSON | 6 | 6 | 125 | 123 |
 | tổng (mở → khung cuối) | 5 932 | 4 546 | 105 755 | 77 124 |
+| số khung giải mã / phân tích | 97 / 97 | 97 / 97 | 1 800 / 1 800 | 1 800 / 1 800 |
+| inference khung đầu | 49 | 55 | 49 | 48 |
+| inference khi đã ổn định, trung vị / p95 mỗi khung | 29 / 35 | 28 / 36 | 29 / 37 | 27 / 36 |
 
 libyuv đổi màu thẳng từ buffer của codec vào Bitmap nên không có bước copy và ghi Bitmap. Riêng phần copy + đổi màu + ghi Bitmap của clip 60 s giảm từ 28,3 s xuống 1,6 s (khoảng 18×).
+
+Clip 60 s, chênh lệch từng bước (ms; Δ = libyuv − Kotlin; cải thiện = (Kotlin − libyuv)/Kotlin; speedup = Kotlin/libyuv):
+
+| Bước | Lite: Δ | Lite: cải thiện | Lite: speedup | Full: Kotlin → libyuv | Full: Δ | Full: cải thiện | Full: speedup |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| mở file | −20 | 11% | 1,13× | 158 → 181 | +23 | −14% | 0,87× |
+| nạp model | −8 | 5% | 1,05× | 184 → 182 | −2 | 1% | 1,01× |
+| chờ giải mã | −525 | 2% | 1,02× | 21 836 → 21 404 | −432 | 2% | 1,02× |
+| copy buffer | −842 | 100% | – | 688 → 0 | −688 | 100% | – |
+| xoay | 0 | – | – | 0 → 0 | 0 | – | – |
+| đổi màu | −24 636 | 94% | **16,8×** | 26 207 → 1 540 | −24 667 | 94% | **17,0×** |
+| ghi Bitmap | −1 290 | 100% | – | 1 313 → 0 | −1 313 | 100% | – |
+| tiền xử lý (gộp) | −26 579 | 87% | 7,8× | 30 404 → 3 703 | −26 701 | 88% | 8,2× |
+| inference | −1 355 | 3% | 1,03× | 55 720 → 54 744 | −976 | 2% | 1,02× |
+| chuyển landmark | −3 | 3% | 1,03× | 100 → 97 | −4 | 4% | 1,04× |
+| tạo JSON | −2 | 2% | 1,02× | 109 → 126 | +17 | −15% | 0,87× |
+| **tổng (end-to-end)** | **−28 631** | **27%** | **1,37×** | **110 655 → 82 632** | **−28 022** | **25%** | **1,34×** |
+| PSS đỉnh, MiB (Lite 132 → 127) | −4 | 3% | – | 143 → 138 | −5 | 3% | – |
+
+Mở file và tạo JSON dao động vài chục ms giữa các lượt, không phải do bộ đổi màu. Tạo `MPImage` nằm trong thời gian inference, tạo đối tượng kết quả nằm trong bước chuyển landmark. Engine chuyển động không chạy trên Android (chỉ Python), nên không có cột đó. Clip 60 s không cần xoay. Ở `real_punt_rotated` (Lite), libyuv xoay 102 ms rồi đổi màu 68 ms; Kotlin xoay ngay trong vòng đổi màu (1463 ms).
 
 ### Lần đầu trong tiến trình và hai clip liên tiếp
 
@@ -272,6 +303,8 @@ Kết quả trên dùng `run-as` và log, không bắt gói tin; chưa kiểm lu
 3. Trang quyền riêng tư của Google vẫn yêu cầu thông báo và xin đồng ý; việc tắt số liệu có bỏ được yêu cầu đó hay không là câu hỏi pháp lý, chưa trả lời.
 4. Không dùng Network Security Config làm biện pháp (chưa thử). Đổi sang LiteRT trực tiếp là việc khác, ngoài Prompt 12.
 
+Số đếm và log: [prompt12-telemetry.txt](logs/prompt12-telemetry.txt).
+
 Đến khi các mục trên xong, đây vẫn là **điều kiện quyền riêng tư đang mở** (điều kiện 1 của ADR-010); không coi việc thiếu `INTERNET` là giải pháp.
 
 ## F. Hồi quy (24/12, mã cuối)
@@ -294,6 +327,8 @@ Kết quả trên dùng `run-as` và log, không bắt gói tin; chưa kiểm lu
 | Test tích hợp SPEC-002 trên emulator (`flutter drive`) | `android_probe` 22/22, `android_cancel` 8/8, `video_input_flow` 13/13 |
 | Dọn đĩa (`cleanup_disk.ps1 -ReportOnly` rồi chạy) | C: trống 87,0 → 95,0 GB; không cần `-CompactDocker`; `arty_db-data`, `arty_redis-data` còn |
 | Release APK x64 (`sha256 a2e8d38b…`) | Không có lớp spike, `libarty_yuv`, MediaPipe, datatransport, model `.task`, video, gallery hay toolbar; quyền chỉ `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, quyền nội bộ của receiver; không `INTERNET`. Trong `libapp.so` còn một URI thư viện `package:device_preview/src/binding/binding.dart` (mã app không đổi trong đợt này) |
+
+Bằng chứng: [kiểm tra đúng đắn và log HEVC](logs/prompt12-android-final.txt), [ổn định và bộ nhớ](benchmarks/prompt12-stability.json), [APK release](logs/prompt12-release-apk.txt).
 
 ## G. Có cần Rust không (chỉ phân tích)
 
@@ -349,7 +384,7 @@ Thử số liệu MediaPipe (mục E): cài APK thường rồi APK `-Party.spik
 ## I. Giới hạn còn lại
 
 - Chỉ emulator x86_64: chưa đo điện thoại thật, arm64 (biên dịch được, chưa chạy), nhiệt, pin, iOS.
-- Bộ nhớ lấy mẫu trong tiến trình mỗi 30 khung, có thể bỏ lỡ đỉnh ngắn. 20 lần hủy, 5 timeout rồi 10 lượt chạy đều thành công với cả hai bộ đổi màu, đỉnh PSS không tăng dần; chưa đếm trực tiếp số bộ giải mã còn mở nên không kết luận hết rò rỉ.
+- Bộ nhớ lấy mẫu trong tiến trình mỗi 30 khung, có thể bỏ lỡ đỉnh ngắn. 20 lần hủy, 5 timeout rồi 10 lượt chạy đều thành công với cả hai bộ đổi màu, đỉnh PSS không tăng dần; đo trực tiếp bằng `dumpsys media.resource_manager` (110 mẫu) thì tiến trình test không lúc nào giữ quá 1 bộ giải mã ([codec-audit](logs/prompt12-codec-audit.txt)). Vẫn không kết luận hết rò rỉ bộ nhớ từ vài chục lượt trên emulator.
 - Pose từng khung không ổn định (mục C): chưa được hiện số góc/giai đoạn cho người dùng.
 - HEVC 10-bit: emulator trả `decode_failed`; chưa thử trên điện thoại, chưa thử HDR của iPhone.
 - Số liệu MediaPipe: điều kiện mở (mục E); nhánh xóa sự kiện cũ chưa chạy, chưa bắt gói tin.

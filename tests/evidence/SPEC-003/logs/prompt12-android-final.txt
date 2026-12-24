@@ -1,0 +1,32 @@
+Prompt 12, final code, emulator API 37 x86_64, offline, APK debug (correct fixtures).
+
+libyuv (all tests): OK (13 tests)
+kotlin (PoseSpikeTest): OK (8 tests)
+
+bad_inputs.json (libyuv; identical for kotlin):
+  bad_decode_failed__cut_off.mp4: decode_failed
+  bad_decode_failed__hevc10_main10.mp4: decode_failed
+  bad_file_empty__empty.mp4: file_empty
+  bad_no_video_track__audio_only.mp4: no_video_track
+  bad_not_a_video__text.mp4: not_a_video
+  bad_not_a_video__without_index.mp4: not_a_video
+  bad_unsupported_container__3gp.mp4: unsupported_container
+  bad_unsupported_container__avi.mp4: unsupported_container
+  bad_unsupported_pixel_aspect__pasp.mp4: unsupported_pixel_aspect
+  bad_unsupported_pixel_aspect__vui.mp4: unsupported_pixel_aspect
+  bad_unsupported_size_change__half.mp4: unsupported_size_change
+
+facts.json bad_decode_failed__hevc10_main10.mp4: {"size_bytes": 3833876, "first_sample_time_us": 0, "video_mime": "video/hevc", "track_duration_us": 3234000, "width": 1280, "height": 720, "csd0_hex": "0000000140010c01ffff02200000030090000003000003005d9598090000000142010102200000030090000003000003005da00280802d1365959a4932b9a020", "container_duration_ms": 3234, "rotation_degrees": 0, "frame_count": 97}
+
+logcat, badInputsGetStableCodes (HEVC Main 10 file):
+  D CCodec  : allocate(c2.goldfish.hevc.decoder)
+  I CCodec  : Created component [c2.goldfish.hevc.decoder] for [c2.goldfish.hevc.decoder]
+  D CCodec  :   int32_t level = 256
+  D CCodec  :   int32_t profile = 2
+  D CCodec  :   int32_t color-standard = 0
+  D CCodec  :   int32_t color-range = 2
+  D CCodec  :   int32_t color-transfer = 0
+  E android.hardware.media.c2-service-goldfish: failed to call decoder function for header
+  D CCodecBufferChannel: [c2.goldfish.hevc.decoder#512] work failed to complete: 14
+  E MediaCodec: Codec reported err 0x80000000/UNKNOWN_ERROR, actionCode 0, while in state 6/STARTED
+  W pose_spike: cleanup of decoder stop failed: IllegalStateException

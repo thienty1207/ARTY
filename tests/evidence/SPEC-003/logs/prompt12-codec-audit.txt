@@ -1,0 +1,10 @@
+Prompt 12, emulator API 37 x86_64, offline.
+
+HEVC decoders declared by the device (dumpsys media.player), profile/level:
+  c2.goldfish.hevc.decoder: 1/524288 (Main/High 5.2), 4/524288 (MainStill/High 5.2)
+  c2.android.hevc.decoder: 1/524288 (Main/High 5.2), 4/524288 (MainStill/High 5.2)
+Neither declares Main10 (profile 2); the 10-bit fixture therefore fails to decode (decode_failed).
+
+Stability run (libyuv, APK debug): OK (1 test). 10 repeats, 20 cancellations, 5 timeouts, 10 runs after.
+dumpsys media.resource_manager sampled every few seconds: 110 samples with the test process;
+codec clients held by it per sample: {0: 9, 1: 101} (never more than 1).
