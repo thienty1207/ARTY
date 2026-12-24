@@ -160,37 +160,46 @@ def _python_specs() -> list[dict[str, Any]]:
     backwards = list(fifteen)
     backwards[12], backwards[28] = backwards[10], backwards[3]
     vfr = [t for i, t in enumerate(thirty) if i % 3 != 2]
+    nobody = dict.fromkeys(range(39), 0)
+    crowded = dict.fromkeys(range(0, 39, 3), 2)
+    arm = dict.fromkeys(range(34, 39), ("right_elbow",))
+    leg = dict.fromkeys(range(21, 25), ("right_ankle",))
 
-    def at(fps: float) -> Callable[[int], float]:
-        return lambda i: i / fps
+    def at_15(frame: int) -> float:
+        return frame / 15
+
+    def case(
+        name: str, pose: PoseSequence, foot: str | None = "right", **extra: Any
+    ) -> dict[str, Any]:
+        return {"name": name, "pose": pose, "foot": foot, **extra}
 
     return [
-        {"name": "right_kick_30fps", "pose": _pose(kick, thirty), "foot": "right", "reliability": True},
-        {"name": "right_kick_inferred_side", "pose": _pose(kick, fifteen), "foot": None},
-        {"name": "left_kick", "pose": _pose(_mirrored(kick), fifteen), "foot": "left"},
-        {"name": "wrong_foot_answer", "pose": _pose(kick, fifteen), "foot": "left"},
-        {"name": "variable_frame_rate", "pose": _pose(kick, vfr), "foot": "right", "reliability": True},
-        {"name": "portrait_display", "pose": _pose(kick, fifteen, size=(720, 1280)), "foot": "right"},
-        {"name": "two_kicks", "pose": _pose(two_kicks, _times(15, 4.2)), "foot": "right"},
-        {"name": "walking", "pose": _pose(walking, fifteen), "foot": None, "reliability": True},
-        {"name": "standing", "pose": _pose(standing, fifteen), "foot": None},
-        {"name": "nobody", "pose": _pose(kick, fifteen, people=dict.fromkeys(range(39), 0)), "foot": "right"},
-        {"name": "mostly_two_people", "pose": _pose(kick, fifteen, people=dict.fromkeys(range(0, 39, 3), 2)), "foot": "right"},
-        {"name": "second_person_in_swing", "pose": _pose(kick, thirty, people={44: 2}), "foot": "right", "reliability": True},
-        {"name": "no_approach", "pose": _pose(lambda t: kick(t + 1.0), _times(15, 1.6)), "foot": "right"},
-        {"name": "contact_at_peak", "pose": _pose(kick, thirty), "foot": "right", "contact": 1600, "reliability": True},
-        {"name": "contact_before_backswing", "pose": _pose(kick, fifteen), "foot": "right", "contact": 500},
-        {"name": "contact_after_settling", "pose": _pose(kick, fifteen), "foot": "right", "contact": 2400},
-        {"name": "one_or_two_frames_per_phase", "pose": _pose(kick, _times(8)), "foot": "right", "reliability": True},
-        {"name": "arm_hidden_in_preparation", "pose": _pose(kick, thirty, hidden=dict.fromkeys(range(34, 39), ("right_elbow",))), "foot": "right", "reliability": True},
-        {"name": "leg_hidden_in_swing", "pose": _pose(kick, fifteen, hidden=dict.fromkeys(range(21, 25), ("right_ankle",))), "foot": "right"},
-        {"name": "duplicate_timestamps", "pose": _pose(kick, duplicated, frame_time=at(15)), "foot": "right"},
-        {"name": "missing_timestamps", "pose": _pose(kick, missing, frame_time=at(15)), "foot": "right", "reliability": True},
-        {"name": "backwards_timestamps", "pose": _pose(kick, backwards, frame_time=at(15)), "foot": "right"},
-        {"name": "long_clip_600_frames", "pose": _pose(kick, _times(30, 20.0)), "foot": "right"},
-        {"name": "fps_24", "pose": _pose(kick, _times(24)), "foot": "right"},
-        {"name": "fps_60", "pose": _pose(kick, _times(60)), "foot": "right"},
-    ]  # fmt: skip
+        case("right_kick_30fps", _pose(kick, thirty), reliability=True),
+        case("right_kick_inferred_side", _pose(kick, fifteen), None),
+        case("left_kick", _pose(_mirrored(kick), fifteen), "left"),
+        case("wrong_foot_answer", _pose(kick, fifteen), "left"),
+        case("variable_frame_rate", _pose(kick, vfr), reliability=True),
+        case("portrait_display", _pose(kick, fifteen, size=(720, 1280))),
+        case("two_kicks", _pose(two_kicks, _times(15, 4.2))),
+        case("walking", _pose(walking, fifteen), None, reliability=True),
+        case("standing", _pose(standing, fifteen), None),
+        case("nobody", _pose(kick, fifteen, people=nobody)),
+        case("mostly_two_people", _pose(kick, fifteen, people=crowded)),
+        case("second_person_in_swing", _pose(kick, thirty, people={44: 2}), reliability=True),
+        case("no_approach", _pose(lambda t: kick(t + 1.0), _times(15, 1.6))),
+        case("contact_at_peak", _pose(kick, thirty), contact=1600, reliability=True),
+        case("contact_before_backswing", _pose(kick, fifteen), contact=500),
+        case("contact_after_settling", _pose(kick, fifteen), contact=2400),
+        case("one_or_two_frames_per_phase", _pose(kick, _times(8)), reliability=True),
+        case("arm_hidden_in_preparation", _pose(kick, thirty, hidden=arm), reliability=True),
+        case("leg_hidden_in_swing", _pose(kick, fifteen, hidden=leg)),
+        case("duplicate_timestamps", _pose(kick, duplicated, frame_time=at_15)),
+        case("missing_timestamps", _pose(kick, missing, frame_time=at_15), reliability=True),
+        case("backwards_timestamps", _pose(kick, backwards, frame_time=at_15)),
+        case("long_clip_600_frames", _pose(kick, _times(30, 20.0))),
+        case("fps_24", _pose(kick, _times(24))),
+        case("fps_60", _pose(kick, _times(60))),
+    ]
 
 
 def _expected(
@@ -256,10 +265,12 @@ def session_cases() -> list[dict[str, Any]]:
         ("two_different_clips", {}),
         ("contact_on_both", {"clip-personal": 1600, "clip-reference": 1583}),
     ):
+        mine = contacts.get("clip-personal")
+        theirs = contacts.get("clip-reference")
         motions = [
-            analyze_clip(personal, dominant_foot="right", contact_pts_ms=contacts.get("clip-personal")),
-            analyze_clip(reference, dominant_foot=None, contact_pts_ms=contacts.get("clip-reference")),
-        ]  # fmt: skip
+            analyze_clip(personal, dominant_foot="right", contact_pts_ms=mine),
+            analyze_clip(reference, dominant_foot=None, contact_pts_ms=theirs),
+        ]
         sessions.append(
             {
                 "name": name,
