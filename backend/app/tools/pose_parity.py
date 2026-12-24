@@ -3,13 +3,16 @@
     python -m app.tools.pose_parity --reference python.result.json --other android.json \\
         --dominant-foot right --out parity.json
 
-``--reference`` is a PoseMotionResult (its first clip), ``--other`` a PoseSequence, for example
-from the Android spike. Differences are measured against the reference, not against ground truth.
+``--reference`` and ``--other`` are each a PoseSequence (for example from the Android spike) or a
+PoseMotionResult, whose first clip is taken. Both are analysed here by the same Python motion
+engine, so the Android side only supplies the pose. Differences are measured against the reference,
+not against ground truth. Every frame is kept, including those without a pose.
 """
 
 import argparse
 import json
 import sys
+from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -18,8 +21,8 @@ from app.modules.analysis.result import PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import ClipMotion, Side
 from app.modules.motion.geometry import np, pixel_points
-from app.modules.pose.domain import PoseSequence
-from app.modules.pose.landmarks import INDEX
+from app.modules.pose.domain import PoseFrame, PoseSequence
+from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
 
 BODY = tuple(
     f"{side}_{joint}"
@@ -47,6 +50,65 @@ def _phases(motion: ClipMotion) -> dict[str, Any]:
     }
 
 
+def _side(sequence: PoseSequence, motion: ClipMotion) -> dict[str, Any]:
+    return {
+        "source": sequence.source,
+        "runtime": sequence.model.runtime,
+        "runtime_version": sequence.model.runtime_version,
+        "variant": sequence.model.variant,
+        "decoder": sequence.decoder.name,
+        "frames": len(sequence.frames),
+        "frame_status": dict(Counter(f.status for f in sequence.frames)),
+        "pose_ratio": sequence.coverage.pose_ratio,
+        "sampling": sequence.coverage.sampling,
+        "display": [sequence.display_width, sequence.display_height],
+        "rotation": sequence.decoder.rotation_degrees,
+        "duration_ms": sequence.duration_ms,
+        "kicking_side": motion.kicking_side.side,
+        "kicking_side_reason": motion.kicking_side.reason,
+        "contact": motion.contact.status,
+        "phases": _phases(motion),
+        "unknown_observations": dict(
+            Counter(o.uncertainty_reason for o in motion.observations if o.validity == "unknown")
+        ),
+    }
+
+
+def _unusable(frame: PoseFrame) -> set[int]:
+    return {index for indexes in (frame.unusable or {}).values() for index in indexes}
+
+
+def _boundaries(mine: ClipMotion, theirs: ClipMotion) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for a, b in zip(mine.phases, theirs.phases, strict=True):
+        start, end = a.start_pts_ms, a.end_pts_ms
+        other_start, other_end = b.start_pts_ms, b.end_pts_ms
+        if start is None or end is None or other_start is None or other_end is None:
+            both = a.status == b.status == "unknown"
+            result[a.phase_id] = "unknown_in_both" if both else "observed_in_one_only"
+        else:
+            result[a.phase_id] = {"start": abs(start - other_start), "end": abs(end - other_end)}
+    return result
+
+
+def _observations(mine: ClipMotion, theirs: ClipMotion) -> dict[str, Any]:
+    keyed = {(o.phase_id, o.metric_id, o.statistic): o for o in theirs.observations}
+    differences: list[float] = []
+    validity_differs: list[str] = []
+    for a in mine.observations:
+        b = keyed.get((a.phase_id, a.metric_id, a.statistic))
+        name = f"{a.phase_id or 'clip'}/{a.metric_id}"
+        if b is None or a.validity != b.validity:
+            validity_differs.append(name)
+        elif a.value is not None and b.value is not None:
+            differences.append(abs(a.value - b.value))
+    return {
+        "compared": len(mine.observations),
+        "validity_differs": validity_differs,
+        "value_difference_degrees": _spread(differences),
+    }
+
+
 def compare(
     reference: PoseSequence, other: PoseSequence, dominant_foot: Side | None
 ) -> dict[str, Any]:
@@ -67,16 +129,29 @@ def compare(
     finite = [t for t in torsos if np.isfinite(t)]
     torso = float(np.median(finite)) if finite else None
     offsets: list[float] = []
+    every_offset: list[float] = []
+    visibility: list[float] = []
+    presence: list[float] = []
+    usable_on_one_side = 0
     disagreeing_status = 0
+    body = {INDEX[name] for name in BODY}
     for i, j in pairs:
         a, b = reference.frames[i], other.frames[j]
         disagreeing_status += a.status != b.status
-        if torso is None or a.landmarks is None or b.landmarks is None:
+        if a.landmarks is None or b.landmarks is None:
             continue
-        for name in BODY:
-            delta = left[i, INDEX[name]] - right[j, INDEX[name]]
-            if np.isfinite(delta).all():
-                offsets.append(float(np.linalg.norm(delta)) / torso)
+        usable_on_one_side += len(_unusable(a) ^ _unusable(b))
+        for index in range(LANDMARK_COUNT):
+            for column, values in ((3, visibility), (4, presence)):
+                x, y = a.landmarks[index][column], b.landmarks[index][column]
+                if x is not None and y is not None:
+                    values.append(abs(x - y))
+            delta = left[i, index] - right[j, index]
+            if torso is not None and np.isfinite(delta).all():
+                distance = float(np.linalg.norm(delta)) / torso
+                every_offset.append(distance)
+                if index in body:
+                    offsets.append(distance)
     angles: dict[str, Any] = {}
     other_series = {s.metric_id: s.values for s in theirs.series}
     for series in mine.series:
@@ -91,36 +166,34 @@ def compare(
                 differences.append(abs(x - y))
         angles[series.metric_id] = {**_spread(differences), "null_on_one_side_only": only_one}
     return {
-        "reference": {
-            "source": reference.source,
-            "runtime": reference.model.runtime,
-            "variant": reference.model.variant,
-            "frames": len(reference.frames),
-            "pose_ratio": reference.coverage.pose_ratio,
-            "display": [reference.display_width, reference.display_height],
-            "rotation": reference.decoder.rotation_degrees,
-            "kicking_side": mine.kicking_side.side,
-            "phases": _phases(mine),
-        },
-        "other": {
-            "source": other.source,
-            "runtime": other.model.runtime,
-            "variant": other.model.variant,
-            "frames": len(other.frames),
-            "pose_ratio": other.coverage.pose_ratio,
-            "display": [other.display_width, other.display_height],
-            "rotation": other.decoder.rotation_degrees,
-            "kicking_side": theirs.kicking_side.side,
-            "phases": _phases(theirs),
-        },
+        "reference": _side(reference, mine),
+        "other": _side(other, theirs),
         "same_model_file": reference.model.sha256 == other.model.sha256,
+        "same_thresholds": reference.thresholds == other.thresholds,
+        "same_num_poses": reference.num_poses == other.num_poses,
         "frames_matched_by_source_pts": len(pairs),
         "all_source_pts_equal": [f.source_pts_ms for f in reference.frames]
         == [f.source_pts_ms for f in other.frames],
+        "all_relative_pts_equal": [f.pts_ms for f in reference.frames]
+        == [f.pts_ms for f in other.frames],
         "frames_with_different_status": disagreeing_status,
         "joint_offset_in_torso_lengths": _spread(offsets),
+        "landmark_offset_in_torso_lengths": _spread(every_offset),
+        "visibility_difference": _spread(visibility),
+        "presence_difference": _spread(presence),
+        "landmarks_usable_on_one_side_only": usable_on_one_side,
         "angle_difference_degrees": angles,
+        "observations": _observations(mine, theirs),
+        "phase_boundary_difference_ms": _boundaries(mine, theirs),
     }
+
+
+def _sequence(path: Path) -> PoseSequence:
+    """A PoseSequence, or the first clip of a PoseMotionResult."""
+    data = json.loads(path.read_bytes())
+    if "clips" in data:
+        return PoseMotionResult.model_validate(data).clips[0].pose
+    return PoseSequence.model_validate(data)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -132,13 +205,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--dominant-foot", choices=["left", "right", "unknown"], default="unknown")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    result = PoseMotionResult.model_validate_json(args.reference.read_bytes())
-    other = PoseSequence.model_validate_json(args.other.read_bytes())
     foot = None if args.dominant_foot == "unknown" else args.dominant_foot
-    report = compare(result.clips[0].pose, other, foot)
+    report = compare(_sequence(args.reference), _sequence(args.other), foot)
     text = json.dumps(report, indent=2)
     if args.out:
-        args.out.write_text(text, encoding="utf-8")
+        args.out.write_text(text + "\n", encoding="utf-8", newline="\n")
     print(text)
     return 0
 
