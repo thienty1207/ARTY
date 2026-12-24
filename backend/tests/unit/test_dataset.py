@@ -1,6 +1,7 @@
 """The evaluation dataset: what it may claim as ground truth, and the committed manifest."""
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -11,9 +12,12 @@ from pydantic import ValidationError
 
 from tests.support import dataset_build
 
-ROOT = Path(__file__).resolve().parents[3]
-FOLDER = ROOT / "tests" / "fixtures" / "football"
-SOURCES = ROOT / "tests" / "fixtures" / "pose" / "sources.json"
+# The test stack mounts tests/fixtures at /fixtures (compose.test.yaml).
+FIXTURES = Path(
+    os.environ.get("ARTY_FIXTURES", str(Path(__file__).resolve().parents[3] / "tests" / "fixtures"))
+)
+FOLDER = FIXTURES / "football"
+SOURCES = FIXTURES / "pose" / "sources.json"
 
 
 def _committed() -> Dataset:

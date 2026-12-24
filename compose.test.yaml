@@ -63,8 +63,10 @@ services:
       ARTY_REDIS_URL: redis://:${ARTY_SANDBOX_TOKEN:-unset}@test-redis:6379/0
       ARTY_CELERY_QUEUE: arty-test
       ARTY_OPENAPI_CONTRACT: /contract/openapi.json
+      ARTY_FIXTURES: /fixtures
     volumes:
       - ./tests/contract:/contract:ro
+      - ./tests/fixtures:/fixtures:ro # manifests and source lists; videos are generated, not committed
     depends_on:
       test-db: { condition: service_healthy }
       test-redis: { condition: service_healthy }

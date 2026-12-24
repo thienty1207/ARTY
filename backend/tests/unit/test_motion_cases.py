@@ -2,6 +2,7 @@
 the Dart engine runs the same file (frontend/test/motion/motion_parity_test.dart)."""
 
 import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,14 @@ from app.modules.pose.ports import InputError
 
 from tests.support import motion_cases
 
-PATH = Path(__file__).resolve().parents[3] / "tests" / "contract" / "motion_cases.v1.json.gz"
+# The same place as the other contracts: the test stack mounts tests/contract at /contract.
+CONTRACT_DIR = Path(
+    os.environ.get(
+        "ARTY_OPENAPI_CONTRACT",
+        str(Path(__file__).resolve().parents[3] / "tests" / "contract" / "openapi.json"),
+    )
+).parent
+PATH = CONTRACT_DIR / "motion_cases.v1.json.gz"
 DOCUMENT = motion_cases.read(PATH)
 CASES = DOCUMENT["cases"]
 
