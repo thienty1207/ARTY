@@ -88,29 +88,32 @@ void main() {
     await job.exited;
   });
 
+  // Compared with the same three clips run to the end in an isolate (copying included), so that
+  // the check holds on a slow or busy machine.
   test('cancel interrupts a long computation in the isolate', () async {
     final long = PoseSequence.fromJson(
       kickClip(session['personal'], seconds: 600, fps: 30),
     );
-    final direct = Stopwatch()..start();
-    analyzeClip(long, dominantFoot: Side.right);
-    direct.stop();
-    final job = await startMotionAnalysis([
-      ClipRequest(long, dominantFoot: Side.right),
-      ClipRequest(long, dominantFoot: Side.right),
-      ClipRequest(long, dominantFoot: Side.right),
-    ]);
+    final requests = [
+      for (var i = 0; i < 3; i++) ClipRequest(long, dominantFoot: Side.right),
+    ];
+    final whole = Stopwatch()..start();
+    final complete = await startMotionAnalysis(requests);
+    expect(await complete.result, hasLength(3));
+    await complete.exited;
+    whole.stop();
+    final job = await startMotionAnalysis(requests);
     await Future<void>.delayed(const Duration(milliseconds: 50));
     final waited = Stopwatch()..start();
     job.cancel();
     await expectLater(job.result, throwsA(isA<MotionCancelled>()));
-    await job.exited.timeout(const Duration(seconds: 10));
+    await job.exited.timeout(const Duration(seconds: 30));
     waited.stop();
-    // Three clips would take about three times the direct run; the kill must not wait for them.
+    // A kill that waited for the computation would take about as long as the whole run.
     expect(
       waited.elapsed,
-      lessThan(direct.elapsed * 2),
-      reason: 'direct ${direct.elapsed}, after cancel ${waited.elapsed}',
+      lessThan(whole.elapsed ~/ 2),
+      reason: 'whole run ${whole.elapsed}, after cancel ${waited.elapsed}',
     );
     final again = await startMotionAnalysis([
       ClipRequest(personal, dominantFoot: Side.right),
