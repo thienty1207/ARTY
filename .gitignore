@@ -5,6 +5,9 @@
 *.pem
 *.key
 
+# Claude Code: personal settings stay on this machine; agents, hooks and settings.json are shared
+.claude/settings.local.json
+
 # OS / editor
 .DS_Store
 Thumbs.db

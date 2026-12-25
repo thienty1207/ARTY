@@ -1,0 +1,198 @@
+// Rules behind arty-guard.mjs. They catch mistakes; they are not a security boundary, because a command can always
+// be spelled in a way they do not recognise. They only allow or refuse and never rewrite a call.
+//   - Only the six ARTY specialists can be started.
+//   - A specialist edits files inside its own folders and leaves Git, GitHub and data volumes alone.
+//   - PostgreSQL goes through the backend engineer, without prompts; schema changes go through Alembic.
+//   - Graphify is asked about this repository only.
+// The orchestrator's own commands and edits are not checked. Tests: tests/harness/claude_agents.test.mjs
+import { realpathSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
+
+export const REPOSITORY = 'thienty1207/ARTY';
+const BACKEND = 'arty-backend-engineer';
+const AI_MODULES = ['backend/app/modules/pose/**', 'backend/app/modules/motion/**', 'backend/app/modules/analysis/**'];
+const DART_MOTION = ['frontend/lib/features/motion/**', 'frontend/android/pose_spike/**'];
+
+// The widest set of files each specialist may edit; the work packet names the actual files inside it. Each
+// agent file shows its own list to the model, and the test keeps the two equal.
+export const ZONES = {
+  'arty-mobile-engineer': { own: ['frontend/**', 'tests/evidence/**'], except: DART_MOTION },
+  'arty-ai-vision-engineer': {
+    own: [
+      ...AI_MODULES, 'backend/app/tools/**', 'backend/tests/**',
+      ...DART_MOTION, 'frontend/test/motion/**', 'frontend/tool/motion_*', 'frontend/integration_test/motion_*',
+      'tests/contract/**', 'tests/fixtures/**', 'tests/evidence/**', 'scripts/prepare_*', 'scripts/smoke_pose_inference.py',
+    ],
+    except: [],
+  },
+  [BACKEND]: { own: ['backend/**', 'tests/contract/**', 'tests/evidence/**'], except: AI_MODULES },
+  'arty-qa-engineer': {
+    own: [
+      'tests/**', 'backend/tests/**', 'frontend/test/**', 'frontend/integration_test/**', 'frontend/test_driver/**',
+      'scripts/spike_bench.py',
+    ],
+    except: ['tests/harness/claude_agents.test.mjs'],
+  },
+  'arty-security-engineer': { own: [], except: [] },
+  'arty-devops-engineer': {
+    own: [
+      '.github/**', 'compose.yaml', 'compose.test.yaml', '.env.example', '.gitattributes', '.gitignore', 'scripts/**',
+      'backend/Dockerfile', 'backend/.dockerignore', 'backend/pyproject.toml', 'backend/uv.lock',
+      'frontend/android/**/*.gradle.kts', 'frontend/android/gradle.properties', 'frontend/android/gradle/**',
+      'tests/evidence/**',
+    ],
+    except: [],
+  },
+};
+
+const toRegExp = (glob) => new RegExp(`^${glob
+  .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+  .replace(/\*\*\/|\*\*|\*/g, (m) => (m === '**/' ? '(?:.*/)?' : m === '**' ? '.*' : '[^/]*'))}$`, 'i');
+const matches = (path, globs) => globs.some((glob) => toRegExp(glob).test(path));
+const inside = (path, dir) => {
+  const rel = relative(dir, path);
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+};
+
+/** The path with links and short names resolved; the part that does not exist yet stays as written. */
+function real(path) {
+  for (let dir = path, rest = []; ; rest = [basename(dir), ...rest], dir = dirname(dir)) {
+    try {
+      return join(realpathSync.native(dir), ...rest);
+    } catch {
+      if (dirname(dir) === dir) return path;
+    }
+  }
+}
+
+/** Inside the repository: the agent's own folders. Outside it: temporary folders only. */
+export function mayEdit(agent, file, { root, cwd = root, temp = [] }) {
+  const path = real(resolve(cwd, file));
+  const base = real(resolve(root));
+  if (!inside(path, base)) return temp.some((dir) => dir && inside(path, real(resolve(dir))));
+  const zone = Object.hasOwn(ZONES, agent) ? ZONES[agent] : { own: [], except: [] };
+  const rel = relative(base, path).replaceAll('\\', '/');
+  return matches(rel, zone.own) && !matches(rel, zone.except);
+}
+
+const GIT_READ = new Set(['status', 'diff', 'log', 'show', 'rev-parse', 'rev-list', 'ls-files', 'ls-tree', 'ls-remote', 'blame',
+  'grep', 'cat-file', 'describe', 'merge-base', 'shortlog', 'check-ignore', 'check-attr', 'name-rev', 'for-each-ref', 'show-ref',
+  'diff-tree', 'diff-index', 'diff-files', 'count-objects', 'version', 'help', '--version', '--help']);
+// Commands that read or write depending on their arguments: the first one must ask, and none may change anything.
+const GIT_READ_FORMS = {
+  branch: /^(--show-current|-a|-r|-v|-vv|--list|--contains|--merged|--no-merged)?$/,
+  stash: /^(list|show)$/, remote: /^(-v|show|get-url)?$/, tag: /^(-l|--list|--contains)?$/,
+  config: /^(--get\S*|--list|-l|get|list)$/, worktree: /^list$/, submodule: /^status$/, reflog: /^(show)?$/,
+};
+const GIT_CHANGE = /^(-[a-z]*[dDmMcCfu]|--(delete|move|copy|force|edit|unset|add|set-upstream|unset-upstream|replace-all).*|add|remove|rm|rename|set-url|set-head|set-branches|prune|update)$/;
+const GIT_VALUE_OPTIONS = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env']);
+const GH_READ = /^(run (list|view|watch|download)|pr (list|view|diff|checks|status)|issue (list|view|status)|repo (view|list)|release (list|view|download)|workflow (list|view)|cache list|search \S+|auth status|status|help|version|--version|--help)\b/;
+
+function git(rest) {
+  let i = 0;
+  while (rest[i]?.startsWith('-') && !GIT_READ.has(rest[i])) i += GIT_VALUE_OPTIONS.has(rest[i]) ? 2 : 1;
+  const [sub = '', ...args] = rest.slice(i);
+  if (sub === '' || GIT_READ.has(sub)) return null;
+  if (Object.hasOwn(GIT_READ_FORMS, sub) && GIT_READ_FORMS[sub].test(args[0] ?? '') && !args.some((arg) => GIT_CHANGE.test(arg))) return null;
+  return `"git ${sub}" changes the repository or a remote.`;
+}
+
+function gh(rest) {
+  const line = rest.join(' ');
+  if (rest[0] === 'auth' && /\s(-t|--show-token)\b/.test(line)) return 'This prints the GitHub token.';
+  if (rest[0] !== 'api') return line === '' || GH_READ.test(line) ? null : `"gh ${rest.slice(0, 2).join(' ')}" can change GitHub.`;
+  const methods = [...line.matchAll(/\s(?:-X|--method)[\s=]?(\w+)/gi)].map((match) => match[1].toUpperCase());
+  const body = rest.some((word) => /^(-f|-F|--field|--raw-field|--input)/.test(word));
+  const reads = methods.length ? methods.every((method) => method === 'GET') : !body;
+  return reads ? null : '"gh api" with a method or a body can change GitHub.';
+}
+
+function docker(rest) {
+  const line = rest.join(' ');
+  const project = line.match(/(?:^|\s)(?:-p|--project-name)[\s=](\S+)/)?.[1] ?? 'arty';
+  if (project === 'arty' && /\bdown\b.*\s(-v|--volumes)\b/.test(line)) return '"down -v" deletes the project\'s data volumes.';
+  if (/^volume (rm|remove)\b/.test(line)) {
+    const names = rest.slice(2).filter((word) => !word.startsWith('-'));
+    if (names.length === 0 || names.some((name) => !/^[\w.-]+$/.test(name) || name.startsWith('arty_'))) {
+      return 'Remove volumes by their literal name, and never the arty_ ones: they hold the owner\'s data.';
+    }
+  }
+  if (/^volume prune\b.*\s(-a|--all)\b/.test(line) || /^system prune\b.*--volumes\b/.test(line)) return 'This deletes named data volumes.';
+  if (/\bconfig\b/.test(line) && /^(compose\b|-)/.test(line) && !/\s(-q|--quiet|--services|--images|--volumes|--profiles|--hash\S*|--no-interpolate)\b/.test(line)) {
+    return '"compose config" prints passwords; add --quiet or --no-interpolate.';
+  }
+  return null;
+}
+
+const otherAgent = (rest) => (/^(--version|-v|--help|-h|plugin (list|validate)|mcp (list|get))\b/.test(rest.join(' ')) ? null
+  : 'This starts another agent session without your limits.');
+const CHECKS = { git, gh, docker, 'docker-compose': (rest) => docker(['compose', ...rest]), claude: otherAgent, codex: otherAgent };
+const NESTED_SHELL = /\b(?:ba|z|da)?sh(?:\.exe)?\s+(?:-\S+\s+)*-\w*c\b|\b(?:powershell|pwsh)(?:\.exe)?\s.*-c\w*\b|\bcmd(?:\.exe)?\s+\/c\b|\b(?:eval|iex|Invoke-Expression)\b/i;
+const BEFORE_COMMAND = /^(?:rtk|bypass|proxy|sudo|time|timeout|exec|command|nohup|env|xargs|uv|run|npx|then|do|else|if|while|until|!|start|start-process|\d+[smh]?|-.*|=|\$[\w:]+|\w+=.*)$/i;
+
+/** Why a shell command is not for a specialist, or null. Quoted text does not count, except inside `bash -c "..."`. */
+export function commandProblem(command, tool = 'Bash') {
+  let text = command
+    .replace(/(["'])[^"'\n]*[\\/](git|gh|docker|claude|codex)(?:\.exe)?\1/gi, ' $2 ') // "C:/Program Files/Git/cmd/git.exe"
+    .replace(/(["'])([^"'\s]+)\1/g, '$2'); // "git" push, volume rm "arty_db-data"
+  const nested = NESTED_SHELL.test(text);
+  if (nested) text = text.replace(/["']/g, ' ');
+  else text = text.replace(tool === 'PowerShell' ? /'[^']*'|"(?:`[\s\S]|[^"`])*"/g : /'[^']*'|"(?:\\[\s\S]|[^"\\])*"/g, ' QUOTED ');
+  for (const part of text.split(/\r?\n|[;|&(){}]/)) {
+    const words = part.trim().split(/\s+/).filter(Boolean);
+    let first = 0;
+    while (first < words.length && BEFORE_COMMAND.test(words[first])) first += 1;
+    for (let i = nested ? 0 : first; i < (nested ? words.length : first + 1); i += 1) {
+      const name = (words[i] ?? '').toLowerCase().replace(/^.*[\\/]/, '').replace(/\.exe$/, '');
+      const problem = Object.hasOwn(CHECKS, name) ? CHECKS[name](words.slice(i + 1)) : null;
+      if (problem) return problem;
+    }
+  }
+  return null;
+}
+
+const SCHEMA_CHANGE = /\b(?:create|alter|drop)\s+(?:or\s+replace\s+)?(?:(?:unlogged|foreign|unique|materialized|event|constraint)\s+)?(?:table|schema|index|view|sequence|type|domain|function|procedure|trigger|extension|role|user|database|policy|rule|publication|subscription|server|aggregate|operator|cast|collation|tablespace|system|statistics|default|language|owned)\b|\b(?:truncate|grant|revoke|reassign\s+owned)\b|^\s*select\b[\s\S]*\binto\b/i;
+const onScratchTables = (statement) => (/^\s*drop\b/i.test(statement) ? statement.split(',') : [statement])
+  .every((part) => /\bmcp_probe_\w+/i.test(part));
+
+/** Why a statement does not belong in the MCP connection, or null. Temporary and mcp_probe_* tables are fine. */
+export function sqlProblem(sql) {
+  const plain = sql.replace(/'(?:''|[^'])*'|--[^\n]*|\/\*[\s\S]*?\*\//g, (match) => (match[0] === "'" ? "''" : ' '));
+  const text = /\bdo\b|\bexecute\b/i.test(plain) ? sql : plain; // SQL that runs a string
+  const bad = text.split(';').find((statement) => SCHEMA_CHANGE.test(statement) && !onScratchTables(statement));
+  return bad ? `"${bad.trim().split(/\s+/).slice(0, 3).join(' ')}" changes the schema or its permissions.` : null;
+}
+
+/** The reason to refuse a tool call, or null to let it through. */
+export function decide(input, options) {
+  const { tool_name: tool = '', tool_input: args = {}, agent_type: agent = '' } = input;
+  const isSpecialist = Boolean(input.agent_id);
+
+  if (tool === 'Agent' || tool === 'Task') {
+    if (isSpecialist) return 'Only the orchestrator starts agents. Finish your packet and name the follow-up under "Next action".';
+    if (Object.hasOwn(ZONES, args.subagent_type ?? '')) return null;
+    return `ARTY has six specialists: ${Object.keys(ZONES).join(', ')}. Pick the one that owns the work, or do it yourself.`;
+  }
+  if (tool.startsWith('mcp__postgres-arty-dev__')) {
+    if (agent && agent !== BACKEND) return `The development database belongs to ${BACKEND}. Hand the question over.`;
+    const problem = sqlProblem(String(args.sql ?? args.query ?? ''));
+    return problem && `${problem} Write an Alembic migration instead. Scratch tables named mcp_probe_<hex> are allowed; drop them afterwards.`;
+  }
+  if (/^mcp__.*graphify__/i.test(tool)) {
+    const repo = args.repository_id;
+    if (!repo || new RegExp(`(^|[/:])${REPOSITORY}(\\.git)?$|^ARTY$`, 'i').test(repo)) return null;
+    return `Pass repository_id "${REPOSITORY}": other repositories are out of scope here.`;
+  }
+  if (!isSpecialist) return null;
+
+  if (tool === 'Bash' || tool === 'PowerShell' || tool === 'Monitor') {
+    const problem = commandProblem(String(args.command ?? ''), tool);
+    return problem && `${problem} The orchestrator owns Git, GitHub, agents and data volumes: leave your files changed and say what you need in the handoff.`;
+  }
+  if (tool === 'Edit' || tool === 'Write' || tool === 'NotebookEdit') {
+    const file = String(args.file_path ?? args.notebook_path ?? '');
+    if (mayEdit(agent, file, options)) return null;
+    return `${file} is outside the files ${agent || 'this agent'} may change. Describe the change in the handoff so the orchestrator can route it.`;
+  }
+  return null;
+}
