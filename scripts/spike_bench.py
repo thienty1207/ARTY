@@ -15,12 +15,16 @@ and clip checksums, converters, models, clips with the outcome expected for each
 ``--hevc-main10`` clip is expected to be refused as decode_unsupported, because the spike reads
 8-bit pictures only, whatever the device can decode), pairs and rounds. The check then fails on an
 invalid plan, on anything missing, repeated, unexpected, mixed from another run or not a finite
-measurement, and on a pose file that is not a whole PoseSequence of the frames the run timed.
+measurement, and on a pose file that is not a whole PoseSequence of the frames the run timed or
+that its readers would refuse as contradicting itself (the codes of the SPEC-003 contracts README,
+in the problem line). The runs of one clip and model are one measurement: their pose files must
+agree on the model, the settings, the decoder, the picture sizes and the frame times.
 
 A plan is "arty.spike_bench.plan/2": every successful single run in bench.json carries
 "pose": {"file", "sha256", "frames"}, so the report with the session, round and converter vouches
-for the exact bytes of its pose file. A plan/1 folder (Prompt 13) gets every other check, but
-without that link it can at best be UNVERIFIED, as can folders without a plan (before Prompt 13).
+for the exact bytes of its pose file, and states its "coverage". A plan/1 folder (Prompt 13) gets
+every other check, but without that link it can at best be UNVERIFIED, as can folders without a
+plan (before Prompt 13).
 
 Exit codes: 0 verified complete; 1 problems found; 2 the run could not start; 3 no problem found
 but not enough to verify against (UNVERIFIED, with the reason).
@@ -128,6 +132,8 @@ POSE_OBJECTS: dict[str, dict[str, tuple[type, ...]]] = {
         "pose_ratio": _FLOAT,
     },
 }
+# Rows are written with 5 decimals, but the thresholds are compared before rounding (domain.py).
+ROUNDING = 5e-6 + 1e-9
 OUTPUTS = ("verdict.json", "summary.json", "runs.json", "summary.csv")
 
 
@@ -558,11 +564,15 @@ def _coverage_problems(declared: Any, statuses: list[str]) -> list[str]:
         for key, want in counted.items()
         if declared.get(key) != want
     ]
-    ratio, exact = declared.get("pose_ratio"), counted["frames_with_one_pose"] / len(statuses)
+    exact = counted["frames_with_one_pose"] / len(statuses)
+    return found + _ratio_problems(declared.get("pose_ratio"), exact)
+
+
+def _ratio_problems(ratio: Any, exact: float) -> list[str]:
     # Producers may round a tie either way (Android half up, Python half to even).
     if not _finite(ratio) or abs(ratio - exact) > 5e-5 + 1e-9:
-        found.append(f"coverage pose_ratio is {ratio!r}, the frames show {exact:.4f}")
-    return found
+        return [f"coverage pose_ratio is {ratio!r}, the frames show {exact:.4f}"]
+    return []
 
 
 def _shape_problems(value: dict[str, Any], fields: dict, prefix: str = "") -> list[str]:
@@ -577,12 +587,142 @@ def _shape_problems(value: dict[str, Any], fields: dict, prefix: str = "") -> li
     return found
 
 
+def _unreadable_values(document: Any) -> list[str]:
+    """Numbers and texts that a reader cannot hold: Dart has 64 bits, UTF-8 no half characters."""
+    pending: list[tuple[str, Any]] = [("", document)]
+    while pending:
+        where, value = pending.pop()
+        if isinstance(value, dict):
+            pending += [(f"{where}.{key}", item) for key, item in value.items()]
+        elif isinstance(value, list):
+            pending += [(f"{where}.{number}", item) for number, item in enumerate(value)]
+        elif _integer(value) and not -(2**63) <= value < 2**63:
+            return [f"invalid_integer: {where[1:]} is not a 64-bit integer"]
+        elif isinstance(value, str) and any("\ud800" <= c <= "\udfff" for c in value):
+            return [f"invalid_text: {where[1:]} holds half a character"]
+    return []
+
+
+def _setting_problems(pose: dict[str, Any]) -> list[str]:
+    """Sizes and settings no extraction can have (the shape of ``pose`` is already checked)."""
+    decoder, thresholds = pose["decoder"], pose["thresholds"]
+    found = [
+        f"invalid_dimensions: {name} is {value}"
+        for name, value in (
+            ("display_width", pose["display_width"]),
+            ("display_height", pose["display_height"]),
+            ("decoder.coded_width", decoder["coded_width"]),
+            ("decoder.coded_height", decoder["coded_height"]),
+        )
+        if value <= 0
+    ]
+    found += [
+        f"invalid_thresholds: thresholds.{name} is {thresholds[name]}"
+        for name in ("min_visibility", "min_presence")
+        if not 0 <= thresholds[name] <= 1
+    ]
+    if thresholds["edge_margin"] < 0:
+        found.append(f"invalid_thresholds: thresholds.edge_margin is {thresholds['edge_margin']}")
+    if pose["num_poses"] < 1:
+        found.append(f"invalid_num_poses: num_poses is {pose['num_poses']}")
+    if not pose["clip_id"]:
+        found.append("invalid_clip_id: clip_id is empty")
+    if (sampling := pose["coverage"]["sampling"]) != "all_frames":
+        found.append(f"invalid_sampling: coverage.sampling is {sampling!r}")
+    return found
+
+
+def _reason_fits(flag: str | None, row: list[Any], thresholds: dict[str, Any]) -> bool:
+    """Whether the extractor, which compares before rounding, could have flagged ``row`` so."""
+    if any(value is None for value in row):
+        return flag is None or flag == "non_finite"
+    x, y, _, visibility, presence = row
+    beyond_limit = (
+        ("low_presence", thresholds["min_presence"] - presence),
+        ("low_visibility", thresholds["min_visibility"] - visibility),
+        ("out_of_frame", max(-x, x - 1, -y, y - 1) - thresholds["edge_margin"]),
+    )
+    for reason, beyond in beyond_limit:
+        if flag == reason:
+            return beyond >= -ROUNDING
+        if beyond > ROUNDING:  # this reason comes first and is certain
+            return False
+    return flag is None
+
+
+def _landmark_problem(frame: dict[str, Any], thresholds: dict[str, Any]) -> str | None:
+    rows = frame.get("landmarks") or []
+    for landmark, row in enumerate(rows):
+        if any(value is not None and not 0 <= value <= 1 for value in row[3:]):
+            return f"invalid_confidence: visibility or presence of landmark {landmark}"
+    flags: dict[int, str] = {}
+    for reason, indexes in (frame.get("unusable") or {}).items():
+        for landmark in indexes:
+            if not 0 <= landmark < 33 or landmark in flags:
+                return f"invalid_unusable: unusable lists landmark {landmark}"
+            flags[landmark] = reason
+    for landmark, row in enumerate(rows):
+        if not _reason_fits(flags.get(landmark), row, thresholds):
+            return f"unusable_mismatch: unusable of landmark {landmark}"
+    return None
+
+
+def _time_fits(frame: dict[str, Any], start: int | None, previous: int | None) -> bool:
+    """``previous`` is the last analysed time before this frame."""
+    source, status = frame["source_pts_ms"], frame["status"]
+    if source is None or start is None:
+        return source is None and status == "no_timestamp"
+    elapsed = source - start
+    if status == "bad_timestamp":
+        return elapsed < 0 or (previous is not None and elapsed <= previous)
+    return status != "no_timestamp" and frame["pts_ms"] == elapsed
+
+
+def _contradictions(pose: dict[str, Any]) -> list[str]:
+    """What the frames say against the rest of the document; the first frame at fault only."""
+    frames, num_poses = pose["frames"], pose["num_poses"]
+    start = next((f["source_pts_ms"] for f in frames if f["source_pts_ms"] is not None), None)
+    found = []
+    if pose["start_source_pts_ms"] != start:
+        found.append(
+            f"source_time_mismatch: start_source_pts_ms is {pose['start_source_pts_ms']}, "
+            f"the first time is {start}"
+        )
+    previous = None
+    for position, frame in enumerate(frames):
+        status, count = frame["status"], frame["poses_detected"]
+        if status == "multiple_people":
+            counted = count is not None and 2 <= count <= num_poses
+        else:
+            counted = count == {"pose": 1, "no_pose": 0}.get(status)
+        problem = None
+        if not _time_fits(frame, start, previous):
+            problem = "source_time_mismatch: source_pts_ms does not give pts_ms and status"
+        elif not counted:
+            problem = f"pose_count_mismatch: poses_detected is {count} on a {status} frame"
+        else:
+            problem = _landmark_problem(frame, pose["thresholds"])
+        if problem:
+            return [*found, f"frame {position}: {problem}"]
+        if frame["pts_ms"] is not None:
+            previous = frame["pts_ms"]
+    return found
+
+
 def pose_problems(pose: dict[str, Any], model: str, clip: str) -> list[str]:
     """Where a pose file departs from the PoseSequence v1 the spike writes for this run."""
     found = _shape_problems(pose, POSE_FIELDS)
     for name, fields in POSE_OBJECTS.items():
         if isinstance(pose.get(name), dict):
             found += _shape_problems(pose[name], fields, f"{name}.")
+    # Only values of the right type can be compared with one another.
+    typed = not found
+    unreadable = _unreadable_values(pose)
+    found += unreadable
+    if typed:
+        found += _setting_problems(pose)
+    # A number past 64 bits cannot be compared with a float either.
+    typed = typed and not unreadable
     for key, want in (POSE_IS | {"clip_id": Path(clip).stem}).items():
         value = pose.get(key)
         if type(value) is not type(want) or value != want:
@@ -600,6 +740,8 @@ def pose_problems(pose: dict[str, Any], model: str, clip: str) -> list[str]:
     for position, frame in enumerate(frames):
         if problem := _frame_problem(frame, position):
             return [*found, f"frame {position}: {problem}"]
+    if typed:
+        found += _contradictions(pose)
     times = [frame["pts_ms"] for frame in frames if frame["status"] in ANALYSED]
     if times and (times[0] != 0 or any(b <= a for a, b in pairwise(times))):
         found.append("times of analysed frames must start at 0 and increase")
@@ -607,6 +749,43 @@ def pose_problems(pose: dict[str, Any], model: str, clip: str) -> list[str]:
     if not _integer(duration) or duration != last:
         found.append(f"duration_ms is {duration!r}, the frames end at {last}")
     return found + _coverage_problems(pose.get("coverage"), [f["status"] for f in frames])
+
+
+def _report_coverage_problems(coverage: dict[str, Any]) -> list[str]:
+    """A cold or pair run has no pose file: its coverage must at least add up in itself."""
+    if found := _shape_problems(coverage, POSE_OBJECTS["coverage"], "coverage "):
+        return found
+    counts = {key: value for key, value in coverage.items() if key.startswith("frames_")}
+    one, none = counts["frames_with_one_pose"], counts["frames_no_pose"]
+    analysed, decoded = counts["frames_analyzed"], counts["frames_decoded"]
+    if (
+        min(counts.values()) < 0
+        or analysed != one + none + counts["frames_multiple_people"]
+        or decoded != analysed + counts["frames_without_usable_timestamp"]
+    ):
+        return ["coverage counts do not add up"]
+    if coverage["sampling"] != "all_frames":
+        return [f"coverage sampling is {coverage['sampling']!r}"]
+    return _ratio_problems(coverage["pose_ratio"], one / decoded)
+
+
+def _measurement(pose: dict[str, Any]) -> dict[str, Any]:
+    """What every run of one clip and model has in common, whatever it saw in the pictures."""
+    return {
+        "model": pose["model"],
+        "thresholds": pose["thresholds"],
+        "num_poses": pose["num_poses"],
+        "display size": {key: pose[key] for key in ("display_width", "display_height")},
+        "decoder": pose["decoder"],
+        "frame times": [(f["source_pts_ms"], f["pts_ms"]) for f in pose["frames"]],
+    }
+
+
+def _differing(one: Any, other: Any) -> str:
+    """The fields of two objects that differ, to be named in a problem line."""
+    if not isinstance(one, dict):
+        return ""
+    return f" ({', '.join(sorted(k for k in one | other if one.get(k) != other.get(k)))})"
 
 
 def _timing_problems(entry: dict[str, Any], converter: str, label: str | None) -> list[str]:
@@ -647,6 +826,8 @@ class Check:
         self.records: list[dict[str, Any]] = []
         self.frames: dict[str, set[int]] = defaultdict(set)
         self.poses: dict[tuple[str, str, str], dict[str, int]] = defaultdict(dict)
+        # (model, clip) -> the pose files that hold up, each with what it says was measured
+        self.measured: dict[tuple[str, str], list[tuple[str, dict[str, Any]]]] = defaultdict(list)
         self.seen_keys: dict[str, set[tuple[str, str, str]]] = {}
 
     def run(self) -> None:
@@ -797,14 +978,7 @@ class Check:
                 values["wall_ms"] = wall
                 values["frames"] = timings["frames"]
                 self.frames[clip].add(timings["frames"])
-                coverage = entry.get("coverage", {"frames_decoded": timings["frames"]})
-                if not (
-                    isinstance(coverage, dict)
-                    and coverage.get("frames_decoded") == timings["frames"]
-                ):
-                    self.problems.append(
-                        f"{where}: the coverage in the report is not of its frames"
-                    )
+                if not self._coverage(where, entry):
                     return
                 if kind == "single" and not self._pose(folder, name, converter, key, entry):
                     return
@@ -813,6 +987,25 @@ class Check:
             {"converter": converter, "round": number, "kind": kind, "model": model, "clip": clip,
              "outcome": outcome, **values}
         )  # fmt: skip
+
+    def _coverage(self, where: str, entry: dict[str, Any]) -> bool:
+        """The coverage a successful run states; sessions saved before plan/2 may state none."""
+        stated = self.plan is not None and self.plan["schema"] == PLAN_SCHEMA
+        if "coverage" not in entry:
+            if stated:
+                self.problems.append(f"{where}: no coverage")
+            return not stated
+        coverage = entry["coverage"]
+        if not (
+            isinstance(coverage, dict)
+            and coverage.get("frames_decoded") == entry["timings"]["frames"]
+        ):
+            self.problems.append(f"{where}: the coverage in the report is not of its frames")
+            return False
+        # A single run's coverage is compared with its pose file instead (_pose).
+        found = _report_coverage_problems(coverage) if stated and entry["kind"] != "single" else []
+        self.problems.extend(f"{where}: {p}" for p in found)
+        return not found
 
     def _pair_problem(
         self,
@@ -858,9 +1051,14 @@ class Check:
         timed = entry["timings"]["frames"]
         if count and count != timed:
             found.append(f"{count} frames, the run timed {timed}")
-        if "coverage" in entry and entry["coverage"] != pose.get("coverage"):
+        stated = self.plan is not None and self.plan["schema"] == PLAN_SCHEMA
+        if "coverage" in entry and (
+            entry["coverage"] != pose.get("coverage")
+            # Equality alone takes true for 1.
+            or (stated and _shape_problems(entry["coverage"], POSE_OBJECTS["coverage"], ""))
+        ):
             found.append("the coverage in the report is not that of this file")
-        if self.plan is not None and self.plan["schema"] == PLAN_SCHEMA:
+        if stated:
             link = entry.get("pose")
             if not isinstance(link, dict):
                 found.append("no pose link in bench.json")
@@ -877,6 +1075,7 @@ class Check:
             return False
         digest = _sha256(json.dumps(frames, sort_keys=True).encode())
         self.poses[converter, model, clip][digest] = count
+        self.measured[model, clip].append((where, _measurement(pose)))
         return True
 
     def _across(self) -> None:
@@ -886,6 +1085,16 @@ class Check:
         for (converter, model, clip), digests in sorted(self.poses.items()):
             if len(digests) > 1:
                 self.problems.append(f"{converter} {model} {clip}: the pose differs between rounds")
+        for (model, clip), files in sorted(self.measured.items()):
+            first_file, first = files[0]
+            for aspect, value in first.items():
+                for where, said in files[1:]:
+                    if said[aspect] != value:
+                        self.problems.append(
+                            f"{model} {clip}: {aspect} differs{_differing(value, said[aspect])} "
+                            f"between {first_file} and {where}"
+                        )
+                        break
         if self.plan is None and self.seen_keys:
             every = set().union(*self.seen_keys.values())
             for name, keys in sorted(self.seen_keys.items()):

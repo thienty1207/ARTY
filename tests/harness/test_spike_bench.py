@@ -7,6 +7,7 @@ import argparse
 import contextlib
 import copy
 import csv
+import gzip
 import hashlib
 import importlib.util
 import io
@@ -248,6 +249,7 @@ def write_session(out: Path, plan: dict, frames: dict[str, int] | None = None) -
                 count = (frames or {}).get(run["clip"], 97)
                 if "timings" in run:
                     run["timings"]["frames"] = count
+                    run["coverage"] = pose_of(run["model"], run["clip"], count)["coverage"]
                 if run["kind"] == "single" and run["outcome"] == "ok":
                     name = f"{run['model']}__{Path(run['clip']).stem}.json"
                     data = json.dumps(pose_of(run["model"], run["clip"], count)).encode()
@@ -315,15 +317,24 @@ class Session(Base):
         return next(r for r in data["runs"] if (r["kind"], r["model"], r["clip"]) == key)
 
     def rewrite_pose(self, name: str, edit, model: str = "lite", clip: str = CLIP) -> None:
-        """Change a pose file and its link together, so that only the content can be at fault."""
+        """Change a pose file and its link together, so that only the content can be at fault. The
+        run states the new coverage too, unless the change is one of the number of frames."""
         path = self.out / name / f"{model}__{Path(clip).stem}.json"
         document = json.loads(path.read_text(encoding="utf-8"))
+        before = copy.deepcopy(document.get("coverage"))
         edit(document)
         data = json.dumps(document).encode()
         path.write_bytes(data)
 
         def relink(report: dict) -> None:
             run = self.run_of(report, "single", clip, model)
+            after = document.get("coverage")
+            if (
+                run.get("coverage") == before
+                and isinstance(after, dict)
+                and after.get("frames_decoded") == run["timings"]["frames"]
+            ):
+                run["coverage"] = after
             if "pose" in run:
                 run["pose"]["sha256"] = digest(data)
 
@@ -515,6 +526,7 @@ class PlannedFromPrompt13(Planned):
 # ---- how every JSON file is read ---------------------------------------------------------------
 
 # name of the case, bytes of the file (None: a directory in its place), what must be said
+DEEP = ("not valid JSON", "a JSON list, not an object")
 CONTENTS = [
     ("unreadable", None, "unreadable"),
     ("empty file", b"", "the file is empty"),
@@ -522,7 +534,9 @@ CONTENTS = [
     ("not UTF-8", b"\xff\xfe{}", "not valid JSON"),
     ("NaN", b'{"a": NaN}', "not valid JSON"),
     ("Infinity", b'{"a": -Infinity}', "not valid JSON"),
-    ("nested too deep", b"[" * 100_000 + b"]" * 100_000, "not valid JSON"),
+    # Whether 100,000 levels can be parsed depends on how the interpreter was built and on its C
+    # stack (CI parses them, Windows does not): either way the file is refused, with its name.
+    ("nested too deep", b"[" * 100_000 + b"]" * 100_000, DEEP),
     ("a key twice", b'{"a": 1, "a": 2}', "a key appears twice"),
     ("null", b"null", "JSON null"),
     ("number", b"5", "a JSON number, not an object"),
@@ -547,7 +561,12 @@ class HowFilesAreRead(Session):
             with self.subTest(case=case):
                 self.start()
                 self.damage(self.out / relative, content)
-                self.assert_fails(f"{relative}: {needle}")
+                needles = (needle,) if isinstance(needle, str) else needle
+                code, output = summarise(self.out)
+                self.assertEqual(code, bench.EXIT_FAIL, output)
+                self.assertEqual(self.verdict()["status"], "FAIL")
+                said = [n for n in needles if f"{relative}: {n}" in output]
+                self.assertEqual(len(said), 1, output)
 
     def test_bench_json(self) -> None:
         self.check_file("release-kotlin-1/bench.json")
@@ -557,6 +576,13 @@ class HowFilesAreRead(Session):
 
     def test_plan_json(self) -> None:
         self.check_file("plan.json")
+
+    def test_a_parser_that_gives_up_on_depth_is_a_problem_not_a_crash(self) -> None:
+        """The other half of "nested too deep", on any platform."""
+        with mock.patch.object(bench.json, "loads", side_effect=RecursionError("too deep")):
+            code, output = summarise(self.out)
+        self.assertEqual(code, bench.EXIT_FAIL, output)
+        self.assertIn("plan.json: not valid JSON (too deep)", output)
 
     def test_a_plan_named_on_the_command_line_that_is_missing(self) -> None:
         code, output = summarise(self.out, "--plan", str(self.out / "nowhere.json"))
@@ -1105,8 +1131,14 @@ class PoseFiles(Session):
             pose_frame(3, "no_timestamp", None),
             pose_frame(4, "no_pose", 132),
         ]
-        mixed[0]["unusable"] = {"low_presence": [1], "out_of_frame": [2]}
+        # A document PoseSequence accepts: the refused time repeats the first one, a frame without
+        # a time has none, and every flag is what its row shows.
+        mixed[2]["source_pts_ms"], mixed[3]["source_pts_ms"] = 1000, None
+        mixed[0]["unusable"] = {"non_finite": [1], "out_of_frame": [2], "low_presence": [3]}
         mixed[0]["landmarks"][1] = [None, None, None, 0.0, 0.0]
+        mixed[0]["landmarks"][2] = [1.5, 0.5, 0.0, 0.9, 0.9]
+        mixed[0]["landmarks"][3] = [0.5, 0.5, 0.0, 0.9, 0.0]
+        self.assertEqual(bench.pose_problems(pose_document("lite", A, mixed), "lite", A), [])
         self.start(frames={A: 5})
 
         def written(document: dict, model: str) -> None:
@@ -1528,6 +1560,260 @@ class Statistics(Session):
             [row[k] for k in ("runs", "frames", "total_ms_median", "total_ms_min", "total_ms_max")],
             ["4", "97", "25.0", "10.0", "40.0"],
         )
+
+
+# ---- a pose file is held to the rules of its readers (P14-04) ---------------------------------
+
+
+def contract(name: str) -> dict:
+    data = (ROOT / "tests" / "contract" / name).read_bytes()
+    return json.loads(gzip.decompress(data) if name.endswith(".gz") else data)
+
+
+def edited(document: dict, edit: dict) -> None:
+    """One edit of pose_input_cases.v1.json, as its "about" describes it."""
+    *path, last = edit.get("set", edit.get("remove")).split(".")
+
+    def walk(node, parts: list[str]) -> list:
+        if not parts:
+            return [node]
+        part, rest = parts[0], parts[1:]
+        if part == "*":
+            return [n for item in node if item["status"] == "pose" for n in walk(item, rest)]
+        if isinstance(node, list):
+            return walk(node[int(part)], rest)
+        if node.get(part) is None:
+            if "remove" in edit:
+                return []
+            node[part] = {}
+        return walk(node[part], rest)
+
+    for node in walk(document, path):
+        if "remove" in edit:
+            node.pop(last, None)
+        else:
+            node[int(last) if isinstance(node, list) else last] = copy.deepcopy(edit["value"])
+
+
+class SharedContractCases(unittest.TestCase):
+    """The cases Python and Dart share, so that the script's rules cannot drift from theirs."""
+
+    def documents(self):
+        shared = contract("pose_input_cases.v1.json")
+        bases = {c["name"]: c["pose"] for c in contract(shared["base_file"])["cases"]}
+        for case in shared["cases"]:
+            document = copy.deepcopy(bases[case["base"]])
+            # What differs between any producer and the spike, not what the case is about.
+            document.update(source="android_native", role="single")
+            document["model"]["variant"] = "lite"
+            clip = f"{document['clip_id']}.mp4"
+            for edit in case["edits"]:
+                edited(document, edit)
+            yield case, document, clip
+
+    def test_every_refused_case_is_refused_with_its_code(self) -> None:
+        seen = 0
+        for case, document, clip in self.documents():
+            if "refused" not in case:
+                continue
+            seen += 1
+            with self.subTest(case=case["name"]):
+                found = bench.pose_problems(document, "lite", clip)
+                self.assertTrue(found, "accepted")
+                if case["refused"]:
+                    self.assertIn(case["refused"], " | ".join(found))
+        self.assertGreater(seen, 80)
+
+    def test_every_accepted_case_is_accepted(self) -> None:
+        seen = 0
+        for case, document, clip in self.documents():
+            if "accepted" not in case:
+                continue
+            seen += 1
+            with self.subTest(case=case["name"]):
+                self.assertEqual(bench.pose_problems(document, "lite", clip), [])
+        self.assertGreater(seen, 35)
+
+
+def first(document: dict) -> dict:
+    return document["frames"][0]
+
+
+def backwards(document: dict) -> None:
+    for frame in document["frames"]:
+        frame["source_pts_ms"] = 100_000 - frame["index"]
+    document["start_source_pts_ms"] = 100_000
+
+
+def nulls_flagged_low_visibility(document: dict) -> None:
+    first(document)["landmarks"] = [[None] * 5 for _ in range(33)]
+    first(document)["unusable"] = {"low_visibility": list(range(33))}
+
+
+# the field or code the problem must name, and the contradiction
+CONTRADICTIONS = {
+    "no poses asked for": ("num_poses", lambda d: d.update(num_poses=0)),
+    "negative display": ("display", lambda d: d.update(display_width=-1280)),
+    "no coded size": ("coded", lambda d: d["decoder"].update(coded_width=0)),
+    "visibility threshold 7": (
+        "invalid_thresholds",
+        lambda d: d["thresholds"].update(min_visibility=7),
+    ),
+    "margin past 64 bits": (
+        "invalid_integer",
+        lambda d: d["thresholds"].update(edge_margin=10**400),
+    ),
+    "negative margin": ("invalid_thresholds", lambda d: d["thresholds"].update(edge_margin=-1)),
+    "every tenth frame": ("sampling", lambda d: d["coverage"].update(sampling="every_10th_frame")),
+    "wrong start": ("start_source_pts_ms", lambda d: d.update(start_source_pts_ms=999_999)),
+    "backward source times": ("source_time_mismatch", backwards),
+    "nobody on a pose frame": ("pose_count_mismatch", lambda d: first(d).update(poses_detected=0)),
+    "five on a no_pose frame": (
+        "pose_count_mismatch",
+        lambda d: d["frames"][1].update(poses_detected=5),
+    ),
+    "visibility 42": (
+        "invalid_confidence",
+        lambda d: first(d)["landmarks"][0].__setitem__(3, 42),
+    ),
+    "low visibility unflagged": (
+        "unusable_mismatch",
+        lambda d: first(d)["landmarks"][0].__setitem__(3, 0.0),
+    ),
+    "unusable index 99": (
+        "invalid_unusable",
+        lambda d: first(d).update(unusable={"low_visibility": [99]}),
+    ),
+    "null rows called low visibility": ("unusable_mismatch", nulls_flagged_low_visibility),
+}
+
+
+class ContradictoryPoseFiles(Session):
+    def test_each_one_is_refused_naming_file_and_field(self) -> None:
+        for case, (needle, edit) in CONTRADICTIONS.items():
+            with self.subTest(case=case):
+                self.start()
+                # In every round and converter, so that no comparison between runs can notice.
+                for folder in [f.name for f in self.out.iterdir() if f.is_dir()]:
+                    self.rewrite_pose(folder, edit)
+                code, output = summarise(self.out)
+                self.assertEqual(code, bench.EXIT_FAIL, output)
+                lines = [
+                    line
+                    for line in self.verdict()["problems"]
+                    if line.startswith("release-kotlin-1/lite__real_punt.json: ")
+                ]
+                self.assertTrue(any(needle in line for line in lines), output)
+
+
+class ContradictoryPoseFilesFromPrompt13(ContradictoryPoseFiles):
+    SCHEMA = V1
+
+
+# ---- what is compared as one measurement (P14-05) ---------------------------------------------
+
+
+def shifted(document: dict) -> None:
+    """The same frames read 1 ms later: consistent in itself, other times than the other runs."""
+    for frame in document["frames"][1:]:
+        frame["source_pts_ms"] += 1
+        frame["pts_ms"] += 1
+    document["duration_ms"] += 1
+
+
+OTHER_MEASUREMENT = {
+    "model": lambda d: d["model"].update(sha256="c" * 64),
+    "model runtime": lambda d: d["model"].update(runtime_version="9.9.9"),
+    "thresholds": lambda d: d["thresholds"].update(min_visibility=0.1),
+    "num_poses": lambda d: d.update(num_poses=3),
+    "display size": lambda d: d.update(display_width=640, display_height=360),
+    "coded size": lambda d: d["decoder"].update(coded_width=640, coded_height=360),
+    "rotation": lambda d: d["decoder"].update(rotation_degrees=180),
+    "decoder": lambda d: d["decoder"].update(version="api37 c2.android.avc.decoder"),
+    "frame times": shifted,
+}
+NAMED = {
+    "model": "model",
+    "model runtime": "model",
+    "thresholds": "thresholds",
+    "num_poses": "num_poses",
+    "display size": "display size",
+    "coded size": "decoder",
+    "rotation": "decoder",
+    "decoder": "decoder",
+    "frame times": "frame times",
+}
+
+
+class OneMeasurement(Session):
+    def folders(self, pattern: str = "*") -> list[str]:
+        return sorted(f.name for f in self.out.glob(f"release-{pattern}") if f.is_dir())
+
+    def check(self, pattern: str) -> None:
+        for case, edit in OTHER_MEASUREMENT.items():
+            with self.subTest(case=case):
+                self.start()
+                for folder in self.folders(pattern):
+                    self.rewrite_pose(folder, edit)
+                code, output = summarise(self.out)
+                self.assertEqual(code, bench.EXIT_FAIL, output)
+                wanted = f"lite {CLIP}: {NAMED[case]} "
+                self.assertTrue(
+                    any(line.startswith(wanted) for line in self.verdict()["problems"]), output
+                )
+
+    def test_one_round_that_is_another_measurement(self) -> None:
+        self.check("kotlin-1")
+
+    def test_one_converter_that_is_another_measurement(self) -> None:
+        """Its rounds agree with each other: only the other converter contradicts them."""
+        self.check("libyuv-*")
+
+    def test_converters_may_see_different_things(self) -> None:
+        """Their pixels differ slightly, so landmarks and even statuses may differ."""
+
+        def other(document: dict) -> None:
+            first(document)["landmarks"][0][0] = 0.50001
+            last = document["frames"][-1]
+            last.update(status="multiple_people", poses_detected=2)
+            document["coverage"]["frames_no_pose"] -= 1
+            document["coverage"]["frames_multiple_people"] += 1
+
+        for folder in self.folders("libyuv-*"):
+            self.rewrite_pose(folder, other)
+        self.assert_accepted()
+
+    def test_lite_and_full_are_two_measurements(self) -> None:
+        for folder in self.folders():
+            self.rewrite_pose(folder, lambda d: d["model"].update(sha256="c" * 64), model="full")
+        self.assert_accepted()
+
+
+class OneMeasurementFromPrompt13(OneMeasurement):
+    SCHEMA = V1
+
+
+# ---- the coverage of a run (P14-12) ------------------------------------------------------------
+
+
+class RunCoverage(Session):
+    def test_a_successful_run_without_coverage_is_not_complete(self) -> None:
+        for kind in ("cold", "single", "pair-first", "pair-second"):
+            clip = "real_punt_vfr.mp4" if kind == "pair-second" else CLIP
+            with self.subTest(kind=kind):
+                self.start()
+                self.change(
+                    "release-kotlin-1",
+                    lambda d, kind=kind, clip=clip: self.run_of(d, kind, clip).pop("coverage"),
+                )
+                self.assert_fails(f"release-kotlin-1: {kind} lite {clip}: no coverage")
+
+    def test_a_saved_prompt_13_session_keeps_its_rules(self) -> None:
+        self.SCHEMA = V1
+        self.start()
+        for folder in [f.name for f in self.out.iterdir() if f.is_dir()]:
+            self.change(folder, lambda d: [r.pop("coverage", None) for r in d["runs"]])
+        self.assert_accepted()
 
 
 if __name__ == "__main__":
