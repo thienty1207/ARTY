@@ -240,6 +240,8 @@ test('specialists read Git and GitHub but do not change them', () => {
     'docker compose -p arty-test down -v', 'docker run --rm postgres:18', 'flutter test --name "a; git push"', 'rtk git status',
     'cat <<EOF\nplain text\nEOF', '', 'grep -rn "git" scripts', 'git remote -v', 'git config --get remote.origin.url', 'gh auth status',
     'docker volume rm arty-test-pg', 'docker volume ls', 'claude plugin validate .claude/agents', 'npx playwright test',
+    'grep -rnE "commit|git" scripts', "docker inspect --format '{{.State.Health.Status}}' arty-db-1", 'docker image inspect arty-api:latest',
+    'docker volume prune -f', "python - <<'E'\nprint('git push')\n# don't\nE\ngit status", 'uv run --project backend pytest -q',
   ];
   const refused = [
     'git commit -m "x"', 'git add .', 'git push origin main', 'git -C . push', 'git -c user.name=x commit', 'git stash', 'git stash drop',
@@ -254,12 +256,20 @@ test('specialists read Git and GitHub but do not change them', () => {
     'git remote -v add x https://example.invalid/x.git', 'gh api -X GET repos/o/r/issues -X POST -f title=x',
     'gh auth status --show-token', 'docker compose config', 'docker volume rm "arty_db-data"', 'docker compose -p "arty" down -v',
     'docker volume rm $(docker volume ls -q)', 'docker volume ls -q | xargs docker volume rm', 'claude -p "task"', 'npx codex exec x',
+    // Found in its second review: ordinary spellings, and text that hid the command after it.
+    'docker volume prune -af', 'docker system prune -af --volumes', 'docker compose \\\n  down -v', 'docker inspect arty-db-1',
+    'docker container inspect arty-db-1', "docker inspect --format '{{json .Config.Env}}' arty-db-1", 'docker compose exec db env',
+    "# Don't forget the lockfile\ngit commit -am 'update lockfile'", "ls # it's here\ngit push", "cat <<'EOF' > note.md\nDon't\nEOF\ngit push",
+    'bash <<EOF\ngit push\nEOF', 'uv run --project backend git push', 'claude.cmd -p x', 'npx @anthropic-ai/claude-code@latest -p x', 'gh auth token',
   ];
-  for (const command of allowed) assert.equal(commandProblem(command), null, command);
-  for (const command of refused) assert.notEqual(commandProblem(command), null, command);
+  assert.deepEqual(allowed.filter((command) => commandProblem(command) !== null), [], 'refused by mistake');
+  assert.deepEqual(refused.filter((command) => commandProblem(command) === null), [], 'got through');
   assert.notEqual(commandProblem('& git push', 'PowerShell'), null);
   assert.notEqual(commandProblem('$x = git commit -m "a`"b"', 'PowerShell'), null);
   assert.equal(commandProblem('Write-Output "git push"; git status', 'PowerShell'), null);
+  assert.equal(commandProblem("$t = @'\nit's git push\n'@\ngit status", 'PowerShell'), null);
+  assert.notEqual(commandProblem("$t = @'\nit's\n'@\ngit push", 'PowerShell'), null);
+  assert.notEqual(commandProblem('docker compose `\n down -v', 'PowerShell'), null);
   for (const tool of ['Bash', 'PowerShell', 'Monitor']) {
     assert.match(as('arty-devops-engineer', tool, { command: 'git push' }), /orchestrator owns Git/);
     assert.equal(asMain(tool, { command: 'git push' }), null);
@@ -274,11 +284,13 @@ test('the development database is for the backend engineer, without schema chang
   assert.equal(asMain(tool, { sql: 'SELECT 1' }, ''), null);
   for (const sql of ['SELECT * FROM users', "UPDATE jobs SET note = 'drop table x'", 'EXPLAIN ANALYZE SELECT 1', 'CREATE TEMP TABLE t (id int)',
     'CREATE TABLE mcp_probe_1a2b (id int, note text)', 'DROP TABLE mcp_probe_1, mcp_probe_2', 'DELETE FROM jobs WHERE id = 1 -- drop table',
-    'INSERT INTO jobs SELECT * FROM old_jobs', "-- it's fine\nSELECT 'into'"]) assert.equal(sqlProblem(sql), null, sql);
+    'INSERT INTO jobs SELECT * FROM old_jobs', "-- it's fine\nSELECT 'into'",
+    'WITH s AS (SELECT 1 AS id) INSERT INTO jobs SELECT * FROM s', 'CREATE INDEX i ON mcp_probe_1a2b (id)']) assert.equal(sqlProblem(sql), null, sql);
   for (const sql of ['CREATE TABLE t (id int)', 'ALTER TABLE users ADD x int', 'drop index concurrently i', 'TRUNCATE users', 'GRANT ALL ON users TO x',
     'SELECT 1; DROP SCHEMA public CASCADE', 'CREATE UNIQUE INDEX i ON users (email)', 'CREATE TABLE mcp_probe_1 (id int); DROP TABLE users',
     'create /* x */ table t (id int)', "SELECT '--'; DROP TABLE users", 'SELECT * INTO t2 FROM users', 'DROP TABLE users, mcp_probe_1',
-    "DO $$ BEGIN EXECUTE 'DROP TABLE users'; END $$"]) assert.notEqual(sqlProblem(sql), null, sql);
+    "DO $$ BEGIN EXECUTE 'DROP TABLE users'; END $$", 'WITH s AS (SELECT * FROM jobs) SELECT * INTO jobs_copy FROM s',
+    'CREATE INDEX mcp_probe_idx ON jobs (id)']) assert.notEqual(sqlProblem(sql), null, sql);
 });
 
 test('Graphify answers for this repository only', () => {

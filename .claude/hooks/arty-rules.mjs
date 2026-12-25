@@ -108,42 +108,76 @@ function gh(rest) {
 }
 
 function docker(rest) {
-  const line = rest.join(' ');
-  const project = line.match(/(?:^|\s)(?:-p|--project-name)[\s=](\S+)/)?.[1] ?? 'arty';
-  if (project === 'arty' && /\bdown\b.*\s(-v|--volumes)\b/.test(line)) return '"down -v" deletes the project\'s data volumes.';
-  if (/^volume (rm|remove)\b/.test(line)) {
+  const line = ` ${rest.join(' ')} `;
+  const project = line.match(/\s(?:-p|--project-name)[\s=](\S+)/)?.[1] ?? 'arty';
+  if (project === 'arty' && /\sdown\s(.*\s)?(-\w*v\w*|--volumes)[\s=]/.test(line)) return '"down -v" deletes the project\'s data volumes.';
+  if (/^ volume (rm|remove)\s/.test(line)) {
     const names = rest.slice(2).filter((word) => !word.startsWith('-'));
     if (names.length === 0 || names.some((name) => !/^[\w.-]+$/.test(name) || name.startsWith('arty_'))) {
       return 'Remove volumes by their literal name, and never the arty_ ones: they hold the owner\'s data.';
     }
   }
-  if (/^volume prune\b.*\s(-a|--all)\b/.test(line) || /^system prune\b.*--volumes\b/.test(line)) return 'This deletes named data volumes.';
-  if (/\bconfig\b/.test(line) && /^(compose\b|-)/.test(line) && !/\s(-q|--quiet|--services|--images|--volumes|--profiles|--hash\S*|--no-interpolate)\b/.test(line)) {
+  if (/^ volume prune\s(.*\s)?(-\w*a\w*|--all)[\s=]/.test(line) || /^ system prune\s.*--volumes[\s=]/.test(line)) return 'This deletes named data volumes.';
+  if (/^ (compose|-\S+)\s(.*\s)?config\s/.test(line) && !/\s(-q|--quiet|--services|--images|--volumes|--profiles|--hash\S*|--no-interpolate)[\s=]/.test(line)) {
     return '"compose config" prints passwords; add --quiet or --no-interpolate.';
   }
+  const format = line.match(/\s(?:-f|--format)[\s=](\S+)/)?.[1];
+  if (/^ (container )?inspect\s/.test(line) && (!format || /\.Env\b|^json$|\.(Config)?·/.test(format))) {
+    return 'Inspecting a container prints its passwords; ask for the fields you need with a quoted --format.';
+  }
+  if (/\sexec\s.*\s(env $|printenv\s)/.test(line)) return 'This prints the passwords of the container.';
   return null;
 }
 
 const otherAgent = (rest) => (/^(--version|-v|--help|-h|plugin (list|validate)|mcp (list|get))\b/.test(rest.join(' ')) ? null
   : 'This starts another agent session without your limits.');
-const CHECKS = { git, gh, docker, 'docker-compose': (rest) => docker(['compose', ...rest]), claude: otherAgent, codex: otherAgent };
+const CHECKS = {
+  git, gh, docker, 'docker-compose': (rest) => docker(['compose', ...rest]), claude: otherAgent, 'claude-code': otherAgent, codex: otherAgent,
+};
 const NESTED_SHELL = /\b(?:ba|z|da)?sh(?:\.exe)?\s+(?:-\S+\s+)*-\w*c\b|\b(?:powershell|pwsh)(?:\.exe)?\s.*-c\w*\b|\bcmd(?:\.exe)?\s+\/c\b|\b(?:eval|iex|Invoke-Expression)\b/i;
 const BEFORE_COMMAND = /^(?:rtk|bypass|proxy|sudo|time|timeout|exec|command|nohup|env|xargs|uv|run|npx|then|do|else|if|while|until|!|start|start-process|\d+[smh]?|-.*|=|\$[\w:]+|\w+=.*)$/i;
+const TAKES_A_VALUE = /^(?:-p|--(?:project|directory|python|with|with-requirements|group|extra|package|env-file))$/; // uv and npx
+
+/** The command without comments and here-documents, and with every quoted text joined into one word ("a b" -> a·b). */
+function withoutQuotes(command, powershell) {
+  const text = powershell
+    ? command.replace(/@(["'])[ \t]*\n[\s\S]*?\n\1@/g, '·').replace(/<#[\s\S]*?#>/g, ' ').replace(/`\n/g, ' ')
+    : command.replace(/^(.*?)<<-?[ \t]*(["']?)(\w+)\2(.*)\n(?:([\s\S]*?)\n)??[ \t]*\3[ \t]*$/gm, // a shell runs its here-document
+      (_, before, quote, tag, after, body = '') => (/\b(?:ba|z|da)?sh\b/.test(before) ? `${before} ${after}\n${body}` : `${before} ${after}`)).replace(/\\\n/g, ' ');
+  const escape = powershell ? '`' : '\\';
+  let out = '';
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i];
+    if (char === '#' && /^$|[\s;|&(]$/.test(out)) {
+      const end = text.indexOf('\n', i);
+      if (end < 0) break;
+      i = end - 1;
+    } else if (char === escape) {
+      i += 1;
+      out += /["']/.test(text[i] ?? '') ? '·' : char + (text[i] ?? '');
+    } else if (char === '"' || char === "'") {
+      let end = i + 1;
+      while (end < text.length && text[end] !== char) end += char === '"' && text[end] === escape ? 2 : 1;
+      if (end >= text.length) { out += ' '; continue; } // no closing quote: read on as commands
+      out += text.slice(i + 1, end).replace(/[\s;|&(){}<>#]/g, '·') || '·';
+      i = end;
+    } else out += char;
+  }
+  return out;
+}
 
 /** Why a shell command is not for a specialist, or null. Quoted text does not count, except inside `bash -c "..."`. */
 export function commandProblem(command, tool = 'Bash') {
-  let text = command
-    .replace(/(["'])[^"'\n]*[\\/](git|gh|docker|claude|codex)(?:\.exe)?\1/gi, ' $2 ') // "C:/Program Files/Git/cmd/git.exe"
-    .replace(/(["'])([^"'\s]+)\1/g, '$2'); // "git" push, volume rm "arty_db-data"
+  const raw = command.replaceAll('\r\n', '\n');
+  let text = withoutQuotes(raw, tool === 'PowerShell');
   const nested = NESTED_SHELL.test(text);
-  if (nested) text = text.replace(/["']/g, ' ');
-  else text = text.replace(tool === 'PowerShell' ? /'[^']*'|"(?:`[\s\S]|[^"`])*"/g : /'[^']*'|"(?:\\[\s\S]|[^"\\])*"/g, ' QUOTED ');
-  for (const part of text.split(/\r?\n|[;|&(){}]/)) {
+  if (nested) text = raw.replace(/["']|[\\`]\n/g, ' ');
+  for (const part of text.split(/[\n;|&(){}]/)) {
     const words = part.trim().split(/\s+/).filter(Boolean);
     let first = 0;
-    while (first < words.length && BEFORE_COMMAND.test(words[first])) first += 1;
+    while (first < words.length && BEFORE_COMMAND.test(words[first])) first += TAKES_A_VALUE.test(words[first]) ? 2 : 1;
     for (let i = nested ? 0 : first; i < (nested ? words.length : first + 1); i += 1) {
-      const name = (words[i] ?? '').toLowerCase().replace(/^.*[\\/]/, '').replace(/\.exe$/, '');
+      const name = (words[i] ?? '').toLowerCase().replace(/^.*[\\/]/, '').replace(/@.*$/, '').replace(/\.(?:exe|cmd|bat|ps1)$/, '');
       const problem = Object.hasOwn(CHECKS, name) ? CHECKS[name](words.slice(i + 1)) : null;
       if (problem) return problem;
     }
@@ -151,9 +185,10 @@ export function commandProblem(command, tool = 'Bash') {
   return null;
 }
 
-const SCHEMA_CHANGE = /\b(?:create|alter|drop)\s+(?:or\s+replace\s+)?(?:(?:unlogged|foreign|unique|materialized|event|constraint)\s+)?(?:table|schema|index|view|sequence|type|domain|function|procedure|trigger|extension|role|user|database|policy|rule|publication|subscription|server|aggregate|operator|cast|collation|tablespace|system|statistics|default|language|owned)\b|\b(?:truncate|grant|revoke|reassign\s+owned)\b|^\s*select\b[\s\S]*\binto\b/i;
+const SCHEMA_CHANGE = /\b(?:create|alter|drop)\s+(?:or\s+replace\s+)?(?:(?:unlogged|foreign|unique|materialized|event|constraint)\s+)?(?:table|schema|index|view|sequence|type|domain|function|procedure|trigger|extension|role|user|database|policy|rule|publication|subscription|server|aggregate|operator|cast|collation|tablespace|system|statistics|default|language|owned)\b|\b(?:truncate|grant|revoke|reassign\s+owned)\b|^\s*(?:select|with)\b[\s\S]*(?<!\b(?:insert|merge)\s+)\binto\b/i;
+const ON_A_TABLE = /^\s*create\s+(?:or\s+replace\s+)?(?:unique\s+|constraint\s+)?(?:index|trigger|policy|rule)\b/i; // its own name says nothing
 const onScratchTables = (statement) => (/^\s*drop\b/i.test(statement) ? statement.split(',') : [statement])
-  .every((part) => /\bmcp_probe_\w+/i.test(part));
+  .every((part) => (ON_A_TABLE.test(part) ? /\bon\s+(?:only\s+)?\S*\bmcp_probe_\w+/i : /\bmcp_probe_\w+/i).test(part));
 
 /** Why a statement does not belong in the MCP connection, or null. Temporary and mcp_probe_* tables are fine. */
 export function sqlProblem(sql) {
