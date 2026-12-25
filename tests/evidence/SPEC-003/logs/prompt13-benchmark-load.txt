@@ -1,0 +1,4 @@
+# Prompt 13 release benchmark, 13:42-14:27 (UTC+7): CPU cores used by programs outside the benchmark,
+# sampled once a minute (the laptop has 6 cores, 12 threads). Program names are left out.
+# samples 45, median 0.50, max 1.52, above 0.5 cores 22
+0.08 0.10 0.08 0.07 0.10 0.08 0.09 0.06 0.53 0.32 0.12 0.24 0.08 0.18 0.10 0.11 0.28 0.92 0.67 0.38 0.33 0.32 1.23 1.50 0.69 1.15 0.86 1.25 1.37 1.28 0.75 0.47 0.99 0.94 0.81 0.55 0.41 0.85 0.72 1.52 1.36 1.34 0.79 0.50 0.09

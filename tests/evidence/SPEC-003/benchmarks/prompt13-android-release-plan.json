@@ -1,0 +1,105 @@
+{
+  "schema": "arty.spike_bench.plan/1",
+  "pipeline_bit_depth": 8,
+  "session": "6a90a7757905426da443c2c70f4243c2",
+  "created_utc": "2026-12-24T06:42:44+00:00",
+  "label": "release",
+  "apk_sha256": "296df617664fa01b1b0d1cdaace7b01b9e21baf32c8d55c6a4b57e2a978fdce0",
+  "device": {
+    "avd": "Medium_Phone_API_37.0",
+    "sdk": "37",
+    "abi": "x86_64",
+    "cores": "6",
+    "mem_total_kb": "4005308",
+    "hevc_main10_decoder": false
+  },
+  "converters": [
+    "kotlin",
+    "libyuv"
+  ],
+  "models": [
+    "lite",
+    "full"
+  ],
+  "rounds": 3,
+  "clips": [
+    {
+      "name": "real_punt.mp4",
+      "expected": "ok",
+      "sha256": "388800a88eaa5c8de31d2d94f53b0ebacf70ba206b27f5fff5c3e7dd0511965b",
+      "size_bytes": 4190590
+    },
+    {
+      "name": "real_punt_rotated.mp4",
+      "expected": "ok",
+      "sha256": "954877fcd0848267ea617780f700011f86799484cba46de137ed6635d0edc5c8",
+      "size_bytes": 4262693
+    },
+    {
+      "name": "real_punt_vfr.mp4",
+      "expected": "ok",
+      "sha256": "5cd625ce98180a8e6d7c017f08b31579aca02663dc34db5f77159b08a514faad",
+      "size_bytes": 3494750
+    },
+    {
+      "name": "no_person_3000ms.mp4",
+      "expected": "ok",
+      "sha256": "545a72f79f59a05bf6abe07970f367e3dde099c55154599c470aebd2fab906a1",
+      "size_bytes": 52571
+    },
+    {
+      "name": "real_two_people.mp4",
+      "expected": "ok",
+      "sha256": "6ad4fddf69caf70d22bab8814f3ca8f74e5bb9ecbe8c2dff6daf871943451a26",
+      "size_bytes": 1473537
+    },
+    {
+      "name": "real_punt_hevc10.mp4",
+      "expected": "decode_unsupported",
+      "sha256": "a07b0f1402c4e15460c52e6a4c0ef6c15f5cabb25fef224f6f5c90035b457c5b",
+      "size_bytes": 3833876
+    },
+    {
+      "name": "real_punt_hevc8.mp4",
+      "expected": "ok",
+      "sha256": "911c856d3a31208a7faf97a0e06c586af7cd1513a12ce8f7c3190669087cf81e",
+      "size_bytes": 3900928
+    },
+    {
+      "name": "real_punt_loop_12s.mp4",
+      "expected": "ok",
+      "sha256": "8aa7acc328a29b0477d69fa6044e51cc2609910c4e8c48f02d23ddf64273476e",
+      "size_bytes": 18814236
+    },
+    {
+      "name": "real_punt_loop_30s.mp4",
+      "expected": "ok",
+      "sha256": "85bf90e402a0d51850ab85fab33ae25a3dd989648dd1bd4e30fc14727cf3cc56",
+      "size_bytes": 46864746
+    },
+    {
+      "name": "real_punt_loop_60s.mp4",
+      "expected": "ok",
+      "sha256": "1c18b31c1194f76bed1a8246baccf05a47fbe0bf74e664ac36cbcfa5fc7e27e1",
+      "size_bytes": 93667670
+    }
+  ],
+  "measured": [
+    "real_punt.mp4",
+    "real_punt_rotated.mp4",
+    "real_punt_vfr.mp4",
+    "no_person_3000ms.mp4",
+    "real_two_people.mp4",
+    "real_punt_hevc10.mp4",
+    "real_punt_hevc8.mp4",
+    "real_punt_loop_12s.mp4",
+    "real_punt_loop_30s.mp4",
+    "real_punt_loop_60s.mp4"
+  ],
+  "pairs": [
+    [
+      "real_punt_loop_12s.mp4",
+      "real_punt.mp4"
+    ]
+  ]
+}
