@@ -23,7 +23,7 @@ RECOMMENDED_MIN_MS = 10_000  # advice only (a flag, never a refusal)
 RECOMMENDED_MAX_MS = 30_000
 LOW_LIGHT_MEAN_LUMA = 0.12
 BRIGHTNESS_METHOD = "sampled_frames_mean_luma_bt601"
-_OPAQUE_ID = re.compile(r"[A-Za-z0-9-]{1,64}")
+OPAQUE_ID = re.compile(r"[A-Za-z0-9-]{1,64}")
 _UTC_TIME = re.compile(
     r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,6}))?Z", re.ASCII
 )
@@ -278,7 +278,7 @@ def _invalid(message: str) -> InputError:
 def _check_ids_and_roles(manifest: VideoManifest) -> None:
     personal, reference = manifest.clips
     ids = (manifest.session_id, personal.clip_id, reference.clip_id)
-    if not all(_OPAQUE_ID.fullmatch(value) for value in ids) or (
+    if not all(OPAQUE_ID.fullmatch(value) for value in ids) or (
         personal.clip_id == reference.clip_id
     ):
         raise _invalid("ids must be opaque and distinct")

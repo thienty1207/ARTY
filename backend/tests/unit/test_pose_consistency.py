@@ -84,3 +84,29 @@ def test_a_pose_ratio_rounded_half_up_is_still_the_same_ratio() -> None:
         PoseSequence.model_validate(data)
     data["coverage"]["pose_ratio"] = 0.0314
     _refused(data, "coverage does not match the frames")
+
+
+@pytest.mark.parametrize(
+    ("place", "field", "value"),
+    [
+        (None, "schema_version", 1.0),
+        (None, "schema_version", True),
+        ("decoder", "rotation_degrees", 0.0),
+        ("decoder", "rotation_degrees", False),
+    ],
+)
+def test_a_fixed_integer_is_not_coerced(place: str | None, field: str, value: Any) -> None:
+    """Contracts README: an integer is never read from ``true`` or ``1.0``."""
+    data = _data()
+    (data if place is None else data[place])[field] = value
+    _refused(data, field)
+
+
+def test_an_error_names_the_place_and_echoes_no_landmark() -> None:
+    data = _data()
+    data["frames"][7]["landmarks"][26] = (0.123456, 0.654321, 0.0, 0.0, 0.0)
+    with pytest.raises(ValidationError) as caught:
+        PoseSequence.model_validate(data)
+    text = str(caught.value)
+    assert "unusable_mismatch: frame 7, landmark 26" in text
+    assert "0.123456" not in text and "input_value" not in text

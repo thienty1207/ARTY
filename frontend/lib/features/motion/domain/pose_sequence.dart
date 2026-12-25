@@ -1,7 +1,11 @@
 /// PoseSequence v1, the input of the motion engine: the same document and the same rules as
 /// the Python reference (`backend/app/modules/pose/domain.py`). Unknown fields, wrong types and
-/// a sequence that contradicts its own frames are refused.
+/// a sequence that contradicts its own frames are refused, contradictions with the codes of the
+/// contracts README of SPEC-003. A document that lacks evidence is read, and
+/// [PoseFrame.usableLandmarks] keeps what lacks it away from every measurement.
 library;
+
+import 'dart:math' as math;
 
 import 'pose_landmarks.dart';
 
@@ -41,6 +45,10 @@ const _unusableReasons = {
   'low_visibility',
   'out_of_frame',
 };
+
+/// Rows are written with 5 decimals, but producers compare the thresholds before rounding.
+const _rounding = 5e-6 + 1e-9;
+
 const _roles = {'personal', 'reference', 'single'};
 const _sources = {'python_reference', 'android_native', 'fake'};
 
@@ -65,10 +73,18 @@ class PoseFrame {
   final List<List<double?>>? landmarks;
   final Map<String, List<int>>? unusable;
 
-  /// Landmark indexes that must not be measured.
-  Set<int> get unusableIndexes => {
-    for (final indexes in (unusable ?? const {}).values) ...indexes,
-  };
+  /// The landmarks that may be measured: not marked unusable, and no value is missing.
+  /// The only place that decides this; every measurement takes its landmarks from here.
+  List<int> get usableLandmarks {
+    final flagged = {
+      for (final indexes in (unusable ?? const {}).values) ...indexes,
+    };
+    final rows = landmarks ?? const [];
+    return [
+      for (var i = 0; i < rows.length; i++)
+        if (!flagged.contains(i) && !rows[i].contains(null)) i,
+    ];
+  }
 
   static PoseFrame _parse(Object? data) {
     final map = _object(
@@ -138,6 +154,7 @@ class FrameCoverage {
     required this.framesNoPose,
     required this.framesMultiplePeople,
     required this.framesWithoutUsableTimestamp,
+    required this.sampling,
     required this.poseRatio,
   });
 
@@ -147,6 +164,7 @@ class FrameCoverage {
   final int framesNoPose;
   final int framesMultiplePeople;
   final int framesWithoutUsableTimestamp;
+  final String sampling;
 
   /// frames_with_one_pose / frames_decoded; frames without a pose stay in the denominator.
   final double? poseRatio;
@@ -205,10 +223,10 @@ class PoseSequence {
       throw PoseFormatException('unknown source ${map['source']}');
     }
     _model(map['model']);
-    _decoder(map['decoder']);
-    _thresholds(map['thresholds']);
-    _int(map['num_poses']);
-    _optionalInt(map['start_source_pts_ms']);
+    final codedSize = _decoder(map['decoder']);
+    final thresholds = _thresholds(map['thresholds']);
+    final numPoses = _int(map['num_poses']);
+    final start = _optionalInt(map['start_source_pts_ms']);
     final sequence = PoseSequence._(
       clipId: _string(map['clip_id']),
       role: role,
@@ -222,6 +240,7 @@ class PoseSequence {
       json: map,
     );
     sequence._statesWhatItsFramesShow();
+    sequence._doesNotContradictItself(codedSize, thresholds, numPoses, start);
     return sequence;
   }
 
@@ -270,6 +289,138 @@ class PoseSequence {
       throw PoseFormatException('duration_ms must be the last analysed time');
     }
   }
+
+  void _doesNotContradictItself(
+    (int, int) codedSize,
+    _Thresholds thresholds,
+    int numPoses,
+    int? declaredStart,
+  ) {
+    final (codedWidth, codedHeight) = codedSize;
+    if ([
+      displayWidth,
+      displayHeight,
+      codedWidth,
+      codedHeight,
+    ].any((size) => size <= 0)) {
+      throw PoseFormatException(
+        'invalid_dimensions: widths and heights must be positive',
+      );
+    }
+    if (thresholds.edgeMargin < 0 ||
+        !_isConfidence(thresholds.minVisibility) ||
+        !_isConfidence(thresholds.minPresence)) {
+      throw PoseFormatException('invalid_thresholds: outside their range');
+    }
+    if (numPoses < 1) {
+      throw PoseFormatException(
+        'invalid_num_poses: at least one pose must be asked for',
+      );
+    }
+    if (clipId.isEmpty) throw PoseFormatException('invalid_clip_id: empty');
+    if (coverage.sampling != 'all_frames') {
+      throw PoseFormatException('invalid_sampling: v1 analyses all frames');
+    }
+    int? start;
+    for (final frame in frames) {
+      start ??= frame.sourcePtsMs;
+    }
+    if (declaredStart != start) {
+      throw PoseFormatException(
+        'source_time_mismatch: start_source_pts_ms is not the first time',
+      );
+    }
+    int? previous;
+    for (final frame in frames) {
+      final where = 'frame ${frame.index}';
+      if (!_timeFits(frame, start, previous)) {
+        throw PoseFormatException('source_time_mismatch: $where');
+      }
+      previous = frame.ptsMs ?? previous;
+      if (!_countFits(frame, numPoses)) {
+        throw PoseFormatException('pose_count_mismatch: $where');
+      }
+      _checkLandmarks(where, frame, thresholds);
+    }
+  }
+}
+
+/// [previous] is the last analysed time before this frame.
+bool _timeFits(PoseFrame frame, int? start, int? previous) {
+  final source = frame.sourcePtsMs;
+  if (source == null || start == null) {
+    return source == null && frame.status == FrameStatus.noTimestamp;
+  }
+  final elapsed = source - start;
+  return switch (frame.status) {
+    FrameStatus.noTimestamp => false,
+    FrameStatus.badTimestamp =>
+      elapsed < 0 || (previous != null && elapsed <= previous),
+    _ => frame.ptsMs == elapsed,
+  };
+}
+
+bool _countFits(PoseFrame frame, int numPoses) {
+  final count = frame.posesDetected;
+  return switch (frame.status) {
+    FrameStatus.pose => count == 1,
+    FrameStatus.noPose => count == 0,
+    FrameStatus.multiplePeople =>
+      count != null && count >= 2 && count <= numPoses,
+    FrameStatus.noTimestamp || FrameStatus.badTimestamp => count == null,
+  };
+}
+
+bool _isConfidence(double value) => value >= 0 && value <= 1;
+
+/// The confidences are possible, and each reason is the one the values give.
+void _checkLandmarks(String where, PoseFrame frame, _Thresholds thresholds) {
+  final rows = frame.landmarks ?? const [];
+  for (var i = 0; i < rows.length; i++) {
+    final visibility = rows[i][3];
+    final presence = rows[i][4];
+    if ((visibility != null && !_isConfidence(visibility)) ||
+        (presence != null && !_isConfidence(presence))) {
+      throw PoseFormatException('invalid_confidence: $where, landmark $i');
+    }
+  }
+  final flags = <int, String>{};
+  for (final MapEntry(key: reason, value: indexes)
+      in (frame.unusable ?? const <String, List<int>>{}).entries) {
+    for (final i in indexes) {
+      if (i < 0 || i >= landmarkCount || flags.containsKey(i)) {
+        throw PoseFormatException('invalid_unusable: $where, landmark $i');
+      }
+      flags[i] = reason;
+    }
+  }
+  for (var i = 0; i < rows.length; i++) {
+    if (!_reasonFits(flags[i], rows[i], thresholds)) {
+      throw PoseFormatException('unusable_mismatch: $where, landmark $i');
+    }
+  }
+}
+
+/// Whether a producer following `extract.unusable_reason` could have written [flag].
+bool _reasonFits(String? flag, List<double?> row, _Thresholds thresholds) {
+  final [x, y, z, visibility, presence] = row;
+  if (x == null ||
+      y == null ||
+      z == null ||
+      visibility == null ||
+      presence == null) {
+    return flag == null || flag == 'non_finite';
+  }
+  final outside = math.max(math.max(-x, x - 1), math.max(-y, y - 1));
+  for (final (reason, beyond) in [
+    ('low_presence', thresholds.minPresence - presence),
+    ('low_visibility', thresholds.minVisibility - visibility),
+    ('out_of_frame', outside - thresholds.edgeMargin),
+  ]) {
+    if (flag == reason) return beyond >= -_rounding;
+    if (beyond > _rounding) return false; // comes first and is certain
+  }
+  return flag == null;
 }
 
 void _model(Object? data) {
@@ -289,7 +440,8 @@ void _model(Object? data) {
   }
 }
 
-void _decoder(Object? data) {
+/// The coded width and height.
+(int, int) _decoder(Object? data) {
   final map = _object(
     data,
     required: const {
@@ -307,11 +459,16 @@ void _decoder(Object? data) {
   if (!const {0, 90, 180, 270}.contains(_int(map['rotation_degrees']))) {
     throw PoseFormatException('rotation must be a quarter turn');
   }
-  _int(map['coded_width']);
-  _int(map['coded_height']);
+  return (_int(map['coded_width']), _int(map['coded_height']));
 }
 
-void _thresholds(Object? data) {
+typedef _Thresholds = ({
+  double minVisibility,
+  double minPresence,
+  double edgeMargin,
+});
+
+_Thresholds _thresholds(Object? data) {
   final map = _object(
     data,
     required: const {
@@ -323,10 +480,12 @@ void _thresholds(Object? data) {
     },
   );
   _int(map['version']);
-  _double(map['min_visibility']);
-  _double(map['min_presence']);
-  _double(map['edge_margin']);
   _string(map['source']);
+  return (
+    minVisibility: _double(map['min_visibility']),
+    minPresence: _double(map['min_presence']),
+    edgeMargin: _double(map['edge_margin']),
+  );
 }
 
 FrameCoverage _coverage(Object? data) {
@@ -343,7 +502,6 @@ FrameCoverage _coverage(Object? data) {
       'pose_ratio',
     },
   );
-  _string(map['sampling']);
   return FrameCoverage(
     framesDecoded: _int(map['frames_decoded']),
     framesAnalyzed: _int(map['frames_analyzed']),
@@ -351,6 +509,7 @@ FrameCoverage _coverage(Object? data) {
     framesNoPose: _int(map['frames_no_pose']),
     framesMultiplePeople: _int(map['frames_multiple_people']),
     framesWithoutUsableTimestamp: _int(map['frames_without_usable_timestamp']),
+    sampling: _string(map['sampling']),
     poseRatio: _optionalDouble(map['pose_ratio']),
   );
 }
@@ -375,7 +534,10 @@ Map<String, Object?> _object(
 }
 
 void _constant(Map<String, Object?> map, String key, Object expected) {
-  if (map.containsKey(key) && map[key] != expected) {
+  if (!map.containsKey(key)) return;
+  final value = map[key];
+  // 1.0 == 1 in Dart, but a contract integer is never read from a double.
+  if (value != expected || (expected is int && value is! int)) {
     throw PoseFormatException('$key must be $expected');
   }
 }

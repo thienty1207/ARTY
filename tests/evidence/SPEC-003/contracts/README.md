@@ -16,4 +16,41 @@ Android spike xuất đúng `PoseSequence` v1. Python đọc bằng `PoseSequenc
 
 Từ Prompt 12, hợp đồng kiểm thêm (schema JSON không đổi): các giai đoạn `observed` phải theo thứ tự và không chồng nhau (`ClipMotion`); `VideoManifest` v1 được kiểm chặt như bộ kiểm của Dart và đối chiếu với file thật (`file_mismatch`). Xem [báo cáo Prompt 12](../prompt12-report.md), mục A.
 
+## Kiểm tra tính nhất quán (từ Prompt 14)
+
+Schema JSON v1 không đổi. Bộ đọc Python (`pose/domain.py`) và Dart (`pose_sequence.dart`) từ chối tài liệu **tự mâu thuẫn**, cùng một mã lỗi nằm trong nội dung lỗi của cả hai. Dữ liệu hợp lệ nhưng **thiếu bằng chứng** thì vẫn nhận, phép đo liên quan là `unknown`/`null` kèm lý do, coverage chỉ đếm mẫu dùng được.
+
+| Mã lỗi | Từ chối khi |
+|---|---|
+| `invalid_dimensions` | `display_width/height` hoặc `coded_width/height` không dương |
+| `invalid_thresholds` | `min_visibility`, `min_presence` ngoài [0, 1] hoặc `edge_margin` âm |
+| `invalid_num_poses` | `num_poses` (số người **tối đa** được hỏi, không phải số người thấy) nhỏ hơn 1 |
+| `invalid_clip_id` | `clip_id` rỗng |
+| `invalid_sampling` | `coverage.sampling` khác `all_frames` (v1 chỉ có cách này) |
+| `invalid_confidence` | visibility hoặc presence có giá trị ngoài [0, 1] |
+| `invalid_unusable` | chỉ số ngoài 0–32, hoặc một landmark được liệt kê hai lần (kể cả ở hai lý do) |
+| `unusable_mismatch` | lý do trong `unusable` không phải lý do mà giá trị và `thresholds` cho ra |
+| `pose_count_mismatch` | `poses_detected` không khớp trạng thái: `pose` = 1, `no_pose` = 0, `multiple_people` từ 2 tới `num_poses`, `no_timestamp`/`bad_timestamp` = `null` |
+| `source_time_mismatch` | xem dưới |
+
+- **`unusable`:** mỗi landmark có tối đa một lý do, theo thứ tự `non_finite` → `low_presence` → `low_visibility` → `out_of_frame`, so sánh `<` với ngưỡng như bộ trích xuất. File ghi giá trị làm tròn 5 chữ số còn bộ trích xuất so trước khi làm tròn, nên giá trị cách ngưỡng không quá 0,000005 được phép mang cờ theo cả hai hướng.
+- **Giá trị `null` trong một hàng** là thiếu bằng chứng: landmark đó không được đo dù có cờ hay không, tài liệu vẫn nhận. Cờ `non_finite` trên hàng không có `null` là mâu thuẫn; cờ khác `non_finite` trên hàng có `null` cũng vậy.
+- **Thời gian:** `no_timestamp` khi và chỉ khi `source_pts_ms` là `null`. `start_source_pts_ms` là `source_pts_ms` đầu tiên khác `null`, hoặc `null` khi không có. Frame được phân tích có `pts_ms = source_pts_ms − start_source_pts_ms`. Frame `bad_timestamp` phải thật sự xấu: hiệu đó âm hoặc không lớn hơn `pts_ms` đã phân tích ngay trước. Một frame `bad_timestamp` đúng nghĩa không làm hỏng cả video.
+- **Kiểu dữ liệu** (không có mã riêng): không ép kiểu. Số nguyên không nhận `true`, `"1280"` hay `1280.0`; số thực nhận số nguyên JSON; `NaN` và vô cực bị từ chối.
+
+**Phiên hai clip** (Python `analysis/session.py` và `PoseMotionResult`; Dart `analyzeSession` và isolate):
+
+| Mã lỗi | Từ chối khi |
+|---|---|
+| `role_mismatch` | phiên không phải đúng một `personal` rồi một `reference`. Tài liệu kết quả có một clip (chế độ `--single`, vai trò bất kỳ) không phải phiên và vẫn đọc được; không có clip nào hoặc từ ba clip trở lên thì bị từ chối |
+| `clip_id_invalid` | ID không theo `[A-Za-z0-9-]{1,64}` của VideoManifest v1 |
+| `clip_id_duplicate` | hai clip cùng ID. Hai ID khác nhau với cùng nội dung vẫn hợp lệ |
+| `contact_unknown_clip` | mốc chạm bóng của clip không có trong phiên |
+| `contact_mark_outside_clip` | mốc ngoài `[0, duration_ms]` của chính clip đó |
+| `motion_clip_mismatch` | trong tài liệu kết quả, `motion` không thuộc `pose` bên cạnh: `motion.clip_id` hoặc `clip_id` của một `observation` hay `phase` khác `pose.clip_id`, hoặc một `series` không có đúng một giá trị cho mỗi frame |
+
+Mọi lỗi của phiên được báo trước khi phân tích clip đầu tiên. Python chưa giải mã lúc đó nên so mốc với `duration_ms` của manifest, rồi so lại với thời lượng đo được của chính clip; lỗi ở lần hai cũng không công bố gì. Mốc chạm bóng chỉ áp cho clip có ID đó; chân thuận chỉ áp cho clip cá nhân; clip đơn vẫn phân tích riêng được. Python đọc phiên từ manifest nên ID sai hoặc trùng ở đó mang mã `manifest_invalid` của bước đọc manifest.
+
+Ca dùng chung cho hai ngôn ngữ: [`pose_input_cases.v1.json`](../../../contract/pose_input_cases.v1.json).
+
 Đổi hợp đồng phải qua ADR.

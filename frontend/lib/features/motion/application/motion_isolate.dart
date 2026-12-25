@@ -39,6 +39,10 @@ class MotionJob {
 }
 
 /// Analyses [clips] one after the other in a new isolate.
+///
+/// Exactly two clips, one personal and one reference, are a session: they pass the same checks
+/// as [analyzeSession] before the first is analysed, and a dominant foot given with the reference
+/// clip is ignored, because the answer belongs to the user. Any other list is separate clips.
 Future<MotionJob> startMotionAnalysis(List<ClipRequest> clips) async {
   final messages = ReceivePort();
   final exits = ReceivePort();
@@ -82,15 +86,36 @@ Future<MotionJob> startMotionAnalysis(List<ClipRequest> clips) async {
 void _work((SendPort, List<ClipRequest>) message) {
   final (port, clips) = message;
   try {
-    port.send([
-      for (final clip in clips)
-        analyzeClip(
-          clip.pose,
-          dominantFoot: clip.dominantFoot,
-          contactPtsMs: clip.contactPtsMs,
-        ),
-    ]);
+    port.send(
+      _isSession(clips)
+          ? _session(clips)
+          : [
+              for (final clip in clips)
+                analyzeClip(
+                  clip.pose,
+                  dominantFoot: clip.dominantFoot,
+                  contactPtsMs: clip.contactPtsMs,
+                ),
+            ],
+    );
   } on MotionInputException catch (error) {
     port.send(error);
   }
+}
+
+bool _isSession(List<ClipRequest> clips) {
+  final roles = {for (final clip in clips) clip.pose.role};
+  return clips.length == 2 &&
+      roles.containsAll(const ['personal', 'reference']);
+}
+
+List<ClipMotion> _session(List<ClipRequest> clips) {
+  // Clips in the wrong order are refused as a role_mismatch, not swapped.
+  final [personal, reference] = clips;
+  return analyzeSession(
+    personal: personal.pose,
+    reference: reference.pose,
+    dominantFoot: personal.dominantFoot,
+    contacts: {for (final clip in clips) clip.pose.clipId: ?clip.contactPtsMs},
+  );
 }

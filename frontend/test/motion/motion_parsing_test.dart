@@ -3,6 +3,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:arty/features/motion/application/analyze_motion.dart';
+import 'package:arty/features/motion/application/motion_isolate.dart';
+import 'package:arty/features/motion/domain/motion_result.dart';
 import 'package:arty/features/motion/domain/pose_sequence.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -72,4 +75,135 @@ void main() {
       PoseSequence.fromJson(_changed((_) {}));
     },
   );
+
+  // Contracts README: an integer is never read from true or 1.0.
+  for (final value in <Object>[1.0, true]) {
+    test('refused: schema_version written as $value', () {
+      expect(
+        () =>
+            PoseSequence.fromJson(_changed((p) => p['schema_version'] = value)),
+        throwsA(isA<PoseFormatException>()),
+      );
+    });
+  }
+
+  test('an error names the frame and landmark, not their values', () {
+    final pose = _changed((p) {
+      final rows = _frame(p, 1)['landmarks']! as List<Object?>;
+      rows[26] = [0.123456, 0.654321, 0.0, 0.0, 0.0];
+    });
+    expect(
+      () => PoseSequence.fromJson(pose),
+      throwsA(
+        isA<PoseFormatException>()
+            .having(
+              (e) => e.message,
+              'message',
+              contains('unusable_mismatch: frame 1, landmark 26'),
+            )
+            .having((e) => e.message, 'message', isNot(contains('0.123456'))),
+      ),
+    );
+  });
+
+  test('in the isolate, a foot given with the reference is ignored', () async {
+    final job = await startMotionAnalysis([
+      ClipRequest(
+        PoseSequence.fromJson(_examplePose(0)),
+        dominantFoot: Side.left,
+      ),
+      ClipRequest(
+        PoseSequence.fromJson(_examplePose(1)),
+        dominantFoot: Side.right,
+      ),
+    ]);
+    final [personal, reference] = await job.result;
+    expect(personal.kickingSide.dominantFoot, Side.left);
+    expect(reference.kickingSide.dominantFoot, isNull);
+  });
+
+  // P14-01: poseMotionDocument can be given any pose with any motion.
+  group('a document pairs a pose with its own motion', () {
+    final first = PoseSequence.fromJson(_examplePose(0));
+    final second = PoseSequence.fromJson(_examplePose(1));
+
+    ClipMotion changed(
+      ClipMotion m, {
+      List<MetricSeries>? series,
+      List<MetricObservation>? observations,
+      List<PhaseInterval>? phases,
+    }) => ClipMotion(
+      clipId: m.clipId,
+      kickingSide: m.kickingSide,
+      contact: m.contact,
+      series: series ?? m.series,
+      observations: observations ?? m.observations,
+      phases: phases ?? m.phases,
+    );
+
+    void expectRefused(String code, List<(PoseSequence, ClipMotion)> clips) =>
+        expect(
+          () => poseMotionDocument(clips),
+          throwsA(isA<MotionInputException>().having((e) => e.code, 'c', code)),
+        );
+
+    test('its own motion is written, for one clip or a session', () {
+      final own = (first, analyzeClip(first));
+      expect(poseMotionDocument([own])['clips'], hasLength(1));
+      expect(
+        poseMotionDocument([own, (second, analyzeClip(second))])['clips'],
+        hasLength(2),
+      );
+    });
+
+    test('the motion of the other clip is refused', () {
+      expectRefused('motion_clip_mismatch', [(first, analyzeClip(second))]);
+    });
+
+    test('an observation of the other clip is refused', () {
+      final own = analyzeClip(first);
+      final other = analyzeClip(second).observations.first;
+      expectRefused('motion_clip_mismatch', [
+        (
+          first,
+          changed(own, observations: [...own.observations.skip(1), other]),
+        ),
+      ]);
+    });
+
+    test('the phases of the other clip are refused', () {
+      final other = analyzeClip(second).phases;
+      expectRefused('motion_clip_mismatch', [
+        (first, changed(analyzeClip(first), phases: other)),
+      ]);
+    });
+
+    test('a series with a value too few is refused', () {
+      final own = analyzeClip(first);
+      final last = own.series.last;
+      final short = MetricSeries(
+        metricId: last.metricId,
+        method: last.method,
+        methodVersion: last.methodVersion,
+        values: last.values.sublist(1),
+      );
+      expectRefused('motion_clip_mismatch', [
+        (
+          first,
+          changed(
+            own,
+            series: [...own.series.take(own.series.length - 1), short],
+          ),
+        ),
+      ]);
+    });
+
+    test('what the Python reader refuses is not written', () {
+      final own = (first, analyzeClip(first));
+      final other = (second, analyzeClip(second));
+      expectRefused('role_mismatch', []);
+      expectRefused('role_mismatch', [other, own]);
+      expectRefused('role_mismatch', [own, other, other]);
+    });
+  });
 }

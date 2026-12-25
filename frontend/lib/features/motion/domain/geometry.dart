@@ -43,15 +43,9 @@ Points pixelPoints(PoseSequence sequence) {
   final height = sequence.displayHeight.toDouble();
   for (var f = 0; f < sequence.frames.length; f++) {
     final frame = sequence.frames[f];
-    final rows = frame.landmarks;
-    if (rows == null) continue;
-    final unusable = frame.unusableIndexes;
-    for (var j = 0; j < rows.length; j++) {
-      final x = rows[j][0];
-      final y = rows[j][1];
-      if (!unusable.contains(j) && x != null && y != null) {
-        points.set(f, j, x * width, y * height);
-      }
+    for (final j in frame.usableLandmarks) {
+      final row = frame.landmarks![j];
+      points.set(f, j, row[0]! * width, row[1]! * height);
     }
   }
   return points;

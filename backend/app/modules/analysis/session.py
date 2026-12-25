@@ -186,6 +186,10 @@ def analyze_session(
     contacts = contacts or {}
     if set(contacts) - {clip.clip_id for clip in manifest.clips}:
         raise InputError("contact_unknown_clip", "a contact mark for a clip not in the manifest")
+    for clip in manifest.clips:  # compared again with the measured duration in analyze_clip
+        mark, duration = contacts.get(clip.clip_id), clip.metadata.duration_ms
+        if mark is not None and (duration is None or not 0 <= mark <= duration):
+            raise InputError("contact_mark_outside_clip", f"the mark of the {clip.role} clip")
     cancel = Cancellation(should_cancel)
     for clip in manifest.clips:  # both files are checked before any model is loaded
         cancel.check()

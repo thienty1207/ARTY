@@ -20,13 +20,9 @@ def pixel_points(sequence: PoseSequence) -> Any:
     points = np.full((len(sequence.frames), LANDMARK_COUNT, 2), np.nan)
     scale = np.array([sequence.display_width, sequence.display_height], dtype=float)
     for position, frame in enumerate(sequence.frames):
-        if frame.landmarks is None:
-            continue
-        unusable = {i for indexes in (frame.unusable or {}).values() for i in indexes}
-        for landmark, row in enumerate(frame.landmarks):
-            x, y = row[0], row[1]
-            if landmark not in unusable and x is not None and y is not None:
-                points[position, landmark] = (x, y)
+        rows = frame.landmarks or []
+        for landmark in frame.usable_landmarks():
+            points[position, landmark] = rows[landmark][:2]
     return points * scale
 
 
