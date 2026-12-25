@@ -3,6 +3,9 @@
 from typing import Any
 
 import pytest
+
+pytest.importorskip("numpy")
+
 from app.modules.motion.stabilize import Stabilizer
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX
