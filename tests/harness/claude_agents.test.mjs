@@ -1,0 +1,323 @@
+// Offline checks for the ARTY agent team in .claude/: roles, tools, shared text, settings and the guard hook.
+// They need no Claude account, plugin or personal file, and never call a model.
+//   node --test tests/harness/claude_agents.test.mjs
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { REPOSITORY, ZONES, commandProblem, decide, mayEdit, sqlProblem } from '../../.claude/hooks/arty-rules.mjs';
+
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const read = (path) => readFileSync(join(root, path), 'utf8').replaceAll('\r\n', '\n');
+
+const OPUS = 'claude-opus-5-6';
+const SONNET = 'claude-sonnet-5-6';
+const ORCHESTRATOR = 'arty-orchestrator';
+const ROLES = {
+  [ORCHESTRATOR]: [OPUS, 'xhigh'],
+  'arty-mobile-engineer': [SONNET, 'high'],
+  'arty-ai-vision-engineer': [OPUS, 'high'],
+  'arty-backend-engineer': [SONNET, 'high'],
+  'arty-qa-engineer': [SONNET, 'high'],
+  'arty-security-engineer': [OPUS, 'high'],
+  'arty-devops-engineer': [SONNET, 'high'],
+};
+const SPECIALISTS = Object.keys(ROLES).filter((name) => name !== ORCHESTRATOR);
+
+// Skills checked against the installed plugins on 25/12/2026. An agent file may not name any other plugin skill.
+const PLUGIN_SKILLS = new Set([
+  ...['tdd', 'diagnosing-bugs', 'codebase-design', 'domain-modeling', 'writing-for-agents'].map((s) => `mattpocock-skills:${s}`),
+  ...['flutter-build-responsive-layout', 'flutter-fix-layout-issues', 'flutter-add-widget-test', 'flutter-add-integration-test',
+    'flutter-add-widget-preview', 'flutter-apply-architecture-best-practices', 'flutter-setup-declarative-routing',
+    'flutter-setup-localization', 'dart-run-static-analysis', 'dart-fix-runtime-errors', 'dart-add-unit-test',
+    'dart-collect-coverage'].map((s) => `dart-flutter:${s}`),
+  ...['docker-build-strategies', 'docker-compose-patterns', 'docker-project-foundations', 'docker-destructive-guardrails']
+    .map((s) => `docker-skills:${s}`),
+  'property-based-testing:property-based-testing',
+]);
+const FIELDS = new Set(['name', 'description', 'tools', 'disallowedTools', 'model', 'effort', 'color', 'maxTurns',
+  'autoCompactWindow', 'skills']);
+const BUILT_IN_TOOLS = new Set(['Read', 'Grep', 'Glob', 'Skill', 'ToolSearch', 'LSP', 'WebFetch', 'WebSearch', 'Edit', 'Write',
+  'PowerShell', 'Bash', 'Monitor', 'TaskStop']);
+const CAN_WRITE = ['Edit', 'Write', 'NotebookEdit', 'Bash', 'PowerShell', 'Monitor'];
+
+function loadAgent(file) {
+  const match = read(`.claude/agents/${file}`).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  assert.ok(match, `${file} has no frontmatter`);
+  const fields = {};
+  const rest = match[1].replace(/^(\w+): (\[[^\]]*\]|.*)$/gm, (_, key, value) => {
+    assert.ok(!(key in fields), `${file}: ${key} is set twice`);
+    fields[key] = value.startsWith('[')
+      ? value.slice(1, -1).split(',').map((item) => item.trim().replace(/^"|"$/g, '')).filter(Boolean)
+      : value.replace(/^"|"$/g, '');
+    return '';
+  });
+  assert.equal(rest.trim(), '', `${file}: frontmatter this test cannot read`);
+  return { ...fields, body: match[2], text: match[0] };
+}
+const files = readdirSync(join(root, '.claude/agents'));
+const agents = Object.fromEntries(files.map((file) => [file.replace(/\.md$/, ''), loadAgent(file)]));
+const settings = JSON.parse(read('.claude/settings.json'));
+const section = (body, heading) => body.split(/^## /m).find((part) => part.startsWith(`${heading}\n`)) ?? '';
+
+test('the team is one orchestrator and six specialists', () => {
+  assert.deepEqual(files.toSorted(), Object.keys(ROLES).map((name) => `${name}.md`).toSorted());
+  assert.deepEqual(Object.keys(ZONES).toSorted(), SPECIALISTS.toSorted());
+  assert.equal(settings.agent, ORCHESTRATOR);
+});
+
+for (const [name, [model, effort]] of Object.entries(ROLES)) {
+  test(`${name}: role, model, effort and skills`, () => {
+    const agent = agents[name];
+    assert.equal(agent.name, name);
+    assert.equal(agent.model, model);
+    assert.equal(agent.effort, effort);
+    assert.ok(agent.body.trimStart().startsWith(`You are \`${name}\` (${model}, ${effort} effort)`), 'the body names another role');
+    assert.ok(agent.description.length > 80, 'the description is too short to route by');
+    for (const field of Object.keys(agent)) assert.ok(FIELDS.has(field) || ['body', 'text'].includes(field), `unexpected field ${field}`);
+    // Claude Code ignores an unknown skill without a message, so a typo would go unnoticed.
+    const mentioned = agent.text.match(/\b(?:mattpocock-skills|dart-flutter|docker-skills|property-based-testing):[a-z][\w-]*/g) ?? [];
+    for (const skill of [...mentioned, ...(agent.skills ?? [])]) assert.ok(PLUGIN_SKILLS.has(skill), `unknown skill ${skill}`);
+    assert.ok((agent.skills ?? []).length <= 2, 'preloading more than two skills costs context in every run');
+  });
+}
+
+for (const name of SPECIALISTS) {
+  test(`${name}: tools fit the role`, () => {
+    const { tools } = agents[name];
+    assert.ok(Array.isArray(tools), 'without a list the agent would inherit every tool');
+    const unknown = tools.filter((tool) => !BUILT_IN_TOOLS.has(tool) && !/^mcp__(claude_ai_Graphify|plugin_context7_context7|plugin_dart-flutter_dart-mcp-server|postgres-arty-dev)__/.test(tool));
+    assert.deepEqual(unknown, []);
+    for (const tool of ['graph_stats', 'graphify_explore', 'graphify_find', 'graphify_tests_for']) {
+      assert.ok(tools.includes(`mcp__claude_ai_Graphify__${tool}`), `Graphify ${tool} is missing`);
+    }
+    // Every Graphify and Context7 tool is one the project allows, which keeps write tools out.
+    for (const tool of tools.filter((t) => /Graphify|context7/.test(t))) assert.ok(settings.permissions.allow.includes(tool), tool);
+    assert.equal(tools.some((tool) => tool.startsWith('mcp__postgres-arty-dev__')), name === 'arty-backend-engineer');
+    assert.equal(tools.some((tool) => CAN_WRITE.includes(tool)), name !== 'arty-security-engineer');
+  });
+
+  test(`${name}: the file list in the text is the one the hook applies`, () => {
+    const lines = section(agents[name].body, 'Files you may change').split('\n').filter((line) => line.startsWith('- '));
+    const globs = (prefix) => lines.filter((line) => line.startsWith(prefix)).map((line) => line.match(/`(.+)`/)[1]).toSorted();
+    assert.deepEqual(globs('- `'), ZONES[name].own.toSorted());
+    assert.deepEqual(globs('- Not: `'), ZONES[name].except.toSorted());
+  });
+
+  test(`${name}: shares the protocol and the handoff format`, () => {
+    const shared = (agent) => agent.body.slice(agent.body.indexOf('## Working protocol'));
+    assert.match(shared(agents[name]), /^## Working protocol[\s\S]*## Handoff[\s\S]*Write ownership released: yes/);
+    assert.equal(shared(agents[name]), shared(agents[SPECIALISTS[0]]));
+  });
+}
+
+test('the orchestrator knows every specialist, the packet and the closing steps', () => {
+  const { body } = agents[ORCHESTRATOR];
+  for (const name of SPECIALISTS) assert.ok(section(body, 'Routing').includes(`\`${name}\``), name);
+  for (const field of ['Task ID:', 'May change:', 'Accept when:', 'Stop when:']) assert.ok(section(body, 'Work packet').includes(field), field);
+  for (const step of ['docs/STATUS.md', 'Handoff log', 'git diff --check', 'Push to `origin main`', 'CI run']) {
+    assert.ok(section(body, 'Closing accepted work').includes(step), step);
+  }
+});
+
+test('project settings: no bypass, no nesting, only the six specialists', () => {
+  const { permissions, env } = settings;
+  assert.equal(permissions.disableBypassPermissionsMode, 'disable');
+  assert.equal(permissions.defaultMode, undefined);
+  assert.deepEqual(env, { CLAUDE_CODE_FORK_SUBAGENT: '0', CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: '1' });
+  assert.equal(settings.modelSettings[OPUS].effortLevel, 'xhigh');
+  for (const type of ['Explore', 'Plan', 'general-purpose', 'claude', 'fork']) assert.ok(permissions.deny.includes(`Agent(${type})`), type);
+  for (const field of ['model', 'effort', 'isolation']) assert.ok(permissions.deny.includes(`Agent(${field}:*)`), field);
+  // The shared allow list holds read-only lookups. Shell, edit and database permissions stay personal.
+  for (const rule of permissions.allow) assert.match(rule, /^mcp__(claude_ai_Graphify|plugin_context7_context7)__\w[\w-]*$/);
+  for (const rule of permissions.allow) assert.ok(!permissions.deny.includes(rule), rule);
+  // "!" carves out of the rules listed before it, so the order counts.
+  assert.deepEqual(permissions.deny.filter((rule) => rule.startsWith('Read(')), ['Read(.env)', 'Read(.env.*)', 'Read(!.env.example)']);
+  // Skills that start agents of their own. The bundled ones are hidden from the agents and stay in the owner's "/" menu.
+  for (const skill of ['mattpocock-skills:code-review', 'mattpocock-skills:research', 'anthropic-skills:deep-research']) {
+    assert.ok(permissions.deny.includes(`Skill(${skill})`), skill);
+  }
+  assert.deepEqual(settings.skillOverrides, { 'code-review': 'user-invocable-only', 'security-review': 'user-invocable-only' });
+});
+
+test('the team page shows the same models and efforts', () => {
+  const rows = [...read('docs/agents/multi-agent.md').matchAll(/^\| \[`(arty-[\w-]+)`\]\(([^)]+)\) \|.*\| `([\w-]+)` · `(\w+)` \|$/gm)];
+  assert.deepEqual(Object.fromEntries(rows.map(([, name, , model, effort]) => [name, [model, effort]])), ROLES);
+  for (const [, name, link] of rows) assert.equal(link, `../../.claude/agents/${name}.md`);
+});
+
+test('the guard is registered for every tool it judges', () => {
+  const groups = settings.hooks.PreToolUse;
+  const covers = (tool) => groups.some(({ matcher }) => (/^[\w|-]+$/.test(matcher) ? matcher.split('|').includes(tool) : new RegExp(matcher).test(tool)));
+  for (const tool of ['Agent', 'Bash', 'PowerShell', 'Monitor', 'Edit', 'Write', 'NotebookEdit', 'mcp__claude_ai_Graphify__query_graph',
+    'mcp__plugin_graphify_graphify__query_graph', 'mcp__postgres-arty-dev__execute_sql']) assert.ok(covers(tool), tool);
+  assert.ok(!covers('Read'));
+  for (const { hooks: [hook] } of groups) {
+    assert.deepEqual([hook.command, hook.args], ['node', ['${CLAUDE_PROJECT_DIR}/.claude/hooks/arty-guard.mjs']]);
+  }
+});
+
+test('plugins are pinned to a full commit', () => {
+  const marketplaces = settings.extraKnownMarketplaces ?? {};
+  for (const plugin of Object.keys(settings.enabledPlugins ?? {})) assert.ok(plugin.split('@')[1] in marketplaces, plugin);
+  for (const [name, { source, autoUpdate }] of Object.entries(marketplaces)) {
+    assert.match(source.ref ?? source.sha ?? '', /^[0-9a-f]{40}$/, name);
+    assert.notEqual(autoUpdate, true, name);
+  }
+});
+
+test('shared files hold no secret, personal path or permission bypass', () => {
+  const shared = readdirSync(join(root, '.claude'), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name !== 'settings.local.json')
+    .map((entry) => join(entry.parentPath, entry.name));
+  assert.ok(shared.length >= 10);
+  for (const file of shared) {
+    const text = readFileSync(file, 'utf8');
+    for (const pattern of [/[A-Z]:[\\/]+Users/i, /\/(?:home|Users)\/\w/, /[\w.+-]+@[\w-]+\.(?:com|net|org|vn)\b/, /gh[opsu]_\w{20}/, /github_pat_/,
+      /sk-[\w-]{20}/, /Bearer \S/, /postgres(?:ql)?:\/\//, /"bypassPermissions"|dangerously/]) {
+      assert.ok(!pattern.test(text), `${file} matches ${pattern}`);
+    }
+  }
+  assert.match(read('.gitignore'), /^\.claude\/settings\.local\.json$/m);
+});
+
+// --- the guard hook -------------------------------------------------------------------------------------------
+
+const options = { root, cwd: root, temp: [tmpdir()] };
+const asMain = (tool_name, tool_input, agent_type = ORCHESTRATOR) => decide({ tool_name, tool_input, agent_type }, options);
+const as = (name, tool_name, tool_input) => decide({ tool_name, tool_input, agent_type: name, agent_id: 'a1' }, options);
+
+test('only specialists can be started, and only by the orchestrator', () => {
+  for (const name of SPECIALISTS) assert.equal(asMain('Agent', { subagent_type: name }), null);
+  for (const type of ['general-purpose', 'Explore', ORCHESTRATOR, 'toString', undefined]) assert.match(asMain('Agent', { subagent_type: type }), /six specialists/);
+  assert.match(as('arty-backend-engineer', 'Agent', { subagent_type: 'arty-qa-engineer' }), /Only the orchestrator/);
+});
+
+test('each specialist edits its own files', () => {
+  const cases = [
+    ['arty-mobile-engineer', 'frontend/lib/features/home/home_page.dart', true],
+    ['arty-mobile-engineer', 'frontend/lib/features/motion/domain/angles.dart', false],
+    ['arty-mobile-engineer', 'frontend/android/pose_spike/src/main/Main.kt', false],
+    ['arty-mobile-engineer', 'backend/app/main.py', false],
+    ['arty-ai-vision-engineer', 'frontend/lib/features/motion/domain/angles.dart', true],
+    ['arty-ai-vision-engineer', 'backend/app/modules/pose/extract.py', true],
+    ['arty-ai-vision-engineer', 'frontend/tool/motion_bench.dart', true],
+    ['arty-ai-vision-engineer', 'frontend/lib/main.dart', false],
+    ['arty-ai-vision-engineer', 'backend/app/modules/identity/api.py', false],
+    ['arty-backend-engineer', 'backend/app/modules/identity/api.py', true],
+    ['arty-backend-engineer', 'backend/app/modules/motion/angles.py', false],
+    ['arty-backend-engineer', 'docs/STATUS.md', false],
+    ['arty-qa-engineer', 'backend/tests/unit/test_new.py', true],
+    ['arty-qa-engineer', 'backend/app/main.py', false],
+    ['arty-qa-engineer', 'tests/harness/claude_agents.test.mjs', false],
+    ['arty-qa-engineer', 'frontend/lib/main.dart', false],
+    ['arty-security-engineer', 'tests/evidence/note.md', false],
+    ['arty-devops-engineer', 'frontend/android/app/build.gradle.kts', true],
+    ['arty-devops-engineer', '.github/workflows/ci.yml', true],
+    ['arty-devops-engineer', 'backend/app/main.py', false],
+    ['arty-devops-engineer', '.claude/settings.json', false],
+    ['someone-else', 'backend/app/main.py', false],
+    ['constructor', 'backend/app/main.py', false],
+  ];
+  for (const [name, file, allowed] of cases) {
+    for (const path of [file, join(root, file)]) assert.equal(mayEdit(name, path, options), allowed, `${name} ${path}`);
+    assert.equal(as(name, 'Edit', { file_path: join(root, file) }) === null, allowed, `${name} ${file}`);
+  }
+  assert.ok(mayEdit('arty-qa-engineer', join(tmpdir(), 'arty', 'scratch.py'), options));
+  assert.ok(!mayEdit('arty-qa-engineer', join(root, '..', 'other-project', 'file.py'), { root }));
+  assert.ok(!mayEdit('arty-qa-engineer', 'tests/../backend/app/main.py', options));
+  assert.equal(asMain('Edit', { file_path: join(root, 'docs/STATUS.md') }), null);
+});
+
+test('specialists read Git and GitHub but do not change them', () => {
+  const allowed = [
+    'git status --short', 'git diff --check', 'git -C backend log -3 --oneline', 'git stash list', 'git branch --show-current',
+    'git show HEAD:docs/STATUS.md', 'gh run view 123 --log-failed', 'gh pr list', 'gh api repos/o/r/commits/abc/check-runs',
+    'uv run pytest tests/unit -k "git push"', 'echo "git commit"', 'grep -rn "git push" scripts', 'docker compose config --quiet',
+    'docker compose -p arty-test down -v', 'docker run --rm postgres:18', 'flutter test --name "a; git push"', 'rtk git status',
+    'cat <<EOF\nplain text\nEOF', '', 'grep -rn "git" scripts', 'git remote -v', 'git config --get remote.origin.url', 'gh auth status',
+    'docker volume rm arty-test-pg', 'docker volume ls', 'claude plugin validate .claude/agents', 'npx playwright test',
+  ];
+  const refused = [
+    'git commit -m "x"', 'git add .', 'git push origin main', 'git -C . push', 'git -c user.name=x commit', 'git stash', 'git stash drop',
+    'git checkout -- file', 'git reset --hard', 'git branch -D old', 'git clean -fd', 'git config user.name x', 'git tag v1',
+    'cd backend && git commit -am x', 'uv run ruff check . ; git push', 'FOO=1 git commit', 'echo $(git push)', 'rtk git commit -m x',
+    'bash -c "git push"', "sh -c 'cd x && git commit'", 'powershell -Command "git push"', 'timeout 10 git push', 'xargs git add',
+    '"C:/Program Files/Git/cmd/git.exe" push', 'gh pr create --fill', 'gh run rerun 1', 'gh api -X POST repos/o/r/issues',
+    'gh api repos/o/r/issues -f title=x', 'gh release create v1', 'docker compose down -v', 'docker compose down --volumes',
+    'docker volume rm arty_db-data', 'docker system prune -a --volumes', 'docker volume prune -a',
+    // Found by arty-security-engineer in the first review of this hook (25/12/2026).
+    'uv run git push origin main', '"git" push origin main', 'bash -e -c "git push"', 'git branch -v -D old',
+    'git remote -v add x https://example.invalid/x.git', 'gh api -X GET repos/o/r/issues -X POST -f title=x',
+    'gh auth status --show-token', 'docker compose config', 'docker volume rm "arty_db-data"', 'docker compose -p "arty" down -v',
+    'docker volume rm $(docker volume ls -q)', 'docker volume ls -q | xargs docker volume rm', 'claude -p "task"', 'npx codex exec x',
+  ];
+  for (const command of allowed) assert.equal(commandProblem(command), null, command);
+  for (const command of refused) assert.notEqual(commandProblem(command), null, command);
+  assert.notEqual(commandProblem('& git push', 'PowerShell'), null);
+  assert.notEqual(commandProblem('$x = git commit -m "a`"b"', 'PowerShell'), null);
+  assert.equal(commandProblem('Write-Output "git push"; git status', 'PowerShell'), null);
+  for (const tool of ['Bash', 'PowerShell', 'Monitor']) {
+    assert.match(as('arty-devops-engineer', tool, { command: 'git push' }), /orchestrator owns Git/);
+    assert.equal(asMain(tool, { command: 'git push' }), null);
+  }
+});
+
+test('the development database is for the backend engineer, without schema changes', () => {
+  const tool = 'mcp__postgres-arty-dev__execute_sql';
+  assert.equal(as('arty-backend-engineer', tool, { sql: 'SELECT 1' }), null);
+  for (const refused of [as('arty-qa-engineer', tool, { sql: 'SELECT 1' }), asMain(tool, { sql: 'SELECT 1' })]) assert.match(refused, /arty-backend-engineer/);
+  // A session started without the team keeps its access.
+  assert.equal(asMain(tool, { sql: 'SELECT 1' }, ''), null);
+  for (const sql of ['SELECT * FROM users', "UPDATE jobs SET note = 'drop table x'", 'EXPLAIN ANALYZE SELECT 1', 'CREATE TEMP TABLE t (id int)',
+    'CREATE TABLE mcp_probe_1a2b (id int, note text)', 'DROP TABLE mcp_probe_1, mcp_probe_2', 'DELETE FROM jobs WHERE id = 1 -- drop table',
+    'INSERT INTO jobs SELECT * FROM old_jobs', "-- it's fine\nSELECT 'into'"]) assert.equal(sqlProblem(sql), null, sql);
+  for (const sql of ['CREATE TABLE t (id int)', 'ALTER TABLE users ADD x int', 'drop index concurrently i', 'TRUNCATE users', 'GRANT ALL ON users TO x',
+    'SELECT 1; DROP SCHEMA public CASCADE', 'CREATE UNIQUE INDEX i ON users (email)', 'CREATE TABLE mcp_probe_1 (id int); DROP TABLE users',
+    'create /* x */ table t (id int)', "SELECT '--'; DROP TABLE users", 'SELECT * INTO t2 FROM users', 'DROP TABLE users, mcp_probe_1',
+    "DO $$ BEGIN EXECUTE 'DROP TABLE users'; END $$"]) assert.notEqual(sqlProblem(sql), null, sql);
+});
+
+test('Graphify answers for this repository only', () => {
+  const tool = 'mcp__claude_ai_Graphify__query_graph';
+  for (const repository_id of [REPOSITORY, 'ARTY', `https://github.com/${REPOSITORY}.git`, undefined, null]) assert.equal(asMain(tool, { repository_id }), null);
+  for (const repository_id of ['someone/other', `x${REPOSITORY}`, 'not-ARTY']) assert.match(as('arty-qa-engineer', tool, { repository_id }), /out of scope/);
+});
+
+test('the hook process answers with its exit code and closes only for specialists when it fails', (t) => {
+  const run = (input, dir = root) => spawnSync(process.execPath, [join(dir, '.claude/hooks/arty-guard.mjs')], {
+    input: typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
+  });
+  const push = { tool_name: 'Bash', tool_input: { command: 'git push' }, cwd: root };
+  const refused = run({ ...push, agent_id: 'a1', agent_type: 'arty-qa-engineer' });
+  assert.equal(refused.status, 2);
+  assert.match(refused.stderr, /^ARTY guard: /);
+  assert.equal(refused.stdout, '');
+  assert.equal(run({ ...push, agent_type: ORCHESTRATOR }).status, 0);
+  const broken = { tool_name: 'Edit', tool_input: null, cwd: root };
+  assert.equal(run({ ...broken, agent_id: 'a1', agent_type: 'arty-qa-engineer' }).status, 2);
+  assert.equal(run('not json').status, 0);
+
+  // The same when the rules file itself cannot be loaded.
+  const copy = mkdtempSync(join(tmpdir(), 'arty-guard-'));
+  t.after(() => rmSync(copy, { recursive: true, force: true }));
+  cpSync(join(root, '.claude/hooks'), join(copy, '.claude/hooks'), { recursive: true });
+  writeFileSync(join(copy, '.claude/hooks/arty-rules.mjs'), 'export const = broken');
+  assert.equal(run({ ...push, agent_id: 'a1', agent_type: 'arty-qa-engineer' }, copy).status, 2);
+  assert.equal(run({ ...push, agent_type: ORCHESTRATOR }, copy).status, 0);
+});
+
+test('a link in a temporary folder does not open the repository', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'arty-link-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, 'repo/docs'), { recursive: true });
+  mkdirSync(join(dir, 'tmp'));
+  symlinkSync(join(dir, 'repo'), join(dir, 'tmp/link'), 'junction');
+  const inCopy = { root: join(dir, 'repo'), temp: [join(dir, 'tmp')] };
+  assert.ok(mayEdit('arty-qa-engineer', join(dir, 'tmp/new/note.md'), inCopy));
+  assert.ok(!mayEdit('arty-qa-engineer', join(dir, 'tmp/link/docs/STATUS.md'), inCopy));
+  assert.ok(mayEdit('arty-qa-engineer', join(dir, 'tmp/link/tests/new.py'), inCopy));
+});
