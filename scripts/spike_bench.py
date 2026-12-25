@@ -13,12 +13,17 @@ used, so that MediaPipe's usage metrics cannot leave.
 Before anything runs, plan.json states what must come back: the session, the build variant, the APK
 and clip checksums, converters, models, clips with the outcome expected for each (``--expect``; a
 ``--hevc-main10`` clip is expected to be refused as decode_unsupported, because the spike reads
-8-bit pictures only, whatever the device can decode), pairs and rounds. The check then fails on
-anything missing, repeated, unexpected, mixed from another run or not a finite measurement. Folders
-without a plan (made before Prompt 13) can at best be UNVERIFIED.
+8-bit pictures only, whatever the device can decode), pairs and rounds. The check then fails on an
+invalid plan, on anything missing, repeated, unexpected, mixed from another run or not a finite
+measurement, and on a pose file that is not a whole PoseSequence of the frames the run timed.
+
+A plan is "arty.spike_bench.plan/2": every successful single run in bench.json carries
+"pose": {"file", "sha256", "frames"}, so the report with the session, round and converter vouches
+for the exact bytes of its pose file. A plan/1 folder (Prompt 13) gets every other check, but
+without that link it can at best be UNVERIFIED, as can folders without a plan (before Prompt 13).
 
 Exit codes: 0 verified complete; 1 problems found; 2 the run could not start; 3 no problem found
-but nothing to verify against (UNVERIFIED).
+but not enough to verify against (UNVERIFIED, with the reason).
 """
 
 import argparse
@@ -36,6 +41,7 @@ import sys
 import uuid
 import zipfile
 from collections import defaultdict
+from itertools import pairwise
 from pathlib import Path
 from typing import Any, TypeGuard
 
@@ -43,7 +49,19 @@ PACKAGE = "app.arty.posespike.test"
 RUNNER = f"{PACKAGE}/androidx.test.runner.AndroidJUnitRunner"
 RESULTS = f"/sdcard/Android/data/{PACKAGE}/files/results/bench"
 CONVERTERS = ("kotlin", "libyuv")
-PLAN_SCHEMA = "arty.spike_bench.plan/1"
+PLAN_SCHEMA_V1 = "arty.spike_bench.plan/1"
+PLAN_SCHEMA = "arty.spike_bench.plan/2"
+LABELS = ("debug", "release")
+MODELS = ("lite", "full")  # the variants of pose/model_registry.json
+# "ok" and every code PoseExtractor.kt can refuse or fail with; a test reads them from its source.
+OUTCOMES = frozenset({
+    "ok", "cancelled", "clip_too_long", "convert_failed", "decode_failed", "decode_stalled",
+    "decode_unsupported", "duration_invalid", "file_empty", "file_missing", "file_too_large",
+    "inference_failed", "model_checksum_mismatch", "model_load_failed", "model_missing",
+    "model_size_mismatch", "model_unknown", "no_frames", "no_video_track", "not_a_video",
+    "timeout", "unsupported_container", "unsupported_pixel_aspect", "unsupported_pixel_format",
+    "unsupported_rotation", "unsupported_size_change",
+})  # fmt: skip
 # PoseExtractor reads 8-bit pictures only: a 10-bit stream is refused before a decoder is made.
 PIPELINE_BIT_DEPTH = 8
 TEN_BIT_OUTCOME = "decode_unsupported"
@@ -59,10 +77,92 @@ TIMINGS = (
 STAGES = ("total_ms", "wall_ms", *TIMINGS[1:])
 NEEDS_TWO_FRAMES = {"warm_inference_median_ms", "warm_inference_p95_ms"}
 FOLDER = re.compile(r"^(?P<label>[a-z]+)-(?P<converter>[a-z0-9]+)-(?P<round>\d+)$")
+# No path, and none of the characters that separate clips and pairs on the command line.
+CLIP_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.[A-Za-z0-9]+")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+SESSION = re.compile(r"[0-9a-f]{32}")
+# PoseSequence v1 as the spike writes it (backend/app/modules/pose/domain.py).
+ANALYSED = ("pose", "no_pose", "multiple_people")
+STATUSES = (*ANALYSED, "no_timestamp", "bad_timestamp")
+UNUSABLE = {"non_finite", "low_presence", "low_visibility", "out_of_frame"}
+POSE_IS = {
+    "schema_version": 1,
+    "role": "single",
+    "source": "android_native",
+    "coordinate_space": "display_normalized",
+    "landmark_set": "mediapipe_pose_33",
+}
+# The objects of a PoseSequence v1 have exactly these fields, of these JSON types. Android writes a
+# whole double without a decimal point, so a float field may hold an integer.
+_TEXT, _INT, _FLOAT, _NULL = (str,), (int,), (int, float), type(None)
+FRAME_FIELDS = {"index", "source_pts_ms", "pts_ms", "status", "poses_detected"}
+FRAME_FIELDS |= {"landmarks", "unusable"}
+POSE_FIELDS: dict[str, tuple[type, ...]] = {
+    **dict.fromkeys(("clip_id", "role", "source", "coordinate_space", "landmark_set"), _TEXT),
+    **dict.fromkeys(("schema_version", "num_poses", "display_width", "display_height"), _INT),
+    **dict.fromkeys(("model", "decoder", "thresholds", "coverage"), (dict,)),
+    "start_source_pts_ms": (int, _NULL),
+    "duration_ms": _INT,
+    "frames": (list,),
+}
+POSE_OBJECTS: dict[str, dict[str, tuple[type, ...]]] = {
+    "model": dict.fromkeys(
+        ("model_id", "variant", "version", "sha256", "runtime", "runtime_version"), _TEXT
+    ),
+    "decoder": {
+        "name": _TEXT,
+        "version": _TEXT,
+        "codec": (str, _NULL),
+        **dict.fromkeys(("rotation_degrees", "coded_width", "coded_height"), _INT),
+    },
+    "thresholds": {
+        "version": _INT,
+        **dict.fromkeys(("min_visibility", "min_presence", "edge_margin"), _FLOAT),
+        "source": _TEXT,
+    },
+    "coverage": {
+        **dict.fromkeys(("frames_decoded", "frames_analyzed", "frames_with_one_pose"), _INT),
+        **dict.fromkeys(("frames_no_pose", "frames_multiple_people"), _INT),
+        "frames_without_usable_timestamp": _INT,
+        "sampling": _TEXT,
+        "pose_ratio": _FLOAT,
+    },
+}
+OUTPUTS = ("verdict.json", "summary.json", "runs.json", "summary.csv")
 
 
 class Blocked(Exception):
     """The benchmark could not run; nothing was measured."""
+
+
+# ---- values ----------------------------------------------------------------------------------
+
+
+def _integer(value: Any) -> TypeGuard[int]:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _finite(value: Any) -> TypeGuard[float]:
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:  # an integer too large for a float
+        return False
+
+
+def _matches(pattern: re.Pattern[str], value: Any) -> bool:
+    return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
+def _distinct(value: Any) -> TypeGuard[list[str]]:
+    """A non-empty list of strings, none twice."""
+    return (
+        isinstance(value, list)
+        and bool(value)
+        and all(isinstance(item, str) for item in value)
+        and len(set(value)) == len(value)
+    )
 
 
 # ---- plan ------------------------------------------------------------------------------------
@@ -103,13 +203,18 @@ def build_plan(
     unknown = sorted((set(expect) | set(hevc_main10)) - set(names))
     if unknown:
         raise Blocked(f"--expect or --hevc-main10 names clips that are not measured: {unknown}")
+    contradicted = sorted(
+        n for n in hevc_main10 if expect.get(n, TEN_BIT_OUTCOME) != TEN_BIT_OUTCOME
+    )
+    if contradicted:
+        raise Blocked(f"--expect contradicts --hevc-main10 for {contradicted}")
     entries = []
     for name in names:
         expected = expect.get(name, "ok")
         if name in hevc_main10:
             expected = TEN_BIT_OUTCOME
         entries.append({"name": name, "expected": expected, **assets[name]})
-    return {
+    plan = {
         "schema": PLAN_SCHEMA,
         "pipeline_bit_depth": PIPELINE_BIT_DEPTH,
         "session": uuid.uuid4().hex,
@@ -124,6 +229,91 @@ def build_plan(
         "measured": clips,
         "pairs": [list(pair) for pair in pairs],
     }
+    if found := plan_problems(plan):
+        raise Blocked("the plan cannot be used: " + "; ".join(found))
+    return plan
+
+
+def _clip_problems(clips: Any) -> tuple[list[str], set[str]]:
+    """Problems of the declared clips, and the names that can be referred to."""
+    if not isinstance(clips, list) or not clips:
+        return ["clips must be a non-empty list"], set()
+    found: list[str] = []
+    names: set[str] = set()
+    stems: set[str] = set()
+    for clip in clips:
+        if not isinstance(clip, dict):
+            found.append("clips: an entry that is not an object")
+            continue
+        name = clip.get("name")
+        if not isinstance(name, str) or not CLIP_NAME.fullmatch(name):
+            found.append(f"clips: name {name!r} is not a plain file name")
+            continue
+        if Path(name).stem in stems:
+            found.append(f"clips: {name} is repeated or shares its pose file name with another")
+        names.add(name)
+        stems.add(Path(name).stem)
+        expected = clip.get("expected")
+        if not isinstance(expected, str) or expected not in OUTCOMES:
+            found.append(f"{name}: expected {expected!r} is not an outcome of the spike")
+        if not _matches(SHA256, clip.get("sha256")):
+            found.append(f"{name}: sha256 is not 64 hex digits")
+        size = clip.get("size_bytes")
+        if not _integer(size) or size <= 0:
+            found.append(f"{name}: size_bytes is {size!r}")
+    return found, names
+
+
+def _run_list_problems(plan: dict[str, Any], names: set[str]) -> list[str]:
+    """Problems of what is to be run: the measured clips and the pairs."""
+    found: list[str] = []
+    measured = plan.get("measured")
+    if not _distinct(measured) or not set(measured) <= names:
+        found.append(f"measured must list declared clips, each once: {measured!r}")
+        measured = []
+    pairs = plan.get("pairs")
+    if not isinstance(pairs, list) or not all(
+        isinstance(p, list) and len(p) == 2 and all(isinstance(n, str) and n in names for n in p)
+        for p in pairs
+    ):
+        found.append(f"pairs must be a list of two declared clips each: {pairs!r}")
+        pairs = []
+    # pair-first and pair-second are told apart by their clip alone.
+    if any(len({p[side] for p in pairs}) < len(pairs) for side in (0, 1)):
+        found.append("pairs: two pairs start or end with the same clip")
+    unused = names - set(measured) - {name for pair in pairs for name in pair}
+    if unused:
+        found.append(f"clips declared but never run: {sorted(unused)}")
+    return found
+
+
+def plan_problems(plan: dict[str, Any]) -> list[str]:
+    """Why a plan cannot say what must come back; empty when it can."""
+    if plan.get("schema") not in (PLAN_SCHEMA_V1, PLAN_SCHEMA):
+        return ["not a plan of this tool"]
+    found: list[str] = []
+    depth = plan.get("pipeline_bit_depth")
+    if not _integer(depth) or depth != PIPELINE_BIT_DEPTH:
+        found.append(f"pipeline_bit_depth is {depth!r}")
+    if not _matches(SESSION, plan.get("session")):
+        found.append("session is not the 32 hex digits of a run")
+    if plan.get("label") not in LABELS:
+        found.append(f"label is {plan.get('label')!r}")
+    if not _matches(SHA256, plan.get("apk_sha256")):
+        found.append("apk_sha256 is not 64 hex digits")
+    if not isinstance(plan.get("device"), dict):
+        found.append("device is not described")
+    converters = plan.get("converters")
+    if not _distinct(converters) or set(converters) != set(CONVERTERS):
+        found.append(f"converters must be {list(CONVERTERS)}, each once: {converters!r}")
+    models = plan.get("models")
+    if not _distinct(models) or not set(models) <= set(MODELS):
+        found.append(f"models must name some of {list(MODELS)}, each once: {models!r}")
+    rounds = plan.get("rounds")
+    if not _integer(rounds) or rounds <= 0:
+        found.append(f"rounds must be a positive integer: {rounds!r}")
+    clip_problems, names = _clip_problems(plan.get("clips"))
+    return found + clip_problems + _run_list_problems(plan, names)
 
 
 def expected_runs(plan: dict[str, Any]) -> dict[tuple[str, str, str], str]:
@@ -202,9 +392,16 @@ def measure(args: argparse.Namespace) -> None:
     if out.exists() and any(out.iterdir()):
         raise Blocked(f"{out} is not empty: an earlier run could pass for this one")
     clips = [c for c in args.clips.split(",") if c]
-    pairs = [tuple(p.split("+", 1)) for p in args.pairs.split(",") if p]
+    pairs = [tuple(p.split("+")) for p in args.pairs.split(",") if p]
+    if any(len(pair) != 2 for pair in pairs):
+        raise Blocked(f"--pairs takes a.mp4+b.mp4: {args.pairs!r}")
     models = [m for m in args.models.split(",") if m]
-    expect = dict(value.split("=", 1) for value in args.expect)
+    expect: dict[str, str] = {}
+    for value in args.expect:
+        clip, separator, code = value.partition("=")
+        if not separator or clip in expect:
+            raise Blocked(f"--expect takes CLIP=CODE, once for a clip: {value!r}")
+        expect[clip] = code
     device = Device()
     facts = device.require_offline_emulator()
     names = list(dict.fromkeys([*clips, *(n for pair in pairs for n in pair)]))
@@ -252,18 +449,164 @@ def _reject_constant(value: str) -> float:
     raise ValueError(f"{value} is not a JSON number")
 
 
-def _load(path: Path, problems: list[str], where: str) -> Any:
+class _RepeatedKey(ValueError):
+    pass
+
+
+def _unrepeated(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise _RepeatedKey("a key appears twice")
+    return result
+
+
+def _load(path: Path, problems: list[str], where: str) -> tuple[dict[str, Any], str] | None:
+    """The non-empty object of a JSON file and the SHA-256 of the very bytes it was read from.
+
+    Anything else returns None, always with the reason recorded in ``problems``.
+    """
     try:
-        return json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant)
+        data = path.read_bytes()
     except FileNotFoundError:
         problems.append(f"{where}: missing")
-    except (ValueError, UnicodeDecodeError) as error:
+        return None
+    except OSError as error:
+        problems.append(f"{where}: unreadable ({type(error).__name__})")
+        return None
+    if not data.strip():
+        problems.append(f"{where}: the file is empty")
+        return None
+    try:
+        value = json.loads(
+            data.decode("utf-8"),
+            parse_constant=_reject_constant,
+            object_pairs_hook=_unrepeated,
+        )
+    except _RepeatedKey as error:
+        problems.append(f"{where}: {error}")
+        return None
+    except (ValueError, RecursionError) as error:
         problems.append(f"{where}: not valid JSON ({error})")
+        return None
+    if isinstance(value, dict) and value:
+        return value, _sha256(data)
+    if value is None:
+        problem = "JSON null"
+    elif value == {}:
+        problem = "an empty object"
+    elif value == []:
+        problem = "an empty list, not an object"
+    else:
+        kinds = {bool: "boolean", int: "number", float: "number", str: "string", list: "list"}
+        problem = f"a JSON {kinds[type(value)]}, not an object"
+    problems.append(f"{where}: {problem}")
     return None
 
 
-def _finite(value: Any) -> TypeGuard[float]:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+def _frame_problem(frame: Any, position: int) -> str | None:
+    if not isinstance(frame, dict):
+        return "not an object"
+    if unknown := sorted(set(frame) - FRAME_FIELDS):
+        return f"unknown fields {unknown}"
+    index = frame.get("index")
+    if not _integer(index) or index != position:
+        return f"index is {index!r}"
+    status = frame.get("status")
+    if status not in STATUSES:
+        return f"status is {status!r}"
+    for key in ("source_pts_ms", "pts_ms", "poses_detected"):
+        if key not in frame or not (frame[key] is None or _integer(frame[key])):
+            return f"{key} is missing or not an integer"
+    if (frame["pts_ms"] is None) == (status in ANALYSED):
+        return f"pts_ms is {frame['pts_ms']!r} for a {status} frame"
+    rows, unusable = frame.get("landmarks"), frame.get("unusable")
+    if status != "pose":
+        if rows is not None or unusable is not None:
+            return "landmarks or unusable on a frame without one pose"
+        return None
+    if not (
+        isinstance(rows, list)
+        and len(rows) == 33
+        and all(isinstance(row, list) and len(row) == 5 for row in rows)
+        and all(value is None or _finite(value) for row in rows for value in row)
+    ):
+        return "landmarks must be 33 rows of 5 finite numbers or null"
+    if unusable is not None and not (
+        isinstance(unusable, dict)
+        and set(unusable) <= UNUSABLE
+        and all(isinstance(v, list) and all(map(_integer, v)) for v in unusable.values())
+    ):
+        return "unusable is not lists of landmark numbers by a known reason"
+    return None
+
+
+def _coverage_problems(declared: Any, statuses: list[str]) -> list[str]:
+    """Where the stated coverage is not what the frames show (its shape is checked apart)."""
+    if not isinstance(declared, dict):
+        return ["no coverage"]
+    analysed = sum(status in ANALYSED for status in statuses)
+    counted = {
+        "frames_decoded": len(statuses),
+        "frames_analyzed": analysed,
+        "frames_with_one_pose": statuses.count("pose"),
+        "frames_no_pose": statuses.count("no_pose"),
+        "frames_multiple_people": statuses.count("multiple_people"),
+        "frames_without_usable_timestamp": len(statuses) - analysed,
+    }
+    found = [
+        f"coverage {key} is {declared.get(key)!r}, the frames show {want}"
+        for key, want in counted.items()
+        if declared.get(key) != want
+    ]
+    ratio, exact = declared.get("pose_ratio"), counted["frames_with_one_pose"] / len(statuses)
+    # Producers may round a tie either way (Android half up, Python half to even).
+    if not _finite(ratio) or abs(ratio - exact) > 5e-5 + 1e-9:
+        found.append(f"coverage pose_ratio is {ratio!r}, the frames show {exact:.4f}")
+    return found
+
+
+def _shape_problems(value: dict[str, Any], fields: dict, prefix: str = "") -> list[str]:
+    found = [
+        f"{prefix}{key} is not a field of a PoseSequence" for key in value if key not in fields
+    ]
+    found += [
+        f"{prefix}{key} is missing or not of its type"
+        for key, kinds in fields.items()
+        if key not in value or type(value[key]) not in kinds
+    ]
+    return found
+
+
+def pose_problems(pose: dict[str, Any], model: str, clip: str) -> list[str]:
+    """Where a pose file departs from the PoseSequence v1 the spike writes for this run."""
+    found = _shape_problems(pose, POSE_FIELDS)
+    for name, fields in POSE_OBJECTS.items():
+        if isinstance(pose.get(name), dict):
+            found += _shape_problems(pose[name], fields, f"{name}.")
+    for key, want in (POSE_IS | {"clip_id": Path(clip).stem}).items():
+        value = pose.get(key)
+        if type(value) is not type(want) or value != want:
+            found.append(f"{key} is {value!r}, expected {want!r}")
+    decoder, reference = pose.get("decoder"), pose.get("model")
+    rotation = decoder.get("rotation_degrees") if isinstance(decoder, dict) else None
+    if rotation not in (0, 90, 180, 270):
+        found.append(f"decoder rotation_degrees is {rotation!r}")
+    variant = reference.get("variant") if isinstance(reference, dict) else None
+    if variant != model:
+        found.append(f"model variant is {variant!r}, expected {model!r}")
+    frames = pose.get("frames")
+    if not isinstance(frames, list) or not frames:
+        return [*found, "no frames"]
+    for position, frame in enumerate(frames):
+        if problem := _frame_problem(frame, position):
+            return [*found, f"frame {position}: {problem}"]
+    times = [frame["pts_ms"] for frame in frames if frame["status"] in ANALYSED]
+    if times and (times[0] != 0 or any(b <= a for a, b in pairwise(times))):
+        found.append("times of analysed frames must start at 0 and increase")
+    duration, last = pose.get("duration_ms"), max(times, default=0)
+    if not _integer(duration) or duration != last:
+        found.append(f"duration_ms is {duration!r}, the frames end at {last}")
+    return found + _coverage_problems(pose.get("coverage"), [f["status"] for f in frames])
 
 
 def _timing_problems(entry: dict[str, Any], converter: str, label: str | None) -> list[str]:
@@ -281,13 +624,11 @@ def _timing_problems(entry: dict[str, Any], converter: str, label: str | None) -
             continue
         if not _finite(value) or value < 0:
             found.append(f"{stage} is {value!r}")
-    if not _finite(entry.get("wall_ms")) or entry["wall_ms"] <= 0:
-        found.append(f"wall_ms is {entry.get('wall_ms')!r}")
     if _finite(timings.get("total_ms")) and timings["total_ms"] <= 0:
         found.append("total_ms is zero")
-    used = timings.get("converter_used")
-    if used != converter or timings.get("converter_fallback_frames") != 0:
-        found.append(f"converter {used!r} with {timings.get('converter_fallback_frames')} fallback")
+    used, fallback = timings.get("converter_used"), timings.get("converter_fallback_frames")
+    if used != converter or not _integer(fallback) or fallback != 0:
+        found.append(f"converter {used!r} with {fallback} fallback")
     if label == "release" and timings.get("debuggable") is not False:
         found.append("a debuggable build in a release run")
     if label == "debug" and timings.get("debuggable") is not True:
@@ -338,53 +679,79 @@ class Check:
         self._across()
 
     def _process(self, folder: Path, name: str, converter: str, number: int) -> None:
-        report = _load(folder / "bench.json", self.problems, f"{name}/bench.json")
-        if not isinstance(report, dict) or not isinstance(report.get("runs"), list):
-            if report is not None:
-                self.problems.append(f"{name}/bench.json: no list of runs")
-            return
-        label = name.rsplit("-", 2)[0]
-        if report.get("converter") != converter:
-            self.problems.append(f"{name}: converter {report.get('converter')!r} in the report")
         expected = None
-        checksums: dict[str, str] = {}
         if self.plan is not None:
             expected = expected_runs(self.plan)
-            checksums = {c["name"]: c["sha256"] for c in self.plan["clips"]}
+            self._files(folder, name, expected)
+        loaded = _load(folder / "bench.json", self.problems, f"{name}/bench.json")
+        if loaded is None:
+            return
+        report = loaded[0]
+        runs = report.get("runs")
+        if not isinstance(runs, list) or not runs:
+            what = "an empty list of runs" if runs == [] else "no list of runs"
+            self.problems.append(f"{name}/bench.json: {what}")
+            return
+        # A report that says it is something else counts for nothing.
+        if report.get("converter") != converter:
+            self.problems.append(f"{name}: converter {report.get('converter')!r} in the report")
+            return
+        if self.plan is not None:
             if report.get("session") != self.plan["session"]:
                 self.problems.append(f"{name}: from another session ({report.get('session')!r})")
                 return
-            if report.get("round") != number:
-                self.problems.append(f"{name}: round {report.get('round')!r} in the report")
-        keys: dict[tuple[str, str, str], int] = defaultdict(int)
-        for entry in report["runs"]:
+            stated = report.get("round")
+            if not _integer(stated) or stated != number:
+                self.problems.append(f"{name}: round {stated!r} in the report")
+                return
+        entries: dict[tuple[str, str, str], dict[str, Any]] = {}
+        for entry in runs:
             if not isinstance(entry, dict):
                 self.problems.append(f"{name}: a run that is not an object")
                 continue
-            key = (str(entry.get("kind")), str(entry.get("model")), str(entry.get("clip")))
-            keys[key] += 1
-            if keys[key] > 1:
-                self.problems.append(f"{name}: {' '.join(key)} is repeated")
+            kind, model, clip = (entry.get(part) for part in ("kind", "model", "clip"))
+            if not (isinstance(kind, str) and isinstance(model, str) and isinstance(clip, str)) or (
+                not (kind and model and clip)
+            ):
+                self.problems.append(
+                    f"{name}: a run without a text kind, model and clip: {(kind, model, clip)!r}"
+                )
                 continue
-            self._run(folder, name, converter, label, number, entry, key, expected, checksums)
-        self.seen_keys[name] = set(keys)
+            if (kind, model, clip) in entries:
+                self.problems.append(f"{name}: {kind} {model} {clip} is repeated")
+                continue
+            entries[kind, model, clip] = entry
+        for key, entry in entries.items():
+            self._run(folder, name, converter, number, key, entry, entries, expected)
+        self.seen_keys[name] = set(entries)
         if expected is not None:
-            for key in sorted(set(expected) - set(keys)):
+            for key in sorted(set(expected) - set(entries)):
                 self.problems.append(f"{name}: {' '.join(key)} is missing")
+
+    def _files(self, folder: Path, name: str, expected: dict[tuple[str, str, str], str]) -> None:
+        """Nothing but the report and the pose files of its successful single runs."""
+        wanted = {"bench.json"} | {
+            f"{model}__{Path(clip).stem}.json"
+            for (kind, model, clip), outcome in expected.items()
+            if kind == "single" and outcome == "ok"
+        }
+        for file in sorted(folder.glob("*.json")):
+            if file.name not in wanted:
+                self.problems.append(f"{name}/{file.name}: a file the plan does not expect")
 
     def _run(
         self,
         folder: Path,
         name: str,
         converter: str,
-        label: str,
         number: int,
-        entry: dict[str, Any],
         key: tuple[str, str, str],
+        entry: dict[str, Any],
+        entries: dict[tuple[str, str, str], dict[str, Any]],
         expected: dict[tuple[str, str, str], str] | None,
-        checksums: dict[str, str],
     ) -> None:
         kind, model, clip = key
+        label = name.rsplit("-", 2)[0]
         where = f"{name}: {kind} {model} {clip}"
         outcome = entry.get("outcome")
         if expected is not None:
@@ -394,50 +761,123 @@ class Check:
             want = expected[key]
         else:  # before Prompt 13 the HEVC clip was the one expected failure, by name
             want = "decode_failed" if "hevc10" in clip and kind != "pair" else "ok"
+        if kind == "pair" and (problem := self._pair_problem(model, clip, entry, entries)):
+            self.problems.append(f"{where}: {problem}")
+            return
         if outcome != want:
             self.problems.append(f"{where}: {outcome!r}, expected {want!r}")
             return
-        if kind == "pair":
-            if not _finite(entry.get("wall_ms")) or entry["wall_ms"] <= 0:
-                self.problems.append(f"{where}: wall_ms is {entry.get('wall_ms')!r}")
-                return
-            values: dict[str, Any] = {"wall_ms": entry["wall_ms"]}
-        else:
-            if checksums and entry.get("sha256") != checksums.get(clip):
-                self.problems.append(f"{where}: the clip on the device is not the planned one")
-                return
+        wall = entry.get("wall_ms")
+        if not _finite(wall) or wall <= 0:
+            self.problems.append(f"{where}: wall_ms is {wall!r}")
+            return
+        values: dict[str, Any] = {"wall_ms": wall}
+        if kind != "pair":
+            if self.plan is not None:
+                checksums = {c["name"]: c["sha256"] for c in self.plan["clips"]}
+                if entry.get("sha256") != checksums.get(clip):
+                    self.problems.append(f"{where}: the clip on the device is not the planned one")
+                    return
             if want != "ok":
-                values = {"wall_ms": entry.get("wall_ms")}
+                carried = [k for k in ("timings", "coverage", "pose") if k in entry]
+                if carried:
+                    self.problems.append(f"{where}: a refusal that carries {', '.join(carried)}")
+                    return
             else:
-                plan_label = self.plan["label"] if self.plan else label
-                found = _timing_problems(entry, converter, plan_label if self.plan else None)
+                found = _timing_problems(entry, converter, label if self.plan else None)
+                # total_ms is timed inside the span wall_ms times: it cannot be the longer one.
+                total = None if found else entry["timings"]["total_ms"]
+                if total is not None and wall < total:
+                    found = [f"wall_ms {wall} is shorter than its own total_ms {total}"]
                 if found:
                     self.problems.extend(f"{where}: {p}" for p in found)
                     return
                 timings = entry["timings"]
                 values = {stage: timings.get(stage) for stage in TIMINGS}
-                values["wall_ms"] = entry["wall_ms"]
+                values["wall_ms"] = wall
                 values["frames"] = timings["frames"]
                 self.frames[clip].add(timings["frames"])
-                if kind == "single":
-                    self._pose(folder, name, converter, model, clip)
+                coverage = entry.get("coverage", {"frames_decoded": timings["frames"]})
+                if not (
+                    isinstance(coverage, dict)
+                    and coverage.get("frames_decoded") == timings["frames"]
+                ):
+                    self.problems.append(
+                        f"{where}: the coverage in the report is not of its frames"
+                    )
+                    return
+                if kind == "single" and not self._pose(folder, name, converter, key, entry):
+                    return
         self.rows[label, converter, model, clip, kind].append(values)
         self.records.append(
             {"converter": converter, "round": number, "kind": kind, "model": model, "clip": clip,
              "outcome": outcome, **values}
         )  # fmt: skip
 
-    def _pose(self, folder: Path, name: str, converter: str, model: str, clip: str) -> None:
-        file = folder / f"{model}__{Path(clip).stem}.json"
-        data = _load(file, self.problems, f"{name}/{file.name}")
-        if data is None:
-            return
-        frames = data.get("frames") if isinstance(data, dict) else None
-        if not frames:
-            self.problems.append(f"{name}/{file.name}: no frames")
-            return
+    def _pair_problem(
+        self,
+        model: str,
+        clip: str,
+        entry: dict[str, Any],
+        entries: dict[tuple[str, str, str], dict[str, Any]],
+    ) -> str | None:
+        """The pair row must agree with its two halves (a missing half is reported as missing)."""
+        one, _, two = clip.partition("+")
+        first = entries.get(("pair-first", model, one))
+        second = entries.get(("pair-second", model, two))
+        if first is None or second is None:
+            return None
+        outcome = entry.get("outcome")
+        if outcome != ("ok" if first.get("outcome") == second.get("outcome") == "ok" else "failed"):
+            return f"{outcome!r} disagrees with its halves"
+        whole, a, b = (e.get("wall_ms") for e in (entry, first, second))
+        # A time that is not a time is reported as such, not compared.
+        if all(_finite(v) and v > 0 for v in (whole, a, b)) and whole < max(a, b):
+            return f"wall_ms {whole} is shorter than its longer half {max(a, b)}"
+        return None
+
+    def _pose(
+        self,
+        folder: Path,
+        name: str,
+        converter: str,
+        key: tuple[str, str, str],
+        entry: dict[str, Any],
+    ) -> bool:
+        """Whether the pose file of a successful single run holds up; the reasons are recorded."""
+        _, model, clip = key
+        file_name = f"{model}__{Path(clip).stem}.json"
+        where = f"{name}/{file_name}"
+        loaded = _load(folder / file_name, self.problems, where)
+        if loaded is None:
+            return False
+        pose, checksum = loaded
+        found = pose_problems(pose, model, clip)
+        frames = pose.get("frames")
+        count = len(frames) if isinstance(frames, list) else 0
+        timed = entry["timings"]["frames"]
+        if count and count != timed:
+            found.append(f"{count} frames, the run timed {timed}")
+        if "coverage" in entry and entry["coverage"] != pose.get("coverage"):
+            found.append("the coverage in the report is not that of this file")
+        if self.plan is not None and self.plan["schema"] == PLAN_SCHEMA:
+            link = entry.get("pose")
+            if not isinstance(link, dict):
+                found.append("no pose link in bench.json")
+            else:
+                if link.get("file") != file_name:
+                    found.append(f"bench.json links {link.get('file')!r}")
+                if link.get("sha256") != checksum:
+                    found.append("its sha256 differs from the one in bench.json")
+                stated = link.get("frames")
+                if not _integer(stated) or stated != count:
+                    found.append(f"linked frames is {stated!r}, the file has {count}")
+        if found:
+            self.problems.extend(f"{where}: {p}" for p in found)
+            return False
         digest = _sha256(json.dumps(frames, sort_keys=True).encode())
-        self.poses[converter, model, clip][digest] = len(frames)
+        self.poses[converter, model, clip][digest] = count
+        return True
 
     def _across(self) -> None:
         for clip, counts in sorted(self.frames.items()):
@@ -477,20 +917,57 @@ def _summary(rows: dict[tuple[str, str, str, str, str], list[dict[str, Any]]]) -
     return summary
 
 
+def _shortfall(plan: dict[str, Any], records: list[dict[str, Any]]) -> str | None:
+    """The last line of defence: the verified records are exactly the planned runs, each once."""
+    wanted = {
+        (converter, number, *key)
+        for converter in plan["converters"]
+        for number in range(1, plan["rounds"] + 1)
+        for key in expected_runs(plan)
+    }
+    got = [tuple(r[k] for k in ("converter", "round", "kind", "model", "clip")) for r in records]
+    matched = len(wanted & set(got))
+    if wanted and matched == len(wanted) == len(got):
+        return None
+    return f"{matched} of {len(wanted)} expected runs verified, {len(got)} records"
+
+
+def _judge(plan: dict[str, Any] | None, records: list, problems: list[str]) -> tuple[str, str]:
+    """(status, why it is not a PASS); adds what only the whole result can show to ``problems``."""
+    if not problems:
+        short = _shortfall(plan, records) if plan else None
+        if short:
+            problems.append(short)
+        elif not records:
+            problems.append("no run could be verified")
+    if problems:
+        return "FAIL", ""
+    if plan is None:
+        return "UNVERIFIED", "no plan.json: nothing says which runs had to come back"
+    if plan["schema"] == PLAN_SCHEMA_V1:
+        return "UNVERIFIED", (
+            "a plan/1 folder: bench.json carries no pose checksums, "
+            "so nothing ties the pose files to this session"
+        )
+    return "PASS", ""
+
+
 def summarise(out: Path, plan_file: Path | None = None) -> int:
     """Check the folders, write summary, per-run records and verdict; return the exit code."""
     if not out.is_dir():
         print(f"PROBLEM: {out} is not a folder")
         return EXIT_FAIL
+    for name in OUTPUTS:  # an earlier verdict must not stand if this check does not finish
+        (out / name).unlink(missing_ok=True)
     problems: list[str] = []
     plan: dict[str, Any] | None = None
     path = plan_file or out / "plan.json"
     if path.exists():
         loaded = _load(path, problems, path.name)
-        if isinstance(loaded, dict) and loaded.get("schema") == PLAN_SCHEMA:
-            plan = loaded
-        else:
-            problems.append(f"{path.name}: not a plan of this tool")
+        if loaded is not None:
+            found = plan_problems(loaded[0])
+            problems += [f"{path.name}: {problem}" for problem in found]
+            plan = None if found else loaded[0]
     elif plan_file is not None:
         problems.append(f"{plan_file.name}: missing")
     check = Check(out, plan)
@@ -498,17 +975,14 @@ def summarise(out: Path, plan_file: Path | None = None) -> int:
         check.run()
     problems += check.problems
     summary = _summary(check.rows)
-    if problems:
-        status, code = "FAIL", EXIT_FAIL
-    elif plan is None:
-        status, code = "UNVERIFIED", EXIT_UNVERIFIED
-    else:
-        status, code = "PASS", EXIT_PASS
+    status, reason = _judge(plan, check.records, problems)
+    code = {"PASS": EXIT_PASS, "FAIL": EXIT_FAIL, "UNVERIFIED": EXIT_UNVERIFIED}[status]
     total = None
     if plan:
         total = len(expected_runs(plan)) * len(plan["converters"]) * plan["rounds"]
     verdict = {
         "status": status,
+        "reason": reason or None,
         "session": plan["session"] if plan else None,
         "label": plan["label"] if plan else None,
         "expected_runs": total,
@@ -531,6 +1005,8 @@ def summarise(out: Path, plan_file: Path | None = None) -> int:
             writer.writerow(cells)
     for problem in problems:
         print("PROBLEM:", problem)
+    if reason:
+        print("REASON:", reason)
     print(
         f"{status}: {len(summary)} rows, {len(check.records)} valid runs"
         f"{f' of {verdict["expected_runs"]}' if plan else ''}, {len(problems)} problems"
