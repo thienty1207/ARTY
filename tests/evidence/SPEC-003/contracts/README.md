@@ -36,7 +36,9 @@ Schema JSON v1 không đổi. Bộ đọc Python (`pose/domain.py`) và Dart (`p
 - **`unusable`:** mỗi landmark có tối đa một lý do, theo thứ tự `non_finite` → `low_presence` → `low_visibility` → `out_of_frame`, so sánh `<` với ngưỡng như bộ trích xuất. File ghi giá trị làm tròn 5 chữ số còn bộ trích xuất so trước khi làm tròn, nên giá trị cách ngưỡng không quá 0,000005 được phép mang cờ theo cả hai hướng.
 - **Giá trị `null` trong một hàng** là thiếu bằng chứng: landmark đó không được đo dù có cờ hay không, tài liệu vẫn nhận. Cờ `non_finite` trên hàng không có `null` là mâu thuẫn; cờ khác `non_finite` trên hàng có `null` cũng vậy.
 - **Thời gian:** `no_timestamp` khi và chỉ khi `source_pts_ms` là `null`. `start_source_pts_ms` là `source_pts_ms` đầu tiên khác `null`, hoặc `null` khi không có. Frame được phân tích có `pts_ms = source_pts_ms − start_source_pts_ms`. Frame `bad_timestamp` phải thật sự xấu: hiệu đó âm hoặc không lớn hơn `pts_ms` đã phân tích ngay trước. Một frame `bad_timestamp` đúng nghĩa không làm hỏng cả video.
-- **Kiểu dữ liệu** (không có mã riêng): không ép kiểu. Số nguyên không nhận `true`, `"1280"` hay `1280.0`; số thực nhận số nguyên JSON; `NaN` và vô cực bị từ chối.
+- **Kiểu dữ liệu** (không có mã riêng): không ép kiểu. Số nguyên không nhận `true`, `"1280"` hay `1280.0`; số thực nhận số nguyên JSON; `NaN` và vô cực bị từ chối. Hai trường hợp sau cũng bị từ chối ở cả hai ngôn ngữ (P14-16):
+  - **Số nguyên ngoài 64 bit có dấu:** `invalid_integer`. Dart không giữ được số đó; hiệu của hai thời điểm vẫn được so đúng dù hiệu vượt 64 bit.
+  - **Chuỗi có nửa cặp surrogate** (ví dụ `"\ud800"` trong `clip_id`, `codec` hay phiên bản model): không ghi được thành UTF-8. Dart, và Python khi đọc từ đối tượng, báo `invalid_text`; khi Python đọc file, bộ đọc JSON đã từ chối cả tài liệu trước đó nên lỗi không mang mã. Cặp surrogate đủ (biểu tượng cảm xúc) vẫn nhận.
 
 **Phiên hai clip** (Python `analysis/session.py` và `PoseMotionResult`; Dart `analyzeSession` và isolate):
 
@@ -49,17 +51,19 @@ Schema JSON v1 không đổi. Bộ đọc Python (`pose/domain.py`) và Dart (`p
 | `contact_mark_outside_clip` | mốc ngoài `[0, duration_ms]` của chính clip đó |
 | `motion_clip_mismatch` | trong tài liệu kết quả, `motion` không thuộc `pose` bên cạnh: `motion.clip_id` hoặc `clip_id` của một `observation` hay `phase` khác `pose.clip_id`, hoặc một `series` không có đúng một giá trị cho mỗi frame |
 
-**Phần `motion` của tài liệu kết quả** (P14-02; Python đọc, Dart chỉ ghi). Bộ đọc từ chối điều engine không bao giờ viết ra; nó không lặp lại ngưỡng của engine:
+**Phần `motion` của tài liệu kết quả** (P14-02, P14-07; Python đọc, Dart chỉ ghi). Bộ đọc từ chối điều engine không bao giờ viết ra; nó không lặp lại ngưỡng của engine:
 
 | Mã | Từ chối khi |
 |---|---|
-| `unknown_metric` | mã chỉ số hoặc phương pháp không phải của engine |
+| `unknown_metric` | mã chỉ số hoặc phương pháp không phải của engine, hoặc `method_version` của phép đo khác của `series` cùng chỉ số |
 | `value_out_of_range` | góc ngoài khoảng của chỉ số (0–180°, riêng `trunk_lean_image_plane` −180–180°) |
-| `coverage_mismatch` | tử số ngoài `[0, mẫu số]`, hoặc tỷ lệ không khớp hai số đếm |
+| `coverage_mismatch` | tử số ngoài `[0, mẫu số]`, hoặc tỷ lệ không khớp hai số đếm; mẫu số khác số khung trong phạm vi (cả clip, pha hoặc khung tại mốc); tử số khác số khung có giá trị trong `series`. Riêng clip bị từ chối đo (mọi `series` đều `null`): tử số không vượt số khung có `pose` |
+| `value_mismatch` | `series` có giá trị ở khung không có `pose`; giá trị tại mốc khác giá trị của khung đó; trung vị lệch quá 0,001 so với trung vị tính lại từ `series` (hai bên được làm tròn 3 chữ số) |
+| `series_incomplete`, `observations_incomplete` | thiếu `series` của một chỉ số; thiếu, hoặc thừa, phép đo so với danh sách engine luôn viết: cả clip, từng pha `observed` và mốc chạm bóng |
 | `observation_inconsistent` | `measured` mà không có giá trị hay khung dùng được; `unknown` mà có giá trị hoặc thiếu lý do |
 | `observation_duplicate`, `series_duplicate` | một khóa (pha, chỉ số, thống kê) hoặc một chỉ số xuất hiện hai lần |
-| `observation_scope` | thời gian của phép đo không phải của clip, của pha hoặc của mốc chạm bóng |
-| `phase_inconsistent`, `phases_incomplete`, `phases_overlap` | pha không khớp trạng thái của nó; thiếu, lặp hoặc sai thứ tự; chồng nhau |
+| `observation_scope` | thời gian của phép đo không phải của clip (`0` tới `duration_ms`), của pha hoặc của khung gần mốc chạm bóng nhất (bằng nhau thì khung trước); các phép đo tại mốc chỉ khung khác nhau |
+| `phase_inconsistent`, `phases_incomplete`, `phases_overlap` | pha không khớp trạng thái của nó, hoặc biên của pha không phải thời điểm của một khung hay mốc chạm bóng; thiếu, lặp hoặc sai thứ tự; chồng nhau |
 | `contact_inconsistent` | `unknown` mà có thời điểm, hoặc `user_marked` mà không có |
 | `side_inconsistent` | chân sút, nguồn và lý do mâu thuẫn nhau |
 

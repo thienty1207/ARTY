@@ -86,10 +86,13 @@ def _jitter(motion: ClipMotion) -> list[float]:
     ]
 
 
-def _lag_ms(sequence: PoseSequence, truth: PoseSequence) -> float | None:
-    """The shift (frames times the median frame interval) that best aligns the kicking ankle."""
-    mine = pixel_points(sequence)[:, INDEX["right_ankle"]]
-    true = pixel_points(truth)[:, INDEX["right_ankle"]]
+def _lag_ms(sequence: PoseSequence, truth: PoseSequence, foot: Side | None) -> float | None:
+    """The shift (frames times the median frame interval) that best aligns the kicking ankle;
+    null when no foot kicks."""
+    if foot is None:
+        return None
+    mine = pixel_points(sequence)[:, INDEX[f"{foot}_ankle"]]
+    true = pixel_points(truth)[:, INDEX[f"{foot}_ankle"]]
     times = [f.pts_ms for f in sequence.frames if f.pts_ms is not None]
     if len(times) < 10:
         return None
@@ -164,7 +167,7 @@ def measure(scenario: dict[str, Any], stabilizer: Stabilizer | None) -> dict[str
         "outliers": sum(e > 10 for e in errors),
         "phase_shifts": shifts,
         "phases_lost": lost,
-        "lag_ms": _lag_ms(pose, truth_pose),
+        "lag_ms": _lag_ms(pose, truth_pose, foot),
         "peak_speed_ratio": None if not truth_peak else _peak_speed(pose, side) / truth_peak,
         "knee_floor_error": None if knee is None or truth_knee is None else abs(knee - truth_knee),
         "unknown_share": unknown / max(1, len(motion.observations)),

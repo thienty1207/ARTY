@@ -1,6 +1,7 @@
 """The comparison tool on synthetic data: it must see differences and only real ones."""
 
 import json
+import math
 import random
 from pathlib import Path
 from typing import Any
@@ -15,7 +16,7 @@ from app.modules.motion.domain import ClipMotion, Coverage, MetricObservation
 from app.modules.pose.domain import PoseSequence
 from app.tools.pose_parity import compare, main, observation_differences
 
-from tests.support.pose_synthetic import clip, kick, landmarks
+from tests.support.pose_synthetic import clip, kick, landmarks, standing
 from tests.support.pose_synthetic import sequence as synthetic_sequence
 
 
@@ -397,3 +398,93 @@ def test_a_landmark_with_a_missing_value_is_not_usable_on_either_side() -> None:
     data["frames"][10]["landmarks"][26] = [None, 0.5, 0.0, 0.99, 0.99]
     report = compare(sequence, PoseSequence.model_validate(data), "right")
     assert report["landmarks_usable_on_one_side_only"] == 1
+
+
+# --- P14-06, P14-08, P14-09: nothing compared is no agreement, a turn is a turn, bad input is told
+
+
+def _leaning(degrees: float) -> PoseSequence:
+    """A standing person whose shoulders are turned about the hips: 180 is upside down."""
+    turn = math.radians(degrees)
+    body = standing(0)
+    hip_y = body["left_hip"][1]
+    for side in ("left", "right"):
+        x = body[f"{side}_hip"][0]
+        body[f"{side}_shoulder"] = (x + 150 * math.sin(turn), hip_y - 150 * math.cos(turn))
+    times = [0, 33, 67]
+    return synthetic_sequence([[landmarks(body, 1280, 720)]] * len(times), times)
+
+
+def test_a_lean_across_the_half_turn_is_a_small_difference() -> None:
+    """-179 and 179 degrees are 2 degrees apart; the other way round is 358."""
+    report = compare(_leaning(-179), _leaning(179), None)
+    lean = report["angle_difference_degrees"]["trunk_lean_image_plane"]
+    # Landmarks keep 5 decimals: about 0.01 px here, or 0.005 degrees over a torso of 150 px.
+    assert (lean["count"], lean["max"]) == (3, pytest.approx(2, abs=0.01))
+    assert report["observations"]["value_difference_degrees"]["max"] == lean["max"]
+    # Within a half turn nothing is folded: 0 and 170 are 170 apart.
+    wide = compare(_leaning(0), _leaning(170), None)
+    lean = wide["angle_difference_degrees"]["trunk_lean_image_plane"]
+    assert lean["max"] == pytest.approx(170, abs=0.01)
+
+
+def _later(sequence: PoseSequence, by: int) -> PoseSequence:
+    """The same frames on a source clock that shares no time with the first."""
+    data = sequence.model_dump()
+    data["start_source_pts_ms"] += by
+    for frame in data["frames"]:
+        frame["source_pts_ms"] += by
+    return PoseSequence.model_validate(data)
+
+
+def test_two_clips_without_a_common_frame_are_no_agreement(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sequence = clip(kick)
+    other = _later(sequence, 1_000_000)
+    report = compare(sequence, other, "right")
+    assert report["matching"]["matched_frames"] == 0
+    assert (report["valid"], report["invalid_reason"]) == (False, "no_matched_frames")
+
+    out = tmp_path / "parity.json"
+    (tmp_path / "a.json").write_text(sequence.model_dump_json(), encoding="utf-8")
+    (tmp_path / "b.json").write_text(other.model_dump_json(), encoding="utf-8")
+    argv = ["--reference", str(tmp_path / "a.json"), "--other", str(tmp_path / "b.json")]
+    assert main([*argv, "--out", str(out)]) == 1
+    assert json.loads(out.read_text(encoding="utf-8"))["valid"] is False
+    capsys.readouterr()
+
+
+@pytest.mark.parametrize("option", ["--reference", "--other"])
+@pytest.mark.parametrize(
+    "content",
+    [b"[]", b"3", b"null", b"{}", b"not json", b"\xff\xfe", b'{"clips": []}', b"[" * 200_000, None],
+    ids=["list", "number", "null", "empty", "text", "bytes", "no-clip", "deep", "missing"],
+)
+def test_an_input_that_is_no_pose_is_refused_and_no_old_report_stays(
+    content: bytes | None, option: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    good, bad, out = (tmp_path / name for name in ("good.json", "bad.json", "parity.json"))
+    good.write_text(clip(kick).model_dump_json(), encoding="utf-8")
+    out.write_text('{"valid": true}', encoding="utf-8")
+    if content is not None:
+        bad.write_bytes(content)
+    paths = {"--reference": good, "--other": good, option: bad}
+    argv = [text for name, path in paths.items() for text in (name, str(path))]
+    assert main([*argv, "--out", str(out)]) == 2
+    seen = capsys.readouterr()
+    assert not seen.out and seen.err.startswith("refused: ")
+    assert not out.exists()
+
+
+def test_a_report_never_replaces_an_input_or_a_folder(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    good = tmp_path / "good.json"
+    good.write_text(clip(kick).model_dump_json(), encoding="utf-8")
+    before = good.read_bytes()
+    argv = ["--reference", str(good), "--other", str(good), "--out"]
+    for out in (good, tmp_path, tmp_path / "no" / "such" / "parity.json"):
+        assert main([*argv, str(out)]) == 2
+        assert capsys.readouterr().err.startswith("refused: ")
+    assert good.read_bytes() == before

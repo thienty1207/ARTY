@@ -241,3 +241,26 @@ class ClipMotion(Contract):
                     f"observation_scope: {o.phase_id or 'clip'}/{o.metric_id} is not of its scope"
                 )
         return self
+
+    @model_validator(mode="after")
+    def _nothing_is_left_out(self) -> Self:
+        """Every metric has a series and a summary in each scope: a value that is not known is
+        stated as unknown, never dropped."""
+        versions = {series.metric_id: series.method_version for series in self.series}
+        if versions.keys() != METRICS.keys():
+            raise ValueError("series_incomplete: every metric has one series")
+        scopes: list[tuple[PhaseId | None, str]] = [
+            (None, "median"),
+            *((phase.phase_id, "median") for phase in self.phases if phase.status == "observed"),
+        ]
+        if self.contact.status == "user_marked":
+            scopes.append((None, "at_mark"))
+        expected = {(phase, metric, statistic) for phase, statistic in scopes for metric in METRICS}
+        if {(o.phase_id, o.metric_id, o.statistic) for o in self.observations} != expected:
+            raise ValueError(
+                "observations_incomplete: every metric is stated for the clip, each observed phase "
+                "and the mark"
+            )
+        if any(o.method_version != versions[o.metric_id] for o in self.observations):
+            raise ValueError("unknown_metric: an observation has another version than its series")
+        return self

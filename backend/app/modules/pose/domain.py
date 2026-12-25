@@ -9,7 +9,14 @@ reader uses the same codes). A document that lacks evidence is read, and
 from itertools import pairwise
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Strict, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Strict,
+    model_validator,
+)
 
 from app.modules.pose.landmarks import LANDMARK_COUNT
 
@@ -28,8 +35,24 @@ def _plain_int(value: object) -> object:
     return value
 
 
+def _int64(value: int) -> int:
+    """Dart holds 64 bits: both readers refuse a larger number."""
+    if not -(2**63) <= value < 2**63:
+        raise ValueError("invalid_integer: expected a 64-bit integer")
+    return value
+
+
+def _whole_text(value: str) -> str:
+    """Half a surrogate pair is no character: such a text cannot be written as UTF-8. The JSON
+    parser refuses it in a file; this refuses it in a document read from an object."""
+    if any("\ud800" <= c <= "\udfff" for c in value):
+        raise ValueError("invalid_text: expected whole characters")
+    return value
+
+
 # No coercion: an integer is not read from true, "1280" or 1280.0. A float may be a JSON integer.
-Int = Annotated[int, Strict()]
+Int = Annotated[int, Strict(), AfterValidator(_int64)]
+Text = Annotated[str, AfterValidator(_whole_text)]
 Float = Annotated[float, Strict()]
 SchemaVersion = Annotated[Literal[1], BeforeValidator(_plain_int)]
 Rotation = Annotated[Literal[0, 90, 180, 270], BeforeValidator(_plain_int)]
@@ -48,18 +71,18 @@ class Contract(BaseModel):
 
 
 class ModelRef(Contract):
-    model_id: str
-    variant: str
-    version: str
-    sha256: str
-    runtime: str
-    runtime_version: str
+    model_id: Text
+    variant: Text
+    version: Text
+    sha256: Text
+    runtime: Text
+    runtime_version: Text
 
 
 class DecoderInfo(Contract):
-    name: str
-    version: str
-    codec: str | None
+    name: Text
+    version: Text
+    codec: Text | None
     rotation_degrees: Rotation
     """Clockwise rotation applied to the decoded frame to show it upright."""
     coded_width: Int
@@ -71,7 +94,7 @@ class Thresholds(Contract):
     min_visibility: Float
     min_presence: Float
     edge_margin: Float
-    source: str
+    source: Text
 
 
 class PoseFrame(Contract):
@@ -115,7 +138,7 @@ class FrameCoverage(Contract):
     frames_no_pose: Int
     frames_multiple_people: Int
     frames_without_usable_timestamp: Int
-    sampling: str
+    sampling: Text
     pose_ratio: Float | None
     """frames_with_one_pose / frames_decoded; frames without a pose stay in the denominator."""
 
@@ -181,7 +204,7 @@ def _reason_fits(
 
 class PoseSequence(Contract):
     schema_version: SchemaVersion = 1
-    clip_id: str
+    clip_id: Text
     role: Role
     source: Source
     model: ModelRef

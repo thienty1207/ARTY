@@ -23,7 +23,7 @@ Validator từ chối tổ hợp khác bảng này và bộ chấm kiểm tra l�
 
 ## Quy tắc của một mục
 
-- `media` cho biết `sha256` là checksum của cái gì: file video, hoặc tài liệu pose (`pose_checksum`, số thực làm tròn 6 chữ số).
+- `media` cho biết `sha256` là checksum của cái gì: file video, hoặc tài liệu pose (`pose_checksum`, số thực làm tròn 6 chữ số). Một checksum là một mục: hai mục cùng `sha256` bị từ chối (`media_duplicate`), vì chúng đếm một mẫu hai lần.
 - `shot_group` là một động tác đã quay. Bản cắt, nén lại, lật gương, xoay, làm chậm hay lặp của cùng động tác có cùng nhóm. Một nhóm không được nằm ở cả `tuning` và `holdout` (`split`); chưa chia thì ghi `unassigned`.
 - `width` và `height` là cỡ ảnh đã xoay đứng. Tọa độ `display_normalized`; mọi thời điểm tính bằng ms từ khung đầu (`first_frame`); `duration_ms` là thời điểm của khung cuối.
 - `annotation.subject` ghi mục và checksum mà nhãn được gán trên đó; phải trùng với mục chứa nhãn, `coordinate_space` và `time_origin` cũng vậy.
@@ -59,7 +59,7 @@ uv run python -m app.tools.pose_spike --single real_punt.mp4 --i-have-rights --v
 uv run python -m app.tools.dataset evaluate ../tests/fixtures/football/dataset.json --predictions predictions
 ```
 
-Hai dự đoán cho một mục, thiếu file, thừa file, sai checksum, hoặc khác cỡ ảnh, góc xoay, thời lượng (quá một khoảng khung ở cuối clip) hay loại nguồn đều là lỗi, mã thoát 2.
+Hai dự đoán cho một mục, thiếu file, thừa file, sai checksum, hoặc khác cỡ ảnh, góc xoay, thời lượng (quá một khoảng khung ở cuối clip) hay loại nguồn đều là lỗi, mã thoát 2, kèm lý do trên stderr. Báo cáo cũ ở `--out` bị xóa trước khi chạm vào dữ liệu, nên lần chạy bị từ chối không để lại số của lần trước; `--out` không được là file đầu vào hay nằm trong thư mục dự đoán (`report_path`).
 
 Nhãn góc thuộc về một khung: chỉ khớp với khung đã phân tích cách tối đa 1 ms (làm tròn). Không có khung như vậy thì đếm riêng là `without_frame`, không lấy khung gần nhất.
 

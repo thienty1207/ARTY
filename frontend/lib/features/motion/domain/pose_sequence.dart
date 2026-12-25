@@ -352,11 +352,13 @@ bool _timeFits(PoseFrame frame, int? start, int? previous) {
     return source == null && frame.status == FrameStatus.noTimestamp;
   }
   final elapsed = source - start;
+  // The times are 64-bit, their difference may not be: then it wraps and changes sign.
+  final wrapped = (source < start) != (elapsed < 0);
   return switch (frame.status) {
     FrameStatus.noTimestamp => false,
     FrameStatus.badTimestamp =>
-      elapsed < 0 || (previous != null && elapsed <= previous),
-    _ => frame.ptsMs == elapsed,
+      source < start || (!wrapped && previous != null && elapsed <= previous),
+    _ => !wrapped && frame.ptsMs == elapsed,
   };
 }
 
@@ -546,11 +548,20 @@ List<Object?> _list(Object? value) => value is List<Object?>
     ? value
     : throw PoseFormatException('expected a list');
 
-String _string(Object? value) =>
-    value is String ? value : throw PoseFormatException('expected a string');
+/// Half a surrogate pair is no character: such a text cannot be written as UTF-8. `runes` joins the
+/// pairs, so what is left in the surrogate range stands alone.
+String _string(Object? value) {
+  if (value is! String) throw PoseFormatException('expected a string');
+  if (value.runes.any((rune) => rune >= 0xD800 && rune <= 0xDFFF)) {
+    throw PoseFormatException('invalid_text: expected whole characters');
+  }
+  return value;
+}
 
-int _int(Object? value) =>
-    value is int ? value : throw PoseFormatException('expected an integer');
+/// `jsonDecode` reads an integer beyond 64 bits as a double, so it is refused here too.
+int _int(Object? value) => value is int
+    ? value
+    : throw PoseFormatException('invalid_integer: expected a 64-bit integer');
 
 int? _optionalInt(Object? value) => value == null ? null : _int(value);
 

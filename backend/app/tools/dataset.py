@@ -10,6 +10,9 @@ human and coach labels are reported apart. What has no label is NOT EVALUATED, n
 DIR holds ``predictions.json`` (``arty.prediction_set`` v1, written by ``app.tools.pose_spike
 --prediction``) and the PoseMotionResult documents it names, nothing else. A prediction belongs to
 an item by the checksum of the input it was made from, never by a file name. Without NumPy.
+
+A refusal exits with 2 and says why. The report at ``--out`` is removed first, so the file is there
+only when this run wrote it.
 """
 
 import argparse
@@ -27,6 +30,7 @@ from pydantic import Field, model_validator
 from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.motion.domain import METRICS, PHASE_ORDER, PhaseId, Side
 from app.modules.pose.domain import Contract, Float, Int, PoseSequence, Rotation
+from app.modules.pose.ports import InputError
 
 SCHEMA = "arty.evaluation_dataset"
 PREDICTIONS_FILE = "predictions.json"
@@ -316,6 +320,8 @@ class Dataset(Contract):
         for group, used in splits.items():
             if {"tuning", "holdout"} <= used:
                 raise ValueError(f"split_leak: {group} is in tuning and in holdout")
+        if len(files) != len(self.items):
+            raise ValueError("media_duplicate: one file is one item, or it counts twice")
         return self
 
 
@@ -739,6 +745,20 @@ def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[st
     }
 
 
+def clear_report(out: Path | None, inputs: Iterable[Path]) -> None:
+    """Removes the report of an earlier run before this one starts, so that a refused run leaves
+    none behind. An input is never removed, and a report never goes into an input folder."""
+    if out is None:
+        return
+    if out.is_dir():
+        raise ValueError("report_path: --out is a folder")
+    for path in inputs:
+        same = out.exists() and path.exists() and out.samefile(path)
+        if same or path.resolve() in out.resolve().parents:
+            raise ValueError("report_path: --out is one of the inputs")
+    out.unlink(missing_ok=True)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
@@ -748,21 +768,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--predictions", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    if args.command == "evaluate" and args.predictions is None:
-        parser.error("evaluate needs --predictions")
+    inputs = [args.manifest, *([args.predictions] if args.predictions else [])]
     try:
+        clear_report(args.out, inputs)
+        if args.command == "evaluate" and args.predictions is None:
+            raise ValueError("evaluate needs --predictions")
         dataset = load(args.manifest)
         report = (
             inventory(dataset)
             if args.command == "check"
             else evaluate(dataset, load_predictions(args.predictions))
         )
-    except ValueError as error:
+        text = json.dumps(report, indent=2)
+        if args.out:
+            args.out.write_text(text + "\n", encoding="utf-8", newline="\n")
+    except (ValueError, OSError, InputError) as error:
         print(f"refused: {error}", file=sys.stderr)
         return 2
-    text = json.dumps(report, indent=2)
-    if args.out:
-        args.out.write_text(text + "\n", encoding="utf-8", newline="\n")
     print(text)
     return 0
 

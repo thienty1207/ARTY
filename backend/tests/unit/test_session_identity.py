@@ -12,7 +12,10 @@ from typing import Any
 
 import pytest
 from app.modules.analysis.result import PoseMotionResult
+from app.modules.motion.domain import Coverage
 from app.modules.pose.ports import AnalysisCancelled, InputError
+
+from tests.support.motion_document import summaries
 
 # The repository contracts live outside backend/; the test stack mounts them and sets the variable.
 CONTRACT_DIR = Path(
@@ -35,9 +38,22 @@ def _with_personal_id(clip_id: str) -> dict[str, Any]:
     return _example(EXAMPLE.replace(PERSONAL, clip_id))
 
 
+def _summaries(clip: dict[str, Any], phase: str | None, statistic: str, *bounds: int) -> None:
+    """Adds what a complete motion states for one more scope."""
+    motion = clip["motion"]
+    times = [frame["pts_ms"] for frame in clip["pose"]["frames"]]
+    series = {s["metric_id"]: s["values"] for s in motion["series"]}
+    scope = (phase, statistic, *bounds)
+    motion["observations"] += summaries(motion["clip_id"], times, series, [scope])
+
+
 def _with_mark(index: int, pts_ms: int) -> dict[str, Any]:
+    """The mark and the values of the frame at it: 0 and 80 ms are frames of the example."""
     data = _example()
-    data["clips"][index]["motion"]["contact"] = {"status": "user_marked", "pts_ms": pts_ms}
+    clip = data["clips"][index]
+    clip["motion"]["contact"] = {"status": "user_marked", "pts_ms": pts_ms}
+    nearest = min(max(pts_ms, 0), clip["pose"]["duration_ms"])
+    _summaries(clip, None, "at_mark", nearest, nearest)
     return data
 
 
@@ -190,14 +206,14 @@ def test_a_motion_of_another_clip_is_refused(change: Any, single: bool) -> None:
 
 
 def _motion(data: dict[str, Any]) -> dict[str, Any]:
-    """The personal motion with one observed phase and its observation, which the example lacks."""
+    """The personal motion with one observed phase and its summaries, which the example lacks."""
     motion = data["clips"][0]["motion"]
     motion["phases"][2].update(
         status="observed", start_pts_ms=0, end_pts_ms=80, start_event="top", end_event="peak",
         validity="experimental_not_coach_validated", reason=None,
         coverage={"numerator": 2, "denominator": 3, "ratio": 0.6667},
     )  # fmt: skip
-    motion["observations"].append({**motion["observations"][0], "phase_id": "swing"})
+    _summaries(data["clips"][0], "swing", "median", 0, 80)
     return motion
 
 
@@ -344,7 +360,7 @@ CONTRADICTIONS: dict[str, tuple[Any, str]] = {
 def test_the_changed_example_is_readable_before_it_is_contradicted() -> None:
     data = _example()
     _motion(data)
-    assert len(PoseMotionResult.model_validate(data).clips[0].motion.observations) == 8
+    assert len(PoseMotionResult.model_validate(data).clips[0].motion.observations) == 14
 
 
 @pytest.mark.parametrize(("change", "code"), CONTRADICTIONS.values(), ids=CONTRADICTIONS)
@@ -359,16 +375,17 @@ def test_a_motion_the_engine_cannot_write_is_refused(change: Any, code: str) -> 
 @pytest.mark.parametrize("value", [-180.0, -12.5, 180.0])
 def test_a_trunk_may_lean_either_way(value: float) -> None:
     data = _example()
-    _motion(data)["observations"][6]["value"] = value
+    motion = data["clips"][0]["motion"]
+    motion["series"][6]["values"] = [value, value, None]
+    motion["observations"][6]["value"] = value
     PoseMotionResult.model_validate(data)
 
 
 @pytest.mark.parametrize("ratio", [0.0312, 0.0313])
 def test_a_ratio_rounded_either_way_is_the_same_ratio(ratio: float) -> None:
     """1/32: Android rounds half up, Python half to even."""
-    data = _example()
-    _coverage("observations.0", 1, 32, ratio)(_motion(data))
-    PoseMotionResult.model_validate(data)
+    read = Coverage(numerator=1, denominator=32, ratio=ratio)
+    assert (read.numerator, read.denominator, read.ratio) == (1, 32, ratio)
 
 
 def test_an_unknown_value_keeps_its_evidence() -> None:

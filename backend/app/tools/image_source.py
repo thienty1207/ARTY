@@ -32,6 +32,7 @@ EXCLUDED_DIRS = {
     ".hypothesis", ".mypy_cache", ".pyright", ".pytest_cache", ".ruff_cache", ".venv",
     "__pycache__", "htmlcov",
 }  # fmt: skip
+# These names and those of is_runtime_file exclude a folder too, as `**/.env.*` does in Docker.
 EXCLUDED_NAMES = {".coverage", ".env", "coverage.json", "coverage.lcov", "coverage.xml"}
 
 # Set by `LABEL` in the final stage of each target in backend/Dockerfile. Source hashes cannot tell
@@ -42,13 +43,12 @@ TARGET_LABEL = "io.arty.image-target"
 
 def is_runtime_file(relative: Path) -> bool:
     """False for caches and local files that the image build also excludes."""
-    if any(part in EXCLUDED_DIRS for part in relative.parts):
-        return False
-    name = relative.name
-    return not (
-        name in EXCLUDED_NAMES
+    return not any(
+        name in EXCLUDED_DIRS
+        or name in EXCLUDED_NAMES
         or name.endswith((".pyc", ".log"))
         or name.startswith((".env.", ".coverage."))
+        for name in relative.parts
     )
 
 

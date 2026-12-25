@@ -15,7 +15,10 @@ ambiguous. Frames without a time are never matched. Nothing is invented from a f
 Observations are compared over the union of both sides (W15), so swapping the sides only swaps
 the two directional lists. An observation is known by its phase, metric and statistic (W20): one
 listed twice on either side is ambiguous, takes part in no number and makes the comparison invalid
-(``valid`` false with ``invalid_reason``, ``total_differences`` null). The command exits with 1.
+(``valid`` false with ``invalid_reason``, ``total_differences`` null). Two clips without one matched
+frame are not comparable either (P14-06). The command then exits with 1; an input it cannot read is
+refused with 2. The report at ``--out`` is removed first, so the file is there only when this run
+wrote it.
 """
 
 import argparse
@@ -32,6 +35,8 @@ from app.modules.motion.domain import ClipMotion, MetricObservation, Side
 from app.modules.motion.geometry import np, pixel_points
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
+from app.modules.pose.ports import InputError
+from app.tools.dataset import clear_report
 
 BODY = tuple(
     f"{side}_{joint}"
@@ -50,6 +55,12 @@ def _spread(values: list[float]) -> dict[str, float | int | None]:
         "p95": round(float(np.percentile(array, 95)), 4),
         "max": round(float(array.max()), 4),
     }
+
+
+def _apart(x: float, y: float) -> float:
+    """Degrees between two angles. The trunk leans within a full turn: -179 and 179 are 2 apart."""
+    difference = abs(x - y)
+    return min(difference, 360 - difference)
 
 
 def _phases(motion: ClipMotion) -> dict[str, Any]:
@@ -143,7 +154,7 @@ def observation_differences(mine: ClipMotion, theirs: ClipMotion) -> dict[str, A
             validity.append(name)
             (measured_reference if a.validity == "measured" else measured_other).append(name)
         elif a.value is not None and b.value is not None:
-            values.append(abs(a.value - b.value))
+            values.append(_apart(a.value, b.value))
             if a.value != b.value:
                 changed_values.append(name)
         elif a.uncertainty_reason != b.uncertainty_reason:
@@ -265,12 +276,13 @@ def compare(
             if x is None or y is None:
                 only_one += (x is None) != (y is None)
             else:
-                differences.append(abs(x - y))
+                differences.append(_apart(x, y))
         angles[series.metric_id] = {**_spread(differences), "null_on_one_side_only": only_one}
     observed = observation_differences(mine, theirs)
+    invalid_reason = observed["invalid_reason"] or (None if pairs else "no_matched_frames")
     return {
-        "valid": observed["valid"],
-        "invalid_reason": observed["invalid_reason"],
+        "valid": invalid_reason is None,
+        "invalid_reason": invalid_reason,
         "reference": _side(reference, mine),
         "other": _side(other, theirs),
         "same_model_file": reference.model.sha256 == other.model.sha256,
@@ -297,7 +309,7 @@ def compare(
 def _sequence(path: Path) -> PoseSequence:
     """A PoseSequence, or the first clip of a PoseMotionResult."""
     data = json.loads(path.read_bytes())
-    if "clips" in data:
+    if isinstance(data, dict) and "clips" in data:
         return PoseMotionResult.model_validate(data).clips[0].pose
     return PoseSequence.model_validate(data)
 
@@ -312,10 +324,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     foot = None if args.dominant_foot == "unknown" else args.dominant_foot
-    report = compare(_sequence(args.reference), _sequence(args.other), foot)
-    text = json.dumps(report, indent=2)
-    if args.out:
-        args.out.write_text(text + "\n", encoding="utf-8", newline="\n")
+    try:
+        clear_report(args.out, (args.reference, args.other))
+        report = compare(_sequence(args.reference), _sequence(args.other), foot)
+        text = json.dumps(report, indent=2)
+        if args.out:
+            args.out.write_text(text + "\n", encoding="utf-8", newline="\n")
+    except (ValueError, OSError, RecursionError, InputError) as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
     print(text)
     return 0 if report["valid"] else 1
 

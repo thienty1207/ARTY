@@ -32,6 +32,7 @@ from app.tools.dataset import (
 from pydantic import ValidationError
 
 from tests.support import dataset_build
+from tests.support.motion_document import coverage, summaries
 from tests.support.pose_synthetic import clip, kick, standing
 
 # The test stack mounts tests/fixtures at /fixtures (compose.test.yaml).
@@ -108,7 +109,10 @@ def _clip(
     contact: int | None = None,
     source: str = "python_reference",
 ) -> ClipAnalysis:
-    """A result written by hand: only the numbers that are given are known."""
+    """A result written by hand: only the numbers that are given are known.
+
+    A phase starts and ends at a time of ``times``, and so does a mark.
+    """
     pose = clip(kick, pts_ms=times).model_copy(update={"source": source})
     spans = phases or {}
 
@@ -127,11 +131,16 @@ def _clip(
             "start_event": "user_contact_mark" if start == contact else "event",
             "end_event": "user_contact_mark" if end == contact else "event",
             "validity": "experimental_not_coach_validated",
-            "coverage": {"numerator": 1, "denominator": 1, "ratio": 1.0},
+            "coverage": coverage(1, sum(start <= t <= end for t in times)),
             "reason": None,
         }
 
     known = foot or side
+    given = {k: list((series or {}).get(k, [None] * len(times))) for k in METRICS}
+    scopes = [(None, "median", 0, pose.duration_ms)]
+    scopes += [(p, "median", *spans[p]) for p in PHASE_ORDER if p in spans]
+    if contact is not None:
+        scopes.append((None, "at_mark", contact, contact))
     motion = {
         "clip_id": pose.clip_id,
         "kicking_side": {
@@ -145,9 +154,9 @@ def _clip(
         "series": [
             {"metric_id": k, "unit": "deg", "method": METRICS[k][0], "method_version": 1}
             | {"values": values}
-            for k, values in (series or {}).items()
+            for k, values in given.items()
         ],
-        "observations": [],
+        "observations": summaries(pose.clip_id, times, given, scopes),
         "phases": [phase(p) for p in PHASE_ORDER],
     }
     return ClipAnalysis(pose=pose, motion=ClipMotion.model_validate(motion))
@@ -698,7 +707,8 @@ def test_a_contact_mark_of_the_user_is_an_input_and_not_a_prediction() -> None:
     )
     item = _video(annotation={"reference": reference})
     spans = {"swing": (420, 600), "follow_through": (600, 790)}
-    overall = _human(item, _clip(phases=spans, contact=600))["all"]
+    times = [0, 100, 200, 300, 420, 500, 600, 700, 790, 800]
+    overall = _human(item, _clip(times, phases=spans, contact=600))["all"]
     assert overall["contact"]["score"] is None
     assert (overall["contact"]["labels"], overall["contact"]["marked_by_user"]) == (1, 1)
     # Two of the four boundaries are the mark itself: only 20 and 10 ms are errors of the engine.
@@ -781,3 +791,92 @@ def test_the_command_reports_and_refuses(
     document = json.loads(manifest.read_text()) | {"items": [broken]}
     manifest.write_text(json.dumps(document))
     assert main(["check", str(manifest)]) == 2
+
+
+# P14-10, P14-11: one file is one item, and a refused run leaves no report
+
+
+def test_one_file_is_one_item_and_is_counted_once() -> None:
+    """Even in the same shot group: its labels would weigh twice."""
+    _refused(
+        "media_duplicate", _video("clip-a", A, shot_group="g"), _video("clip-b", A, shot_group="g")
+    )
+    _dataset(_video("clip-a", A, shot_group="g"), _video("clip-b", B, shot_group="g"))
+
+
+def _ready(tmp_path: Path) -> tuple[Path, Path, Path]:
+    """A manifest, its predictions, and the report of an earlier run."""
+    manifest, out = tmp_path / "dataset.json", tmp_path / "report.json"
+    manifest.write_text(_dataset(_video()).model_dump_json(), encoding="utf-8")
+    folder = _folder(tmp_path / "p", {"r.json": ("clip-a", A, _clip(series=_knee(None, 90)))})
+    assert main(["evaluate", str(manifest), "--predictions", str(folder), "--out", str(out)]) == 0
+    assert json.loads(out.read_text())["human"]["status"] == "EVALUATED"
+    return manifest, folder, out
+
+
+def _spoil_the_result(_manifest: Path, folder: Path) -> None:
+    (folder / "r.json").write_text("{}")
+
+
+def _result_is_a_folder(_manifest: Path, folder: Path) -> None:
+    (folder / "r.json").unlink()
+    (folder / "r.json").mkdir()
+
+
+def _no_manifest(manifest: Path, _folder: Path) -> None:
+    manifest.unlink()
+
+
+def _manifest_is_a_folder(manifest: Path, _folder: Path) -> None:
+    manifest.unlink()
+    manifest.mkdir()
+
+
+def _manifest_is_no_manifest(manifest: Path, _folder: Path) -> None:
+    manifest.write_bytes(b"\xff[")
+
+
+def _no_predictions(_manifest: Path, folder: Path) -> None:
+    for path in folder.iterdir():
+        path.unlink()
+    folder.rmdir()
+
+
+@pytest.mark.parametrize(
+    "spoil",
+    [
+        _spoil_the_result,
+        _result_is_a_folder,
+        _no_manifest,
+        _manifest_is_a_folder,
+        _manifest_is_no_manifest,
+        _no_predictions,
+    ],
+    ids=lambda spoil: spoil.__name__.strip("_"),
+)
+def test_a_refused_run_leaves_no_old_report(
+    spoil: Callable[[Path, Path], None], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    manifest, folder, out = _ready(tmp_path)
+    capsys.readouterr()
+    spoil(manifest, folder)
+    argv = ["evaluate", str(manifest), "--predictions", str(folder), "--out", str(out)]
+    assert main(argv) == 2
+    seen = capsys.readouterr()
+    assert not seen.out and seen.err.startswith("refused: ")
+    assert not out.exists()
+
+
+def test_a_report_never_replaces_what_it_is_made_from(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    manifest, folder, _ = _ready(tmp_path)
+    inputs = (manifest, folder / "r.json", folder / "predictions.json")
+    before = [path.read_bytes() for path in inputs]
+    argv = ["evaluate", str(manifest), "--predictions", str(folder), "--out"]
+    for out in (*inputs, folder / "report.json", folder, tmp_path / "no" / "report.json"):
+        capsys.readouterr()
+        assert main([*argv, str(out)]) == 2, out.name
+        assert capsys.readouterr().err.startswith("refused: ")
+    assert [path.read_bytes() for path in inputs] == before
+    assert {path.name for path in folder.iterdir()} == {"r.json", "predictions.json"}

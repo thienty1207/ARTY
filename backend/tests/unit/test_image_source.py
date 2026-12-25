@@ -136,3 +136,22 @@ def test_runtime_file_filter() -> None:
     assert not is_runtime_file(Path("app/__pycache__/x.py"))
     assert not is_runtime_file(Path(".venv/lib/x.py"))
     assert not is_runtime_file(Path(".env.local"))
+
+
+@pytest.mark.parametrize(
+    "folder",
+    [".env.d", ".env", "x.pyc", "server.log", "coverage.xml", ".coverage.d", "coverage.json"],
+)
+def test_a_folder_with_an_excluded_name_takes_its_files_with_it(
+    folder: str, tmp_path: Path
+) -> None:
+    """P14-15: ``**/.env.*`` in backend/.dockerignore matches a folder too, at every depth."""
+    for place in (f"app/{folder}/a.py", f"app/core/{folder}/deep/a.py"):
+        assert not is_runtime_file(Path(place)), place
+    tree(tmp_path, {**BASE, f"app/{folder}/a.py": b"A = 1\n"})
+    assert f"app/{folder}/a.py" not in snapshot(tmp_path, "api")
+
+
+@pytest.mark.parametrize("path", ["app/env/a.py", "app/coverage/a.py", "app/log/a.py"])
+def test_a_folder_with_a_name_close_to_it_stays(path: str) -> None:
+    assert is_runtime_file(Path(path))
