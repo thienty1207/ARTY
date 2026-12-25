@@ -196,7 +196,7 @@ Theo [ADR-022](DECISIONS.md#adr-022), chọn thư viện phù hợp trên nền 
 
 | SPEC | Cách làm trước | Dữ liệu giúp quyết định sau này |
 |---|---|---|
-| S003 · Tư thế | MediaPipe và phép toán theo mảng bằng [NumPy](https://numpy.org/doc/stable/user/basics.broadcasting.html) cho bản Python. Giữ lựa chọn native theo ADR-010. | Đo riêng giải mã, nhận diện và tính góc. Phân biệt thời gian chạy model với tính toán của ARTY. |
+| S003 · Tư thế | MediaPipe và phép toán theo mảng bằng [NumPy](https://numpy.org/doc/stable/user/basics.broadcasting.html) cho bản Python. Giữ lựa chọn native theo ADR-010; engine chuyển động Dart trong app (`frontend/lib/features/motion`, [ADR-029](DECISIONS.md#adr-029)) khớp bản Python trên ca dùng chung, chưa nối vào app. | Đo riêng giải mã, nhận diện và tính góc. Phân biệt thời gian chạy model với tính toán của ARTY. |
 | S004 · Đồng bộ | Dùng [DTAIDistance bản C](https://dtaidistance.readthedocs.io/en/latest/) để tìm [đường căn chỉnh](https://dtaidistance.readthedocs.io/en/latest/modules/dtw.html) theo từng giai đoạn. S006 phát lại theo cặp mốc thời gian. | So sai lệch mốc, thời gian và RAM theo số mẫu và độ rộng cửa sổ. |
 | S016–S017 · Chuyển động nâng cao | Tái dùng dữ liệu S003–S004, ưu tiên NumPy và [SciPy](https://docs.scipy.org/doc/scipy/reference/signal.html) cho xử lý tín hiệu. | Kiểm tra biến dạng mốc sau lọc. Chỉ xét tối ưu phép tính riêng còn tốn tài nguyên sau khi xử lý theo mảng. |
 | S020 · Theo dõi bóng | Đánh giá model và thư viện có license phù hợp khi có dữ liệu. | Tách lỗi nhận diện và thời gian suy luận khỏi chi phí ghép quỹ đạo. |

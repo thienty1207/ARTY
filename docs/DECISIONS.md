@@ -32,6 +32,8 @@
 | ADR-026 | Accepted (navigation behaviour); names are implementation detail | [Persistent five-tab shell with full-screen feature routes; Analyze landing is the entry to the two-clip flow](#adr-026) | Owner authorisation 22/12/2026 (Prompt 09). Unknown stays unknown: no account, score or session is invented. SPEC statuses unchanged. |
 | ADR-027 | Accepted (behaviour) | [On the web the browser's Back follows real browser history; ADR-026's return to Analyze covers the app's Back and Android System Back](#adr-027) | Owner approval 23/12/2026 (Prompt 11). Clarifies ADR-026; no code change. |
 | ADR-028 | Accepted for the experiment only | [libyuv in the Android pose spike for YUV→ARGB](#adr-028) | Owner authorisation 24/12/2026 (Prompt 12). Not approved for the app. |
+| ADR-029 | Accepted (development only) | [Standalone Dart motion engine before real-device results](#adr-029) | Owner approval 24/12/2026 (Prompt 13). Not connected to UI, pipeline or release; ADR-010 release conditions unchanged. |
+| ADR-030 | Proposed | [Evidence rules before a number is shown (`arty.reliability` v0)](#adr-030) | Per-phase values differ by tens of degrees between converters and models; needs coach/owner approval. |
 
 ## ADR-004 — MVP backend review
 
@@ -272,6 +274,13 @@ Owner chọn **C: hybrid, ưu tiên trên máy**. Được duyệt: giao diện 
 
 **Validation.** Như trên, thêm parity Python/Kotlin/libyuv trong [prompt12-pose-parity.json](../tests/evidence/SPEC-003/benchmarks/prompt12-pose-parity.json).
 
+### Cập nhật tại Prompt 13 (24/12/2026)
+
+Quyết định không đổi; các điều kiện phát hành vẫn mở. Tiến thêm trong phạm vi spike ([báo cáo Prompt 13](../tests/evidence/SPEC-003/prompt13-report.md)):
+- (2) Spike mặc định bỏ backend gửi số liệu (`-Party.spikeBackend=true` mới giữ): sự kiện mới bị từ chối trước khi lưu, không có job gửi; sự kiện lưu trước khi cài đè vẫn nằm lại. Chưa áp vào app, chưa bắt gói tin, chưa thử bản có `INTERNET`.
+- (3) Spike từ chối luồng 10-bit bằng `decode_unsupported` và HDR bằng `unsupported_pixel_format` trước khi tạo bộ giải mã và model; HEVC 8-bit vẫn đọc. App chưa có đường này nên chưa có thông báo cho người dùng.
+- (5) Đề xuất quy tắc bằng chứng ở [ADR-030](#adr-030); engine Dart theo [ADR-029](#adr-029).
+
 ## ADR-028
 
 **Accepted cho thử nghiệm · 24/12/2026 · Owner cho tích hợp libyuv thử nghiệm (Prompt 12). Chưa duyệt đưa vào app. Related: S003.**
@@ -318,3 +327,37 @@ Validation / rollback:
 Trigger to revisit:
 Supersedes:
 ```
+
+## ADR-029
+
+**Accepted (chỉ cho phát triển) · 24/12/2026 · Owner duyệt tại Prompt 13. Related: S003, S028, [ADR-010](#adr-010).**
+
+**Context.** ADR-010 (phương án C) dự kiến engine chuyển động Dart khi phù hợp. Các điều kiện phát hành (điện thoại thật, telemetry, HEVC, video có nhãn, pose ổn định) chưa đạt và phép đo trên thiết bị thật đang hoãn.
+
+**Decision and scope.** Xây engine Dart độc lập ngay (`frontend/lib/features/motion`), chỉ để phát triển và kiểm thử trên dữ liệu kiểm soát (tổng hợp, `PoseSequence` từ video có giấy phép). Không nối vào giao diện, pipeline hay bản phát hành; không điểm số; hợp đồng `arty.pose_motion` v1 giữ nguyên. Python là bản tham chiếu; parity theo `tests/contract/motion_cases.v1.json.gz` (S003-T01: góc lệch ≤ 0,1°, mọi trường khác trùng).
+
+**Not approved.** Dùng trong production, hiện số cho người dùng, ngưỡng thể thao, model mặc định, bỏ điều kiện của ADR-010, Rust.
+
+**Consequences.** Hai engine phải đổi cùng nhau: đổi phép đo ở Python thì tạo lại ca dùng chung và sửa Dart; CI chạy parity cả hai phía.
+
+**Validation / rollback.** Test parity, hủy và kiến trúc (domain chỉ dùng `dart:math`, `dart:typed_data`; app không import engine); xóa `features/motion` là rollback, không có dữ liệu cần chuyển.
+
+**Trigger to revisit.** Đo trên điện thoại thật; quyết định đưa pose vào app; đổi hợp đồng.
+
+**Supersedes.** Nothing.
+
+## ADR-030
+
+**Proposed · 24/12/2026 · Prompt 13. Related: S003, S006, ADR-009, [ADR-010](#adr-010). Chờ HLV/Owner.**
+
+**Context.** Cùng clip, cùng model, đầu vào lệch ±1 mức màu làm một giá trị theo pha lệch tới 53°; giữa các pipeline tới 77°. Coverage 2/2 không có nghĩa là đáng tin (gối phải Lite 107,7° so với Full 130,7°).
+
+**Options.** (1) Hiện mọi giá trị đo được (engine hiện nay). (2) Quy tắc bằng chứng `arty.reliability` v0: ít nhất 3 khung, khoảng trống, gai một khung, rung, nhiều người, thời điểm lỗi, và đo lại khi xê dịch landmark 2% chiều dài thân; không đạt thì `unknown` kèm lý do. (3) Làm mượt landmark: đã thử bốn bộ lọc, giá trị giữa pipeline lệch hơn hoặc mất pha, đỉnh và pha bị trễ.
+
+**Đề xuất.** (2) trước khi hiện số cho người dùng, ngưỡng do HLV/Owner duyệt trên video có nhãn. Chưa áp vào pipeline mặc định; hợp đồng v1 không đổi.
+
+**Consequences.** Trên pose thật đã lưu, khoảng một nửa giá trị thành `unknown`, chênh lệch lớn nhất giữa pipeline giảm từ 77° còn 11°. Giá trị giữ lại chưa chắc đúng.
+
+**Trigger to revisit.** Có video có nhãn; đổi model hay bộ đổi màu; HLV đặt ngưỡng.
+
+**Supersedes.** Nothing.

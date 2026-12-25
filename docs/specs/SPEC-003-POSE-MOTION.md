@@ -18,6 +18,8 @@ Ngoài phạm vi: chức năng thuộc SPEC khác và các phase sau; không m�
 ## 2. Input / output và hợp đồng
 Input: clip manifest; output: versioned PoseSequence, MetricObservation, PhaseInterval, coverage; native MediaPipe hoặc Python reference worker, timestamp ms theo PTS. Hợp đồng kết quả là `arty.pose_motion` v1: [schema](../../tests/contract/pose_motion.v1.schema.json), [ví dụ](../../tests/contract/pose_motion.v1.example.json).
 
+`PoseSequence` phải nhất quán với khung của chính nó (chỉ số, thời điểm tăng dần từ 0, coverage đếm lại được); cả engine Python lẫn Dart từ chối tài liệu tự mâu thuẫn.
+
 Áp dụng quy ước ID, version, error envelope, timestamp, ownership và quota tại [ARCHITECTURE](../ARCHITECTURE.md). API mới phải có OpenAPI; local engine phải có schema fixture. Không tạo endpoint công khai nếu chỉ cần module nội bộ.
 
 ## 3. Quy tắc triển khai
@@ -27,6 +29,10 @@ Input: clip manifest; output: versioned PoseSequence, MetricObservation, PhaseIn
 - 33 landmark, visibility/presence, hệ tọa độ, orientation; chuẩn hóa kích thước/chân thuận, không biến 2D thành số đo vật lý.
 - Giai đoạn chạy đà, chuẩn bị, vung chân, kết thúc; mốc chạm bóng do user đánh dấu ở PoC hoặc unknown, không giả định đã có ball tracking.
 - So sánh Lite/Full trên thiết bị thật; confidence thấp => null/unknown.
+- Video 10-bit trả `decode_unsupported`, video HDR hay BT.2020 trả `unsupported_pixel_format`, trước khi tạo bộ giải mã hay model; không đưa dữ liệu 10-bit qua đường 8-bit, không chặn HEVC 8-bit. Mọi tài nguyên được giải phóng đúng một lần kể cả khi lỗi; quá hạn sau khung cuối vẫn là `timeout`.
+- Quy tắc độ tin cậy `arty.reliability` v0 và đánh giá làm mượt landmark là thử nghiệm ([ADR-030](../DECISIONS.md#adr-030), đề xuất): chưa đổi pipeline mặc định, chưa hiện số cho người dùng.
+- Engine Dart trong `frontend/lib/features/motion` ([ADR-029](../DECISIONS.md#adr-029)) phải khớp bản Python trên [bộ ca dùng chung](../../tests/contract/motion_cases.v1.json.gz) (S003-T01: góc lệch ≤ 0,1°, còn lại trùng); chưa nối vào app.
+- Đánh giá độ chính xác theo [bộ dữ liệu bóng đá](../../tests/fixtures/football/README.md): đáp án chỉ từ bộ sinh tổng hợp hoặc người; chưa có nhãn thì ghi `NOT EVALUATED`.
 - Bộ trích pose và tính chỉ số nhận một clip đơn lẻ, không giả định luôn có cặp cá nhân–tham chiếu, để [S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md) tái dùng cho lần thực hiện bài tập qua S004/S005. Đầu ra giữ nguyên schema ở mục 2.
 
 ## 4. Acceptance tests

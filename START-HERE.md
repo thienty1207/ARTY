@@ -23,7 +23,7 @@ ARTY giúp người tập bóng đá so sánh động tác của mình với vid
 ## Các mốc dễ nhầm
 
 - **[S001](docs/specs/SPEC-001-FOUNDATION.md)** khởi tạo nền tảng và preview. Dùng dữ liệu tổng hợp và dịch vụ giả lập. Khóa phiên bản sau khi đo được tính tương thích. Tài khoản store, API key và dịch vụ trả phí chưa cần ở bước này.
-- **[S003](docs/specs/SPEC-003-POSE-MOTION.md)** so sánh xử lý trên thiết bị với bản Python. Owner đã chọn hybrid, ưu tiên trên máy ([ADR-010](docs/DECISIONS.md#adr-010)); server chỉ là fallback về sau, cần làm rõ quyền xử lý và cách dọn file. Luồng upload R2 thuộc S008.
+- **[S003](docs/specs/SPEC-003-POSE-MOTION.md)** so sánh xử lý trên thiết bị với bản Python. Owner đã chọn hybrid, ưu tiên trên máy ([ADR-010](docs/DECISIONS.md#adr-010)); engine chuyển động Dart đã có để phát triển ([ADR-029](docs/DECISIONS.md#adr-029)), quy tắc độ tin cậy còn là đề xuất ([ADR-030](docs/DECISIONS.md#adr-030)); server chỉ là fallback về sau, cần làm rõ quyền xử lý và cách dọn file. Luồng upload R2 thuộc S008.
 - **[S004](docs/specs/SPEC-004-MOTION-COMPARISON.md)** tạo bản đồ thời gian. **[S006](docs/specs/SPEC-006-REVIEW-PLAYER.md)** dùng bản đồ để phát đồng bộ. Chỉ tính F28 hoàn thành khi đủ hai phần. Chồng hai bộ xương lên cùng hình thuộc S017.
 - **[S005](docs/specs/SPEC-005-EVIDENCE-FEEDBACK.md)** cần clip có quyền sử dụng, tiêu chí được HLV duyệt và bằng chứng đánh giá thực tế. Dữ liệu tổng hợp chỉ kiểm tra logic. Ghi rõ phần bị chặn trước khi nghiệm thu các SPEC phụ thuộc.
 - **[S007](docs/specs/SPEC-007-AUTH-PROFILE.md)** triển khai đăng nhập bằng FastAPI/PostgreSQL theo [ADR-021](docs/DECISIONS.md#adr-021). ARTY không dùng Firebase. [ADR-022](docs/DECISIONS.md#adr-022) ưu tiên thư viện có sẵn, chưa yêu cầu mã Rust riêng.
