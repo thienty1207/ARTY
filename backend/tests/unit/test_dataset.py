@@ -880,3 +880,19 @@ def test_a_report_never_replaces_what_it_is_made_from(
         assert capsys.readouterr().err.startswith("refused: ")
     assert [path.read_bytes() for path in inputs] == before
     assert {path.name for path in folder.iterdir()} == {"r.json", "predictions.json"}
+
+
+def test_a_mistyped_out_destroys_nothing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``--predictions`` forgotten, or a video given as the report."""
+    manifest, folder, _ = _ready(tmp_path)
+    predictions, video = tmp_path / "copy.json", tmp_path / "clip.mp4"
+    predictions.write_bytes((folder / "predictions.json").read_bytes())
+    video.write_bytes(b"\x00video")
+    for command, out in (("evaluate", predictions), ("check", predictions), ("check", video)):
+        before = out.read_bytes()
+        capsys.readouterr()
+        assert main([command, str(manifest), "--out", str(out)]) == 2
+        assert "is not a report" in capsys.readouterr().err
+        assert out.read_bytes() == before

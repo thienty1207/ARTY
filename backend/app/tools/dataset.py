@@ -745,9 +745,16 @@ def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[st
     }
 
 
-def clear_report(out: Path | None, inputs: Iterable[Path]) -> None:
+REPORT_KEYS = {
+    "check": {"items", "by_status", "by_split"},
+    "evaluate": {"angle_tolerance_degrees", "frame_match_ms", "excluded"},
+}
+
+
+def clear_report(out: Path | None, inputs: Iterable[Path], report_keys: set[str]) -> None:
     """Removes the report of an earlier run before this one starts, so that a refused run leaves
-    none behind. An input is never removed, and a report never goes into an input folder."""
+    none behind. Any other file at ``out`` (a mistyped path) stops the run and stays as it is; a
+    report never goes into an input folder."""
     if out is None:
         return
     if out.is_dir():
@@ -756,7 +763,15 @@ def clear_report(out: Path | None, inputs: Iterable[Path]) -> None:
         same = out.exists() and path.exists() and out.samefile(path)
         if same or path.resolve() in out.resolve().parents:
             raise ValueError("report_path: --out is one of the inputs")
-    out.unlink(missing_ok=True)
+    if not out.exists():
+        return
+    try:
+        earlier = json.loads(out.read_bytes())
+    except ValueError, RecursionError:
+        earlier = None
+    if not (isinstance(earlier, dict) and report_keys <= earlier.keys()):
+        raise ValueError("report_path: --out exists and is not a report of this tool")
+    out.unlink()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -770,7 +785,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     inputs = [args.manifest, *([args.predictions] if args.predictions else [])]
     try:
-        clear_report(args.out, inputs)
+        clear_report(args.out, inputs, REPORT_KEYS[args.command])
         if args.command == "evaluate" and args.predictions is None:
             raise ValueError("evaluate needs --predictions")
         dataset = load(args.manifest)

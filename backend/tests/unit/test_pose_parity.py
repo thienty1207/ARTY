@@ -466,7 +466,8 @@ def test_an_input_that_is_no_pose_is_refused_and_no_old_report_stays(
 ) -> None:
     good, bad, out = (tmp_path / name for name in ("good.json", "bad.json", "parity.json"))
     good.write_text(clip(kick).model_dump_json(), encoding="utf-8")
-    out.write_text('{"valid": true}', encoding="utf-8")
+    earlier = {"valid": True, "invalid_reason": None, "observations": {}}
+    out.write_text(json.dumps(earlier), encoding="utf-8")
     if content is not None:
         bad.write_bytes(content)
     paths = {"--reference": good, "--other": good, option: bad}
@@ -488,3 +489,25 @@ def test_a_report_never_replaces_an_input_or_a_folder(
         assert main([*argv, str(out)]) == 2
         assert capsys.readouterr().err.startswith("refused: ")
     assert good.read_bytes() == before
+
+
+def test_a_file_that_is_no_earlier_report_is_never_replaced(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    good = tmp_path / "good.json"
+    good.write_text(clip(kick).model_dump_json(), encoding="utf-8")
+    for name, content in (("clip.mp4", b"\x00video"), ("labels.json", b'{"valid": true}')):
+        other = tmp_path / name
+        other.write_bytes(content)
+        assert main(["--reference", str(good), "--other", str(good), "--out", str(other)]) == 2
+        assert "is not a report" in capsys.readouterr().err
+        assert other.read_bytes() == content
+
+
+def test_two_clips_without_anybody_in_them_are_no_agreement() -> None:
+    empty = clip(kick, people=lambda _i: 0)
+    assert all(frame.landmarks is None for frame in empty.frames)
+    for pair in ((empty, empty), (clip(kick), empty)):
+        report = compare(*pair, "right")
+        assert report["matching"]["matched_frames"] == len(empty.frames)
+        assert (report["valid"], report["invalid_reason"]) == (False, "no_landmark_compared")

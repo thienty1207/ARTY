@@ -247,12 +247,14 @@ def compare(
     presence: list[float] = []
     usable_on_one_side = 0
     disagreeing_status = 0
+    with_landmarks = 0
     body = {INDEX[name] for name in BODY}
     for i, j in pairs:
         a, b = reference.frames[i], other.frames[j]
         disagreeing_status += a.status != b.status
         if a.landmarks is None or b.landmarks is None:
             continue
+        with_landmarks += 1
         usable_on_one_side += len(set(a.usable_landmarks()) ^ set(b.usable_landmarks()))
         for index in range(LANDMARK_COUNT):
             for column, values in ((3, visibility), (4, presence)):
@@ -279,7 +281,11 @@ def compare(
                 differences.append(_apart(x, y))
         angles[series.metric_id] = {**_spread(differences), "null_on_one_side_only": only_one}
     observed = observation_differences(mine, theirs)
-    invalid_reason = observed["invalid_reason"] or (None if pairs else "no_matched_frames")
+    invalid_reason = observed["invalid_reason"]
+    if invalid_reason is None and not pairs:
+        invalid_reason = "no_matched_frames"
+    elif invalid_reason is None and not with_landmarks:
+        invalid_reason = "no_landmark_compared"
     return {
         "valid": invalid_reason is None,
         "invalid_reason": invalid_reason,
@@ -325,7 +331,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     foot = None if args.dominant_foot == "unknown" else args.dominant_foot
     try:
-        clear_report(args.out, (args.reference, args.other))
+        clear_report(
+            args.out, (args.reference, args.other), {"valid", "invalid_reason", "observations"}
+        )
         report = compare(_sequence(args.reference), _sequence(args.other), foot)
         text = json.dumps(report, indent=2)
         if args.out:
