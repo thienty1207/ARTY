@@ -1,8 +1,25 @@
-.venv
-__pycache__
-*.pyc
-.pytest_cache
-.ruff_cache
-.pyright
-.env
-.env.*
+# A pattern here starts at the context root: `__pycache__` alone leaves app/x/__pycache__ in.
+# `**/` matches at every depth, the root included. Keep it on every line.
+**/.venv
+
+# Compiled files and tool caches.
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/.hypothesis
+**/.pyright
+
+# Coverage output and logs. Exact names, so a source file called coverage.py still goes in.
+**/.coverage
+**/.coverage.*
+**/coverage.xml
+**/coverage.json
+**/coverage.lcov
+**/htmlcov
+**/*.log
+
+# Env files never enter an image.
+**/.env
+**/.env.*

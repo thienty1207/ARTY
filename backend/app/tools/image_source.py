@@ -27,7 +27,12 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "worker": ("app",),
     "dev": (".",),
 }
-EXCLUDED_DIRS = {"__pycache__", ".pytest_cache", ".ruff_cache", ".pyright", ".venv"}
+# What backend/.dockerignore keeps out, at every depth (tests/harness/test_dockerignore.py).
+EXCLUDED_DIRS = {
+    ".hypothesis", ".mypy_cache", ".pyright", ".pytest_cache", ".ruff_cache", ".venv",
+    "__pycache__", "htmlcov",
+}  # fmt: skip
+EXCLUDED_NAMES = {".coverage", ".env", "coverage.json", "coverage.lcov", "coverage.xml"}
 
 # Set by `LABEL` in the final stage of each target in backend/Dockerfile. Source hashes cannot tell
 # a smaller target from a bigger one (they only read the directories of the requested target), so
@@ -40,7 +45,11 @@ def is_runtime_file(relative: Path) -> bool:
     if any(part in EXCLUDED_DIRS for part in relative.parts):
         return False
     name = relative.name
-    return not (name.endswith(".pyc") or name == ".env" or name.startswith(".env."))
+    return not (
+        name in EXCLUDED_NAMES
+        or name.endswith((".pyc", ".log"))
+        or name.startswith((".env.", ".coverage."))
+    )
 
 
 def _digests(path: Path) -> tuple[str, str]:
