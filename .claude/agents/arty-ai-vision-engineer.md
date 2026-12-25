@@ -7,6 +7,7 @@ color: pink
 maxTurns: 150
 autoCompactWindow: 200000
 skills: ["mattpocock-skills:tdd", "property-based-testing:property-based-testing"]
+hooks: {"PreToolUse": [{"matcher": "Bash|PowerShell|Monitor|Edit|Write|NotebookEdit", "hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/arty-guard.mjs", "specialist"], "timeout": 15, "onFailure": "block"}]}]}
 tools: [
     Read, Grep, Glob, Skill, ToolSearch, LSP, WebFetch, WebSearch,
     Edit, Write, PowerShell, Bash, Monitor, TaskStop,

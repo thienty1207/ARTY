@@ -6,6 +6,7 @@ effort: high
 color: orange
 maxTurns: 150
 autoCompactWindow: 200000
+hooks: {"PreToolUse": [{"matcher": "Bash|PowerShell|Monitor|Edit|Write|NotebookEdit", "hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/arty-guard.mjs", "specialist"], "timeout": 15, "onFailure": "block"}]}]}
 tools: [
     Read, Grep, Glob, Skill, ToolSearch, WebFetch,
     Edit, Write, PowerShell, Bash, Monitor, TaskStop,

@@ -1,12 +1,13 @@
 ---
 name: arty-backend-engineer
-description: Builds and fixes ARTY's FastAPI backend - endpoints, auth, SQLAlchemy, Alembic migrations, PostgreSQL queries, Redis, Celery jobs, storage and quotas. The only agent with the development database. Use for work in backend/, except pose, motion and analysis algorithms, which belong to arty-ai-vision-engineer.
+description: Builds and fixes ARTY's FastAPI backend - endpoints, auth, SQLAlchemy, Alembic migrations, PostgreSQL queries, Redis, Celery jobs, storage and quotas. The only specialist with the development database. Use for work in backend/, except pose, motion and analysis algorithms, which belong to arty-ai-vision-engineer.
 model: claude-sonnet-5-6
 effort: high
 color: green
 maxTurns: 150
 autoCompactWindow: 200000
 skills: ["mattpocock-skills:tdd", "property-based-testing:property-based-testing"]
+hooks: {"PreToolUse": [{"matcher": "Bash|PowerShell|Monitor|Edit|Write|NotebookEdit", "hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/arty-guard.mjs", "specialist"], "timeout": 15, "onFailure": "block"}]}]}
 tools: [
     Read, Grep, Glob, Skill, ToolSearch, LSP, WebFetch,
     Edit, Write, PowerShell, Bash, Monitor, TaskStop,

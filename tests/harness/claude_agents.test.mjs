@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { REPOSITORY, ZONES, commandProblem, decide, mayEdit, sqlProblem } from '../../.claude/hooks/arty-rules.mjs';
+import { REPOSITORY, ZONES, commandProblem, decide, drift, mayEdit, sqlProblem } from '../../.claude/hooks/arty-rules.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8').replaceAll('\r\n', '\n');
@@ -39,7 +39,7 @@ const PLUGIN_SKILLS = new Set([
   'property-based-testing:property-based-testing',
 ]);
 const FIELDS = new Set(['name', 'description', 'tools', 'disallowedTools', 'model', 'effort', 'color', 'maxTurns',
-  'autoCompactWindow', 'skills']);
+  'autoCompactWindow', 'skills', 'hooks']);
 const BUILT_IN_TOOLS = new Set(['Read', 'Grep', 'Glob', 'Skill', 'ToolSearch', 'LSP', 'WebFetch', 'WebSearch', 'Edit', 'Write',
   'PowerShell', 'Bash', 'Monitor', 'TaskStop']);
 const CAN_WRITE = ['Edit', 'Write', 'NotebookEdit', 'Bash', 'PowerShell', 'Monitor'];
@@ -52,7 +52,7 @@ function loadAgent(file) {
     assert.ok(!(key in fields), `${file}: ${key} is set twice`);
     fields[key] = value.startsWith('[')
       ? value.slice(1, -1).split(',').map((item) => item.trim().replace(/^"|"$/g, '')).filter(Boolean)
-      : value.replace(/^"|"$/g, '');
+      : value.startsWith('{') ? JSON.parse(value) : value.replace(/^"|"$/g, '');
     return '';
   });
   assert.equal(rest.trim(), '', `${file}: frontmatter this test cannot read`);
@@ -126,11 +126,17 @@ test('the orchestrator knows every specialist, the packet and the closing steps'
 test('project settings: no bypass, no nesting, only the six specialists', () => {
   const { permissions, env } = settings;
   assert.equal(permissions.disableBypassPermissionsMode, 'disable');
+  assert.equal(settings.disableWorkflows, true); // a workflow starts agents without the Agent tool, so no rule above would see it
   assert.equal(permissions.defaultMode, undefined);
   assert.deepEqual(env, { CLAUDE_CODE_FORK_SUBAGENT: '0', CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: '1' });
   assert.equal(settings.modelSettings[OPUS].effortLevel, 'xhigh');
   for (const type of ['Explore', 'Plan', 'general-purpose', 'claude', 'fork']) assert.ok(permissions.deny.includes(`Agent(${type})`), type);
   for (const field of ['model', 'effort', 'isolation']) assert.ok(permissions.deny.includes(`Agent(${field}:*)`), field);
+  for (const server of ['claude_ai_Graphify', 'plugin_graphify_graphify']) {
+    for (const tool of ['remember', 'save_wiki_page', 'index_repository', 'set_workspace', 'run_repository_starter_task']) {
+      assert.ok(permissions.deny.includes(`mcp__${server}__${tool}`), `${server} ${tool}`);
+    }
+  }
   // The shared allow list holds read-only lookups. Shell, edit and database permissions stay personal.
   for (const rule of permissions.allow) assert.match(rule, /^mcp__(claude_ai_Graphify|plugin_context7_context7)__\w[\w-]*$/);
   for (const rule of permissions.allow) assert.ok(!permissions.deny.includes(rule), rule);
@@ -149,14 +155,31 @@ test('the team page shows the same models and efforts', () => {
   for (const [, name, link] of rows) assert.equal(link, `../../.claude/agents/${name}.md`);
 });
 
-test('the guard is registered for every tool it judges', () => {
-  const groups = settings.hooks.PreToolUse;
-  const covers = (tool) => groups.some(({ matcher }) => (/^[\w|-]+$/.test(matcher) ? matcher.split('|').includes(tool) : new RegExp(matcher).test(tool)));
-  for (const tool of ['Agent', 'Bash', 'PowerShell', 'Monitor', 'Edit', 'Write', 'NotebookEdit', 'mcp__claude_ai_Graphify__query_graph',
-    'mcp__plugin_graphify_graphify__query_graph', 'mcp__postgres-arty-dev__execute_sql']) assert.ok(covers(tool), tool);
-  assert.ok(!covers('Read'));
-  for (const { hooks: [hook] } of groups) {
-    assert.deepEqual([hook.command, hook.args], ['node', ['${CLAUDE_PROJECT_DIR}/.claude/hooks/arty-guard.mjs']]);
+// A hook that cannot start, crashes or times out lets the call through unless its registration says onFailure: "block"
+// (measured on Claude Code 2.1.358). Whoever may go on without the guard is therefore decided in the registrations.
+const matching = (groups, tool) => groups.filter(({ matcher }) => (/^[\w|-]+$/.test(matcher) ? matcher.split('|').includes(tool)
+  : new RegExp(matcher).test(tool))).flatMap(({ hooks }) => hooks);
+const SHARED = ['Agent', 'mcp__claude_ai_Graphify__query_graph', 'mcp__plugin_graphify_graphify__query_graph', 'mcp__postgres-arty-dev__execute_sql'];
+
+test('the guard is registered for every tool it judges, and a broken guard stops what it protects', () => {
+  const session = settings.hooks.PreToolUse;
+  for (const tool of SHARED) assert.deepEqual(matching(session, tool).map((hook) => hook.onFailure), ['block'], tool);
+  // The main session keeps its shell and editor when the guard is broken: that is how it gets repaired.
+  for (const tool of CAN_WRITE) assert.deepEqual(matching(session, tool).map((hook) => hook.onFailure), [undefined], tool);
+  assert.deepEqual(matching(session, 'Read'), []);
+  for (const name of SPECIALISTS) {
+    const own = agents[name].hooks?.PreToolUse ?? [];
+    const writes = agents[name].tools.some((tool) => CAN_WRITE.includes(tool));
+    for (const tool of CAN_WRITE) assert.deepEqual(matching(own, tool).map((hook) => hook.onFailure), writes ? ['block'] : [], `${name} ${tool}`);
+  }
+  assert.equal(agents[ORCHESTRATOR].hooks, undefined);
+  const guard = '${CLAUDE_PROJECT_DIR}/.claude/hooks/arty-guard.mjs';
+  const registered = [[session, [guard]], ...SPECIALISTS.map((name) => [agents[name].hooks?.PreToolUse ?? [], [guard, 'specialist']])];
+  for (const [groups, args] of registered) {
+    for (const hook of groups.flatMap(({ hooks }) => hooks)) {
+      assert.deepEqual([hook.type, hook.command, hook.args], ['command', 'node', args]);
+      assert.ok(hook.timeout >= 5 && hook.timeout <= 30);
+    }
   }
 });
 
@@ -276,12 +299,26 @@ test('specialists read Git and GitHub but do not change them', () => {
   }
 });
 
-test('the development database is for the backend engineer, without schema changes', () => {
+test('the development database: who may use it', () => {
   const tool = 'mcp__postgres-arty-dev__execute_sql';
-  assert.equal(as('arty-backend-engineer', tool, { sql: 'SELECT 1' }), null);
-  for (const refused of [as('arty-qa-engineer', tool, { sql: 'SELECT 1' }), asMain(tool, { sql: 'SELECT 1' })]) assert.match(refused, /arty-backend-engineer/);
-  // A session started without the team keeps its access.
-  assert.equal(asMain(tool, { sql: 'SELECT 1' }, ''), null);
+  const select = { sql: 'SELECT 1' };
+  assert.equal(as('arty-backend-engineer', tool, select), null);
+  assert.equal(asMain(tool, select, 'arty-backend-engineer'), null);
+  for (const name of [ORCHESTRATOR, ...SPECIALISTS.filter((name) => name !== 'arty-backend-engineer')]) {
+    assert.match(asMain(tool, select, name), /arty-backend-engineer/, name);
+  }
+  for (const name of SPECIALISTS.filter((name) => name !== 'arty-backend-engineer')) assert.match(as(name, tool, select), /arty-backend-engineer/, name);
+  // The owner's own session outside the team keeps its access: no agent at all, or `claude --agent claude`, which reports "claude".
+  for (const type of [undefined, '', 'claude']) assert.equal(decide({ tool_name: tool, tool_input: select, agent_type: type }, options), null, String(type));
+  // A subagent that does not say who it is, or is not of the team, is not the owner.
+  for (const type of [undefined, '', 'claude', 'general-purpose']) {
+    assert.match(decide({ tool_name: tool, tool_input: select, agent_type: type, agent_id: 'a1' }, options), /arty-backend-engineer/, String(type));
+  }
+  // Nobody changes the schema through this connection.
+  for (const type of ['', 'claude', 'arty-backend-engineer']) assert.match(asMain(tool, { sql: 'DROP TABLE users' }, type), /Alembic/, type);
+});
+
+test('the development database: no schema changes', () => {
   for (const sql of ['SELECT * FROM users', "UPDATE jobs SET note = 'drop table x'", 'EXPLAIN ANALYZE SELECT 1', 'CREATE TEMP TABLE t (id int)',
     'CREATE TABLE mcp_probe_1a2b (id int, note text)', 'DROP TABLE mcp_probe_1, mcp_probe_2', 'DELETE FROM jobs WHERE id = 1 -- drop table',
     'INSERT INTO jobs SELECT * FROM old_jobs', "-- it's fine\nSELECT 'into'",
@@ -299,27 +336,111 @@ test('Graphify answers for this repository only', () => {
   for (const repository_id of ['someone/other', `x${REPOSITORY}`, 'not-ARTY']) assert.match(as('arty-qa-engineer', tool, { repository_id }), /out of scope/);
 });
 
-test('the hook process answers with its exit code and closes only for specialists when it fails', (t) => {
-  const run = (input, dir = root) => spawnSync(process.execPath, [join(dir, '.claude/hooks/arty-guard.mjs')], {
-    input: typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
-  });
-  const push = { tool_name: 'Bash', tool_input: { command: 'git push' }, cwd: root };
-  const refused = run({ ...push, agent_id: 'a1', agent_type: 'arty-qa-engineer' });
-  assert.equal(refused.status, 2);
-  assert.match(refused.stderr, /^ARTY guard: /);
-  assert.equal(refused.stdout, '');
-  assert.equal(run({ ...push, agent_type: ORCHESTRATOR }).status, 0);
-  const broken = { tool_name: 'Edit', tool_input: null, cwd: root };
-  assert.equal(run({ ...broken, agent_id: 'a1', agent_type: 'arty-qa-engineer' }).status, 2);
-  assert.equal(run('not json').status, 0);
+test('a session on another model or effort than its agent file says is reported, not stopped', () => {
+  const session = (model, level, agent_type = ORCHESTRATOR) => ({ agent_type, model, ...(level && { effort: { level } }) });
+  const seen = (input, env = {}) => drift(input, { root, env });
+  assert.equal(seen(session(OPUS, 'xhigh')), null);
+  assert.equal(seen(session(`${OPUS}[1m]`, 'xhigh')), null);
+  assert.match(seen(session(OPUS, 'max')), /max.*xhigh.*\/effort xhigh/s);
+  assert.match(seen(session(SONNET, 'xhigh')), new RegExp(`${SONNET}.*${OPUS}.*/model ${OPUS}`, 's'));
+  assert.match(seen({ agent_type: ORCHESTRATOR }), /UNVERIFIED/);
+  assert.match(seen(session(OPUS, 'xhigh'), { CLAUDE_CODE_EFFORT_LEVEL: 'max' }), /CLAUDE_CODE_EFFORT_LEVEL/);
+  assert.match(seen(session(OPUS, 'xhigh'), { CLAUDE_CODE_SUBAGENT_MODEL_FORCE: '1' }), /CLAUDE_CODE_SUBAGENT_MODEL_FORCE/);
+  // Sessions outside the team have no agreed level.
+  for (const name of ['', 'claude', '../settings']) assert.equal(seen(session(SONNET, 'low', name)), null, name);
+  // The check before the first packet names the level, so that one call shows both.
+  const check = (level) => decide({ ...session(OPUS, level), tool_name: 'mcp__claude_ai_Graphify__graph_stats', tool_input: { repository_id: 'guard/check' } }, { ...options, env: {} });
+  assert.match(check('xhigh'), /xhigh effort, as configured/);
+  assert.match(check('max'), /\/effort xhigh/);
+});
 
-  // The same when the rules file itself cannot be loaded.
+/** What Claude Code does with one registration: the documented rules, with the real process (see the evidence for the runtime check). */
+function outcome(hook, input, { dir = root, env = {}, timeout = hook.timeout * 1000 } = {}) {
+  const args = hook.args.map((arg) => arg.replace('${CLAUDE_PROJECT_DIR}', dir));
+  const done = spawnSync(hook.command, args, {
+    input: typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', timeout, killSignal: 'SIGKILL',
+    env: { ...process.env, CLAUDE_PROJECT_DIR: dir, ...env },
+  });
+  if (!done.error && done.status === 0) return { goes: true, failed: false, ...done };
+  if (!done.error && done.status === 2) return { goes: false, failed: false, ...done };
+  return { goes: hook.onFailure !== 'block', failed: true, ...done };
+}
+const PUSH = { tool_name: 'Bash', tool_input: { command: 'git push' }, cwd: root };
+const QA = { agent_id: 'a1', agent_type: 'arty-qa-engineer' };
+const START_QA = { tool_name: 'Agent', tool_input: { subagent_type: 'arty-qa-engineer' }, agent_type: ORCHESTRATOR, model: OPUS, effort: { level: 'xhigh' }, cwd: root };
+const [SESSION_SHELL] = matching(settings.hooks.PreToolUse, 'Bash');
+const [SESSION_AGENT] = matching(settings.hooks.PreToolUse, 'Agent');
+const [QA_SHELL] = matching(agents['arty-qa-engineer'].hooks?.PreToolUse ?? [], 'Bash');
+
+test('the hook process: refuses, allows and reports', () => {
+  const refused = outcome(QA_SHELL, { ...PUSH, ...QA });
+  assert.deepEqual([refused.goes, refused.failed, refused.stdout], [false, false, '']);
+  assert.match(refused.stderr, /^ARTY guard: /);
+  assert.ok(outcome(QA_SHELL, { ...PUSH, ...QA, tool_input: { command: 'git status' } }).goes);
+  assert.deepEqual(outcome(SESSION_SHELL, { ...PUSH, agent_type: ORCHESTRATOR }).status, 0);
+  assert.equal(outcome(SESSION_AGENT, START_QA).stdout, '');
+  assert.ok(!outcome(SESSION_AGENT, { ...START_QA, tool_input: { subagent_type: 'general-purpose' } }).goes);
+  // Drift goes to the owner and to Claude, and the call still runs.
+  const drifted = outcome(SESSION_AGENT, { ...START_QA, effort: { level: 'max' } });
+  assert.equal(drifted.status, 0);
+  const said = JSON.parse(drifted.stdout);
+  assert.match(said.systemMessage, /\/effort xhigh/);
+  assert.equal(said.hookSpecificOutput.hookEventName, 'PreToolUse');
+  assert.match(said.hookSpecificOutput.additionalContext, /\/effort xhigh/);
+  assert.equal(said.hookSpecificOutput.permissionDecision, undefined);
+});
+
+test('a guard that fails stops specialists and delegation, never the main session\'s shell', (t) => {
   const copy = mkdtempSync(join(tmpdir(), 'arty-guard-'));
   t.after(() => rmSync(copy, { recursive: true, force: true }));
-  cpSync(join(root, '.claude/hooks'), join(copy, '.claude/hooks'), { recursive: true });
-  writeFileSync(join(copy, '.claude/hooks/arty-rules.mjs'), 'export const = broken');
-  assert.equal(run({ ...push, agent_id: 'a1', agent_type: 'arty-qa-engineer' }, copy).status, 2);
-  assert.equal(run({ ...push, agent_type: ORCHESTRATOR }, copy).status, 0);
+  const hooks = join(copy, '.claude/hooks');
+  const restore = () => { rmSync(hooks, { recursive: true, force: true }); cpSync(join(root, '.claude'), join(copy, '.claude'), { recursive: true, filter: (file) => !file.endsWith('settings.local.json') }); };
+  const status = { ...PUSH, tool_input: { command: 'git status' } }; // a command that is fine while the guard works
+  const check = (label, settingsFor = {}, input = null) => {
+    const run = (hook, own) => outcome(hook, input ?? own, { dir: copy, ...settingsFor });
+    const specialist = run(QA_SHELL, { ...status, ...QA });
+    assert.ok(!specialist.goes, `${label}: a specialist went on`);
+    assert.ok(!run(SESSION_AGENT, START_QA).goes, `${label}: a specialist was started`);
+    assert.ok(run(SESSION_SHELL, { ...PUSH, agent_type: ORCHESTRATOR }).goes, `${label}: the owner's session is locked`);
+  };
+  const works = () => {
+    assert.ok(outcome(QA_SHELL, { ...status, ...QA }, { dir: copy }).goes);
+    assert.ok(!outcome(QA_SHELL, { ...PUSH, ...QA }, { dir: copy }).goes);
+    assert.ok(outcome(SESSION_AGENT, START_QA, { dir: copy }).goes);
+  };
+  restore();
+  works();
+  rmSync(join(hooks, 'arty-guard.mjs'));
+  check('the hook file is missing');
+  restore();
+  rmSync(join(hooks, 'arty-rules.mjs'));
+  check('the rules cannot be read');
+  const said = outcome(QA_SHELL, { ...status, ...QA }, { dir: copy }).stderr;
+  assert.match(said, /ARTY guard failed: /);
+  for (const path of [copy, copy.replaceAll('\\', '/')]) assert.ok(!said.includes(path), said); // the text reaches transcripts and handoffs
+  restore();
+  writeFileSync(join(hooks, 'arty-rules.mjs'), 'export const = broken');
+  check('the rules do not parse');
+  restore();
+  check('the launcher is missing', { env: { PATH: '', Path: '' } });
+  check('the input is not JSON', {}, 'not json');
+  check('the input is empty', {}, '');
+  writeFileSync(join(hooks, 'arty-rules.mjs'), 'export const drift = () => null; export function decide() { throw new Error("inside"); }');
+  check('an exception inside');
+  writeFileSync(join(hooks, 'arty-rules.mjs'), 'await new Promise((done) => setTimeout(done, 60000)); export const decide = () => null, drift = () => null;');
+  check('a timeout', { timeout: 1500 });
+  restore();
+  works();
+  // Known limit: an empty guard exits 0, which is not a failure. Only guard/check notices, because the refusal it expects is missing.
+  writeFileSync(join(hooks, 'arty-guard.mjs'), '');
+  assert.ok(outcome(QA_SHELL, { ...PUSH, ...QA }, { dir: copy }).goes);
+  const guardCheck = { tool_name: 'mcp__claude_ai_Graphify__graph_stats', tool_input: { repository_id: 'guard/check' }, agent_type: ORCHESTRATOR };
+  assert.ok(outcome(SESSION_AGENT, guardCheck, { dir: copy }).goes);
+  restore();
+  assert.ok(!outcome(SESSION_AGENT, guardCheck, { dir: copy }).goes);
+  // Without the agent file's hook (Claude Code skips it in a folder nobody trusted) a specialist is still stopped by broken rules.
+  writeFileSync(join(hooks, 'arty-rules.mjs'), 'export const = broken');
+  assert.ok(!outcome(SESSION_SHELL, { ...status, ...QA }, { dir: copy }).goes);
 });
 
 test('a link in a temporary folder does not open the repository', (t) => {

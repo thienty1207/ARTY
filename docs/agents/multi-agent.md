@@ -15,6 +15,7 @@ Mở `claude` tại thư mục ARTY là gặp ngay `arty-orchestrator`. Owner ch
 | Theo dõi trên điện thoại | `/remote-control` trong phiên đang mở; tiến độ của chuyên gia hiện cùng cuộc trò chuyện. |
 | Dừng một việc | `Esc`, hoặc nhắn thẳng yêu cầu mới. Tin nhắn mới nhất của Owner được ưu tiên. |
 | Mở phiên không dùng đội | `claude --agent claude` |
+| Đưa phiên chính về đúng mức đã chốt | `/effort xhigh` và `/model claude-opus-5-6` |
 
 Phiên mở trước khi cấu hình đội thay đổi thì cần thoát và chạy lại `claude`.
 
@@ -108,19 +109,62 @@ Deploy, phát hành, chi phí, duyệt giao diện, đánh dấu SPEC `DONE`, ch
 | Giới hạn | Giữ bằng | Mức |
 |---|---|---|
 | Chuyên gia không gọi agent khác qua công cụ `Agent`; phiên chính không gọi được agent có sẵn | Danh sách `tools`, độ sâu 1, quy tắc chặn | ENFORCED |
+| Không khởi động agent bằng workflow | `disableWorkflows` | ENFORCED theo tài liệu Claude Code; chưa thử ở runtime |
 | Phiên chính không gọi agent cá nhân hoặc agent của plugin | Hook | PARTIALLY ENFORCED |
 | Security không có shell và công cụ sửa file | Danh sách `tools` của agent | ENFORCED |
 | Không tắt được hệ thống quyền | `disableBypassPermissionsMode` | ENFORCED |
-| Công cụ ghi của Graphify | Quy tắc chặn trong `.claude/settings.json` | ENFORCED |
-| Database dev chỉ dành cho Backend | Danh sách `tools`, hook | ENFORCED qua MCP |
-| Model và effort cố định theo vai trò | File agent, chặn đổi khi gọi | ENFORCED |
+| Năm công cụ ghi đã biết của Graphify, ở cả hai tên kết nối | Quy tắc chặn trong `.claude/settings.json` | ENFORCED |
+| Năm chuyên gia ngoài Backend không có PostgreSQL MCP | Danh sách `tools` | ENFORCED |
+| Orchestrator và agent con không rõ danh tính không dùng PostgreSQL MCP | Hook | PARTIALLY ENFORCED: tắt hook là hết |
+| Không vào database dev bằng đường khác (`docker compose exec db psql`, `psql`, script, phiên `claude -p` do Orchestrator tự mở) | Hướng dẫn cho agent | POLICY ONLY |
+| Model và effort của sáu chuyên gia | File agent, chặn đổi khi gọi | PARTIALLY ENFORCED: biến môi trường của máy vẫn thắng |
+| Model và effort của phiên chính | Mặc định trong `.claude/settings.json`; hook báo khi lệch | PARTIALLY ENFORCED: Owner đổi được bất cứ lúc nào |
 | Chuyên gia chỉ sửa file trong vùng của mình | Hook với công cụ sửa file; lệnh shell thì theo hướng dẫn và diff cuối | PARTIALLY ENFORCED |
 | Chuyên gia không commit, push hoặc xóa volume | Hook đọc lệnh | PARTIALLY ENFORCED |
 | Không đổi schema qua MCP | Hook đọc SQL | PARTIALLY ENFORCED |
 | Không đọc `.env` và credential | Quy tắc chặn với công cụ đọc file; lệnh shell thì theo hướng dẫn | PARTIALLY ENFORCED |
 | Một người ghi mỗi lúc; QA không sửa code sản phẩm qua shell; không deploy; không gửi dữ liệu ra ngoài | Hướng dẫn cho agent, Orchestrator kiểm tra | POLICY ONLY |
 
-Hook [`arty-guard.mjs`](../../.claude/hooks/arty-guard.mjs) nhỏ, có test, chỉ cho qua hoặc từ chối kèm lý do. Nó chống nhầm lẫn, **không phải ranh giới bảo mật**: bước đối chiếu Git và diff của Orchestrator mới là chốt cuối. Khi quy tắc của hook bị lỗi, chuyên gia bị chặn còn phiên của Owner vẫn làm việc được. Nếu hook không chạy (ví dụ máy không có Node) thì phần PARTIALLY ENFORCED chỉ còn là hướng dẫn. Vì vậy Orchestrator thử hook bằng một lời gọi chắc chắn bị từ chối trước khi giao việc có sửa file.
+Hook [`arty-guard.mjs`](../../.claude/hooks/arty-guard.mjs) nhỏ, có test, chỉ cho qua hoặc từ chối kèm lý do. Nó chống nhầm lẫn, **không phải ranh giới bảo mật**: bước đối chiếu Git và diff của Orchestrator mới là chốt cuối.
+
+### PostgreSQL dev: ai dùng được
+
+| Phiên | PostgreSQL MCP |
+|---|---|
+| Backend trong đội | Có, tự chạy, không hỏi từng câu |
+| Orchestrator và năm chuyên gia còn lại | Không; hỏi qua Backend |
+| Phiên Owner tự mở ngoài đội (`claude --agent claude`) | Có. Đây là ngoại lệ có chủ đích |
+| Agent con không rõ danh tính hoặc không thuộc đội | Không |
+
+Đổi schema bị từ chối ở mọi phiên và đi qua Alembic. Test tích hợp chạy trên database riêng của `compose.test.yaml`, không chạy trên database dev.
+
+### Model và effort: đã chốt khác với đang chạy
+
+Thứ tự Claude Code dùng cho effort: biến `CLAUDE_CODE_EFFORT_LEVEL` → mức chọn trong phiên (`/effort`, `/model` hoặc điều khiển trên điện thoại) → `--effort` → `.claude/settings.json` → mặc định của model. Vì vậy phiên chính có thể chạy khác `xhigh` mà cấu hình trong Git vẫn đúng. Chuyên gia dùng mức trong file agent; biến môi trường của máy và skill có dòng `effort` riêng vẫn thay được mức đó.
+
+| Trạng thái | Nghĩa |
+|---|---|
+| CONFIGURED | Giá trị trong Git đúng; test kiểm tra |
+| VERIFIED AT RUNTIME | Hook hoặc bản ghi phiên cho thấy phiên đang chạy đúng mức |
+| OVERRIDDEN | Đang chạy mức khác; hook báo cho Owner và Orchestrator, công việc không bị dừng |
+| UNVERIFIED | Claude Code không gửi model hoặc effort cho hook |
+
+Orchestrator xem mức thật ở lời gọi `guard/check` đầu việc (cần Claude Code 2.1.345 trở lên, bản cũ hơn luôn báo UNVERIFIED). Hook chỉ thấy mức của phiên chính; mức thật của chuyên gia nằm trong bản ghi phiên. Khi giao việc mà lệch, hook nhắc lại kèm lệnh đưa về đúng mức.
+
+### Khi hook hỏng
+
+Claude Code mặc định **cho thao tác đi tiếp** nếu hook thiếu file, thiếu Node, lỗi hoặc quá giờ. ARTY đặt `onFailure: "block"` (cần Claude Code 2.1.295 trở lên) ở nơi phải dừng:
+
+| Ai | Khi hook hỏng |
+|---|---|
+| Gọi chuyên gia, PostgreSQL MCP, Graphify (mọi phiên) | Dừng |
+| Shell và sửa file của chuyên gia | Dừng, nhờ hook khai báo trong file agent |
+| Shell và sửa file của phiên chính `arty-orchestrator` hoặc phiên ngoài đội | Vẫn chạy, để còn sửa được hook |
+
+- "Hỏng" ở đây là không khởi động được, thoát với mã khác 0 và 2, hoặc quá giờ. File `arty-guard.mjs` rỗng hoặc sai nội dung vẫn thoát mã 0 nên **mọi thứ đi qua**; chỉ `guard/check` phát hiện được.
+- Sửa: nhờ phiên chính sửa hoặc khôi phục `.claude/hooks/`, rồi thử lại `guard/check`.
+- Cần tắt hẳn hook cho một phiên, trong PowerShell 5.1: `claude --settings '{\"disableAllHooks\": true}'` (Bash và PowerShell 7 bỏ hai dấu `\`). Khi đó quy tắc database và đổi schema cũng tắt, nên không giao việc có sửa file.
+- Hook trong file agent chỉ chạy khi Owner đã chấp nhận tin cậy thư mục này trong Claude Code, và chỉ có trong phiên mở **sau** khi file agent thay đổi. Trước đó chuyên gia chỉ có hook chung: quy tắc lỗi vẫn bị chặn, còn thiếu file hoặc thiếu Node thì không.
 
 ## Ngữ cảnh và quota
 
@@ -171,13 +215,13 @@ claude plugin validate .claude/agents
 claude -p "Tên agent của em và danh sách chuyên gia em gọi được?" --permission-mode auto --output-format stream-json --verbose
 ```
 
-Dòng `init` của lệnh sau liệt kê agent, plugin và máy chủ MCP. Model và effort thật nằm trong bản ghi phiên của Claude Code trên máy (trường `model` và `effort`), không lấy lời agent tự nhận. Lần kiểm thử đầy đủ gần nhất: [báo cáo Prompt 13.5](../../tests/evidence/SPEC-001/tooling/prompt13-5-multi-agent.md).
+Dòng `init` của lệnh sau liệt kê agent, plugin và máy chủ MCP. Model và effort thật nằm trong bản ghi phiên của Claude Code trên máy (trường `model` và `effort`), không lấy lời agent tự nhận. Test ở trên chạy tiến trình hook thật và mô phỏng cách Claude Code xử lý khi hook hỏng; hành vi của chính Claude Code được đo riêng. Lần kiểm thử đầy đủ: [báo cáo Prompt 13.5](../../tests/evidence/SPEC-001/tooling/prompt13-5-multi-agent.md) và [báo cáo Prompt 14](../../tests/evidence/SPEC-003/prompt14-report.md).
 
 Chạy lại sau khi đổi agent, hook, plugin hoặc nâng cấp Claude Code.
 
 ## Đổi, cập nhật và gỡ
 
-- **Đổi vai trò hoặc vùng file:** sửa file agent và `arty-rules.mjs` cùng lúc; test báo lỗi khi hai nơi lệch nhau. Phần "Working protocol" và "Handoff" giống hệt nhau ở sáu chuyên gia, nên sửa cả sáu.
+- **Đổi vai trò hoặc vùng file:** sửa file agent và `arty-rules.mjs` cùng lúc; test báo lỗi khi hai nơi lệch nhau. Phần "Working protocol" và "Handoff" giống hệt nhau ở sáu chuyên gia, dòng `hooks` giống hệt nhau ở năm chuyên gia có quyền sửa file.
 - **Cập nhật plugin của ARTY:** đọc thay đổi của commit mới, gỡ và thêm lại marketplace với commit đó bằng `--scope project`, cài lại, chạy kiểm thử. Dùng `--scope project` thì dự án khác không bị ảnh hưởng. Hai marketplace này không tự cập nhật.
 - **Tạm tắt đội:** chạy `claude --agent claude`, hoặc đặt `"agent": "claude"` trong `.claude/settings.local.json`.
 - **Gỡ hẳn:** `git revert` các commit `chore(agents)`, `test(agents)`, `docs(agents)`, rồi `claude plugin uninstall` hai plugin với `--scope project`. Code và dữ liệu của ARTY không phụ thuộc vào đội.

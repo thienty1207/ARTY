@@ -2,13 +2,15 @@
 // be spelled in a way they do not recognise. They only allow or refuse and never rewrite a call.
 //   - Only the six ARTY specialists can be started.
 //   - A specialist edits files inside its own folders and leaves Git, GitHub and data volumes alone.
-//   - PostgreSQL goes through the backend engineer, without prompts; schema changes go through Alembic.
+//   - In the team, PostgreSQL goes through the backend engineer, without prompts; schema changes go through Alembic.
 //   - Graphify is asked about this repository only.
+//   - A session on another model or effort than its agent file says is reported, never stopped.
 // The orchestrator's own commands and edits are not checked. Tests: tests/harness/claude_agents.test.mjs
-import { realpathSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
 export const REPOSITORY = 'thienty1207/ARTY';
+const ORCHESTRATOR = 'arty-orchestrator';
 const BACKEND = 'arty-backend-engineer';
 const AI_MODULES = ['backend/app/modules/pose/**', 'backend/app/modules/motion/**', 'backend/app/modules/analysis/**'];
 const DART_MOTION = ['frontend/lib/features/motion/**', 'frontend/android/pose_spike/**'];
@@ -198,6 +200,24 @@ export function sqlProblem(sql) {
   return bad ? `"${bad.trim().split(/\s+/).slice(0, 3).join(' ')}" changes the schema or its permissions.` : null;
 }
 
+const inTeam = (name) => name === ORCHESTRATOR || Object.hasOwn(ZONES, name);
+const OVERRIDES = ['CLAUDE_CODE_EFFORT_LEVEL', 'CLAUDE_CODE_SUBAGENT_MODEL_FORCE']; // both beat the agent files
+
+/** How this session differs from its agent file, or null. The owner may change model and effort at any time, so this only tells. */
+export function drift({ agent_type: name = '', model, effort }, { root, env = {} }) {
+  if (!inTeam(name)) return null;
+  const file = readFileSync(join(root, '.claude/agents', `${name}.md`), 'utf8');
+  const [wantedModel, wantedEffort] = ['model', 'effort'].map((field) => file.match(new RegExp(`^${field}: (\\S+)`, 'm'))?.[1]);
+  const found = OVERRIDES.filter((key) => env[key]).map((key) => `${key} is set on this machine and overrides the agent files, the specialists' too. Remove it and start a new session.`);
+  const actual = model?.replace(/\[.*\]$/, '');
+  if (!actual || !effort?.level) found.push(`Claude Code did not report this session's model and effort: UNVERIFIED. ${name} should run ${wantedModel} at ${wantedEffort} effort.`);
+  else if (actual !== wantedModel || effort.level !== wantedEffort) {
+    const fixes = [actual !== wantedModel && `/model ${wantedModel}`, effort.level !== wantedEffort && `/effort ${wantedEffort}`].filter(Boolean);
+    found.push(`This session runs ${actual} at ${effort.level} effort; ${name} is configured for ${wantedModel} at ${wantedEffort}. The owner can put it back with ${fixes.join(' and ')}. Work may go on.`);
+  }
+  return found.length ? found.join(' ') : null;
+}
+
 /** The reason to refuse a tool call, or null to let it through. */
 export function decide(input, options) {
   const { tool_name: tool = '', tool_input: args = {}, agent_type: agent = '' } = input;
@@ -209,12 +229,17 @@ export function decide(input, options) {
     return `ARTY has six specialists: ${Object.keys(ZONES).join(', ')}. Pick the one that owns the work, or do it yourself.`;
   }
   if (tool.startsWith('mcp__postgres-arty-dev__')) {
-    if (agent && agent !== BACKEND) return `The development database belongs to ${BACKEND}. Hand the question over.`;
+    // A main session outside the team is the owner's own (no agent, or "claude"). A subagent without a name is not.
+    if (agent !== BACKEND && (isSpecialist || inTeam(agent))) return `The development database belongs to ${BACKEND}. Hand the question over.`;
     const problem = sqlProblem(String(args.sql ?? args.query ?? ''));
     return problem && `${problem} Write an Alembic migration instead. Scratch tables named mcp_probe_<hex> are allowed; drop them afterwards.`;
   }
   if (/^mcp__.*graphify__/i.test(tool)) {
     const repo = args.repository_id;
+    if (repo === 'guard/check') { // the orchestrator asks this before the first packet
+      const problem = drift(input, options);
+      return `the guard works. ${problem ?? (inTeam(agent) ? `This session runs ${input.model} at ${input.effort.level} effort, as configured.` : 'This session is outside the team.')}`;
+    }
     if (!repo || new RegExp(`(^|[/:])${REPOSITORY}(\\.git)?$|^ARTY$`, 'i').test(repo)) return null;
     return `Pass repository_id "${REPOSITORY}": other repositories are out of scope here.`;
   }

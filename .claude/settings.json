@@ -5,6 +5,7 @@
     "code-review": "user-invocable-only",
     "security-review": "user-invocable-only"
   },
+  "disableWorkflows": true,
   "env": {
     "CLAUDE_CODE_FORK_SUBAGENT": "0",
     "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1"
@@ -50,6 +51,11 @@
       "mcp__claude_ai_Graphify__index_repository",
       "mcp__claude_ai_Graphify__set_workspace",
       "mcp__claude_ai_Graphify__run_repository_starter_task",
+      "mcp__plugin_graphify_graphify__remember",
+      "mcp__plugin_graphify_graphify__save_wiki_page",
+      "mcp__plugin_graphify_graphify__index_repository",
+      "mcp__plugin_graphify_graphify__set_workspace",
+      "mcp__plugin_graphify_graphify__run_repository_starter_task",
       "Read(.env)",
       "Read(.env.*)",
       "Read(!.env.example)"
@@ -59,7 +65,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Agent|Bash|PowerShell|Monitor|Edit|Write|NotebookEdit",
+        "matcher": "^(Agent$|mcp__(.*raphify|postgres-arty-dev)__)",
         "hooks": [
           {
             "type": "command",
@@ -67,12 +73,13 @@
             "args": [
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/arty-guard.mjs"
             ],
-            "timeout": 15
+            "timeout": 15,
+            "onFailure": "block"
           }
         ]
       },
       {
-        "matcher": "^mcp__(.*raphify|postgres-arty-dev)__",
+        "matcher": "Bash|PowerShell|Monitor|Edit|Write|NotebookEdit",
         "hooks": [
           {
             "type": "command",

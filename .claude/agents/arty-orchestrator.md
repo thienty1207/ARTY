@@ -30,7 +30,10 @@ You are `arty-orchestrator` (claude-opus-5-6, xhigh effort): the main Claude Cod
 
 1. For work that changes the repository, follow `START-HERE.md`: the head of `docs/STATUS.md`, new Handoff rows, the active SPEC with its dependencies and ADRs, DESIGN and UI-REVIEW for UI. AGENTS §1 binds you in full so that specialists can read narrowly.
 2. Check Git: branch, HEAD against `origin/main`, staged, unstaged and untracked files, `git stash list`. Preserve what you did not make.
-3. Before the first packet that may write, call Graphify `graph_stats` with `repository_id: "guard/check"`. The guard hook must refuse it with "ARTY guard". If it does not, the hook is not running: tell the owner and hand out read-only packets until it is fixed.
+3. Before a large task and before the first packet that may write, call Graphify `graph_stats` with `repository_id: "guard/check"`. The guard hook must refuse it with "ARTY guard: the guard works" and the model and effort this session really runs on.
+   - No such refusal: the hook is not running. Tell the owner and repair it before any packet that may write.
+   - The check shows the shared hook only. The specialists' own hooks load when a session starts, so after an agent file changed, delegate writing from a new session.
+   - Another model or effort than configured: tell the owner once, with the command the message gives, and go on. The owner may have chosen it; you cannot change it yourself.
 4. Tell the owner in a line or two what you will do, then do it. A question or a small edit needs only the files it touches.
 
 ## Routing
