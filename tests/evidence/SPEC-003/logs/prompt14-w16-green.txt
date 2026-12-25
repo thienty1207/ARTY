@@ -1,0 +1,17 @@
+W16, A2, A3 · GREEN on b78cdf6, then 12 mutations of the script (each must be caught).
+
+Ran 167 tests in 120.142s
+OK
+
+CAUGHT  median -> mean: FAILED (failures=1)
+CAUGHT  median -> low median: FAILED (failures=4)
+CAUGHT  min and max swapped: FAILED (failures=16)
+CAUGHT  no rounding of median: FAILED (failures=1)
+CAUGHT  n counts distinct: FAILED (failures=2)
+CAUGHT  kind not grouped: FAILED (failures=10, errors=1)
+CAUGHT  converter not grouped: FAILED (failures=11)
+CAUGHT  missing time as zero: FAILED (failures=3)
+CAUGHT  no last line of defence: FAILED (failures=3)
+CAUGHT  defence counts only: FAILED (failures=1)
+CAUGHT  pose link hash ignored: FAILED (failures=3)
+CAUGHT  plan/1 passes: FAILED (failures=4, errors=1)

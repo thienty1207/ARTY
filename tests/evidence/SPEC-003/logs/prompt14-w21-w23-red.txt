@@ -1,0 +1,58 @@
+W21, W22, W23 · RED: tests/harness/claude_agents.test.mjs (commit d707057) on the configuration of 8384b0f. node --test.
+
+✔ the team is one orchestrator and six specialists (2.0802ms)
+✔ arty-orchestrator: role, model, effort and skills (0.4806ms)
+✔ arty-mobile-engineer: role, model, effort and skills (0.9219ms)
+✔ arty-ai-vision-engineer: role, model, effort and skills (0.306ms)
+✔ arty-backend-engineer: role, model, effort and skills (0.2006ms)
+✔ arty-qa-engineer: role, model, effort and skills (0.1259ms)
+✔ arty-security-engineer: role, model, effort and skills (0.1078ms)
+✔ arty-devops-engineer: role, model, effort and skills (0.0687ms)
+✔ arty-mobile-engineer: tools fit the role (0.4652ms)
+✔ arty-mobile-engineer: the file list in the text is the one the hook applies (0.53ms)
+✔ arty-mobile-engineer: shares the protocol and the handoff format (0.4649ms)
+✔ arty-ai-vision-engineer: tools fit the role (0.3669ms)
+✔ arty-ai-vision-engineer: the file list in the text is the one the hook applies (0.3271ms)
+✔ arty-ai-vision-engineer: shares the protocol and the handoff format (0.0754ms)
+✔ arty-backend-engineer: tools fit the role (0.1466ms)
+✔ arty-backend-engineer: the file list in the text is the one the hook applies (0.0786ms)
+✔ arty-backend-engineer: shares the protocol and the handoff format (0.0429ms)
+✔ arty-qa-engineer: tools fit the role (0.071ms)
+✔ arty-qa-engineer: the file list in the text is the one the hook applies (0.0633ms)
+✔ arty-qa-engineer: shares the protocol and the handoff format (0.0439ms)
+✔ arty-security-engineer: tools fit the role (0.074ms)
+✔ arty-security-engineer: the file list in the text is the one the hook applies (0.0805ms)
+✔ arty-security-engineer: shares the protocol and the handoff format (0.0556ms)
+✔ arty-devops-engineer: tools fit the role (0.0775ms)
+✔ arty-devops-engineer: the file list in the text is the one the hook applies (0.0918ms)
+✔ arty-devops-engineer: shares the protocol and the handoff format (0.7381ms)
+✔ the orchestrator knows every specialist, the packet and the closing steps (0.4431ms)
+✔ project settings: no bypass, no nesting, only the six specialists (0.7237ms)
+✔ the team page shows the same models and efforts (1.1146ms)
+✖ the guard is registered for every tool it judges, and a broken guard stops what it protects (1.577ms)
+✔ plugins are pinned to a full commit (0.2858ms)
+✔ shared files hold no secret, personal path or permission bypass (5.0063ms)
+✔ only specialists can be started, and only by the orchestrator (0.502ms)
+✔ each specialist edits its own files (35.31ms)
+✔ specialists read Git and GitHub but do not change them (7.324ms)
+✖ the development database: who may use it (2.7729ms)
+✔ the development database: no schema changes (0.7284ms)
+✔ Graphify answers for this repository only (0.5333ms)
+✖ a session on another model or effort than its agent file says is reported, not stopped (0.5562ms)
+✖ the hook process: refuses, allows and reports (0.4456ms)
+✖ a guard that fails stops specialists and delegation, never the main session's shell (29.2575ms)
+✔ a link in a temporary folder does not open the repository (6.3499ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 37
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 242.818
+✖ failing tests:
+✖ the guard is registered for every tool it judges, and a broken guard stops what it protects (1.577ms)
+✖ the development database: who may use it (2.7729ms)
+✖ a session on another model or effort than its agent file says is reported, not stopped (0.5562ms)
+✖ the hook process: refuses, allows and reports (0.4456ms)
+✖ a guard that fails stops specialists and delegation, never the main session's shell (29.2575ms)

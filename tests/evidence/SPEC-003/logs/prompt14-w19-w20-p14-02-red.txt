@@ -1,0 +1,82 @@
+W19 (script on the old evaluator), then W20 and P14-02 (test_pose_parity.py and test_session_identity.py of 9277399) · RED on e74b3e2.
+
+synthetic label + synthetic prediction on a licensed video -> video.status = EVALUATED
+prediction of syn-walking filed as syn-kick-30fps -> EVALUATED false_accept_share 0.4396
+swing listed before approach -> accepted
+
+FAILED tests/unit/test_pose_parity.py::test_two_different_observations_of_one_key_are_never_equal[value-after]
+FAILED tests/unit/test_pose_parity.py::test_two_different_observations_of_one_key_are_never_equal[value-before]
+FAILED tests/unit/test_pose_parity.py::test_two_different_observations_of_one_key_are_never_equal[validity-after]
+FAILED tests/unit/test_pose_parity.py::test_two_different_observations_of_one_key_are_never_equal[validity-before]
+FAILED tests/unit/test_pose_parity.py::test_two_different_observations_of_one_key_are_never_equal[coverage-after]
+FAILED tests/unit/test_pose_parity.py::test_two_different_observations_of_one_key_are_never_equal[coverage-before]
+FAILED tests/unit/test_pose_parity.py::test_two_different_observations_of_one_key_are_never_equal[method-after]
+FAILED tests/unit/test_pose_parity.py::test_two_different_observations_of_one_key_are_never_equal[method-before]
+FAILED tests/unit/test_pose_parity.py::test_two_different_observations_of_one_key_are_never_equal[method_version-after]
+FAILED tests/unit/test_pose_parity.py::test_two_different_observations_of_one_key_are_never_equal[method_version-before]
+FAILED tests/unit/test_pose_parity.py::test_two_different_observations_of_one_key_are_never_equal[unit-after]
+FAILED tests/unit/test_pose_parity.py::test_two_different_observations_of_one_key_are_never_equal[unit-before]
+FAILED tests/unit/test_pose_parity.py::test_an_observation_listed_twice_alike_is_ambiguous_too
+FAILED tests/unit/test_pose_parity.py::test_a_motion_with_a_repeat_does_not_equal_itself
+FAILED tests/unit/test_pose_parity.py::test_repeats_on_both_sides_are_told_apart
+FAILED tests/unit/test_pose_parity.py::test_an_ambiguous_key_takes_part_in_no_number
+FAILED tests/unit/test_pose_parity.py::test_the_same_metric_of_another_phase_or_statistic_is_no_repeat
+FAILED tests/unit/test_pose_parity.py::test_missing_against_unknown_is_a_valid_difference
+FAILED tests/unit/test_pose_parity.py::test_the_order_of_observations_changes_nothing_and_swapping_only_swaps
+FAILED tests/unit/test_pose_parity.py::test_the_command_does_not_report_success_for_an_invalid_comparison
+FAILED tests/unit/test_pose_parity.py::test_a_landmark_with_a_missing_value_is_not_usable_on_either_side
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[measured without a value]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[measured with a reason]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[measured from no frame]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[measured without a visibility]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[unknown with a number]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[unknown without a reason]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[unknown with an empty reason]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[angle below its range]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[angle above its range]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[lean above its range]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[series below its range]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[impossible visibility]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[contact unknown with a time]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[contact marked without a time]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[ratio of other counts]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[ratio without frames]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[no ratio over frames]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[more usable than there are]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[a negative count]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[phase coverage of other counts]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[unknown metric]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[unknown series]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[method of another metric]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[repeated observation]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[repeated with another value]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[repeated series]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[phases out of order]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[a phase left out]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[a phase twice]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[observed without events]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[observed with a reason]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[observed without coverage]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[observed but called unknown]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[phase unknown without a reason]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[phase unknown with an event]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[phase unknown with a time]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[phase before the clip]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[observation of an unknown phase]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[observation with bounds of its own]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[clip summary that starts late]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[value at a mark nobody made]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[another side than the answer]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[a side from nowhere]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[an answer called inference]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[no side and no reason]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[an image side without a side]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[count as text]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[count as a float]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[count as a truth value]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[version as a float]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[time as text]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[mark as a float]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[value as text]
+FAILED tests/unit/test_session_identity.py::test_the_reader_knows_exactly_the_metrics_of_the_engine
+75 failed, 73 passed in 3.21s

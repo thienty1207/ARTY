@@ -1,0 +1,192 @@
+W17, W18 · RED on b78cdf6 (backend with numpy 2.5.5, then flutter test). Written by QA before the fix; run twice with the same result.
+
+FAILED tests/unit/test_pose_input_cases.py::test_accepted_measures_only_what_has_evidence[null_presence_without_flag]
+FAILED tests/unit/test_pose_input_cases.py::test_accepted_measures_only_what_has_evidence[null_visibility_without_flag]
+FAILED tests/unit/test_pose_input_cases.py::test_accepted_measures_only_what_has_evidence[null_z_without_flag]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[analysed_frame_without_source_time]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[bad_timestamp_frame_without_source_time]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[bad_timestamp_that_is_1ms_later]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[bad_timestamp_that_moves_forward]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[bad_timestamp_with_a_count]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[clip_id_empty]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[coded_height_as_float]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[coded_height_negative]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[coded_width_zero]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[coverage_count_as_float]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[display_height_negative]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[display_height_zero_as_reported]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[display_width_as_bool]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[display_width_as_float]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[display_width_as_string]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[display_width_zero]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[duration_as_string]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[edge_margin_negative]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[every_flag_removed]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[every_source_time_equal_as_reported]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[frame_index_as_string]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[healthy_knee_flagged]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[just_above_threshold_but_flagged]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[just_inside_edge_margin_flagged]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[just_past_edge_margin_unflagged]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[knee_x_out_of_frame_unflagged]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[knee_y_out_of_frame_unflagged]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[knee_zero_confidence_in_one_frame_of_78_unflagged]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[knee_zero_confidence_unflagged_as_reported]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[knee_zero_presence_unflagged]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[knee_zero_visibility_unflagged]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[landmark_value_as_bool]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[landmark_value_as_string]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[min_presence_above_one]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[min_presence_negative]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[min_visibility_above_one]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[min_visibility_negative]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[multiple_people_above_num_poses]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[multiple_people_when_one_was_asked]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[multiple_people_with_null_count]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[multiple_people_with_one]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[no_pose_with_null_count]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[no_pose_with_one_person]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[no_timestamp_frame_with_source_time]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[no_timestamp_with_a_count]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[non_finite_flag_without_null]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[num_poses_as_string]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[num_poses_negative]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[num_poses_zero]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[one_source_time_off_by_one]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[other_flag_on_row_with_null]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[pose_with_null_count]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[pose_with_two_people_as_reported]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[pose_with_zero_people]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[poses_detected_as_bool]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[poses_detected_as_float]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[presence_above_one]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[presence_just_below_threshold_unflagged]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[presence_negative_and_flagged]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[pts_as_float]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[reason_order_presence_before_visibility]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[sampling_not_all_frames]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[source_time_as_string]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[start_is_not_the_first_source_time]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[start_null_with_source_times]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[start_source_time_as_float]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[threshold_as_string]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[unusable_flagged_landmark_again_in_second_reason]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[unusable_index_33]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[unusable_index_as_string]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[unusable_index_negative]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[unusable_listed_in_two_reasons]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[unusable_listed_twice_in_one_reason]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[visibility_above_one]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[visibility_just_below_threshold_unflagged]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[visibility_negative]
+FAILED tests/unit/test_pose_input_cases.py::test_refused[wrong_reason]
+FAILED tests/unit/test_session_identity.py::test_a_document_with_no_clip_or_three_is_refused[0]
+FAILED tests/unit/test_session_identity.py::test_a_document_with_no_clip_or_three_is_refused[3]
+FAILED tests/unit/test_session_identity.py::test_a_mark_outside_its_clip_is_refused_before_any_model_is_loaded[personal-after]
+FAILED tests/unit/test_session_identity.py::test_a_mark_outside_its_clip_is_refused_before_any_model_is_loaded[personal-before]
+FAILED tests/unit/test_session_identity.py::test_a_mark_outside_its_clip_is_refused_before_any_model_is_loaded[reference-after]
+FAILED tests/unit/test_session_identity.py::test_a_mark_outside_its_clip_is_refused_before_any_model_is_loaded[reference-before]
+FAILED tests/unit/test_session_identity.py::test_a_mark_outside_its_own_clip_is_refused[after-personal]
+FAILED tests/unit/test_session_identity.py::test_a_mark_outside_its_own_clip_is_refused[after-reference]
+FAILED tests/unit/test_session_identity.py::test_a_mark_outside_its_own_clip_is_refused[before-personal]
+FAILED tests/unit/test_session_identity.py::test_a_mark_outside_its_own_clip_is_refused[before-reference]
+FAILED tests/unit/test_session_identity.py::test_an_empty_id_is_refused
+FAILED tests/unit/test_session_identity.py::test_an_id_outside_the_manifest_form_is_refused[../etc/passwd]
+FAILED tests/unit/test_session_identity.py::test_an_id_outside_the_manifest_form_is_refused[a clip]
+FAILED tests/unit/test_session_identity.py::test_an_id_outside_the_manifest_form_is_refused[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]
+FAILED tests/unit/test_session_identity.py::test_an_id_outside_the_manifest_form_is_refused[clip-\xe9]
+FAILED tests/unit/test_session_identity.py::test_an_id_outside_the_manifest_form_is_refused[clip_1]
+FAILED tests/unit/test_session_identity.py::test_an_id_outside_the_manifest_form_is_refused[clip-1\n]
+FAILED tests/unit/test_session_identity.py::test_two_clips_must_be_personal_then_reference[personal-personal]
+FAILED tests/unit/test_session_identity.py::test_two_clips_must_be_personal_then_reference[personal-single]
+FAILED tests/unit/test_session_identity.py::test_two_clips_must_be_personal_then_reference[reference-personal]
+FAILED tests/unit/test_session_identity.py::test_two_clips_must_be_personal_then_reference[reference-reference]
+FAILED tests/unit/test_session_identity.py::test_two_clips_must_be_personal_then_reference[single-single]
+FAILED tests/unit/test_session_identity.py::test_two_clips_with_one_id_are_refused
+
+--- Dart ---
+accepted, measures only what has evidence null_presence_without_flag
+accepted, measures only what has evidence null_visibility_without_flag
+accepted, measures only what has evidence null_z_without_flag
+contact marks a mark after the personal clip is refused before analysis
+contact marks a mark after the reference clip is refused before analysis
+contact marks a mark before the personal clip is refused before analysis
+contact marks a mark before the reference clip is refused before analysis
+ids "../etc/passwd" as the personal id is refused
+ids "../etc/passwd" as the reference id is refused
+ids "a clip" as the personal id is refused
+ids "a clip" as the reference id is refused
+ids "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" as the personal id is refused
+ids "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" as the reference id is refused
+ids "clip_1" as the personal id is refused
+ids "clip_1" as the reference id is refused
+ids "clip-1\n" as the personal id is refused
+ids "clip-1\n" as the reference id is refused
+ids "clip-é" as the personal id is refused
+ids "clip-é" as the reference id is refused
+ids an empty id is refused
+ids as reported: one id and one mark would reach both clips
+ids one id without a mark is refused too
+in the isolate an id outside the manifest form is refused
+in the isolate the reference before the personal clip is refused
+in the isolate two clips with one id are refused
+refused analysed_frame_without_source_time
+refused bad_timestamp_frame_without_source_time
+refused bad_timestamp_that_is_1ms_later
+refused bad_timestamp_that_moves_forward
+refused bad_timestamp_with_a_count
+refused clip_id_empty
+refused coded_height_negative
+refused coded_width_zero
+refused display_height_negative
+refused display_height_zero_as_reported
+refused display_width_zero
+refused edge_margin_negative
+refused every_flag_removed
+refused every_source_time_equal_as_reported
+refused healthy_knee_flagged
+refused just_above_threshold_but_flagged
+refused just_inside_edge_margin_flagged
+refused just_past_edge_margin_unflagged
+refused knee_x_out_of_frame_unflagged
+refused knee_y_out_of_frame_unflagged
+refused knee_zero_confidence_in_one_frame_of_78_unflagged
+refused knee_zero_confidence_unflagged_as_reported
+refused knee_zero_presence_unflagged
+refused knee_zero_visibility_unflagged
+refused min_presence_above_one
+refused min_presence_negative
+refused min_visibility_above_one
+refused min_visibility_negative
+refused multiple_people_above_num_poses
+refused multiple_people_when_one_was_asked
+refused multiple_people_with_null_count
+refused multiple_people_with_one
+refused no_pose_with_null_count
+refused no_pose_with_one_person
+refused no_timestamp_frame_with_source_time
+refused no_timestamp_with_a_count
+refused non_finite_flag_without_null
+refused num_poses_negative
+refused num_poses_zero
+refused one_source_time_off_by_one
+refused other_flag_on_row_with_null
+refused pose_with_null_count
+refused pose_with_two_people_as_reported
+refused pose_with_zero_people
+refused presence_above_one
+refused presence_just_below_threshold_unflagged
+refused presence_negative_and_flagged
+refused reason_order_presence_before_visibility
+refused sampling_not_all_frames
+refused start_is_not_the_first_source_time
+refused start_null_with_source_times
+refused unusable_flagged_landmark_again_in_second_reason
+refused unusable_index_33
+refused unusable_index_negative
+refused unusable_listed_in_two_reasons
+refused unusable_listed_twice_in_one_reason
+refused visibility_above_one
+refused visibility_just_below_threshold_unflagged
+refused visibility_negative
+refused wrong_reason
