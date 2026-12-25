@@ -1,0 +1,70 @@
+{
+ "schema": "arty.reliability_experiment_criteria/1",
+ "written_before_results": true,
+ "seen_when_written": "Only Prompt 13's numbers (prompt13-reliability.json, reproduced exactly) and the true peak ankle speeds of the test motions. No new method had been run.",
+ "truth": {
+  "definition": "The same continuous motion without noise, sampled every 1 ms and measured by code that does not use the engine: phase boundaries by the definitions of kick_leg_speed v0, medians of the joint angles over them. Unlike Prompt 13's truth (the clean clip at the same frames), it includes the error that sparse sampling itself causes.",
+  "right_within_degrees": 5.0,
+  "wrong_beyond_degrees": 10.0,
+  "value_without_truth": "A value in a phase that the continuous motion does not have counts as wrong."
+ },
+ "limits": {
+  "wrong_accepted_rate_increase_points": 0.5,
+  "wrong_accepted_count_ratio": 1.25,
+  "p95_error_increase_degrees": 0.5,
+  "right_rejected_rate_decrease_points": 5.0,
+  "fps_spread_ratio": 0.5,
+  "fps_spread_points": 15.0,
+  "fps_spread_over": [24, 25, 30, 50, 60, 120],
+  "no_fps_loses_right_values_points": 5.0,
+  "phase_boundary_p95_increase_ms": 17,
+  "fast_swing_right_values_kept_decrease": 0,
+  "peak_speed_and_series_changed": false,
+  "runtime_ratio": 2.0,
+  "memory_ratio": 2.0,
+  "legacy_22_scenarios_wrong_accepted_max": 2
+ },
+ "limits_are_relative_to": "arty.reliability/0 (min 3) on the held-out part; every limit must hold for a method to replace it, even as an option",
+ "methods": {
+  "A_correlated": "The nudges are signals of time: signs from the fixed table at knots every knot_ms, linear in between, read at each frame's own PTS. grid knot_ms x offset_torso",
+  "B_time_window": "The phase is not found again; its two ends are moved by +-shift_ms and the angles are nudged per frame as in v0. grid shift_ms",
+  "C_robust": "v0's independent nudges, 8 of them; the change of a value is their quantile instead of the largest, a lost value counting as infinite. grid quantile"
+ },
+ "grid": {
+  "A_correlated": {"knot_ms": [50, 100, 200], "offset_torso": [0.02, 0.025]},
+  "B_time_window": {"shift_ms": [20, 40, 60]},
+  "C_robust": {"quantile": [0.5, 0.75]}
+ },
+ "selection_on_tuning": "Per method: lowest share of right values rejected among the grid entries that meet the two wrong-accepted limits on the tuning part; none: fewest wrong accepted. Ties: lower p95. Then one evaluation on the held-out part.",
+ "tuning": {
+  "motion": "kick x1.0, right foot",
+  "fps": [15, 30, 60],
+  "noise": ["none", "white 5 px", "white 10 px", "correlated 5 px"],
+  "events_at_30_and_60_fps": ["light VFR", "one outlier", "arm hidden", "motion blur"],
+  "seed": 2
+ },
+ "held_out": {
+  "same_motion_every_fps": {
+   "motions": ["kick_b x1.2 right", "kick x1.5 left"],
+   "fps": [10, 15, 24, 25, 30, 50, 60, 120],
+   "noise": ["none", "white 6 px", "correlated 6 px"],
+   "seed": 11
+  },
+  "sampling_at_30_and_60_fps": {
+   "motions": ["kick x0.85 right", "kick_b x1.2 right"],
+   "conditions": ["light VFR", "strong VFR", "10% frames dropped", "PTS jitter", "marked duplicate PTS", "200 ms gap"],
+   "noise": "white 3 px",
+   "seed": 12
+  },
+  "events_at_30_and_60_fps": {
+   "motion": "kick_b x1.2 right",
+   "conditions": ["arm hidden", "ankle lost in the approach", "one outlier", "three outliers", "second person in the swing", "motion blur", "white 12 px", "standing", "walking", "two kicks"],
+   "seed": 13
+  }
+ },
+ "left_out": [
+  "The full product of the conditions (thousands of clips): slow motion and sampling faults are not crossed with every FPS, nor events with every speed or foot.",
+  "Several people for a whole clip (the engine already refuses it before these rules).",
+  "Other camera directions than a side view: no synthetic truth for them here."
+ ]
+}

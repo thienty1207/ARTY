@@ -135,3 +135,20 @@ def clip(
         for i, t in enumerate(times)
     ]
     return sequence(bodies, times, role=role)
+
+
+def upside_down(frame: int) -> Body:
+    """Standing on the hands, the trunk swaying one degree about straight down: it leans 179
+    degrees on two frames of three and -179 on the third, 2 degrees away and not 358."""
+    sway = math.radians(-1.0 if frame % 3 == 2 else 1.0)
+    body = standing(0)
+    hips = [body["left_hip"], body["right_hip"]]
+    middle = ((hips[0][0] + hips[1][0]) / 2, hips[0][1])
+    cos, sin = math.cos(math.pi - sway), math.sin(math.pi - sway)
+    return {
+        name: (
+            middle[0] + (x - middle[0]) * cos - (y - middle[1]) * sin,
+            middle[1] + (x - middle[0]) * sin + (y - middle[1]) * cos,
+        )
+        for name, (x, y) in body.items()
+    }

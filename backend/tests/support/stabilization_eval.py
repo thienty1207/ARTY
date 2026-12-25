@@ -21,7 +21,7 @@ from typing import Any
 
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import ClipMotion, Side
-from app.modules.motion.geometry import np, pixel_points
+from app.modules.motion.geometry import np, pixel_points, turn
 from app.modules.motion.phases import PhaseConfig, kinematics
 from app.modules.motion.stabilize import Stabilizer, stabilize
 from app.modules.pose.domain import PoseSequence
@@ -70,7 +70,7 @@ def _series(motion: ClipMotion) -> dict[str, list[float | None]]:
 def _angle_errors(a: ClipMotion, b: ClipMotion) -> list[float]:
     other = _series(b)
     return [
-        abs(x - y)
+        abs(turn(x, y))
         for metric, values in _series(a).items()
         for x, y in zip(values, other[metric], strict=True)
         if x is not None and y is not None
@@ -79,7 +79,7 @@ def _angle_errors(a: ClipMotion, b: ClipMotion) -> list[float]:
 
 def _jitter(motion: ClipMotion) -> list[float]:
     return [
-        abs(v[i - 1] - 2 * v[i] + v[i + 1]) / 2  # type: ignore[operator]
+        abs(turn(v[i], v[i - 1]) + turn(v[i], v[i + 1])) / 2  # type: ignore[arg-type]
         for v in _series(motion).values()
         for i in range(1, len(v) - 1)
         if v[i - 1] is not None and v[i] is not None and v[i + 1] is not None
@@ -250,7 +250,7 @@ def _real(sets: dict[str, Path], variants: dict[str, Stabilizer | None]) -> dict
                     for o in left.observations:
                         other = theirs.get((o.metric_id, o.phase_id, o.statistic))
                         if o.value is not None and other is not None:
-                            values.setdefault(f"{a}_vs_{b}", []).append(abs(o.value - other))
+                            values.setdefault(f"{a}_vs_{b}", []).append(abs(turn(o.value, other)))
         report[label] = {
             "frame_angle_difference_degrees": {k: _spread(v) for k, v in pairs.items()},
             "value_difference_degrees": {k: _spread(v) for k, v in values.items()},

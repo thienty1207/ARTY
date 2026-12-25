@@ -32,6 +32,7 @@ from tests.support.pose_synthetic import (
     sequence,
     standing,
     two_kicks,
+    upside_down,
     walking,
 )
 
@@ -199,6 +200,13 @@ def _python_specs() -> list[dict[str, Any]]:
         case("long_clip_600_frames", _pose(kick, _times(30, 20.0))),
         case("fps_24", _pose(kick, _times(24))),
         case("fps_60", _pose(kick, _times(60))),
+        # P14-18: a lean of 179 and one of -179 degrees are 2 degrees apart, not 358.
+        case(
+            "upside_down_sway",
+            _pose(lambda t: upside_down(round(t * 30)), _times(30, 2.5)),
+            None,
+            reliability=True,
+        ),
     ]
 
 

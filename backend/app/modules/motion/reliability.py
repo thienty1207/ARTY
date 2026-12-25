@@ -17,7 +17,7 @@ from statistics import median
 from typing import Any
 
 from app.modules.motion.domain import ClipMotion, MetricObservation, PhaseId
-from app.modules.motion.geometry import np, pixel_points
+from app.modules.motion.geometry import np, pixel_points, turn
 from app.modules.motion.metrics import metric_arrays, observations
 from app.modules.motion.phases import PhaseConfig, input_problem, kicking_side, kinematics, segment
 from app.modules.pose.domain import PoseSequence
@@ -89,6 +89,19 @@ def _nudged(points: Any, shift: float, pattern: int) -> Any:
     return points + shift * np.stack(moves, axis=-1)
 
 
+def _measured_again(
+    sequence: PoseSequence, motion: ClipMotion, moved: Any, config: PhaseConfig
+) -> dict[Key, float | None]:
+    """Every value of the clip when its landmarks are at ``moved`` instead."""
+    refused = input_problem(sequence, config)
+    foot, mark = motion.kicking_side.dominant_foot, motion.contact.pts_ms
+    moves = kinematics(sequence, moved, config)
+    side = kicking_side(moves, moved, foot, config, refused)
+    phases = segment(sequence, side, moves, mark, config, refused)
+    arrays = metric_arrays(moved)
+    return {_key(o): o.value for o in observations(sequence, arrays, phases, mark, refused)}
+
+
 def probe(
     sequence: PoseSequence, motion: ClipMotion, rules: ReliabilityRules, config: PhaseConfig
 ) -> dict[Key, float | None]:
@@ -99,21 +112,15 @@ def probe(
     torso = kinematics(sequence, points, config).torso
     if torso is None or rules.probe_offset_torso <= 0:
         return dict.fromkeys(values, 0.0)
-    refused = input_problem(sequence, config)
-    foot, mark = motion.kicking_side.dominant_foot, motion.contact.pts_ms
     shifts: dict[Key, float | None] = dict.fromkeys(values, 0.0)
     for pattern in range(PROBES):
         moved = _nudged(points, rules.probe_offset_torso * torso, pattern)
-        moves = kinematics(sequence, moved, config)
-        side = kicking_side(moves, moved, foot, config, refused)
-        phases = segment(sequence, side, moves, mark, config, refused)
-        again = {
-            _key(o): o.value
-            for o in observations(sequence, metric_arrays(moved), phases, mark, refused)
-        }
+        again = _measured_again(sequence, motion, moved, config)
         for key, value in values.items():
             new, worst = again.get(key), shifts[key]
-            shifts[key] = None if new is None or worst is None else max(worst, abs(new - value))
+            shifts[key] = (
+                None if new is None or worst is None else max(worst, abs(turn(value, new)))
+            )
     return shifts
 
 
@@ -141,7 +148,7 @@ def _roughness(
         before, value, after = values[i - 1], values[i], values[i + 1]
         if before is None or value is None or after is None:
             continue
-        back, ahead = value - before, value - after
+        back, ahead = turn(before, value), turn(after, value)
         second.append(abs(back + ahead) / 2)
         if min(abs(back), abs(ahead)) > spike_degrees and back * ahead > 0:
             spikes += 1

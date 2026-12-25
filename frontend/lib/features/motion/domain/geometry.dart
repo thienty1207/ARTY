@@ -51,6 +51,15 @@ Points pixelPoints(PoseSequence sequence) {
   return points;
 }
 
+/// Signed degrees from [start] to [end] the short way round, in [-180, 180]: a trunk that leans
+/// -179 and then 179 degrees has turned by 2, not by 358. Joint angles (0 to 180) differ by at
+/// most 180, so for them it is the plain difference.
+double turn(double start, double end) {
+  final difference = end - start;
+  if (difference > 180) return difference - 360;
+  return difference < -180 ? difference + 360 : difference;
+}
+
 /// Angle at the middle point b of a-b-c in degrees, in [0, 180]; NaN when a point is missing
 /// or two coincide.
 double angleAt(

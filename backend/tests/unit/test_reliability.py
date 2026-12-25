@@ -20,7 +20,15 @@ from app.modules.motion.reliability import (
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.ports import RawLandmark
 
-from tests.support.pose_synthetic import Body, clip, kick, landmarks, sequence, standing
+from tests.support.pose_synthetic import (
+    Body,
+    clip,
+    kick,
+    landmarks,
+    sequence,
+    standing,
+    upside_down,
+)
 
 PREPARATION = range(32, 44)  # the clean kick at 30 fps: preparation 1067-1433 ms
 
@@ -171,3 +179,20 @@ def test_the_evaluation_never_adds_values_and_keeps_some() -> None:
     for name, entry in summary.items():
         assert entry["kept"] > 0, name
         assert entry["kept"] + entry["dropped"] == summary["baseline"]["kept"], name
+
+
+def test_a_lean_that_crosses_180_degrees_is_steady() -> None:
+    """P14-18: -179 and 179 degrees are 2 apart, for the jitter, the spikes and the probe."""
+    # An odd number of frames: the engine's median is then a frame's own lean. Of an even number
+    # it can be the mean of -179 and 179, a separate defect of the metric.
+    pose = clip(lambda t: upside_down(round(t * 30)), seconds=2.5)
+    motion = _analyse(pose)
+    lean = next(s for s in motion.series if s.metric_id == "trunk_lean_image_plane")
+    assert lean.values[:3] == pytest.approx([179.0, 179.0, -179.0], abs=0.01)
+    verdict = next(v for v in assess(pose, motion) if v.metric_id == "trunk_lean_image_plane")
+    assert verdict.spikes == 0
+    assert verdict.variability_degrees == pytest.approx(1.0, abs=0.01)
+    # Both ends of the trunk move at most 0.02 torso lengths each way, under 2.4 degrees, on a
+    # lean 1 degree to either side of straight down.
+    assert verdict.probe_shift_degrees is not None and verdict.probe_shift_degrees < 2.4 + 2.0
+    assert verdict.reliable

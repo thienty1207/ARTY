@@ -47,5 +47,15 @@ def lean_from_vertical(bottom: Any, top: Any) -> Any:
         return np.where(length > _DEGENERATE, angle, np.nan)
 
 
+def turn(start: float, end: float) -> float:
+    """Signed degrees from ``start`` to ``end`` the short way round, in [-180, 180]: a trunk that
+    leans -179 and then 179 degrees has turned by 2, not by 358. Joint angles (0 to 180) differ
+    by at most 180, so for them it is the plain difference."""
+    difference = end - start
+    if difference > 180:
+        return difference - 360
+    return difference + 360 if difference < -180 else difference
+
+
 def midpoint(a: Any, b: Any) -> Any:
     return (np.asarray(a, dtype=float) + np.asarray(b, dtype=float)) / 2

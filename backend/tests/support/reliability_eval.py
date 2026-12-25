@@ -21,6 +21,7 @@ from typing import Any
 from app.modules.analysis.result import PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import ClipMotion, Side
+from app.modules.motion.geometry import turn
 from app.modules.motion.reliability import ReliabilityRules, assess, gate
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.ports import RawLandmark
@@ -193,14 +194,14 @@ def evaluate_synthetic() -> dict[str, Any]:
         for name, rules in VARIANTS.items():
             gated, reasons = _gated(pose, motion, rules)
             kept = _values(gated)
-            errors = [abs(v - truth[k]) for k, v in kept.items() if k in truth]
+            errors = [abs(turn(truth[k], v)) for k, v in kept.items() if k in truth]
             total = totals[name]
             total["kept"] += len(kept)
             total["dropped"] += len(measured) - len(kept)
             total["errors"] += errors
             total["false_accept"] += sum(e > FAR for e in errors)
             total["false_reject"] += sum(
-                k not in kept and k in truth and abs(v - truth[k]) <= CLOSE
+                k not in kept and k in truth and abs(turn(truth[k], v)) <= CLOSE
                 for k, v in measured.items()
             )
             entry[name] = {
@@ -276,7 +277,7 @@ def evaluate_saved(sets: dict[str, Path]) -> dict[str, Any]:
                 both += len(shared)
                 one += len(a.keys() ^ b.keys())
                 for key in shared:
-                    difference = abs(a[key] - b[key])
+                    difference = abs(turn(a[key], b[key]))
                     differences.append(difference)
                     name = f"{left[1]}__{left[2]}:{key[1]}/{key[0]}@{key[2]}"
                     if largest is None or difference > largest[0]:

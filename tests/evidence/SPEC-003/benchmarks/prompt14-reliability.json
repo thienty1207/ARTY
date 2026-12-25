@@ -1,0 +1,7557 @@
+{
+ "schema": "arty.reliability_experiment/1",
+ "criteria_sha256": "e768afce69bdfd500cabe4c6b7bad880ece552ce9f35423ca069901456696ac2",
+ "status": "experimental, synthetic; not coach validated; the default is unchanged",
+ "cause": {
+  "motion": "kick x1.0 right foot, clean, PTS rounded to 1 ms",
+  "fps": {
+   "10": {
+    "frames": 26,
+    "engine_values": 35,
+    "kept_v0_patterns": 7,
+    "kept_mean_of_6_sets": 17.17,
+    "phase_lost_in_sets_of_6": {
+     "approach": 3,
+     "swing": 3,
+     "follow_through": 3,
+     "preparation": 3
+    },
+    "values_moved_mean": {
+     "preparation": 1.17,
+     "swing": 1.83,
+     "follow_through": 0.67,
+     "approach": 0.17
+    },
+    "false_speed_rms": {
+     "ankle": 0.525,
+     "hip": 0.22
+    },
+    "peak_ankle_speed_measured": 10.97
+   },
+   "15": {
+    "frames": 39,
+    "engine_values": 35,
+    "kept_v0_patterns": 29,
+    "kept_mean_of_6_sets": 29.33,
+    "phase_lost_in_sets_of_6": {},
+    "values_moved_mean": {
+     "None": 0.17,
+     "preparation": 2.0,
+     "swing": 1.83,
+     "follow_through": 1.67
+    },
+    "false_speed_rms": {
+     "ankle": 0.551,
+     "hip": 0.302
+    },
+    "peak_ankle_speed_measured": 12.25
+   },
+   "24": {
+    "frames": 62,
+    "engine_values": 35,
+    "kept_v0_patterns": 29,
+    "kept_mean_of_6_sets": 29.83,
+    "phase_lost_in_sets_of_6": {},
+    "values_moved_mean": {
+     "preparation": 1.83,
+     "swing": 1.67,
+     "follow_through": 1.67
+    },
+    "false_speed_rms": {
+     "ankle": 0.863,
+     "hip": 0.464
+    },
+    "peak_ankle_speed_measured": 12.45
+   },
+   "25": {
+    "frames": 65,
+    "engine_values": 35,
+    "kept_v0_patterns": 30,
+    "kept_mean_of_6_sets": 29.33,
+    "phase_lost_in_sets_of_6": {},
+    "values_moved_mean": {
+     "preparation": 1.83,
+     "swing": 2.5,
+     "follow_through": 1.33
+    },
+    "false_speed_rms": {
+     "ankle": 0.882,
+     "hip": 0.488
+    },
+    "peak_ankle_speed_measured": 13.02
+   },
+   "30": {
+    "frames": 78,
+    "engine_values": 35,
+    "kept_v0_patterns": 31,
+    "kept_mean_of_6_sets": 30.17,
+    "phase_lost_in_sets_of_6": {},
+    "values_moved_mean": {
+     "preparation": 1.33,
+     "swing": 2.33,
+     "follow_through": 1.17
+    },
+    "false_speed_rms": {
+     "ankle": 1.05,
+     "hip": 0.593
+    },
+    "peak_ankle_speed_measured": 13.16
+   },
+   "50": {
+    "frames": 130,
+    "engine_values": 35,
+    "kept_v0_patterns": 31,
+    "kept_mean_of_6_sets": 28.0,
+    "phase_lost_in_sets_of_6": {
+     "approach": 2
+    },
+    "values_moved_mean": {
+     "preparation": 1.33,
+     "swing": 2.17,
+     "follow_through": 1.17
+    },
+    "false_speed_rms": {
+     "ankle": 1.818,
+     "hip": 0.993
+    },
+    "peak_ankle_speed_measured": 13.35
+   },
+   "60": {
+    "frames": 156,
+    "engine_values": 35,
+    "kept_v0_patterns": 24,
+    "kept_mean_of_6_sets": 23.33,
+    "phase_lost_in_sets_of_6": {
+     "approach": 6
+    },
+    "values_moved_mean": {
+     "preparation": 1.5,
+     "swing": 2.0,
+     "follow_through": 1.17
+    },
+    "false_speed_rms": {
+     "ankle": 2.229,
+     "hip": 1.144
+    },
+    "peak_ankle_speed_measured": 13.38
+   },
+   "120": {
+    "frames": 312,
+    "engine_values": 35,
+    "kept_v0_patterns": 30,
+    "kept_mean_of_6_sets": 30.17,
+    "phase_lost_in_sets_of_6": {},
+    "values_moved_mean": {
+     "preparation": 1.83,
+     "swing": 2.0,
+     "follow_through": 1.0
+    },
+    "false_speed_rms": {
+     "ankle": 4.838,
+     "hip": 2.376
+    },
+    "peak_ankle_speed_measured": 13.45
+   }
+  },
+  "amplitude": {
+   "30": {
+    "0.005": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 35,
+     "kept_mean_of_6_sets": 34.67,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 0.17,
+      "swing": 0.17
+     }
+    },
+    "0.01": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 32.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 0.83,
+      "swing": 1.17,
+      "follow_through": 0.83
+     }
+    },
+    "0.02": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 30.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.33,
+      "swing": 2.33,
+      "follow_through": 1.17
+     }
+    },
+    "0.04": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 15,
+     "kept_mean_of_6_sets": 15.5,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "approach": 3.0,
+      "preparation": 5.5,
+      "swing": 5.33,
+      "follow_through": 5.5,
+      "None": 0.17
+     }
+    }
+   },
+   "60": {
+    "0.005": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 35,
+     "kept_mean_of_6_sets": 34.0,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "swing": 0.5,
+      "follow_through": 0.5
+     }
+    },
+    "0.01": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 24,
+     "kept_mean_of_6_sets": 24.67,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 1.33,
+      "swing": 1.33,
+      "follow_through": 0.67
+     }
+    },
+    "0.02": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 24,
+     "kept_mean_of_6_sets": 23.33,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 1.5,
+      "swing": 2.0,
+      "follow_through": 1.17
+     }
+    },
+    "0.04": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 20,
+     "kept_mean_of_6_sets": 18.83,
+     "phase_lost_in_sets_of_6": {
+      "approach": 1,
+      "swing": 1,
+      "follow_through": 1,
+      "preparation": 1
+     },
+     "values_moved_mean": {
+      "preparation": 4.33,
+      "swing": 4.5,
+      "follow_through": 2.33,
+      "approach": 0.33
+     }
+    }
+   },
+   "120": {
+    "0.005": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 25,
+     "kept_mean_of_6_sets": 26.17,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 0.5,
+      "swing": 0.83,
+      "follow_through": 0.5
+     }
+    },
+    "0.01": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 25,
+     "kept_mean_of_6_sets": 24.83,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 0.83,
+      "swing": 1.33,
+      "follow_through": 1.0
+     }
+    },
+    "0.02": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 30,
+     "kept_mean_of_6_sets": 30.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.83,
+      "swing": 2.0,
+      "follow_through": 1.0
+     }
+    },
+    "0.04": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 7,
+     "kept_mean_of_6_sets": 18.17,
+     "phase_lost_in_sets_of_6": {
+      "approach": 2,
+      "swing": 2,
+      "follow_through": 2,
+      "preparation": 2
+     },
+     "values_moved_mean": {
+      "preparation": 3.5,
+      "swing": 3.17,
+      "follow_through": 0.83
+     }
+    }
+   }
+  },
+  "correlation_time_ms": {
+   "30": {
+    "0": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 30.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.33,
+      "swing": 2.33,
+      "follow_through": 1.17
+     }
+    },
+    "17": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 32,
+     "kept_mean_of_6_sets": 31.33,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.5,
+      "swing": 1.5,
+      "follow_through": 0.67
+     },
+     "false_speed_rms": {
+      "ankle": 0.871,
+      "hip": 0.549
+     }
+    },
+    "33": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 30.5,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.67,
+      "swing": 1.83,
+      "follow_through": 1.0
+     },
+     "false_speed_rms": {
+      "ankle": 0.797,
+      "hip": 0.434
+     }
+    },
+    "50": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 30,
+     "kept_mean_of_6_sets": 30.67,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.33,
+      "swing": 2.0,
+      "follow_through": 1.0
+     },
+     "false_speed_rms": {
+      "ankle": 0.592,
+      "hip": 0.33
+     }
+    },
+    "100": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 29.67,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.83,
+      "swing": 2.5,
+      "follow_through": 0.83,
+      "None": 0.17
+     },
+     "false_speed_rms": {
+      "ankle": 0.385,
+      "hip": 0.251
+     }
+    },
+    "200": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 29,
+     "kept_mean_of_6_sets": 27.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "approach": 0.33,
+      "preparation": 2.33,
+      "swing": 2.67,
+      "follow_through": 2.33,
+      "None": 0.17
+     },
+     "false_speed_rms": {
+      "ankle": 0.206,
+      "hip": 0.133
+     }
+    },
+    "400": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 25,
+     "kept_mean_of_6_sets": 26.33,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "None": 0.5,
+      "approach": 0.83,
+      "preparation": 3.17,
+      "swing": 2.17,
+      "follow_through": 2.0
+     },
+     "false_speed_rms": {
+      "ankle": 0.117,
+      "hip": 0.069
+     }
+    }
+   },
+   "60": {
+    "0": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 24,
+     "kept_mean_of_6_sets": 23.33,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 1.5,
+      "swing": 2.0,
+      "follow_through": 1.17
+     }
+    },
+    "17": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 24,
+     "kept_mean_of_6_sets": 25.83,
+     "phase_lost_in_sets_of_6": {
+      "approach": 4
+     },
+     "values_moved_mean": {
+      "preparation": 1.5,
+      "swing": 1.83,
+      "follow_through": 1.17
+     },
+     "false_speed_rms": {
+      "ankle": 1.533,
+      "hip": 0.828
+     }
+    },
+    "33": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 28.67,
+     "phase_lost_in_sets_of_6": {
+      "approach": 1
+     },
+     "values_moved_mean": {
+      "preparation": 2.0,
+      "swing": 1.5,
+      "follow_through": 1.67
+     },
+     "false_speed_rms": {
+      "ankle": 1.004,
+      "hip": 0.612
+     }
+    },
+    "50": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 30.33,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.5,
+      "swing": 1.67,
+      "follow_through": 1.5
+     },
+     "false_speed_rms": {
+      "ankle": 0.772,
+      "hip": 0.502
+     }
+    },
+    "100": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 30,
+     "kept_mean_of_6_sets": 30.0,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 2.17,
+      "swing": 1.83,
+      "follow_through": 1.0
+     },
+     "false_speed_rms": {
+      "ankle": 0.41,
+      "hip": 0.263
+     }
+    },
+    "200": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 32,
+     "kept_mean_of_6_sets": 27.83,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "swing": 2.67,
+      "follow_through": 2.33,
+      "preparation": 2.0,
+      "approach": 0.17
+     },
+     "false_speed_rms": {
+      "ankle": 0.208,
+      "hip": 0.134
+     }
+    },
+    "400": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 25,
+     "kept_mean_of_6_sets": 26.67,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "None": 0.33,
+      "approach": 0.83,
+      "preparation": 3.0,
+      "swing": 2.17,
+      "follow_through": 2.0
+     },
+     "false_speed_rms": {
+      "ankle": 0.118,
+      "hip": 0.07
+     }
+    }
+   },
+   "120": {
+    "0": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 30,
+     "kept_mean_of_6_sets": 30.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.83,
+      "swing": 2.0,
+      "follow_through": 1.0
+     }
+    },
+    "17": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 24,
+     "kept_mean_of_6_sets": 22.67,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 1.83,
+      "swing": 2.0,
+      "follow_through": 1.5
+     },
+     "false_speed_rms": {
+      "ankle": 2.025,
+      "hip": 1.185
+     }
+    },
+    "33": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 26,
+     "kept_mean_of_6_sets": 23.0,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 2.0,
+      "swing": 1.67,
+      "follow_through": 1.33
+     },
+     "false_speed_rms": {
+      "ankle": 1.166,
+      "hip": 0.779
+     }
+    },
+    "50": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 29,
+     "kept_mean_of_6_sets": 30.0,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.5,
+      "swing": 2.17,
+      "follow_through": 1.33
+     },
+     "false_speed_rms": {
+      "ankle": 0.824,
+      "hip": 0.525
+     }
+    },
+    "100": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 28,
+     "kept_mean_of_6_sets": 28.5,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 2.33,
+      "swing": 2.5,
+      "follow_through": 1.67
+     },
+     "false_speed_rms": {
+      "ankle": 0.423,
+      "hip": 0.268
+     }
+    },
+    "200": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 32,
+     "kept_mean_of_6_sets": 27.83,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "swing": 2.67,
+      "follow_through": 2.33,
+      "preparation": 2.0,
+      "approach": 0.17
+     },
+     "false_speed_rms": {
+      "ankle": 0.211,
+      "hip": 0.135
+     }
+    },
+    "400": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 24,
+     "kept_mean_of_6_sets": 26.5,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "None": 0.33,
+      "approach": 0.83,
+      "preparation": 3.0,
+      "swing": 2.17,
+      "follow_through": 2.17
+     },
+     "false_speed_rms": {
+      "ankle": 0.118,
+      "hip": 0.07
+     }
+    }
+   }
+  },
+  "spacing": {
+   "30": {
+    "constant": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 30.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.33,
+      "swing": 2.33,
+      "follow_through": 1.17
+     }
+    },
+    "light VFR": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 29.83,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.5,
+      "swing": 2.33,
+      "follow_through": 1.33
+     }
+    },
+    "PTS jitter": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 30.0,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.33,
+      "swing": 2.67,
+      "follow_through": 1.0
+     }
+    },
+    "10% frames dropped": {
+     "frames": 67,
+     "engine_values": 35,
+     "kept_v0_patterns": 30,
+     "kept_mean_of_6_sets": 30.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.67,
+      "swing": 2.33,
+      "follow_through": 0.83
+     }
+    },
+    "strong VFR": {
+     "frames": 48,
+     "engine_values": 35,
+     "kept_v0_patterns": 27,
+     "kept_mean_of_6_sets": 29.0,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.67,
+      "swing": 2.33,
+      "follow_through": 2.0
+     }
+    }
+   },
+   "60": {
+    "constant": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 24,
+     "kept_mean_of_6_sets": 23.33,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 1.5,
+      "swing": 2.0,
+      "follow_through": 1.17
+     }
+    },
+    "light VFR": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 24,
+     "kept_mean_of_6_sets": 24.33,
+     "phase_lost_in_sets_of_6": {
+      "approach": 5
+     },
+     "values_moved_mean": {
+      "preparation": 1.67,
+      "swing": 2.0,
+      "follow_through": 1.17
+     }
+    },
+    "PTS jitter": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 20,
+     "kept_mean_of_6_sets": 21.5,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 2.0,
+      "swing": 2.83,
+      "follow_through": 1.67
+     }
+    },
+    "10% frames dropped": {
+     "frames": 138,
+     "engine_values": 35,
+     "kept_v0_patterns": 25,
+     "kept_mean_of_6_sets": 27.83,
+     "phase_lost_in_sets_of_6": {
+      "approach": 3
+     },
+     "values_moved_mean": {
+      "preparation": 1.17,
+      "swing": 1.5,
+      "follow_through": 1.0
+     }
+    },
+    "strong VFR": {
+     "frames": 96,
+     "engine_values": 35,
+     "kept_v0_patterns": 22,
+     "kept_mean_of_6_sets": 28.67,
+     "phase_lost_in_sets_of_6": {
+      "approach": 1
+     },
+     "values_moved_mean": {
+      "preparation": 1.33,
+      "swing": 2.17,
+      "follow_through": 1.67
+     }
+    }
+   }
+  },
+  "what_is_nudged": {
+   "10": {
+    "phases": {
+     "frames": 26,
+     "engine_values": 35,
+     "kept_v0_patterns": 7,
+     "kept_mean_of_6_sets": 20.17,
+     "phase_lost_in_sets_of_6": {
+      "approach": 3,
+      "swing": 3,
+      "follow_through": 3,
+      "preparation": 3
+     },
+     "values_moved_mean": {
+      "preparation": 0.83
+     }
+    },
+    "angles": {
+     "frames": 26,
+     "engine_values": 35,
+     "kept_v0_patterns": 26,
+     "kept_mean_of_6_sets": 27.83,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 2.33,
+      "swing": 3.33,
+      "follow_through": 1.5
+     }
+    }
+   },
+   "15": {
+    "phases": {
+     "frames": 39,
+     "engine_values": 35,
+     "kept_v0_patterns": 33,
+     "kept_mean_of_6_sets": 32.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.33,
+      "follow_through": 0.83,
+      "swing": 0.67
+     }
+    },
+    "angles": {
+     "frames": 39,
+     "engine_values": 35,
+     "kept_v0_patterns": 32,
+     "kept_mean_of_6_sets": 32.5,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "None": 0.17,
+      "swing": 1.33,
+      "preparation": 0.5,
+      "follow_through": 0.5
+     }
+    }
+   },
+   "24": {
+    "phases": {
+     "frames": 62,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 31.0,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.67,
+      "swing": 1.33,
+      "follow_through": 1.0
+     }
+    },
+    "angles": {
+     "frames": 62,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 31.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.17,
+      "swing": 2.17,
+      "follow_through": 0.5
+     }
+    }
+   },
+   "25": {
+    "phases": {
+     "frames": 65,
+     "engine_values": 35,
+     "kept_v0_patterns": 32,
+     "kept_mean_of_6_sets": 30.83,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.67,
+      "swing": 1.67,
+      "follow_through": 0.83
+     }
+    },
+    "angles": {
+     "frames": 65,
+     "engine_values": 35,
+     "kept_v0_patterns": 32,
+     "kept_mean_of_6_sets": 33.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 0.17,
+      "swing": 1.33,
+      "follow_through": 0.33
+     }
+    }
+   },
+   "30": {
+    "phases": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 32,
+     "kept_mean_of_6_sets": 31.5,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.17,
+      "swing": 1.33,
+      "follow_through": 1.0
+     }
+    },
+    "angles": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 35,
+     "kept_mean_of_6_sets": 34.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "swing": 0.5,
+      "preparation": 0.17,
+      "follow_through": 0.17
+     }
+    }
+   },
+   "50": {
+    "phases": {
+     "frames": 130,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 29.17,
+     "phase_lost_in_sets_of_6": {
+      "approach": 2
+     },
+     "values_moved_mean": {
+      "preparation": 1.0,
+      "swing": 1.5,
+      "follow_through": 1.0
+     }
+    },
+    "angles": {
+     "frames": 130,
+     "engine_values": 35,
+     "kept_v0_patterns": 34,
+     "kept_mean_of_6_sets": 33.5,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "swing": 1.17,
+      "preparation": 0.33
+     }
+    }
+   },
+   "60": {
+    "phases": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 24,
+     "kept_mean_of_6_sets": 24.33,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 1.0,
+      "swing": 1.67,
+      "follow_through": 1.0
+     }
+    },
+    "angles": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 35,
+     "kept_mean_of_6_sets": 33.83,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 0.33,
+      "swing": 0.83
+     }
+    }
+   },
+   "120": {
+    "phases": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 30,
+     "kept_mean_of_6_sets": 30.33,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.83,
+      "swing": 1.83,
+      "follow_through": 1.0
+     }
+    },
+    "angles": {
+     "frames": 312,
+     "engine_values": 35,
+     "kept_v0_patterns": 35,
+     "kept_mean_of_6_sets": 34.83,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 0.17
+     }
+    }
+   }
+  },
+  "motion_speed": {
+   "30": {
+    "0.85": {
+     "frames": 91,
+     "engine_values": 35,
+     "kept_v0_patterns": 30,
+     "kept_mean_of_6_sets": 26.5,
+     "phase_lost_in_sets_of_6": {
+      "approach": 1,
+      "swing": 1,
+      "follow_through": 1,
+      "preparation": 1
+     },
+     "values_moved_mean": {
+      "preparation": 1.33,
+      "swing": 1.33,
+      "follow_through": 1.17
+     }
+    },
+    "1.0": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 30.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.33,
+      "swing": 2.33,
+      "follow_through": 1.17
+     }
+    },
+    "1.5": {
+     "frames": 51,
+     "engine_values": 35,
+     "kept_v0_patterns": 26,
+     "kept_mean_of_6_sets": 28.67,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.83,
+      "swing": 2.5,
+      "follow_through": 1.83,
+      "None": 0.17
+     }
+    }
+   },
+   "60": {
+    "0.85": {
+     "frames": 183,
+     "engine_values": 35,
+     "kept_v0_patterns": 28,
+     "kept_mean_of_6_sets": 25.67,
+     "phase_lost_in_sets_of_6": {
+      "approach": 4
+     },
+     "values_moved_mean": {
+      "preparation": 1.5,
+      "swing": 2.0,
+      "follow_through": 1.17
+     }
+    },
+    "1.0": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 24,
+     "kept_mean_of_6_sets": 23.33,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 1.5,
+      "swing": 2.0,
+      "follow_through": 1.17
+     }
+    },
+    "1.5": {
+     "frames": 103,
+     "engine_values": 35,
+     "kept_v0_patterns": 23,
+     "kept_mean_of_6_sets": 24.67,
+     "phase_lost_in_sets_of_6": {
+      "approach": 5
+     },
+     "values_moved_mean": {
+      "preparation": 1.33,
+      "swing": 2.17,
+      "follow_through": 0.83,
+      "None": 0.17
+     }
+    }
+   }
+  },
+  "foot": {
+   "30": {
+    "right": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 31,
+     "kept_mean_of_6_sets": 30.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.33,
+      "swing": 2.33,
+      "follow_through": 1.17
+     }
+    },
+    "left": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 30,
+     "kept_mean_of_6_sets": 30.5,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.17,
+      "swing": 2.0,
+      "follow_through": 1.33
+     }
+    }
+   },
+   "60": {
+    "right": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 24,
+     "kept_mean_of_6_sets": 23.33,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 1.5,
+      "swing": 2.0,
+      "follow_through": 1.17
+     }
+    },
+    "left": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 23,
+     "kept_mean_of_6_sets": 24.17,
+     "phase_lost_in_sets_of_6": {
+      "approach": 5
+     },
+     "values_moved_mean": {
+      "preparation": 1.67,
+      "swing": 2.0,
+      "follow_through": 1.33
+     }
+    }
+   }
+  },
+  "landmark_noise": {
+   "30": {
+    "white 3.0": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 23,
+     "kept_mean_of_6_sets": 26.33,
+     "phase_lost_in_sets_of_6": {
+      "approach": 2
+     },
+     "values_moved_mean": {
+      "preparation": 2.17,
+      "swing": 2.17,
+      "follow_through": 1.83,
+      "approach": 0.17
+     }
+    },
+    "white 6.0": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 22,
+     "kept_mean_of_6_sets": 22.0,
+     "phase_lost_in_sets_of_6": {
+      "approach": 5
+     },
+     "values_moved_mean": {
+      "preparation": 2.0,
+      "swing": 2.5,
+      "follow_through": 2.67
+     }
+    },
+    "correlated 3.0": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 30,
+     "kept_mean_of_6_sets": 30.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 1.17,
+      "swing": 2.33,
+      "follow_through": 1.33
+     }
+    },
+    "correlated 6.0": {
+     "frames": 78,
+     "engine_values": 35,
+     "kept_v0_patterns": 27,
+     "kept_mean_of_6_sets": 28.17,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "approach": 0.5,
+      "preparation": 1.67,
+      "swing": 2.83,
+      "follow_through": 1.83
+     }
+    }
+   },
+   "60": {
+    "white 3.0": {
+     "frames": 156,
+     "engine_values": 28,
+     "kept_v0_patterns": 22,
+     "kept_mean_of_6_sets": 21.33,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 2.17,
+      "swing": 2.33,
+      "follow_through": 2.17
+     }
+    },
+    "white 6.0": {
+     "frames": 156,
+     "engine_values": 28,
+     "kept_v0_patterns": 23,
+     "kept_mean_of_6_sets": 21.0,
+     "phase_lost_in_sets_of_6": {},
+     "values_moved_mean": {
+      "preparation": 2.67,
+      "swing": 3.17,
+      "follow_through": 1.17
+     }
+    },
+    "correlated 3.0": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 23,
+     "kept_mean_of_6_sets": 23.67,
+     "phase_lost_in_sets_of_6": {
+      "approach": 6
+     },
+     "values_moved_mean": {
+      "preparation": 1.17,
+      "swing": 1.83,
+      "follow_through": 1.33
+     }
+    },
+    "correlated 6.0": {
+     "frames": 156,
+     "engine_values": 35,
+     "kept_v0_patterns": 23,
+     "kept_mean_of_6_sets": 25.0,
+     "phase_lost_in_sets_of_6": {
+      "approach": 4
+     },
+     "values_moved_mean": {
+      "preparation": 1.0,
+      "swing": 2.17,
+      "follow_through": 1.83,
+      "approach": 0.33
+     }
+    }
+   }
+  },
+  "held_nudges": {
+   "60 fps, one nudge per 33.3333 ms": {
+    "frames": 156,
+    "engine_values": 35,
+    "kept_v0_patterns": 28,
+    "kept_mean_of_6_sets": 28.17,
+    "phase_lost_in_sets_of_6": {},
+    "values_moved_mean": {
+     "preparation": 2.17,
+     "swing": 3.33,
+     "follow_through": 1.33
+    }
+   },
+   "120 fps, one nudge per 33.3333 ms": {
+    "frames": 312,
+    "engine_values": 35,
+    "kept_v0_patterns": 34,
+    "kept_mean_of_6_sets": 30.67,
+    "phase_lost_in_sets_of_6": {},
+    "values_moved_mean": {
+     "preparation": 1.5,
+     "swing": 1.83,
+     "follow_through": 1.0
+    }
+   },
+   "120 fps, one nudge per 16.6667 ms": {
+    "frames": 312,
+    "engine_values": 35,
+    "kept_v0_patterns": 29,
+    "kept_mean_of_6_sets": 28.17,
+    "phase_lost_in_sets_of_6": {},
+    "values_moved_mean": {
+     "preparation": 2.0,
+     "swing": 3.83,
+     "follow_through": 1.0
+    }
+   }
+  },
+  "run_up_speed": {
+   "0.7": {
+    "24": {
+     "true_hip_speed": 1.4,
+     "false_speed_step": 0.96,
+     "difference": 0.44,
+     "frames_under_limit_percent": 4.9,
+     "approach_lost_in_24_patterns": 0
+    },
+    "30": {
+     "true_hip_speed": 1.4,
+     "false_speed_step": 1.2,
+     "difference": 0.2,
+     "frames_under_limit_percent": 5.2,
+     "approach_lost_in_24_patterns": 0
+    },
+    "50": {
+     "true_hip_speed": 1.4,
+     "false_speed_step": 2.0,
+     "difference": 0.6,
+     "frames_under_limit_percent": 5.0,
+     "approach_lost_in_24_patterns": 3
+    },
+    "60": {
+     "true_hip_speed": 1.4,
+     "false_speed_step": 2.4,
+     "difference": 1.0,
+     "frames_under_limit_percent": 1.6,
+     "approach_lost_in_24_patterns": 2
+    },
+    "90": {
+     "true_hip_speed": 1.4,
+     "false_speed_step": 3.6,
+     "difference": 2.2,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "120": {
+     "true_hip_speed": 1.4,
+     "false_speed_step": 4.8,
+     "difference": 3.4,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "240": {
+     "true_hip_speed": 1.4,
+     "false_speed_step": 9.6,
+     "difference": 8.2,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    }
+   },
+   "0.85": {
+    "24": {
+     "true_hip_speed": 1.7,
+     "false_speed_step": 0.96,
+     "difference": 0.74,
+     "frames_under_limit_percent": 5.3,
+     "approach_lost_in_24_patterns": 0
+    },
+    "30": {
+     "true_hip_speed": 1.7,
+     "false_speed_step": 1.2,
+     "difference": 0.5,
+     "frames_under_limit_percent": 4.9,
+     "approach_lost_in_24_patterns": 0
+    },
+    "50": {
+     "true_hip_speed": 1.7,
+     "false_speed_step": 2.0,
+     "difference": 0.3,
+     "frames_under_limit_percent": 5.0,
+     "approach_lost_in_24_patterns": 3
+    },
+    "60": {
+     "true_hip_speed": 1.7,
+     "false_speed_step": 2.4,
+     "difference": 0.7,
+     "frames_under_limit_percent": 5.2,
+     "approach_lost_in_24_patterns": 4
+    },
+    "90": {
+     "true_hip_speed": 1.7,
+     "false_speed_step": 3.6,
+     "difference": 1.9,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "120": {
+     "true_hip_speed": 1.7,
+     "false_speed_step": 4.8,
+     "difference": 3.1,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "240": {
+     "true_hip_speed": 1.71,
+     "false_speed_step": 9.6,
+     "difference": 7.89,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    }
+   },
+   "1.0": {
+    "24": {
+     "true_hip_speed": 2.0,
+     "false_speed_step": 0.96,
+     "difference": 1.04,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "30": {
+     "true_hip_speed": 2.0,
+     "false_speed_step": 1.2,
+     "difference": 0.8,
+     "frames_under_limit_percent": 5.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "50": {
+     "true_hip_speed": 2.0,
+     "false_speed_step": 2.0,
+     "difference": 0.0,
+     "frames_under_limit_percent": 5.0,
+     "approach_lost_in_24_patterns": 2
+    },
+    "60": {
+     "true_hip_speed": 2.0,
+     "false_speed_step": 2.4,
+     "difference": 0.4,
+     "frames_under_limit_percent": 5.1,
+     "approach_lost_in_24_patterns": 6
+    },
+    "90": {
+     "true_hip_speed": 2.0,
+     "false_speed_step": 3.6,
+     "difference": 1.6,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "120": {
+     "true_hip_speed": 2.0,
+     "false_speed_step": 4.8,
+     "difference": 2.8,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "240": {
+     "true_hip_speed": 2.0,
+     "false_speed_step": 9.6,
+     "difference": 7.6,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    }
+   },
+   "1.2": {
+    "24": {
+     "true_hip_speed": 2.4,
+     "false_speed_step": 0.96,
+     "difference": 1.44,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "30": {
+     "true_hip_speed": 2.4,
+     "false_speed_step": 1.2,
+     "difference": 1.2,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "50": {
+     "true_hip_speed": 2.4,
+     "false_speed_step": 2.0,
+     "difference": 0.4,
+     "frames_under_limit_percent": 4.7,
+     "approach_lost_in_24_patterns": 2
+    },
+    "60": {
+     "true_hip_speed": 2.4,
+     "false_speed_step": 2.4,
+     "difference": 0.0,
+     "frames_under_limit_percent": 5.2,
+     "approach_lost_in_24_patterns": 6
+    },
+    "90": {
+     "true_hip_speed": 2.4,
+     "false_speed_step": 3.6,
+     "difference": 1.2,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "120": {
+     "true_hip_speed": 2.4,
+     "false_speed_step": 4.8,
+     "difference": 2.4,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "240": {
+     "true_hip_speed": 2.4,
+     "false_speed_step": 9.6,
+     "difference": 7.2,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    }
+   },
+   "1.5": {
+    "24": {
+     "true_hip_speed": 3.0,
+     "false_speed_step": 0.96,
+     "difference": 2.04,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "30": {
+     "true_hip_speed": 3.0,
+     "false_speed_step": 1.2,
+     "difference": 1.8,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "50": {
+     "true_hip_speed": 3.0,
+     "false_speed_step": 2.0,
+     "difference": 1.0,
+     "frames_under_limit_percent": 3.8,
+     "approach_lost_in_24_patterns": 2
+    },
+    "60": {
+     "true_hip_speed": 3.0,
+     "false_speed_step": 2.4,
+     "difference": 0.6,
+     "frames_under_limit_percent": 5.0,
+     "approach_lost_in_24_patterns": 7
+    },
+    "90": {
+     "true_hip_speed": 3.0,
+     "false_speed_step": 3.6,
+     "difference": 0.6,
+     "frames_under_limit_percent": 5.0,
+     "approach_lost_in_24_patterns": 14
+    },
+    "120": {
+     "true_hip_speed": 3.0,
+     "false_speed_step": 4.8,
+     "difference": 1.8,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    },
+    "240": {
+     "true_hip_speed": 3.01,
+     "false_speed_step": 9.6,
+     "difference": 6.59,
+     "frames_under_limit_percent": 0.0,
+     "approach_lost_in_24_patterns": 0
+    }
+   }
+  },
+  "arm_hidden": {
+   "30": {
+    "frames": 78,
+    "engine_values": 35,
+    "kept_v0_patterns": 30,
+    "kept_mean_of_6_sets": 29.5,
+    "phase_lost_in_sets_of_6": {
+     "swing": 3
+    },
+    "values_moved_mean": {
+     "preparation": 1.33,
+     "swing": 2.33,
+     "follow_through": 1.33
+    }
+   },
+   "60": {
+    "frames": 156,
+    "engine_values": 34,
+    "kept_v0_patterns": 23,
+    "kept_mean_of_6_sets": 22.33,
+    "phase_lost_in_sets_of_6": {
+     "approach": 6
+    },
+    "values_moved_mean": {
+     "preparation": 1.5,
+     "swing": 2.0,
+     "follow_through": 1.17
+    }
+   }
+  }
+ },
+ "methods": {
+  "tuning": {
+   "engine": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 692,
+    "rejected": 0,
+    "measured_rate_percent": 99.86,
+    "unknown_rate_percent": 0.14,
+    "error_degrees": {
+     "mean": 1.962,
+     "count": 692,
+     "median": 0.339,
+     "p95": 8.034,
+     "max": 57.654
+    },
+    "right_measured": 608,
+    "right_rejected": 0,
+    "right_rejected_percent": 0.0,
+    "wrong_measured": 26,
+    "wrong_accepted": 26,
+    "wrong_accepted_percent_of_kept": 3.76,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 158,
+     "median": 22.0,
+     "p95": 114.15,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 98.75,
+    "assess_ms": 0.0
+   },
+   "v0": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 533,
+    "rejected": 159,
+    "measured_rate_percent": 76.91,
+    "unknown_rate_percent": 23.09,
+    "error_degrees": {
+     "mean": 1.045,
+     "count": 533,
+     "median": 0.101,
+     "p95": 5.048,
+     "max": 20.065
+    },
+    "right_measured": 608,
+    "right_rejected": 102,
+    "right_rejected_percent": 16.78,
+    "wrong_measured": 26,
+    "wrong_accepted": 4,
+    "wrong_accepted_percent_of_kept": 0.75,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 146,
+     "median": 22.0,
+     "p95": 105.0,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 91.25,
+    "assess_ms": 2683.5
+   },
+   "A knot 50 ms, 0.02 torso": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 592,
+    "rejected": 100,
+    "measured_rate_percent": 85.43,
+    "unknown_rate_percent": 14.57,
+    "error_degrees": {
+     "mean": 1.198,
+     "count": 592,
+     "median": 0.136,
+     "p95": 5.753,
+     "max": 17.245
+    },
+    "right_measured": 608,
+    "right_rejected": 56,
+    "right_rejected_percent": 9.21,
+    "wrong_measured": 26,
+    "wrong_accepted": 8,
+    "wrong_accepted_percent_of_kept": 1.35,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 158,
+     "median": 22.0,
+     "p95": 114.15,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 98.75,
+    "assess_ms": 3582.7
+   },
+   "A knot 50 ms, 0.025 torso": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 481,
+    "rejected": 211,
+    "measured_rate_percent": 69.41,
+    "unknown_rate_percent": 30.59,
+    "error_degrees": {
+     "mean": 1.101,
+     "count": 481,
+     "median": 0.117,
+     "p95": 5.478,
+     "max": 13.662
+    },
+    "right_measured": 608,
+    "right_rejected": 157,
+    "right_rejected_percent": 25.82,
+    "wrong_measured": 26,
+    "wrong_accepted": 5,
+    "wrong_accepted_percent_of_kept": 1.04,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 146,
+     "median": 22.0,
+     "p95": 105.0,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 91.25,
+    "assess_ms": 3571.7
+   },
+   "A knot 100 ms, 0.02 torso": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 580,
+    "rejected": 112,
+    "measured_rate_percent": 83.69,
+    "unknown_rate_percent": 16.31,
+    "error_degrees": {
+     "mean": 1.222,
+     "count": 580,
+     "median": 0.184,
+     "p95": 5.758,
+     "max": 24.6
+    },
+    "right_measured": 608,
+    "right_rejected": 67,
+    "right_rejected_percent": 11.02,
+    "wrong_measured": 26,
+    "wrong_accepted": 7,
+    "wrong_accepted_percent_of_kept": 1.21,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 158,
+     "median": 22.0,
+     "p95": 114.15,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 98.75,
+    "assess_ms": 3607.4
+   },
+   "A knot 100 ms, 0.025 torso": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 532,
+    "rejected": 160,
+    "measured_rate_percent": 76.77,
+    "unknown_rate_percent": 23.23,
+    "error_degrees": {
+     "mean": 1.107,
+     "count": 532,
+     "median": 0.138,
+     "p95": 5.507,
+     "max": 20.065
+    },
+    "right_measured": 608,
+    "right_rejected": 108,
+    "right_rejected_percent": 17.76,
+    "wrong_measured": 26,
+    "wrong_accepted": 6,
+    "wrong_accepted_percent_of_kept": 1.13,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 158,
+     "median": 22.0,
+     "p95": 114.15,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 98.75,
+    "assess_ms": 3527.9
+   },
+   "A knot 200 ms, 0.02 torso": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 566,
+    "rejected": 126,
+    "measured_rate_percent": 81.67,
+    "unknown_rate_percent": 18.33,
+    "error_degrees": {
+     "mean": 1.273,
+     "count": 566,
+     "median": 0.217,
+     "p95": 5.849,
+     "max": 24.6
+    },
+    "right_measured": 608,
+    "right_rejected": 85,
+    "right_rejected_percent": 13.98,
+    "wrong_measured": 26,
+    "wrong_accepted": 9,
+    "wrong_accepted_percent_of_kept": 1.59,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 158,
+     "median": 22.0,
+     "p95": 114.15,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 98.75,
+    "assess_ms": 3603.4
+   },
+   "A knot 200 ms, 0.025 torso": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 494,
+    "rejected": 198,
+    "measured_rate_percent": 71.28,
+    "unknown_rate_percent": 28.72,
+    "error_degrees": {
+     "mean": 1.113,
+     "count": 494,
+     "median": 0.198,
+     "p95": 5.508,
+     "max": 16.405
+    },
+    "right_measured": 608,
+    "right_rejected": 145,
+    "right_rejected_percent": 23.85,
+    "wrong_measured": 26,
+    "wrong_accepted": 3,
+    "wrong_accepted_percent_of_kept": 0.61,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 158,
+     "median": 22.0,
+     "p95": 114.15,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 98.75,
+    "assess_ms": 3550.5
+   },
+   "B +-20 ms": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 572,
+    "rejected": 120,
+    "measured_rate_percent": 82.54,
+    "unknown_rate_percent": 17.46,
+    "error_degrees": {
+     "mean": 0.943,
+     "count": 572,
+     "median": 0.071,
+     "p95": 4.862,
+     "max": 11.537
+    },
+    "right_measured": 608,
+    "right_rejected": 63,
+    "right_rejected_percent": 10.36,
+    "wrong_measured": 26,
+    "wrong_accepted": 3,
+    "wrong_accepted_percent_of_kept": 0.52,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 158,
+     "median": 22.0,
+     "p95": 114.15,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 98.75,
+    "assess_ms": 1225.6
+   },
+   "B +-40 ms": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 541,
+    "rejected": 151,
+    "measured_rate_percent": 78.07,
+    "unknown_rate_percent": 21.93,
+    "error_degrees": {
+     "mean": 0.855,
+     "count": 541,
+     "median": 0.055,
+     "p95": 4.17,
+     "max": 11.537
+    },
+    "right_measured": 608,
+    "right_rejected": 89,
+    "right_rejected_percent": 14.64,
+    "wrong_measured": 26,
+    "wrong_accepted": 2,
+    "wrong_accepted_percent_of_kept": 0.37,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 154,
+     "median": 22.0,
+     "p95": 126.35,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 96.25,
+    "assess_ms": 1231.9
+   },
+   "B +-60 ms": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 536,
+    "rejected": 156,
+    "measured_rate_percent": 77.34,
+    "unknown_rate_percent": 22.66,
+    "error_degrees": {
+     "mean": 0.844,
+     "count": 536,
+     "median": 0.051,
+     "p95": 3.987,
+     "max": 11.537
+    },
+    "right_measured": 608,
+    "right_rejected": 92,
+    "right_rejected_percent": 15.13,
+    "wrong_measured": 26,
+    "wrong_accepted": 2,
+    "wrong_accepted_percent_of_kept": 0.37,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 154,
+     "median": 22.0,
+     "p95": 126.35,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 96.25,
+    "assess_ms": 1220.4
+   },
+   "C quantile 0.5 of 8": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 650,
+    "rejected": 42,
+    "measured_rate_percent": 93.8,
+    "unknown_rate_percent": 6.2,
+    "error_degrees": {
+     "mean": 1.422,
+     "count": 650,
+     "median": 0.217,
+     "p95": 6.549,
+     "max": 20.065
+    },
+    "right_measured": 608,
+    "right_rejected": 17,
+    "right_rejected_percent": 2.8,
+    "wrong_measured": 26,
+    "wrong_accepted": 14,
+    "wrong_accepted_percent_of_kept": 2.15,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 158,
+     "median": 22.0,
+     "p95": 114.15,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 98.75,
+    "assess_ms": 5332.2
+   },
+   "C quantile 0.75 of 8": {
+    "observations": 693,
+    "engine_measured": 692,
+    "kept": 604,
+    "rejected": 88,
+    "measured_rate_percent": 87.16,
+    "unknown_rate_percent": 12.84,
+    "error_degrees": {
+     "mean": 1.139,
+     "count": 604,
+     "median": 0.112,
+     "p95": 5.584,
+     "max": 20.065
+    },
+    "right_measured": 608,
+    "right_rejected": 43,
+    "right_rejected_percent": 7.07,
+    "wrong_measured": 26,
+    "wrong_accepted": 5,
+    "wrong_accepted_percent_of_kept": 0.83,
+    "accepted_without_truth": 0,
+    "phase_boundary_error_ms": {
+     "count": 154,
+     "median": 22.0,
+     "p95": 105.0,
+     "max": 332.0
+    },
+    "true_phases": 80,
+    "true_phases_with_a_kept_value_percent": 96.25,
+    "assess_ms": 5346.4
+   }
+  },
+  "chosen": {
+   "A_correlated": "A knot 200 ms, 0.025 torso",
+   "B_time_window": "B +-20 ms",
+   "C_robust": "C quantile 0.75 of 8"
+  },
+  "clips": {
+   "tuning": 20,
+   "held_out": 92
+  },
+  "held_out": {
+   "engine": {
+    "all": {
+     "observations": 2849,
+     "engine_measured": 2847,
+     "kept": 2847,
+     "rejected": 0,
+     "measured_rate_percent": 99.93,
+     "unknown_rate_percent": 0.07,
+     "error_degrees": {
+      "mean": 1.955,
+      "count": 2847,
+      "median": 0.551,
+      "p95": 7.607,
+      "max": 68.505
+     },
+     "right_measured": 2598,
+     "right_rejected": 0,
+     "right_rejected_percent": 0.0,
+     "wrong_measured": 92,
+     "wrong_accepted": 92,
+     "wrong_accepted_percent_of_kept": 3.23,
+     "accepted_without_truth": 0,
+     "phase_boundary_error_ms": {
+      "count": 630,
+      "median": 20.0,
+      "p95": 214.2,
+      "max": 932.0
+     },
+     "true_phases": 344,
+     "true_phases_with_a_kept_value_percent": 91.57,
+     "assess_ms": 0.1
+    },
+    "by_group": {
+     "same_motion": {
+      "observations": 1505,
+      "engine_measured": 1505,
+      "kept": 1505,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 2.337,
+       "count": 1505,
+       "median": 0.843,
+       "p95": 8.821,
+       "max": 68.505
+      },
+      "right_measured": 1351,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 58,
+      "wrong_accepted": 58,
+      "wrong_accepted_percent_of_kept": 3.85,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 334,
+       "median": 18.0,
+       "p95": 190.0,
+       "max": 676.0
+      },
+      "true_phases": 192,
+      "true_phases_with_a_kept_value_percent": 86.98,
+      "assess_ms": 0.1
+     },
+     "sampling": {
+      "observations": 812,
+      "engine_measured": 812,
+      "kept": 812,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 1.829,
+       "count": 812,
+       "median": 0.786,
+       "p95": 7.299,
+       "max": 62.102
+      },
+      "right_measured": 750,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 24,
+      "wrong_accepted": 24,
+      "wrong_accepted_percent_of_kept": 2.96,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 184,
+       "median": 30.0,
+       "p95": 267.0,
+       "max": 932.0
+      },
+      "true_phases": 96,
+      "true_phases_with_a_kept_value_percent": 95.83,
+      "assess_ms": 0.0
+     },
+     "events": {
+      "observations": 532,
+      "engine_measured": 530,
+      "kept": 530,
+      "rejected": 0,
+      "measured_rate_percent": 99.62,
+      "unknown_rate_percent": 0.38,
+      "error_degrees": {
+       "mean": 1.066,
+       "count": 530,
+       "median": 0.008,
+       "p95": 5.772,
+       "max": 57.818
+      },
+      "right_measured": 497,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 10,
+      "wrong_accepted": 10,
+      "wrong_accepted_percent_of_kept": 1.89,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 112,
+       "median": 9.0,
+       "p95": 75.0,
+       "max": 399.0
+      },
+      "true_phases": 56,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 0.0
+     }
+    },
+    "by_condition": {
+     "constant": {
+      "observations": 2037,
+      "engine_measured": 2035,
+      "kept": 2035,
+      "rejected": 0,
+      "measured_rate_percent": 99.9,
+      "unknown_rate_percent": 0.1,
+      "error_degrees": {
+       "mean": 2.006,
+       "count": 2035,
+       "median": 0.415,
+       "p95": 7.995,
+       "max": 68.505
+      },
+      "right_measured": 1848,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 68,
+      "wrong_accepted": 68,
+      "wrong_accepted_percent_of_kept": 3.34,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 446,
+       "median": 16.0,
+       "p95": 188.0,
+       "max": 676.0
+      },
+      "true_phases": 248,
+      "true_phases_with_a_kept_value_percent": 89.92,
+      "assess_ms": 0.1
+     },
+     "none": {
+      "observations": 2849,
+      "engine_measured": 2847,
+      "kept": 2847,
+      "rejected": 0,
+      "measured_rate_percent": 99.93,
+      "unknown_rate_percent": 0.07,
+      "error_degrees": {
+       "mean": 1.955,
+       "count": 2847,
+       "median": 0.551,
+       "p95": 7.607,
+       "max": 68.505
+      },
+      "right_measured": 2598,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 92,
+      "wrong_accepted": 92,
+      "wrong_accepted_percent_of_kept": 3.23,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 630,
+       "median": 20.0,
+       "p95": 214.2,
+       "max": 932.0
+      },
+      "true_phases": 344,
+      "true_phases_with_a_kept_value_percent": 91.57,
+      "assess_ms": 0.1
+     },
+     "kick_b x1.2": {
+      "observations": 1659,
+      "engine_measured": 1657,
+      "kept": 1657,
+      "rejected": 0,
+      "measured_rate_percent": 99.88,
+      "unknown_rate_percent": 0.12,
+      "error_degrees": {
+       "mean": 1.731,
+       "count": 1657,
+       "median": 0.406,
+       "p95": 7.254,
+       "max": 62.102
+      },
+      "right_measured": 1527,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 45,
+      "wrong_accepted": 45,
+      "wrong_accepted_percent_of_kept": 2.72,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 374,
+       "median": 18.0,
+       "p95": 170.45,
+       "max": 676.0
+      },
+      "true_phases": 200,
+      "true_phases_with_a_kept_value_percent": 93.5,
+      "assess_ms": 0.1
+     },
+     "white": {
+      "observations": 1379,
+      "engine_measured": 1379,
+      "kept": 1379,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 2.563,
+       "count": 1379,
+       "median": 1.12,
+       "p95": 8.633,
+       "max": 68.505
+      },
+      "right_measured": 1234,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 59,
+      "wrong_accepted": 59,
+      "wrong_accepted_percent_of_kept": 4.28,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 310,
+       "median": 32.0,
+       "p95": 322.0,
+       "max": 932.0
+      },
+      "true_phases": 168,
+      "true_phases_with_a_kept_value_percent": 92.26,
+      "assess_ms": 0.1
+     },
+     "correlated": {
+      "observations": 504,
+      "engine_measured": 504,
+      "kept": 504,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 2.715,
+       "count": 504,
+       "median": 2.086,
+       "p95": 8.518,
+       "max": 32.475
+      },
+      "right_measured": 436,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 18,
+      "wrong_accepted": 18,
+      "wrong_accepted_percent_of_kept": 3.57,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 112,
+       "median": 21.5,
+       "p95": 62.8,
+       "max": 66.0
+      },
+      "true_phases": 64,
+      "true_phases_with_a_kept_value_percent": 87.5,
+      "assess_ms": 0.0
+     },
+     "kick x1.5": {
+      "observations": 756,
+      "engine_measured": 756,
+      "kept": 756,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 2.544,
+       "count": 756,
+       "median": 0.866,
+       "p95": 8.585,
+       "max": 68.505
+      },
+      "right_measured": 670,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 32,
+      "wrong_accepted": 32,
+      "wrong_accepted_percent_of_kept": 4.23,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 168,
+       "median": 16.0,
+       "p95": 204.3,
+       "max": 481.0
+      },
+      "true_phases": 96,
+      "true_phases_with_a_kept_value_percent": 87.5,
+      "assess_ms": 0.0
+     },
+     "light VFR": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 140,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 1.414,
+       "count": 140,
+       "median": 0.752,
+       "p95": 5.051,
+       "max": 13.319
+      },
+      "right_measured": 132,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 3,
+      "wrong_accepted": 3,
+      "wrong_accepted_percent_of_kept": 2.14,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 32,
+       "median": 27.0,
+       "p95": 238.25,
+       "max": 932.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 0.0
+     },
+     "kick x0.85": {
+      "observations": 392,
+      "engine_measured": 392,
+      "kept": 392,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 1.973,
+       "count": 392,
+       "median": 0.752,
+       "p95": 8.259,
+       "max": 55.106
+      },
+      "right_measured": 359,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 15,
+      "wrong_accepted": 15,
+      "wrong_accepted_percent_of_kept": 3.83,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 88,
+       "median": 30.5,
+       "p95": 413.0,
+       "max": 932.0
+      },
+      "true_phases": 48,
+      "true_phases_with_a_kept_value_percent": 91.67,
+      "assess_ms": 0.0
+     },
+     "strong VFR": {
+      "observations": 112,
+      "engine_measured": 112,
+      "kept": 112,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 2.565,
+       "count": 112,
+       "median": 1.042,
+       "p95": 7.692,
+       "max": 62.102
+      },
+      "right_measured": 99,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 4,
+      "wrong_accepted": 4,
+      "wrong_accepted_percent_of_kept": 3.57,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 24,
+       "median": 46.0,
+       "p95": 242.0,
+       "max": 366.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 0.0
+     },
+     "10% frames dropped": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 140,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 1.641,
+       "count": 140,
+       "median": 0.746,
+       "p95": 7.264,
+       "max": 24.03
+      },
+      "right_measured": 132,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 3,
+      "wrong_accepted": 3,
+      "wrong_accepted_percent_of_kept": 2.14,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 32,
+       "median": 34.0,
+       "p95": 178.15,
+       "max": 416.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 0.0
+     },
+     "PTS jitter": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 140,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 2.451,
+       "count": 140,
+       "median": 0.893,
+       "p95": 10.793,
+       "max": 55.106
+      },
+      "right_measured": 126,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 8,
+      "wrong_accepted": 8,
+      "wrong_accepted_percent_of_kept": 5.71,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 32,
+       "median": 30.5,
+       "p95": 413.0,
+       "max": 932.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 0.0
+     },
+     "marked duplicate PTS": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 140,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 1.466,
+       "count": 140,
+       "median": 0.795,
+       "p95": 5.991,
+       "max": 15.444
+      },
+      "right_measured": 131,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 2,
+      "wrong_accepted": 2,
+      "wrong_accepted_percent_of_kept": 1.43,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 32,
+       "median": 25.0,
+       "p95": 50.45,
+       "max": 932.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 0.0
+     },
+     "200 ms gap": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 140,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 1.584,
+       "count": 140,
+       "median": 0.733,
+       "p95": 6.965,
+       "max": 24.03
+      },
+      "right_measured": 130,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 4,
+      "wrong_accepted": 4,
+      "wrong_accepted_percent_of_kept": 2.86,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 32,
+       "median": 33.0,
+       "p95": 109.9,
+       "max": 366.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 0.0
+     },
+     "arm hidden": {
+      "observations": 70,
+      "engine_measured": 68,
+      "kept": 68,
+      "rejected": 0,
+      "measured_rate_percent": 97.14,
+      "unknown_rate_percent": 2.86,
+      "error_degrees": {
+       "mean": 0.276,
+       "count": 68,
+       "median": 0.006,
+       "p95": 1.743,
+       "max": 3.093
+      },
+      "right_measured": 68,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 6.5,
+       "p95": 21.5,
+       "max": 32.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 0.0
+     },
+     "ankle lost in the approach": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 70,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.268,
+       "count": 70,
+       "median": 0.008,
+       "p95": 1.743,
+       "max": 3.093
+      },
+      "right_measured": 70,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 6.5,
+       "p95": 21.5,
+       "max": 32.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 0.0
+     },
+     "one outlier": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 70,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.722,
+       "count": 70,
+       "median": 0.008,
+       "p95": 2.663,
+       "max": 15.613
+      },
+      "right_measured": 67,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 2,
+      "wrong_accepted": 2,
+      "wrong_accepted_percent_of_kept": 2.86,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 9.0,
+       "p95": 66.0,
+       "max": 66.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 0.0
+     },
+     "three outliers": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 70,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.897,
+       "count": 70,
+       "median": 0.005,
+       "p95": 3.837,
+       "max": 19.472
+      },
+      "right_measured": 67,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 2,
+      "wrong_accepted": 2,
+      "wrong_accepted_percent_of_kept": 2.86,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 9.0,
+       "p95": 66.0,
+       "max": 66.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 0.0
+     },
+     "second person in the swing": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 70,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.259,
+       "count": 70,
+       "median": 0.008,
+       "p95": 2.051,
+       "max": 4.28
+      },
+      "right_measured": 70,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 6.5,
+       "p95": 21.5,
+       "max": 32.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 0.0
+     },
+     "motion blur": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 70,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 1.889,
+       "count": 70,
+       "median": 0.195,
+       "p95": 8.452,
+       "max": 57.818
+      },
+      "right_measured": 63,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 2,
+      "wrong_accepted": 2,
+      "wrong_accepted_percent_of_kept": 2.86,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 26.5,
+       "p95": 342.0,
+       "max": 342.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 0.0
+     },
+     "standing 30fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.002,
+       "count": 7,
+       "median": 0.002,
+       "p95": 0.007,
+       "max": 0.008
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 0.0
+     },
+     "walking 30fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.079,
+       "count": 7,
+       "median": 0.008,
+       "p95": 0.354,
+       "max": 0.498
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 0.0
+     },
+     "two kicks": {
+      "observations": 14,
+      "engine_measured": 14,
+      "kept": 14,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.082,
+       "count": 14,
+       "median": 0.002,
+       "p95": 0.46,
+       "max": 0.906
+      },
+      "right_measured": 14,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 0.0
+     },
+     "standing 60fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.002,
+       "count": 7,
+       "median": 0.002,
+       "p95": 0.007,
+       "max": 0.008
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 0.0
+     },
+     "walking 60fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.035,
+       "count": 7,
+       "median": 0.008,
+       "p95": 0.136,
+       "max": 0.187
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 0.0
+     }
+    },
+    "by_fps": {
+     "10": {
+      "possible": 210,
+      "right_kept": 42,
+      "right_kept_percent_of_possible": 20.0,
+      "right_kept_percent_of_right": 100.0,
+      "kept": 42,
+      "wrong_accepted": 0,
+      "error_p95": 3.33
+     },
+     "15": {
+      "possible": 210,
+      "right_kept": 181,
+      "right_kept_percent_of_possible": 86.19,
+      "right_kept_percent_of_right": 100.0,
+      "kept": 210,
+      "wrong_accepted": 11,
+      "error_p95": 10.162
+     },
+     "24": {
+      "possible": 210,
+      "right_kept": 182,
+      "right_kept_percent_of_possible": 86.67,
+      "right_kept_percent_of_right": 100.0,
+      "kept": 210,
+      "wrong_accepted": 10,
+      "error_p95": 9.599
+     },
+     "25": {
+      "possible": 210,
+      "right_kept": 189,
+      "right_kept_percent_of_possible": 90.0,
+      "right_kept_percent_of_right": 100.0,
+      "kept": 210,
+      "wrong_accepted": 10,
+      "error_p95": 9.436
+     },
+     "30": {
+      "possible": 210,
+      "right_kept": 185,
+      "right_kept_percent_of_possible": 88.1,
+      "right_kept_percent_of_right": 100.0,
+      "kept": 210,
+      "wrong_accepted": 9,
+      "error_p95": 8.376
+     },
+     "50": {
+      "possible": 210,
+      "right_kept": 193,
+      "right_kept_percent_of_possible": 91.9,
+      "right_kept_percent_of_right": 100.0,
+      "kept": 210,
+      "wrong_accepted": 6,
+      "error_p95": 6.179
+     },
+     "60": {
+      "possible": 210,
+      "right_kept": 190,
+      "right_kept_percent_of_possible": 90.48,
+      "right_kept_percent_of_right": 100.0,
+      "kept": 210,
+      "wrong_accepted": 8,
+      "error_p95": 8.052
+     },
+     "120": {
+      "possible": 210,
+      "right_kept": 189,
+      "right_kept_percent_of_possible": 90.0,
+      "right_kept_percent_of_right": 100.0,
+      "kept": 203,
+      "wrong_accepted": 4,
+      "error_p95": 5.769
+     }
+    },
+    "fast_swing_right_kept": 113,
+    "fast_swing_right": 113,
+    "peak_kib": 0.0
+   },
+   "v0": {
+    "all": {
+     "observations": 2849,
+     "engine_measured": 2847,
+     "kept": 2119,
+     "rejected": 728,
+     "measured_rate_percent": 74.38,
+     "unknown_rate_percent": 25.62,
+     "error_degrees": {
+      "mean": 1.112,
+      "count": 2119,
+      "median": 0.387,
+      "p95": 4.28,
+      "max": 28.081
+     },
+     "right_measured": 2598,
+     "right_rejected": 555,
+     "right_rejected_percent": 21.36,
+     "wrong_measured": 92,
+     "wrong_accepted": 9,
+     "wrong_accepted_percent_of_kept": 0.42,
+     "accepted_without_truth": 0,
+     "phase_boundary_error_ms": {
+      "count": 564,
+      "median": 18.0,
+      "p95": 178.4,
+      "max": 676.0
+     },
+     "true_phases": 344,
+     "true_phases_with_a_kept_value_percent": 81.98,
+     "assess_ms": 11158.9
+    },
+    "by_group": {
+     "same_motion": {
+      "observations": 1505,
+      "engine_measured": 1505,
+      "kept": 1181,
+      "rejected": 324,
+      "measured_rate_percent": 78.47,
+      "unknown_rate_percent": 21.53,
+      "error_degrees": {
+       "mean": 1.38,
+       "count": 1181,
+       "median": 0.529,
+       "p95": 4.909,
+       "max": 28.081
+      },
+      "right_measured": 1351,
+      "right_rejected": 228,
+      "right_rejected_percent": 16.88,
+      "wrong_measured": 58,
+      "wrong_accepted": 7,
+      "wrong_accepted_percent_of_kept": 0.59,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 318,
+       "median": 18.0,
+       "p95": 190.0,
+       "max": 676.0
+      },
+      "true_phases": 192,
+      "true_phases_with_a_kept_value_percent": 82.81,
+      "assess_ms": 5139.4
+     },
+     "sampling": {
+      "observations": 812,
+      "engine_measured": 812,
+      "kept": 562,
+      "rejected": 250,
+      "measured_rate_percent": 69.21,
+      "unknown_rate_percent": 30.79,
+      "error_degrees": {
+       "mean": 0.928,
+       "count": 562,
+       "median": 0.61,
+       "p95": 2.56,
+       "max": 7.393
+      },
+      "right_measured": 750,
+      "right_rejected": 193,
+      "right_rejected_percent": 25.73,
+      "wrong_measured": 24,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 152,
+       "median": 30.0,
+       "p95": 107.65,
+       "max": 413.0
+      },
+      "true_phases": 96,
+      "true_phases_with_a_kept_value_percent": 79.17,
+      "assess_ms": 3254.9
+     },
+     "events": {
+      "observations": 532,
+      "engine_measured": 530,
+      "kept": 376,
+      "rejected": 154,
+      "measured_rate_percent": 70.68,
+      "unknown_rate_percent": 29.32,
+      "error_degrees": {
+       "mean": 0.546,
+       "count": 376,
+       "median": 0.008,
+       "p95": 3.207,
+       "max": 24.278
+      },
+      "right_measured": 497,
+      "right_rejected": 134,
+      "right_rejected_percent": 26.96,
+      "wrong_measured": 10,
+      "wrong_accepted": 2,
+      "wrong_accepted_percent_of_kept": 0.53,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 94,
+       "median": 9.0,
+       "p95": 154.1,
+       "max": 399.0
+      },
+      "true_phases": 56,
+      "true_phases_with_a_kept_value_percent": 83.93,
+      "assess_ms": 2764.7
+     }
+    },
+    "by_condition": {
+     "constant": {
+      "observations": 2037,
+      "engine_measured": 2035,
+      "kept": 1557,
+      "rejected": 478,
+      "measured_rate_percent": 76.44,
+      "unknown_rate_percent": 23.56,
+      "error_degrees": {
+       "mean": 1.179,
+       "count": 1557,
+       "median": 0.267,
+       "p95": 4.788,
+       "max": 28.081
+      },
+      "right_measured": 1848,
+      "right_rejected": 362,
+      "right_rejected_percent": 19.59,
+      "wrong_measured": 68,
+      "wrong_accepted": 9,
+      "wrong_accepted_percent_of_kept": 0.58,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 412,
+       "median": 16.0,
+       "p95": 190.0,
+       "max": 676.0
+      },
+      "true_phases": 248,
+      "true_phases_with_a_kept_value_percent": 83.06,
+      "assess_ms": 7904.0
+     },
+     "none": {
+      "observations": 2849,
+      "engine_measured": 2847,
+      "kept": 2119,
+      "rejected": 728,
+      "measured_rate_percent": 74.38,
+      "unknown_rate_percent": 25.62,
+      "error_degrees": {
+       "mean": 1.112,
+       "count": 2119,
+       "median": 0.387,
+       "p95": 4.28,
+       "max": 28.081
+      },
+      "right_measured": 2598,
+      "right_rejected": 555,
+      "right_rejected_percent": 21.36,
+      "wrong_measured": 92,
+      "wrong_accepted": 9,
+      "wrong_accepted_percent_of_kept": 0.42,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 564,
+       "median": 18.0,
+       "p95": 178.4,
+       "max": 676.0
+      },
+      "true_phases": 344,
+      "true_phases_with_a_kept_value_percent": 81.98,
+      "assess_ms": 11158.9
+     },
+     "kick_b x1.2": {
+      "observations": 1659,
+      "engine_measured": 1657,
+      "kept": 1217,
+      "rejected": 440,
+      "measured_rate_percent": 73.36,
+      "unknown_rate_percent": 26.64,
+      "error_degrees": {
+       "mean": 1.086,
+       "count": 1217,
+       "median": 0.287,
+       "p95": 4.285,
+       "max": 28.081
+      },
+      "right_measured": 1527,
+      "right_rejected": 357,
+      "right_rejected_percent": 23.38,
+      "wrong_measured": 45,
+      "wrong_accepted": 8,
+      "wrong_accepted_percent_of_kept": 0.66,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 330,
+       "median": 18.0,
+       "p95": 171.85,
+       "max": 676.0
+      },
+      "true_phases": 200,
+      "true_phases_with_a_kept_value_percent": 82.5,
+      "assess_ms": 5990.3
+     },
+     "white": {
+      "observations": 1379,
+      "engine_measured": 1379,
+      "kept": 976,
+      "rejected": 403,
+      "measured_rate_percent": 70.78,
+      "unknown_rate_percent": 29.22,
+      "error_degrees": {
+       "mean": 1.396,
+       "count": 976,
+       "median": 0.905,
+       "p95": 4.294,
+       "max": 28.081
+      },
+      "right_measured": 1234,
+      "right_rejected": 292,
+      "right_rejected_percent": 23.66,
+      "wrong_measured": 59,
+      "wrong_accepted": 5,
+      "wrong_accepted_percent_of_kept": 0.51,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 270,
+       "median": 30.0,
+       "p95": 299.0,
+       "max": 676.0
+      },
+      "true_phases": 168,
+      "true_phases_with_a_kept_value_percent": 80.36,
+      "assess_ms": 5206.2
+     },
+     "correlated": {
+      "observations": 504,
+      "engine_measured": 504,
+      "kept": 404,
+      "rejected": 100,
+      "measured_rate_percent": 80.16,
+      "unknown_rate_percent": 19.84,
+      "error_degrees": {
+       "mean": 2.056,
+       "count": 404,
+       "median": 1.796,
+       "p95": 5.55,
+       "max": 18.777
+      },
+      "right_measured": 436,
+      "right_rejected": 63,
+      "right_rejected_percent": 14.45,
+      "wrong_measured": 18,
+      "wrong_accepted": 2,
+      "wrong_accepted_percent_of_kept": 0.5,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 108,
+       "median": 21.5,
+       "p95": 63.6,
+       "max": 66.0
+      },
+      "true_phases": 64,
+      "true_phases_with_a_kept_value_percent": 84.38,
+      "assess_ms": 1766.0
+     },
+     "kick x1.5": {
+      "observations": 756,
+      "engine_measured": 756,
+      "kept": 606,
+      "rejected": 150,
+      "measured_rate_percent": 80.16,
+      "unknown_rate_percent": 19.84,
+      "error_degrees": {
+       "mean": 1.339,
+       "count": 606,
+       "median": 0.54,
+       "p95": 4.829,
+       "max": 10.422
+      },
+      "right_measured": 670,
+      "right_rejected": 91,
+      "right_rejected_percent": 13.58,
+      "wrong_measured": 32,
+      "wrong_accepted": 1,
+      "wrong_accepted_percent_of_kept": 0.17,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 164,
+       "median": 16.0,
+       "p95": 190.0,
+       "max": 481.0
+      },
+      "true_phases": 96,
+      "true_phases_with_a_kept_value_percent": 85.42,
+      "assess_ms": 2275.2
+     },
+     "light VFR": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 94,
+      "rejected": 46,
+      "measured_rate_percent": 67.14,
+      "unknown_rate_percent": 32.86,
+      "error_degrees": {
+       "mean": 0.824,
+       "count": 94,
+       "median": 0.588,
+       "p95": 2.328,
+       "max": 3.67
+      },
+      "right_measured": 132,
+      "right_rejected": 38,
+      "right_rejected_percent": 28.79,
+      "wrong_measured": 3,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 26,
+       "median": 26.5,
+       "p95": 47.5,
+       "max": 50.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 81.25,
+      "assess_ms": 594.3
+     },
+     "kick x0.85": {
+      "observations": 392,
+      "engine_measured": 392,
+      "kept": 254,
+      "rejected": 138,
+      "measured_rate_percent": 64.8,
+      "unknown_rate_percent": 35.2,
+      "error_degrees": {
+       "mean": 0.874,
+       "count": 254,
+       "median": 0.682,
+       "p95": 2.322,
+       "max": 6.721
+      },
+      "right_measured": 359,
+      "right_rejected": 107,
+      "right_rejected_percent": 29.81,
+      "wrong_measured": 15,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 70,
+       "median": 30.0,
+       "p95": 105.75,
+       "max": 413.0
+      },
+      "true_phases": 48,
+      "true_phases_with_a_kept_value_percent": 72.92,
+      "assess_ms": 1885.6
+     },
+     "strong VFR": {
+      "observations": 112,
+      "engine_measured": 112,
+      "kept": 82,
+      "rejected": 30,
+      "measured_rate_percent": 73.21,
+      "unknown_rate_percent": 26.79,
+      "error_degrees": {
+       "mean": 0.951,
+       "count": 82,
+       "median": 0.632,
+       "p95": 2.309,
+       "max": 5.233
+      },
+      "right_measured": 99,
+      "right_rejected": 18,
+      "right_rejected_percent": 18.18,
+      "wrong_measured": 4,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 22,
+       "median": 42.0,
+       "p95": 242.0,
+       "max": 366.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 68.75,
+      "assess_ms": 401.8
+     },
+     "10% frames dropped": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 102,
+      "rejected": 38,
+      "measured_rate_percent": 72.86,
+      "unknown_rate_percent": 27.14,
+      "error_degrees": {
+       "mean": 0.994,
+       "count": 102,
+       "median": 0.647,
+       "p95": 3.336,
+       "max": 7.347
+      },
+      "right_measured": 132,
+      "right_rejected": 31,
+      "right_rejected_percent": 23.48,
+      "wrong_measured": 3,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 28,
+       "median": 32.5,
+       "p95": 145.95,
+       "max": 175.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 87.5,
+      "assess_ms": 537.6
+     },
+     "PTS jitter": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 91,
+      "rejected": 49,
+      "measured_rate_percent": 65.0,
+      "unknown_rate_percent": 35.0,
+      "error_degrees": {
+       "mean": 0.919,
+       "count": 91,
+       "median": 0.603,
+       "p95": 2.564,
+       "max": 7.393
+      },
+      "right_measured": 126,
+      "right_rejected": 36,
+      "right_rejected_percent": 28.57,
+      "wrong_measured": 8,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 24,
+       "median": 30.0,
+       "p95": 234.9,
+       "max": 413.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 604.7
+     },
+     "marked duplicate PTS": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 104,
+      "rejected": 36,
+      "measured_rate_percent": 74.29,
+      "unknown_rate_percent": 25.71,
+      "error_degrees": {
+       "mean": 0.855,
+       "count": 104,
+       "median": 0.592,
+       "p95": 2.2,
+       "max": 5.952
+      },
+      "right_measured": 131,
+      "right_rejected": 28,
+      "right_rejected_percent": 21.37,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 28,
+       "median": 23.0,
+       "p95": 47.2,
+       "max": 51.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 87.5,
+      "assess_ms": 553.4
+     },
+     "200 ms gap": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 89,
+      "rejected": 51,
+      "measured_rate_percent": 63.57,
+      "unknown_rate_percent": 36.43,
+      "error_degrees": {
+       "mean": 1.034,
+       "count": 89,
+       "median": 0.727,
+       "p95": 3.496,
+       "max": 6.721
+      },
+      "right_measured": 130,
+      "right_rejected": 42,
+      "right_rejected_percent": 32.31,
+      "wrong_measured": 4,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 24,
+       "median": 17.5,
+       "p95": 63.25,
+       "max": 64.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 563.1
+     },
+     "arm hidden": {
+      "observations": 70,
+      "engine_measured": 68,
+      "kept": 52,
+      "rejected": 16,
+      "measured_rate_percent": 74.29,
+      "unknown_rate_percent": 25.71,
+      "error_degrees": {
+       "mean": 0.139,
+       "count": 52,
+       "median": 0.005,
+       "p95": 0.802,
+       "max": 3.093
+      },
+      "right_measured": 68,
+      "right_rejected": 16,
+      "right_rejected_percent": 23.53,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 14,
+       "median": 4.0,
+       "p95": 22.9,
+       "max": 32.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 87.5,
+      "assess_ms": 250.4
+     },
+     "ankle lost in the approach": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 46,
+      "rejected": 24,
+      "measured_rate_percent": 65.71,
+      "unknown_rate_percent": 34.29,
+      "error_degrees": {
+       "mean": 0.151,
+       "count": 46,
+       "median": 0.005,
+       "p95": 0.992,
+       "max": 3.093
+      },
+      "right_measured": 70,
+      "right_rejected": 24,
+      "right_rejected_percent": 34.29,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 12,
+       "median": 4.0,
+       "p95": 18.0,
+       "max": 18.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 251.1
+     },
+     "one outlier": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 47,
+      "rejected": 23,
+      "measured_rate_percent": 67.14,
+      "unknown_rate_percent": 32.86,
+      "error_degrees": {
+       "mean": 0.056,
+       "count": 47,
+       "median": 0.005,
+       "p95": 0.364,
+       "max": 1.151
+      },
+      "right_measured": 67,
+      "right_rejected": 20,
+      "right_rejected_percent": 29.85,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 14,
+       "median": 9.0,
+       "p95": 66.0,
+       "max": 66.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 87.5,
+      "assess_ms": 248.8
+     },
+     "three outliers": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 46,
+      "rejected": 24,
+      "measured_rate_percent": 65.71,
+      "unknown_rate_percent": 34.29,
+      "error_degrees": {
+       "mean": 0.057,
+       "count": 46,
+       "median": 0.004,
+       "p95": 0.371,
+       "max": 1.151
+      },
+      "right_measured": 67,
+      "right_rejected": 21,
+      "right_rejected_percent": 31.34,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 14,
+       "median": 9.0,
+       "p95": 66.0,
+       "max": 66.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 87.5,
+      "assess_ms": 251.4
+     },
+     "second person in the swing": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 42,
+      "rejected": 28,
+      "measured_rate_percent": 60.0,
+      "unknown_rate_percent": 40.0,
+      "error_degrees": {
+       "mean": 0.037,
+       "count": 42,
+       "median": 0.005,
+       "p95": 0.26,
+       "max": 0.518
+      },
+      "right_measured": 70,
+      "right_rejected": 28,
+      "right_rejected_percent": 40.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 10,
+       "median": 9.0,
+       "p95": 25.7,
+       "max": 32.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 62.5,
+      "assess_ms": 247.1
+     },
+     "motion blur": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 53,
+      "rejected": 17,
+      "measured_rate_percent": 75.71,
+      "unknown_rate_percent": 24.29,
+      "error_degrees": {
+       "mean": 0.556,
+       "count": 53,
+       "median": 0.026,
+       "p95": 1.874,
+       "max": 6.228
+      },
+      "right_measured": 63,
+      "right_rejected": 12,
+      "right_rejected_percent": 19.05,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 14,
+       "median": 26.5,
+       "p95": 342.0,
+       "max": 342.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 87.5,
+      "assess_ms": 249.6
+     },
+     "standing 30fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.002,
+       "count": 7,
+       "median": 0.002,
+       "p95": 0.007,
+       "max": 0.008
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 94.3
+     },
+     "walking 30fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.079,
+       "count": 7,
+       "median": 0.008,
+       "p95": 0.354,
+       "max": 0.498
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 94.5
+     },
+     "two kicks": {
+      "observations": 14,
+      "engine_measured": 14,
+      "kept": 14,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.082,
+       "count": 14,
+       "median": 0.002,
+       "p95": 0.46,
+       "max": 0.906
+      },
+      "right_measured": 14,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 447.0
+     },
+     "standing 60fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.002,
+       "count": 7,
+       "median": 0.002,
+       "p95": 0.007,
+       "max": 0.008
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 188.7
+     },
+     "walking 60fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.035,
+       "count": 7,
+       "median": 0.008,
+       "p95": 0.136,
+       "max": 0.187
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 183.3
+     }
+    },
+    "by_fps": {
+     "10": {
+      "possible": 210,
+      "right_kept": 39,
+      "right_kept_percent_of_possible": 18.57,
+      "right_kept_percent_of_right": 92.86,
+      "kept": 39,
+      "wrong_accepted": 0,
+      "error_p95": 2.696
+     },
+     "15": {
+      "possible": 210,
+      "right_kept": 150,
+      "right_kept_percent_of_possible": 71.43,
+      "right_kept_percent_of_right": 82.87,
+      "kept": 170,
+      "wrong_accepted": 6,
+      "error_p95": 8.935
+     },
+     "24": {
+      "possible": 210,
+      "right_kept": 158,
+      "right_kept_percent_of_possible": 75.24,
+      "right_kept_percent_of_right": 86.81,
+      "kept": 168,
+      "wrong_accepted": 0,
+      "error_p95": 5.113
+     },
+     "25": {
+      "possible": 210,
+      "right_kept": 160,
+      "right_kept_percent_of_possible": 76.19,
+      "right_kept_percent_of_right": 84.66,
+      "kept": 163,
+      "wrong_accepted": 0,
+      "error_p95": 4.271
+     },
+     "30": {
+      "possible": 210,
+      "right_kept": 158,
+      "right_kept_percent_of_possible": 75.24,
+      "right_kept_percent_of_right": 85.41,
+      "kept": 163,
+      "wrong_accepted": 0,
+      "error_p95": 4.241
+     },
+     "50": {
+      "possible": 210,
+      "right_kept": 149,
+      "right_kept_percent_of_possible": 70.95,
+      "right_kept_percent_of_right": 77.2,
+      "kept": 156,
+      "wrong_accepted": 0,
+      "error_p95": 4.901
+     },
+     "60": {
+      "possible": 210,
+      "right_kept": 148,
+      "right_kept_percent_of_possible": 70.48,
+      "right_kept_percent_of_right": 77.89,
+      "kept": 154,
+      "wrong_accepted": 0,
+      "error_p95": 4.487
+     },
+     "120": {
+      "possible": 210,
+      "right_kept": 161,
+      "right_kept_percent_of_possible": 76.67,
+      "right_kept_percent_of_right": 85.19,
+      "kept": 168,
+      "wrong_accepted": 1,
+      "error_p95": 4.426
+     }
+    },
+    "fast_swing_right_kept": 81,
+    "fast_swing_right": 113,
+    "peak_kib": 419.9
+   },
+   "A knot 200 ms, 0.025 torso": {
+    "all": {
+     "observations": 2849,
+     "engine_measured": 2847,
+     "kept": 1962,
+     "rejected": 885,
+     "measured_rate_percent": 68.87,
+     "unknown_rate_percent": 31.13,
+     "error_degrees": {
+      "mean": 1.407,
+      "count": 1962,
+      "median": 0.386,
+      "p95": 5.299,
+      "max": 62.654
+     },
+     "right_measured": 2598,
+     "right_rejected": 744,
+     "right_rejected_percent": 28.64,
+     "wrong_measured": 92,
+     "wrong_accepted": 30,
+     "wrong_accepted_percent_of_kept": 1.53,
+     "accepted_without_truth": 0,
+     "phase_boundary_error_ms": {
+      "count": 590,
+      "median": 18.0,
+      "p95": 186.4,
+      "max": 932.0
+     },
+     "true_phases": 344,
+     "true_phases_with_a_kept_value_percent": 85.76,
+     "assess_ms": 14948.1
+    },
+    "by_group": {
+     "same_motion": {
+      "observations": 1505,
+      "engine_measured": 1505,
+      "kept": 1033,
+      "rejected": 472,
+      "measured_rate_percent": 68.64,
+      "unknown_rate_percent": 31.36,
+      "error_degrees": {
+       "mean": 1.798,
+       "count": 1033,
+       "median": 0.606,
+       "p95": 6.175,
+       "max": 62.654
+      },
+      "right_measured": 1351,
+      "right_rejected": 393,
+      "right_rejected_percent": 29.09,
+      "wrong_measured": 58,
+      "wrong_accepted": 25,
+      "wrong_accepted_percent_of_kept": 2.42,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 312,
+       "median": 16.0,
+       "p95": 182.0,
+       "max": 676.0
+      },
+      "true_phases": 192,
+      "true_phases_with_a_kept_value_percent": 81.25,
+      "assess_ms": 6791.7
+     },
+     "sampling": {
+      "observations": 812,
+      "engine_measured": 812,
+      "kept": 553,
+      "rejected": 259,
+      "measured_rate_percent": 68.1,
+      "unknown_rate_percent": 31.9,
+      "error_degrees": {
+       "mean": 1.143,
+       "count": 553,
+       "median": 0.548,
+       "p95": 3.839,
+       "max": 42.983
+      },
+      "right_measured": 750,
+      "right_rejected": 213,
+      "right_rejected_percent": 28.4,
+      "wrong_measured": 24,
+      "wrong_accepted": 2,
+      "wrong_accepted_percent_of_kept": 0.36,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 174,
+       "median": 30.0,
+       "p95": 242.0,
+       "max": 932.0
+      },
+      "true_phases": 96,
+      "true_phases_with_a_kept_value_percent": 90.62,
+      "assess_ms": 4396.8
+     },
+     "events": {
+      "observations": 532,
+      "engine_measured": 530,
+      "kept": 376,
+      "rejected": 154,
+      "measured_rate_percent": 70.68,
+      "unknown_rate_percent": 29.32,
+      "error_degrees": {
+       "mean": 0.719,
+       "count": 376,
+       "median": 0.008,
+       "p95": 4.182,
+       "max": 28.588
+      },
+      "right_measured": 497,
+      "right_rejected": 138,
+      "right_rejected_percent": 27.77,
+      "wrong_measured": 10,
+      "wrong_accepted": 3,
+      "wrong_accepted_percent_of_kept": 0.8,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 104,
+       "median": 9.0,
+       "p95": 75.0,
+       "max": 399.0
+      },
+      "true_phases": 56,
+      "true_phases_with_a_kept_value_percent": 92.86,
+      "assess_ms": 3759.5
+     }
+    },
+    "by_condition": {
+     "constant": {
+      "observations": 2037,
+      "engine_measured": 2035,
+      "kept": 1409,
+      "rejected": 626,
+      "measured_rate_percent": 69.17,
+      "unknown_rate_percent": 30.83,
+      "error_degrees": {
+       "mean": 1.51,
+       "count": 1409,
+       "median": 0.284,
+       "p95": 5.725,
+       "max": 62.654
+      },
+      "right_measured": 1848,
+      "right_rejected": 531,
+      "right_rejected_percent": 28.73,
+      "wrong_measured": 68,
+      "wrong_accepted": 28,
+      "wrong_accepted_percent_of_kept": 1.99,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 416,
+       "median": 16.0,
+       "p95": 182.0,
+       "max": 676.0
+      },
+      "true_phases": 248,
+      "true_phases_with_a_kept_value_percent": 83.87,
+      "assess_ms": 10551.3
+     },
+     "none": {
+      "observations": 2849,
+      "engine_measured": 2847,
+      "kept": 1962,
+      "rejected": 885,
+      "measured_rate_percent": 68.87,
+      "unknown_rate_percent": 31.13,
+      "error_degrees": {
+       "mean": 1.407,
+       "count": 1962,
+       "median": 0.386,
+       "p95": 5.299,
+       "max": 62.654
+      },
+      "right_measured": 2598,
+      "right_rejected": 744,
+      "right_rejected_percent": 28.64,
+      "wrong_measured": 92,
+      "wrong_accepted": 30,
+      "wrong_accepted_percent_of_kept": 1.53,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 590,
+       "median": 18.0,
+       "p95": 186.4,
+       "max": 932.0
+      },
+      "true_phases": 344,
+      "true_phases_with_a_kept_value_percent": 85.76,
+      "assess_ms": 14948.1
+     },
+     "kick_b x1.2": {
+      "observations": 1659,
+      "engine_measured": 1657,
+      "kept": 1163,
+      "rejected": 494,
+      "measured_rate_percent": 70.1,
+      "unknown_rate_percent": 29.9,
+      "error_degrees": {
+       "mean": 1.174,
+       "count": 1163,
+       "median": 0.273,
+       "p95": 4.821,
+       "max": 28.588
+      },
+      "right_measured": 1527,
+      "right_rejected": 419,
+      "right_rejected_percent": 27.44,
+      "wrong_measured": 45,
+      "wrong_accepted": 10,
+      "wrong_accepted_percent_of_kept": 0.86,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 358,
+       "median": 18.0,
+       "p95": 166.3,
+       "max": 676.0
+      },
+      "true_phases": 200,
+      "true_phases_with_a_kept_value_percent": 89.5,
+      "assess_ms": 7969.7
+     },
+     "white": {
+      "observations": 1379,
+      "engine_measured": 1379,
+      "kept": 941,
+      "rejected": 438,
+      "measured_rate_percent": 68.24,
+      "unknown_rate_percent": 31.76,
+      "error_degrees": {
+       "mean": 1.868,
+       "count": 941,
+       "median": 0.88,
+       "p95": 5.975,
+       "max": 62.654
+      },
+      "right_measured": 1234,
+      "right_rejected": 355,
+      "right_rejected_percent": 28.77,
+      "wrong_measured": 59,
+      "wrong_accepted": 20,
+      "wrong_accepted_percent_of_kept": 2.13,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 292,
+       "median": 30.0,
+       "p95": 300.45,
+       "max": 932.0
+      },
+      "true_phases": 168,
+      "true_phases_with_a_kept_value_percent": 86.9,
+      "assess_ms": 7021.6
+     },
+     "correlated": {
+      "observations": 504,
+      "engine_measured": 504,
+      "kept": 335,
+      "rejected": 169,
+      "measured_rate_percent": 66.47,
+      "unknown_rate_percent": 33.53,
+      "error_degrees": {
+       "mean": 2.107,
+       "count": 335,
+       "median": 1.736,
+       "p95": 6.164,
+       "max": 16.333
+      },
+      "right_measured": 436,
+      "right_rejected": 129,
+      "right_rejected_percent": 29.59,
+      "wrong_measured": 18,
+      "wrong_accepted": 4,
+      "wrong_accepted_percent_of_kept": 1.19,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 100,
+       "median": 18.5,
+       "p95": 51.45,
+       "max": 66.0
+      },
+      "true_phases": 64,
+      "true_phases_with_a_kept_value_percent": 78.12,
+      "assess_ms": 2266.9
+     },
+     "kick x1.5": {
+      "observations": 756,
+      "engine_measured": 756,
+      "kept": 495,
+      "rejected": 261,
+      "measured_rate_percent": 65.48,
+      "unknown_rate_percent": 34.52,
+      "error_degrees": {
+       "mean": 2.125,
+       "count": 495,
+       "median": 0.677,
+       "p95": 7.545,
+       "max": 62.654
+      },
+      "right_measured": 670,
+      "right_rejected": 219,
+      "right_rejected_percent": 32.69,
+      "wrong_measured": 32,
+      "wrong_accepted": 18,
+      "wrong_accepted_percent_of_kept": 3.64,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 150,
+       "median": 15.0,
+       "p95": 202.1,
+       "max": 481.0
+      },
+      "true_phases": 96,
+      "true_phases_with_a_kept_value_percent": 78.12,
+      "assess_ms": 3033.9
+     },
+     "light VFR": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 99,
+      "rejected": 41,
+      "measured_rate_percent": 70.71,
+      "unknown_rate_percent": 29.29,
+      "error_degrees": {
+       "mean": 0.897,
+       "count": 99,
+       "median": 0.47,
+       "p95": 2.721,
+       "max": 8.589
+      },
+      "right_measured": 132,
+      "right_rejected": 34,
+      "right_rejected_percent": 25.76,
+      "wrong_measured": 3,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 32,
+       "median": 27.0,
+       "p95": 238.25,
+       "max": 932.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 808.0
+     },
+     "kick x0.85": {
+      "observations": 392,
+      "engine_measured": 392,
+      "kept": 262,
+      "rejected": 130,
+      "measured_rate_percent": 66.84,
+      "unknown_rate_percent": 33.16,
+      "error_degrees": {
+       "mean": 1.299,
+       "count": 262,
+       "median": 0.614,
+       "p95": 4.242,
+       "max": 42.983
+      },
+      "right_measured": 359,
+      "right_rejected": 106,
+      "right_rejected_percent": 29.53,
+      "wrong_measured": 15,
+      "wrong_accepted": 2,
+      "wrong_accepted_percent_of_kept": 0.76,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 82,
+       "median": 30.0,
+       "p95": 410.65,
+       "max": 932.0
+      },
+      "true_phases": 48,
+      "true_phases_with_a_kept_value_percent": 85.42,
+      "assess_ms": 2562.4
+     },
+     "strong VFR": {
+      "observations": 112,
+      "engine_measured": 112,
+      "kept": 82,
+      "rejected": 30,
+      "measured_rate_percent": 73.21,
+      "unknown_rate_percent": 26.79,
+      "error_degrees": {
+       "mean": 1.129,
+       "count": 82,
+       "median": 0.645,
+       "p95": 4.118,
+       "max": 7.231
+      },
+      "right_measured": 99,
+      "right_rejected": 20,
+      "right_rejected_percent": 20.2,
+      "wrong_measured": 4,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 24,
+       "median": 46.0,
+       "p95": 242.0,
+       "max": 366.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 528.8
+     },
+     "10% frames dropped": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 96,
+      "rejected": 44,
+      "measured_rate_percent": 68.57,
+      "unknown_rate_percent": 31.43,
+      "error_degrees": {
+       "mean": 1.096,
+       "count": 96,
+       "median": 0.54,
+       "p95": 4.266,
+       "max": 8.126
+      },
+      "right_measured": 132,
+      "right_rejected": 39,
+      "right_rejected_percent": 29.55,
+      "wrong_measured": 3,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 32,
+       "median": 34.0,
+       "p95": 178.15,
+       "max": 416.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 720.8
+     },
+     "PTS jitter": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 97,
+      "rejected": 43,
+      "measured_rate_percent": 69.29,
+      "unknown_rate_percent": 30.71,
+      "error_degrees": {
+       "mean": 1.615,
+       "count": 97,
+       "median": 0.46,
+       "p95": 4.128,
+       "max": 42.983
+      },
+      "right_measured": 126,
+      "right_rejected": 34,
+      "right_rejected_percent": 26.98,
+      "wrong_measured": 8,
+      "wrong_accepted": 2,
+      "wrong_accepted_percent_of_kept": 2.06,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 30,
+       "median": 30.0,
+       "p95": 347.3,
+       "max": 932.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 93.75,
+      "assess_ms": 824.1
+     },
+     "marked duplicate PTS": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 100,
+      "rejected": 40,
+      "measured_rate_percent": 71.43,
+      "unknown_rate_percent": 28.57,
+      "error_degrees": {
+       "mean": 0.978,
+       "count": 100,
+       "median": 0.512,
+       "p95": 2.651,
+       "max": 8.589
+      },
+      "right_measured": 131,
+      "right_rejected": 33,
+      "right_rejected_percent": 25.19,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 32,
+       "median": 25.0,
+       "p95": 50.45,
+       "max": 932.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 757.0
+     },
+     "200 ms gap": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 79,
+      "rejected": 61,
+      "measured_rate_percent": 56.43,
+      "unknown_rate_percent": 43.57,
+      "error_degrees": {
+       "mean": 1.151,
+       "count": 79,
+       "median": 0.808,
+       "p95": 4.258,
+       "max": 7.347
+      },
+      "right_measured": 130,
+      "right_rejected": 53,
+      "right_rejected_percent": 40.77,
+      "wrong_measured": 4,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 24,
+       "median": 17.5,
+       "p95": 63.25,
+       "max": 64.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 758.0
+     },
+     "arm hidden": {
+      "observations": 70,
+      "engine_measured": 68,
+      "kept": 50,
+      "rejected": 18,
+      "measured_rate_percent": 71.43,
+      "unknown_rate_percent": 28.57,
+      "error_degrees": {
+       "mean": 0.214,
+       "count": 50,
+       "median": 0.004,
+       "p95": 1.369,
+       "max": 3.093
+      },
+      "right_measured": 68,
+      "right_rejected": 18,
+      "right_rejected_percent": 26.47,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 6.5,
+       "p95": 21.5,
+       "max": 32.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 339.2
+     },
+     "ankle lost in the approach": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 43,
+      "rejected": 27,
+      "measured_rate_percent": 61.43,
+      "unknown_rate_percent": 38.57,
+      "error_degrees": {
+       "mean": 0.258,
+       "count": 43,
+       "median": 0.005,
+       "p95": 1.482,
+       "max": 3.093
+      },
+      "right_measured": 70,
+      "right_rejected": 27,
+      "right_rejected_percent": 38.57,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 12,
+       "median": 4.0,
+       "p95": 18.0,
+       "max": 18.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 327.4
+     },
+     "one outlier": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 50,
+      "rejected": 20,
+      "measured_rate_percent": 71.43,
+      "unknown_rate_percent": 28.57,
+      "error_degrees": {
+       "mean": 0.232,
+       "count": 50,
+       "median": 0.005,
+       "p95": 1.963,
+       "max": 2.823
+      },
+      "right_measured": 67,
+      "right_rejected": 17,
+      "right_rejected_percent": 25.37,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 9.0,
+       "p95": 66.0,
+       "max": 66.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 338.6
+     },
+     "three outliers": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 49,
+      "rejected": 21,
+      "measured_rate_percent": 70.0,
+      "unknown_rate_percent": 30.0,
+      "error_degrees": {
+       "mean": 0.236,
+       "count": 49,
+       "median": 0.003,
+       "p95": 2.004,
+       "max": 2.823
+      },
+      "right_measured": 67,
+      "right_rejected": 18,
+      "right_rejected_percent": 26.87,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 9.0,
+       "p95": 66.0,
+       "max": 66.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 344.8
+     },
+     "second person in the swing": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 44,
+      "rejected": 26,
+      "measured_rate_percent": 62.86,
+      "unknown_rate_percent": 37.14,
+      "error_degrees": {
+       "mean": 0.088,
+       "count": 44,
+       "median": 0.005,
+       "p95": 0.247,
+       "max": 2.466
+      },
+      "right_measured": 70,
+      "right_rejected": 26,
+      "right_rejected_percent": 37.14,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 12,
+       "median": 9.0,
+       "p95": 24.3,
+       "max": 32.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 333.5
+     },
+     "motion blur": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 50,
+      "rejected": 20,
+      "measured_rate_percent": 71.43,
+      "unknown_rate_percent": 28.57,
+      "error_degrees": {
+       "mean": 0.593,
+       "count": 50,
+       "median": 0.097,
+       "p95": 1.948,
+       "max": 6.228
+      },
+      "right_measured": 63,
+      "right_rejected": 15,
+      "right_rejected_percent": 23.81,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 26.5,
+       "p95": 342.0,
+       "max": 342.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 337.1
+     },
+     "standing 30fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.002,
+       "count": 7,
+       "median": 0.002,
+       "p95": 0.007,
+       "max": 0.008
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 128.4
+     },
+     "walking 30fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.079,
+       "count": 7,
+       "median": 0.008,
+       "p95": 0.354,
+       "max": 0.498
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 128.0
+     },
+     "two kicks": {
+      "observations": 14,
+      "engine_measured": 14,
+      "kept": 14,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.082,
+       "count": 14,
+       "median": 0.002,
+       "p95": 0.46,
+       "max": 0.906
+      },
+      "right_measured": 14,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 619.9
+     },
+     "standing 60fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.002,
+       "count": 7,
+       "median": 0.002,
+       "p95": 0.007,
+       "max": 0.008
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 252.8
+     },
+     "walking 60fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.035,
+       "count": 7,
+       "median": 0.008,
+       "p95": 0.136,
+       "max": 0.187
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 253.1
+     }
+    },
+    "by_fps": {
+     "10": {
+      "possible": 210,
+      "right_kept": 40,
+      "right_kept_percent_of_possible": 19.05,
+      "right_kept_percent_of_right": 95.24,
+      "kept": 40,
+      "wrong_accepted": 0,
+      "error_p95": 3.373
+     },
+     "15": {
+      "possible": 210,
+      "right_kept": 125,
+      "right_kept_percent_of_possible": 59.52,
+      "right_kept_percent_of_right": 69.06,
+      "kept": 143,
+      "wrong_accepted": 4,
+      "error_p95": 8.992
+     },
+     "24": {
+      "possible": 210,
+      "right_kept": 126,
+      "right_kept_percent_of_possible": 60.0,
+      "right_kept_percent_of_right": 69.23,
+      "kept": 142,
+      "wrong_accepted": 6,
+      "error_p95": 9.108
+     },
+     "25": {
+      "possible": 210,
+      "right_kept": 136,
+      "right_kept_percent_of_possible": 64.76,
+      "right_kept_percent_of_right": 71.96,
+      "kept": 150,
+      "wrong_accepted": 7,
+      "error_p95": 8.996
+     },
+     "30": {
+      "possible": 210,
+      "right_kept": 129,
+      "right_kept_percent_of_possible": 61.43,
+      "right_kept_percent_of_right": 69.73,
+      "kept": 141,
+      "wrong_accepted": 3,
+      "error_p95": 6.164
+     },
+     "50": {
+      "possible": 210,
+      "right_kept": 136,
+      "right_kept_percent_of_possible": 64.76,
+      "right_kept_percent_of_right": 70.47,
+      "kept": 141,
+      "wrong_accepted": 1,
+      "error_p95": 4.282
+     },
+     "60": {
+      "possible": 210,
+      "right_kept": 137,
+      "right_kept_percent_of_possible": 65.24,
+      "right_kept_percent_of_right": 72.11,
+      "kept": 143,
+      "wrong_accepted": 3,
+      "error_p95": 4.81
+     },
+     "120": {
+      "possible": 210,
+      "right_kept": 129,
+      "right_kept_percent_of_possible": 61.43,
+      "right_kept_percent_of_right": 68.25,
+      "kept": 133,
+      "wrong_accepted": 1,
+      "error_p95": 4.525
+     }
+    },
+    "fast_swing_right_kept": 84,
+    "fast_swing_right": 113,
+    "peak_kib": 351.8
+   },
+   "B +-20 ms": {
+    "all": {
+     "observations": 2849,
+     "engine_measured": 2847,
+     "kept": 2282,
+     "rejected": 565,
+     "measured_rate_percent": 80.1,
+     "unknown_rate_percent": 19.9,
+     "error_degrees": {
+      "mean": 1.185,
+      "count": 2282,
+      "median": 0.359,
+      "p95": 3.907,
+      "max": 68.505
+     },
+     "right_measured": 2598,
+     "right_rejected": 385,
+     "right_rejected_percent": 14.82,
+     "wrong_measured": 92,
+     "wrong_accepted": 19,
+     "wrong_accepted_percent_of_kept": 0.83,
+     "accepted_without_truth": 0,
+     "phase_boundary_error_ms": {
+      "count": 614,
+      "median": 19.0,
+      "p95": 190.0,
+      "max": 932.0
+     },
+     "true_phases": 344,
+     "true_phases_with_a_kept_value_percent": 89.24,
+     "assess_ms": 5196.4
+    },
+    "by_group": {
+     "same_motion": {
+      "observations": 1505,
+      "engine_measured": 1505,
+      "kept": 1205,
+      "rejected": 300,
+      "measured_rate_percent": 80.07,
+      "unknown_rate_percent": 19.93,
+      "error_degrees": {
+       "mean": 1.475,
+       "count": 1205,
+       "median": 0.494,
+       "p95": 4.371,
+       "max": 68.505
+      },
+      "right_measured": 1351,
+      "right_rejected": 191,
+      "right_rejected_percent": 14.14,
+      "wrong_measured": 58,
+      "wrong_accepted": 12,
+      "wrong_accepted_percent_of_kept": 1.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 332,
+       "median": 18.0,
+       "p95": 185.6,
+       "max": 676.0
+      },
+      "true_phases": 192,
+      "true_phases_with_a_kept_value_percent": 86.46,
+      "assess_ms": 2406.1
+     },
+     "sampling": {
+      "observations": 812,
+      "engine_measured": 812,
+      "kept": 648,
+      "rejected": 164,
+      "measured_rate_percent": 79.8,
+      "unknown_rate_percent": 20.2,
+      "error_degrees": {
+       "mean": 1.083,
+       "count": 648,
+       "median": 0.583,
+       "p95": 2.827,
+       "max": 62.102
+      },
+      "right_measured": 750,
+      "right_rejected": 111,
+      "right_rejected_percent": 14.8,
+      "wrong_measured": 24,
+      "wrong_accepted": 4,
+      "wrong_accepted_percent_of_kept": 0.62,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 174,
+       "median": 30.0,
+       "p95": 242.0,
+       "max": 932.0
+      },
+      "true_phases": 96,
+      "true_phases_with_a_kept_value_percent": 90.62,
+      "assess_ms": 1518.4
+     },
+     "events": {
+      "observations": 532,
+      "engine_measured": 530,
+      "kept": 429,
+      "rejected": 101,
+      "measured_rate_percent": 80.64,
+      "unknown_rate_percent": 19.36,
+      "error_degrees": {
+       "mean": 0.526,
+       "count": 429,
+       "median": 0.008,
+       "p95": 2.832,
+       "max": 24.278
+      },
+      "right_measured": 497,
+      "right_rejected": 83,
+      "right_rejected_percent": 16.7,
+      "wrong_measured": 10,
+      "wrong_accepted": 3,
+      "wrong_accepted_percent_of_kept": 0.7,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 108,
+       "median": 9.0,
+       "p95": 75.0,
+       "max": 399.0
+      },
+      "true_phases": 56,
+      "true_phases_with_a_kept_value_percent": 96.43,
+      "assess_ms": 1271.9
+     }
+    },
+    "by_condition": {
+     "constant": {
+      "observations": 2037,
+      "engine_measured": 2035,
+      "kept": 1634,
+      "rejected": 401,
+      "measured_rate_percent": 80.22,
+      "unknown_rate_percent": 19.78,
+      "error_degrees": {
+       "mean": 1.226,
+       "count": 1634,
+       "median": 0.235,
+       "p95": 4.28,
+       "max": 68.505
+      },
+      "right_measured": 1848,
+      "right_rejected": 274,
+      "right_rejected_percent": 14.83,
+      "wrong_measured": 68,
+      "wrong_accepted": 15,
+      "wrong_accepted_percent_of_kept": 0.92,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 440,
+       "median": 16.0,
+       "p95": 182.4,
+       "max": 676.0
+      },
+      "true_phases": 248,
+      "true_phases_with_a_kept_value_percent": 88.71,
+      "assess_ms": 3678.0
+     },
+     "none": {
+      "observations": 2849,
+      "engine_measured": 2847,
+      "kept": 2282,
+      "rejected": 565,
+      "measured_rate_percent": 80.1,
+      "unknown_rate_percent": 19.9,
+      "error_degrees": {
+       "mean": 1.185,
+       "count": 2282,
+       "median": 0.359,
+       "p95": 3.907,
+       "max": 68.505
+      },
+      "right_measured": 2598,
+      "right_rejected": 385,
+      "right_rejected_percent": 14.82,
+      "wrong_measured": 92,
+      "wrong_accepted": 19,
+      "wrong_accepted_percent_of_kept": 0.83,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 614,
+       "median": 19.0,
+       "p95": 190.0,
+       "max": 932.0
+      },
+      "true_phases": 344,
+      "true_phases_with_a_kept_value_percent": 89.24,
+      "assess_ms": 5196.4
+     },
+     "kick_b x1.2": {
+      "observations": 1659,
+      "engine_measured": 1657,
+      "kept": 1326,
+      "rejected": 331,
+      "measured_rate_percent": 79.93,
+      "unknown_rate_percent": 20.07,
+      "error_degrees": {
+       "mean": 1.103,
+       "count": 1326,
+       "median": 0.267,
+       "p95": 3.815,
+       "max": 62.102
+      },
+      "right_measured": 1527,
+      "right_rejected": 244,
+      "right_rejected_percent": 15.98,
+      "wrong_measured": 45,
+      "wrong_accepted": 9,
+      "wrong_accepted_percent_of_kept": 0.68,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 366,
+       "median": 18.0,
+       "p95": 173.25,
+       "max": 676.0
+      },
+      "true_phases": 200,
+      "true_phases_with_a_kept_value_percent": 91.5,
+      "assess_ms": 2800.2
+     },
+     "white": {
+      "observations": 1379,
+      "engine_measured": 1379,
+      "kept": 1092,
+      "rejected": 287,
+      "measured_rate_percent": 79.19,
+      "unknown_rate_percent": 20.81,
+      "error_degrees": {
+       "mean": 1.684,
+       "count": 1092,
+       "median": 0.853,
+       "p95": 4.282,
+       "max": 68.505
+      },
+      "right_measured": 1234,
+      "right_rejected": 185,
+      "right_rejected_percent": 14.99,
+      "wrong_measured": 59,
+      "wrong_accepted": 17,
+      "wrong_accepted_percent_of_kept": 1.56,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 298,
+       "median": 30.0,
+       "p95": 304.15,
+       "max": 932.0
+      },
+      "true_phases": 168,
+      "true_phases_with_a_kept_value_percent": 88.69,
+      "assess_ms": 2446.5
+     },
+     "correlated": {
+      "observations": 504,
+      "engine_measured": 504,
+      "kept": 401,
+      "rejected": 103,
+      "measured_rate_percent": 79.56,
+      "unknown_rate_percent": 20.44,
+      "error_degrees": {
+       "mean": 1.866,
+       "count": 401,
+       "median": 1.48,
+       "p95": 5.011,
+       "max": 10.629
+      },
+      "right_measured": 436,
+      "right_rejected": 56,
+      "right_rejected_percent": 12.84,
+      "wrong_measured": 18,
+      "wrong_accepted": 1,
+      "wrong_accepted_percent_of_kept": 0.25,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 112,
+       "median": 21.5,
+       "p95": 62.8,
+       "max": 66.0
+      },
+      "true_phases": 64,
+      "true_phases_with_a_kept_value_percent": 87.5,
+      "assess_ms": 798.4
+     },
+     "kick x1.5": {
+      "observations": 756,
+      "engine_measured": 756,
+      "kept": 600,
+      "rejected": 156,
+      "measured_rate_percent": 79.37,
+      "unknown_rate_percent": 20.63,
+      "error_degrees": {
+       "mean": 1.527,
+       "count": 600,
+       "median": 0.489,
+       "p95": 4.426,
+       "max": 68.505
+      },
+      "right_measured": 670,
+      "right_rejected": 90,
+      "right_rejected_percent": 13.43,
+      "wrong_measured": 32,
+      "wrong_accepted": 7,
+      "wrong_accepted_percent_of_kept": 1.17,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 166,
+       "median": 16.0,
+       "p95": 190.0,
+       "max": 481.0
+      },
+      "true_phases": 96,
+      "true_phases_with_a_kept_value_percent": 86.46,
+      "assess_ms": 1087.3
+     },
+     "light VFR": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 117,
+      "rejected": 23,
+      "measured_rate_percent": 83.57,
+      "unknown_rate_percent": 16.43,
+      "error_degrees": {
+       "mean": 0.813,
+       "count": 117,
+       "median": 0.497,
+       "p95": 2.326,
+       "max": 3.872
+      },
+      "right_measured": 132,
+      "right_rejected": 15,
+      "right_rejected_percent": 11.36,
+      "wrong_measured": 3,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 32,
+       "median": 27.0,
+       "p95": 238.25,
+       "max": 932.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 281.7
+     },
+     "kick x0.85": {
+      "observations": 392,
+      "engine_measured": 392,
+      "kept": 314,
+      "rejected": 78,
+      "measured_rate_percent": 80.1,
+      "unknown_rate_percent": 19.9,
+      "error_degrees": {
+       "mean": 1.03,
+       "count": 314,
+       "median": 0.614,
+       "p95": 2.54,
+       "max": 26.932
+      },
+      "right_measured": 359,
+      "right_rejected": 51,
+      "right_rejected_percent": 14.21,
+      "wrong_measured": 15,
+      "wrong_accepted": 3,
+      "wrong_accepted_percent_of_kept": 0.96,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 82,
+       "median": 30.0,
+       "p95": 410.65,
+       "max": 932.0
+      },
+      "true_phases": 48,
+      "true_phases_with_a_kept_value_percent": 85.42,
+      "assess_ms": 868.4
+     },
+     "strong VFR": {
+      "observations": 112,
+      "engine_measured": 112,
+      "kept": 92,
+      "rejected": 20,
+      "measured_rate_percent": 82.14,
+      "unknown_rate_percent": 17.86,
+      "error_degrees": {
+       "mean": 1.86,
+       "count": 92,
+       "median": 0.722,
+       "p95": 5.062,
+       "max": 62.102
+      },
+      "right_measured": 99,
+      "right_rejected": 12,
+      "right_rejected_percent": 12.12,
+      "wrong_measured": 4,
+      "wrong_accepted": 1,
+      "wrong_accepted_percent_of_kept": 1.09,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 24,
+       "median": 46.0,
+       "p95": 242.0,
+       "max": 366.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 179.0
+     },
+     "10% frames dropped": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 119,
+      "rejected": 21,
+      "measured_rate_percent": 85.0,
+      "unknown_rate_percent": 15.0,
+      "error_degrees": {
+       "mean": 0.951,
+       "count": 119,
+       "median": 0.623,
+       "p95": 3.37,
+       "max": 4.472
+      },
+      "right_measured": 132,
+      "right_rejected": 13,
+      "right_rejected_percent": 9.85,
+      "wrong_measured": 3,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 32,
+       "median": 34.0,
+       "p95": 178.15,
+       "max": 416.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 255.2
+     },
+     "PTS jitter": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 112,
+      "rejected": 28,
+      "measured_rate_percent": 80.0,
+      "unknown_rate_percent": 20.0,
+      "error_degrees": {
+       "mean": 1.142,
+       "count": 112,
+       "median": 0.513,
+       "p95": 2.672,
+       "max": 26.932
+      },
+      "right_measured": 126,
+      "right_rejected": 16,
+      "right_rejected_percent": 12.7,
+      "wrong_measured": 8,
+      "wrong_accepted": 2,
+      "wrong_accepted_percent_of_kept": 1.79,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 30,
+       "median": 30.0,
+       "p95": 347.3,
+       "max": 932.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 93.75,
+      "assess_ms": 279.2
+     },
+     "marked duplicate PTS": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 120,
+      "rejected": 20,
+      "measured_rate_percent": 85.71,
+      "unknown_rate_percent": 14.29,
+      "error_degrees": {
+       "mean": 0.867,
+       "count": 120,
+       "median": 0.61,
+       "p95": 2.226,
+       "max": 5.952
+      },
+      "right_measured": 131,
+      "right_rejected": 12,
+      "right_rejected_percent": 9.16,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 32,
+       "median": 25.0,
+       "p95": 50.45,
+       "max": 932.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 260.4
+     },
+     "200 ms gap": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 88,
+      "rejected": 52,
+      "measured_rate_percent": 62.86,
+      "unknown_rate_percent": 37.14,
+      "error_degrees": {
+       "mean": 1.026,
+       "count": 88,
+       "median": 0.626,
+       "p95": 3.292,
+       "max": 10.306
+      },
+      "right_measured": 130,
+      "right_rejected": 43,
+      "right_rejected_percent": 33.08,
+      "wrong_measured": 4,
+      "wrong_accepted": 1,
+      "wrong_accepted_percent_of_kept": 1.14,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 24,
+       "median": 17.5,
+       "p95": 63.25,
+       "max": 64.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 262.9
+     },
+     "arm hidden": {
+      "observations": 70,
+      "engine_measured": 68,
+      "kept": 57,
+      "rejected": 11,
+      "measured_rate_percent": 81.43,
+      "unknown_rate_percent": 18.57,
+      "error_degrees": {
+       "mean": 0.049,
+       "count": 57,
+       "median": 0.005,
+       "p95": 0.295,
+       "max": 1.151
+      },
+      "right_measured": 68,
+      "right_rejected": 11,
+      "right_rejected_percent": 16.18,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 6.5,
+       "p95": 21.5,
+       "max": 32.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 120.6
+     },
+     "ankle lost in the approach": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 55,
+      "rejected": 15,
+      "measured_rate_percent": 78.57,
+      "unknown_rate_percent": 21.43,
+      "error_degrees": {
+       "mean": 0.051,
+       "count": 55,
+       "median": 0.005,
+       "p95": 0.308,
+       "max": 1.151
+      },
+      "right_measured": 70,
+      "right_rejected": 15,
+      "right_rejected_percent": 21.43,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 6.5,
+       "p95": 21.5,
+       "max": 32.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 114.5
+     },
+     "one outlier": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 57,
+      "rejected": 13,
+      "measured_rate_percent": 81.43,
+      "unknown_rate_percent": 18.57,
+      "error_degrees": {
+       "mean": 0.083,
+       "count": 57,
+       "median": 0.005,
+       "p95": 0.317,
+       "max": 2.331
+      },
+      "right_measured": 67,
+      "right_rejected": 10,
+      "right_rejected_percent": 14.93,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 9.0,
+       "p95": 66.0,
+       "max": 66.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 119.0
+     },
+     "three outliers": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 56,
+      "rejected": 14,
+      "measured_rate_percent": 80.0,
+      "unknown_rate_percent": 20.0,
+      "error_degrees": {
+       "mean": 0.084,
+       "count": 56,
+       "median": 0.004,
+       "p95": 0.329,
+       "max": 2.331
+      },
+      "right_measured": 67,
+      "right_rejected": 11,
+      "right_rejected_percent": 16.42,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 9.0,
+       "p95": 66.0,
+       "max": 66.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 119.3
+     },
+     "second person in the swing": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 49,
+      "rejected": 21,
+      "measured_rate_percent": 70.0,
+      "unknown_rate_percent": 30.0,
+      "error_degrees": {
+       "mean": 0.035,
+       "count": 49,
+       "median": 0.005,
+       "p95": 0.215,
+       "max": 0.518
+      },
+      "right_measured": 70,
+      "right_rejected": 21,
+      "right_rejected_percent": 30.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 12,
+       "median": 9.0,
+       "p95": 24.3,
+       "max": 32.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 119.8
+     },
+     "motion blur": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 62,
+      "rejected": 8,
+      "measured_rate_percent": 88.57,
+      "unknown_rate_percent": 11.43,
+      "error_degrees": {
+       "mean": 0.77,
+       "count": 62,
+       "median": 0.1,
+       "p95": 2.018,
+       "max": 10.227
+      },
+      "right_measured": 63,
+      "right_rejected": 4,
+      "right_rejected_percent": 6.35,
+      "wrong_measured": 2,
+      "wrong_accepted": 1,
+      "wrong_accepted_percent_of_kept": 1.61,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 26.5,
+       "p95": 342.0,
+       "max": 342.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 119.0
+     },
+     "standing 30fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.002,
+       "count": 7,
+       "median": 0.002,
+       "p95": 0.007,
+       "max": 0.008
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 41.8
+     },
+     "walking 30fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.079,
+       "count": 7,
+       "median": 0.008,
+       "p95": 0.354,
+       "max": 0.498
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 42.3
+     },
+     "two kicks": {
+      "observations": 14,
+      "engine_measured": 14,
+      "kept": 14,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.082,
+       "count": 14,
+       "median": 0.002,
+       "p95": 0.46,
+       "max": 0.906
+      },
+      "right_measured": 14,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 195.2
+     },
+     "standing 60fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.002,
+       "count": 7,
+       "median": 0.002,
+       "p95": 0.007,
+       "max": 0.008
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 80.7
+     },
+     "walking 60fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.035,
+       "count": 7,
+       "median": 0.008,
+       "p95": 0.136,
+       "max": 0.187
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 80.5
+     }
+    },
+    "by_fps": {
+     "10": {
+      "possible": 210,
+      "right_kept": 39,
+      "right_kept_percent_of_possible": 18.57,
+      "right_kept_percent_of_right": 92.86,
+      "kept": 39,
+      "wrong_accepted": 0,
+      "error_p95": 2.696
+     },
+     "15": {
+      "possible": 210,
+      "right_kept": 141,
+      "right_kept_percent_of_possible": 67.14,
+      "right_kept_percent_of_right": 77.9,
+      "kept": 147,
+      "wrong_accepted": 0,
+      "error_p95": 4.049
+     },
+     "24": {
+      "possible": 210,
+      "right_kept": 154,
+      "right_kept_percent_of_possible": 73.33,
+      "right_kept_percent_of_right": 84.62,
+      "kept": 160,
+      "wrong_accepted": 1,
+      "error_p95": 4.29
+     },
+     "25": {
+      "possible": 210,
+      "right_kept": 160,
+      "right_kept_percent_of_possible": 76.19,
+      "right_kept_percent_of_right": 84.66,
+      "kept": 164,
+      "wrong_accepted": 3,
+      "error_p95": 4.257
+     },
+     "30": {
+      "possible": 210,
+      "right_kept": 159,
+      "right_kept_percent_of_possible": 75.71,
+      "right_kept_percent_of_right": 85.95,
+      "kept": 166,
+      "wrong_accepted": 2,
+      "error_p95": 4.225
+     },
+     "50": {
+      "possible": 210,
+      "right_kept": 171,
+      "right_kept_percent_of_possible": 81.43,
+      "right_kept_percent_of_right": 88.6,
+      "kept": 178,
+      "wrong_accepted": 1,
+      "error_p95": 4.767
+     },
+     "60": {
+      "possible": 210,
+      "right_kept": 168,
+      "right_kept_percent_of_possible": 80.0,
+      "right_kept_percent_of_right": 88.42,
+      "kept": 176,
+      "wrong_accepted": 3,
+      "error_p95": 4.826
+     },
+     "120": {
+      "possible": 210,
+      "right_kept": 168,
+      "right_kept_percent_of_possible": 80.0,
+      "right_kept_percent_of_right": 88.89,
+      "kept": 175,
+      "wrong_accepted": 2,
+      "error_p95": 4.29
+     }
+    },
+    "fast_swing_right_kept": 75,
+    "fast_swing_right": 113,
+    "peak_kib": 421.5
+   },
+   "C quantile 0.75 of 8": {
+    "all": {
+     "observations": 2849,
+     "engine_measured": 2847,
+     "kept": 2444,
+     "rejected": 403,
+     "measured_rate_percent": 85.78,
+     "unknown_rate_percent": 14.22,
+     "error_degrees": {
+      "mean": 1.21,
+      "count": 2444,
+      "median": 0.406,
+      "p95": 4.632,
+      "max": 35.325
+     },
+     "right_measured": 2598,
+     "right_rejected": 259,
+     "right_rejected_percent": 9.97,
+     "wrong_measured": 92,
+     "wrong_accepted": 18,
+     "wrong_accepted_percent_of_kept": 0.74,
+     "accepted_without_truth": 0,
+     "phase_boundary_error_ms": {
+      "count": 600,
+      "median": 19.0,
+      "p95": 182.0,
+      "max": 676.0
+     },
+     "true_phases": 344,
+     "true_phases_with_a_kept_value_percent": 87.21,
+     "assess_ms": 22057.1
+    },
+    "by_group": {
+     "same_motion": {
+      "observations": 1505,
+      "engine_measured": 1505,
+      "kept": 1335,
+      "rejected": 170,
+      "measured_rate_percent": 88.7,
+      "unknown_rate_percent": 11.3,
+      "error_degrees": {
+       "mean": 1.528,
+       "count": 1335,
+       "median": 0.64,
+       "p95": 5.276,
+       "max": 35.325
+      },
+      "right_measured": 1351,
+      "right_rejected": 94,
+      "right_rejected_percent": 6.96,
+      "wrong_measured": 58,
+      "wrong_accepted": 16,
+      "wrong_accepted_percent_of_kept": 1.2,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 328,
+       "median": 18.0,
+       "p95": 187.2,
+       "max": 676.0
+      },
+      "true_phases": 192,
+      "true_phases_with_a_kept_value_percent": 85.42,
+      "assess_ms": 10072.1
+     },
+     "sampling": {
+      "observations": 812,
+      "engine_measured": 812,
+      "kept": 669,
+      "rejected": 143,
+      "measured_rate_percent": 82.39,
+      "unknown_rate_percent": 17.61,
+      "error_degrees": {
+       "mean": 0.98,
+       "count": 669,
+       "median": 0.623,
+       "p95": 2.848,
+       "max": 9.716
+      },
+      "right_measured": 750,
+      "right_rejected": 90,
+      "right_rejected_percent": 12.0,
+      "wrong_measured": 24,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 168,
+       "median": 30.0,
+       "p95": 175.0,
+       "max": 416.0
+      },
+      "true_phases": 96,
+      "true_phases_with_a_kept_value_percent": 87.5,
+      "assess_ms": 6481.3
+     },
+     "events": {
+      "observations": 532,
+      "engine_measured": 530,
+      "kept": 440,
+      "rejected": 90,
+      "measured_rate_percent": 82.71,
+      "unknown_rate_percent": 17.29,
+      "error_degrees": {
+       "mean": 0.591,
+       "count": 440,
+       "median": 0.008,
+       "p95": 3.773,
+       "max": 24.278
+      },
+      "right_measured": 497,
+      "right_rejected": 75,
+      "right_rejected_percent": 15.09,
+      "wrong_measured": 10,
+      "wrong_accepted": 2,
+      "wrong_accepted_percent_of_kept": 0.45,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 104,
+       "median": 9.0,
+       "p95": 75.0,
+       "max": 399.0
+      },
+      "true_phases": 56,
+      "true_phases_with_a_kept_value_percent": 92.86,
+      "assess_ms": 5503.7
+     }
+    },
+    "by_condition": {
+     "constant": {
+      "observations": 2037,
+      "engine_measured": 2035,
+      "kept": 1775,
+      "rejected": 260,
+      "measured_rate_percent": 87.14,
+      "unknown_rate_percent": 12.86,
+      "error_degrees": {
+       "mean": 1.296,
+       "count": 1775,
+       "median": 0.274,
+       "p95": 5.124,
+       "max": 35.325
+      },
+      "right_measured": 1848,
+      "right_rejected": 169,
+      "right_rejected_percent": 9.15,
+      "wrong_measured": 68,
+      "wrong_accepted": 18,
+      "wrong_accepted_percent_of_kept": 1.01,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 432,
+       "median": 16.0,
+       "p95": 185.6,
+       "max": 676.0
+      },
+      "true_phases": 248,
+      "true_phases_with_a_kept_value_percent": 87.1,
+      "assess_ms": 15575.9
+     },
+     "none": {
+      "observations": 2849,
+      "engine_measured": 2847,
+      "kept": 2444,
+      "rejected": 403,
+      "measured_rate_percent": 85.78,
+      "unknown_rate_percent": 14.22,
+      "error_degrees": {
+       "mean": 1.21,
+       "count": 2444,
+       "median": 0.406,
+       "p95": 4.632,
+       "max": 35.325
+      },
+      "right_measured": 2598,
+      "right_rejected": 259,
+      "right_rejected_percent": 9.97,
+      "wrong_measured": 92,
+      "wrong_accepted": 18,
+      "wrong_accepted_percent_of_kept": 0.74,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 600,
+       "median": 19.0,
+       "p95": 182.0,
+       "max": 676.0
+      },
+      "true_phases": 344,
+      "true_phases_with_a_kept_value_percent": 87.21,
+      "assess_ms": 22057.1
+     },
+     "kick_b x1.2": {
+      "observations": 1659,
+      "engine_measured": 1657,
+      "kept": 1435,
+      "rejected": 222,
+      "measured_rate_percent": 86.5,
+      "unknown_rate_percent": 13.5,
+      "error_degrees": {
+       "mean": 1.165,
+       "count": 1435,
+       "median": 0.31,
+       "p95": 4.646,
+       "max": 28.081
+      },
+      "right_measured": 1527,
+      "right_rejected": 157,
+      "right_rejected_percent": 10.28,
+      "wrong_measured": 45,
+      "wrong_accepted": 11,
+      "wrong_accepted_percent_of_kept": 0.77,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 360,
+       "median": 18.0,
+       "p95": 175.0,
+       "max": 676.0
+      },
+      "true_phases": 200,
+      "true_phases_with_a_kept_value_percent": 90.0,
+      "assess_ms": 11787.0
+     },
+     "white": {
+      "observations": 1379,
+      "engine_measured": 1379,
+      "kept": 1138,
+      "rejected": 241,
+      "measured_rate_percent": 82.52,
+      "unknown_rate_percent": 17.48,
+      "error_degrees": {
+       "mean": 1.542,
+       "count": 1138,
+       "median": 0.97,
+       "p95": 4.813,
+       "max": 35.325
+      },
+      "right_measured": 1234,
+      "right_rejected": 148,
+      "right_rejected_percent": 11.99,
+      "wrong_measured": 59,
+      "wrong_accepted": 12,
+      "wrong_accepted_percent_of_kept": 1.05,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 288,
+       "median": 30.5,
+       "p95": 299.65,
+       "max": 676.0
+      },
+      "true_phases": 168,
+      "true_phases_with_a_kept_value_percent": 85.71,
+      "assess_ms": 10362.4
+     },
+     "correlated": {
+      "observations": 504,
+      "engine_measured": 504,
+      "kept": 458,
+      "rejected": 46,
+      "measured_rate_percent": 90.87,
+      "unknown_rate_percent": 9.13,
+      "error_degrees": {
+       "mean": 2.143,
+       "count": 458,
+       "median": 1.901,
+       "p95": 5.725,
+       "max": 15.986
+      },
+      "right_measured": 436,
+      "right_rejected": 18,
+      "right_rejected_percent": 4.13,
+      "wrong_measured": 18,
+      "wrong_accepted": 3,
+      "wrong_accepted_percent_of_kept": 0.66,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 112,
+       "median": 21.5,
+       "p95": 62.8,
+       "max": 66.0
+      },
+      "true_phases": 64,
+      "true_phases_with_a_kept_value_percent": 87.5,
+      "assess_ms": 3358.3
+     },
+     "kick x1.5": {
+      "observations": 756,
+      "engine_measured": 756,
+      "kept": 662,
+      "rejected": 94,
+      "measured_rate_percent": 87.57,
+      "unknown_rate_percent": 12.43,
+      "error_degrees": {
+       "mean": 1.517,
+       "count": 662,
+       "median": 0.645,
+       "p95": 5.119,
+       "max": 35.325
+      },
+      "right_measured": 670,
+      "right_rejected": 44,
+      "right_rejected_percent": 6.57,
+      "wrong_measured": 32,
+      "wrong_accepted": 7,
+      "wrong_accepted_percent_of_kept": 1.06,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 164,
+       "median": 16.0,
+       "p95": 190.0,
+       "max": 481.0
+      },
+      "true_phases": 96,
+      "true_phases_with_a_kept_value_percent": 85.42,
+      "assess_ms": 4505.7
+     },
+     "light VFR": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 119,
+      "rejected": 21,
+      "measured_rate_percent": 85.0,
+      "unknown_rate_percent": 15.0,
+      "error_degrees": {
+       "mean": 0.906,
+       "count": 119,
+       "median": 0.595,
+       "p95": 2.652,
+       "max": 5.748
+      },
+      "right_measured": 132,
+      "right_rejected": 14,
+      "right_rejected_percent": 10.61,
+      "wrong_measured": 3,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 30,
+       "median": 27.0,
+       "p95": 112.7,
+       "max": 329.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 93.75,
+      "assess_ms": 1183.4
+     },
+     "kick x0.85": {
+      "observations": 392,
+      "engine_measured": 392,
+      "kept": 305,
+      "rejected": 87,
+      "measured_rate_percent": 77.81,
+      "unknown_rate_percent": 22.19,
+      "error_degrees": {
+       "mean": 0.911,
+       "count": 305,
+       "median": 0.641,
+       "p95": 2.407,
+       "max": 8.617
+      },
+      "right_measured": 359,
+      "right_rejected": 58,
+      "right_rejected_percent": 16.16,
+      "wrong_measured": 15,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 76,
+       "median": 30.0,
+       "p95": 282.5,
+       "max": 416.0
+      },
+      "true_phases": 48,
+      "true_phases_with_a_kept_value_percent": 79.17,
+      "assess_ms": 3750.4
+     },
+     "strong VFR": {
+      "observations": 112,
+      "engine_measured": 112,
+      "kept": 95,
+      "rejected": 17,
+      "measured_rate_percent": 84.82,
+      "unknown_rate_percent": 15.18,
+      "error_degrees": {
+       "mean": 1.064,
+       "count": 95,
+       "median": 0.668,
+       "p95": 2.606,
+       "max": 9.716
+      },
+      "right_measured": 99,
+      "right_rejected": 6,
+      "right_rejected_percent": 6.06,
+      "wrong_measured": 4,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 24,
+       "median": 46.0,
+       "p95": 242.0,
+       "max": 366.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 766.4
+     },
+     "10% frames dropped": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 126,
+      "rejected": 14,
+      "measured_rate_percent": 90.0,
+      "unknown_rate_percent": 10.0,
+      "error_degrees": {
+       "mean": 0.98,
+       "count": 126,
+       "median": 0.647,
+       "p95": 3.299,
+       "max": 7.347
+      },
+      "right_measured": 132,
+      "right_rejected": 7,
+      "right_rejected_percent": 5.3,
+      "wrong_measured": 3,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 32,
+       "median": 34.0,
+       "p95": 178.15,
+       "max": 416.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 1063.9
+     },
+     "PTS jitter": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 115,
+      "rejected": 25,
+      "measured_rate_percent": 82.14,
+      "unknown_rate_percent": 17.86,
+      "error_degrees": {
+       "mean": 1.018,
+       "count": 115,
+       "median": 0.595,
+       "p95": 2.808,
+       "max": 8.617
+      },
+      "right_measured": 126,
+      "right_rejected": 14,
+      "right_rejected_percent": 11.11,
+      "wrong_measured": 8,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 28,
+       "median": 30.0,
+       "p95": 230.6,
+       "max": 413.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 87.5,
+      "assess_ms": 1180.8
+     },
+     "marked duplicate PTS": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 118,
+      "rejected": 22,
+      "measured_rate_percent": 84.29,
+      "unknown_rate_percent": 15.71,
+      "error_degrees": {
+       "mean": 0.925,
+       "count": 118,
+       "median": 0.641,
+       "p95": 2.447,
+       "max": 5.952
+      },
+      "right_measured": 131,
+      "right_rejected": 14,
+      "right_rejected_percent": 10.69,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 30,
+       "median": 23.0,
+       "p95": 46.4,
+       "max": 51.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 93.75,
+      "assess_ms": 1170.1
+     },
+     "200 ms gap": {
+      "observations": 140,
+      "engine_measured": 140,
+      "kept": 96,
+      "rejected": 44,
+      "measured_rate_percent": 68.57,
+      "unknown_rate_percent": 31.43,
+      "error_degrees": {
+       "mean": 1.012,
+       "count": 96,
+       "median": 0.71,
+       "p95": 3.185,
+       "max": 6.721
+      },
+      "right_measured": 130,
+      "right_rejected": 35,
+      "right_rejected_percent": 26.92,
+      "wrong_measured": 4,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 24,
+       "median": 17.5,
+       "p95": 63.25,
+       "max": 64.0
+      },
+      "true_phases": 16,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 1116.7
+     },
+     "arm hidden": {
+      "observations": 70,
+      "engine_measured": 68,
+      "kept": 62,
+      "rejected": 6,
+      "measured_rate_percent": 88.57,
+      "unknown_rate_percent": 11.43,
+      "error_degrees": {
+       "mean": 0.161,
+       "count": 62,
+       "median": 0.005,
+       "p95": 1.119,
+       "max": 3.093
+      },
+      "right_measured": 68,
+      "right_rejected": 6,
+      "right_rejected_percent": 8.82,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 6.5,
+       "p95": 21.5,
+       "max": 32.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 501.9
+     },
+     "ankle lost in the approach": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 50,
+      "rejected": 20,
+      "measured_rate_percent": 71.43,
+      "unknown_rate_percent": 28.57,
+      "error_degrees": {
+       "mean": 0.192,
+       "count": 50,
+       "median": 0.005,
+       "p95": 1.35,
+       "max": 3.093
+      },
+      "right_measured": 70,
+      "right_rejected": 20,
+      "right_rejected_percent": 28.57,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 12,
+       "median": 4.0,
+       "p95": 18.0,
+       "max": 18.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 481.3
+     },
+     "one outlier": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 59,
+      "rejected": 11,
+      "measured_rate_percent": 84.29,
+      "unknown_rate_percent": 15.71,
+      "error_degrees": {
+       "mean": 0.087,
+       "count": 59,
+       "median": 0.005,
+       "p95": 0.417,
+       "max": 2.331
+      },
+      "right_measured": 67,
+      "right_rejected": 8,
+      "right_rejected_percent": 11.94,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 9.0,
+       "p95": 66.0,
+       "max": 66.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 500.6
+     },
+     "three outliers": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 58,
+      "rejected": 12,
+      "measured_rate_percent": 82.86,
+      "unknown_rate_percent": 17.14,
+      "error_degrees": {
+       "mean": 0.088,
+       "count": 58,
+       "median": 0.005,
+       "p95": 0.422,
+       "max": 2.331
+      },
+      "right_measured": 67,
+      "right_rejected": 9,
+      "right_rejected_percent": 13.43,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 9.0,
+       "p95": 66.0,
+       "max": 66.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 505.1
+     },
+     "second person in the swing": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 52,
+      "rejected": 18,
+      "measured_rate_percent": 74.29,
+      "unknown_rate_percent": 25.71,
+      "error_degrees": {
+       "mean": 0.083,
+       "count": 52,
+       "median": 0.005,
+       "p95": 0.329,
+       "max": 2.466
+      },
+      "right_measured": 70,
+      "right_rejected": 18,
+      "right_rejected_percent": 25.71,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 12,
+       "median": 9.0,
+       "p95": 24.3,
+       "max": 32.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 75.0,
+      "assess_ms": 490.2
+     },
+     "motion blur": {
+      "observations": 70,
+      "engine_measured": 70,
+      "kept": 64,
+      "rejected": 6,
+      "measured_rate_percent": 91.43,
+      "unknown_rate_percent": 8.57,
+      "error_degrees": {
+       "mean": 0.708,
+       "count": 64,
+       "median": 0.1,
+       "p95": 2.874,
+       "max": 9.914
+      },
+      "right_measured": 63,
+      "right_rejected": 2,
+      "right_rejected_percent": 3.17,
+      "wrong_measured": 2,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 16,
+       "median": 26.5,
+       "p95": 342.0,
+       "max": 342.0
+      },
+      "true_phases": 8,
+      "true_phases_with_a_kept_value_percent": 100.0,
+      "assess_ms": 497.6
+     },
+     "standing 30fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.002,
+       "count": 7,
+       "median": 0.002,
+       "p95": 0.007,
+       "max": 0.008
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 194.7
+     },
+     "walking 30fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.079,
+       "count": 7,
+       "median": 0.008,
+       "p95": 0.354,
+       "max": 0.498
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 185.1
+     },
+     "two kicks": {
+      "observations": 14,
+      "engine_measured": 14,
+      "kept": 14,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.082,
+       "count": 14,
+       "median": 0.002,
+       "p95": 0.46,
+       "max": 0.906
+      },
+      "right_measured": 14,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 892.8
+     },
+     "standing 60fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.002,
+       "count": 7,
+       "median": 0.002,
+       "p95": 0.007,
+       "max": 0.008
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 372.0
+     },
+     "walking 60fps": {
+      "observations": 7,
+      "engine_measured": 7,
+      "kept": 7,
+      "rejected": 0,
+      "measured_rate_percent": 100.0,
+      "unknown_rate_percent": 0.0,
+      "error_degrees": {
+       "mean": 0.035,
+       "count": 7,
+       "median": 0.008,
+       "p95": 0.136,
+       "max": 0.187
+      },
+      "right_measured": 7,
+      "right_rejected": 0,
+      "right_rejected_percent": 0.0,
+      "wrong_measured": 0,
+      "wrong_accepted": 0,
+      "wrong_accepted_percent_of_kept": 0.0,
+      "accepted_without_truth": 0,
+      "phase_boundary_error_ms": {
+       "count": 0,
+       "median": null,
+       "p95": null,
+       "max": null
+      },
+      "true_phases": 0,
+      "true_phases_with_a_kept_value_percent": null,
+      "assess_ms": 369.4
+     }
+    },
+    "by_fps": {
+     "10": {
+      "possible": 210,
+      "right_kept": 42,
+      "right_kept_percent_of_possible": 20.0,
+      "right_kept_percent_of_right": 100.0,
+      "kept": 42,
+      "wrong_accepted": 0,
+      "error_p95": 3.33
+     },
+     "15": {
+      "possible": 210,
+      "right_kept": 169,
+      "right_kept_percent_of_possible": 80.48,
+      "right_kept_percent_of_right": 93.37,
+      "kept": 187,
+      "wrong_accepted": 5,
+      "error_p95": 6.932
+     },
+     "24": {
+      "possible": 210,
+      "right_kept": 174,
+      "right_kept_percent_of_possible": 82.86,
+      "right_kept_percent_of_right": 95.6,
+      "kept": 190,
+      "wrong_accepted": 3,
+      "error_p95": 7.557
+     },
+     "25": {
+      "possible": 210,
+      "right_kept": 178,
+      "right_kept_percent_of_possible": 84.76,
+      "right_kept_percent_of_right": 94.18,
+      "kept": 187,
+      "wrong_accepted": 3,
+      "error_p95": 4.812
+     },
+     "30": {
+      "possible": 210,
+      "right_kept": 178,
+      "right_kept_percent_of_possible": 84.76,
+      "right_kept_percent_of_right": 96.22,
+      "kept": 189,
+      "wrong_accepted": 1,
+      "error_p95": 5.139
+     },
+     "50": {
+      "possible": 210,
+      "right_kept": 182,
+      "right_kept_percent_of_possible": 86.67,
+      "right_kept_percent_of_right": 94.3,
+      "kept": 190,
+      "wrong_accepted": 1,
+      "error_p95": 4.854
+     },
+     "60": {
+      "possible": 210,
+      "right_kept": 169,
+      "right_kept_percent_of_possible": 80.48,
+      "right_kept_percent_of_right": 88.95,
+      "kept": 178,
+      "wrong_accepted": 2,
+      "error_p95": 4.867
+     },
+     "120": {
+      "possible": 210,
+      "right_kept": 165,
+      "right_kept_percent_of_possible": 78.57,
+      "right_kept_percent_of_right": 87.3,
+      "kept": 172,
+      "wrong_accepted": 1,
+      "error_p95": 4.38
+     }
+    },
+    "fast_swing_right_kept": 95,
+    "fast_swing_right": 113,
+    "peak_kib": 361.4
+   }
+  },
+  "legacy_22_scenarios": {
+   "engine": {
+    "kept": 714,
+    "wrong_accepted": 9,
+    "right_rejected": 0,
+    "errors": {
+     "count": 714,
+     "median": 0.0,
+     "p95": 4.881,
+     "max": 27.914
+    },
+    "kept_by_scenario": {
+     "clean_30fps": 35,
+     "clean_24fps": 35,
+     "clean_25fps": 35,
+     "clean_60fps": 35,
+     "clean_15fps": 35,
+     "clean_10fps": 35,
+     "variable_frame_rate": 35,
+     "faster_kick": 35,
+     "left_footed": 35,
+     "noise_3px": 35,
+     "noise_8px": 35,
+     "noise_20px": 35,
+     "one_spike_frame": 35,
+     "two_spikes": 35,
+     "arm_hidden_half_the_swing": 35,
+     "two_of_four_swing_frames": 35,
+     "arm_hidden_long_in_preparation": 35,
+     "arm_reappears": 35,
+     "leg_dropout_in_approach": 35,
+     "second_person_in_swing": 35,
+     "standing": 7,
+     "two_kicks": 7
+    }
+   },
+   "v0": {
+    "kept": 562,
+    "wrong_accepted": 2,
+    "right_rejected": 134,
+    "errors": {
+     "count": 562,
+     "median": 0.0,
+     "p95": 2.284,
+     "max": 27.914
+    },
+    "kept_by_scenario": {
+     "clean_30fps": 31,
+     "clean_24fps": 29,
+     "clean_25fps": 30,
+     "clean_60fps": 24,
+     "clean_15fps": 29,
+     "clean_10fps": 7,
+     "variable_frame_rate": 27,
+     "faster_kick": 29,
+     "left_footed": 30,
+     "noise_3px": 30,
+     "noise_8px": 27,
+     "noise_20px": 19,
+     "one_spike_frame": 30,
+     "two_spikes": 30,
+     "arm_hidden_half_the_swing": 31,
+     "two_of_four_swing_frames": 29,
+     "arm_hidden_long_in_preparation": 30,
+     "arm_reappears": 30,
+     "leg_dropout_in_approach": 30,
+     "second_person_in_swing": 26,
+     "standing": 7,
+     "two_kicks": 7
+    }
+   },
+   "A knot 200 ms, 0.025 torso": {
+    "kept": 518,
+    "wrong_accepted": 4,
+    "right_rejected": 181,
+    "errors": {
+     "count": 518,
+     "median": 0.0,
+     "p95": 3.351,
+     "max": 27.914
+    },
+    "kept_by_scenario": {
+     "clean_30fps": 27,
+     "clean_24fps": 25,
+     "clean_25fps": 26,
+     "clean_60fps": 26,
+     "clean_15fps": 25,
+     "clean_10fps": 25,
+     "variable_frame_rate": 25,
+     "faster_kick": 24,
+     "left_footed": 25,
+     "noise_3px": 25,
+     "noise_8px": 26,
+     "noise_20px": 22,
+     "one_spike_frame": 26,
+     "two_spikes": 26,
+     "arm_hidden_half_the_swing": 26,
+     "two_of_four_swing_frames": 24,
+     "arm_hidden_long_in_preparation": 26,
+     "arm_reappears": 27,
+     "leg_dropout_in_approach": 26,
+     "second_person_in_swing": 22,
+     "standing": 7,
+     "two_kicks": 7
+    }
+   },
+   "B +-20 ms": {
+    "kept": 580,
+    "wrong_accepted": 2,
+    "right_rejected": 117,
+    "errors": {
+     "count": 580,
+     "median": 0.0,
+     "p95": 2.289,
+     "max": 27.914
+    },
+    "kept_by_scenario": {
+     "clean_30fps": 31,
+     "clean_24fps": 29,
+     "clean_25fps": 28,
+     "clean_60fps": 30,
+     "clean_15fps": 26,
+     "clean_10fps": 28,
+     "variable_frame_rate": 27,
+     "faster_kick": 27,
+     "left_footed": 31,
+     "noise_3px": 30,
+     "noise_8px": 27,
+     "noise_20px": 20,
+     "one_spike_frame": 30,
+     "two_spikes": 30,
+     "arm_hidden_half_the_swing": 30,
+     "two_of_four_swing_frames": 26,
+     "arm_hidden_long_in_preparation": 30,
+     "arm_reappears": 30,
+     "leg_dropout_in_approach": 30,
+     "second_person_in_swing": 26,
+     "standing": 7,
+     "two_kicks": 7
+    }
+   },
+   "C quantile 0.75 of 8": {
+    "kept": 624,
+    "wrong_accepted": 3,
+    "right_rejected": 74,
+    "errors": {
+     "count": 624,
+     "median": 0.0,
+     "p95": 2.362,
+     "max": 16.823
+    },
+    "kept_by_scenario": {
+     "clean_30fps": 33,
+     "clean_24fps": 31,
+     "clean_25fps": 31,
+     "clean_60fps": 32,
+     "clean_15fps": 32,
+     "clean_10fps": 24,
+     "variable_frame_rate": 33,
+     "faster_kick": 30,
+     "left_footed": 31,
+     "noise_3px": 31,
+     "noise_8px": 31,
+     "noise_20px": 21,
+     "one_spike_frame": 32,
+     "two_spikes": 32,
+     "arm_hidden_half_the_swing": 33,
+     "two_of_four_swing_frames": 31,
+     "arm_hidden_long_in_preparation": 32,
+     "arm_reappears": 32,
+     "leg_dropout_in_approach": 32,
+     "second_person_in_swing": 26,
+     "standing": 7,
+     "two_kicks": 7
+    }
+   }
+  },
+  "meets": {
+   "A knot 200 ms, 0.025 torso": {
+    "wrong_accepted_rate": false,
+    "wrong_accepted_count": false,
+    "p95_error": false,
+    "right_rejected": false,
+    "fps_spread": true,
+    "no_fps_loses": false,
+    "phase_boundary": true,
+    "fast_swing": true,
+    "runtime": true,
+    "memory": true,
+    "legacy_wrong_accepted": false
+   },
+   "B +-20 ms": {
+    "wrong_accepted_rate": true,
+    "wrong_accepted_count": false,
+    "p95_error": true,
+    "right_rejected": true,
+    "fps_spread": true,
+    "no_fps_loses": true,
+    "phase_boundary": true,
+    "fast_swing": false,
+    "runtime": true,
+    "memory": true,
+    "legacy_wrong_accepted": true
+   },
+   "C quantile 0.75 of 8": {
+    "wrong_accepted_rate": true,
+    "wrong_accepted_count": false,
+    "p95_error": true,
+    "right_rejected": true,
+    "fps_spread": false,
+    "no_fps_loses": true,
+    "phase_boundary": true,
+    "fast_swing": true,
+    "runtime": true,
+    "memory": true,
+    "legacy_wrong_accepted": false
+   }
+  },
+  "lite_full_swing": {
+   "swing_pts_ms": {
+    "first": [
+     2433,
+     2500
+    ],
+    "second": [
+     2433,
+     2467
+    ]
+   },
+   "own_swing": {
+    "first": {
+     "degrees": 107.705,
+     "usable_frames": 2,
+     "frames": 3
+    },
+    "second": {
+     "degrees": 130.742,
+     "usable_frames": 2,
+     "frames": 2
+    }
+   },
+   "same_frames": {
+    "swing of the first": {
+     "first": {
+      "degrees": 107.705,
+      "usable_frames": 2,
+      "frames": 3
+     },
+     "second": {
+      "degrees": 97.224,
+      "usable_frames": 3,
+      "frames": 3
+     }
+    },
+    "swing of the second": {
+     "first": {
+      "degrees": 107.705,
+      "usable_frames": 2,
+      "frames": 2
+     },
+     "second": {
+      "degrees": 130.742,
+      "usable_frames": 2,
+      "frames": 2
+     }
+    }
+   },
+   "difference_at_the_frames_both_measured": [
+    {
+     "pts_ms": 2433,
+     "degrees": 10.82
+    },
+    {
+     "pts_ms": 2467,
+     "degrees": 35.25
+    }
+   ],
+   "boundary_moved_one_frame": {
+    "start -1, end +0": {
+     "first": {
+      "degrees": 108.092,
+      "usable_frames": 3,
+      "frames": 4
+     },
+     "second": {
+      "degrees": 106.218,
+      "usable_frames": 3,
+      "frames": 3
+     }
+    },
+    "start +1, end +0": {
+     "first": {
+      "degrees": 131.615,
+      "usable_frames": 1,
+      "frames": 2
+     },
+     "second": {
+      "degrees": 166.866,
+      "usable_frames": 1,
+      "frames": 1
+     }
+    },
+    "start +0, end -1": {
+     "first": {
+      "degrees": 107.705,
+      "usable_frames": 2,
+      "frames": 2
+     },
+     "second": {
+      "degrees": 94.617,
+      "usable_frames": 1,
+      "frames": 1
+     }
+    },
+    "start +0, end +1": {
+     "first": {
+      "degrees": 127.154,
+      "usable_frames": 3,
+      "frames": 4
+     },
+     "second": {
+      "degrees": 97.224,
+      "usable_frames": 3,
+      "frames": 3
+     }
+    }
+   },
+   "frames": [
+    {
+     "pts_ms": 2333,
+     "first": {
+      "knee_degrees": 163.01,
+      "ankle_speed_torso_per_s": 7.59,
+      "unusable": []
+     },
+     "second": {
+      "knee_degrees": 154.84,
+      "ankle_speed_torso_per_s": 7.58,
+      "unusable": []
+     },
+     "distance_torso": {
+      "hip": 0.1,
+      "knee": 0.04,
+      "ankle": 0.06
+     }
+    },
+    {
+     "pts_ms": 2367,
+     "first": {
+      "knee_degrees": 141.76,
+      "ankle_speed_torso_per_s": 7.6,
+      "unusable": []
+     },
+     "second": {
+      "knee_degrees": 131.56,
+      "ankle_speed_torso_per_s": 6.8,
+      "unusable": []
+     },
+     "distance_torso": {
+      "hip": 0.13,
+      "knee": 0.02,
+      "ankle": 0.04
+     }
+    },
+    {
+     "pts_ms": 2400,
+     "first": {
+      "knee_degrees": 108.09,
+      "ankle_speed_torso_per_s": 7.59,
+      "unusable": []
+     },
+     "second": {
+      "knee_degrees": 106.22,
+      "ankle_speed_torso_per_s": 6.75,
+      "unusable": []
+     },
+     "distance_torso": {
+      "hip": 0.03,
+      "knee": 0.05,
+      "ankle": 0.04
+     }
+    },
+    {
+     "pts_ms": 2433,
+     "first": {
+      "knee_degrees": 83.8,
+      "ankle_speed_torso_per_s": 8.0,
+      "unusable": []
+     },
+     "second": {
+      "knee_degrees": 94.62,
+      "ankle_speed_torso_per_s": 6.8,
+      "unusable": []
+     },
+     "distance_torso": {
+      "hip": 0.02,
+      "knee": 0.18,
+      "ankle": 0.06
+     }
+    },
+    {
+     "pts_ms": 2467,
+     "first": {
+      "knee_degrees": 131.61,
+      "ankle_speed_torso_per_s": 3.46,
+      "unusable": []
+     },
+     "second": {
+      "knee_degrees": 166.87,
+      "ankle_speed_torso_per_s": 16.86,
+      "unusable": []
+     },
+     "distance_torso": {
+      "hip": 0.03,
+      "knee": 0.03,
+      "ankle": 0.49
+     }
+    },
+    {
+     "pts_ms": 2500,
+     "first": {
+      "knee_degrees": null,
+      "ankle_speed_torso_per_s": 20.36,
+      "unusable": [
+       "knee: low_visibility"
+      ]
+     },
+     "second": {
+      "knee_degrees": 97.22,
+      "ankle_speed_torso_per_s": 16.86,
+      "unusable": []
+     },
+     "distance_torso": {
+      "hip": 0.06,
+      "knee": null,
+      "ankle": 0.12
+     }
+    },
+    {
+     "pts_ms": 2533,
+     "first": {
+      "knee_degrees": 127.15,
+      "ankle_speed_torso_per_s": 19.74,
+      "unusable": []
+     },
+     "second": {
+      "knee_degrees": 137.34,
+      "ankle_speed_torso_per_s": 16.65,
+      "unusable": []
+     },
+     "distance_torso": {
+      "hip": 0.02,
+      "knee": 0.06,
+      "ankle": 0.03
+     }
+    },
+    {
+     "pts_ms": 2567,
+     "first": {
+      "knee_degrees": 173.06,
+      "ankle_speed_torso_per_s": 19.74,
+      "unusable": []
+     },
+     "second": {
+      "knee_degrees": 164.54,
+      "ankle_speed_torso_per_s": 12.79,
+      "unusable": []
+     },
+     "distance_torso": {
+      "hip": 0.01,
+      "knee": 0.03,
+      "ankle": 0.15
+     }
+    },
+    {
+     "pts_ms": 2600,
+     "first": {
+      "knee_degrees": 173.42,
+      "ankle_speed_torso_per_s": 8.45,
+      "unusable": []
+     },
+     "second": {
+      "knee_degrees": 174.01,
+      "ankle_speed_torso_per_s": 12.79,
+      "unusable": []
+     },
+     "distance_torso": {
+      "hip": 0.09,
+      "knee": 0.15,
+      "ankle": 0.12
+     }
+    }
+   ],
+   "rules": {
+    "v0": {
+     "first": {
+      "kept": false,
+      "probe_shift_degrees": 3.273
+     },
+     "second": {
+      "kept": false,
+      "probe_shift_degrees": 1.717
+     }
+    },
+    "A knot 200 ms, 0.025 torso": {
+     "first": {
+      "kept": false,
+      "probe_shift_degrees": 3.601
+     },
+     "second": {
+      "kept": false,
+      "probe_shift_degrees": 2.723
+     }
+    },
+    "B +-20 ms": {
+     "first": {
+      "kept": false,
+      "probe_shift_degrees": 22.832
+     },
+     "second": {
+      "kept": false,
+      "probe_shift_degrees": null
+     }
+    },
+    "C quantile 0.75 of 8": {
+     "first": {
+      "kept": false,
+      "probe_shift_degrees": 2.678
+     },
+     "second": {
+      "kept": false,
+      "probe_shift_degrees": 1.565
+     }
+    }
+   }
+  },
+  "saved_real_pairs": {
+   "python_vs_kotlin": {
+    "engine": {
+     "kept_in_both": 196,
+     "difference_degrees": {
+      "count": 196,
+      "median": 1.078,
+      "p95": 14.397,
+      "max": 74.799
+     },
+     "more_than_10_degrees": 14,
+     "within_5_degrees": 158
+    },
+    "v0": {
+     "kept_in_both": 86,
+     "difference_degrees": {
+      "count": 86,
+      "median": 0.627,
+      "p95": 2.598,
+      "max": 4.983
+     },
+     "more_than_10_degrees": 0,
+     "within_5_degrees": 86
+    },
+    "A knot 200 ms, 0.025 torso": {
+     "kept_in_both": 91,
+     "difference_degrees": {
+      "count": 91,
+      "median": 0.666,
+      "p95": 3.471,
+      "max": 6.483
+     },
+     "more_than_10_degrees": 0,
+     "within_5_degrees": 89
+    },
+    "B +-20 ms": {
+     "kept_in_both": 100,
+     "difference_degrees": {
+      "count": 100,
+      "median": 0.634,
+      "p95": 3.787,
+      "max": 6.483
+     },
+     "more_than_10_degrees": 0,
+     "within_5_degrees": 97
+    },
+    "C quantile 0.75 of 8": {
+     "kept_in_both": 108,
+     "difference_degrees": {
+      "count": 108,
+      "median": 0.655,
+      "p95": 4.36,
+      "max": 6.494
+     },
+     "more_than_10_degrees": 0,
+     "within_5_degrees": 104
+    }
+   },
+   "python_vs_libyuv": {
+    "engine": {
+     "kept_in_both": 196,
+     "difference_degrees": {
+      "count": 196,
+      "median": 0.998,
+      "p95": 14.203,
+      "max": 76.743
+     },
+     "more_than_10_degrees": 13,
+     "within_5_degrees": 160
+    },
+    "v0": {
+     "kept_in_both": 89,
+     "difference_degrees": {
+      "count": 89,
+      "median": 0.544,
+      "p95": 3.457,
+      "max": 5.17
+     },
+     "more_than_10_degrees": 0,
+     "within_5_degrees": 88
+    },
+    "A knot 200 ms, 0.025 torso": {
+     "kept_in_both": 102,
+     "difference_degrees": {
+      "count": 102,
+      "median": 0.623,
+      "p95": 4.244,
+      "max": 8.664
+     },
+     "more_than_10_degrees": 0,
+     "within_5_degrees": 98
+    },
+    "B +-20 ms": {
+     "kept_in_both": 100,
+     "difference_degrees": {
+      "count": 100,
+      "median": 0.584,
+      "p95": 4.259,
+      "max": 8.159
+     },
+     "more_than_10_degrees": 0,
+     "within_5_degrees": 98
+    },
+    "C quantile 0.75 of 8": {
+     "kept_in_both": 113,
+     "difference_degrees": {
+      "count": 113,
+      "median": 0.546,
+      "p95": 4.013,
+      "max": 6.808
+     },
+     "more_than_10_degrees": 0,
+     "within_5_degrees": 111
+    }
+   },
+   "kotlin_vs_libyuv": {
+    "engine": {
+     "kept_in_both": 196,
+     "difference_degrees": {
+      "count": 196,
+      "median": 0.311,
+      "p95": 4.215,
+      "max": 53.483
+     },
+     "more_than_10_degrees": 3,
+     "within_5_degrees": 187
+    },
+    "v0": {
+     "kept_in_both": 103,
+     "difference_degrees": {
+      "count": 103,
+      "median": 0.175,
+      "p95": 1.458,
+      "max": 10.951
+     },
+     "more_than_10_degrees": 1,
+     "within_5_degrees": 102
+    },
+    "A knot 200 ms, 0.025 torso": {
+     "kept_in_both": 101,
+     "difference_degrees": {
+      "count": 101,
+      "median": 0.177,
+      "p95": 1.354,
+      "max": 10.951
+     },
+     "more_than_10_degrees": 1,
+     "within_5_degrees": 100
+    },
+    "B +-20 ms": {
+     "kept_in_both": 104,
+     "difference_degrees": {
+      "count": 104,
+      "median": 0.176,
+      "p95": 1.453,
+      "max": 2.835
+     },
+     "more_than_10_degrees": 0,
+     "within_5_degrees": 104
+    },
+    "C quantile 0.75 of 8": {
+     "kept_in_both": 119,
+     "difference_degrees": {
+      "count": 119,
+      "median": 0.177,
+      "p95": 1.508,
+      "max": 10.951
+     },
+     "more_than_10_degrees": 1,
+     "within_5_degrees": 118
+    }
+   },
+   "lite_vs_full_python": {
+    "engine": {
+     "kept_in_both": 94,
+     "difference_degrees": {
+      "count": 94,
+      "median": 2.539,
+      "p95": 21.294,
+      "max": 71.692
+     },
+     "more_than_10_degrees": 15,
+     "within_5_degrees": 63
+    },
+    "v0": {
+     "kept_in_both": 36,
+     "difference_degrees": {
+      "count": 36,
+      "median": 1.414,
+      "p95": 5.496,
+      "max": 11.564
+     },
+     "more_than_10_degrees": 1,
+     "within_5_degrees": 33
+    },
+    "A knot 200 ms, 0.025 torso": {
+     "kept_in_both": 50,
+     "difference_degrees": {
+      "count": 50,
+      "median": 1.447,
+      "p95": 10.629,
+      "max": 21.263
+     },
+     "more_than_10_degrees": 3,
+     "within_5_degrees": 41
+    },
+    "B +-20 ms": {
+     "kept_in_both": 46,
+     "difference_degrees": {
+      "count": 46,
+      "median": 1.381,
+      "p95": 6.252,
+      "max": 11.564
+     },
+     "more_than_10_degrees": 1,
+     "within_5_degrees": 41
+    },
+    "C quantile 0.75 of 8": {
+     "kept_in_both": 53,
+     "difference_degrees": {
+      "count": 53,
+      "median": 1.451,
+      "p95": 8.867,
+      "max": 20.901
+     },
+     "more_than_10_degrees": 2,
+     "within_5_degrees": 43
+    }
+   }
+  }
+ }
+}

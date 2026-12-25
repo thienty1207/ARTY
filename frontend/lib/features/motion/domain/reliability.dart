@@ -159,7 +159,7 @@ Map<ObservationKey, double?> probe(
       final worst = shifts[entry.key];
       shifts[entry.key] = fresh == null || worst == null
           ? null
-          : math.max(worst, (fresh - entry.value).abs());
+          : math.max(worst, turn(entry.value, fresh).abs());
     }
   }
   return shifts;
@@ -186,8 +186,8 @@ List<int> _scope(PoseSequence sequence, MetricObservation o) {
     final value = values[i];
     final after = values[i + 1];
     if (before == null || value == null || after == null) continue;
-    final back = value - before;
-    final ahead = value - after;
+    final back = turn(before, value);
+    final ahead = turn(after, value);
     second.add((back + ahead).abs() / 2);
     if (math.min(back.abs(), ahead.abs()) > spikeDegrees && back * ahead > 0) {
       spikes++;
