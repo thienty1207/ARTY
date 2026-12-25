@@ -7,7 +7,6 @@ clips carry no labels yet. ``OUT_DIR`` receives dataset.json and dataset.schema.
 (tests/fixtures/football/).
 """
 
-import hashlib
 import json
 import math
 import sys
@@ -24,9 +23,12 @@ from app.tools.dataset import (
     Dataset,
     Item,
     License,
+    PhaseInterval,
     PhaseReference,
     Reference,
     Source,
+    Subject,
+    pose_checksum,
     schema,
 )
 
@@ -120,15 +122,19 @@ def _walk(t: float, leg: str) -> tuple[float, float]:
     return _walking_joints(t, leg)
 
 
-def _phases(times: Sequence[int]) -> list[PhaseReference]:
+NO_SHOT = PhaseReference(scope="complete", labelled_phase_ids=None, intervals=[])
+
+
+def _phases(times: Sequence[int]) -> PhaseReference:
     frame = max(1, round((times[-1] - times[0]) / (len(times) - 1)))
     peak = _peak_ankle_ms(_kick_joints)
-    return [
-        PhaseReference(phase_id="approach", start_ms=0, end_ms=1_050, uncertainty_ms=100),
-        PhaseReference(phase_id="preparation", start_ms=1_050, end_ms=1_400, uncertainty_ms=frame),
-        PhaseReference(phase_id="swing", start_ms=1_400, end_ms=peak, uncertainty_ms=frame),
-        PhaseReference(phase_id="follow_through", start_ms=peak, end_ms=None, uncertainty_ms=frame),
+    intervals = [
+        PhaseInterval(phase_id="approach", start_ms=0, end_ms=1_050, uncertainty_ms=100),
+        PhaseInterval(phase_id="preparation", start_ms=1_050, end_ms=1_400, uncertainty_ms=frame),
+        PhaseInterval(phase_id="swing", start_ms=1_400, end_ms=peak, uncertainty_ms=frame),
+        PhaseInterval(phase_id="follow_through", start_ms=peak, end_ms=None, uncertainty_ms=frame),
     ]
+    return PhaseReference(scope="complete", labelled_phase_ids=None, intervals=intervals)
 
 
 def _mirrored(motion: Callable[[float], Body]) -> Callable[[float], Body]:
@@ -145,7 +151,10 @@ def _shifted(motion: Callable[[float], Body], dx: float) -> Callable[[float], Bo
 
 
 def synthetic() -> list[tuple[str, PoseSequence, dict[str, Any]]]:
-    """(fixture id, the pose document a model would give, the manifest facts) per item."""
+    """(fixture id, the pose document a model would give, the manifest facts) per item.
+
+    Every item made from ``kick`` is a copy of one action, so they share a shot group.
+    """
     specs: list[dict[str, Any]] = [
         {"id": "syn-kick-30fps", "times": _times(30)},
         {"id": "syn-kick-24fps", "times": _times(24)},
@@ -175,7 +184,9 @@ def synthetic() -> list[tuple[str, PoseSequence, dict[str, Any]]]:
             "id": "syn-nobody",
             "times": _times(30),
             "people": {i: 0 for i in range(78)},
-            "phases": [],
+            "phases": NO_SHOT,
+            "side": None,
+            "group": "syn-nobody",
             "sampled": [],
             "skill": "none",
             "conditions": ["no_people"],
@@ -186,7 +197,9 @@ def synthetic() -> list[tuple[str, PoseSequence, dict[str, Any]]]:
             "times": _times(30, 4.2),
             "motion": two_kicks,
             "joints": lambda t, leg: _kick(t if t < 2.2 else t - 1.5, leg),
-            "phases": [],
+            # Two shots: the engine states each phase once, so neither shot can be its label.
+            "phases": None,
+            "limits": " Two shots, so the phases are not labelled.",
             "conditions": ["multiple_shots"],
         },
         {
@@ -194,7 +207,9 @@ def synthetic() -> list[tuple[str, PoseSequence, dict[str, Any]]]:
             "times": _times(30),
             "motion": walking,
             "joints": _walk,
-            "phases": [],
+            "phases": NO_SHOT,
+            "side": None,
+            "group": "syn-walking",
             "skill": "walking",
             "conditions": ["non_shot_motion"],
             "foot": "unknown",
@@ -204,7 +219,9 @@ def synthetic() -> list[tuple[str, PoseSequence, dict[str, Any]]]:
             "times": _times(30),
             "motion": standing,
             "joints": _standing,
-            "phases": [],
+            "phases": NO_SHOT,
+            "side": None,
+            "group": "syn-standing",
             "skill": "standing",
             "conditions": ["non_shot_motion"],
             "foot": "unknown",
@@ -230,9 +247,7 @@ def synthetic() -> list[tuple[str, PoseSequence, dict[str, Any]]]:
                 "right": "right",
             }
         )
-        phases = spec.get("phases")
-        if phases is None:
-            phases = _phases(times)
+        phases = spec["phases"] if "phases" in spec else _phases(times)
         sampled = spec.get("sampled")
         if sampled is None:
             sampled = [t for t in times if t % 200 < (times[1] - times[0])]
@@ -249,7 +264,10 @@ def synthetic() -> list[tuple[str, PoseSequence, dict[str, Any]]]:
                         angles=_angles(joints, sampled, legs),
                         contact_ms=None,
                         contact_uncertainty_ms=None,
+                        kicking_side=spec.get("side", spec.get("foot", "right")),
                     ),
+                    "group": spec.get("group", "syn-kick"),
+                    "limits": spec.get("limits", ""),
                     "times": times,
                 },
             )
@@ -257,27 +275,21 @@ def synthetic() -> list[tuple[str, PoseSequence, dict[str, Any]]]:
     return items
 
 
-def _rounded(value: Any) -> Any:
-    """Floats to 6 decimals, so that the checksum does not depend on the platform's last bit."""
-    if isinstance(value, float):
-        return round(value, 6)
-    if isinstance(value, dict):
-        return {k: _rounded(v) for k, v in value.items()}
-    if isinstance(value, list | tuple):
-        return [_rounded(v) for v in value]
-    return value
-
-
 def _synthetic_item(fixture_id: str, pose: PoseSequence, facts: dict[str, Any]) -> Item:
     times: list[int] = facts["times"]
     steps = {b - a for a, b in pairwise(times)}
-    document = json.dumps(_rounded(pose.model_dump(mode="json")), sort_keys=True).encode()
+    checksum = pose_checksum(pose)
     conditions: list[Condition] = facts["conditions"]
     return Item(
         fixture_id=fixture_id,
+        media="pose_document",
+        shot_group=facts["group"],
+        split="unassigned",
+        coordinate_space="display_normalized",
+        time_origin="first_frame",
         source=Source(type="synthetic_generator", description=GENERATOR, url=None, author="ARTY"),
         license=License(name="ARTY project", url=None, redistribution="allowed"),
-        sha256=hashlib.sha256(document).hexdigest(),
+        sha256=checksum,
         width=pose.display_width,
         height=pose.display_height,
         fps=None if max(steps) - min(steps) > 1 else round(1000 / (sum(steps) / len(steps)), 3),
@@ -291,18 +303,25 @@ def _synthetic_item(fixture_id: str, pose: PoseSequence, facts: dict[str, Any]) 
         conditions=conditions,
         annotation=Annotation(
             status="synthetic",
+            method="generator_formula",
             annotator="generator",
             version=VERSION,
+            subject=Subject(fixture_id=fixture_id, sha256=checksum),
+            coordinate_space="display_normalized",
+            time_origin="first_frame",
             reference=facts["reference"],
         ),
-        limits="A 2D skeleton without a video or a model: it tests the computation, never a model.",
+        limits="A 2D skeleton without a video or a model: it tests the computation, never a model."
+        + facts["limits"],
     )
 
 
 # The licensed clips cut by scripts/prepare_pose_fixtures.py (facts recorded there); unlabelled.
+# ``size`` is that of the upright picture. The punt clips are one kick, cut three ways.
 VIDEO: tuple[dict[str, Any], ...] = (
     {
         "id": "lic-punt",
+        "group": "punt",
         "file": "real_punt.mp4",
         "sha256": "388800a88eaa5c8de31d2d94f53b0ebacf70ba206b27f5fff5c3e7dd0511965b",
         "size": (1280, 720),
@@ -315,6 +334,7 @@ VIDEO: tuple[dict[str, Any], ...] = (
     },
     {
         "id": "lic-punt-vfr",
+        "group": "punt",
         "file": "real_punt_vfr.mp4",
         "sha256": "5cd625ce98180a8e6d7c017f08b31579aca02663dc34db5f77159b08a514faad",
         "size": (1280, 720),
@@ -327,9 +347,10 @@ VIDEO: tuple[dict[str, Any], ...] = (
     },
     {
         "id": "lic-punt-rotated",
+        "group": "punt",
         "file": "real_punt_rotated.mp4",
         "sha256": "954877fcd0848267ea617780f700011f86799484cba46de137ed6635d0edc5c8",
-        "size": (720, 1280),
+        "size": (1280, 720),
         "rotation": 90,
         "duration_ms": 3200,
         "fps": 30.0,
@@ -340,6 +361,7 @@ VIDEO: tuple[dict[str, Any], ...] = (
     },
     {
         "id": "lic-single-kick",
+        "group": "army-tour-kick",
         "file": "real_single_kick.mp4",
         "sha256": "e4ac5cb656bed38600d121975de7e63d3f9f21af1c0c10d0d6fd4d3829f03099",
         "size": (1080, 1920),
@@ -352,6 +374,7 @@ VIDEO: tuple[dict[str, Any], ...] = (
     },
     {
         "id": "lic-two-people",
+        "group": "army-tour-two-people",
         "file": "real_two_people.mp4",
         "sha256": "6ad4fddf69caf70d22bab8814f3ca8f74e5bb9ecbe8c2dff6daf871943451a26",
         "size": (1080, 1920),
@@ -365,11 +388,28 @@ VIDEO: tuple[dict[str, Any], ...] = (
 )
 
 
+UNLABELED = Annotation(
+    status="unlabeled",
+    method=None,
+    annotator=None,
+    version=None,
+    subject=None,
+    coordinate_space=None,
+    time_origin=None,
+    reference=None,
+)
+
+
 def _video_item(spec: dict[str, Any], sources: dict[str, dict[str, Any]]) -> Item:
     source = sources[spec["source"]]
     width, height = spec["size"]
     return Item(
         fixture_id=spec["id"],
+        media="video",
+        shot_group=spec["group"],
+        split="unassigned",
+        coordinate_space="display_normalized",
+        time_origin="first_frame",
         source=Source(
             type="licensed_download",
             description=f"{source['title']} ({spec['file']}, cut by cut_clip)",
@@ -393,7 +433,7 @@ def _video_item(spec: dict[str, Any], sources: dict[str, dict[str, Any]]) -> Ite
         dominant_foot="unknown",
         camera_view="unknown",
         conditions=spec["conditions"],
-        annotation=Annotation(status="unlabeled", annotator=None, version=None, reference=None),
+        annotation=UNLABELED,
         limits="No human annotation yet; model outputs on it are never ground truth.",
     )
 
@@ -403,7 +443,7 @@ def build_dataset(sources_file: Path) -> Dataset:
     sources = {s["id"]: s for s in listing["sources"]}
     items = [_synthetic_item(*entry) for entry in synthetic()]
     items += [_video_item(spec, sources) for spec in VIDEO]
-    return Dataset(items=items)
+    return Dataset(schema_name="arty.evaluation_dataset", schema_version=2, items=items)
 
 
 def write(folder: Path, sources_file: Path) -> None:

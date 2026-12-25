@@ -1,7 +1,9 @@
 """The comparison tool on synthetic data: it must see differences and only real ones."""
 
 import json
+import random
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -9,8 +11,9 @@ pytest.importorskip("numpy")
 
 from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
+from app.modules.motion.domain import ClipMotion, Coverage, MetricObservation
 from app.modules.pose.domain import PoseSequence
-from app.tools.pose_parity import compare, main
+from app.tools.pose_parity import compare, main, observation_differences
 
 from tests.support.pose_synthetic import clip, kick, landmarks
 from tests.support.pose_synthetic import sequence as synthetic_sequence
@@ -218,13 +221,179 @@ def test_a_missing_observation_is_not_an_unknown_one() -> None:
     assert result["compared"] == len(result["keys_in_both"]) if "keys_in_both" in result else True
 
 
-def test_an_observation_listed_twice_is_reported() -> None:
-    from app.tools.pose_parity import observation_differences
+# --- W20: an observation listed twice makes the comparison invalid, never equal ---------------
+
+KNEE = "clip/left_knee_angle"
+SIDES = ("reference", "other")
+
+
+@pytest.fixture(scope="module")
+def motion() -> ClipMotion:
+    return analyze_clip(clip(kick), dominant_foot="right")
+
+
+def _changed(observation: MetricObservation, **changes: Any) -> MetricObservation:
+    return observation.model_copy(update=changes)
+
+
+def _with(motion: ClipMotion, *more: MetricObservation, first: bool = False) -> ClipMotion:
+    """An in-memory motion; the reader refuses a document like it (P14-02)."""
+    listed = [*more, *motion.observations] if first else [*motion.observations, *more]
+    return motion.model_copy(update={"observations": listed})
+
+
+def _repeats(result: dict[str, Any]) -> dict[str, list[str]]:
+    return {
+        f"{kind}_{side}": result[f"{kind}_repeats_in_{side}"]
+        for kind in ("identical", "conflicting")
+        for side in SIDES
+        if result[f"{kind}_repeats_in_{side}"]
+    }
+
+
+CONFLICTS: dict[str, dict[str, Any]] = {
+    "value": {"value": 12.0},
+    "validity": {"value": None, "validity": "unknown", "uncertainty_reason": "no_frames"},
+    "coverage": {"coverage": Coverage(numerator=1, denominator=2, ratio=0.5)},
+    "method": {"method": "another_method"},
+    "method_version": {"method_version": 9},
+    "unit": {"unit": "rad"},
+}
+
+
+@pytest.mark.parametrize("first", [False, True], ids=["after", "before"])
+@pytest.mark.parametrize("change", CONFLICTS.values(), ids=CONFLICTS)
+def test_two_different_observations_of_one_key_are_never_equal(
+    motion: ClipMotion, change: dict[str, Any], first: bool
+) -> None:
+    doubled = _with(motion, _changed(motion.observations[0], **change), first=first)
+    forward = observation_differences(motion, doubled)
+    backward = observation_differences(doubled, motion)
+    assert _repeats(forward) == {"conflicting_other": [KNEE]}
+    assert _repeats(backward) == {"conflicting_reference": [KNEE]}
+    for result in (forward, backward):
+        assert result["valid"] is False
+        assert result["invalid_reason"] == "ambiguous_observations"
+        assert result["total_differences"] is None
+        assert result["compared"] == len(motion.observations) - 1
+
+
+def test_an_observation_listed_twice_alike_is_ambiguous_too(motion: ClipMotion) -> None:
+    result = observation_differences(motion, _with(motion, motion.observations[0]))
+    assert _repeats(result) == {"identical_other": [KNEE]}
+    assert result["valid"] is False and result["total_differences"] is None
+
+
+def test_a_motion_with_a_repeat_does_not_equal_itself(motion: ClipMotion) -> None:
+    doubled = _with(motion, _changed(motion.observations[0], value=12.0))
+    result = observation_differences(doubled, doubled)
+    assert _repeats(result) == {"conflicting_reference": [KNEE], "conflicting_other": [KNEE]}
+    assert result["valid"] is False and result["total_differences"] is None
+
+
+def test_repeats_on_both_sides_are_told_apart(motion: ClipMotion) -> None:
+    knee, hip = motion.observations[0], motion.observations[1]
+    one = _with(motion, knee, _changed(hip, value=3.0))
+    two = _with(motion, hip)
+    result = observation_differences(one, two)
+    assert _repeats(result) == {
+        "identical_reference": [KNEE],
+        "conflicting_reference": ["clip/left_hip_angle"],
+        "identical_other": ["clip/left_hip_angle"],
+    }
+    assert result["compared"] == len(motion.observations) - 2
+
+
+def test_an_ambiguous_key_takes_part_in_no_number(motion: ClipMotion) -> None:
+    """The other side lacks it, or says unknown: it is only listed as ambiguous."""
+    knee = motion.observations[0]
+    doubled = _with(motion, _changed(knee, value=12.0))
+    without = motion.model_copy(update={"observations": motion.observations[1:]})
+    unknown = _with(without, _changed(knee, **CONFLICTS["validity"]))
+    for other in (without, unknown):
+        result = observation_differences(doubled, other)
+        assert result["only_in_reference"] == result["only_in_other"] == []
+        assert result["validity_differs"] == []
+        assert result["value_difference_degrees"]["max"] == 0
+        assert result["value_difference_degrees"]["count"] <= len(motion.observations) - 1
+
+
+def test_the_same_metric_of_another_phase_or_statistic_is_no_repeat() -> None:
+    marked = analyze_clip(clip(kick), dominant_foot="right", contact_pts_ms=1_700)
+    listed = {(o.phase_id, o.metric_id, o.statistic) for o in marked.observations}
+    assert len(listed) == len(marked.observations) > 7
+    result = observation_differences(marked, marked)
+    assert result["valid"] is True and result["invalid_reason"] is None
+    assert result["total_differences"] == 0
+    assert result["compared"] == len(marked.observations)
+
+
+def test_missing_against_unknown_is_a_valid_difference(motion: ClipMotion) -> None:
+    knee = motion.observations[0]
+    without = motion.model_copy(update={"observations": motion.observations[1:]})
+    unknown = _with(without, _changed(knee, **CONFLICTS["validity"]))
+    missing = observation_differences(without, unknown)
+    assert missing["valid"] is True and missing["total_differences"] == 1
+    assert missing["only_in_other"] == [KNEE] and missing["validity_differs"] == []
+    changed = observation_differences(motion, unknown)
+    assert changed["validity_differs"] == changed["measured_in_reference_only"] == [KNEE]
+
+
+def test_the_order_of_observations_changes_nothing_and_swapping_only_swaps(
+    motion: ClipMotion,
+) -> None:
+    listed = motion.observations
+    one = _with(motion, listed[0], _changed(listed[1], value=3.0), _changed(listed[9], value=1.0))
+    two = _with(
+        motion.model_copy(update={"observations": listed[1:]}), _changed(listed[2], value=5.0)
+    )
+    other = [_changed(o, value=o.value + 1) if o.value else o for o in two.observations]
+    two = two.model_copy(update={"observations": other})
+    expected = observation_differences(one, two)
+    shuffler = random.Random(20)  # noqa: S311 - a repeatable order, not a secret
+    for _ in range(10):
+        shuffled = [
+            m.model_copy(
+                update={"observations": shuffler.sample(m.observations, len(m.observations))}
+            )
+            for m in (one, two)
+        ]
+        assert observation_differences(shuffled[0], shuffled[1]) == expected
+        backward = observation_differences(shuffled[1], shuffled[0])
+        swapped = {
+            key.replace("reference", "#").replace("other", "reference").replace("#", "other"): value
+            for key, value in backward.items()
+        }
+        assert swapped == expected
+
+
+def test_the_command_does_not_report_success_for_an_invalid_comparison(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.tools import pose_parity
 
     sequence = clip(kick)
-    motion = analyze_clip(sequence, dominant_foot="right")
-    doubled = motion.model_copy(
-        update={"observations": [*motion.observations, motion.observations[0]]}
-    )
-    result = observation_differences(motion, doubled)
-    assert result["duplicate_keys"] == ["clip/left_knee_angle"]
+    (tmp_path / "pose.json").write_text(sequence.model_dump_json(), encoding="utf-8")
+    argv = ["--reference", str(tmp_path / "pose.json"), "--other", str(tmp_path / "pose.json")]
+    assert main(argv) == 0
+    assert json.loads(capsys.readouterr().out)["valid"] is True
+
+    def doubled(pose: PoseSequence, **options: Any) -> ClipMotion:
+        measured = analyze_clip(pose, **options)
+        return _with(measured, _changed(measured.observations[0], value=12.0))
+
+    monkeypatch.setattr(pose_parity, "analyze_clip", doubled)
+    assert main(argv) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["valid"] is False
+    assert report["invalid_reason"] == "ambiguous_observations"
+    assert report["observations"]["total_differences"] is None
+
+
+def test_a_landmark_with_a_missing_value_is_not_usable_on_either_side() -> None:
+    """Rows with a null and no flag are read (W17): usable_landmarks decides, not the flags."""
+    sequence = clip(kick)
+    data = sequence.model_dump()
+    data["frames"][10]["landmarks"][26] = [None, 0.5, 0.0, 0.99, 0.99]
+    report = compare(sequence, PoseSequence.model_validate(data), "right")
+    assert report["landmarks_usable_on_one_side_only"] == 1

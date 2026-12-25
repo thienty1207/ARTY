@@ -44,6 +44,24 @@
      "title": "Status",
      "type": "string"
     },
+    "method": {
+     "anyOf": [
+      {
+       "enum": [
+        "generator_formula",
+        "manual_points",
+        "manual_times",
+        "model",
+        "ai_generated"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Method"
+    },
     "annotator": {
      "anyOf": [
       {
@@ -66,6 +84,40 @@
      ],
      "title": "Version"
     },
+    "subject": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Subject"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "coordinate_space": {
+     "anyOf": [
+      {
+       "const": "display_normalized",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Coordinate Space"
+    },
+    "time_origin": {
+     "anyOf": [
+      {
+       "const": "first_frame",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Time Origin"
+    },
     "reference": {
      "anyOf": [
       {
@@ -79,8 +131,12 @@
    },
    "required": [
     "status",
+    "method",
     "annotator",
     "version",
+    "subject",
+    "coordinate_space",
+    "time_origin",
     "reference"
    ],
    "title": "Annotation",
@@ -90,7 +146,35 @@
    "additionalProperties": false,
    "properties": {
     "fixture_id": {
+     "minLength": 1,
      "title": "Fixture Id",
+     "type": "string"
+    },
+    "media": {
+     "enum": [
+      "video",
+      "pose_document"
+     ],
+     "title": "Media",
+     "type": "string"
+    },
+    "sha256": {
+     "pattern": "^[0-9a-f]{64}$",
+     "title": "Sha256",
+     "type": "string"
+    },
+    "shot_group": {
+     "minLength": 1,
+     "title": "Shot Group",
+     "type": "string"
+    },
+    "split": {
+     "enum": [
+      "tuning",
+      "holdout",
+      "unassigned"
+     ],
+     "title": "Split",
      "type": "string"
     },
     "source": {
@@ -99,10 +183,6 @@
     "license": {
      "$ref": "#/$defs/License"
     },
-    "sha256": {
-     "title": "Sha256",
-     "type": "string"
-    },
     "width": {
      "title": "Width",
      "type": "integer"
@@ -110,6 +190,16 @@
     "height": {
      "title": "Height",
      "type": "integer"
+    },
+    "coordinate_space": {
+     "const": "display_normalized",
+     "title": "Coordinate Space",
+     "type": "string"
+    },
+    "time_origin": {
+     "const": "first_frame",
+     "title": "Time Origin",
+     "type": "string"
     },
     "fps": {
      "anyOf": [
@@ -216,11 +306,16 @@
    },
    "required": [
     "fixture_id",
+    "media",
+    "sha256",
+    "shot_group",
+    "split",
     "source",
     "license",
-    "sha256",
     "width",
     "height",
+    "coordinate_space",
+    "time_origin",
     "fps",
     "timing",
     "rotation_degrees",
@@ -272,7 +367,7 @@
    "title": "License",
    "type": "object"
   },
-  "PhaseReference": {
+  "PhaseInterval": {
    "additionalProperties": false,
    "properties": {
     "phase_id": {
@@ -318,6 +413,53 @@
     "end_ms",
     "uncertainty_ms"
    ],
+   "title": "PhaseInterval",
+   "type": "object"
+  },
+  "PhaseReference": {
+   "additionalProperties": false,
+   "properties": {
+    "scope": {
+     "enum": [
+      "complete",
+      "partial"
+     ],
+     "title": "Scope",
+     "type": "string"
+    },
+    "labelled_phase_ids": {
+     "anyOf": [
+      {
+       "items": {
+        "enum": [
+         "approach",
+         "preparation",
+         "swing",
+         "follow_through"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Labelled Phase Ids"
+    },
+    "intervals": {
+     "items": {
+      "$ref": "#/$defs/PhaseInterval"
+     },
+     "title": "Intervals",
+     "type": "array"
+    }
+   },
+   "required": [
+    "scope",
+    "labelled_phase_ids",
+    "intervals"
+   ],
    "title": "PhaseReference",
    "type": "object"
   },
@@ -327,16 +469,12 @@
     "phases": {
      "anyOf": [
       {
-       "items": {
-        "$ref": "#/$defs/PhaseReference"
-       },
-       "type": "array"
+       "$ref": "#/$defs/PhaseReference"
       },
       {
        "type": "null"
       }
-     ],
-     "title": "Phases"
+     ]
     },
     "angles": {
      "items": {
@@ -366,13 +504,29 @@
       }
      ],
      "title": "Contact Uncertainty Ms"
+    },
+    "kicking_side": {
+     "anyOf": [
+      {
+       "enum": [
+        "left",
+        "right"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Kicking Side"
     }
    },
    "required": [
     "phases",
     "angles",
     "contact_ms",
-    "contact_uncertainty_ms"
+    "contact_uncertainty_ms",
+    "kicking_side"
    ],
    "title": "Reference",
    "type": "object"
@@ -424,19 +578,39 @@
    ],
    "title": "Source",
    "type": "object"
+  },
+  "Subject": {
+   "additionalProperties": false,
+   "description": "What the label was made on.",
+   "properties": {
+    "fixture_id": {
+     "minLength": 1,
+     "title": "Fixture Id",
+     "type": "string"
+    },
+    "sha256": {
+     "pattern": "^[0-9a-f]{64}$",
+     "title": "Sha256",
+     "type": "string"
+    }
+   },
+   "required": [
+    "fixture_id",
+    "sha256"
+   ],
+   "title": "Subject",
+   "type": "object"
   }
  },
  "additionalProperties": false,
  "properties": {
   "schema_name": {
    "const": "arty.evaluation_dataset",
-   "default": "arty.evaluation_dataset",
    "title": "Schema Name",
    "type": "string"
   },
   "schema_version": {
-   "const": 1,
-   "default": 1,
+   "const": 2,
    "title": "Schema Version",
    "type": "integer"
   },
@@ -449,6 +623,8 @@
   }
  },
  "required": [
+  "schema_name",
+  "schema_version",
   "items"
  ],
  "title": "Dataset",

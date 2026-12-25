@@ -186,6 +186,208 @@ def test_a_motion_of_another_clip_is_refused(change: Any, single: bool) -> None:
     assert "170.003" not in message
 
 
+# --- P14-02: a motion says only what the engine can write
+
+
+def _motion(data: dict[str, Any]) -> dict[str, Any]:
+    """The personal motion with one observed phase and its observation, which the example lacks."""
+    motion = data["clips"][0]["motion"]
+    motion["phases"][2].update(
+        status="observed", start_pts_ms=0, end_pts_ms=80, start_event="top", end_event="peak",
+        validity="experimental_not_coach_validated", reason=None,
+        coverage={"numerator": 2, "denominator": 3, "ratio": 0.6667},
+    )  # fmt: skip
+    motion["observations"].append({**motion["observations"][0], "phase_id": "swing"})
+    return motion
+
+
+def _set(path: str, value: Any) -> Any:
+    """A change of one field: ``observations.0.value``."""
+
+    def change(motion: dict[str, Any]) -> None:
+        *parents, leaf = path.split(".")
+        node: Any = motion
+        for key in parents:
+            node = node[int(key)] if key.isdigit() else node[key]
+        node[leaf] = value
+
+    return change
+
+
+def _coverage(place: str, numerator: Any, denominator: Any, ratio: Any) -> Any:
+    return _set(
+        f"{place}.coverage",
+        {"numerator": numerator, "denominator": denominator, "ratio": ratio},
+    )
+
+
+def _all(*changes: Any) -> Any:
+    def change(motion: dict[str, Any]) -> None:
+        for one in changes:
+            one(motion)
+
+    return change
+
+
+_UNKNOWN = _all(
+    _set("observations.0.validity", "unknown"),
+    _set("observations.0.uncertainty_reason", "insufficient_coverage"),
+)
+
+
+def _repeat(motion: dict[str, Any]) -> None:
+    motion["observations"].append(dict(motion["observations"][0]))
+
+
+def _repeat_with_another_value(motion: dict[str, Any]) -> None:
+    motion["observations"].append({**motion["observations"][0], "value": 12.0})
+
+
+def _repeat_a_series(motion: dict[str, Any]) -> None:
+    motion["series"].append(dict(motion["series"][0]))
+
+
+def _reverse_the_phases(motion: dict[str, Any]) -> None:
+    motion["phases"].reverse()
+
+
+def _drop_a_phase(motion: dict[str, Any]) -> None:
+    del motion["phases"][0]
+
+
+def _repeat_a_phase(motion: dict[str, Any]) -> None:
+    motion["phases"][1] = dict(motion["phases"][0])
+
+
+def _mark_a_clip_without_a_mark(motion: dict[str, Any]) -> None:
+    one = {**motion["observations"][0], "statistic": "at_mark", "end_pts_ms": 0}
+    one["coverage"] = {"numerator": 1, "denominator": 1, "ratio": 1.0}
+    motion["observations"].append(one)
+
+
+CONTRADICTIONS: dict[str, tuple[Any, str]] = {
+    "measured without a value": (_set("observations.0.value", None), "observation_inconsistent"),
+    "measured with a reason": (
+        _set("observations.0.uncertainty_reason", "no_frames"), "observation_inconsistent"),
+    "measured from no frame": (
+        _coverage("observations.0", 0, 3, 0.0), "observation_inconsistent"),
+    "measured without a visibility": (
+        _set("observations.0.min_visibility", None), "observation_inconsistent"),
+    "unknown with a number": (_UNKNOWN, "observation_inconsistent"),
+    "unknown without a reason": (
+        _all(_UNKNOWN, _set("observations.0.value", None),
+             _set("observations.0.uncertainty_reason", None)), "observation_inconsistent"),
+    "unknown with an empty reason": (
+        _all(_UNKNOWN, _set("observations.0.value", None),
+             _set("observations.0.uncertainty_reason", "")), "observation_inconsistent"),
+    "angle below its range": (_set("observations.0.value", -0.001), "value_out_of_range"),
+    "angle above its range": (_set("observations.0.value", 180.001), "value_out_of_range"),
+    "lean above its range": (_set("observations.6.value", 180.001), "value_out_of_range"),
+    "series below its range": (_set("series.0.values", [None, -1.0, 9.0]), "value_out_of_range"),
+    "impossible visibility": (_set("observations.0.min_visibility", 1.01), "invalid_confidence"),
+    "contact unknown with a time": (_set("contact.pts_ms", 40), "contact_inconsistent"),
+    "contact marked without a time": (
+        _set("contact.status", "user_marked"), "contact_inconsistent"),
+    "ratio of other counts": (_coverage("observations.0", 2, 3, 0.9), "coverage_mismatch"),
+    "ratio without frames": (_coverage("observations.0", 0, 0, 0.0), "coverage_mismatch"),
+    "no ratio over frames": (_coverage("observations.0", 2, 3, None), "coverage_mismatch"),
+    "more usable than there are": (_coverage("observations.0", 4, 3, 1.3333), "coverage_mismatch"),
+    "a negative count": (_coverage("observations.0", -1, 3, -0.3333), "coverage_mismatch"),
+    "phase coverage of other counts": (_coverage("phases.2", 1, 3, 1.0), "coverage_mismatch"),
+    "unknown metric": (_set("observations.0.metric_id", "ball_speed"), "unknown_metric"),
+    "unknown series": (_set("series.0.metric_id", "ball_speed"), "unknown_metric"),
+    "method of another metric": (
+        _set("observations.0.method", "trunk_lean_image_plane"), "unknown_metric"),
+    "repeated observation": (_repeat, "observation_duplicate"),
+    "repeated with another value": (_repeat_with_another_value, "observation_duplicate"),
+    "repeated series": (_repeat_a_series, "series_duplicate"),
+    "phases out of order": (_reverse_the_phases, "phases_incomplete"),
+    "a phase left out": (_drop_a_phase, "phases_incomplete"),
+    "a phase twice": (_repeat_a_phase, "phases_incomplete"),
+    "observed without events": (_set("phases.2.end_event", None), "phase_inconsistent"),
+    "observed with a reason": (_set("phases.2.reason", "too_short"), "phase_inconsistent"),
+    "observed without coverage": (_set("phases.2.coverage", None), "phase_inconsistent"),
+    "observed but called unknown": (_set("phases.2.validity", "unknown"), "phase_inconsistent"),
+    "phase unknown without a reason": (_set("phases.0.reason", None), "phase_inconsistent"),
+    "phase unknown with an event": (_set("phases.0.start_event", "top"), "phase_inconsistent"),
+    "phase unknown with a time": (_set("phases.0.end_pts_ms", 40), "phase_inconsistent"),
+    "phase before the clip": (_set("phases.2.start_pts_ms", -1), "phases_overlap"),
+    "observation of an unknown phase": (
+        _set("observations.7.phase_id", "approach"), "observation_scope"),
+    "observation with bounds of its own": (
+        _set("observations.7.end_pts_ms", 40), "observation_scope"),
+    "clip summary that starts late": (
+        _set("observations.0.start_pts_ms", 40), "observation_scope"),
+    "value at a mark nobody made": (_mark_a_clip_without_a_mark, "observation_scope"),
+    "another side than the answer": (_set("kicking_side.side", "left"), "side_inconsistent"),
+    "a side from nowhere": (_set("kicking_side.source", None), "side_inconsistent"),
+    "an answer called inference": (
+        _set("kicking_side.source", "motion_inference"), "side_inconsistent"),
+    "no side and no reason": (
+        _set("kicking_side", {"dominant_foot": None, "side": None, "source": None,
+                              "image_side": None, "reason": None}), "side_inconsistent"),
+    "an image side without a side": (
+        _set("kicking_side", {"dominant_foot": None, "side": None, "source": None,
+                              "image_side": "left", "reason": "no_kick_motion"}),
+        "side_inconsistent"),
+    "count as text": (_set("observations.0.coverage.numerator", "2"), "valid integer"),
+    "count as a float": (_set("observations.0.coverage.denominator", 3.0), "valid integer"),
+    "count as a truth value": (_set("observations.0.start_pts_ms", False), "valid integer"),
+    "version as a float": (_set("series.0.method_version", 1.0), "valid integer"),
+    "time as text": (_set("phases.2.end_pts_ms", "80"), "valid integer"),
+    "mark as a float": (
+        _set("contact", {"status": "user_marked", "pts_ms": 40.0}), "valid integer"),
+    "value as text": (_set("observations.0.value", "177.998"), "valid number"),
+}  # fmt: skip
+
+
+def test_the_changed_example_is_readable_before_it_is_contradicted() -> None:
+    data = _example()
+    _motion(data)
+    assert len(PoseMotionResult.model_validate(data).clips[0].motion.observations) == 8
+
+
+@pytest.mark.parametrize(("change", "code"), CONTRADICTIONS.values(), ids=CONTRADICTIONS)
+def test_a_motion_the_engine_cannot_write_is_refused(change: Any, code: str) -> None:
+    data = _example()
+    change(_motion(data))
+    message = _refusal(data)
+    assert code in message
+    assert "ball_speed" not in message and "177.998" not in message
+
+
+@pytest.mark.parametrize("value", [-180.0, -12.5, 180.0])
+def test_a_trunk_may_lean_either_way(value: float) -> None:
+    data = _example()
+    _motion(data)["observations"][6]["value"] = value
+    PoseMotionResult.model_validate(data)
+
+
+@pytest.mark.parametrize("ratio", [0.0312, 0.0313])
+def test_a_ratio_rounded_either_way_is_the_same_ratio(ratio: float) -> None:
+    """1/32: Android rounds half up, Python half to even."""
+    data = _example()
+    _coverage("observations.0", 1, 32, ratio)(_motion(data))
+    PoseMotionResult.model_validate(data)
+
+
+def test_an_unknown_value_keeps_its_evidence() -> None:
+    """A refused clip has usable frames and still no value (W11)."""
+    data = _example()
+    _all(_UNKNOWN, _set("observations.0.value", None))(_motion(data))
+    observation = PoseMotionResult.model_validate(data).clips[0].motion.observations[0]
+    assert (observation.value, observation.coverage.numerator) == (None, 2)
+
+
+def test_the_reader_knows_exactly_the_metrics_of_the_engine() -> None:
+    pytest.importorskip("numpy")
+    from app.modules.motion import domain, metrics
+
+    expected = {m.metric_id: (metrics.ANGLE_METHOD, 0.0, 180.0) for m in metrics.ANGLES}
+    expected[metrics.TRUNK_LEAN] = (metrics.LEAN_METHOD, -180.0, 180.0)
+    assert expected == domain.METRICS
+
+
 # --- analyze_session: the manifest names the session, the fake decoder and model supply the clips
 
 

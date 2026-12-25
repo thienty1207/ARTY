@@ -92,7 +92,7 @@ def draw(
             height, width = image.shape[:2]
             thickness = max(1, width // 300)
             if frame.landmarks is not None:
-                unusable = {i for ids in (frame.unusable or {}).values() for i in ids}
+                usable = set(frame.usable_landmarks())
                 points: dict[int, tuple[int, int]] = {}
                 for index, row in enumerate(frame.landmarks):
                     if row[0] is not None and row[1] is not None:
@@ -100,10 +100,10 @@ def draw(
                 redact_head(cv2, image, points)
                 for a, b in LINKS:
                     ia, ib = INDEX[a], INDEX[b]
-                    if ia in points and ib in points and not {ia, ib} & unusable:
+                    if ia in points and ib in points and {ia, ib} <= usable:
                         cv2.line(image, points[ia], points[ib], _USABLE[::-1], thickness)
                 for index, point in points.items():
-                    colour = _UNUSABLE if index in unusable else _USABLE
+                    colour = _USABLE if index in usable else _UNUSABLE
                     cv2.circle(image, point, thickness + 1, colour[::-1], -1)
             phase = next(
                 (

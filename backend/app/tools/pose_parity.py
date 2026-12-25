@@ -13,7 +13,9 @@ order when both sides have as many of them; otherwise the analysed frames and th
 matched separately, and a group whose counts still differ is left unmatched and listed as
 ambiguous. Frames without a time are never matched. Nothing is invented from a frame rate.
 Observations are compared over the union of both sides (W15), so swapping the sides only swaps
-the two directional lists.
+the two directional lists. An observation is known by its phase, metric and statistic (W20): one
+listed twice on either side is ambiguous, takes part in no number and makes the comparison invalid
+(``valid`` false with ``invalid_reason``, ``total_differences`` null). The command exits with 1.
 """
 
 import argparse
@@ -28,7 +30,7 @@ from app.modules.analysis.result import PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import ClipMotion, MetricObservation, Side
 from app.modules.motion.geometry import np, pixel_points
-from app.modules.pose.domain import PoseFrame, PoseSequence
+from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
 
 BODY = tuple(
@@ -81,10 +83,6 @@ def _side(sequence: PoseSequence, motion: ClipMotion) -> dict[str, Any]:
     }
 
 
-def _unusable(frame: PoseFrame) -> set[int]:
-    return {index for indexes in (frame.unusable or {}).values() for index in indexes}
-
-
 def _boundaries(mine: ClipMotion, theirs: ClipMotion) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for a, b in zip(mine.phases, theirs.phases, strict=True):
@@ -98,25 +96,28 @@ def _boundaries(mine: ClipMotion, theirs: ClipMotion) -> dict[str, Any]:
     return result
 
 
-def _by_key(motion: ClipMotion) -> tuple[dict[str, MetricObservation], list[str]]:
-    """Observations by phase, metric and statistic; names listed twice are returned apart."""
-    table: dict[str, MetricObservation] = {}
-    repeated: list[str] = []
+def _by_key(motion: ClipMotion) -> tuple[dict[str, MetricObservation], list[str], list[str]]:
+    """Observations by phase, metric and statistic; the names listed more than once are apart:
+    all alike, or not. None of those is picked."""
+    listed: dict[str, list[MetricObservation]] = {}
     for o in motion.observations:
         name = f"{o.phase_id or 'clip'}/{o.metric_id}"
         if o.statistic != "median":
             name = f"{name}@{o.statistic}"
-        if name in table:
-            repeated.append(name)
-        else:
-            table[name] = o
-    return table, repeated
+        listed.setdefault(name, []).append(o)
+    table = {name: same[0] for name, same in listed.items() if len(same) == 1}
+    repeated = {name: same for name, same in listed.items() if len(same) > 1}
+    alike = sorted(name for name, same in repeated.items() if all(o == same[0] for o in same))
+    return table, alike, sorted(set(repeated) - set(alike))
 
 
 def observation_differences(mine: ClipMotion, theirs: ClipMotion) -> dict[str, Any]:
     """Every observation of either side. A missing one is not an unknown one."""
-    a_table, a_repeated = _by_key(mine)
-    b_table, b_repeated = _by_key(theirs)
+    a_table, a_alike, a_conflicting = _by_key(mine)
+    b_table, b_alike, b_conflicting = _by_key(theirs)
+    ambiguous = {*a_alike, *a_conflicting, *b_alike, *b_conflicting}
+    a_table = {name: o for name, o in a_table.items() if name not in ambiguous}
+    b_table = {name: o for name, o in b_table.items() if name not in ambiguous}
     both = [name for name in a_table if name in b_table]
     only_reference = sorted(set(a_table) - set(b_table))
     only_other = sorted(set(b_table) - set(a_table))
@@ -149,10 +150,15 @@ def observation_differences(mine: ClipMotion, theirs: ClipMotion) -> dict[str, A
             reasons.append(name)
     different = {*only_reference, *only_other, *incompatible, *validity, *reasons, *coverage}
     return {
+        "valid": not ambiguous,
+        "invalid_reason": "ambiguous_observations" if ambiguous else None,
+        "identical_repeats_in_reference": a_alike,
+        "identical_repeats_in_other": b_alike,
+        "conflicting_repeats_in_reference": a_conflicting,
+        "conflicting_repeats_in_other": b_conflicting,
         "compared": len(both),
         "only_in_reference": only_reference,
         "only_in_other": only_other,
-        "duplicate_keys": sorted({*a_repeated, *b_repeated}),
         "incompatible": sorted(incompatible),
         "validity_differs": sorted(validity),
         "measured_in_reference_only": sorted(measured_reference),
@@ -160,7 +166,7 @@ def observation_differences(mine: ClipMotion, theirs: ClipMotion) -> dict[str, A
         "reason_differs": sorted(reasons),
         "coverage_differs": sorted(coverage),
         "value_difference_degrees": _spread(values),
-        "total_differences": len(different | set(changed_values)),
+        "total_differences": None if ambiguous else len(different | set(changed_values)),
     }
 
 
@@ -236,7 +242,7 @@ def compare(
         disagreeing_status += a.status != b.status
         if a.landmarks is None or b.landmarks is None:
             continue
-        usable_on_one_side += len(_unusable(a) ^ _unusable(b))
+        usable_on_one_side += len(set(a.usable_landmarks()) ^ set(b.usable_landmarks()))
         for index in range(LANDMARK_COUNT):
             for column, values in ((3, visibility), (4, presence)):
                 x, y = a.landmarks[index][column], b.landmarks[index][column]
@@ -261,7 +267,10 @@ def compare(
             else:
                 differences.append(abs(x - y))
         angles[series.metric_id] = {**_spread(differences), "null_on_one_side_only": only_one}
+    observed = observation_differences(mine, theirs)
     return {
+        "valid": observed["valid"],
+        "invalid_reason": observed["invalid_reason"],
         "reference": _side(reference, mine),
         "other": _side(other, theirs),
         "same_model_file": reference.model.sha256 == other.model.sha256,
@@ -280,7 +289,7 @@ def compare(
         "presence_difference": _spread(presence),
         "landmarks_usable_on_one_side_only": usable_on_one_side,
         "angle_difference_degrees": angles,
-        "observations": observation_differences(mine, theirs),
+        "observations": observed,
         "phase_boundary_difference_ms": _boundaries(mine, theirs),
     }
 
@@ -308,7 +317,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.out:
         args.out.write_text(text + "\n", encoding="utf-8", newline="\n")
     print(text)
-    return 0
+    return 0 if report["valid"] else 1
 
 
 if __name__ == "__main__":

@@ -1,29 +1,71 @@
 # Bộ dữ liệu đánh giá bóng đá (SPEC-003)
 
-`dataset.json` liệt kê từng mục đánh giá theo `dataset.schema.json`; cả hai do `python -m tests.support.dataset_build tests/fixtures/football` sinh ra (chạy trong `backend/`). Kiểm tra và xem khoảng trống:
+`dataset.json` liệt kê từng mục đánh giá theo `dataset.schema.json` (hợp đồng `arty.evaluation_dataset`, `schema_version` 2; bản 1 không còn đọc được). Cả hai file do bộ sinh ghi ra, không sửa tay:
 
 ```bash
 cd backend
+uv run python -m tests.support.dataset_build ../tests/fixtures/football
 uv run python -m app.tools.dataset check ../tests/fixtures/football/dataset.json
-uv run python -m app.tools.dataset evaluate ../tests/fixtures/football/dataset.json --predictions <thư mục PoseMotionResult>
 ```
 
 ## Loại đáp án
 
-| `status` | Nghĩa | Được chấm |
-|---|---|---|
-| `synthetic` | Góc và mốc lấy từ công thức của bộ sinh khung xương, không qua engine hay model | Có, nhưng không phải độ chính xác trên video |
-| `human` | Người gán nhãn theo quy trình dưới đây | Có |
-| `coach_reviewed` | Nhãn người, HLV đã duyệt | Có |
-| `model_prediction` | Kết quả của một model (kể cả bản Python tham chiếu) | Không: không bao giờ là đáp án |
-| `unlabeled` | Chưa gán | Không |
-| `disputed` | Hai người gán không thống nhất | Giữ lại, không chấm |
+| `status` | Nghĩa | `method` | Chỉ trên | Được chấm |
+|---|---|---|---|---|
+| `synthetic` | Góc và mốc lấy từ công thức của bộ sinh khung xương, không qua engine hay model | `generator_formula` | `pose_document` | Có, nhưng không phải độ chính xác trên video |
+| `human` | Người gán nhãn theo quy trình dưới đây | `manual_points`, `manual_times` | `video` | Có |
+| `coach_reviewed` | Nhãn người, HLV đã duyệt | `manual_points`, `manual_times` | `video` | Có |
+| `model_prediction` | Kết quả của một model (kể cả bản Python tham chiếu) | `model`, `ai_generated` | `video` | Không: không bao giờ là đáp án, không có `reference` |
+| `unlabeled` | Chưa gán | `null` | `video` | Không |
+| `disputed` | Hai người gán không thống nhất | bất kỳ, trừ `generator_formula` | `video` | Giữ lại, không chấm |
 
-Không có mục được chấm thì chỉ số là `NOT EVALUATED`, không phải 0.
+Validator từ chối tổ hợp khác bảng này và bộ chấm kiểm tra lại lần nữa. Công cụ không phát hiện được người khai `manual_points` cho số chép từ model; quy trình gán nhãn phải ngăn việc đó.
 
-## Hiện có (24/12/2026)
+## Quy tắc của một mục
 
-13 mục tổng hợp và 5 clip có giấy phép (chưa gán nhãn), trong đó 2 clip bóng đá (cảnh sút của Army All-Star Soccer Tour, phạm vi công cộng) và 3 bản của cú punt bóng bầu dục Úc (CC BY 2.5 AU, chỉ dùng số). **Chưa có nhãn người hay HLV nào**, nên chưa đo được độ chính xác trên video. Thiếu: ánh sáng yếu, nhòe chuyển động, góc chéo trước/sau đã gán nhãn, sút bằng cả hai chân, nhiều cú sút trong một video.
+- `media` cho biết `sha256` là checksum của cái gì: file video, hoặc tài liệu pose (`pose_checksum`, số thực làm tròn 6 chữ số).
+- `shot_group` là một động tác đã quay. Bản cắt, nén lại, lật gương, xoay, làm chậm hay lặp của cùng động tác có cùng nhóm. Một nhóm không được nằm ở cả `tuning` và `holdout` (`split`); chưa chia thì ghi `unassigned`.
+- `width` và `height` là cỡ ảnh đã xoay đứng. Tọa độ `display_normalized`; mọi thời điểm tính bằng ms từ khung đầu (`first_frame`); `duration_ms` là thời điểm của khung cuối.
+- `annotation.subject` ghi mục và checksum mà nhãn được gán trên đó; phải trùng với mục chứa nhãn, `coordinate_space` và `time_origin` cũng vậy.
+- `phases`: `null` là chưa gán. `scope: "complete"` là đã xem cả bốn pha; `intervals` rỗng nghĩa là xác nhận không có cú sút. `scope: "partial"` phải ghi `labelled_phase_ids`; pha có tên ở đó mà không có khoảng nghĩa là xác nhận không có.
+- Các khoảng theo thứ tự `approach`, `preparation`, `swing`, `follow_through`, không trùng, không chồng nhau. Một đầu chưa gán thì để `null`, không đoán. Video có nhiều cú sút: để `phases: null` và ghi lý do trong `limits`.
+- `contact_ms` đi cùng độ bất định và không được trước lúc bắt đầu `swing`. `kicking_side` là `left`, `right` hoặc `null`.
+- Góc chỉ dùng mã chỉ số của engine, trong khoảng của chỉ số đó (0 đến 180°; `trunk_lean_image_plane` từ -180 đến 180°), mỗi chỉ số một nhãn tại một thời điểm.
+
+## Chấm một thư mục dự đoán
+
+Thư mục dự đoán chỉ chứa `predictions.json` (`arty.prediction_set` v1) và các file kết quả được liệt kê trong đó. Dự đoán gắn với mục bằng checksum của file đầu vào, không bằng tên file:
+
+```json
+{
+  "schema_name": "arty.prediction_set",
+  "schema_version": 1,
+  "entries": [
+    {
+      "fixture_id": "lic-punt",
+      "input_sha256": "<SHA-256 của file video đã đọc>",
+      "result_file": "lic-punt.json",
+      "result_sha256": "<SHA-256 của file kết quả>",
+      "clip_id": "single"
+    }
+  ]
+}
+```
+
+`pose_spike` tự ghi mục này (chạy trong `backend/`, cần extra `worker` và ngắt mạng); `--timings` và `--overlay` phải trỏ ra ngoài thư mục dự đoán:
+
+```bash
+uv run python -m app.tools.pose_spike --single real_punt.mp4 --i-have-rights --variant full --models <thư mục model> --out predictions/lic-punt.json --prediction single=lic-punt
+uv run python -m app.tools.dataset evaluate ../tests/fixtures/football/dataset.json --predictions predictions
+```
+
+Hai dự đoán cho một mục, thiếu file, thừa file, sai checksum, hoặc khác cỡ ảnh, góc xoay, thời lượng (quá một khoảng khung ở cuối clip) hay loại nguồn đều là lỗi, mã thoát 2.
+
+Nhãn góc thuộc về một khung: chỉ khớp với khung đã phân tích cách tối đa 1 ms (làm tròn). Không có khung như vậy thì đếm riêng là `without_frame`, không lấy khung gần nhất.
+
+## Hiện có (25/12/2026)
+
+13 mục tổng hợp và 5 clip có giấy phép (chưa gán nhãn), trong đó 2 clip bóng đá (cảnh sút của Army All-Star Soccer Tour, phạm vi công cộng) và 3 bản của cú punt bóng bầu dục Úc (CC BY 2.5 AU, chỉ dùng số). **Chưa có nhãn người hay HLV nào**, nên chưa đo được độ chính xác trên video. Các mục video chỉ là 3 động tác khác nhau (3 bản punt là một nhóm); 13 mục tổng hợp là 4 nhóm. Thiếu: ánh sáng yếu, nhòe chuyển động, góc chéo trước/sau đã gán nhãn, sút bằng cả hai chân, nhiều cú sút trong một video.
 
 ## Nguồn được phép
 
@@ -37,11 +79,19 @@ Video không commit vào Git; chỉ manifest, checksum và số.
 ## Quy trình gán nhãn (đề xuất, chờ Owner/HLV duyệt)
 
 1. Tính SHA-256, ghi độ phân giải, fps hoặc khung không đều, góc xoay, góc máy (`side`, `front_diagonal`, `rear_diagonal`…), chân thuận, điều kiện (`good_light`, `occlusion`…).
-2. Người A và người B gán độc lập, theo thời gian của khung (ms kể từ khung đầu): bắt đầu chạy đà, bắt đầu gập gối, gập gối sâu nhất, chạm bóng (khung chân chạm bóng đầu tiên), hết đà. Độ bất định tối thiểu một khoảng khung.
+2. Người A và người B gán độc lập, theo thời gian của khung (ms kể từ khung đầu): bắt đầu chạy đà, bắt đầu gập gối, gập gối sâu nhất, chạm bóng (khung chân chạm bóng đầu tiên), hết đà. Ghi `method` (`manual_points` khi có đánh dấu điểm khớp, `manual_times` khi chỉ gán thời điểm) và `subject`. Độ bất định tối thiểu một khoảng khung.
 3. Góc 2D trong mặt phẳng ảnh tại các mốc: gối, hông, khuỷu hai bên, nghiêng thân; đo bằng công cụ đánh dấu điểm khớp, ghi độ bất định. Không chép số từ model.
 4. Lệch quá độ bất định → `disputed`; thống nhất được → `human`. HLV duyệt mốc pha và quy tắc → `coach_reviewed`, tăng `version`.
 5. Ghi `annotator` bằng vai trò (`annotator-a`, `coach-1`), không ghi tên người.
 
 ## Chỉ số
 
-Sai số góc (MAE, trung vị, p95, lớn nhất), sai số mốc pha (ms), pha bỏ lỡ hoặc bịa ra, coverage, tỷ lệ đo được và `unknown`, false accept (giá trị sai quá 10° vẫn đưa ra), false reject (có đáp án mà trả `unknown`), chia theo từng điều kiện. Ngưỡng đạt do HLV đặt trước khi đo; chưa có ngưỡng nào.
+Báo cáo tách ba phần `synthetic`, `human`, `coach`, không bao giờ gộp. Phần không có gì để chấm là `NOT EVALUATED` kèm lý do, không phải 0. Mục bị loại được liệt kê với lý do ở `excluded`. Mỗi tỷ lệ có tử số và mẫu số; mẫu số bằng 0 thì tỷ lệ là `null`.
+
+- Sai số góc (độ): MAE, trung vị, p95, lớn nhất trên mọi phép đo, và cùng các số đó trên trung bình của từng clip, kèm số clip và số `shot_group`. Dưới 20 nhóm thì có ghi chú: các số chỉ mô tả những clip này.
+- `false_acceptance`: giá trị đưa ra nhưng sai quá mức lớn hơn giữa 10° và độ bất định của nhãn. `false_rejection`: trả `unknown` tại khung có nhãn.
+- Pha: sai số mốc (ms), pha bỏ lỡ, pha không nên có. Pha không nên có chỉ xét khi nhãn đầy đủ hoặc pha có trong `labelled_phase_ids`; còn lại là `not judged`.
+- Chân sút: đúng, sai, `unknown`. Chân do người dùng khai (`given_by_user`), lần chạm bóng và mốc pha do người dùng đánh dấu là dữ liệu vào, không được chấm.
+- Coverage, tỷ lệ đo được và `unknown`; tất cả chia thêm theo điều kiện và theo `split`.
+
+Ngưỡng đạt do HLV đặt trước khi đo; chưa có ngưỡng nào.

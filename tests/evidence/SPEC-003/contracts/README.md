@@ -49,6 +49,20 @@ Schema JSON v1 không đổi. Bộ đọc Python (`pose/domain.py`) và Dart (`p
 | `contact_mark_outside_clip` | mốc ngoài `[0, duration_ms]` của chính clip đó |
 | `motion_clip_mismatch` | trong tài liệu kết quả, `motion` không thuộc `pose` bên cạnh: `motion.clip_id` hoặc `clip_id` của một `observation` hay `phase` khác `pose.clip_id`, hoặc một `series` không có đúng một giá trị cho mỗi frame |
 
+**Phần `motion` của tài liệu kết quả** (P14-02; Python đọc, Dart chỉ ghi). Bộ đọc từ chối điều engine không bao giờ viết ra; nó không lặp lại ngưỡng của engine:
+
+| Mã | Từ chối khi |
+|---|---|
+| `unknown_metric` | mã chỉ số hoặc phương pháp không phải của engine |
+| `value_out_of_range` | góc ngoài khoảng của chỉ số (0–180°, riêng `trunk_lean_image_plane` −180–180°) |
+| `coverage_mismatch` | tử số ngoài `[0, mẫu số]`, hoặc tỷ lệ không khớp hai số đếm |
+| `observation_inconsistent` | `measured` mà không có giá trị hay khung dùng được; `unknown` mà có giá trị hoặc thiếu lý do |
+| `observation_duplicate`, `series_duplicate` | một khóa (pha, chỉ số, thống kê) hoặc một chỉ số xuất hiện hai lần |
+| `observation_scope` | thời gian của phép đo không phải của clip, của pha hoặc của mốc chạm bóng |
+| `phase_inconsistent`, `phases_incomplete`, `phases_overlap` | pha không khớp trạng thái của nó; thiếu, lặp hoặc sai thứ tự; chồng nhau |
+| `contact_inconsistent` | `unknown` mà có thời điểm, hoặc `user_marked` mà không có |
+| `side_inconsistent` | chân sút, nguồn và lý do mâu thuẫn nhau |
+
 Mọi lỗi của phiên được báo trước khi phân tích clip đầu tiên. Python chưa giải mã lúc đó nên so mốc với `duration_ms` của manifest, rồi so lại với thời lượng đo được của chính clip; lỗi ở lần hai cũng không công bố gì. Mốc chạm bóng chỉ áp cho clip có ID đó; chân thuận chỉ áp cho clip cá nhân; clip đơn vẫn phân tích riêng được. Python đọc phiên từ manifest nên ID sai hoặc trùng ở đó mang mã `manifest_invalid` của bước đọc manifest.
 
 Ca dùng chung cho hai ngôn ngữ: [`pose_input_cases.v1.json`](../../../contract/pose_input_cases.v1.json).

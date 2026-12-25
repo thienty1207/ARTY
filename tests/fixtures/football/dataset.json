@@ -1,9 +1,13 @@
 {
  "schema_name": "arty.evaluation_dataset",
- "schema_version": 1,
+ "schema_version": 2,
  "items": [
   {
    "fixture_id": "syn-kick-30fps",
+   "media": "pose_document",
+   "sha256": "e16ddb8940ba086068c15eb3505393bbc9ea2f321fdb605cac6c74ebdd18601f",
+   "shot_group": "syn-kick",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -15,9 +19,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "e16ddb8940ba086068c15eb3505393bbc9ea2f321fdb605cac6c74ebdd18601f",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 29.851,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -29,35 +34,46 @@
    "conditions": [],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-kick-30fps",
+     "sha256": "e16ddb8940ba086068c15eb3505393bbc9ea2f321fdb605cac6c74ebdd18601f"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [
-      {
-       "phase_id": "approach",
-       "start_ms": 0,
-       "end_ms": 1050,
-       "uncertainty_ms": 100
-      },
-      {
-       "phase_id": "preparation",
-       "start_ms": 1050,
-       "end_ms": 1400,
-       "uncertainty_ms": 33
-      },
-      {
-       "phase_id": "swing",
-       "start_ms": 1400,
-       "end_ms": 1600,
-       "uncertainty_ms": 33
-      },
-      {
-       "phase_id": "follow_through",
-       "start_ms": 1600,
-       "end_ms": null,
-       "uncertainty_ms": 33
-      }
-     ],
+     "phases": {
+      "scope": "complete",
+      "labelled_phase_ids": null,
+      "intervals": [
+       {
+        "phase_id": "approach",
+        "start_ms": 0,
+        "end_ms": 1050,
+        "uncertainty_ms": 100
+       },
+       {
+        "phase_id": "preparation",
+        "start_ms": 1050,
+        "end_ms": 1400,
+        "uncertainty_ms": 33
+       },
+       {
+        "phase_id": "swing",
+        "start_ms": 1400,
+        "end_ms": 1600,
+        "uncertainty_ms": 33
+       },
+       {
+        "phase_id": "follow_through",
+        "start_ms": 1600,
+        "end_ms": null,
+        "uncertainty_ms": 33
+       }
+      ]
+     },
      "angles": [
       {
        "metric_id": "left_knee_angle",
@@ -607,13 +623,18 @@
       }
      ],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": "right"
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
   },
   {
    "fixture_id": "syn-kick-24fps",
+   "media": "pose_document",
+   "sha256": "538903731a4b912b192aff5bfc435c36035ed4c18a70885296219cb52dacea21",
+   "shot_group": "syn-kick",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -625,9 +646,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "538903731a4b912b192aff5bfc435c36035ed4c18a70885296219cb52dacea21",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 24.096,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -639,35 +661,46 @@
    "conditions": [],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-kick-24fps",
+     "sha256": "538903731a4b912b192aff5bfc435c36035ed4c18a70885296219cb52dacea21"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [
-      {
-       "phase_id": "approach",
-       "start_ms": 0,
-       "end_ms": 1050,
-       "uncertainty_ms": 100
-      },
-      {
-       "phase_id": "preparation",
-       "start_ms": 1050,
-       "end_ms": 1400,
-       "uncertainty_ms": 42
-      },
-      {
-       "phase_id": "swing",
-       "start_ms": 1400,
-       "end_ms": 1600,
-       "uncertainty_ms": 42
-      },
-      {
-       "phase_id": "follow_through",
-       "start_ms": 1600,
-       "end_ms": null,
-       "uncertainty_ms": 42
-      }
-     ],
+     "phases": {
+      "scope": "complete",
+      "labelled_phase_ids": null,
+      "intervals": [
+       {
+        "phase_id": "approach",
+        "start_ms": 0,
+        "end_ms": 1050,
+        "uncertainty_ms": 100
+       },
+       {
+        "phase_id": "preparation",
+        "start_ms": 1050,
+        "end_ms": 1400,
+        "uncertainty_ms": 42
+       },
+       {
+        "phase_id": "swing",
+        "start_ms": 1400,
+        "end_ms": 1600,
+        "uncertainty_ms": 42
+       },
+       {
+        "phase_id": "follow_through",
+        "start_ms": 1600,
+        "end_ms": null,
+        "uncertainty_ms": 42
+       }
+      ]
+     },
      "angles": [
       {
        "metric_id": "left_knee_angle",
@@ -1217,13 +1250,18 @@
       }
      ],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": "right"
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
   },
   {
    "fixture_id": "syn-kick-25fps",
+   "media": "pose_document",
+   "sha256": "d92090c9061341e80afe9288f26d8e4a4d904cf1a5624233e66e028ef09d7987",
+   "shot_group": "syn-kick",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -1235,9 +1273,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "d92090c9061341e80afe9288f26d8e4a4d904cf1a5624233e66e028ef09d7987",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 25.0,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -1249,35 +1288,46 @@
    "conditions": [],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-kick-25fps",
+     "sha256": "d92090c9061341e80afe9288f26d8e4a4d904cf1a5624233e66e028ef09d7987"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [
-      {
-       "phase_id": "approach",
-       "start_ms": 0,
-       "end_ms": 1050,
-       "uncertainty_ms": 100
-      },
-      {
-       "phase_id": "preparation",
-       "start_ms": 1050,
-       "end_ms": 1400,
-       "uncertainty_ms": 40
-      },
-      {
-       "phase_id": "swing",
-       "start_ms": 1400,
-       "end_ms": 1600,
-       "uncertainty_ms": 40
-      },
-      {
-       "phase_id": "follow_through",
-       "start_ms": 1600,
-       "end_ms": null,
-       "uncertainty_ms": 40
-      }
-     ],
+     "phases": {
+      "scope": "complete",
+      "labelled_phase_ids": null,
+      "intervals": [
+       {
+        "phase_id": "approach",
+        "start_ms": 0,
+        "end_ms": 1050,
+        "uncertainty_ms": 100
+       },
+       {
+        "phase_id": "preparation",
+        "start_ms": 1050,
+        "end_ms": 1400,
+        "uncertainty_ms": 40
+       },
+       {
+        "phase_id": "swing",
+        "start_ms": 1400,
+        "end_ms": 1600,
+        "uncertainty_ms": 40
+       },
+       {
+        "phase_id": "follow_through",
+        "start_ms": 1600,
+        "end_ms": null,
+        "uncertainty_ms": 40
+       }
+      ]
+     },
      "angles": [
       {
        "metric_id": "left_knee_angle",
@@ -1827,13 +1877,18 @@
       }
      ],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": "right"
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
   },
   {
    "fixture_id": "syn-kick-60fps",
+   "media": "pose_document",
+   "sha256": "2b88c477f31758155dff8a9577a85b3dbb31124bf6bd68dbf0eec571d8eb5e9e",
+   "shot_group": "syn-kick",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -1845,9 +1900,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "2b88c477f31758155dff8a9577a85b3dbb31124bf6bd68dbf0eec571d8eb5e9e",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 60.606,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -1859,35 +1915,46 @@
    "conditions": [],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-kick-60fps",
+     "sha256": "2b88c477f31758155dff8a9577a85b3dbb31124bf6bd68dbf0eec571d8eb5e9e"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [
-      {
-       "phase_id": "approach",
-       "start_ms": 0,
-       "end_ms": 1050,
-       "uncertainty_ms": 100
-      },
-      {
-       "phase_id": "preparation",
-       "start_ms": 1050,
-       "end_ms": 1400,
-       "uncertainty_ms": 17
-      },
-      {
-       "phase_id": "swing",
-       "start_ms": 1400,
-       "end_ms": 1600,
-       "uncertainty_ms": 17
-      },
-      {
-       "phase_id": "follow_through",
-       "start_ms": 1600,
-       "end_ms": null,
-       "uncertainty_ms": 17
-      }
-     ],
+     "phases": {
+      "scope": "complete",
+      "labelled_phase_ids": null,
+      "intervals": [
+       {
+        "phase_id": "approach",
+        "start_ms": 0,
+        "end_ms": 1050,
+        "uncertainty_ms": 100
+       },
+       {
+        "phase_id": "preparation",
+        "start_ms": 1050,
+        "end_ms": 1400,
+        "uncertainty_ms": 17
+       },
+       {
+        "phase_id": "swing",
+        "start_ms": 1400,
+        "end_ms": 1600,
+        "uncertainty_ms": 17
+       },
+       {
+        "phase_id": "follow_through",
+        "start_ms": 1600,
+        "end_ms": null,
+        "uncertainty_ms": 17
+       }
+      ]
+     },
      "angles": [
       {
        "metric_id": "left_knee_angle",
@@ -2437,13 +2504,18 @@
       }
      ],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": "right"
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
   },
   {
    "fixture_id": "syn-kick-vfr",
+   "media": "pose_document",
+   "sha256": "0423c6e67972eaa9226af8041b85d575f334a5e28e226c0672366fb98da972ed",
+   "shot_group": "syn-kick",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -2455,9 +2527,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "0423c6e67972eaa9226af8041b85d575f334a5e28e226c0672366fb98da972ed",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": null,
    "timing": "variable",
    "rotation_degrees": 0,
@@ -2471,35 +2544,46 @@
    ],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-kick-vfr",
+     "sha256": "0423c6e67972eaa9226af8041b85d575f334a5e28e226c0672366fb98da972ed"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [
-      {
-       "phase_id": "approach",
-       "start_ms": 0,
-       "end_ms": 1050,
-       "uncertainty_ms": 100
-      },
-      {
-       "phase_id": "preparation",
-       "start_ms": 1050,
-       "end_ms": 1400,
-       "uncertainty_ms": 50
-      },
-      {
-       "phase_id": "swing",
-       "start_ms": 1400,
-       "end_ms": 1600,
-       "uncertainty_ms": 50
-      },
-      {
-       "phase_id": "follow_through",
-       "start_ms": 1600,
-       "end_ms": null,
-       "uncertainty_ms": 50
-      }
-     ],
+     "phases": {
+      "scope": "complete",
+      "labelled_phase_ids": null,
+      "intervals": [
+       {
+        "phase_id": "approach",
+        "start_ms": 0,
+        "end_ms": 1050,
+        "uncertainty_ms": 100
+       },
+       {
+        "phase_id": "preparation",
+        "start_ms": 1050,
+        "end_ms": 1400,
+        "uncertainty_ms": 50
+       },
+       {
+        "phase_id": "swing",
+        "start_ms": 1400,
+        "end_ms": 1600,
+        "uncertainty_ms": 50
+       },
+       {
+        "phase_id": "follow_through",
+        "start_ms": 1600,
+        "end_ms": null,
+        "uncertainty_ms": 50
+       }
+      ]
+     },
      "angles": [
       {
        "metric_id": "left_knee_angle",
@@ -3049,13 +3133,18 @@
       }
      ],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": "right"
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
   },
   {
    "fixture_id": "syn-kick-left",
+   "media": "pose_document",
+   "sha256": "9b6cc8edf2215a2fb973684841f3d86c9dbc541487848edfdd5ff495b523ef89",
+   "shot_group": "syn-kick",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -3067,9 +3156,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "9b6cc8edf2215a2fb973684841f3d86c9dbc541487848edfdd5ff495b523ef89",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 29.851,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -3081,35 +3171,46 @@
    "conditions": [],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-kick-left",
+     "sha256": "9b6cc8edf2215a2fb973684841f3d86c9dbc541487848edfdd5ff495b523ef89"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [
-      {
-       "phase_id": "approach",
-       "start_ms": 0,
-       "end_ms": 1050,
-       "uncertainty_ms": 100
-      },
-      {
-       "phase_id": "preparation",
-       "start_ms": 1050,
-       "end_ms": 1400,
-       "uncertainty_ms": 33
-      },
-      {
-       "phase_id": "swing",
-       "start_ms": 1400,
-       "end_ms": 1600,
-       "uncertainty_ms": 33
-      },
-      {
-       "phase_id": "follow_through",
-       "start_ms": 1600,
-       "end_ms": null,
-       "uncertainty_ms": 33
-      }
-     ],
+     "phases": {
+      "scope": "complete",
+      "labelled_phase_ids": null,
+      "intervals": [
+       {
+        "phase_id": "approach",
+        "start_ms": 0,
+        "end_ms": 1050,
+        "uncertainty_ms": 100
+       },
+       {
+        "phase_id": "preparation",
+        "start_ms": 1050,
+        "end_ms": 1400,
+        "uncertainty_ms": 33
+       },
+       {
+        "phase_id": "swing",
+        "start_ms": 1400,
+        "end_ms": 1600,
+        "uncertainty_ms": 33
+       },
+       {
+        "phase_id": "follow_through",
+        "start_ms": 1600,
+        "end_ms": null,
+        "uncertainty_ms": 33
+       }
+      ]
+     },
      "angles": [
       {
        "metric_id": "left_knee_angle",
@@ -3659,13 +3760,18 @@
       }
      ],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": "left"
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
   },
   {
    "fixture_id": "syn-kick-arm-occluded",
+   "media": "pose_document",
+   "sha256": "8f5b51de6572261d0931f3d108162b964f6b2b91f8eee6549a6e00a914ee4ed0",
+   "shot_group": "syn-kick",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -3677,9 +3783,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "8f5b51de6572261d0931f3d108162b964f6b2b91f8eee6549a6e00a914ee4ed0",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 29.851,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -3693,35 +3800,46 @@
    ],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-kick-arm-occluded",
+     "sha256": "8f5b51de6572261d0931f3d108162b964f6b2b91f8eee6549a6e00a914ee4ed0"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [
-      {
-       "phase_id": "approach",
-       "start_ms": 0,
-       "end_ms": 1050,
-       "uncertainty_ms": 100
-      },
-      {
-       "phase_id": "preparation",
-       "start_ms": 1050,
-       "end_ms": 1400,
-       "uncertainty_ms": 33
-      },
-      {
-       "phase_id": "swing",
-       "start_ms": 1400,
-       "end_ms": 1600,
-       "uncertainty_ms": 33
-      },
-      {
-       "phase_id": "follow_through",
-       "start_ms": 1600,
-       "end_ms": null,
-       "uncertainty_ms": 33
-      }
-     ],
+     "phases": {
+      "scope": "complete",
+      "labelled_phase_ids": null,
+      "intervals": [
+       {
+        "phase_id": "approach",
+        "start_ms": 0,
+        "end_ms": 1050,
+        "uncertainty_ms": 100
+       },
+       {
+        "phase_id": "preparation",
+        "start_ms": 1050,
+        "end_ms": 1400,
+        "uncertainty_ms": 33
+       },
+       {
+        "phase_id": "swing",
+        "start_ms": 1400,
+        "end_ms": 1600,
+        "uncertainty_ms": 33
+       },
+       {
+        "phase_id": "follow_through",
+        "start_ms": 1600,
+        "end_ms": null,
+        "uncertainty_ms": 33
+       }
+      ]
+     },
      "angles": [
       {
        "metric_id": "left_knee_angle",
@@ -4271,13 +4389,18 @@
       }
      ],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": "right"
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
   },
   {
    "fixture_id": "syn-kick-second-person",
+   "media": "pose_document",
+   "sha256": "b355e25f6024c31d003c205cb6ef561d21b81bfd261e927fc2e6a4c27a77b781",
+   "shot_group": "syn-kick",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -4289,9 +4412,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "b355e25f6024c31d003c205cb6ef561d21b81bfd261e927fc2e6a4c27a77b781",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 29.851,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -4305,35 +4429,46 @@
    ],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-kick-second-person",
+     "sha256": "b355e25f6024c31d003c205cb6ef561d21b81bfd261e927fc2e6a4c27a77b781"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [
-      {
-       "phase_id": "approach",
-       "start_ms": 0,
-       "end_ms": 1050,
-       "uncertainty_ms": 100
-      },
-      {
-       "phase_id": "preparation",
-       "start_ms": 1050,
-       "end_ms": 1400,
-       "uncertainty_ms": 33
-      },
-      {
-       "phase_id": "swing",
-       "start_ms": 1400,
-       "end_ms": 1600,
-       "uncertainty_ms": 33
-      },
-      {
-       "phase_id": "follow_through",
-       "start_ms": 1600,
-       "end_ms": null,
-       "uncertainty_ms": 33
-      }
-     ],
+     "phases": {
+      "scope": "complete",
+      "labelled_phase_ids": null,
+      "intervals": [
+       {
+        "phase_id": "approach",
+        "start_ms": 0,
+        "end_ms": 1050,
+        "uncertainty_ms": 100
+       },
+       {
+        "phase_id": "preparation",
+        "start_ms": 1050,
+        "end_ms": 1400,
+        "uncertainty_ms": 33
+       },
+       {
+        "phase_id": "swing",
+        "start_ms": 1400,
+        "end_ms": 1600,
+        "uncertainty_ms": 33
+       },
+       {
+        "phase_id": "follow_through",
+        "start_ms": 1600,
+        "end_ms": null,
+        "uncertainty_ms": 33
+       }
+      ]
+     },
      "angles": [
       {
        "metric_id": "left_knee_angle",
@@ -4883,13 +5018,18 @@
       }
      ],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": "right"
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
   },
   {
    "fixture_id": "syn-kick-out-of-frame",
+   "media": "pose_document",
+   "sha256": "00ef7ae5c62c372ca6bb9875ce18985c686df26f1908cf5b5d29b7976b01b3d4",
+   "shot_group": "syn-kick",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -4901,9 +5041,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "00ef7ae5c62c372ca6bb9875ce18985c686df26f1908cf5b5d29b7976b01b3d4",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 29.851,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -4917,35 +5058,46 @@
    ],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-kick-out-of-frame",
+     "sha256": "00ef7ae5c62c372ca6bb9875ce18985c686df26f1908cf5b5d29b7976b01b3d4"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [
-      {
-       "phase_id": "approach",
-       "start_ms": 0,
-       "end_ms": 1050,
-       "uncertainty_ms": 100
-      },
-      {
-       "phase_id": "preparation",
-       "start_ms": 1050,
-       "end_ms": 1400,
-       "uncertainty_ms": 33
-      },
-      {
-       "phase_id": "swing",
-       "start_ms": 1400,
-       "end_ms": 1600,
-       "uncertainty_ms": 33
-      },
-      {
-       "phase_id": "follow_through",
-       "start_ms": 1600,
-       "end_ms": null,
-       "uncertainty_ms": 33
-      }
-     ],
+     "phases": {
+      "scope": "complete",
+      "labelled_phase_ids": null,
+      "intervals": [
+       {
+        "phase_id": "approach",
+        "start_ms": 0,
+        "end_ms": 1050,
+        "uncertainty_ms": 100
+       },
+       {
+        "phase_id": "preparation",
+        "start_ms": 1050,
+        "end_ms": 1400,
+        "uncertainty_ms": 33
+       },
+       {
+        "phase_id": "swing",
+        "start_ms": 1400,
+        "end_ms": 1600,
+        "uncertainty_ms": 33
+       },
+       {
+        "phase_id": "follow_through",
+        "start_ms": 1600,
+        "end_ms": null,
+        "uncertainty_ms": 33
+       }
+      ]
+     },
      "angles": [
       {
        "metric_id": "left_knee_angle",
@@ -5495,13 +5647,18 @@
       }
      ],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": "right"
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
   },
   {
    "fixture_id": "syn-nobody",
+   "media": "pose_document",
+   "sha256": "af27696090209d3bffdcfc77869a3cb4ffad0436005be2b01c1c6fb70dbe4470",
+   "shot_group": "syn-nobody",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -5513,9 +5670,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "af27696090209d3bffdcfc77869a3cb4ffad0436005be2b01c1c6fb70dbe4470",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 29.851,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -5529,19 +5687,35 @@
    ],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-nobody",
+     "sha256": "af27696090209d3bffdcfc77869a3cb4ffad0436005be2b01c1c6fb70dbe4470"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [],
+     "phases": {
+      "scope": "complete",
+      "labelled_phase_ids": null,
+      "intervals": []
+     },
      "angles": [],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": null
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
   },
   {
    "fixture_id": "syn-two-kicks",
+   "media": "pose_document",
+   "sha256": "8766eeadbd4da80ec657ff44d86f2f6a13e1f08bee5e30d006a60a277466619e",
+   "shot_group": "syn-kick",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -5553,9 +5727,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "8766eeadbd4da80ec657ff44d86f2f6a13e1f08bee5e30d006a60a277466619e",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 29.851,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -5569,10 +5744,17 @@
    ],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-two-kicks",
+     "sha256": "8766eeadbd4da80ec657ff44d86f2f6a13e1f08bee5e30d006a60a277466619e"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [],
+     "phases": null,
      "angles": [
       {
        "metric_id": "left_knee_angle",
@@ -6458,13 +6640,18 @@
       }
      ],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": "right"
     }
    },
-   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
+   "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model. Two shots, so the phases are not labelled."
   },
   {
    "fixture_id": "syn-walking",
+   "media": "pose_document",
+   "sha256": "f453b4cf937748369ffaf8add31211bb806b8a004a1292c3ccb44e16349d3d10",
+   "shot_group": "syn-walking",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -6476,9 +6663,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "f453b4cf937748369ffaf8add31211bb806b8a004a1292c3ccb44e16349d3d10",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 29.851,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -6492,10 +6680,21 @@
    ],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-walking",
+     "sha256": "f453b4cf937748369ffaf8add31211bb806b8a004a1292c3ccb44e16349d3d10"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [],
+     "phases": {
+      "scope": "complete",
+      "labelled_phase_ids": null,
+      "intervals": []
+     },
      "angles": [
       {
        "metric_id": "left_knee_angle",
@@ -7045,13 +7244,18 @@
       }
      ],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": null
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
   },
   {
    "fixture_id": "syn-standing",
+   "media": "pose_document",
+   "sha256": "279c738edad49a1da49ef32df4a42bcd1458ea45b2eb8eb573640e64a08783c1",
+   "shot_group": "syn-standing",
+   "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
     "description": "tests/support/pose_synthetic.py",
@@ -7063,9 +7267,10 @@
     "url": null,
     "redistribution": "allowed"
    },
-   "sha256": "279c738edad49a1da49ef32df4a42bcd1458ea45b2eb8eb573640e64a08783c1",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 29.851,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -7079,10 +7284,21 @@
    ],
    "annotation": {
     "status": "synthetic",
+    "method": "generator_formula",
     "annotator": "generator",
     "version": "1",
+    "subject": {
+     "fixture_id": "syn-standing",
+     "sha256": "279c738edad49a1da49ef32df4a42bcd1458ea45b2eb8eb573640e64a08783c1"
+    },
+    "coordinate_space": "display_normalized",
+    "time_origin": "first_frame",
     "reference": {
-     "phases": [],
+     "phases": {
+      "scope": "complete",
+      "labelled_phase_ids": null,
+      "intervals": []
+     },
      "angles": [
       {
        "metric_id": "left_knee_angle",
@@ -7632,13 +7848,18 @@
       }
      ],
      "contact_ms": null,
-     "contact_uncertainty_ms": null
+     "contact_uncertainty_ms": null,
+     "kicking_side": null
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
   },
   {
    "fixture_id": "lic-punt",
+   "media": "video",
+   "sha256": "388800a88eaa5c8de31d2d94f53b0ebacf70ba206b27f5fff5c3e7dd0511965b",
+   "shot_group": "punt",
+   "split": "unassigned",
    "source": {
     "type": "licensed_download",
     "description": "Punt aussie rules GFC Gnangarra.ogv (real_punt.mp4, cut by cut_clip)",
@@ -7650,9 +7871,10 @@
     "url": "https://creativecommons.org/licenses/by/2.5/au/deed.en",
     "redistribution": "numbers_only"
    },
-   "sha256": "388800a88eaa5c8de31d2d94f53b0ebacf70ba206b27f5fff5c3e7dd0511965b",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 30.0,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -7667,14 +7889,22 @@
    ],
    "annotation": {
     "status": "unlabeled",
+    "method": null,
     "annotator": null,
     "version": null,
+    "subject": null,
+    "coordinate_space": null,
+    "time_origin": null,
     "reference": null
    },
    "limits": "No human annotation yet; model outputs on it are never ground truth."
   },
   {
    "fixture_id": "lic-punt-vfr",
+   "media": "video",
+   "sha256": "5cd625ce98180a8e6d7c017f08b31579aca02663dc34db5f77159b08a514faad",
+   "shot_group": "punt",
+   "split": "unassigned",
    "source": {
     "type": "licensed_download",
     "description": "Punt aussie rules GFC Gnangarra.ogv (real_punt_vfr.mp4, cut by cut_clip)",
@@ -7686,9 +7916,10 @@
     "url": "https://creativecommons.org/licenses/by/2.5/au/deed.en",
     "redistribution": "numbers_only"
    },
-   "sha256": "5cd625ce98180a8e6d7c017f08b31579aca02663dc34db5f77159b08a514faad",
    "width": 1280,
    "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": null,
    "timing": "variable",
    "rotation_degrees": 0,
@@ -7704,14 +7935,22 @@
    ],
    "annotation": {
     "status": "unlabeled",
+    "method": null,
     "annotator": null,
     "version": null,
+    "subject": null,
+    "coordinate_space": null,
+    "time_origin": null,
     "reference": null
    },
    "limits": "No human annotation yet; model outputs on it are never ground truth."
   },
   {
    "fixture_id": "lic-punt-rotated",
+   "media": "video",
+   "sha256": "954877fcd0848267ea617780f700011f86799484cba46de137ed6635d0edc5c8",
+   "shot_group": "punt",
+   "split": "unassigned",
    "source": {
     "type": "licensed_download",
     "description": "Punt aussie rules GFC Gnangarra.ogv (real_punt_rotated.mp4, cut by cut_clip)",
@@ -7723,9 +7962,10 @@
     "url": "https://creativecommons.org/licenses/by/2.5/au/deed.en",
     "redistribution": "numbers_only"
    },
-   "sha256": "954877fcd0848267ea617780f700011f86799484cba46de137ed6635d0edc5c8",
-   "width": 720,
-   "height": 1280,
+   "width": 1280,
+   "height": 720,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 30.0,
    "timing": "constant",
    "rotation_degrees": 90,
@@ -7741,14 +7981,22 @@
    ],
    "annotation": {
     "status": "unlabeled",
+    "method": null,
     "annotator": null,
     "version": null,
+    "subject": null,
+    "coordinate_space": null,
+    "time_origin": null,
     "reference": null
    },
    "limits": "No human annotation yet; model outputs on it are never ground truth."
   },
   {
    "fixture_id": "lic-single-kick",
+   "media": "video",
+   "sha256": "e4ac5cb656bed38600d121975de7e63d3f9f21af1c0c10d0d6fd4d3829f03099",
+   "shot_group": "army-tour-kick",
+   "split": "unassigned",
    "source": {
     "type": "licensed_download",
     "description": "U S and U K soldiers participate in Armed Forces Entertainment All-Star Soccer Tour (1014554).webm (real_single_kick.mp4, cut by cut_clip)",
@@ -7760,9 +8008,10 @@
     "url": "https://www.law.cornell.edu/uscode/text/17/105",
     "redistribution": "allowed"
    },
-   "sha256": "e4ac5cb656bed38600d121975de7e63d3f9f21af1c0c10d0d6fd4d3829f03099",
    "width": 1080,
    "height": 1920,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 29.982,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -7776,14 +8025,22 @@
    ],
    "annotation": {
     "status": "unlabeled",
+    "method": null,
     "annotator": null,
     "version": null,
+    "subject": null,
+    "coordinate_space": null,
+    "time_origin": null,
     "reference": null
    },
    "limits": "No human annotation yet; model outputs on it are never ground truth."
   },
   {
    "fixture_id": "lic-two-people",
+   "media": "video",
+   "sha256": "6ad4fddf69caf70d22bab8814f3ca8f74e5bb9ecbe8c2dff6daf871943451a26",
+   "shot_group": "army-tour-two-people",
+   "split": "unassigned",
    "source": {
     "type": "licensed_download",
     "description": "U S and U K soldiers participate in Armed Forces Entertainment All-Star Soccer Tour (1014554).webm (real_two_people.mp4, cut by cut_clip)",
@@ -7795,9 +8052,10 @@
     "url": "https://www.law.cornell.edu/uscode/text/17/105",
     "redistribution": "allowed"
    },
-   "sha256": "6ad4fddf69caf70d22bab8814f3ca8f74e5bb9ecbe8c2dff6daf871943451a26",
    "width": 1080,
    "height": 1920,
+   "coordinate_space": "display_normalized",
+   "time_origin": "first_frame",
    "fps": 29.982,
    "timing": "constant",
    "rotation_degrees": 0,
@@ -7812,8 +8070,12 @@
    ],
    "annotation": {
     "status": "unlabeled",
+    "method": null,
     "annotator": null,
     "version": null,
+    "subject": null,
+    "coordinate_space": null,
+    "time_origin": null,
     "reference": null
    },
    "limits": "No human annotation yet; model outputs on it are never ground truth."

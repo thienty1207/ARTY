@@ -1,34 +1,47 @@
-"""The labelled evaluation dataset: what a manifest may say, and the metrics it allows (Prompt 13).
+"""The labelled evaluation dataset: what a manifest may say, and the metrics it allows.
 
     python -m app.tools.dataset check MANIFEST
     python -m app.tools.dataset evaluate MANIFEST --predictions DIR [--out report.json]
 
 Ground truth only comes from a synthetic generator or a person: a model prediction (the Python
-reference included) is never a reference, and a disputed label is kept but not scored. A metric with
-no labelled item is NOT EVALUATED, not zero. ``--predictions`` holds ``<fixture_id>.json``
-PoseMotionResult documents (the first clip is scored).
+reference included) is never a reference, and a disputed label is kept but not scored. Synthetic,
+human and coach labels are reported apart. What has no label is NOT EVALUATED, not zero.
+
+DIR holds ``predictions.json`` (``arty.prediction_set`` v1, written by ``app.tools.pose_spike
+--prediction``) and the PoseMotionResult documents it names, nothing else. A prediction belongs to
+an item by the checksum of the input it was made from, never by a file name. Without NumPy.
 """
 
 import argparse
+import hashlib
 import json
 import sys
-from collections.abc import Sequence
-from itertools import pairwise
+from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, Self
+from typing import Annotated, Any, Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
-from app.modules.analysis.result import PoseMotionResult
-from app.modules.motion.domain import PhaseId
-from app.modules.pose.domain import Contract
+from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
+from app.modules.motion.domain import METRICS, PHASE_ORDER, PhaseId, Side
+from app.modules.pose.domain import Contract, Float, Int, PoseSequence, Rotation
 
 SCHEMA = "arty.evaluation_dataset"
+PREDICTIONS_FILE = "predictions.json"
 AnnotationStatus = Literal[
     "synthetic", "human", "coach_reviewed", "model_prediction", "unlabeled", "disputed"
 ]
-SCORED: tuple[AnnotationStatus, ...] = ("synthetic", "human", "coach_reviewed")
+Method = Literal["generator_formula", "manual_points", "manual_times", "model", "ai_generated"]
+MANUAL: tuple[Method, ...] = ("manual_points", "manual_times")
+BY_A_MODEL: tuple[Method, ...] = ("model", "ai_generated")
+# The statuses that are scored -> their part of the report. The parts are never mixed.
+GROUPS: dict[AnnotationStatus, str] = {
+    "synthetic": "synthetic",
+    "human": "human",
+    "coach_reviewed": "coach",
+}
 Condition = Literal[
     "good_light",
     "low_light",
@@ -59,6 +72,17 @@ CameraView = Literal["side", "front", "rear", "front_diagonal", "rear_diagonal",
 # No scraping of social video (Owner's rule): these hosts are refused outright.
 BLOCKED_HOSTS = ("youtube.com", "youtu.be", "tiktok.com", "instagram.com", "facebook.com", "x.com")
 ANGLE_TOLERANCE = 10.0  # degrees: a given value further than this from the truth counts as wrong
+FRAME_MATCH_MS = 1  # a label belongs to a frame; its time may only differ by rounding
+MIN_SHOT_GROUPS = 20  # fewer recorded actions than this describe themselves, not a population
+
+Sha256 = Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+Name = Annotated[str, Field(min_length=1)]
+PlainName = Annotated[str, Field(pattern=r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")]
+
+
+def _repeats(keys: Iterable[Hashable]) -> bool:
+    listed = list(keys)
+    return len(set(listed)) != len(listed)
 
 
 class Source(Contract):
@@ -74,47 +98,143 @@ class License(Contract):
     redistribution: Literal["allowed", "numbers_only", "not_allowed"]
 
 
-class PhaseReference(Contract):
+class PhaseInterval(Contract):
     phase_id: PhaseId
-    start_ms: int | None
-    end_ms: int | None
-    uncertainty_ms: int
+    start_ms: Int | None
+    """Null: this boundary is not labelled. At least one of the two is."""
+    end_ms: Int | None
+    uncertainty_ms: Int
+
+
+class PhaseReference(Contract):
+    scope: Literal["complete", "partial"]
+    """Complete: every phase of the clip is listed, so no interval means a confirmed absence."""
+    labelled_phase_ids: list[PhaseId] | None
+    """Partial only: the phases looked for. One without an interval is confirmed absent."""
+    intervals: list[PhaseInterval]
+
+    @model_validator(mode="after")
+    def _runs_forward(self) -> Self:
+        labelled, listed = self.labelled_phase_ids, [i.phase_id for i in self.intervals]
+        if (self.scope == "partial") != bool(labelled) or (labelled is not None and not labelled):
+            raise ValueError("phase_scope: a partial list, and only that, names what it covers")
+        for ids in (labelled or [], listed):
+            if ids != [phase for phase in PHASE_ORDER if phase in ids]:
+                raise ValueError("phase_order: each phase is listed once, in the order of a shot")
+        if set(listed) - set(self.judged()):
+            raise ValueError("phase_scope: an interval of a phase that is not labelled")
+        last, last_is_end = -1, False
+        for interval in self.intervals:
+            start, end = interval.start_ms, interval.end_ms
+            if (start is None and end is None) or interval.uncertainty_ms < 0:
+                raise ValueError("phase_interval: a boundary and its uncertainty are needed")
+            if start is not None:
+                # A phase may start where the one before it ends, not where that one starts.
+                if start < last or (start == last and not last_is_end):
+                    raise ValueError("phase_overlap: phases run forward, one after another")
+                last, last_is_end = start, False
+            if end is not None:
+                if end <= last:
+                    raise ValueError("phase_overlap: phases run forward, one after another")
+                last, last_is_end = end, True
+        return self
+
+    def judged(self) -> list[PhaseId]:
+        """The phases this label speaks about."""
+        return list(PHASE_ORDER) if self.labelled_phase_ids is None else self.labelled_phase_ids
 
 
 class AngleReference(Contract):
     metric_id: str
-    time_ms: int
-    degrees: float
-    uncertainty_degrees: float
+    time_ms: Int
+    degrees: Float
+    uncertainty_degrees: Float
+
+    @model_validator(mode="after")
+    def _the_engine_measures_it(self) -> Self:
+        if self.metric_id not in METRICS:
+            raise ValueError("unknown_metric: the engine has no such metric")
+        _, low, high = METRICS[self.metric_id]
+        if not low <= self.degrees <= high or self.uncertainty_degrees < 0:
+            raise ValueError(f"value_out_of_range: {self.metric_id}")
+        return self
 
 
 class Reference(Contract):
-    phases: list[PhaseReference] | None
-    """None: phases not labelled. Empty: no shot, so no phase is expected."""
+    phases: PhaseReference | None
+    """Null: not labelled. Complete without an interval: confirmed that there is no shot."""
     angles: list[AngleReference]
-    contact_ms: int | None
-    contact_uncertainty_ms: int | None
+    contact_ms: Int | None
+    contact_uncertainty_ms: Int | None
+    kicking_side: Side | None
+
+    @model_validator(mode="after")
+    def _agrees_with_itself(self) -> Self:
+        if _repeats((a.metric_id, a.time_ms) for a in self.angles):
+            raise ValueError("angle_duplicate: one label per metric and time")
+        contact, uncertainty = self.contact_ms, self.contact_uncertainty_ms
+        if (contact is None) != (uncertainty is None) or (uncertainty or 0) < 0:
+            raise ValueError("contact_inconsistent: a contact and its uncertainty come together")
+        if self.phases is not None and "swing" in self.phases.judged():
+            swing = next((i for i in self.phases.intervals if i.phase_id == "swing"), None)
+            if swing is None and (contact is not None or self.kicking_side is not None):
+                raise ValueError("contact_inconsistent: no swing, so no contact and no kicking leg")
+            start = None if swing is None else swing.start_ms
+            if contact is not None and start is not None and contact < start:
+                raise ValueError("contact_inconsistent: the contact comes before the swing")
+        return self
+
+    def is_empty(self) -> bool:
+        said = (self.phases, self.contact_ms, self.kicking_side)
+        return not self.angles and all(part is None for part in said)
+
+    def times(self) -> list[int]:
+        found = [self.contact_ms, *(a.time_ms for a in self.angles)]
+        for interval in self.phases.intervals if self.phases else []:
+            found += [interval.start_ms, interval.end_ms]
+        return [t for t in found if t is not None]
+
+
+class Subject(Contract):
+    """What the label was made on."""
+
+    fixture_id: Name
+    sha256: Sha256
 
 
 class Annotation(Contract):
     status: AnnotationStatus
+    method: Method | None
     annotator: str | None
     """A role or generator name, never a person's name."""
     version: str | None
+    subject: Subject | None
+    coordinate_space: Literal["display_normalized"] | None
+    time_origin: Literal["first_frame"] | None
     reference: Reference | None
 
 
 class Item(Contract):
-    fixture_id: str
+    fixture_id: Name
+    media: Literal["video", "pose_document"]
+    """What ``sha256`` is the checksum of: the video file, or ``pose_checksum`` of a pose."""
+    sha256: Sha256
+    shot_group: Name
+    """One recorded action: its cuts, re-encodes and mirrored, rotated, slowed or looped copies."""
+    split: Literal["tuning", "holdout", "unassigned"]
     source: Source
     license: License
-    sha256: str
-    width: int
-    height: int
-    fps: float | None
+    width: Int
+    """Of the upright picture, after ``rotation_degrees``."""
+    height: Int
+    coordinate_space: Literal["display_normalized"]
+    time_origin: Literal["first_frame"]
+    """Every time is in ms from the first frame."""
+    fps: Float | None
     timing: Literal["constant", "variable"]
-    rotation_degrees: Literal[0, 90, 180, 270]
-    duration_ms: int
+    rotation_degrees: Rotation
+    duration_ms: Int
+    """The time of the last frame."""
     sport: Literal["football", "australian_rules", "synthetic", "none"]
     skill: Literal["shooting_basic", "punt_kick", "walking", "standing", "none"]
     dominant_foot: Literal["left", "right", "unknown"]
@@ -125,56 +245,113 @@ class Item(Contract):
 
     @model_validator(mode="after")
     def _is_coherent(self) -> Self:
-        if len(self.sha256) != 64 or any(c not in "0123456789abcdef" for c in self.sha256):
-            raise ValueError("sha256 must be 64 lowercase hex digits")
+        rate_fits = self.fps is None or self.fps > 0
+        if min(self.width, self.height) <= 0 or self.duration_ms < 0 or not rate_fits:
+            raise ValueError("invalid_dimensions: sizes and rates are positive")
         host = (urlsplit(self.source.url or "").hostname or "").lower()
         if any(host == blocked or host.endswith(f".{blocked}") for blocked in BLOCKED_HOSTS):
             raise ValueError(f"social video is not a source: {host}")
         if self.source.type == "licensed_download" and not self.license.url:
             raise ValueError("a downloaded file needs its licence URL")
-        note = self.annotation
-        if note.status in ("unlabeled", "model_prediction") and note.reference is not None:
-            raise ValueError(f"{note.status} carries no ground truth")
-        if note.status in ("human", "coach_reviewed", "synthetic") and (
-            note.reference is None or not note.annotator or not note.version
-        ):
-            raise ValueError(f"{note.status} needs a reference, an annotator and a version")
-        if note.reference is not None:
-            self._check_reference(note.reference)
+        problem = label_problem(self)
+        if problem is not None:
+            raise ValueError(problem)
+        reference = self.annotation.reference
+        if reference and not all(0 <= t <= self.duration_ms for t in reference.times()):
+            raise ValueError("label_outside_clip: a label lies outside the clip")
         return self
 
-    def _check_reference(self, reference: Reference) -> None:
-        def inside(value: int | None) -> bool:
-            return value is None or 0 <= value <= self.duration_ms
 
-        for phase in reference.phases or []:
-            if not inside(phase.start_ms) or not inside(phase.end_ms) or phase.uncertainty_ms < 0:
-                raise ValueError("a phase reference lies outside the clip")
-            start, end = phase.start_ms, phase.end_ms
-            if start is not None and end is not None and start >= end:
-                raise ValueError("a phase must end after it starts")
-        for a, b in pairwise(p for p in reference.phases or [] if p.start_ms is not None):
-            if a.end_ms is not None and b.start_ms is not None and b.start_ms < a.end_ms:
-                raise ValueError("phase references must not overlap")
-        if any(
-            not inside(angle.time_ms) or angle.uncertainty_degrees < 0 for angle in reference.angles
-        ):
-            raise ValueError("an angle reference lies outside the clip")
-        if not inside(reference.contact_ms):
-            raise ValueError("the contact reference lies outside the clip")
+def label_problem(item: Item) -> str | None:
+    """Why this label may not stand on this item. The manifest and the evaluator both ask."""
+    note = item.annotation
+    synthetic = (
+        note.status == "synthetic",
+        note.method == "generator_formula",
+        item.source.type == "synthetic_generator",
+        item.media == "pose_document",
+    )
+    if any(synthetic) and not all(synthetic):
+        return "synthetic_mismatch: generator, pose document, formula and status go together"
+    made = (note.method, note.subject, note.coordinate_space, note.time_origin)
+    if note.status == "unlabeled":
+        said = (*made, note.annotator, note.version, note.reference)
+        if any(part is not None for part in said):
+            return "label_inconsistent: unlabeled carries no label"
+        return None
+    if None in made or not note.annotator or not note.version:
+        return f"label_incomplete: {note.status} says who made it, how, and on what"
+    if note.subject != Subject(fixture_id=item.fixture_id, sha256=item.sha256):
+        return "label_of_another_file: the label was not made on this item"
+    if (note.coordinate_space, note.time_origin) != (item.coordinate_space, item.time_origin):
+        return "label_space_mismatch: the label counts from another origin"
+    if note.status == "model_prediction":
+        if note.method not in BY_A_MODEL or note.reference is not None:
+            return "label_inconsistent: model_prediction carries no ground truth"
+        return None
+    if note.status in ("human", "coach_reviewed") and note.method not in MANUAL:
+        return f"label_from_a_model: {note.status} needs a manual method"
+    if note.reference is None or note.reference.is_empty():
+        return f"label_incomplete: {note.status} needs a reference"
+    if note.method == "manual_times" and note.reference.angles:
+        return "label_inconsistent: an angle needs marked points, not only times"
+    return None
 
 
 class Dataset(Contract):
-    schema_name: Literal["arty.evaluation_dataset"] = "arty.evaluation_dataset"
-    schema_version: Literal[1] = 1
+    schema_name: Literal["arty.evaluation_dataset"]
+    schema_version: Literal[2]
     items: list[Item]
 
     @model_validator(mode="after")
-    def _ids_are_unique(self) -> Self:
-        ids = [item.fixture_id for item in self.items]
-        if len(set(ids)) != len(ids):
+    def _items_are_apart(self) -> Self:
+        if _repeats(item.fixture_id for item in self.items):
             raise ValueError("fixture ids must be unique")
+        splits: dict[str, set[str]] = {}
+        files: dict[str, str] = {}
+        for item in self.items:
+            splits.setdefault(item.shot_group, set()).add(item.split)
+            if files.setdefault(item.sha256, item.shot_group) != item.shot_group:
+                raise ValueError("shot_group_mismatch: one file is one recorded action")
+        for group, used in splits.items():
+            if {"tuning", "holdout"} <= used:
+                raise ValueError(f"split_leak: {group} is in tuning and in holdout")
         return self
+
+
+class PredictionEntry(Contract):
+    fixture_id: Name
+    input_sha256: Sha256
+    """Of the input the prediction was made from, as the producer read it."""
+    result_file: PlainName
+    result_sha256: Sha256
+    clip_id: Name
+
+    @model_validator(mode="after")
+    def _names_a_result(self) -> Self:
+        if self.result_file.casefold() == PREDICTIONS_FILE:
+            raise ValueError("result_file: the list is not a result")
+        return self
+
+
+class PredictionSet(Contract):
+    schema_name: Literal["arty.prediction_set"]
+    schema_version: Literal[1]
+    entries: list[PredictionEntry]
+
+    @model_validator(mode="after")
+    def _one_prediction_each(self) -> Self:
+        if _repeats(e.fixture_id for e in self.entries):
+            raise ValueError("prediction_duplicate: a fixture has one prediction")
+        if _repeats((e.result_file, e.clip_id) for e in self.entries):
+            raise ValueError("prediction_reused: a clip is the prediction of one fixture")
+        return self
+
+
+@dataclass(frozen=True)
+class Prediction:
+    input_sha256: str
+    clip: ClipAnalysis
 
 
 def schema() -> dict[str, Any]:
@@ -185,6 +362,97 @@ def load(path: Path) -> Dataset:
     return Dataset.model_validate_json(path.read_bytes())
 
 
+def _rounded(value: Any) -> Any:
+    if isinstance(value, float):
+        return round(value, 6)
+    if isinstance(value, dict):
+        return {k: _rounded(v) for k, v in value.items()}  # pyright: ignore[reportUnknownVariableType]
+    if isinstance(value, list | tuple):
+        return [_rounded(v) for v in value]  # pyright: ignore[reportUnknownVariableType]
+    return value
+
+
+def pose_checksum(pose: PoseSequence) -> str:
+    """The ``sha256`` of a ``pose_document`` item. Floats have 6 decimals, so that it does not
+    depend on the last bit of a platform."""
+    document = json.dumps(_rounded(pose.model_dump(mode="json")), sort_keys=True)
+    return hashlib.sha256(document.encode()).hexdigest()
+
+
+def read_prediction_set(folder: Path) -> PredictionSet | None:
+    path = folder / PREDICTIONS_FILE
+    return PredictionSet.model_validate_json(path.read_bytes()) if path.is_file() else None
+
+
+def with_result(
+    known: PredictionSet | None,
+    result_file: str,
+    content: bytes,
+    clips: Mapping[str, Mapping[str, str]],
+) -> PredictionSet:
+    """``known`` after ``result_file`` was written with ``content``. ``clips`` maps the clip id to
+    the ``fixture_id`` and ``input_sha256`` it answers. What the file said before is replaced; a
+    fixture that another file already answers is refused."""
+    kept = [e for e in known.entries if e.result_file != result_file] if known else []
+    digest = hashlib.sha256(content).hexdigest()
+    new = [
+        PredictionEntry(
+            fixture_id=facts["fixture_id"],
+            input_sha256=facts["input_sha256"],
+            result_file=result_file,
+            result_sha256=digest,
+            clip_id=clip_id,
+        )
+        for clip_id, facts in clips.items()
+    ]
+    return PredictionSet(schema_name="arty.prediction_set", schema_version=1, entries=kept + new)
+
+
+def load_predictions(folder: Path) -> dict[str, Prediction]:
+    """The clips ``predictions.json`` names. A missing, changed or extra file is an error."""
+    listed = read_prediction_set(folder)
+    if listed is None:
+        raise ValueError(f"prediction_set_missing: no {PREDICTIONS_FILE}")
+    names = {entry.result_file for entry in listed.entries}
+    found = {path.name for path in folder.iterdir()} - {PREDICTIONS_FILE}
+    if found != names:
+        raise ValueError(
+            f"prediction_files: missing {sorted(names - found)}, not listed {sorted(found - names)}"
+        )
+    predictions: dict[str, Prediction] = {}
+    for entry in listed.entries:
+        content = (folder / entry.result_file).read_bytes()
+        if hashlib.sha256(content).hexdigest() != entry.result_sha256:
+            raise ValueError(
+                f"result_checksum: {entry.result_file} is not the file that was listed"
+            )
+        clips = PoseMotionResult.model_validate_json(content).clips
+        clip = next((c for c in clips if c.pose.clip_id == entry.clip_id), None)
+        if clip is None:
+            raise ValueError(f"clip_missing: {entry.result_file} has no clip {entry.clip_id}")
+        predictions[entry.fixture_id] = Prediction(entry.input_sha256, clip)
+    return predictions
+
+
+def check_prediction(item: Item, prediction: Prediction) -> None:
+    """The prediction was made from this item's input, and what it states agrees with the item."""
+    pose, where = prediction.clip.pose, item.fixture_id
+    if prediction.input_sha256 != item.sha256:
+        raise ValueError(f"input_checksum: {where}, the prediction is of another input")
+    if (pose.source == "fake") != (item.media == "pose_document"):
+        raise ValueError(f"media_mismatch: {where}, a {pose.source} pose and a {item.media}")
+    if item.media == "pose_document" and pose_checksum(pose) != item.sha256:
+        raise ValueError(f"input_checksum: {where}, the prediction holds another pose")
+    if (pose.display_width, pose.display_height) != (item.width, item.height):
+        raise ValueError(f"size_mismatch: {where}")
+    if pose.decoder.rotation_degrees != item.rotation_degrees:
+        raise ValueError(f"rotation_mismatch: {where}")
+    times = [f.pts_ms for f in pose.frames if f.pts_ms is not None]
+    last_gap = times[-1] - times[-2] if len(times) > 1 else 0
+    if abs(pose.duration_ms - item.duration_ms) > last_gap:
+        raise ValueError(f"duration_mismatch: {where}")
+
+
 def inventory(dataset: Dataset) -> dict[str, Any]:
     """What the dataset can and cannot support."""
     items = dataset.items
@@ -192,34 +460,33 @@ def inventory(dataset: Dataset) -> dict[str, Any]:
     def count(values: Sequence[str]) -> dict[str, int]:
         return {value: values.count(value) for value in sorted(set(values))}
 
-    scored = [i for i in items if i.annotation.status in SCORED]
-    real = [i for i in items if i.source.type != "synthetic_generator"]
-    football = [i for i in real if i.sport == "football"]
-    covered = {c for i in scored if i.source.type != "synthetic_generator" for c in i.conditions}
-    synthetic = {c for i in scored for c in i.conditions}
+    scored = [i for i in items if i.annotation.status in GROUPS]
+    real = [i for i in items if i.media == "video"]
+    by_people = [i for i in real if i.annotation.status in ("human", "coach_reviewed")]
+    covered = {c for i in by_people for c in i.conditions}
+    anywhere = {c for i in scored for c in i.conditions}
     return {
         "items": len(items),
         "by_status": count([i.annotation.status for i in items]),
+        "by_split": count([i.split for i in items]),
         "synthetic": len(items) - len(real),
         "licensed_or_owned_video": len(real),
-        "football_video": len(football),
-        "video_labelled_by_people": sum(
-            i.annotation.status in ("human", "coach_reviewed") for i in real
-        ),
+        "football_video": sum(i.sport == "football" for i in real),
+        "video_shot_groups": len({i.shot_group for i in real}),
+        "video_labelled_by_people": len(by_people),
+        "video_shot_groups_labelled_by_people": len({i.shot_group for i in by_people}),
         "video_coach_reviewed": sum(i.annotation.status == "coach_reviewed" for i in real),
         "conditions_without_labelled_video": [c for c in NEEDED_CONDITIONS if c not in covered],
-        "conditions_without_any_labelled_item": [
-            c for c in NEEDED_CONDITIONS if c not in synthetic
-        ],
+        "conditions_without_any_labelled_item": [c for c in NEEDED_CONDITIONS if c not in anywhere],
         "views_without_labelled_video": [
             view
             for view in ("side", "front_diagonal", "rear_diagonal")
-            if not any(i.camera_view == view for i in scored if i in real)
+            if not any(i.camera_view == view for i in by_people)
         ],
     }
 
 
-def _spread(values: list[float]) -> dict[str, float | int | None]:
+def _spread(values: Sequence[float]) -> dict[str, float | int | None]:
     if not values:
         return {"count": 0, "mae": None, "median": None, "p95": None, "max": None}
     ordered = sorted(values)
@@ -239,116 +506,237 @@ def _spread(values: list[float]) -> dict[str, float | int | None]:
     }
 
 
-def _score(item: Item, result: PoseMotionResult) -> dict[str, Any]:
+def _rate(numerator: int, denominator: int) -> dict[str, float | int | None]:
+    share = round(numerator / denominator, 4) if denominator else None
+    return {"numerator": numerator, "denominator": denominator, "rate": share}
+
+
+SideAnswer = Literal["correct", "wrong", "unknown", "given_by_user"]
+
+
+@dataclass(frozen=True)
+class _Score:
+    """The counts of one clip; every number of the report is a sum over these."""
+
+    item: Item
+    clip: ClipAnalysis
+    angle_errors: list[float]
+    angles_wrong: int
+    angles_unknown: int
+    angles_without_frame: int
+    boundary_errors_ms: list[float]
+    boundaries_from_user_mark: int
+    phases_labelled: int
+    phases_missed: int
+    phases_judged: int
+    phases_absent: int
+    phases_extra: int
+    phases_not_judged: int
+    side: SideAnswer | None
+
+    def compared(self) -> bool:
+        """Whether an answer of the engine met a label at all."""
+        side = self.side is not None and self.side != "given_by_user"
+        return bool(self.angle_errors or self.angles_unknown or self.phases_judged) or side
+
+
+def _side(expected: Side | None, clip: ClipAnalysis) -> SideAnswer | None:
+    found = clip.motion.kicking_side
+    if expected is None:
+        return None
+    if found.source == "user_dominant_foot":  # an input that comes back is not an answer
+        return "given_by_user"
+    if found.side is None:
+        return "unknown"
+    return "correct" if found.side == expected else "wrong"
+
+
+def _score(item: Item, clip: ClipAnalysis) -> _Score:
     reference = item.annotation.reference
-    assert reference is not None  # noqa: S101
-    clip = result.clips[0]
-    times = [(f.pts_ms, f.index) for f in clip.pose.frames if f.pts_ms is not None]
+    assert reference is not None  # noqa: S101 - label_problem has refused it
+    frames = [(f.pts_ms, f.index) for f in clip.pose.frames if f.pts_ms is not None]
     series = {s.metric_id: s.values for s in clip.motion.series}
-    step = max(1, item.duration_ms // max(1, len(times) - 1))
     errors: list[float] = []
-    missing = wrong = 0
+    wrong = unknown = without_frame = 0
     for angle in reference.angles:
-        nearest = min(times, key=lambda t: abs(t[0] - angle.time_ms), default=None)
-        value = None
-        if nearest is not None and abs(nearest[0] - angle.time_ms) <= step:
-            value = series.get(angle.metric_id, [None] * len(clip.pose.frames))[nearest[1]]
-        if value is None:
-            missing += 1
+        off, frame = min(((abs(t - angle.time_ms), i) for t, i in frames), default=(None, 0))
+        if off is None or off > FRAME_MATCH_MS:
+            without_frame += 1
             continue
-        error = abs(value - angle.degrees)
+        values = series.get(angle.metric_id)
+        value = None if values is None else values[frame]
+        if value is None:
+            unknown += 1
+            continue
+        apart = abs(value - angle.degrees)
+        error = min(apart, 360 - apart)  # a directed angle: -179 and 179 are 2 degrees apart
         errors.append(error)
         wrong += error > max(ANGLE_TOLERANCE, angle.uncertainty_degrees)
+
+    observed = {p.phase_id: p for p in clip.motion.phases if p.status == "observed"}
+    intervals = reference.phases.intervals if reference.phases else []
+    judged = set(reference.phases.judged()) if reference.phases else set[PhaseId]()
+    absent = judged - {interval.phase_id for interval in intervals}
     boundary: list[float] = []
-    missed = extra = 0
-    if reference.phases is not None:
-        observed = {p.phase_id: p for p in clip.motion.phases if p.status == "observed"}
-        expected = {p.phase_id for p in reference.phases}
-        extra = len(set(observed) - expected) if not reference.phases else 0
-        for phase in reference.phases:
-            found = observed.get(phase.phase_id)
-            if found is None:
-                missed += 1
+    from_mark = missed = 0
+    for interval in intervals:
+        found = observed.get(interval.phase_id)
+        if found is None:
+            missed += 1
+            continue
+        for truth, got, event in (
+            (interval.start_ms, found.start_pts_ms, found.start_event),
+            (interval.end_ms, found.end_pts_ms, found.end_event),
+        ):
+            if truth is None or got is None:
                 continue
-            for truth, got in (
-                (phase.start_ms, found.start_pts_ms),
-                (phase.end_ms, found.end_pts_ms),
-            ):
-                if truth is not None and got is not None:
-                    boundary.append(abs(got - truth))
-    observations = clip.motion.observations
-    coverage = clip.pose.coverage
-    return {
-        "angle_errors": errors,
-        "references_unknown": missing,
-        "references_wrong": wrong,
-        "boundary_errors_ms": boundary,
-        "phases_missed": missed,
-        "phases_that_should_not_exist": extra,
-        "measured": sum(o.validity == "measured" for o in observations),
-        "observations": len(observations),
-        "frames_with_pose": coverage.frames_with_one_pose,
-        "frames": coverage.frames_decoded,
-    }
+            if event == "user_contact_mark":
+                from_mark += 1
+            else:
+                boundary.append(abs(got - truth))
+    return _Score(
+        item=item,
+        clip=clip,
+        angle_errors=errors,
+        angles_wrong=wrong,
+        angles_unknown=unknown,
+        angles_without_frame=without_frame,
+        boundary_errors_ms=boundary,
+        boundaries_from_user_mark=from_mark,
+        phases_labelled=len(intervals),
+        phases_missed=missed,
+        phases_judged=len(judged),
+        phases_absent=len(absent),
+        phases_extra=len(absent & set(observed)),
+        phases_not_judged=len(set(observed) - judged),
+        side=_side(reference.kicking_side, clip),
+    )
 
 
-def _combine(scores: list[dict[str, Any]]) -> dict[str, Any]:
-    errors = [e for s in scores for e in s["angle_errors"]]
-    boundary = [float(e) for s in scores for e in s["boundary_errors_ms"]]
-    referenced = len(errors) + sum(s["references_unknown"] for s in scores)
-    observations = sum(s["observations"] for s in scores)
-    frames = sum(s["frames"] for s in scores)
+def _combine(scores: Sequence[_Score]) -> dict[str, Any]:
+    def total(count: Callable[[_Score], int]) -> int:
+        return sum(count(s) for s in scores)
+
+    errors = [e for s in scores for e in s.angle_errors]
+    per_clip = [s for s in scores if s.angle_errors]
+    groups = len({s.item.shot_group for s in scores})
+    unknown = total(lambda s: s.angles_unknown)
+    without_frame = total(lambda s: s.angles_without_frame)
+    judged = total(lambda s: s.phases_judged)
+    observations = [o for s in scores for o in s.clip.motion.observations]
+    measured = sum(o.validity == "measured" for o in observations)
+    sides = [s.side for s in scores if s.side is not None]
+    contacts = [
+        s for s in scores if (r := s.item.annotation.reference) and r.contact_ms is not None
+    ]
+    answers: tuple[SideAnswer, ...] = ("correct", "wrong", "unknown", "given_by_user")
     return {
         "items": len(scores),
+        "shot_groups": groups,
+        "note": f"fewer than {MIN_SHOT_GROUPS} shot groups: these numbers describe these clips only"
+        if groups < MIN_SHOT_GROUPS
+        else None,
+        "angle_labels": {
+            "total": len(errors) + unknown + without_frame,
+            "measured": len(errors),
+            "unknown": unknown,
+            "without_frame": without_frame,
+        },
         "angle_error_degrees": _spread(errors),
-        "false_accept_share": None
-        if not errors
-        else round(sum(s["references_wrong"] for s in scores) / len(errors), 4),
-        "false_reject_share": None
-        if not referenced
-        else round(sum(s["references_unknown"] for s in scores) / referenced, 4),
-        "phase_boundary_error_ms": _spread(boundary),
-        "phases_missed": sum(s["phases_missed"] for s in scores),
-        "phases_that_should_not_exist": sum(s["phases_that_should_not_exist"] for s in scores),
-        "coverage": None
-        if not frames
-        else round(sum(s["frames_with_pose"] for s in scores) / frames, 4),
-        "valid_rate": None
-        if not observations
-        else round(sum(s["measured"] for s in scores) / observations, 4),
-        "unknown_rate": None
-        if not observations
-        else round(1 - sum(s["measured"] for s in scores) / observations, 4),
+        # The spread of one mean error per clip, so that a long clip does not outweigh a short one.
+        "angle_error_degrees_per_clip": {
+            **_spread([sum(s.angle_errors) / len(s.angle_errors) for s in per_clip]),
+            "shot_groups": len({s.item.shot_group for s in per_clip}),
+        },
+        "false_acceptance": _rate(total(lambda s: s.angles_wrong), len(errors)),
+        "false_rejection": _rate(unknown, len(errors) + unknown),
+        "phase_boundary_error_ms": _spread([e for s in scores for e in s.boundary_errors_ms]),
+        "phase_boundaries_from_user_mark": total(lambda s: s.boundaries_from_user_mark),
+        "phases_missed": _rate(
+            total(lambda s: s.phases_missed), total(lambda s: s.phases_labelled)
+        ),
+        # Of the phases confirmed absent, those the engine observed.
+        "phases_that_should_not_exist": _rate(
+            total(lambda s: s.phases_extra), total(lambda s: s.phases_absent)
+        )
+        if judged
+        else "not judged",
+        "phases_observed_without_label": total(lambda s: s.phases_not_judged),
+        "kicking_side": {"labels": len(sides), **{a: sides.count(a) for a in answers}},
+        "contact": {
+            "labels": len(contacts),
+            "marked_by_user": sum(s.clip.motion.contact.status == "user_marked" for s in contacts),
+            "score": None,
+            "reason": "the engine does not predict contact; a user's mark is an input",
+        },
+        "pose_coverage": _rate(
+            total(lambda s: s.clip.pose.coverage.frames_with_one_pose),
+            total(lambda s: s.clip.pose.coverage.frames_decoded),
+        ),
+        "observations_measured": _rate(measured, len(observations)),
+        "observations_unknown": _rate(len(observations) - measured, len(observations)),
     }
 
 
-def evaluate(dataset: Dataset, predictions: dict[str, PoseMotionResult]) -> dict[str, Any]:
-    """Real video and synthetic items are reported apart: synthetic numbers are not accuracy."""
-    report: dict[str, Any] = {}
-    for label, synthetic in (("video", False), ("synthetic", True)):
-        items = [
-            i
-            for i in dataset.items
-            if (i.source.type == "synthetic_generator") == synthetic
-            and i.annotation.status in SCORED
-        ]
-        scored = [
-            (i, _score(i, predictions[i.fixture_id])) for i in items if i.fixture_id in predictions
-        ]
-        if not scored:
-            report[label] = {"status": "NOT EVALUATED", "labelled_items": len(items)}
-            continue
-        conditions = sorted({c for i, _ in scored for c in i.conditions})
-        report[label] = {
-            "status": "EVALUATED",
-            "labelled_items": len(items),
-            "missing_predictions": [i.fixture_id for i in items if i.fixture_id not in predictions],
-            "all": _combine([s for _, s in scored]),
-            "by_condition": {
-                c: _combine([s for i, s in scored if c in i.conditions]) for c in conditions
-            },
-        }
-    return report
+def _producer(clip: ClipAnalysis) -> str:
+    model = clip.pose.model
+    return f"{clip.pose.source}: {model.model_id} {model.variant} {model.version}"
+
+
+def _report(items: Sequence[Item], predictions: Mapping[str, Prediction]) -> dict[str, Any]:
+    """One kind of label. NOT EVALUATED, with the reason, when no label met an answer."""
+    scores = [
+        _score(i, predictions[i.fixture_id].clip) for i in items if i.fixture_id in predictions
+    ]
+    report: dict[str, Any] = {
+        "status": "EVALUATED",
+        "reason": None,
+        "labelled_items": len(items),
+        "without_prediction": [i.fixture_id for i in items if i.fixture_id not in predictions],
+    }
+    if not any(s.compared() for s in scores):
+        report["status"] = "NOT EVALUATED"
+        report["reason"] = (
+            "no_labelled_item" if not items else "no_label_compared" if scores else "no_prediction"
+        )
+        return report
+    conditions = sorted({c for s in scores for c in s.item.conditions})
+    return report | {
+        "predicted_by": sorted({_producer(s.clip) for s in scores}),
+        "all": _combine(scores),
+        "by_condition": {
+            c: _combine([s for s in scores if c in s.item.conditions]) for c in conditions
+        },
+        "by_split": {
+            split: _combine([s for s in scores if s.item.split == split])
+            for split in sorted({s.item.split for s in scores})
+        },
+    }
+
+
+def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[str, Any]:
+    """Synthetic, human and coach labels apart; only the last two say anything about video."""
+    items = {item.fixture_id: item for item in dataset.items}
+    for fixture_id, prediction in predictions.items():
+        if fixture_id not in items:
+            raise ValueError(f"unknown_fixture: {fixture_id} is not in the manifest")
+        check_prediction(items[fixture_id], prediction)
+    scored: dict[str, list[Item]] = {group: [] for group in GROUPS.values()}
+    excluded: list[dict[str, str]] = []
+    for item in dataset.items:
+        group = GROUPS.get(item.annotation.status)
+        problem = item.annotation.status if group is None else label_problem(item)
+        if group is None or problem is not None:
+            excluded.append({"fixture_id": item.fixture_id, "reason": str(problem)})
+        else:
+            scored[group].append(item)
+    return {
+        "dataset": f"{dataset.schema_name} {dataset.schema_version}",
+        "angle_tolerance_degrees": ANGLE_TOLERANCE,
+        "frame_match_ms": FRAME_MATCH_MS,
+        **{group: _report(members, predictions) for group, members in scored.items()},
+        "excluded": excluded,
+    }
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -360,17 +748,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--predictions", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    dataset = load(args.manifest)
-    if args.command == "check":
-        report: dict[str, Any] = inventory(dataset)
-    else:
-        if args.predictions is None:
-            parser.error("evaluate needs --predictions")
-        predictions = {
-            path.stem: PoseMotionResult.model_validate_json(path.read_bytes())
-            for path in sorted(args.predictions.glob("*.json"))
-        }
-        report = evaluate(dataset, predictions)
+    if args.command == "evaluate" and args.predictions is None:
+        parser.error("evaluate needs --predictions")
+    try:
+        dataset = load(args.manifest)
+        report = (
+            inventory(dataset)
+            if args.command == "check"
+            else evaluate(dataset, load_predictions(args.predictions))
+        )
+    except ValueError as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
     text = json.dumps(report, indent=2)
     if args.out:
         args.out.write_text(text + "\n", encoding="utf-8", newline="\n")

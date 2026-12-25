@@ -9,11 +9,20 @@ No API, no upload. The MediaPipe runtime contains a usage-metrics logger that re
 so the tool refuses to run while the machine has a default network route unless
 ``--allow-network`` is given; in Docker use ``--network none``. Needs the ``worker`` extra.
 
+For the evaluation dataset, name the fixture each clip answers; the result is then listed in
+``predictions.json`` beside ``--out``, with the checksum of the input file that was read. Keep
+other files (timings, images) out of that folder:
+
+    python -m app.tools.pose_spike --single real_punt.mp4 --i-have-rights --variant full \\
+        --out predictions/lic-punt.json --prediction single=lic-punt
+    python -m app.tools.dataset evaluate MANIFEST --predictions predictions
+
 Ctrl+C or SIGTERM cancels (W9). Outputs are written aside and moved into place only when no
 cancellation has arrived by then; otherwise nothing is written and earlier outputs are kept.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -41,6 +50,7 @@ from app.modules.pose.adapters.mediapipe_pose import NUM_POSES, MediaPipePoseEst
 from app.modules.pose.adapters.pyav_source import PyAVFrameSource
 from app.modules.pose.model_files import ModelError, ModelSpec, resolve_model
 from app.modules.pose.ports import AnalysisCancelled, InputError
+from app.tools.dataset import PREDICTIONS_FILE, read_prediction_set, with_result
 
 ROUTES = Path("/proc/net/route")
 STATUS = Path("/proc/self/status")
@@ -110,6 +120,9 @@ def _parse(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--models", type=Path, help="folder with the .task bundles")
     parser.add_argument("--num-poses", type=int, choices=[1, 2], default=NUM_POSES)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--prediction", action="append", default=[], help="CLIP_ID=FIXTURE_ID of the dataset"
+    )
     parser.add_argument("--timings", type=Path)
     parser.add_argument("--repeat", type=int, default=1, help="extra runs for warm timings")
     parser.add_argument("--overlay", type=Path, help="folder for evidence images")
@@ -145,7 +158,7 @@ class _Outputs:
         path.parent.mkdir(parents=True, exist_ok=True)
         aside = path.with_name(f".{path.name}.{os.getpid()}.part")
         self._staged.append((aside, path))
-        aside.write_text(content, encoding="utf-8")
+        aside.write_text(content, encoding="utf-8", newline="\n")  # the bytes that were hashed
 
     def folder(self, path: Path) -> Path:
         """A temporary folder whose files are moved into ``path`` by ``commit``."""
@@ -180,7 +193,33 @@ def run(argv: Sequence[str]) -> int:
         return _run(args, Cancellation(cancelled))
 
 
+def _fixtures(args: argparse.Namespace) -> dict[str, str]:
+    """clip id -> fixture id; asked before the analysis, so that a typing error costs nothing."""
+    fixtures = _pairs(args.prediction, "--prediction")
+    clips = {"single"} if args.single is not None else set(_pairs(args.clip, "--clip"))
+    if set(fixtures) - clips:
+        raise InputError("bad_argument", "--prediction names a clip that is not analysed")
+    return fixtures
+
+
+def _prediction_list(
+    out: Path, content: str, files: dict[str, Path], fixtures: dict[str, str]
+) -> str:
+    """The text of ``predictions.json`` once ``out`` holds ``content``."""
+    answered: dict[str, dict[str, str]] = {}
+    for clip_id, fixture_id in fixtures.items():
+        with files[clip_id].open("rb") as file:
+            checksum = hashlib.file_digest(file, "sha256").hexdigest()
+        answered[clip_id] = {"fixture_id": fixture_id, "input_sha256": checksum}
+    try:
+        listed = with_result(read_prediction_set(out.parent), out.name, content.encode(), answered)
+    except ValueError as error:
+        raise InputError("bad_prediction_list", str(error)) from error
+    return listed.model_dump_json(indent=1) + "\n"
+
+
 def _run(args: argparse.Namespace, cancel: Cancellation) -> int:
+    fixtures = _fixtures(args)
     rss_start = memory_kb("VmRSS")
     spec, model_path = resolve_model(args.variant, args.models)
     adapters = Adapters(
@@ -231,7 +270,7 @@ def _run(args: argparse.Namespace, cancel: Cancellation) -> int:
     cancel.check()
     outputs = _Outputs()
     try:
-        summaries = _write(args, outputs, result, files, spec, rss_start, runs)
+        summaries = _write(args, outputs, result, files, fixtures, spec, rss_start, runs)
         cancel.check()  # the commit point: later cancellations find the outputs written
         outputs.commit()
     finally:
@@ -246,12 +285,17 @@ def _write(
     outputs: _Outputs,
     result: PoseMotionResult,
     files: dict[str, Path],
+    fixtures: dict[str, str],
     spec: ModelSpec,
     rss_start: int | None,
     runs: list[dict[str, Any]],
 ) -> list[str]:
     """Stage every output; return the lines to print once they are in place."""
-    outputs.text(args.out, result.model_dump_json())
+    content = result.model_dump_json()
+    outputs.text(args.out, content)
+    if fixtures:
+        listed = _prediction_list(args.out, content, files, fixtures)
+        outputs.text(args.out.parent / PREDICTIONS_FILE, listed)
     if args.timings:
         report = {
             "variant": spec.variant,
