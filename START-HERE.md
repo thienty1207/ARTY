@@ -18,6 +18,7 @@ ARTY giúp người tập bóng đá so sánh động tác của mình với vid
 | Hành vi, đầu ra và tiêu chí nghiệm thu | [SPEC tương ứng](docs/specs/INDEX.md) |
 | Trải nghiệm và quy trình duyệt | [DESIGN](docs/DESIGN.md) và [UI-REVIEW](docs/UI-REVIEW.md) khi có UI |
 | Bố trí code, Git, dữ liệu và cấu hình | [CONVENTIONS](docs/CONVENTIONS.md) |
+| Đội agent trong Claude Code: ai làm gì, cách mở, cách cài | [multi-agent](docs/agents/multi-agent.md). Công cụ khác vẫn theo [AGENTS](AGENTS.md). |
 | Kết quả thực tế, trở ngại, bước tiếp theo | [STATUS](docs/STATUS.md) và [mẫu bằng chứng](tests/EVIDENCE-TEMPLATE.md) |
 
 ## Các mốc dễ nhầm

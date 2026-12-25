@@ -48,4 +48,5 @@ Bắt buộc sau mỗi SPEC, theo [AGENTS §8](../AGENTS.md#8-dọn-dung-lượn
 
 - Mỗi checkout chỉ có một agent được ghi thay đổi tại một thời điểm. Trước khi bàn giao, agent đang sửa dừng ghi và nêu rõ trong [STATUS](STATUS.md#handoff-log) phạm vi file, phần còn dở và quyền sửa đã được chuyển cho ai. Khi chỉ được giao đọc, báo kết quả trong phiên làm việc.
 - Agent tiếp quản đối chiếu bàn giao với nhánh, HEAD, thay đổi đã stage, chưa stage và file chưa được theo dõi theo bước 1 ở trên. Nếu chưa rõ ai đang sửa hoặc có thay đổi ngoài phạm vi bàn giao, làm rõ trước khi ghi vào phần liên quan. Không tự reset, restore, stash hoặc dọn thay đổi của người dùng hay agent khác.
+- Trong một phiên Claude Code, `arty-orchestrator` và các chuyên gia dùng chung checkout: mỗi lúc một người ghi, orchestrator giữ Git và nhật ký ([đội agent](agents/multi-agent.md)).
 - Khi owner cho phép làm song song, mỗi agent dùng worktree và nhánh riêng. Thống nhất trước phạm vi file, người tích hợp và người cập nhật STATUS. Chỉ một SPEC được triển khai tại một thời điểm.

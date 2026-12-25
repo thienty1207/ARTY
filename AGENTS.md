@@ -5,6 +5,7 @@
 ## 1. Read-before-write / continuity
 - Bắt đầu tại [START-HERE](START-HERE.md). Dùng [STATUS](docs/STATUS.md) để tìm đúng SPEC hiện tại và [CONVENTIONS](docs/CONVENTIONS.md) cho cấu trúc, Git, đặt tên và bàn giao. Xem cả các thay đổi đã stage và file chưa được Git theo dõi.
 - MUST đọc README, PRD, ARCHITECTURE, DESIGN, DECISIONS, STATUS, UI-REVIEW khi có UI, SPEC active và SPEC phụ thuộc. Xem git status/diff, bảo toàn thay đổi người dùng.
+- Chuyên gia trong [đội agent Claude Code](docs/agents/multi-agent.md) đọc theo gói việc của `arty-orchestrator` thay cho danh sách trên; orchestrator vẫn đọc đủ. Các quy tắc khác giữ nguyên với mọi agent.
 - PRD quyết định phạm vi; ARCHITECTURE/ADR quyết định kỹ thuật; DESIGN quyết định trải nghiệm; SPEC quyết định hành vi và test. STATUS là trạng thái thực tế, không thay đổi yêu cầu. Nếu xung đột, dừng phần bị ảnh hưởng, ghi blocker và đề xuất ADR; không tự chọn nguồn thuận tiện.
 - Một SPEC active tại một thời điểm. Nêu input/output, dependency, test plan, phạm vi file trước khi sửa. Không tạo feature ngoài SPEC; không sửa unrelated code.
 - Không tự chuyển phase, cài paid service, deploy, publish store, gửi dữ liệu thật, xóa dữ liệu production, thay model/stack hoặc thay đổi quota/billing nếu chưa được duyệt.
@@ -49,6 +50,8 @@ Cập nhật STATUS: SPEC, trạng thái, commit, việc hoàn thành, test th�
 ## 7. Phối hợp giữa Codex và Claude Code
 
 - Cả hai agent dùng chung quy trình SPEC, tiêu chí nghiệm thu và bằng chứng. Trước khi tiếp quản, đọc [START-HERE](START-HERE.md), phần đầu [STATUS](docs/STATUS.md), các dòng [Handoff log](docs/STATUS.md#handoff-log) kể từ lần bàn giao trước và bằng chứng liên quan. Sau đó đối chiếu Git theo [quy ước bàn giao](docs/CONVENTIONS.md). Chỉ một agent được sửa cùng checkout tại một thời điểm.
+- **Đội agent của Claude Code.** Owner yêu cầu dùng đội này cho ARTY (25/12/2026): phiên chính là `arty-orchestrator`, giao việc chuyên môn cho sáu chuyên gia theo [multi-agent](docs/agents/multi-agent.md). Đây là yêu cầu thường trực, không cần owner nhắc lại cho từng việc. Chuyên gia không gọi agent khác và không thao tác Git. Với quy tắc một agent sửa checkout, cả đội tính là một và bên trong mỗi lúc chỉ một người ghi. Codex không cần Claude Code hay plugin nào để làm việc với ARTY.
+- **Quyền đóng việc của `arty-orchestrator` (owner, 25/12/2026).** Với việc owner đã giao, sau khi nghiệm thu, orchestrator tự ghi bằng chứng, STATUS và Handoff log, dọn ổ đĩa theo mục 8, commit, push `origin/main` (không force) và theo dõi CI của đúng commit mà không hỏi lại. Deploy, phát hành, chi phí, duyệt UI, đánh dấu `DONE`, chấp nhận ADR và xóa dữ liệu vẫn chờ owner.
 - Ưu tiên chỉ dẫn hiện tại của owner và tài liệu trong checkout theo mục 1. Nếu lịch sử chat, bộ nhớ tự động, bản tóm tắt hoặc graph đã cũ, kiểm tra lại nguồn gốc trước khi dùng.
 - Dùng Graphify Hosted khi cần tra cứu quan hệ trong mã nguồn. Đối chiếu commit đã index với HEAD và kiểm tra phạm vi index. Đọc trực tiếp trong checkout các SPEC, ADR, file chưa được index và thay đổi local.
 - Matt Pocock Skills hỗ trợ kỹ thuật. Theo dõi tiến độ duy nhất trong `docs/STATUS.md`, đọc yêu cầu tại `docs/specs/` và quyết định tại `docs/DECISIONS.md`. Chỉ tạo tracker riêng, đăng issue, đổi quy tắc dự án hoặc đổi nơi lưu ADR khi owner yêu cầu rõ.
@@ -65,6 +68,10 @@ Owner đã cho phép dọn mọi cache và rác tạo lại được (18/12/2026
 - Không đủ quyền hoặc không dọn được thì ghi `BLOCKED` kèm dung lượng ổ C còn lại, không im lặng bỏ qua.
 
 ## Agent skills
+
+### Đội agent Claude Code
+
+Phân việc, vùng file, skill, MCP, quyền, cách cài và kiểm thử: [docs/agents/multi-agent.md](docs/agents/multi-agent.md).
 
 ### Issue tracker
 
