@@ -357,7 +357,12 @@ class PixelConversionTest {
         assumeTrue("no real clips packed", names.isNotEmpty())
         assertTrue(Libyuv.available)
         val dump = InstrumentationRegistry.getArguments().getString("dumpFrames") == "true"
-        val frames = File(results, "frames").apply { mkdirs() }
+        // Only this run's frames of this build may be compared on the host (P14-13).
+        val frames = File(results, "frames").apply {
+            deleteRecursively()
+            mkdirs()
+        }
+        val build = if (dump) sha256(File(context.packageCodePath)) else ""
         val extractor = PoseExtractor(context, registry)
         val problems = ArrayList<String>()
         val report = JSONObject()
@@ -389,7 +394,8 @@ class PixelConversionTest {
                     File(frames, "$stem.libyuv.argb").writeBytes(bytes(actual))
                     File(frames, "$stem.json").writeText(
                         JSONObject().put("width", planes.width).put("height", planes.height)
-                            .put("rotation", rotation).put("frame", count).put("matrix", matrix.name).toString(),
+                            .put("rotation", rotation).put("frame", count).put("matrix", matrix.name)
+                            .put("build", build).toString(),
                     )
                 }
                 count++

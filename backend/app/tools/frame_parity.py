@@ -1,19 +1,24 @@
 """Compare frames dumped by the Android pose spike with the same frames decoded by PyAV.
 
-    python -m app.tools.frame_parity --dumps DIR --clips DIR --expect clip_0,clip_48 [--out r.json]
+    python -m app.tools.frame_parity --dumps DIR --clips DIR --apk TEST.apk \\
+        --expect clip_0,clip_48 [--out r.json]
 
-``--dumps`` holds, for each frame, ``<clip>_<n>.json`` (width, height, rotation, frame, matrix),
+``--dumps`` holds, for each frame, ``<clip>_<n>.json`` (width, height, rotation, frame, matrix and
+build, the SHA-256 of the test APK that wrote it),
 ``.i420`` (the decoder's cropped planes, unrotated) and ``.kotlin.argb`` / ``.libyuv.argb`` (the
 converters' upright output, 32-bit big-endian ARGB).
 
 The planes should be byte-identical to FFmpeg's, as H.264 decoding is bit-exact. The RGB pictures
 are measured, not judged, against PyAV's (what the Python reference gives the model) and against the
 exact BT.601/709 formula with nearest-sample chroma. Exit code 0: every expected frame
-(``--expect``) was compared and its planes are identical; 1: a plane differs or a frame is missing;
-3: nothing states which frames to expect (UNVERIFIED). Needs the ``worker`` extra.
+(``--expect``) of this build (``--apk``) was compared and its planes are identical; 1: a plane
+differs, a frame is missing, or a dump holds another frame than its name says or comes from another
+build; 3: nothing states which frames or which build to expect (UNVERIFIED). Needs the ``worker``
+extra.
 """
 
 import argparse
+import hashlib
 import importlib
 import json
 import sys
@@ -102,6 +107,7 @@ def compare(av: Any, numpy: Any, dump: Path, clips: Path) -> dict[str, Any]:
     report: dict[str, Any] = {
         "clip": clip.name,
         "frame": facts["frame"],
+        "build": facts.get("build"),
         "matrix": facts["matrix"],
         "pixels": width * height,
         "planes_identical_to_ffmpeg": identical,
@@ -115,6 +121,16 @@ def compare(av: Any, numpy: Any, dump: Path, clips: Path) -> dict[str, Any]:
     return report
 
 
+def _wrong_frames(dumps: Sequence[Path]) -> list[str]:
+    """Dumps whose name states another frame than their facts (P14-13)."""
+    found: list[str] = []
+    for dump in dumps:
+        held = json.loads(dump.read_text(encoding="utf-8")).get("frame")
+        if dump.stem.rpartition("_")[2] != str(held):
+            found.append(f"{dump.stem} holds frame {held}")
+    return found
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
@@ -123,12 +139,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--clips", type=Path, required=True)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--expect", default="", help="comma separated dump names, e.g. clip_0")
+    parser.add_argument("--apk", type=Path, help="the test APK that must have written the dumps")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     av: Any = importlib.import_module("av")
     numpy: Any = importlib.import_module("numpy")
     dumps = sorted(args.dumps.glob("*.json"))
     if not dumps:
         raise SystemExit("no frame dumps found")
+    if wrong := _wrong_frames(dumps):
+        print(f"misnamed frame dumps: {', '.join(wrong)}", file=sys.stderr)
+        return 1
     report = [compare(av, numpy, dump, args.clips) for dump in dumps]
     text = json.dumps(report, indent=2)
     if args.out:
@@ -143,6 +163,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     missing = sorted(expected - {dump.stem for dump in dumps})
     if missing:
         print(f"missing frame dumps: {', '.join(missing)}", file=sys.stderr)
+        return 1
+    if args.apk is None:
+        print(
+            "UNVERIFIED: no --apk, so dumps of an earlier build cannot be noticed", file=sys.stderr
+        )
+        return 3
+    build = hashlib.sha256(args.apk.read_bytes()).hexdigest()
+    if any(entry["build"] != build for entry in report):
+        print("frame dumps of another build, or of one that did not name itself", file=sys.stderr)
         return 1
     return 0
 

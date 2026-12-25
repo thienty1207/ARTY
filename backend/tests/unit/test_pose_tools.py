@@ -37,6 +37,9 @@ def test_the_warm_95th_percentile_interpolates() -> None:
     assert row["warm_inference_p95_ms"] == pytest.approx(19.05)
 
 
+BUILD = hashlib.sha256(b"this build").hexdigest()
+
+
 def _dumps(folder: Path, clips: Path) -> None:
     av = pytest.importorskip("av")
     numpy = pytest.importorskip("numpy")
@@ -47,7 +50,10 @@ def _dumps(folder: Path, clips: Path) -> None:
         frame = next(iter(container.decode(video=0)))
     planes = frame.to_ndarray(format="yuv420p")
     (folder / "moving_0.i420").write_bytes(planes.tobytes())
-    facts = {"width": 64, "height": 48, "rotation": 0, "frame": 0, "matrix": "BT601_LIMITED"}
+    facts = {
+        "width": 64, "height": 48, "rotation": 0, "frame": 0, "matrix": "BT601_LIMITED",
+        "build": BUILD,
+    }  # fmt: skip
     (folder / "moving_0.json").write_text(json.dumps(facts), encoding="utf-8")
     rgb = frame.to_ndarray(format="rgb24")
     argb = numpy.concatenate([numpy.full((48, 64, 1), 255, numpy.uint8), rgb], axis=-1)
@@ -61,10 +67,46 @@ def test_frame_parity_cannot_pass_without_knowing_which_frames_to_expect(tmp_pat
     folder = tmp_path / "dumps"
     folder.mkdir()
     _dumps(folder, tmp_path)
-    arguments = ["--dumps", str(folder), "--clips", str(tmp_path)]
+    apk = tmp_path / "test.apk"
+    apk.write_bytes(b"this build")
+    arguments = ["--dumps", str(folder), "--clips", str(tmp_path), "--apk", str(apk)]
     assert main(arguments) == 3  # measured, but nothing to check completeness against
     assert main([*arguments, "--expect", "moving_0"]) == 0
     assert main([*arguments, "--expect", "moving_0,moving_48"]) == 1
+
+
+def test_frame_parity_verifies_only_the_dumps_of_the_build_it_is_given(tmp_path: Path) -> None:
+    """P14-13: the dumps of an earlier run passed for the next build."""
+    from app.tools.frame_parity import main
+
+    folder = tmp_path / "dumps"
+    folder.mkdir()
+    _dumps(folder, tmp_path)
+    arguments = ["--dumps", str(folder), "--clips", str(tmp_path), "--expect", "moving_0"]
+    apk = tmp_path / "test.apk"
+    apk.write_bytes(b"the next build")
+    assert main([*arguments, "--apk", str(apk)]) == 1
+    assert main(arguments) == 3  # nothing states which build should have written them
+    facts = json.loads((folder / "moving_0.json").read_text(encoding="utf-8"))
+    del facts["build"]
+    (folder / "moving_0.json").write_text(json.dumps(facts), encoding="utf-8")
+    apk.write_bytes(b"this build")
+    assert main([*arguments, "--apk", str(apk)]) == 1  # written before builds were named
+
+
+def test_frame_parity_refuses_a_dump_named_after_another_frame(tmp_path: Path) -> None:
+    """P14-13: a dump that held frame 0 passed for --expect clip_48."""
+    from app.tools.frame_parity import main
+
+    folder = tmp_path / "dumps"
+    folder.mkdir()
+    _dumps(folder, tmp_path)
+    for file in list(folder.iterdir()):
+        file.rename(folder / file.name.replace("moving_0", "moving_4"))
+    apk = tmp_path / "test.apk"
+    apk.write_bytes(b"this build")
+    arguments = ["--dumps", str(folder), "--clips", str(tmp_path), "--apk", str(apk)]
+    assert main([*arguments, "--expect", "moving_4"]) == 1
 
 
 def test_the_overlay_draws_a_landmark_with_a_missing_value_as_not_usable(

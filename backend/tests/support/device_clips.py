@@ -6,7 +6,9 @@
 else is the stable code it must be refused with. Their video track is exactly the length in the
 name; long ones have only three frames so that a device decodes them quickly.
 ``bad_<code>__<case>.mp4`` must be refused with that code; the device-only ones only by the Android
-spike, because the Python reference converts 10-bit and HDR pictures itself.
+spike, because the Python reference converts 10-bit SDR pictures itself.
+``matrix_<answer>__<case>.mp4`` are the colour inputs of ``COLOURS`` that the Android spike reads:
+the answer is the matrix it must use. Those it refuses are ``bad_`` files like the others.
 ``--bench`` writes only the benchmark's synthetic clip without a person.
 """
 
@@ -17,13 +19,18 @@ from pathlib import Path
 from typing import Any
 
 from tests.support.media import (
+    BT601,
+    BT709,
+    BT2020,
+    HLG,
+    PQ,
     anamorphic_video,
     hevc_main10_video,
-    hlg_video,
     mjpeg_video,
     moving_shapes_video,
     prores_video,
     size_change_video,
+    tagged_video,
     video,
 )
 
@@ -51,6 +58,72 @@ LIMITS: tuple[tuple[str, str, int, dict[str, Any]], ...] = (
         {"movflags": _FRAGMENTED, "step_ms": 1_000},
     ),
 )
+
+# What a colour input is, how it is made, and what each side answers: the matrix that turns its
+# samples into RGB, or the code it is refused with. ``stream`` is the parameter set, ``box`` the MP4
+# ``colr`` box. Where the last two differ, the difference is known and written down here.
+COLOURS: tuple[tuple[str, dict[str, Any], str, str], ...] = (
+    ("untagged", {}, "BT601_LIMITED", "BT601_LIMITED"),
+    ("bt601", {"stream": BT601, "box": BT601}, "BT601_LIMITED", "BT601_LIMITED"),
+    ("bt709", {"stream": BT709, "box": BT709}, "BT709_LIMITED", "BT709_LIMITED"),
+    ("bt709_stream_only", {"stream": BT709}, "BT709_LIMITED", "BT709_LIMITED"),
+    ("bt709_box_only", {"box": BT709}, "BT709_LIMITED", "BT709_LIMITED"),
+    (
+        "bt601_full",
+        {"stream": BT601, "box": BT601, "full_range": True},
+        "BT601_FULL",
+        "BT601_FULL",
+    ),
+    (
+        "bt709_full",
+        {"stream": BT709, "box": BT709, "full_range": True},
+        "BT709_FULL",
+        "BT709_FULL",
+    ),
+    ("stream709_box601", {"stream": BT709, "box": BT601}, "BT709_LIMITED", "BT709_LIMITED"),
+    ("stream601_box709", {"stream": BT601, "box": BT709}, "BT601_LIMITED", "BT601_LIMITED"),
+    *(
+        (case, options, "unsupported_pixel_format", "unsupported_pixel_format")
+        for case, options in (
+            ("bt2020_sdr", {"stream": BT2020, "box": BT2020}),
+            ("bt2020_stream_only", {"stream": BT2020}),
+            ("bt2020_box_only", {"box": BT2020}),
+            ("hlg", {"stream": HLG, "box": HLG}),
+            ("hlg_stream709_box", {"stream": HLG, "box": BT709}),
+            ("hlg_box709_stream", {"stream": BT709, "box": HLG}),
+            ("pq_8bit", {"stream": PQ, "box": PQ}),
+        )
+    ),
+    (
+        "hdr10",
+        {"stream": PQ, "box": PQ, "pix_fmt": "yuv420p10le"},
+        "unsupported_pixel_format",
+        "decode_unsupported",  # its 10 bits are noticed first
+    ),
+    (
+        "main10_sdr",
+        {"stream": BT709, "box": BT709, "pix_fmt": "yuv420p10le"},
+        "BT709_LIMITED",
+        "decode_unsupported",  # no 10-bit path on the device
+    ),
+    # The emulator's decoder hands these out as 4:2:0; a phone's may refuse them (NOT RUN).
+    *(
+        (case, {"stream": BT709, "box": BT709, "pix_fmt": pixels}, "BT709_LIMITED", "BT709_LIMITED")
+        for case, pixels in (("h264_422", "yuv422p"), ("h264_444", "yuv444p"))
+    ),
+)
+
+
+def colour_name(case: str, android: str) -> str:
+    return f"{'bad' if android.islower() else 'matrix'}_{android}__{case}.mp4"
+
+
+def write_colours(folder: Path) -> list[Path]:
+    folder.mkdir(parents=True, exist_ok=True)
+    return [
+        tagged_video(folder / colour_name(case, android), **options)
+        for case, options, _, android in COLOURS
+    ]
 
 
 def _audio_only(path: Path) -> None:
@@ -119,11 +192,10 @@ def write_bad_inputs(folder: Path) -> list[Path]:
 
 
 def write_device_only_inputs(folder: Path) -> list[Path]:
-    """Pictures the device pipeline cannot read: it has no 10-bit or HDR path."""
+    """Pictures the device pipeline cannot read: it has no 10-bit path."""
     folder.mkdir(parents=True, exist_ok=True)
     return [
         hevc_main10_video(folder / "bad_decode_unsupported__hevc_main10.mp4"),
-        hlg_video(folder / "bad_unsupported_pixel_format__hlg.mp4"),
         prores_video(folder / "bad_decode_unsupported__prores.mov"),
         mjpeg_video(folder / "bad_decode_unsupported__mjpeg.mov"),
     ]
@@ -146,6 +218,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         paths = write_bench_clips(folder)
     else:
         paths = write_limits(folder) + write_bad_inputs(folder) + write_device_only_inputs(folder)
+        paths += write_colours(folder)
     for path in paths:
         print(f"{path.name}: {path.stat().st_size} bytes")
     return 0

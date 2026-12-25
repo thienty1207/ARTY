@@ -173,11 +173,62 @@ def hevc_main10_video(path: Path) -> Path:
     return _flat_video(path, "libx265", "yuv420p10le", params)
 
 
-def hlg_video(path: Path) -> Path:
-    """8-bit H.264 that declares BT.2020 colours with the HLG (HDR) transfer."""
-    params = "colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc"
-    options = {"preset": "ultrafast", "x264-params": params, "bf": "0"}
-    return _flat_video(path, "libx264", "yuv420p", options)
+# ISO/IEC 23091-2 numbers: (primaries, transfer, matrix).
+BT709 = (1, 1, 1)
+BT601 = (6, 6, 6)
+BT2020 = (9, 14, 9)  # SDR in BT.2020 colours
+PQ = (9, 16, 9)  # HDR10
+HLG = (9, 18, 9)
+
+
+def tagged_video(
+    path: Path,
+    *,
+    yuv: tuple[int, int, int] = (120, 90, 200),
+    stream: tuple[int, int, int] | None = None,
+    box: tuple[int, int, int] | None = None,
+    full_range: bool = False,
+    pix_fmt: str = "yuv420p",
+) -> Path:
+    """12 frames of one stored colour at 320x240 (8-bit H.264, or HEVC for a 10-bit ``pix_fmt``).
+
+    ``stream`` is what the sequence parameter set declares and ``box`` what the MP4 ``colr`` box
+    does; None leaves that place silent, so the two can be missing or contradict each other.
+    """
+    av: Any = importlib.import_module("av")
+    numpy: Any = importlib.import_module("numpy")
+    deep = pix_fmt.endswith("10le")
+    encoded = path.with_name(f"{path.stem}.source.mp4")
+    with av.open(str(encoded), "w", format="mp4") as output:
+        track = output.add_stream("libx265" if deep else "libx264", rate=30)
+        context = track.codec_context
+        context.width, context.height, context.pix_fmt = 320, 240, pix_fmt
+        context.color_primaries, context.color_trc, context.colorspace = stream or (2, 2, 2)
+        if full_range:
+            context.color_range = 2
+        quiet = {"x265-params": "log-level=none"} if deep else {"qp": "10"}
+        context.options = {"preset": "ultrafast", **quiet}
+        for _ in range(12):
+            frame = av.VideoFrame(320, 240, pix_fmt)
+            for plane, value in zip(frame.planes, yuv, strict=True):
+                kind, stored = (numpy.uint16, value * 4) if deep else (numpy.uint8, value)
+                plane.update(numpy.full(plane.buffer_size // (2 if deep else 1), stored, kind))
+            output.mux(track.encode(frame))
+        output.mux(track.encode())
+    options = {"movflags": "write_colr"} if box is not None else {}
+    with (
+        av.open(str(encoded)) as source,
+        av.open(str(path), "w", format="mp4", options=options) as output,
+    ):
+        track = output.add_stream_from_template(source.streams.video[0])
+        context = track.codec_context
+        context.color_primaries, context.color_trc, context.colorspace = box or (2, 2, 2)
+        for packet in source.demux(video=0):
+            if packet.dts is not None:  # the last one only flushes
+                packet.stream = track
+                output.mux(packet)
+    encoded.unlink()
+    return path
 
 
 def prores_video(path: Path) -> Path:

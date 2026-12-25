@@ -1,0 +1,2838 @@
+{
+ "what": "Opt-in trials of the pose spike against its own default, PoseTrialTest, clip real_punt.mp4 (97 frames), 5 rounds each, order rotated inside a session. total_ms and the other times: median, min, max, n.",
+ "environment": "Android emulator API 37 x86_64, 6 virtual CPUs, laptop host; release APK, not debuggable; never a claim about a phone",
+ "apk_sha256": "7ca53e92b0283fea6fca2f4654ef2b68bcc2d266fbd47fe0ccea4d06d8021501",
+ "cpu_session": {
+  "converter": "libyuv",
+  "rounds": 5,
+  "build": "7ca53e92b0283fea6fca2f4654ef2b68bcc2d266fbd47fe0ccea4d06d8021501",
+  "processors": 6,
+  "gl": {
+   "vendor": "Google (NVIDIA Corporation)",
+   "renderer": "Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)",
+   "version": "OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)"
+  },
+  "summary": [
+   {
+    "model": "lite",
+    "clip": "real_punt.mp4",
+    "trial": "default",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4782.15,
+     "min": 4427.55,
+     "max": 5394.84
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 201.61,
+     "min": 200.24,
+     "max": 310.93
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 57.54,
+     "min": 49.12,
+     "max": 92.21
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 29.41,
+     "min": 25.79,
+     "max": 30.69
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 36.49,
+     "min": 34.31,
+     "max": 42.34
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 2858.2,
+     "min": 2588.92,
+     "max": 3183.96
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1152.94,
+     "min": 1111.7,
+     "max": 1222.82
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 228.8,
+     "min": 185.44,
+     "max": 261.95
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 117396,
+     "min": 116957,
+     "max": 117468
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Created TensorFlow Lite XNNPACK delegate for CPU.",
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 305 out of 305 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "lite",
+    "clip": "real_punt.mp4",
+    "trial": "xnnpack_off",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4543.87,
+     "min": 4368.14,
+     "max": 4766.93
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 204.38,
+     "min": 191.82,
+     "max": 218.79
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 53.66,
+     "min": 49.18,
+     "max": 67.92
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 26.59,
+     "min": 23.87,
+     "max": 28.46
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 34.97,
+     "min": 32.62,
+     "max": 37.37
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 2675.94,
+     "min": 2503.48,
+     "max": 2826.72
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1177.09,
+     "min": 1133.72,
+     "max": 1197.65
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 183.69,
+     "min": 165.52,
+     "max": 210.31
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 117300,
+     "min": 116884,
+     "max": 117440
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 305 out of 305 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "lite",
+    "clip": "real_punt.mp4",
+    "trial": "xnnpack",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4581.18,
+     "min": 4536.85,
+     "max": 4692.37
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 206.77,
+     "min": 200.02,
+     "max": 210.91
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 59.26,
+     "min": 46.93,
+     "max": 66.4
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 25.85,
+     "min": 24.7,
+     "max": 27.43
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 35.24,
+     "min": 34.65,
+     "max": 38.54
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 2698.67,
+     "min": 2630.71,
+     "max": 2731.09
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1156.03,
+     "min": 1114.4,
+     "max": 1166.71
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 217.52,
+     "min": 193.14,
+     "max": 232.83
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 117204,
+     "min": 116929,
+     "max": 117520
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 305 out of 305 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "lite",
+    "clip": "real_punt.mp4",
+    "trial": "threads1",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 6195.67,
+     "min": 6119.04,
+     "max": 6227.83
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 209.18,
+     "min": 194.38,
+     "max": 244.77
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 69.39,
+     "min": 61.08,
+     "max": 73.4
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 45.45,
+     "min": 44.11,
+     "max": 46.23
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 50.96,
+     "min": 49.96,
+     "max": 52.58
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 4292.76,
+     "min": 4202.07,
+     "max": 4338.76
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1122.47,
+     "min": 1099.94,
+     "max": 1151.59
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 244.1,
+     "min": 215.54,
+     "max": 270.05
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 117224,
+     "min": 116965,
+     "max": 117516
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 305 out of 305 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "lite",
+    "clip": "real_punt.mp4",
+    "trial": "threads2",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4893.79,
+     "min": 4781.84,
+     "max": 5237.31
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 205.1,
+     "min": 200.08,
+     "max": 206.5
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 54.87,
+     "min": 49.27,
+     "max": 65.98
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 30.21,
+     "min": 26.32,
+     "max": 34.45
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 39.01,
+     "min": 37.92,
+     "max": 43.13
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 3041.06,
+     "min": 2925.77,
+     "max": 3379.33
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1129.67,
+     "min": 1097.32,
+     "max": 1176.41
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 227.16,
+     "min": 191.01,
+     "max": 238.76
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 117200,
+     "min": 117025,
+     "max": 117506
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 305 out of 305 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "lite",
+    "clip": "real_punt.mp4",
+    "trial": "threads4",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4487.38,
+     "min": 4406.57,
+     "max": 4698.2
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 199.84,
+     "min": 195.57,
+     "max": 209.48
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 52.18,
+     "min": 47.22,
+     "max": 58.44
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 26.44,
+     "min": 25.72,
+     "max": 27.38
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 35.26,
+     "min": 32.8,
+     "max": 38.86
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 2624.53,
+     "min": 2529.32,
+     "max": 2812.93
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1154.46,
+     "min": 1042.99,
+     "max": 1176.1
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 215.27,
+     "min": 204.17,
+     "max": 293.26
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 117176,
+     "min": 117091,
+     "max": 117484
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 305 out of 305 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "lite",
+    "clip": "real_punt.mp4",
+    "trial": "threads8",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 5365.9,
+     "min": 5170.19,
+     "max": 5927.74
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 206.84,
+     "min": 201.84,
+     "max": 220.93
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 59.26,
+     "min": 51.14,
+     "max": 69.38
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 35.01,
+     "min": 32.47,
+     "max": 38.41
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 48.49,
+     "min": 45.77,
+     "max": 56.81
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 3498.31,
+     "min": 3233.02,
+     "max": 3902.43
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1151.45,
+     "min": 1115.59,
+     "max": 1288.46
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 204.43,
+     "min": 173.91,
+     "max": 228.7
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 117408,
+     "min": 117284,
+     "max": 117596
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 305 out of 305 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "lite",
+    "clip": "real_punt.mp4",
+    "trial": "one_pose",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 3762.63,
+     "min": 3665.66,
+     "max": 3854.68
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 211.7,
+     "min": 206.77,
+     "max": 220.35
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 55.56,
+     "min": 46.99,
+     "max": 63.09
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 18.48,
+     "min": 15.29,
+     "max": 19.83
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 28.12,
+     "min": 26.24,
+     "max": 29.05
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 1871.69,
+     "min": 1799.54,
+     "max": 1953.9
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1131.92,
+     "min": 1126.87,
+     "max": 1182.63
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 216.99,
+     "min": 214.28,
+     "max": 255.48
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 116928,
+     "min": 116765,
+     "max": 117036
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 148.9024,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 305 out of 305 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "lite",
+    "clip": "real_punt.mp4",
+    "trial": "eager_input",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4581.24,
+     "min": 4484.09,
+     "max": 4756.99
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 206.43,
+     "min": 194.66,
+     "max": 210.46
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 53.35,
+     "min": 51.52,
+     "max": 78.03
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 26.59,
+     "min": 25.25,
+     "max": 29.24
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 36.81,
+     "min": 34.05,
+     "max": 41.94
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 2661.3,
+     "min": 2599.02,
+     "max": 2947.21
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1192.41,
+     "min": 1046.86,
+     "max": 1226.52
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 186.82,
+     "min": 173.94,
+     "max": 225.95
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 117348,
+     "min": 117192,
+     "max": 117484
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 305 out of 305 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "lite",
+    "clip": "real_punt.mp4",
+    "trial": "software_decoder",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 3741.7,
+     "min": 3580.92,
+     "max": 3894.81
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 203.39,
+     "min": 197.84,
+     "max": 205.19
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 52.47,
+     "min": 46.08,
+     "max": 59.85
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 26.44,
+     "min": 24.98,
+     "max": 29.17
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 35.32,
+     "min": 32.99,
+     "max": 35.79
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 2671.12,
+     "min": 2564.32,
+     "max": 2830.55
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 398.22,
+     "min": 372.27,
+     "max": 429.3
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 146.09,
+     "min": 141.23,
+     "max": 149.39
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 117352,
+     "min": 117093,
+     "max": 117524
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 305 out of 305 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "full",
+    "clip": "real_punt.mp4",
+    "trial": "default",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4789.14,
+     "min": 4537.56,
+     "max": 5240.62
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 225.73,
+     "min": 220.81,
+     "max": 235.32
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 59.02,
+     "min": 52.48,
+     "max": 66.88
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 28.55,
+     "min": 25.58,
+     "max": 33.28
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 38.26,
+     "min": 34.92,
+     "max": 41.35
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 2906,
+     "min": 2652.41,
+     "max": 3299.26
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1150.96,
+     "min": 1107.5,
+     "max": 1179.56
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 197.78,
+     "min": 177.24,
+     "max": 228.99
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 129640,
+     "min": 129000,
+     "max": 129885
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 332 out of 332 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "full",
+    "clip": "real_punt.mp4",
+    "trial": "xnnpack_off",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4943.64,
+     "min": 4764.71,
+     "max": 5067.2
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 217.43,
+     "min": 215.03,
+     "max": 224.09
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 52.56,
+     "min": 47.15,
+     "max": 60.61
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 30.56,
+     "min": 27.12,
+     "max": 32.67
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 39.92,
+     "min": 38.62,
+     "max": 42.86
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 3022.64,
+     "min": 2882.44,
+     "max": 3166.9
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1119.06,
+     "min": 1110.47,
+     "max": 1150.67
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 232.27,
+     "min": 209.66,
+     "max": 253.2
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 129668,
+     "min": 129398,
+     "max": 129852
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 332 out of 332 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "full",
+    "clip": "real_punt.mp4",
+    "trial": "xnnpack",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4955.99,
+     "min": 4727.87,
+     "max": 5090.93
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 224.86,
+     "min": 214.06,
+     "max": 229.92
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 61.73,
+     "min": 57.42,
+     "max": 62.33
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 31.15,
+     "min": 28.29,
+     "max": 33
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 37.91,
+     "min": 36.57,
+     "max": 41.22
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 3026.36,
+     "min": 2876.28,
+     "max": 3180.18
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1119.43,
+     "min": 1102.39,
+     "max": 1187.35
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 236.84,
+     "min": 190.27,
+     "max": 253.97
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 129560,
+     "min": 129424,
+     "max": 129840
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 332 out of 332 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "full",
+    "clip": "real_punt.mp4",
+    "trial": "threads1",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 6689.39,
+     "min": 6574.8,
+     "max": 6743.36
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 228.38,
+     "min": 218.46,
+     "max": 246.56
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 76.89,
+     "min": 68.23,
+     "max": 82.61
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 47.32,
+     "min": 45.21,
+     "max": 49.93
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 58.1,
+     "min": 56.47,
+     "max": 58.92
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 4798.39,
+     "min": 4663.1,
+     "max": 4859.41
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1158.68,
+     "min": 1096.37,
+     "max": 1190.73
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 207.03,
+     "min": 184.39,
+     "max": 249.28
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 129564,
+     "min": 129324,
+     "max": 129868
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 332 out of 332 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "full",
+    "clip": "real_punt.mp4",
+    "trial": "threads2",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 5414.52,
+     "min": 5234.7,
+     "max": 5793.01
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 226.83,
+     "min": 218.75,
+     "max": 247.68
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 64.66,
+     "min": 57.22,
+     "max": 71.15
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 37.66,
+     "min": 33.16,
+     "max": 39.45
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 42.73,
+     "min": 41.75,
+     "max": 47.73
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 3509.06,
+     "min": 3342.57,
+     "max": 3893.93
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1121.56,
+     "min": 1093.43,
+     "max": 1158.55
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 223.73,
+     "min": 214.12,
+     "max": 266.22
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 129504,
+     "min": 129485,
+     "max": 129665
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 332 out of 332 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "full",
+    "clip": "real_punt.mp4",
+    "trial": "threads4",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4788.69,
+     "min": 4728.52,
+     "max": 5051.02
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 228.72,
+     "min": 222.27,
+     "max": 267.05
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 61.22,
+     "min": 47.54,
+     "max": 80.73
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 29,
+     "min": 28.3,
+     "max": 30.66
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 38.46,
+     "min": 36.53,
+     "max": 41.17
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 2900.34,
+     "min": 2845.58,
+     "max": 3084.54
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1130.58,
+     "min": 1088.22,
+     "max": 1149.93
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 222.14,
+     "min": 212.36,
+     "max": 268.81
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 129646,
+     "min": 129520,
+     "max": 147997
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 332 out of 332 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "full",
+    "clip": "real_punt.mp4",
+    "trial": "threads8",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 5695.29,
+     "min": 5554.38,
+     "max": 5821.49
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 233.12,
+     "min": 215.28,
+     "max": 237.48
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 65.74,
+     "min": 58.08,
+     "max": 66.19
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 38.25,
+     "min": 36.17,
+     "max": 39.37
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 49.06,
+     "min": 48.41,
+     "max": 52.73
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 3743.81,
+     "min": 3644.47,
+     "max": 3957.26
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1131.23,
+     "min": 1104.35,
+     "max": 1173.04
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 219.34,
+     "min": 185.42,
+     "max": 305.04
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 129749,
+     "min": 129624,
+     "max": 148012
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 332 out of 332 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "full",
+    "clip": "real_punt.mp4",
+    "trial": "one_pose",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4181.89,
+     "min": 3997.53,
+     "max": 4278.5
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 225.95,
+     "min": 222.45,
+     "max": 238.56
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 64.86,
+     "min": 52.77,
+     "max": 75.08
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 23.57,
+     "min": 18.64,
+     "max": 24.63
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 30.54,
+     "min": 30.24,
+     "max": 31.51
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 2261.28,
+     "min": 2081.56,
+     "max": 2371.33
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1096.28,
+     "min": 1057.25,
+     "max": 1171.14
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 258.88,
+     "min": 201.3,
+     "max": 299.07
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 129790,
+     "min": 129752,
+     "max": 130097
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 138.94400000000005,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 332 out of 332 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "full",
+    "clip": "real_punt.mp4",
+    "trial": "eager_input",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4907.39,
+     "min": 4844.47,
+     "max": 5202.45
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 226.88,
+     "min": 220.69,
+     "max": 232.47
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 53.11,
+     "min": 51.28,
+     "max": 60.23
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 30.34,
+     "min": 29.34,
+     "max": 33.04
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 40.16,
+     "min": 37.06,
+     "max": 41.82
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 2988.48,
+     "min": 2907.65,
+     "max": 3301.28
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1193.59,
+     "min": 1148.37,
+     "max": 1225.74
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 183.94,
+     "min": 180.06,
+     "max": 201.99
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 129826,
+     "min": 129718,
+     "max": 129915
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 332 out of 332 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "full",
+    "clip": "real_punt.mp4",
+    "trial": "software_decoder",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4252.78,
+     "min": 4009.36,
+     "max": 4324.72
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 222.96,
+     "min": 219.1,
+     "max": 233.1
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 55.03,
+     "min": 52.17,
+     "max": 59.85
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 32.38,
+     "min": 28.29,
+     "max": 33.05
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 39.82,
+     "min": 37.15,
+     "max": 40.53
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 3182.22,
+     "min": 2922.53,
+     "max": 3233.2
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 400.11,
+     "min": 388.86,
+     "max": 404.52
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 142.95,
+     "min": 140.48,
+     "max": 161.6
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 129715,
+     "min": 129546,
+     "max": 129795
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 332 out of 332 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   }
+  ]
+ },
+ "gpu_session": {
+  "converter": "libyuv",
+  "rounds": 5,
+  "build": "7ca53e92b0283fea6fca2f4654ef2b68bcc2d266fbd47fe0ccea4d06d8021501",
+  "processors": 6,
+  "gl": {
+   "vendor": "Google (NVIDIA Corporation)",
+   "renderer": "Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)",
+   "version": "OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)"
+  },
+  "summary": [
+   {
+    "model": "lite",
+    "clip": "real_punt.mp4",
+    "trial": "default",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4707.76,
+     "min": 4469.56,
+     "max": 4731.22
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 202.97,
+     "min": 197.73,
+     "max": 238.05
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 54.3,
+     "min": 48.51,
+     "max": 56.62
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 28.18,
+     "min": 25.94,
+     "max": 29.44
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 35.54,
+     "min": 34.31,
+     "max": 36.37
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 2800.69,
+     "min": 2602.49,
+     "max": 2837.09
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1178.66,
+     "min": 1172.56,
+     "max": 1201.19
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 198.17,
+     "min": 177.62,
+     "max": 204.19
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 119854,
+     "min": 114674,
+     "max": 119892
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Created TensorFlow Lite XNNPACK delegate for CPU.",
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 305 out of 305 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "lite",
+    "clip": "real_punt.mp4",
+    "trial": "gpu",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 6855.59,
+     "min": 6537.01,
+     "max": 6922.58
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 416.61,
+     "min": 409.36,
+     "max": 439.26
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 68.16,
+     "min": 63.04,
+     "max": 74.93
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 48.06,
+     "min": 44.57,
+     "max": 49.73
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 56.2,
+     "min": 54.46,
+     "max": 57.88
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 4759.99,
+     "min": 4488.4,
+     "max": 4797.53
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1119.21,
+     "min": 1097.43,
+     "max": 1154.44
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 234.77,
+     "min": 203.65,
+     "max": 267.78
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 101990,
+     "min": 101483,
+     "max": 102135
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 31.7568,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 305 out of 305 node(s) with delegate (LITERT_OPENGL) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "[ml_drift_cl_gl_accelerator.cc:119] OpenCL not supported on this platform. Using OpenGL instead.",
+     "delegate_kernel.cc:1084] Initializing OpenGL-based API from graph.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "full",
+    "clip": "real_punt.mp4",
+    "trial": "default",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 4823.63,
+     "min": 4643.44,
+     "max": 5163.57
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 228.7,
+     "min": 221.35,
+     "max": 232.77
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 54.23,
+     "min": 50.35,
+     "max": 69.38
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 29.77,
+     "min": 27.98,
+     "max": 32.43
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 36.31,
+     "min": 34.65,
+     "max": 40.91
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 2928.14,
+     "min": 2770.92,
+     "max": 3255.31
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1142.55,
+     "min": 1092.18,
+     "max": 1155.16
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 220.5,
+     "min": 209.1,
+     "max": 259.92
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 131637,
+     "min": 131332,
+     "max": 132493
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 0,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 332 out of 332 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   },
+   {
+    "model": "full",
+    "clip": "real_punt.mp4",
+    "trial": "gpu",
+    "runs": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "details": [],
+    "total_ms": {
+     "n": 5,
+     "median": 7306.83,
+     "min": 7158.82,
+     "max": 7435.81
+    },
+    "model_init_ms": {
+     "n": 5,
+     "median": 472.7,
+     "min": 453.66,
+     "max": 478.6
+    },
+    "first_inference_ms": {
+     "n": 5,
+     "median": 74.4,
+     "min": 63.5,
+     "max": 77.45
+    },
+    "warm_inference_median_ms": {
+     "n": 5,
+     "median": 53.89,
+     "min": 51.41,
+     "max": 53.99
+    },
+    "warm_inference_p95_ms": {
+     "n": 5,
+     "median": 60.06,
+     "min": 58.98,
+     "max": 61.3
+    },
+    "inference_ms": {
+     "n": 5,
+     "median": 5187.69,
+     "min": 5028.54,
+     "max": 5298.71
+    },
+    "decode_ms": {
+     "n": 5,
+     "median": 1116.23,
+     "min": 1097.69,
+     "max": 1144.08
+    },
+    "preprocess_ms": {
+     "n": 5,
+     "median": 221.46,
+     "min": 193.21,
+     "max": 261.75
+    },
+    "pss_peak_kb": {
+     "n": 5,
+     "median": 114612,
+     "min": 114404,
+     "max": 114733
+    },
+    "pose_digests": 1,
+    "same_as_default": null,
+    "status_differs_max": 0,
+    "largest_px": 29.059200000000047,
+    "backend_log": [
+     "Replacing 291 out of 291 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).",
+     "Replacing 332 out of 332 node(s) with delegate (LITERT_OPENGL) node, yielding 1 partitions for subgraph 0 (main).",
+     "[cpu_registry.cc:75] XNNPACK CPU accelerator registered.",
+     "[ml_drift_cl_gl_accelerator.cc:119] OpenCL not supported on this platform. Using OpenGL instead.",
+     "delegate_kernel.cc:1084] Initializing OpenGL-based API from graph.",
+     "gl_context.cc:408] GL version: 3.1 (OpenGL ES 3.1 (4.5.0 NVIDIA 617.42)), renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce GTX 1650/PCIe/SSE2)"
+    ]
+   }
+  ]
+ },
+ "parity_with_default": {
+  "method": "app.tools.pose_parity, reference = the default run on the same emulator",
+  "comparisons": {
+   "lite__one_pose": {
+    "valid": true,
+    "invalid_reason": null,
+    "reference": {
+     "source": "android_native",
+     "runtime": "mediapipe-tasks-android",
+     "runtime_version": "1.4.0",
+     "variant": "lite",
+     "decoder": "android-mediacodec",
+     "frames": 97,
+     "frame_status": {
+      "pose": 97
+     },
+     "pose_ratio": 1.0,
+     "sampling": "all_frames",
+     "display": [
+      1280,
+      720
+     ],
+     "rotation": 0,
+     "duration_ms": 3200,
+     "kicking_side": "right",
+     "kicking_side_reason": null,
+     "contact": "unknown",
+     "phases": {
+      "approach": [
+       1667,
+       2267
+      ],
+      "preparation": [
+       2267,
+       2433
+      ],
+      "swing": [
+       2433,
+       2500
+      ],
+      "follow_through": [
+       2500,
+       3000
+      ]
+     },
+     "unknown_observations": {
+      "insufficient_coverage": 3,
+      "landmarks_unusable": 1
+     }
+    },
+    "other": {
+     "source": "android_native",
+     "runtime": "mediapipe-tasks-android",
+     "runtime_version": "1.4.0",
+     "variant": "lite",
+     "decoder": "android-mediacodec",
+     "frames": 97,
+     "frame_status": {
+      "pose": 97
+     },
+     "pose_ratio": 1.0,
+     "sampling": "all_frames",
+     "display": [
+      1280,
+      720
+     ],
+     "rotation": 0,
+     "duration_ms": 3200,
+     "kicking_side": "right",
+     "kicking_side_reason": null,
+     "contact": "unknown",
+     "phases": {
+      "approach": [
+       1867,
+       2300
+      ],
+      "preparation": [
+       2300,
+       2433
+      ],
+      "swing": [
+       2433,
+       2500
+      ],
+      "follow_through": [
+       2500,
+       2667
+      ]
+     },
+     "unknown_observations": {
+      "insufficient_coverage": 1,
+      "landmarks_unusable": 4
+     }
+    },
+    "same_model_file": true,
+    "same_thresholds": true,
+    "same_num_poses": false,
+    "frames_matched_by_source_pts": 97,
+    "matching": {
+     "matched_frames": 97,
+     "unmatched_reference": [],
+     "unmatched_other": [],
+     "duplicate_timestamps_reference": 0,
+     "duplicate_timestamps_other": 0,
+     "missing_timestamps_reference": 0,
+     "missing_timestamps_other": 0,
+     "ambiguous_timestamps": [],
+     "coverage_reference": 1.0,
+     "coverage_other": 1.0
+    },
+    "all_source_pts_equal": true,
+    "all_relative_pts_equal": true,
+    "frames_with_different_status": 0,
+    "joint_offset_in_torso_lengths": {
+     "count": 981,
+     "median": 0.0457,
+     "p95": 0.2418,
+     "max": 1.7585
+    },
+    "landmark_offset_in_torso_lengths": {
+     "count": 2768,
+     "median": 0.0375,
+     "p95": 0.1921,
+     "max": 2.0455
+    },
+    "visibility_difference": {
+     "count": 3201,
+     "median": 0.0032,
+     "p95": 0.1834,
+     "max": 0.5763
+    },
+    "presence_difference": {
+     "count": 3201,
+     "median": 0.0001,
+     "p95": 0.0011,
+     "max": 0.0344
+    },
+    "landmarks_usable_on_one_side_only": 101,
+    "angle_difference_degrees": {
+     "left_knee_angle": {
+      "count": 97,
+      "median": 4.707,
+      "p95": 12.0156,
+      "max": 26.366,
+      "null_on_one_side_only": 0
+     },
+     "left_hip_angle": {
+      "count": 97,
+      "median": 3.786,
+      "p95": 16.5444,
+      "max": 49.671,
+      "null_on_one_side_only": 0
+     },
+     "left_elbow_angle": {
+      "count": 97,
+      "median": 2.954,
+      "p95": 12.5994,
+      "max": 75.383,
+      "null_on_one_side_only": 0
+     },
+     "right_knee_angle": {
+      "count": 82,
+      "median": 5.771,
+      "p95": 28.9359,
+      "max": 40.891,
+      "null_on_one_side_only": 14
+     },
+     "right_hip_angle": {
+      "count": 82,
+      "median": 4.761,
+      "p95": 18.3849,
+      "max": 63.161,
+      "null_on_one_side_only": 14
+     },
+     "right_elbow_angle": {
+      "count": 10,
+      "median": 5.1315,
+      "p95": 28.366,
+      "max": 36.241,
+      "null_on_one_side_only": 12
+     },
+     "trunk_lean_image_plane": {
+      "count": 97,
+      "median": 2.282,
+      "p95": 11.1924,
+      "max": 32.86,
+      "null_on_one_side_only": 0
+     }
+    },
+    "observations": {
+     "valid": true,
+     "invalid_reason": null,
+     "identical_repeats_in_reference": [],
+     "identical_repeats_in_other": [],
+     "conflicting_repeats_in_reference": [],
+     "conflicting_repeats_in_other": [],
+     "compared": 35,
+     "only_in_reference": [],
+     "only_in_other": [],
+     "incompatible": [],
+     "validity_differs": [
+      "follow_through/right_elbow_angle"
+     ],
+     "measured_in_reference_only": [
+      "follow_through/right_elbow_angle"
+     ],
+     "measured_in_other_only": [],
+     "reason_differs": [
+      "approach/right_elbow_angle",
+      "preparation/right_elbow_angle"
+     ],
+     "coverage_differs": [
+      "approach/left_elbow_angle",
+      "approach/left_hip_angle",
+      "approach/left_knee_angle",
+      "approach/right_elbow_angle",
+      "approach/right_hip_angle",
+      "approach/right_knee_angle",
+      "approach/trunk_lean_image_plane",
+      "clip/right_elbow_angle",
+      "clip/right_hip_angle",
+      "clip/right_knee_angle",
+      "follow_through/left_elbow_angle",
+      "follow_through/left_hip_angle",
+      "follow_through/left_knee_angle",
+      "follow_through/right_elbow_angle",
+      "follow_through/right_hip_angle",
+      "follow_through/right_knee_angle",
+      "follow_through/trunk_lean_image_plane",
+      "preparation/left_elbow_angle",
+      "preparation/left_hip_angle",
+      "preparation/left_knee_angle",
+      "preparation/right_elbow_angle",
+      "preparation/right_hip_angle",
+      "preparation/right_knee_angle",
+      "preparation/trunk_lean_image_plane",
+      "swing/right_hip_angle",
+      "swing/right_knee_angle"
+     ],
+     "value_difference_degrees": {
+      "count": 30,
+      "median": 3.975,
+      "p95": 21.0427,
+      "max": 35.141
+     },
+     "total_differences": 34
+    },
+    "phase_boundary_difference_ms": {
+     "approach": {
+      "start": 200,
+      "end": 33
+     },
+     "preparation": {
+      "start": 33,
+      "end": 0
+     },
+     "swing": {
+      "start": 0,
+      "end": 0
+     },
+     "follow_through": {
+      "start": 0,
+      "end": 333
+     }
+    }
+   },
+   "lite__gpu": {
+    "valid": true,
+    "invalid_reason": null,
+    "reference": {
+     "source": "android_native",
+     "runtime": "mediapipe-tasks-android",
+     "runtime_version": "1.4.0",
+     "variant": "lite",
+     "decoder": "android-mediacodec",
+     "frames": 97,
+     "frame_status": {
+      "pose": 97
+     },
+     "pose_ratio": 1.0,
+     "sampling": "all_frames",
+     "display": [
+      1280,
+      720
+     ],
+     "rotation": 0,
+     "duration_ms": 3200,
+     "kicking_side": "right",
+     "kicking_side_reason": null,
+     "contact": "unknown",
+     "phases": {
+      "approach": [
+       1667,
+       2267
+      ],
+      "preparation": [
+       2267,
+       2433
+      ],
+      "swing": [
+       2433,
+       2500
+      ],
+      "follow_through": [
+       2500,
+       3000
+      ]
+     },
+     "unknown_observations": {
+      "insufficient_coverage": 3,
+      "landmarks_unusable": 1
+     }
+    },
+    "other": {
+     "source": "android_native",
+     "runtime": "mediapipe-tasks-android",
+     "runtime_version": "1.4.0",
+     "variant": "lite",
+     "decoder": "android-mediacodec",
+     "frames": 97,
+     "frame_status": {
+      "pose": 97
+     },
+     "pose_ratio": 1.0,
+     "sampling": "all_frames",
+     "display": [
+      1280,
+      720
+     ],
+     "rotation": 0,
+     "duration_ms": 3200,
+     "kicking_side": "right",
+     "kicking_side_reason": null,
+     "contact": "unknown",
+     "phases": {
+      "approach": [
+       1367,
+       2267
+      ],
+      "preparation": [
+       2267,
+       2433
+      ],
+      "swing": [
+       2433,
+       2767
+      ],
+      "follow_through": [
+       2767,
+       2867
+      ]
+     },
+     "unknown_observations": {
+      "insufficient_coverage": 3
+     }
+    },
+    "same_model_file": true,
+    "same_thresholds": true,
+    "same_num_poses": true,
+    "frames_matched_by_source_pts": 97,
+    "matching": {
+     "matched_frames": 97,
+     "unmatched_reference": [],
+     "unmatched_other": [],
+     "duplicate_timestamps_reference": 0,
+     "duplicate_timestamps_other": 0,
+     "missing_timestamps_reference": 0,
+     "missing_timestamps_other": 0,
+     "ambiguous_timestamps": [],
+     "coverage_reference": 1.0,
+     "coverage_other": 1.0
+    },
+    "all_source_pts_equal": true,
+    "all_relative_pts_equal": true,
+    "frames_with_different_status": 0,
+    "joint_offset_in_torso_lengths": {
+     "count": 1004,
+     "median": 0.0068,
+     "p95": 0.0368,
+     "max": 0.3935
+    },
+    "landmark_offset_in_torso_lengths": {
+     "count": 2824,
+     "median": 0.0067,
+     "p95": 0.0385,
+     "max": 0.3935
+    },
+    "visibility_difference": {
+     "count": 3201,
+     "median": 0.0004,
+     "p95": 0.0247,
+     "max": 0.1001
+    },
+    "presence_difference": {
+     "count": 3201,
+     "median": 0.0,
+     "p95": 0.0002,
+     "max": 0.0024
+    },
+    "landmarks_usable_on_one_side_only": 6,
+    "angle_difference_degrees": {
+     "left_knee_angle": {
+      "count": 97,
+      "median": 0.76,
+      "p95": 5.4386,
+      "max": 10.737,
+      "null_on_one_side_only": 0
+     },
+     "left_hip_angle": {
+      "count": 97,
+      "median": 0.496,
+      "p95": 2.6778,
+      "max": 12.121,
+      "null_on_one_side_only": 0
+     },
+     "left_elbow_angle": {
+      "count": 97,
+      "median": 0.795,
+      "p95": 3.952,
+      "max": 37.917,
+      "null_on_one_side_only": 0
+     },
+     "right_knee_angle": {
+      "count": 90,
+      "median": 0.6815,
+      "p95": 8.8077,
+      "max": 25.137,
+      "null_on_one_side_only": 2
+     },
+     "right_hip_angle": {
+      "count": 90,
+      "median": 0.6615,
+      "p95": 3.9413,
+      "max": 20.412,
+      "null_on_one_side_only": 2
+     },
+     "right_elbow_angle": {
+      "count": 17,
+      "median": 1.744,
+      "p95": 3.735,
+      "max": 5.391,
+      "null_on_one_side_only": 1
+     },
+     "trunk_lean_image_plane": {
+      "count": 97,
+      "median": 0.176,
+      "p95": 0.5526,
+      "max": 1.199,
+      "null_on_one_side_only": 0
+     }
+    },
+    "observations": {
+     "valid": true,
+     "invalid_reason": null,
+     "identical_repeats_in_reference": [],
+     "identical_repeats_in_other": [],
+     "conflicting_repeats_in_reference": [],
+     "conflicting_repeats_in_other": [],
+     "compared": 35,
+     "only_in_reference": [],
+     "only_in_other": [],
+     "incompatible": [],
+     "validity_differs": [
+      "swing/right_elbow_angle"
+     ],
+     "measured_in_reference_only": [],
+     "measured_in_other_only": [
+      "swing/right_elbow_angle"
+     ],
+     "reason_differs": [],
+     "coverage_differs": [
+      "approach/left_elbow_angle",
+      "approach/left_hip_angle",
+      "approach/left_knee_angle",
+      "approach/right_elbow_angle",
+      "approach/right_hip_angle",
+      "approach/right_knee_angle",
+      "approach/trunk_lean_image_plane",
+      "clip/right_elbow_angle",
+      "clip/right_hip_angle",
+      "clip/right_knee_angle",
+      "follow_through/left_elbow_angle",
+      "follow_through/left_hip_angle",
+      "follow_through/left_knee_angle",
+      "follow_through/right_elbow_angle",
+      "follow_through/right_hip_angle",
+      "follow_through/right_knee_angle",
+      "follow_through/trunk_lean_image_plane",
+      "swing/left_elbow_angle",
+      "swing/left_hip_angle",
+      "swing/left_knee_angle",
+      "swing/right_elbow_angle",
+      "swing/right_hip_angle",
+      "swing/right_knee_angle",
+      "swing/trunk_lean_image_plane"
+     ],
+     "value_difference_degrees": {
+      "count": 31,
+      "median": 1.009,
+      "p95": 20.466,
+      "max": 54.44
+     },
+     "total_differences": 34
+    },
+    "phase_boundary_difference_ms": {
+     "approach": {
+      "start": 300,
+      "end": 0
+     },
+     "preparation": {
+      "start": 0,
+      "end": 0
+     },
+     "swing": {
+      "start": 0,
+      "end": 267
+     },
+     "follow_through": {
+      "start": 267,
+      "end": 133
+     }
+    }
+   },
+   "full__one_pose": {
+    "valid": true,
+    "invalid_reason": null,
+    "reference": {
+     "source": "android_native",
+     "runtime": "mediapipe-tasks-android",
+     "runtime_version": "1.4.0",
+     "variant": "full",
+     "decoder": "android-mediacodec",
+     "frames": 97,
+     "frame_status": {
+      "pose": 97
+     },
+     "pose_ratio": 1.0,
+     "sampling": "all_frames",
+     "display": [
+      1280,
+      720
+     ],
+     "rotation": 0,
+     "duration_ms": 3200,
+     "kicking_side": "right",
+     "kicking_side_reason": null,
+     "contact": "unknown",
+     "phases": {
+      "approach": [
+       1833,
+       2300
+      ],
+      "preparation": [
+       2300,
+       2433
+      ],
+      "swing": [
+       2433,
+       2467
+      ],
+      "follow_through": [
+       2467,
+       2800
+      ]
+     },
+     "unknown_observations": {
+      "insufficient_coverage": 2,
+      "landmarks_unusable": 1
+     }
+    },
+    "other": {
+     "source": "android_native",
+     "runtime": "mediapipe-tasks-android",
+     "runtime_version": "1.4.0",
+     "variant": "full",
+     "decoder": "android-mediacodec",
+     "frames": 97,
+     "frame_status": {
+      "pose": 97
+     },
+     "pose_ratio": 1.0,
+     "sampling": "all_frames",
+     "display": [
+      1280,
+      720
+     ],
+     "rotation": 0,
+     "duration_ms": 3200,
+     "kicking_side": "right",
+     "kicking_side_reason": null,
+     "contact": "unknown",
+     "phases": {
+      "approach": [
+       1867,
+       2300
+      ],
+      "preparation": [
+       2300,
+       2433
+      ],
+      "swing": [
+       2433,
+       2500
+      ],
+      "follow_through": [
+       2500,
+       2700
+      ]
+     },
+     "unknown_observations": {
+      "insufficient_coverage": 4
+     }
+    },
+    "same_model_file": true,
+    "same_thresholds": true,
+    "same_num_poses": false,
+    "frames_matched_by_source_pts": 97,
+    "matching": {
+     "matched_frames": 97,
+     "unmatched_reference": [],
+     "unmatched_other": [],
+     "duplicate_timestamps_reference": 0,
+     "duplicate_timestamps_other": 0,
+     "missing_timestamps_reference": 0,
+     "missing_timestamps_other": 0,
+     "ambiguous_timestamps": [],
+     "coverage_reference": 1.0,
+     "coverage_other": 1.0
+    },
+    "all_source_pts_equal": true,
+    "all_relative_pts_equal": true,
+    "frames_with_different_status": 0,
+    "joint_offset_in_torso_lengths": {
+     "count": 997,
+     "median": 0.042,
+     "p95": 0.1725,
+     "max": 1.418
+    },
+    "landmark_offset_in_torso_lengths": {
+     "count": 2808,
+     "median": 0.0356,
+     "p95": 0.1494,
+     "max": 1.56
+    },
+    "visibility_difference": {
+     "count": 3201,
+     "median": 0.0014,
+     "p95": 0.2189,
+     "max": 0.6812
+    },
+    "presence_difference": {
+     "count": 3201,
+     "median": 0.0001,
+     "p95": 0.0014,
+     "max": 0.019
+    },
+    "landmarks_usable_on_one_side_only": 108,
+    "angle_difference_degrees": {
+     "left_knee_angle": {
+      "count": 97,
+      "median": 3.16,
+      "p95": 12.9454,
+      "max": 19.996,
+      "null_on_one_side_only": 0
+     },
+     "left_hip_angle": {
+      "count": 97,
+      "median": 2.381,
+      "p95": 12.766,
+      "max": 38.052,
+      "null_on_one_side_only": 0
+     },
+     "left_elbow_angle": {
+      "count": 97,
+      "median": 3.005,
+      "p95": 20.0316,
+      "max": 147.279,
+      "null_on_one_side_only": 0
+     },
+     "right_knee_angle": {
+      "count": 91,
+      "median": 4.251,
+      "p95": 26.726,
+      "max": 41.924,
+      "null_on_one_side_only": 6
+     },
+     "right_hip_angle": {
+      "count": 91,
+      "median": 3.272,
+      "p95": 12.7585,
+      "max": 18.931,
+      "null_on_one_side_only": 6
+     },
+     "right_elbow_angle": {
+      "count": 12,
+      "median": 7.091,
+      "p95": 13.4363,
+      "max": 13.636,
+      "null_on_one_side_only": 18
+     },
+     "trunk_lean_image_plane": {
+      "count": 97,
+      "median": 1.501,
+      "p95": 8.0528,
+      "max": 27.343,
+      "null_on_one_side_only": 0
+     }
+    },
+    "observations": {
+     "valid": true,
+     "invalid_reason": null,
+     "identical_repeats_in_reference": [],
+     "identical_repeats_in_other": [],
+     "conflicting_repeats_in_reference": [],
+     "conflicting_repeats_in_other": [],
+     "compared": 35,
+     "only_in_reference": [],
+     "only_in_other": [],
+     "incompatible": [],
+     "validity_differs": [
+      "follow_through/right_elbow_angle"
+     ],
+     "measured_in_reference_only": [
+      "follow_through/right_elbow_angle"
+     ],
+     "measured_in_other_only": [],
+     "reason_differs": [
+      "swing/right_elbow_angle"
+     ],
+     "coverage_differs": [
+      "approach/left_elbow_angle",
+      "approach/left_hip_angle",
+      "approach/left_knee_angle",
+      "approach/right_elbow_angle",
+      "approach/right_hip_angle",
+      "approach/right_knee_angle",
+      "approach/trunk_lean_image_plane",
+      "clip/right_hip_angle",
+      "clip/right_knee_angle",
+      "follow_through/left_elbow_angle",
+      "follow_through/left_hip_angle",
+      "follow_through/left_knee_angle",
+      "follow_through/right_elbow_angle",
+      "follow_through/right_hip_angle",
+      "follow_through/right_knee_angle",
+      "follow_through/trunk_lean_image_plane",
+      "preparation/right_elbow_angle",
+      "swing/left_elbow_angle",
+      "swing/left_hip_angle",
+      "swing/left_knee_angle",
+      "swing/right_elbow_angle",
+      "swing/right_hip_angle",
+      "swing/right_knee_angle",
+      "swing/trunk_lean_image_plane"
+     ],
+     "value_difference_degrees": {
+      "count": 31,
+      "median": 2.291,
+      "p95": 24.2035,
+      "max": 48.914
+     },
+     "total_differences": 34
+    },
+    "phase_boundary_difference_ms": {
+     "approach": {
+      "start": 34,
+      "end": 0
+     },
+     "preparation": {
+      "start": 0,
+      "end": 0
+     },
+     "swing": {
+      "start": 0,
+      "end": 33
+     },
+     "follow_through": {
+      "start": 33,
+      "end": 100
+     }
+    }
+   },
+   "full__gpu": {
+    "valid": true,
+    "invalid_reason": null,
+    "reference": {
+     "source": "android_native",
+     "runtime": "mediapipe-tasks-android",
+     "runtime_version": "1.4.0",
+     "variant": "full",
+     "decoder": "android-mediacodec",
+     "frames": 97,
+     "frame_status": {
+      "pose": 97
+     },
+     "pose_ratio": 1.0,
+     "sampling": "all_frames",
+     "display": [
+      1280,
+      720
+     ],
+     "rotation": 0,
+     "duration_ms": 3200,
+     "kicking_side": "right",
+     "kicking_side_reason": null,
+     "contact": "unknown",
+     "phases": {
+      "approach": [
+       1833,
+       2300
+      ],
+      "preparation": [
+       2300,
+       2433
+      ],
+      "swing": [
+       2433,
+       2467
+      ],
+      "follow_through": [
+       2467,
+       2800
+      ]
+     },
+     "unknown_observations": {
+      "insufficient_coverage": 2,
+      "landmarks_unusable": 1
+     }
+    },
+    "other": {
+     "source": "android_native",
+     "runtime": "mediapipe-tasks-android",
+     "runtime_version": "1.4.0",
+     "variant": "full",
+     "decoder": "android-mediacodec",
+     "frames": 97,
+     "frame_status": {
+      "pose": 97
+     },
+     "pose_ratio": 1.0,
+     "sampling": "all_frames",
+     "display": [
+      1280,
+      720
+     ],
+     "rotation": 0,
+     "duration_ms": 3200,
+     "kicking_side": "right",
+     "kicking_side_reason": null,
+     "contact": "unknown",
+     "phases": {
+      "approach": [
+       1833,
+       2300
+      ],
+      "preparation": [
+       2300,
+       2433
+      ],
+      "swing": [
+       2433,
+       2467
+      ],
+      "follow_through": [
+       2467,
+       2767
+      ]
+     },
+     "unknown_observations": {
+      "insufficient_coverage": 2,
+      "landmarks_unusable": 1
+     }
+    },
+    "same_model_file": true,
+    "same_thresholds": true,
+    "same_num_poses": true,
+    "frames_matched_by_source_pts": 97,
+    "matching": {
+     "matched_frames": 97,
+     "unmatched_reference": [],
+     "unmatched_other": [],
+     "duplicate_timestamps_reference": 0,
+     "duplicate_timestamps_other": 0,
+     "missing_timestamps_reference": 0,
+     "missing_timestamps_other": 0,
+     "ambiguous_timestamps": [],
+     "coverage_reference": 1.0,
+     "coverage_other": 1.0
+    },
+    "all_source_pts_equal": true,
+    "all_relative_pts_equal": true,
+    "frames_with_different_status": 0,
+    "joint_offset_in_torso_lengths": {
+     "count": 1015,
+     "median": 0.0063,
+     "p95": 0.026,
+     "max": 0.3851
+    },
+    "landmark_offset_in_torso_lengths": {
+     "count": 2852,
+     "median": 0.0063,
+     "p95": 0.0227,
+     "max": 0.3851
+    },
+    "visibility_difference": {
+     "count": 3201,
+     "median": 0.0001,
+     "p95": 0.0223,
+     "max": 0.1055
+    },
+    "presence_difference": {
+     "count": 3201,
+     "median": 0.0,
+     "p95": 0.0002,
+     "max": 0.0023
+    },
+    "landmarks_usable_on_one_side_only": 10,
+    "angle_difference_degrees": {
+     "left_knee_angle": {
+      "count": 97,
+      "median": 0.547,
+      "p95": 2.8788,
+      "max": 32.877,
+      "null_on_one_side_only": 0
+     },
+     "left_hip_angle": {
+      "count": 97,
+      "median": 0.347,
+      "p95": 1.5772,
+      "max": 5.432,
+      "null_on_one_side_only": 0
+     },
+     "left_elbow_angle": {
+      "count": 97,
+      "median": 0.653,
+      "p95": 4.2482,
+      "max": 16.103,
+      "null_on_one_side_only": 0
+     },
+     "right_knee_angle": {
+      "count": 91,
+      "median": 0.412,
+      "p95": 3.1055,
+      "max": 9.759,
+      "null_on_one_side_only": 1
+     },
+     "right_hip_angle": {
+      "count": 91,
+      "median": 0.494,
+      "p95": 2.1235,
+      "max": 10.342,
+      "null_on_one_side_only": 1
+     },
+     "right_elbow_angle": {
+      "count": 19,
+      "median": 0.99,
+      "p95": 3.5934,
+      "max": 3.606,
+      "null_on_one_side_only": 2
+     },
+     "trunk_lean_image_plane": {
+      "count": 97,
+      "median": 0.138,
+      "p95": 0.6362,
+      "max": 1.117,
+      "null_on_one_side_only": 0
+     }
+    },
+    "observations": {
+     "valid": true,
+     "invalid_reason": null,
+     "identical_repeats_in_reference": [],
+     "identical_repeats_in_other": [],
+     "conflicting_repeats_in_reference": [],
+     "conflicting_repeats_in_other": [],
+     "compared": 35,
+     "only_in_reference": [],
+     "only_in_other": [],
+     "incompatible": [],
+     "validity_differs": [],
+     "measured_in_reference_only": [],
+     "measured_in_other_only": [],
+     "reason_differs": [],
+     "coverage_differs": [
+      "approach/right_elbow_angle",
+      "clip/right_elbow_angle",
+      "clip/right_hip_angle",
+      "clip/right_knee_angle",
+      "follow_through/left_elbow_angle",
+      "follow_through/left_hip_angle",
+      "follow_through/left_knee_angle",
+      "follow_through/right_elbow_angle",
+      "follow_through/right_hip_angle",
+      "follow_through/right_knee_angle",
+      "follow_through/trunk_lean_image_plane"
+     ],
+     "value_difference_degrees": {
+      "count": 32,
+      "median": 0.6515,
+      "p95": 6.2914,
+      "max": 15.074
+     },
+     "total_differences": 34
+    },
+    "phase_boundary_difference_ms": {
+     "approach": {
+      "start": 0,
+      "end": 0
+     },
+     "preparation": {
+      "start": 0,
+      "end": 0
+     },
+     "swing": {
+      "start": 0,
+      "end": 0
+     },
+     "follow_through": {
+      "start": 0,
+      "end": 33
+     }
+    }
+   }
+  }
+ }
+}

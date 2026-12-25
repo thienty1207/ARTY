@@ -1,0 +1,25 @@
+debug APK SHA-256 6d71a8bee0ddbef82294bbf7359204c4f3b6582b8c68993a293383b019004e35; 2026-12-25T23:46:09; emulator API 37 x86_64
+== kotlin PoseSpikeTest
+app.arty.posespike.PoseSpikeTest:..........
+Time: 106.086
+OK (10 tests)
+== kotlin PoseLifecycleTest
+app.arty.posespike.PoseLifecycleTest:......
+Time: 128.928
+OK (6 tests)
+== kotlin PixelConversionTest
+app.arty.posespike.PixelConversionTest:...
+Time: 49.351
+OK (3 tests)
+== libyuv PoseSpikeTest
+app.arty.posespike.PoseSpikeTest:..........
+Time: 78.846
+OK (10 tests)
+== libyuv PoseLifecycleTest
+app.arty.posespike.PoseLifecycleTest:......
+Time: 108.783
+OK (6 tests)
+== libyuv PixelConversionTest
+app.arty.posespike.PixelConversionTest:...
+Time: 48.524
+OK (3 tests)

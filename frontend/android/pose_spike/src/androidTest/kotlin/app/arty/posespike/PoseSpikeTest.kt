@@ -20,7 +20,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * Runs the native extraction on the videos packed into this test APK. Files named
  * `bad_<code>__name.ext` must be refused with that code; `limit_<ok|code>__name.mp4` are the
- * ADR-023 boundary clips of backend/tests/support/device_clips.py. `-e converter libyuv` runs the
+ * ADR-023 boundary clips and `matrix_<answer>__name.mp4` the colour inputs of
+ * backend/tests/support/device_clips.py. `-e converter libyuv` runs the
  * same checks with libyuv. Results go to the app's external files/results/<converter> for adb.
  */
 @RunWith(AndroidJUnit4::class)
@@ -32,7 +33,7 @@ class PoseSpikeTest {
     private val registry = JSONObject(context.assets.open("model_registry.json").reader().readText())
     private val extractor = PoseExtractor(context, registry, converter)
     private val videos = context.assets.list("").orEmpty().filter { it.endsWith(".mp4") || it.endsWith(".mov") }.sorted()
-    private val good = videos.filterNot { it.startsWith("bad_") || it.startsWith("limit_") }
+    private val good = videos.filterNot { name -> listOf("bad_", "limit_", "matrix_").any(name::startsWith) }
 
     private fun copy(name: String): File {
         val file = File(target.cacheDir, name)
@@ -75,6 +76,19 @@ class PoseSpikeTest {
         }
     }
 
+    /** plan/2: bench.json vouches for the exact bytes of a pose file. The digest is the known one of "abc". */
+    @Test
+    fun aPoseLinkNamesTheBytesOnDisk() {
+        val file = File(target.cacheDir, "lite__link.json")
+        val link = writePose(file, "abc", 7)
+        assertEquals("abc", file.readText())
+        assertEquals("lite__link.json", link.getString("file"))
+        assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", link.getString("sha256"))
+        assertEquals(7, link.getInt("frames"))
+        assertEquals(link.getString("sha256"), sha256(file))
+        file.delete()
+    }
+
     @Test
     fun badInputsGetStableCodes() {
         val bad = videos.filter { it.startsWith("bad_") }
@@ -89,6 +103,38 @@ class PoseSpikeTest {
             assertEquals(name, expected, actual)
         }
         File(results, "bad_inputs.json").writeText(outcomes.toString())
+    }
+
+    /** The answer in the name: the matrix that the decoded samples, all (120, 90, 200), need. */
+    @Test
+    fun colourTagsDecideTheMatrix() {
+        val inputs = videos.filter { it.startsWith("matrix_") }
+        assumeTrue("no colour inputs were packed", inputs.isNotEmpty())
+        val got = JSONObject()
+        val expected = JSONObject()
+        for (name in inputs) {
+            val seen = sortedSetOf<String>()
+            var frames = 0
+            val outcome = code {
+                extractor.forEachFrame(copy(name)) { planes, matrix, _ ->
+                    val chroma = planes.height / 4 * planes.uvRowStride + planes.width / 4 * planes.uvPixelStride
+                    val samples = listOf(
+                        planes.y.get(planes.height / 2 * planes.yRowStride + planes.width / 2),
+                        planes.u.get(chroma),
+                        planes.v.get(chroma),
+                    ).map { it.toInt() and 0xff }
+                    // The decoder must hand out the stored samples, not converted ones.
+                    val exact = samples.zip(listOf(120, 90, 200)).all { (got, stored) -> got in stored - 1..stored + 1 }
+                    seen.add(if (exact) matrix.name else "samples $samples")
+                    frames++
+                }
+            }
+            if (outcome == "accepted" && frames != 12) seen.add("$frames frames")
+            got.put(name, if (outcome == "accepted") seen.joinToString() else outcome)
+            expected.put(name, name.removePrefix("matrix_").substringBefore("__"))
+        }
+        File(results, "colours.json").writeText(got.toString(1))
+        assertEquals(expected.toString(1), got.toString(1))
     }
 
     /** ADR-023: 60 000 ms is inclusive, with no slack; the same files as the Python reference. */
@@ -237,9 +283,6 @@ class PoseSpikeTest {
         File(results, "broken_models.json").writeText(outcomes.toString())
         file.delete()
     }
-
-    private fun sha256(bytes: ByteArray) =
-        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     /**
      * What Android reads from each file, the facts the S002 probe writes into a manifest. Compared

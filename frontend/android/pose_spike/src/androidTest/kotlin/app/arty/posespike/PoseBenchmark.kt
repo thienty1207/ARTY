@@ -1,5 +1,6 @@
 package app.arty.posespike
 
+import android.os.Debug
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -12,6 +13,34 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
+
+/** Lowercase hex SHA-256 of [bytes]. */
+internal fun sha256(bytes: ByteArray): String =
+    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+/** Lowercase hex SHA-256 of a file of any size. */
+internal fun sha256(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input ->
+        val buffer = ByteArray(1 shl 16)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            digest.update(buffer, 0, count)
+        }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
+}
+
+/**
+ * Writes the pose [text] to [file] and returns what bench.json says of it: the name, the checksum of
+ * exactly these bytes and the frame count (plan/2 of scripts/spike_bench.py).
+ */
+internal fun writePose(file: File, text: String, frames: Int): JSONObject {
+    val bytes = text.toByteArray(Charsets.UTF_8)
+    file.writeBytes(bytes)
+    return JSONObject().put("file", file.name).put("sha256", sha256(bytes)).put("frames", frames)
+}
 
 /**
  * Timed runs for scripts/spike_bench.py; skipped unless `-e bench true`. One process measures one
@@ -38,19 +67,8 @@ class PoseBenchmark {
 
     private fun copy(name: String): File {
         val file = File(target.cacheDir, name)
-        val digest = MessageDigest.getInstance("SHA-256")
-        context.assets.open(name).use { input ->
-            file.outputStream().use { output ->
-                val buffer = ByteArray(1 shl 16)
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    digest.update(buffer, 0, count)
-                    output.write(buffer, 0, count)
-                }
-            }
-        }
-        checksums[name] = digest.digest().joinToString("") { "%02x".format(it) }
+        context.assets.open(name).use { input -> file.outputStream().use { input.copyTo(it) } }
+        checksums[name] = sha256(file)
         return file
     }
 
@@ -71,7 +89,9 @@ class PoseBenchmark {
                 .put("outcome", "ok")
                 .put("timings", timings.toJson())
                 .put("coverage", sequence.getJSONObject("coverage"))
-            keep?.let { File(results, it).writeText(text) }
+            keep?.let {
+                entry.put("pose", writePose(File(results, it), text, sequence.getJSONArray("frames").length()))
+            }
         } catch (error: SpikeError) {
             entry.put("outcome", error.code).put("wall_ms", Math.round((now() - started) * 100) / 100.0)
         }
@@ -113,37 +133,73 @@ class PoseBenchmark {
         File(results, "bench.json").writeText(report.toString())
     }
 
-    /** Memory and lifecycle over repeated, cancelled and failed runs in one process. */
+    /**
+     * Memory and lifecycle over opened, repeated, alternated, cancelled and timed-out runs in one
+     * process. The memory after every run is written down; judging a trend is the reader's work.
+     */
     @Test
     fun stability() {
         assumeTrue("not a stability run", arguments.getString("stability") == "true")
-        val file = copy(list("clips", "real_punt.mp4").first())
+        val files = list("clips", "real_punt.mp4").map(::copy)
+        val file = files.first()
         val runs = JSONArray()
-        repeat(10) { i -> runs.put(run(file, models[i % models.size], "repeat")) }
+        val memory = JSONArray()
+        fun note(step: String) = memory.put(memoryNow().put("step", step))
+        fun refused(step: String, expected: String, block: () -> Unit) {
+            val code = try {
+                block()
+                "accepted"
+            } catch (error: SpikeError) {
+                error.code
+            }
+            assertEquals(step, expected, code)
+            note(step)
+        }
+        note("start")
         repeat(20) { i ->
             val stop = AtomicBoolean(false)
-            var code = "accepted"
-            try {
+            refused("open-close", "cancelled") {
+                extractor.extract(file, models[i % models.size], "open", stop, onStage = { if (it == "model_ready") stop.set(true) })
+            }
+        }
+        repeat(10) { i ->
+            runs.put(run(file, models[i % models.size], "repeat"))
+            note("repeat")
+        }
+        if (files.size > 1) {
+            repeat(5) { i ->
+                for (next in files) runs.put(run(next, models[i % models.size], "alternate"))
+                note("alternate")
+            }
+        }
+        repeat(20) { i ->
+            val stop = AtomicBoolean(false)
+            refused("cancel", "cancelled") {
                 extractor.extract(file, models[i % models.size], "cancel", stop, onFrame = { if (it == i) stop.set(true) })
-            } catch (error: SpikeError) {
-                code = error.code
             }
-            assertEquals("cancel $i", "cancelled", code)
         }
-        repeat(5) {
-            var code = "accepted"
-            try {
-                extractor.extract(file, "lite", "slow", timeoutMs = 1)
-            } catch (error: SpikeError) {
-                code = error.code
-            }
-            assertEquals("timeout", code)
+        repeat(5) { refused("timeout", "timeout") { extractor.extract(file, "lite", "slow", timeoutMs = 1) } }
+        repeat(10) { i ->
+            runs.put(run(file, models[i % models.size], "after-abort"))
+            note("after-abort")
         }
-        repeat(10) { i -> runs.put(run(file, models[i % models.size], "after-abort")) }
-        for (i in 0 until runs.length()) assertEquals("run $i", "ok", runs.getJSONObject(i).getString("outcome"))
-        file.delete()
+        files.forEach { it.delete() }
+        // Written before judging, so that a failed run can be read.
         File(results, "stability.json").writeText(
-            JSONObject().put("converter", converter).put("cancels", 20).put("timeouts", 5).put("runs", runs).toString(),
+            JSONObject().put("converter", converter).put("open_closes", 20).put("cancels", 20).put("timeouts", 5)
+                .put("memory", memory).put("runs", runs).toString(),
         )
+        for (i in 0 until runs.length()) assertEquals("run $i", "ok", runs.getJSONObject(i).getString("outcome"))
     }
+}
+
+/** This process's memory after a garbage collection, in kB. */
+internal fun memoryNow(): JSONObject {
+    Runtime.getRuntime().gc()
+    val info = Debug.MemoryInfo().also { Debug.getMemoryInfo(it) }
+    fun stat(name: String) = info.getMemoryStat(name)?.toLongOrNull() ?: JSONObject.NULL
+    return JSONObject().put("pss_kb", info.totalPss)
+        .put("java_heap_kb", stat("summary.java-heap"))
+        .put("native_heap_kb", stat("summary.native-heap"))
+        .put("graphics_kb", stat("summary.graphics"))
 }

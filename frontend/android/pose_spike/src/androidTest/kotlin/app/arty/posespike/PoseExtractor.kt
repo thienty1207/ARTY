@@ -16,6 +16,7 @@ import android.util.Log
 import androidx.media3.container.NalUnitUtil
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.core.BaseOptions
+import com.google.mediapipe.tasks.core.Delegate
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
 import org.json.JSONArray
@@ -224,7 +225,12 @@ private fun squarePixels(format: MediaFormat): Boolean {
 }
 
 /** What the sequence parameter set says about the pictures; square 8-bit SDR when it says nothing. */
-private class StreamInfo(val aspect: Float = 1f, val bitDepth: Int = 8, val colorTransfer: Int = -1)
+private class StreamInfo(
+    val aspect: Float = 1f,
+    val bitDepth: Int = 8,
+    val colorTransfer: Int = -1,
+    val colorStandard: Int = -1,
+)
 
 /**
  * From the H.264 or HEVC sequence parameter set (VUI): MediaExtractor reports only the MP4 `pasp`
@@ -242,12 +248,12 @@ private fun streamInfo(format: MediaFormat, mime: String): StreamInfo {
                 if (mime == MediaFormat.MIMETYPE_VIDEO_AVC && type and 0x1f == 7) {
                     val sps = NalUnitUtil.parseSpsNalUnit(data, start, data.size)
                     val depth = 8 + maxOf(sps.bitDepthLumaMinus8, sps.bitDepthChromaMinus8)
-                    return StreamInfo(sps.pixelWidthHeightRatio, depth, sps.colorTransfer)
+                    return StreamInfo(sps.pixelWidthHeightRatio, depth, sps.colorTransfer, sps.colorSpace)
                 }
                 if (mime == MediaFormat.MIMETYPE_VIDEO_HEVC && type shr 1 and 0x3f == 33) {
                     val sps = NalUnitUtil.parseH265SpsNalUnit(data, start, data.size, null)
                     val depth = 8 + maxOf(sps.bitDepthLumaMinus8, sps.bitDepthChromaMinus8)
-                    return StreamInfo(sps.pixelWidthHeightRatio, depth, sps.colorTransfer)
+                    return StreamInfo(sps.pixelWidthHeightRatio, depth, sps.colorTransfer, sps.colorSpace)
                 }
             } catch (error: RuntimeException) {
                 throw SpikeError("decode_failed", "unreadable parameter set")
@@ -325,6 +331,31 @@ private class Source(
 }
 
 /**
+ * Opt-in settings of one experiment (PoseTrialTest); the defaults are the spike's own pipeline.
+ * [xnnpack] or [threads] name MediaPipe's CPU options, null leaves its default. [eagerInput] gives
+ * the decoder every sample it has room for without waiting, so that it works while the model runs.
+ * [decoderName] asks for one decoder of the device instead of the platform's choice.
+ */
+class Trial(
+    val gpu: Boolean = false,
+    val xnnpack: Boolean? = null,
+    val threads: Int? = null,
+    val numPoses: Int = NUM_POSES,
+    val eagerInput: Boolean = false,
+    val decoderName: String? = null,
+) {
+    fun configure(base: BaseOptions.Builder) {
+        if (gpu) {
+            base.setDelegate(Delegate.GPU)
+        } else if (xnnpack != null || threads != null) {
+            val cpu = BaseOptions.DelegateOptions.CpuOptions.builder().setUseXnnpack(xnnpack ?: true)
+            threads?.let { cpu.setNumThreads(it) }
+            base.setDelegate(Delegate.CPU).setDelegateOptions(cpu.build())
+        }
+    }
+}
+
+/**
  * One clip at a time: decoder and model are created for it and always released. Frames are converted
  * one by one into the same buffers; nothing keeps the video in memory. [converterName] is "kotlin" or
  * "libyuv".
@@ -334,6 +365,7 @@ class PoseExtractor(
     private val registry: JSONObject,
     private val converterName: String = "kotlin",
     private val probe: Probe = Probe {},
+    private val trial: Trial = Trial(),
 ) {
 
     /**
@@ -478,6 +510,15 @@ class PoseExtractor(
             if (isHdr(stream.colorTransfer) || isHdr(declaredTransfer)) {
                 throw SpikeError("unsupported_pixel_format", "HDR transfer")
             }
+            // Media3 names the standard by the primaries, with MediaFormat's own numbers.
+            val declaredStandard = if (format.containsKey(MediaFormat.KEY_COLOR_STANDARD)) {
+                format.getInteger(MediaFormat.KEY_COLOR_STANDARD)
+            } else {
+                stream.colorStandard
+            }
+            if (MediaFormat.COLOR_STANDARD_BT2020 in listOf(stream.colorStandard, declaredStandard)) {
+                throw SpikeError("unsupported_pixel_format", "BT.2020 colours")
+            }
             // ADR-023, inclusive and without slack, as the Python reference: the video track's
             // length, else the container's (a longer sound track stretches it). Frames are checked
             // again while decoding.
@@ -502,7 +543,7 @@ class PoseExtractor(
             )
             val decoder = try {
                 probe.at("codec.create")
-                MediaCodec.createDecoderByType(mime)
+                trial.decoderName?.let(MediaCodec::createByCodecName) ?: MediaCodec.createDecoderByType(mime)
             } catch (error: Exception) {
                 throw SpikeError("decode_unsupported", "$mime ${error.javaClass.simpleName}")
             }
@@ -554,9 +595,9 @@ class PoseExtractor(
         val buffer = ByteBuffer.allocateDirect(bytes.size) // exactly the verified bytes are loaded
         buffer.put(bytes).rewind()
         val options = PoseLandmarker.PoseLandmarkerOptions.builder()
-            .setBaseOptions(BaseOptions.builder().setModelAssetBuffer(buffer).build())
+            .setBaseOptions(BaseOptions.builder().setModelAssetBuffer(buffer).also(trial::configure).build())
             .setRunningMode(RunningMode.VIDEO)
-            .setNumPoses(NUM_POSES)
+            .setNumPoses(trial.numPoses)
             .build()
         return try {
             probe.at("model.create")
@@ -642,8 +683,8 @@ class PoseExtractor(
             if (now() - progress > STALL_MS) throw SpikeError("decode_stalled")
             val decodeStarted = now()
             try {
-                if (!inputDone) {
-                    val input = codec.dequeueInputBuffer(10_000)
+                while (!inputDone) {
+                    val input = codec.dequeueInputBuffer(if (trial.eagerInput) 0 else 10_000)
                     if (input >= 0) {
                         val size = extractor.readSampleData(codec.getInputBuffer(input)!!, 0)
                         if (size < 0) {
@@ -655,6 +696,7 @@ class PoseExtractor(
                         }
                         progress = now()
                     }
+                    if (!trial.eagerInput || input < 0) break
                 }
                 val output = codec.dequeueOutputBuffer(info, 10_000)
                 if (output < 0) {
@@ -843,7 +885,7 @@ class PoseExtractor(
             )
             .put("coordinate_space", "display_normalized")
             .put("landmark_set", "mediapipe_pose_33")
-            .put("num_poses", NUM_POSES)
+            .put("num_poses", trial.numPoses)
             .put("display_width", converter.outWidth)
             .put("display_height", converter.outHeight)
             .put("start_source_pts_ms", run.origin ?: JSONObject.NULL)

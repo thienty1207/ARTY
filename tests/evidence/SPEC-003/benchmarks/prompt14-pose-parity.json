@@ -1,0 +1,3751 @@
+{
+ "note": "Prompt 14: poses of the changed spike (debug APK in \"apk_sha256\") against poses made again by the changed Python reference, app.tools.pose_parity, dominant foot right for the punt clips and unknown for two_people. Parity of two implementations, not accuracy.",
+ "apk_sha256": "6d71a8bee0ddbef82294bbf7359204c4f3b6582b8c68993a293383b019004e35",
+ "comparisons": {
+  "full__real_punt__python_vs_kotlin": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "pyav",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      2800
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 2,
+     "landmarks_unusable": 1
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "android-mediacodec",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      2800
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 2,
+     "landmarks_unusable": 1
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 97,
+   "matching": {
+    "matched_frames": 97,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 1013,
+    "median": 0.0085,
+    "p95": 0.0476,
+    "max": 0.524
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 2849,
+    "median": 0.0075,
+    "p95": 0.0394,
+    "max": 0.6108
+   },
+   "visibility_difference": {
+    "count": 3201,
+    "median": 0.0002,
+    "p95": 0.0429,
+    "max": 0.3784
+   },
+   "presence_difference": {
+    "count": 3201,
+    "median": 0.0,
+    "p95": 0.0004,
+    "max": 0.0152
+   },
+   "landmarks_usable_on_one_side_only": 12,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 97,
+     "median": 0.928,
+     "p95": 7.0074,
+     "max": 29.588,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 97,
+     "median": 0.684,
+     "p95": 3.6656,
+     "max": 6.867,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 97,
+     "median": 0.818,
+     "p95": 4.449,
+     "max": 76.369,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 89,
+     "median": 0.972,
+     "p95": 5.8698,
+     "max": 16.275,
+     "null_on_one_side_only": 3
+    },
+    "right_hip_angle": {
+     "count": 89,
+     "median": 0.71,
+     "p95": 3.6862,
+     "max": 11.821,
+     "null_on_one_side_only": 3
+    },
+    "right_elbow_angle": {
+     "count": 20,
+     "median": 1.2105,
+     "p95": 6.9008,
+     "max": 9.081,
+     "null_on_one_side_only": 1
+    },
+    "trunk_lean_image_plane": {
+     "count": 97,
+     "median": 0.195,
+     "p95": 1.1226,
+     "max": 1.946,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 35,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "clip/right_elbow_angle",
+     "clip/right_hip_angle",
+     "clip/right_knee_angle",
+     "preparation/right_elbow_angle"
+    ],
+    "value_difference_degrees": {
+     "count": 32,
+     "median": 0.6335,
+     "p95": 6.1125,
+     "max": 7.254
+    },
+    "total_differences": 33
+   },
+   "phase_boundary_difference_ms": {
+    "approach": {
+     "start": 0,
+     "end": 0
+    },
+    "preparation": {
+     "start": 0,
+     "end": 0
+    },
+    "swing": {
+     "start": 0,
+     "end": 0
+    },
+    "follow_through": {
+     "start": 0,
+     "end": 0
+    }
+   }
+  },
+  "full__real_punt__python_vs_libyuv": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "pyav",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      2800
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 2,
+     "landmarks_unusable": 1
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "android-mediacodec",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      2800
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 2,
+     "landmarks_unusable": 1
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 97,
+   "matching": {
+    "matched_frames": 97,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 1012,
+    "median": 0.0085,
+    "p95": 0.0473,
+    "max": 0.5257
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 2847,
+    "median": 0.0075,
+    "p95": 0.0396,
+    "max": 0.641
+   },
+   "visibility_difference": {
+    "count": 3201,
+    "median": 0.0002,
+    "p95": 0.0419,
+    "max": 0.3816
+   },
+   "presence_difference": {
+    "count": 3201,
+    "median": 0.0,
+    "p95": 0.0004,
+    "max": 0.0149
+   },
+   "landmarks_usable_on_one_side_only": 13,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 97,
+     "median": 0.962,
+     "p95": 6.015,
+     "max": 28.565,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 97,
+     "median": 0.604,
+     "p95": 3.9472,
+     "max": 7.714,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 97,
+     "median": 0.857,
+     "p95": 4.672,
+     "max": 78.407,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 89,
+     "median": 0.839,
+     "p95": 8.6312,
+     "max": 19.631,
+     "null_on_one_side_only": 3
+    },
+    "right_hip_angle": {
+     "count": 89,
+     "median": 0.885,
+     "p95": 3.387,
+     "max": 6.129,
+     "null_on_one_side_only": 3
+    },
+    "right_elbow_angle": {
+     "count": 20,
+     "median": 1.1585,
+     "p95": 7.2064,
+     "max": 7.594,
+     "null_on_one_side_only": 1
+    },
+    "trunk_lean_image_plane": {
+     "count": 97,
+     "median": 0.189,
+     "p95": 1.4526,
+     "max": 2.079,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 35,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "clip/right_elbow_angle",
+     "clip/right_hip_angle",
+     "clip/right_knee_angle",
+     "preparation/right_elbow_angle"
+    ],
+    "value_difference_degrees": {
+     "count": 32,
+     "median": 0.5405,
+     "p95": 5.4629,
+     "max": 7.054
+    },
+    "total_differences": 33
+   },
+   "phase_boundary_difference_ms": {
+    "approach": {
+     "start": 0,
+     "end": 0
+    },
+    "preparation": {
+     "start": 0,
+     "end": 0
+    },
+    "swing": {
+     "start": 0,
+     "end": 0
+    },
+    "follow_through": {
+     "start": 0,
+     "end": 0
+    }
+   }
+  },
+  "full__real_punt_rotated__python_vs_kotlin": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "pyav",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 90,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      3200
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 2,
+     "landmarks_unusable": 1
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "android-mediacodec",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 90,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1800,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2500
+     ],
+     "follow_through": [
+      2500,
+      2767
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 2,
+     "landmarks_unusable": 1
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 97,
+   "matching": {
+    "matched_frames": 97,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 1016,
+    "median": 0.0084,
+    "p95": 0.0507,
+    "max": 0.7334
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 2847,
+    "median": 0.0076,
+    "p95": 0.045,
+    "max": 0.907
+   },
+   "visibility_difference": {
+    "count": 3201,
+    "median": 0.0002,
+    "p95": 0.0349,
+    "max": 0.2229
+   },
+   "presence_difference": {
+    "count": 3201,
+    "median": 0.0,
+    "p95": 0.0004,
+    "max": 0.0049
+   },
+   "landmarks_usable_on_one_side_only": 13,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 97,
+     "median": 1.095,
+     "p95": 4.9426,
+     "max": 32.104,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 97,
+     "median": 0.682,
+     "p95": 3.7486,
+     "max": 12.088,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 97,
+     "median": 0.813,
+     "p95": 3.4758,
+     "max": 13.706,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 92,
+     "median": 1.0855,
+     "p95": 7.7014,
+     "max": 23.326,
+     "null_on_one_side_only": 2
+    },
+    "right_hip_angle": {
+     "count": 92,
+     "median": 0.797,
+     "p95": 4.5636,
+     "max": 15.75,
+     "null_on_one_side_only": 2
+    },
+    "right_elbow_angle": {
+     "count": 20,
+     "median": 1.162,
+     "p95": 5.5183,
+     "max": 7.899,
+     "null_on_one_side_only": 3
+    },
+    "trunk_lean_image_plane": {
+     "count": 97,
+     "median": 0.222,
+     "p95": 0.8784,
+     "max": 1.149,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 35,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "approach/left_elbow_angle",
+     "approach/left_hip_angle",
+     "approach/left_knee_angle",
+     "approach/right_elbow_angle",
+     "approach/right_hip_angle",
+     "approach/right_knee_angle",
+     "approach/trunk_lean_image_plane",
+     "clip/right_elbow_angle",
+     "clip/right_hip_angle",
+     "clip/right_knee_angle",
+     "follow_through/left_elbow_angle",
+     "follow_through/left_hip_angle",
+     "follow_through/left_knee_angle",
+     "follow_through/right_elbow_angle",
+     "follow_through/right_hip_angle",
+     "follow_through/right_knee_angle",
+     "follow_through/trunk_lean_image_plane",
+     "swing/left_elbow_angle",
+     "swing/left_hip_angle",
+     "swing/left_knee_angle",
+     "swing/right_elbow_angle",
+     "swing/right_hip_angle",
+     "swing/right_knee_angle",
+     "swing/trunk_lean_image_plane"
+    ],
+    "value_difference_degrees": {
+     "count": 32,
+     "median": 1.368,
+     "p95": 16.7563,
+     "max": 30.336
+    },
+    "total_differences": 35
+   },
+   "phase_boundary_difference_ms": {
+    "approach": {
+     "start": 33,
+     "end": 0
+    },
+    "preparation": {
+     "start": 0,
+     "end": 0
+    },
+    "swing": {
+     "start": 0,
+     "end": 33
+    },
+    "follow_through": {
+     "start": 33,
+     "end": 433
+    }
+   }
+  },
+  "full__real_punt_rotated__python_vs_libyuv": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "pyav",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 90,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      3200
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 2,
+     "landmarks_unusable": 1
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "android-mediacodec",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 90,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1800,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2500
+     ],
+     "follow_through": [
+      2500,
+      2800
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 2,
+     "landmarks_unusable": 1
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 97,
+   "matching": {
+    "matched_frames": 97,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 1014,
+    "median": 0.0087,
+    "p95": 0.0504,
+    "max": 0.7317
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 2846,
+    "median": 0.0076,
+    "p95": 0.0468,
+    "max": 0.9023
+   },
+   "visibility_difference": {
+    "count": 3201,
+    "median": 0.0002,
+    "p95": 0.0349,
+    "max": 0.321
+   },
+   "presence_difference": {
+    "count": 3201,
+    "median": 0.0,
+    "p95": 0.0004,
+    "max": 0.0068
+   },
+   "landmarks_usable_on_one_side_only": 14,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 97,
+     "median": 1.071,
+     "p95": 5.4072,
+     "max": 28.605,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 97,
+     "median": 0.697,
+     "p95": 4.4188,
+     "max": 10.894,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 97,
+     "median": 0.861,
+     "p95": 3.5874,
+     "max": 18.367,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 92,
+     "median": 1.3905,
+     "p95": 7.8295,
+     "max": 23.212,
+     "null_on_one_side_only": 2
+    },
+    "right_hip_angle": {
+     "count": 92,
+     "median": 0.796,
+     "p95": 4.8095,
+     "max": 15.489,
+     "null_on_one_side_only": 2
+    },
+    "right_elbow_angle": {
+     "count": 20,
+     "median": 0.6795,
+     "p95": 4.7797,
+     "max": 5.154,
+     "null_on_one_side_only": 3
+    },
+    "trunk_lean_image_plane": {
+     "count": 97,
+     "median": 0.221,
+     "p95": 0.7986,
+     "max": 1.232,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 35,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "approach/left_elbow_angle",
+     "approach/left_hip_angle",
+     "approach/left_knee_angle",
+     "approach/right_elbow_angle",
+     "approach/right_hip_angle",
+     "approach/right_knee_angle",
+     "approach/trunk_lean_image_plane",
+     "clip/right_elbow_angle",
+     "clip/right_hip_angle",
+     "clip/right_knee_angle",
+     "follow_through/left_elbow_angle",
+     "follow_through/left_hip_angle",
+     "follow_through/left_knee_angle",
+     "follow_through/right_elbow_angle",
+     "follow_through/right_hip_angle",
+     "follow_through/right_knee_angle",
+     "follow_through/trunk_lean_image_plane",
+     "swing/left_elbow_angle",
+     "swing/left_hip_angle",
+     "swing/left_knee_angle",
+     "swing/right_elbow_angle",
+     "swing/right_hip_angle",
+     "swing/right_knee_angle",
+     "swing/trunk_lean_image_plane"
+    ],
+    "value_difference_degrees": {
+     "count": 32,
+     "median": 0.9415,
+     "p95": 16.9565,
+     "max": 30.434
+    },
+    "total_differences": 35
+   },
+   "phase_boundary_difference_ms": {
+    "approach": {
+     "start": 33,
+     "end": 0
+    },
+    "preparation": {
+     "start": 0,
+     "end": 0
+    },
+    "swing": {
+     "start": 0,
+     "end": 33
+    },
+    "follow_through": {
+     "start": 33,
+     "end": 400
+    }
+   }
+  },
+  "full__real_punt_vfr__python_vs_kotlin": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "pyav",
+    "frames": 65,
+    "frame_status": {
+     "pose": 65
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1133,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2533
+     ],
+     "follow_through": [
+      2533,
+      2733
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 2,
+     "landmarks_unusable": 1
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "android-mediacodec",
+    "frames": 65,
+    "frame_status": {
+     "pose": 65
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2500
+     ],
+     "swing": [
+      2500,
+      2533
+     ],
+     "follow_through": [
+      2533,
+      2933
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3,
+     "landmarks_unusable": 1
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 65,
+   "matching": {
+    "matched_frames": 65,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 675,
+    "median": 0.0089,
+    "p95": 0.0637,
+    "max": 1.0774
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 1905,
+    "median": 0.0075,
+    "p95": 0.0497,
+    "max": 1.2266
+   },
+   "visibility_difference": {
+    "count": 2145,
+    "median": 0.0002,
+    "p95": 0.0308,
+    "max": 0.664
+   },
+   "presence_difference": {
+    "count": 2145,
+    "median": 0.0,
+    "p95": 0.0004,
+    "max": 0.0087
+   },
+   "landmarks_usable_on_one_side_only": 6,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 65,
+     "median": 0.999,
+     "p95": 6.435,
+     "max": 9.879,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 65,
+     "median": 0.619,
+     "p95": 5.8926,
+     "max": 17.494,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 65,
+     "median": 0.7,
+     "p95": 4.0968,
+     "max": 137.224,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 60,
+     "median": 1.214,
+     "p95": 7.1997,
+     "max": 26.739,
+     "null_on_one_side_only": 0
+    },
+    "right_hip_angle": {
+     "count": 60,
+     "median": 0.901,
+     "p95": 8.2993,
+     "max": 32.771,
+     "null_on_one_side_only": 0
+    },
+    "right_elbow_angle": {
+     "count": 10,
+     "median": 1.1015,
+     "p95": 2.9529,
+     "max": 3.353,
+     "null_on_one_side_only": 2
+    },
+    "trunk_lean_image_plane": {
+     "count": 65,
+     "median": 0.222,
+     "p95": 1.5432,
+     "max": 2.768,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 35,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [
+     "preparation/right_elbow_angle"
+    ],
+    "measured_in_reference_only": [
+     "preparation/right_elbow_angle"
+    ],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "approach/left_elbow_angle",
+     "approach/left_hip_angle",
+     "approach/left_knee_angle",
+     "approach/right_elbow_angle",
+     "approach/right_hip_angle",
+     "approach/right_knee_angle",
+     "approach/trunk_lean_image_plane",
+     "follow_through/left_elbow_angle",
+     "follow_through/left_hip_angle",
+     "follow_through/left_knee_angle",
+     "follow_through/right_elbow_angle",
+     "follow_through/right_hip_angle",
+     "follow_through/right_knee_angle",
+     "follow_through/trunk_lean_image_plane",
+     "preparation/left_elbow_angle",
+     "preparation/left_hip_angle",
+     "preparation/left_knee_angle",
+     "preparation/right_elbow_angle",
+     "preparation/right_hip_angle",
+     "preparation/right_knee_angle",
+     "preparation/trunk_lean_image_plane",
+     "swing/left_elbow_angle",
+     "swing/left_hip_angle",
+     "swing/left_knee_angle",
+     "swing/right_elbow_angle",
+     "swing/right_hip_angle",
+     "swing/right_knee_angle",
+     "swing/trunk_lean_image_plane"
+    ],
+    "value_difference_degrees": {
+     "count": 31,
+     "median": 3.158,
+     "p95": 22.0845,
+     "max": 74.799
+    },
+    "total_differences": 34
+   },
+   "phase_boundary_difference_ms": {
+    "approach": {
+     "start": 700,
+     "end": 0
+    },
+    "preparation": {
+     "start": 0,
+     "end": 67
+    },
+    "swing": {
+     "start": 67,
+     "end": 0
+    },
+    "follow_through": {
+     "start": 0,
+     "end": 200
+    }
+   }
+  },
+  "full__real_punt_vfr__python_vs_libyuv": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "pyav",
+    "frames": 65,
+    "frame_status": {
+     "pose": 65
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1133,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2533
+     ],
+     "follow_through": [
+      2533,
+      2733
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 2,
+     "landmarks_unusable": 1
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "android-mediacodec",
+    "frames": 65,
+    "frame_status": {
+     "pose": 65
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2500
+     ],
+     "swing": [
+      2500,
+      2533
+     ],
+     "follow_through": [
+      2533,
+      2933
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3,
+     "landmarks_unusable": 1
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 65,
+   "matching": {
+    "matched_frames": 65,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 675,
+    "median": 0.0088,
+    "p95": 0.0675,
+    "max": 1.0785
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 1904,
+    "median": 0.0077,
+    "p95": 0.0556,
+    "max": 1.2443
+   },
+   "visibility_difference": {
+    "count": 2145,
+    "median": 0.0003,
+    "p95": 0.0308,
+    "max": 0.6854
+   },
+   "presence_difference": {
+    "count": 2145,
+    "median": 0.0,
+    "p95": 0.0004,
+    "max": 0.0075
+   },
+   "landmarks_usable_on_one_side_only": 8,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 65,
+     "median": 0.942,
+     "p95": 5.6912,
+     "max": 10.301,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 65,
+     "median": 0.516,
+     "p95": 2.7986,
+     "max": 17.879,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 65,
+     "median": 0.819,
+     "p95": 4.3302,
+     "max": 138.666,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 60,
+     "median": 1.516,
+     "p95": 6.4813,
+     "max": 22.874,
+     "null_on_one_side_only": 1
+    },
+    "right_hip_angle": {
+     "count": 60,
+     "median": 0.964,
+     "p95": 7.577,
+     "max": 16.735,
+     "null_on_one_side_only": 1
+    },
+    "right_elbow_angle": {
+     "count": 10,
+     "median": 1.1165,
+     "p95": 2.8228,
+     "max": 3.361,
+     "null_on_one_side_only": 2
+    },
+    "trunk_lean_image_plane": {
+     "count": 65,
+     "median": 0.207,
+     "p95": 1.4606,
+     "max": 2.431,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 35,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [
+     "preparation/right_elbow_angle"
+    ],
+    "measured_in_reference_only": [
+     "preparation/right_elbow_angle"
+    ],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "approach/left_elbow_angle",
+     "approach/left_hip_angle",
+     "approach/left_knee_angle",
+     "approach/right_elbow_angle",
+     "approach/right_hip_angle",
+     "approach/right_knee_angle",
+     "approach/trunk_lean_image_plane",
+     "clip/right_hip_angle",
+     "clip/right_knee_angle",
+     "follow_through/left_elbow_angle",
+     "follow_through/left_hip_angle",
+     "follow_through/left_knee_angle",
+     "follow_through/right_elbow_angle",
+     "follow_through/right_hip_angle",
+     "follow_through/right_knee_angle",
+     "follow_through/trunk_lean_image_plane",
+     "preparation/left_elbow_angle",
+     "preparation/left_hip_angle",
+     "preparation/left_knee_angle",
+     "preparation/right_elbow_angle",
+     "preparation/right_hip_angle",
+     "preparation/right_knee_angle",
+     "preparation/trunk_lean_image_plane",
+     "swing/left_elbow_angle",
+     "swing/left_hip_angle",
+     "swing/left_knee_angle",
+     "swing/right_elbow_angle",
+     "swing/right_hip_angle",
+     "swing/right_knee_angle",
+     "swing/trunk_lean_image_plane"
+    ],
+    "value_difference_degrees": {
+     "count": 31,
+     "median": 3.52,
+     "p95": 25.264,
+     "max": 76.743
+    },
+    "total_differences": 34
+   },
+   "phase_boundary_difference_ms": {
+    "approach": {
+     "start": 700,
+     "end": 0
+    },
+    "preparation": {
+     "start": 0,
+     "end": 67
+    },
+    "swing": {
+     "start": 67,
+     "end": 0
+    },
+    "follow_through": {
+     "start": 0,
+     "end": 200
+    }
+   }
+  },
+  "full__real_two_people__python_vs_kotlin": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "pyav",
+    "frames": 18,
+    "frame_status": {
+     "pose": 2,
+     "multiple_people": 16
+    },
+    "pose_ratio": 0.1111,
+    "sampling": "all_frames",
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "duration_ms": 567,
+    "kicking_side": null,
+    "kicking_side_reason": "multiple_people",
+    "contact": "unknown",
+    "phases": {
+     "approach": "multiple_people",
+     "preparation": "multiple_people",
+     "swing": "multiple_people",
+     "follow_through": "multiple_people"
+    },
+    "unknown_observations": {
+     "multiple_people": 7
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "android-mediacodec",
+    "frames": 18,
+    "frame_status": {
+     "pose": 2,
+     "multiple_people": 16
+    },
+    "pose_ratio": 0.1111,
+    "sampling": "all_frames",
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "duration_ms": 567,
+    "kicking_side": null,
+    "kicking_side_reason": "multiple_people",
+    "contact": "unknown",
+    "phases": {
+     "approach": "multiple_people",
+     "preparation": "multiple_people",
+     "swing": "multiple_people",
+     "follow_through": "multiple_people"
+    },
+    "unknown_observations": {
+     "multiple_people": 7
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 18,
+   "matching": {
+    "matched_frames": 18,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 22,
+    "median": 0.0116,
+    "p95": 0.4115,
+    "max": 0.4679
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 55,
+    "median": 0.0107,
+    "p95": 0.3923,
+    "max": 0.4679
+   },
+   "visibility_difference": {
+    "count": 66,
+    "median": 0.0114,
+    "p95": 0.3162,
+    "max": 0.3808
+   },
+   "presence_difference": {
+    "count": 66,
+    "median": 0.0005,
+    "p95": 0.0058,
+    "max": 0.012
+   },
+   "landmarks_usable_on_one_side_only": 4,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_hip_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "trunk_lean_image_plane": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 7,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "clip/right_elbow_angle"
+    ],
+    "value_difference_degrees": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null
+    },
+    "total_differences": 1
+   },
+   "phase_boundary_difference_ms": {
+    "approach": "unknown_in_both",
+    "preparation": "unknown_in_both",
+    "swing": "unknown_in_both",
+    "follow_through": "unknown_in_both"
+   }
+  },
+  "full__real_two_people__python_vs_libyuv": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "pyav",
+    "frames": 18,
+    "frame_status": {
+     "pose": 2,
+     "multiple_people": 16
+    },
+    "pose_ratio": 0.1111,
+    "sampling": "all_frames",
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "duration_ms": 567,
+    "kicking_side": null,
+    "kicking_side_reason": "multiple_people",
+    "contact": "unknown",
+    "phases": {
+     "approach": "multiple_people",
+     "preparation": "multiple_people",
+     "swing": "multiple_people",
+     "follow_through": "multiple_people"
+    },
+    "unknown_observations": {
+     "multiple_people": 7
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "full",
+    "decoder": "android-mediacodec",
+    "frames": 18,
+    "frame_status": {
+     "pose": 2,
+     "multiple_people": 16
+    },
+    "pose_ratio": 0.1111,
+    "sampling": "all_frames",
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "duration_ms": 567,
+    "kicking_side": null,
+    "kicking_side_reason": "multiple_people",
+    "contact": "unknown",
+    "phases": {
+     "approach": "multiple_people",
+     "preparation": "multiple_people",
+     "swing": "multiple_people",
+     "follow_through": "multiple_people"
+    },
+    "unknown_observations": {
+     "multiple_people": 7
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 18,
+   "matching": {
+    "matched_frames": 18,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 22,
+    "median": 0.0112,
+    "p95": 0.3883,
+    "max": 0.3953
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 55,
+    "median": 0.013,
+    "p95": 0.3726,
+    "max": 0.3953
+   },
+   "visibility_difference": {
+    "count": 66,
+    "median": 0.0122,
+    "p95": 0.2753,
+    "max": 0.3339
+   },
+   "presence_difference": {
+    "count": 66,
+    "median": 0.0005,
+    "p95": 0.0083,
+    "max": 0.0121
+   },
+   "landmarks_usable_on_one_side_only": 4,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_hip_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "trunk_lean_image_plane": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 7,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "clip/right_elbow_angle"
+    ],
+    "value_difference_degrees": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null
+    },
+    "total_differences": 1
+   },
+   "phase_boundary_difference_ms": {
+    "approach": "unknown_in_both",
+    "preparation": "unknown_in_both",
+    "swing": "unknown_in_both",
+    "follow_through": "unknown_in_both"
+   }
+  },
+  "lite__real_punt__python_vs_kotlin": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "pyav",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1667,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2500
+     ],
+     "follow_through": [
+      2500,
+      3000
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3,
+     "landmarks_unusable": 1
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "android-mediacodec",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1667,
+      2267
+     ],
+     "preparation": [
+      2267,
+      2433
+     ],
+     "swing": [
+      2433,
+      2500
+     ],
+     "follow_through": [
+      2500,
+      3000
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3,
+     "landmarks_unusable": 1
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 97,
+   "matching": {
+    "matched_frames": 97,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 998,
+    "median": 0.0105,
+    "p95": 0.0701,
+    "max": 1.1055
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 2810,
+    "median": 0.0091,
+    "p95": 0.0554,
+    "max": 1.2656
+   },
+   "visibility_difference": {
+    "count": 3201,
+    "median": 0.0006,
+    "p95": 0.0453,
+    "max": 0.5562
+   },
+   "presence_difference": {
+    "count": 3201,
+    "median": 0.0,
+    "p95": 0.0004,
+    "max": 0.0256
+   },
+   "landmarks_usable_on_one_side_only": 25,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 97,
+     "median": 1.125,
+     "p95": 11.346,
+     "max": 18.445,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 97,
+     "median": 0.739,
+     "p95": 4.3554,
+     "max": 16.639,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 97,
+     "median": 0.851,
+     "p95": 5.3858,
+     "max": 26.553,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 89,
+     "median": 1.374,
+     "p95": 11.4354,
+     "max": 31.027,
+     "null_on_one_side_only": 6
+    },
+    "right_hip_angle": {
+     "count": 89,
+     "median": 0.938,
+     "p95": 6.0642,
+     "max": 26.878,
+     "null_on_one_side_only": 6
+    },
+    "right_elbow_angle": {
+     "count": 14,
+     "median": 1.2485,
+     "p95": 6.4892,
+     "max": 11.058,
+     "null_on_one_side_only": 2
+    },
+    "trunk_lean_image_plane": {
+     "count": 97,
+     "median": 0.289,
+     "p95": 1.5092,
+     "max": 2.551,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 35,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "approach/left_elbow_angle",
+     "approach/left_hip_angle",
+     "approach/left_knee_angle",
+     "approach/right_elbow_angle",
+     "approach/right_hip_angle",
+     "approach/right_knee_angle",
+     "approach/trunk_lean_image_plane",
+     "follow_through/right_hip_angle",
+     "follow_through/right_knee_angle",
+     "preparation/left_elbow_angle",
+     "preparation/left_hip_angle",
+     "preparation/left_knee_angle",
+     "preparation/right_elbow_angle",
+     "preparation/right_hip_angle",
+     "preparation/right_knee_angle",
+     "preparation/trunk_lean_image_plane"
+    ],
+    "value_difference_degrees": {
+     "count": 31,
+     "median": 1.362,
+     "p95": 9.132,
+     "max": 9.514
+    },
+    "total_differences": 33
+   },
+   "phase_boundary_difference_ms": {
+    "approach": {
+     "start": 0,
+     "end": 33
+    },
+    "preparation": {
+     "start": 33,
+     "end": 0
+    },
+    "swing": {
+     "start": 0,
+     "end": 0
+    },
+    "follow_through": {
+     "start": 0,
+     "end": 0
+    }
+   }
+  },
+  "lite__real_punt__python_vs_libyuv": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "pyav",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1667,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2500
+     ],
+     "follow_through": [
+      2500,
+      3000
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3,
+     "landmarks_unusable": 1
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "android-mediacodec",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1667,
+      2267
+     ],
+     "preparation": [
+      2267,
+      2433
+     ],
+     "swing": [
+      2433,
+      2500
+     ],
+     "follow_through": [
+      2500,
+      3000
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3,
+     "landmarks_unusable": 1
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 97,
+   "matching": {
+    "matched_frames": 97,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 1000,
+    "median": 0.0107,
+    "p95": 0.0727,
+    "max": 1.1177
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 2812,
+    "median": 0.009,
+    "p95": 0.0614,
+    "max": 1.2718
+   },
+   "visibility_difference": {
+    "count": 3201,
+    "median": 0.0007,
+    "p95": 0.0463,
+    "max": 0.5379
+   },
+   "presence_difference": {
+    "count": 3201,
+    "median": 0.0,
+    "p95": 0.0004,
+    "max": 0.0185
+   },
+   "landmarks_usable_on_one_side_only": 26,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 97,
+     "median": 1.316,
+     "p95": 10.061,
+     "max": 18.205,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 97,
+     "median": 0.874,
+     "p95": 5.6564,
+     "max": 16.238,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 97,
+     "median": 0.76,
+     "p95": 7.5888,
+     "max": 28.266,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 90,
+     "median": 1.507,
+     "p95": 10.3015,
+     "max": 40.912,
+     "null_on_one_side_only": 4
+    },
+    "right_hip_angle": {
+     "count": 90,
+     "median": 0.9185,
+     "p95": 5.8203,
+     "max": 40.633,
+     "null_on_one_side_only": 4
+    },
+    "right_elbow_angle": {
+     "count": 14,
+     "median": 1.0455,
+     "p95": 7.9924,
+     "max": 10.036,
+     "null_on_one_side_only": 4
+    },
+    "trunk_lean_image_plane": {
+     "count": 97,
+     "median": 0.281,
+     "p95": 1.4976,
+     "max": 3.109,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 35,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "approach/left_elbow_angle",
+     "approach/left_hip_angle",
+     "approach/left_knee_angle",
+     "approach/right_elbow_angle",
+     "approach/right_hip_angle",
+     "approach/right_knee_angle",
+     "approach/trunk_lean_image_plane",
+     "clip/right_elbow_angle",
+     "follow_through/right_elbow_angle",
+     "follow_through/right_hip_angle",
+     "follow_through/right_knee_angle",
+     "preparation/left_elbow_angle",
+     "preparation/left_hip_angle",
+     "preparation/left_knee_angle",
+     "preparation/right_elbow_angle",
+     "preparation/right_hip_angle",
+     "preparation/right_knee_angle",
+     "preparation/trunk_lean_image_plane"
+    ],
+    "value_difference_degrees": {
+     "count": 31,
+     "median": 1.414,
+     "p95": 8.6545,
+     "max": 9.419
+    },
+    "total_differences": 34
+   },
+   "phase_boundary_difference_ms": {
+    "approach": {
+     "start": 0,
+     "end": 33
+    },
+    "preparation": {
+     "start": 33,
+     "end": 0
+    },
+    "swing": {
+     "start": 0,
+     "end": 0
+    },
+    "follow_through": {
+     "start": 0,
+     "end": 0
+    }
+   }
+  },
+  "lite__real_punt_rotated__python_vs_kotlin": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "pyav",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 90,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1533,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      3200
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3,
+     "landmarks_unusable": 1
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "android-mediacodec",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 90,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1733,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      3200
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3,
+     "landmarks_unusable": 1
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 97,
+   "matching": {
+    "matched_frames": 97,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 999,
+    "median": 0.0106,
+    "p95": 0.071,
+    "max": 0.5082
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 2815,
+    "median": 0.0092,
+    "p95": 0.0595,
+    "max": 0.565
+   },
+   "visibility_difference": {
+    "count": 3201,
+    "median": 0.0007,
+    "p95": 0.0362,
+    "max": 0.5053
+   },
+   "presence_difference": {
+    "count": 3201,
+    "median": 0.0,
+    "p95": 0.0005,
+    "max": 0.008
+   },
+   "landmarks_usable_on_one_side_only": 17,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 97,
+     "median": 1.095,
+     "p95": 7.9986,
+     "max": 27.42,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 97,
+     "median": 0.666,
+     "p95": 6.2244,
+     "max": 20.958,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 97,
+     "median": 1.25,
+     "p95": 8.7136,
+     "max": 103.586,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 88,
+     "median": 1.531,
+     "p95": 10.3477,
+     "max": 14.691,
+     "null_on_one_side_only": 4
+    },
+    "right_hip_angle": {
+     "count": 88,
+     "median": 1.163,
+     "p95": 5.3272,
+     "max": 21.543,
+     "null_on_one_side_only": 4
+    },
+    "right_elbow_angle": {
+     "count": 15,
+     "median": 1.959,
+     "p95": 12.8055,
+     "max": 28.545,
+     "null_on_one_side_only": 3
+    },
+    "trunk_lean_image_plane": {
+     "count": 97,
+     "median": 0.235,
+     "p95": 0.9872,
+     "max": 2.962,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 35,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "approach/left_elbow_angle",
+     "approach/left_hip_angle",
+     "approach/left_knee_angle",
+     "approach/right_elbow_angle",
+     "approach/right_hip_angle",
+     "approach/right_knee_angle",
+     "approach/trunk_lean_image_plane",
+     "clip/right_elbow_angle",
+     "follow_through/right_elbow_angle"
+    ],
+    "value_difference_degrees": {
+     "count": 31,
+     "median": 0.693,
+     "p95": 12.444,
+     "max": 23.051
+    },
+    "total_differences": 33
+   },
+   "phase_boundary_difference_ms": {
+    "approach": {
+     "start": 200,
+     "end": 0
+    },
+    "preparation": {
+     "start": 0,
+     "end": 0
+    },
+    "swing": {
+     "start": 0,
+     "end": 0
+    },
+    "follow_through": {
+     "start": 0,
+     "end": 0
+    }
+   }
+  },
+  "lite__real_punt_rotated__python_vs_libyuv": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "pyav",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 90,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1533,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2467
+     ],
+     "follow_through": [
+      2467,
+      3200
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3,
+     "landmarks_unusable": 1
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "android-mediacodec",
+    "frames": 97,
+    "frame_status": {
+     "pose": 97
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 90,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1733,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2500
+     ],
+     "follow_through": [
+      2500,
+      2833
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3,
+     "landmarks_unusable": 1
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 97,
+   "matching": {
+    "matched_frames": 97,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 999,
+    "median": 0.0105,
+    "p95": 0.073,
+    "max": 0.5252
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 2816,
+    "median": 0.0093,
+    "p95": 0.0633,
+    "max": 0.5538
+   },
+   "visibility_difference": {
+    "count": 3201,
+    "median": 0.0007,
+    "p95": 0.0378,
+    "max": 0.4868
+   },
+   "presence_difference": {
+    "count": 3201,
+    "median": 0.0,
+    "p95": 0.0005,
+    "max": 0.0071
+   },
+   "landmarks_usable_on_one_side_only": 14,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 97,
+     "median": 1.179,
+     "p95": 8.299,
+     "max": 13.912,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 97,
+     "median": 0.757,
+     "p95": 4.7956,
+     "max": 21.153,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 97,
+     "median": 1.1,
+     "p95": 6.4534,
+     "max": 102.348,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 88,
+     "median": 1.707,
+     "p95": 10.0569,
+     "max": 13.921,
+     "null_on_one_side_only": 4
+    },
+    "right_hip_angle": {
+     "count": 88,
+     "median": 1.234,
+     "p95": 4.9887,
+     "max": 17.292,
+     "null_on_one_side_only": 4
+    },
+    "right_elbow_angle": {
+     "count": 15,
+     "median": 1.999,
+     "p95": 11.8374,
+     "max": 25.745,
+     "null_on_one_side_only": 2
+    },
+    "trunk_lean_image_plane": {
+     "count": 97,
+     "median": 0.264,
+     "p95": 0.9296,
+     "max": 2.077,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 35,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "approach/left_elbow_angle",
+     "approach/left_hip_angle",
+     "approach/left_knee_angle",
+     "approach/right_elbow_angle",
+     "approach/right_hip_angle",
+     "approach/right_knee_angle",
+     "approach/trunk_lean_image_plane",
+     "follow_through/left_elbow_angle",
+     "follow_through/left_hip_angle",
+     "follow_through/left_knee_angle",
+     "follow_through/right_elbow_angle",
+     "follow_through/right_hip_angle",
+     "follow_through/right_knee_angle",
+     "follow_through/trunk_lean_image_plane",
+     "swing/left_elbow_angle",
+     "swing/left_hip_angle",
+     "swing/left_knee_angle",
+     "swing/right_elbow_angle",
+     "swing/right_hip_angle",
+     "swing/right_knee_angle",
+     "swing/trunk_lean_image_plane"
+    ],
+    "value_difference_degrees": {
+     "count": 31,
+     "median": 0.777,
+     "p95": 18.979,
+     "max": 53.663
+    },
+    "total_differences": 33
+   },
+   "phase_boundary_difference_ms": {
+    "approach": {
+     "start": 200,
+     "end": 0
+    },
+    "preparation": {
+     "start": 0,
+     "end": 0
+    },
+    "swing": {
+     "start": 0,
+     "end": 33
+    },
+    "follow_through": {
+     "start": 33,
+     "end": 367
+    }
+   }
+  },
+  "lite__real_punt_vfr__python_vs_kotlin": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "pyav",
+    "frames": 65,
+    "frame_status": {
+     "pose": 65
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1200,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": "insufficient_coverage",
+     "follow_through": [
+      2500,
+      2933
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "android-mediacodec",
+    "frames": 65,
+    "frame_status": {
+     "pose": 65
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": "insufficient_coverage",
+     "follow_through": [
+      2500,
+      2733
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 65,
+   "matching": {
+    "matched_frames": 65,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 669,
+    "median": 0.0093,
+    "p95": 0.0547,
+    "max": 1.5243
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 1884,
+    "median": 0.0089,
+    "p95": 0.0515,
+    "max": 1.777
+   },
+   "visibility_difference": {
+    "count": 2145,
+    "median": 0.0006,
+    "p95": 0.0442,
+    "max": 0.5181
+   },
+   "presence_difference": {
+    "count": 2145,
+    "median": 0.0,
+    "p95": 0.0004,
+    "max": 0.0095
+   },
+   "landmarks_usable_on_one_side_only": 24,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 65,
+     "median": 0.825,
+     "p95": 6.9414,
+     "max": 36.81,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 65,
+     "median": 0.592,
+     "p95": 4.7938,
+     "max": 32.795,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 65,
+     "median": 0.924,
+     "p95": 4.9742,
+     "max": 34.967,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 58,
+     "median": 1.1555,
+     "p95": 7.2707,
+     "max": 16.614,
+     "null_on_one_side_only": 6
+    },
+    "right_hip_angle": {
+     "count": 58,
+     "median": 0.9745,
+     "p95": 3.3335,
+     "max": 10.173,
+     "null_on_one_side_only": 6
+    },
+    "right_elbow_angle": {
+     "count": 9,
+     "median": 0.756,
+     "p95": 6.0068,
+     "max": 7.074,
+     "null_on_one_side_only": 2
+    },
+    "trunk_lean_image_plane": {
+     "count": 65,
+     "median": 0.278,
+     "p95": 1.0446,
+     "max": 3.492,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 28,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "approach/left_elbow_angle",
+     "approach/left_hip_angle",
+     "approach/left_knee_angle",
+     "approach/right_elbow_angle",
+     "approach/right_hip_angle",
+     "approach/right_knee_angle",
+     "approach/trunk_lean_image_plane",
+     "clip/right_hip_angle",
+     "clip/right_knee_angle",
+     "follow_through/left_elbow_angle",
+     "follow_through/left_hip_angle",
+     "follow_through/left_knee_angle",
+     "follow_through/right_elbow_angle",
+     "follow_through/right_hip_angle",
+     "follow_through/right_knee_angle",
+     "follow_through/trunk_lean_image_plane"
+    ],
+    "value_difference_degrees": {
+     "count": 25,
+     "median": 2.588,
+     "p95": 13.0988,
+     "max": 21.401
+    },
+    "total_differences": 26
+   },
+   "phase_boundary_difference_ms": {
+    "approach": {
+     "start": 633,
+     "end": 0
+    },
+    "preparation": {
+     "start": 0,
+     "end": 0
+    },
+    "swing": "unknown_in_both",
+    "follow_through": {
+     "start": 0,
+     "end": 200
+    }
+   }
+  },
+  "lite__real_punt_vfr__python_vs_libyuv": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "pyav",
+    "frames": 65,
+    "frame_status": {
+     "pose": 65
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1200,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": "insufficient_coverage",
+     "follow_through": [
+      2500,
+      2933
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "android-mediacodec",
+    "frames": 65,
+    "frame_status": {
+     "pose": 65
+    },
+    "pose_ratio": 1.0,
+    "sampling": "all_frames",
+    "display": [
+     1280,
+     720
+    ],
+    "rotation": 0,
+    "duration_ms": 3200,
+    "kicking_side": "right",
+    "kicking_side_reason": null,
+    "contact": "unknown",
+    "phases": {
+     "approach": [
+      1833,
+      2300
+     ],
+     "preparation": [
+      2300,
+      2433
+     ],
+     "swing": [
+      2433,
+      2500
+     ],
+     "follow_through": [
+      2500,
+      2733
+     ]
+    },
+    "unknown_observations": {
+     "insufficient_coverage": 3,
+     "landmarks_unusable": 1
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 65,
+   "matching": {
+    "matched_frames": 65,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 670,
+    "median": 0.0097,
+    "p95": 0.0551,
+    "max": 1.5033
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 1887,
+    "median": 0.0092,
+    "p95": 0.0537,
+    "max": 1.7535
+   },
+   "visibility_difference": {
+    "count": 2145,
+    "median": 0.0006,
+    "p95": 0.0439,
+    "max": 0.5166
+   },
+   "presence_difference": {
+    "count": 2145,
+    "median": 0.0,
+    "p95": 0.0003,
+    "max": 0.0119
+   },
+   "landmarks_usable_on_one_side_only": 26,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 65,
+     "median": 0.957,
+     "p95": 9.045,
+     "max": 24.059,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 65,
+     "median": 0.59,
+     "p95": 4.0656,
+     "max": 9.201,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 65,
+     "median": 0.827,
+     "p95": 4.7978,
+     "max": 38.012,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 58,
+     "median": 1.0305,
+     "p95": 8.866,
+     "max": 12.312,
+     "null_on_one_side_only": 7
+    },
+    "right_hip_angle": {
+     "count": 58,
+     "median": 0.979,
+     "p95": 4.362,
+     "max": 6.499,
+     "null_on_one_side_only": 7
+    },
+    "right_elbow_angle": {
+     "count": 10,
+     "median": 3.216,
+     "p95": 10.842,
+     "max": 14.361,
+     "null_on_one_side_only": 1
+    },
+    "trunk_lean_image_plane": {
+     "count": 65,
+     "median": 0.273,
+     "p95": 1.4332,
+     "max": 3.643,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 28,
+    "only_in_reference": [],
+    "only_in_other": [
+     "swing/left_elbow_angle",
+     "swing/left_hip_angle",
+     "swing/left_knee_angle",
+     "swing/right_elbow_angle",
+     "swing/right_hip_angle",
+     "swing/right_knee_angle",
+     "swing/trunk_lean_image_plane"
+    ],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [
+     "approach/left_elbow_angle",
+     "approach/left_hip_angle",
+     "approach/left_knee_angle",
+     "approach/right_elbow_angle",
+     "approach/right_hip_angle",
+     "approach/right_knee_angle",
+     "approach/trunk_lean_image_plane",
+     "clip/right_elbow_angle",
+     "clip/right_hip_angle",
+     "clip/right_knee_angle",
+     "follow_through/left_elbow_angle",
+     "follow_through/left_hip_angle",
+     "follow_through/left_knee_angle",
+     "follow_through/right_elbow_angle",
+     "follow_through/right_hip_angle",
+     "follow_through/right_knee_angle",
+     "follow_through/trunk_lean_image_plane"
+    ],
+    "value_difference_degrees": {
+     "count": 25,
+     "median": 1.404,
+     "p95": 10.0062,
+     "max": 32.352
+    },
+    "total_differences": 34
+   },
+   "phase_boundary_difference_ms": {
+    "approach": {
+     "start": 633,
+     "end": 0
+    },
+    "preparation": {
+     "start": 0,
+     "end": 0
+    },
+    "swing": "observed_in_one_only",
+    "follow_through": {
+     "start": 0,
+     "end": 200
+    }
+   }
+  },
+  "lite__real_two_people__python_vs_kotlin": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "pyav",
+    "frames": 18,
+    "frame_status": {
+     "pose": 2,
+     "multiple_people": 16
+    },
+    "pose_ratio": 0.1111,
+    "sampling": "all_frames",
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "duration_ms": 567,
+    "kicking_side": null,
+    "kicking_side_reason": "multiple_people",
+    "contact": "unknown",
+    "phases": {
+     "approach": "multiple_people",
+     "preparation": "multiple_people",
+     "swing": "multiple_people",
+     "follow_through": "multiple_people"
+    },
+    "unknown_observations": {
+     "multiple_people": 7
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "android-mediacodec",
+    "frames": 18,
+    "frame_status": {
+     "pose": 2,
+     "multiple_people": 16
+    },
+    "pose_ratio": 0.1111,
+    "sampling": "all_frames",
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "duration_ms": 567,
+    "kicking_side": null,
+    "kicking_side_reason": "multiple_people",
+    "contact": "unknown",
+    "phases": {
+     "approach": "multiple_people",
+     "preparation": "multiple_people",
+     "swing": "multiple_people",
+     "follow_through": "multiple_people"
+    },
+    "unknown_observations": {
+     "multiple_people": 7
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 18,
+   "matching": {
+    "matched_frames": 18,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 23,
+    "median": 0.0082,
+    "p95": 0.0194,
+    "max": 0.0194
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 61,
+    "median": 0.0109,
+    "p95": 0.0348,
+    "max": 0.076
+   },
+   "visibility_difference": {
+    "count": 66,
+    "median": 0.0025,
+    "p95": 0.0355,
+    "max": 0.0375
+   },
+   "presence_difference": {
+    "count": 66,
+    "median": 0.0001,
+    "p95": 0.0004,
+    "max": 0.0007
+   },
+   "landmarks_usable_on_one_side_only": 0,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_hip_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "trunk_lean_image_plane": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 7,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [],
+    "value_difference_degrees": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null
+    },
+    "total_differences": 0
+   },
+   "phase_boundary_difference_ms": {
+    "approach": "unknown_in_both",
+    "preparation": "unknown_in_both",
+    "swing": "unknown_in_both",
+    "follow_through": "unknown_in_both"
+   }
+  },
+  "lite__real_two_people__python_vs_libyuv": {
+   "valid": true,
+   "invalid_reason": null,
+   "reference": {
+    "source": "python_reference",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "pyav",
+    "frames": 18,
+    "frame_status": {
+     "pose": 2,
+     "multiple_people": 16
+    },
+    "pose_ratio": 0.1111,
+    "sampling": "all_frames",
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "duration_ms": 567,
+    "kicking_side": null,
+    "kicking_side_reason": "multiple_people",
+    "contact": "unknown",
+    "phases": {
+     "approach": "multiple_people",
+     "preparation": "multiple_people",
+     "swing": "multiple_people",
+     "follow_through": "multiple_people"
+    },
+    "unknown_observations": {
+     "multiple_people": 7
+    }
+   },
+   "other": {
+    "source": "android_native",
+    "runtime": "mediapipe-tasks-android",
+    "runtime_version": "1.4.0",
+    "variant": "lite",
+    "decoder": "android-mediacodec",
+    "frames": 18,
+    "frame_status": {
+     "pose": 2,
+     "multiple_people": 16
+    },
+    "pose_ratio": 0.1111,
+    "sampling": "all_frames",
+    "display": [
+     1080,
+     1920
+    ],
+    "rotation": 0,
+    "duration_ms": 567,
+    "kicking_side": null,
+    "kicking_side_reason": "multiple_people",
+    "contact": "unknown",
+    "phases": {
+     "approach": "multiple_people",
+     "preparation": "multiple_people",
+     "swing": "multiple_people",
+     "follow_through": "multiple_people"
+    },
+    "unknown_observations": {
+     "multiple_people": 7
+    }
+   },
+   "same_model_file": true,
+   "same_thresholds": true,
+   "same_num_poses": true,
+   "frames_matched_by_source_pts": 18,
+   "matching": {
+    "matched_frames": 18,
+    "unmatched_reference": [],
+    "unmatched_other": [],
+    "duplicate_timestamps_reference": 0,
+    "duplicate_timestamps_other": 0,
+    "missing_timestamps_reference": 0,
+    "missing_timestamps_other": 0,
+    "ambiguous_timestamps": [],
+    "coverage_reference": 1.0,
+    "coverage_other": 1.0
+   },
+   "all_source_pts_equal": true,
+   "all_relative_pts_equal": true,
+   "frames_with_different_status": 0,
+   "joint_offset_in_torso_lengths": {
+    "count": 23,
+    "median": 0.0091,
+    "p95": 0.02,
+    "max": 0.0221
+   },
+   "landmark_offset_in_torso_lengths": {
+    "count": 61,
+    "median": 0.0122,
+    "p95": 0.0373,
+    "max": 0.0746
+   },
+   "visibility_difference": {
+    "count": 66,
+    "median": 0.0049,
+    "p95": 0.0352,
+    "max": 0.0419
+   },
+   "presence_difference": {
+    "count": 66,
+    "median": 0.0001,
+    "p95": 0.0006,
+    "max": 0.0007
+   },
+   "landmarks_usable_on_one_side_only": 1,
+   "angle_difference_degrees": {
+    "left_knee_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "left_hip_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "left_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_knee_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_hip_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "right_elbow_angle": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    },
+    "trunk_lean_image_plane": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null,
+     "null_on_one_side_only": 0
+    }
+   },
+   "observations": {
+    "valid": true,
+    "invalid_reason": null,
+    "identical_repeats_in_reference": [],
+    "identical_repeats_in_other": [],
+    "conflicting_repeats_in_reference": [],
+    "conflicting_repeats_in_other": [],
+    "compared": 7,
+    "only_in_reference": [],
+    "only_in_other": [],
+    "incompatible": [],
+    "validity_differs": [],
+    "measured_in_reference_only": [],
+    "measured_in_other_only": [],
+    "reason_differs": [],
+    "coverage_differs": [],
+    "value_difference_degrees": {
+     "count": 0,
+     "median": null,
+     "p95": null,
+     "max": null
+    },
+    "total_differences": 0
+   },
+   "phase_boundary_difference_ms": {
+    "approach": "unknown_in_both",
+    "preparation": "unknown_in_both",
+    "swing": "unknown_in_both",
+    "follow_through": "unknown_in_both"
+   }
+  }
+ }
+}

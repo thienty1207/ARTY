@@ -1,0 +1,17 @@
+release APK SHA-256 7ca53e92b0283fea6fca2f4654ef2b68bcc2d266fbd47fe0ccea4d06d8021501; emulator API 37 x86_64
+== cpu trials -e class app.arty.posespike.PoseTrialTest -e trials default,xnnpack_off,xnnpack,threads1,threads2,threads4,threads8,one_pose,eager_input,software_decoder -e rounds 5 (516 s)
+app.arty.posespike.PoseTrialTest:.
+Time: 516.041
+OK (1 test)
+== gpu trial -e class app.arty.posespike.PoseTrialTest -e trials default,gpu -e rounds 5 (124 s)
+app.arty.posespike.PoseTrialTest:.
+Time: 123.462
+OK (1 test)
+== stability kotlin -e class app.arty.posespike.PoseBenchmark#stability -e stability true -e converter kotlin -e clips real_punt.mp4,real_two_people.mp4 (205 s)
+app.arty.posespike.PoseBenchmark:.
+Time: 204.961
+OK (1 test)
+== stability libyuv -e class app.arty.posespike.PoseBenchmark#stability -e stability true -e converter libyuv -e clips real_punt.mp4,real_two_people.mp4 (163 s)
+app.arty.posespike.PoseBenchmark:.
+Time: 162.736
+OK (1 test)

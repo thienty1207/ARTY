@@ -1,0 +1,1815 @@
+{
+ "what": "PoseBenchmark#stability in one process: open and close, repeat one clip, alternate two clips, cancel, time out, run again. memory is read after each step; kb_per_step is a least-squares slope. A trend over this many steps, not proof that nothing leaks.",
+ "environment": "Android emulator API 37 x86_64, 6 virtual CPUs, laptop host; release APK, not debuggable; never a claim about a phone",
+ "apk_sha256": "7ca53e92b0283fea6fca2f4654ef2b68bcc2d266fbd47fe0ccea4d06d8021501",
+ "kotlin": {
+  "open_closes": 20,
+  "cancels": 20,
+  "timeouts": 5,
+  "steps": {
+   "start": {
+    "n": 1,
+    "pss_kb": {
+     "first": 11062,
+     "last": 11062,
+     "min": 11062,
+     "max": 11062,
+     "kb_per_step": null
+    },
+    "java_heap_kb": {
+     "first": 1360,
+     "last": 1360,
+     "min": 1360,
+     "max": 1360,
+     "kb_per_step": null
+    },
+    "native_heap_kb": {
+     "first": 1632,
+     "last": 1632,
+     "min": 1632,
+     "max": 1632,
+     "kb_per_step": null
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": null
+    }
+   },
+   "open-close": {
+    "n": 20,
+    "pss_kb": {
+     "first": 44943,
+     "last": 49912,
+     "min": 44525,
+     "max": 51204,
+     "kb_per_step": 70.3
+    },
+    "java_heap_kb": {
+     "first": 1464,
+     "last": 1516,
+     "min": 1464,
+     "max": 1516,
+     "kb_per_step": 3.7
+    },
+    "native_heap_kb": {
+     "first": 17004,
+     "last": 21792,
+     "min": 16576,
+     "max": 23084,
+     "kb_per_step": 58.8
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": 0.0
+    }
+   },
+   "repeat": {
+    "n": 10,
+    "pss_kb": {
+     "first": 39531,
+     "last": 39926,
+     "min": 39531,
+     "max": 40247,
+     "kb_per_step": 43.9
+    },
+    "java_heap_kb": {
+     "first": 1540,
+     "last": 1580,
+     "min": 1540,
+     "max": 1580,
+     "kb_per_step": 4.2
+    },
+    "native_heap_kb": {
+     "first": 9496,
+     "last": 9604,
+     "min": 9492,
+     "max": 9980,
+     "kb_per_step": 18.7
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": 0.0
+    }
+   },
+   "alternate": {
+    "n": 5,
+    "pss_kb": {
+     "first": 39970,
+     "last": 39998,
+     "min": 39970,
+     "max": 40346,
+     "kb_per_step": 6.4
+    },
+    "java_heap_kb": {
+     "first": 1580,
+     "last": 1608,
+     "min": 1580,
+     "max": 1608,
+     "kb_per_step": 7.2
+    },
+    "native_heap_kb": {
+     "first": 9644,
+     "last": 9592,
+     "min": 9592,
+     "max": 9960,
+     "kb_per_step": -12.0
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": 0.0
+    }
+   },
+   "cancel": {
+    "n": 20,
+    "pss_kb": {
+     "first": 42066,
+     "last": 40341,
+     "min": 40070,
+     "max": 42066,
+     "kb_per_step": -50.5
+    },
+    "java_heap_kb": {
+     "first": 1612,
+     "last": 1620,
+     "min": 1612,
+     "max": 1620,
+     "kb_per_step": 0.2
+    },
+    "native_heap_kb": {
+     "first": 11644,
+     "last": 9812,
+     "min": 9644,
+     "max": 11644,
+     "kb_per_step": -58.3
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": 0.0
+    }
+   },
+   "timeout": {
+    "n": 5,
+    "pss_kb": {
+     "first": 40341,
+     "last": 40345,
+     "min": 40341,
+     "max": 40345,
+     "kb_per_step": 0.8
+    },
+    "java_heap_kb": {
+     "first": 1616,
+     "last": 1620,
+     "min": 1616,
+     "max": 1620,
+     "kb_per_step": 0.8
+    },
+    "native_heap_kb": {
+     "first": 9812,
+     "last": 9812,
+     "min": 9812,
+     "max": 9812,
+     "kb_per_step": 0.0
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": 0.0
+    }
+   },
+   "after-abort": {
+    "n": 10,
+    "pss_kb": {
+     "first": 40585,
+     "last": 40417,
+     "min": 40317,
+     "max": 40809,
+     "kb_per_step": -1.4
+    },
+    "java_heap_kb": {
+     "first": 1624,
+     "last": 1656,
+     "min": 1624,
+     "max": 1656,
+     "kb_per_step": 3.4
+    },
+    "native_heap_kb": {
+     "first": 10048,
+     "last": 9804,
+     "min": 9748,
+     "max": 10236,
+     "kb_per_step": -7.4
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": 0.0
+    }
+   }
+  },
+  "memory": [
+   {
+    "pss_kb": 11062,
+    "java_heap_kb": 1360,
+    "native_heap_kb": 1632,
+    "graphics_kb": 0,
+    "step": "start"
+   },
+   {
+    "pss_kb": 44943,
+    "java_heap_kb": 1464,
+    "native_heap_kb": 17004,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50152,
+    "java_heap_kb": 1468,
+    "native_heap_kb": 22200,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45380,
+    "java_heap_kb": 1464,
+    "native_heap_kb": 17432,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 49905,
+    "java_heap_kb": 1464,
+    "native_heap_kb": 21956,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 44525,
+    "java_heap_kb": 1464,
+    "native_heap_kb": 16576,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50305,
+    "java_heap_kb": 1464,
+    "native_heap_kb": 22356,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45393,
+    "java_heap_kb": 1468,
+    "native_heap_kb": 17440,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50567,
+    "java_heap_kb": 1468,
+    "native_heap_kb": 22604,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45445,
+    "java_heap_kb": 1468,
+    "native_heap_kb": 17468,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50950,
+    "java_heap_kb": 1512,
+    "native_heap_kb": 22892,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45458,
+    "java_heap_kb": 1512,
+    "native_heap_kb": 17396,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50512,
+    "java_heap_kb": 1512,
+    "native_heap_kb": 22448,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45372,
+    "java_heap_kb": 1512,
+    "native_heap_kb": 17308,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50500,
+    "java_heap_kb": 1512,
+    "native_heap_kb": 22436,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45340,
+    "java_heap_kb": 1512,
+    "native_heap_kb": 17256,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50448,
+    "java_heap_kb": 1516,
+    "native_heap_kb": 22348,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45796,
+    "java_heap_kb": 1516,
+    "native_heap_kb": 17696,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 51204,
+    "java_heap_kb": 1516,
+    "native_heap_kb": 23084,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45752,
+    "java_heap_kb": 1516,
+    "native_heap_kb": 17632,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 49912,
+    "java_heap_kb": 1516,
+    "native_heap_kb": 21792,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 39531,
+    "java_heap_kb": 1540,
+    "native_heap_kb": 9496,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 39960,
+    "java_heap_kb": 1544,
+    "native_heap_kb": 9860,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 39705,
+    "java_heap_kb": 1548,
+    "native_heap_kb": 9492,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40177,
+    "java_heap_kb": 1552,
+    "native_heap_kb": 9920,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40146,
+    "java_heap_kb": 1556,
+    "native_heap_kb": 9864,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40119,
+    "java_heap_kb": 1560,
+    "native_heap_kb": 9868,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 39955,
+    "java_heap_kb": 1564,
+    "native_heap_kb": 9700,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40247,
+    "java_heap_kb": 1568,
+    "native_heap_kb": 9980,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40198,
+    "java_heap_kb": 1572,
+    "native_heap_kb": 9908,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 39926,
+    "java_heap_kb": 1580,
+    "native_heap_kb": 9604,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 39970,
+    "java_heap_kb": 1580,
+    "native_heap_kb": 9644,
+    "graphics_kb": 0,
+    "step": "alternate"
+   },
+   {
+    "pss_kb": 40338,
+    "java_heap_kb": 1588,
+    "native_heap_kb": 9960,
+    "graphics_kb": 0,
+    "step": "alternate"
+   },
+   {
+    "pss_kb": 40230,
+    "java_heap_kb": 1600,
+    "native_heap_kb": 9840,
+    "graphics_kb": 0,
+    "step": "alternate"
+   },
+   {
+    "pss_kb": 40346,
+    "java_heap_kb": 1604,
+    "native_heap_kb": 9944,
+    "graphics_kb": 0,
+    "step": "alternate"
+   },
+   {
+    "pss_kb": 39998,
+    "java_heap_kb": 1608,
+    "native_heap_kb": 9592,
+    "graphics_kb": 0,
+    "step": "alternate"
+   },
+   {
+    "pss_kb": 42066,
+    "java_heap_kb": 1612,
+    "native_heap_kb": 11644,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40270,
+    "java_heap_kb": 1612,
+    "native_heap_kb": 9848,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41498,
+    "java_heap_kb": 1612,
+    "native_heap_kb": 11076,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41086,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10660,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40914,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10492,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41382,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10960,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41206,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10780,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40774,
+    "java_heap_kb": 1612,
+    "native_heap_kb": 10352,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40070,
+    "java_heap_kb": 1612,
+    "native_heap_kb": 9644,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40442,
+    "java_heap_kb": 1612,
+    "native_heap_kb": 9936,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40665,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10140,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40861,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10332,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40697,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10172,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40385,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 9856,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40993,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10464,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40381,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 9852,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40309,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 9780,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40617,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10092,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40377,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 9852,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40341,
+    "java_heap_kb": 1620,
+    "native_heap_kb": 9812,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40341,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 9812,
+    "graphics_kb": 0,
+    "step": "timeout"
+   },
+   {
+    "pss_kb": 40345,
+    "java_heap_kb": 1620,
+    "native_heap_kb": 9812,
+    "graphics_kb": 0,
+    "step": "timeout"
+   },
+   {
+    "pss_kb": 40345,
+    "java_heap_kb": 1620,
+    "native_heap_kb": 9812,
+    "graphics_kb": 0,
+    "step": "timeout"
+   },
+   {
+    "pss_kb": 40345,
+    "java_heap_kb": 1620,
+    "native_heap_kb": 9812,
+    "graphics_kb": 0,
+    "step": "timeout"
+   },
+   {
+    "pss_kb": 40345,
+    "java_heap_kb": 1620,
+    "native_heap_kb": 9812,
+    "graphics_kb": 0,
+    "step": "timeout"
+   },
+   {
+    "pss_kb": 40585,
+    "java_heap_kb": 1624,
+    "native_heap_kb": 10048,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 40553,
+    "java_heap_kb": 1628,
+    "native_heap_kb": 9988,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 40317,
+    "java_heap_kb": 1632,
+    "native_heap_kb": 9748,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 40809,
+    "java_heap_kb": 1636,
+    "native_heap_kb": 10236,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 40729,
+    "java_heap_kb": 1640,
+    "native_heap_kb": 10152,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 40549,
+    "java_heap_kb": 1640,
+    "native_heap_kb": 9972,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 40497,
+    "java_heap_kb": 1644,
+    "native_heap_kb": 9920,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 40657,
+    "java_heap_kb": 1648,
+    "native_heap_kb": 10068,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 40653,
+    "java_heap_kb": 1652,
+    "native_heap_kb": 10060,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 40417,
+    "java_heap_kb": 1656,
+    "native_heap_kb": 9804,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   }
+  ],
+  "poses": [
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6123.73
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6400.59
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6007.31
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6431.17
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 5861.75
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6359.06
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6096.8
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6310.15
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6033.43
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6217.41
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6184.03
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_two_people.mp4",
+    "outcome": "ok",
+    "total_ms": 2059.35
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6498.8
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_two_people.mp4",
+    "outcome": "ok",
+    "total_ms": 2109.18
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 5997.31
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_two_people.mp4",
+    "outcome": "ok",
+    "total_ms": 2037.26
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6463.23
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_two_people.mp4",
+    "outcome": "ok",
+    "total_ms": 2202.7
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6113.64
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_two_people.mp4",
+    "outcome": "ok",
+    "total_ms": 2080.04
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6112.57
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6326.19
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 5967.64
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6455.45
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6064.39
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6371.01
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6177.71
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6359.96
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6197.77
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 6412.52
+   }
+  ]
+ },
+ "libyuv": {
+  "open_closes": 20,
+  "cancels": 20,
+  "timeouts": 5,
+  "steps": {
+   "start": {
+    "n": 1,
+    "pss_kb": {
+     "first": 11071,
+     "last": 11071,
+     "min": 11071,
+     "max": 11071,
+     "kb_per_step": null
+    },
+    "java_heap_kb": {
+     "first": 1360,
+     "last": 1360,
+     "min": 1360,
+     "max": 1360,
+     "kb_per_step": null
+    },
+    "native_heap_kb": {
+     "first": 1632,
+     "last": 1632,
+     "min": 1632,
+     "max": 1632,
+     "kb_per_step": null
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": null
+    }
+   },
+   "open-close": {
+    "n": 20,
+    "pss_kb": {
+     "first": 45086,
+     "last": 50603,
+     "min": 44935,
+     "max": 50874,
+     "kb_per_step": 53.0
+    },
+    "java_heap_kb": {
+     "first": 1464,
+     "last": 1516,
+     "min": 1464,
+     "max": 1524,
+     "kb_per_step": 3.8
+    },
+    "native_heap_kb": {
+     "first": 16956,
+     "last": 22312,
+     "min": 16780,
+     "max": 22736,
+     "kb_per_step": 42.9
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": 0.0
+    }
+   },
+   "repeat": {
+    "n": 10,
+    "pss_kb": {
+     "first": 40572,
+     "last": 40976,
+     "min": 40461,
+     "max": 40976,
+     "kb_per_step": 20.4
+    },
+    "java_heap_kb": {
+     "first": 1536,
+     "last": 1572,
+     "min": 1536,
+     "max": 1572,
+     "kb_per_step": 4.0
+    },
+    "native_heap_kb": {
+     "first": 9884,
+     "last": 9904,
+     "min": 9452,
+     "max": 10096,
+     "kb_per_step": -14.1
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": 0.0
+    }
+   },
+   "alternate": {
+    "n": 5,
+    "pss_kb": {
+     "first": 41018,
+     "last": 41018,
+     "min": 40858,
+     "max": 41526,
+     "kb_per_step": 66.8
+    },
+    "java_heap_kb": {
+     "first": 1580,
+     "last": 1608,
+     "min": 1580,
+     "max": 1608,
+     "kb_per_step": 7.2
+    },
+    "native_heap_kb": {
+     "first": 9872,
+     "last": 9812,
+     "min": 9704,
+     "max": 10328,
+     "kb_per_step": 50.4
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": 0.0
+    }
+   },
+   "cancel": {
+    "n": 20,
+    "pss_kb": {
+     "first": 42586,
+     "last": 41535,
+     "min": 40891,
+     "max": 42586,
+     "kb_per_step": -56.0
+    },
+    "java_heap_kb": {
+     "first": 1612,
+     "last": 1616,
+     "min": 1612,
+     "max": 1628,
+     "kb_per_step": 0.1
+    },
+    "native_heap_kb": {
+     "first": 11372,
+     "last": 10204,
+     "min": 9560,
+     "max": 11372,
+     "kb_per_step": -63.3
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": 0.0
+    }
+   },
+   "timeout": {
+    "n": 5,
+    "pss_kb": {
+     "first": 41543,
+     "last": 41547,
+     "min": 41543,
+     "max": 41547,
+     "kb_per_step": 1.2
+    },
+    "java_heap_kb": {
+     "first": 1616,
+     "last": 1620,
+     "min": 1616,
+     "max": 1620,
+     "kb_per_step": 1.2
+    },
+    "native_heap_kb": {
+     "first": 10204,
+     "last": 10204,
+     "min": 10204,
+     "max": 10204,
+     "kb_per_step": 0.0
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": 0.0
+    }
+   },
+   "after-abort": {
+    "n": 10,
+    "pss_kb": {
+     "first": 41179,
+     "last": 41199,
+     "min": 41003,
+     "max": 41407,
+     "kb_per_step": -2.2
+    },
+    "java_heap_kb": {
+     "first": 1624,
+     "last": 1660,
+     "min": 1624,
+     "max": 1660,
+     "kb_per_step": 3.6
+    },
+    "native_heap_kb": {
+     "first": 9832,
+     "last": 9768,
+     "min": 9608,
+     "max": 10016,
+     "kb_per_step": -8.9
+    },
+    "graphics_kb": {
+     "first": 0,
+     "last": 0,
+     "min": 0,
+     "max": 0,
+     "kb_per_step": 0.0
+    }
+   }
+  },
+  "memory": [
+   {
+    "pss_kb": 11071,
+    "java_heap_kb": 1360,
+    "native_heap_kb": 1632,
+    "graphics_kb": 0,
+    "step": "start"
+   },
+   {
+    "pss_kb": 45086,
+    "java_heap_kb": 1464,
+    "native_heap_kb": 16956,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50874,
+    "java_heap_kb": 1464,
+    "native_heap_kb": 22736,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45650,
+    "java_heap_kb": 1464,
+    "native_heap_kb": 17512,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50178,
+    "java_heap_kb": 1464,
+    "native_heap_kb": 22028,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 44935,
+    "java_heap_kb": 1464,
+    "native_heap_kb": 16780,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50423,
+    "java_heap_kb": 1468,
+    "native_heap_kb": 22264,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45515,
+    "java_heap_kb": 1468,
+    "native_heap_kb": 17356,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50251,
+    "java_heap_kb": 1468,
+    "native_heap_kb": 22092,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45359,
+    "java_heap_kb": 1468,
+    "native_heap_kb": 17200,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50059,
+    "java_heap_kb": 1468,
+    "native_heap_kb": 21900,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45716,
+    "java_heap_kb": 1512,
+    "native_heap_kb": 17456,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50756,
+    "java_heap_kb": 1512,
+    "native_heap_kb": 22496,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45360,
+    "java_heap_kb": 1512,
+    "native_heap_kb": 17100,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50336,
+    "java_heap_kb": 1512,
+    "native_heap_kb": 22076,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45902,
+    "java_heap_kb": 1512,
+    "native_heap_kb": 17636,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50662,
+    "java_heap_kb": 1512,
+    "native_heap_kb": 22392,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45939,
+    "java_heap_kb": 1516,
+    "native_heap_kb": 17664,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50245,
+    "java_heap_kb": 1524,
+    "native_heap_kb": 21948,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 45487,
+    "java_heap_kb": 1516,
+    "native_heap_kb": 17196,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 50603,
+    "java_heap_kb": 1516,
+    "native_heap_kb": 22312,
+    "graphics_kb": 0,
+    "step": "open-close"
+   },
+   {
+    "pss_kb": 40572,
+    "java_heap_kb": 1536,
+    "native_heap_kb": 9884,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40913,
+    "java_heap_kb": 1544,
+    "native_heap_kb": 10096,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40759,
+    "java_heap_kb": 1548,
+    "native_heap_kb": 9820,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40524,
+    "java_heap_kb": 1552,
+    "native_heap_kb": 9532,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40889,
+    "java_heap_kb": 1556,
+    "native_heap_kb": 9888,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40461,
+    "java_heap_kb": 1560,
+    "native_heap_kb": 9452,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40901,
+    "java_heap_kb": 1564,
+    "native_heap_kb": 9884,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40870,
+    "java_heap_kb": 1568,
+    "native_heap_kb": 9828,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40694,
+    "java_heap_kb": 1572,
+    "native_heap_kb": 9644,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 40976,
+    "java_heap_kb": 1572,
+    "native_heap_kb": 9904,
+    "graphics_kb": 0,
+    "step": "repeat"
+   },
+   {
+    "pss_kb": 41018,
+    "java_heap_kb": 1580,
+    "native_heap_kb": 9872,
+    "graphics_kb": 0,
+    "step": "alternate"
+   },
+   {
+    "pss_kb": 40858,
+    "java_heap_kb": 1588,
+    "native_heap_kb": 9704,
+    "graphics_kb": 0,
+    "step": "alternate"
+   },
+   {
+    "pss_kb": 41018,
+    "java_heap_kb": 1596,
+    "native_heap_kb": 9840,
+    "graphics_kb": 0,
+    "step": "alternate"
+   },
+   {
+    "pss_kb": 41526,
+    "java_heap_kb": 1604,
+    "native_heap_kb": 10328,
+    "graphics_kb": 0,
+    "step": "alternate"
+   },
+   {
+    "pss_kb": 41018,
+    "java_heap_kb": 1608,
+    "native_heap_kb": 9812,
+    "graphics_kb": 0,
+    "step": "alternate"
+   },
+   {
+    "pss_kb": 42586,
+    "java_heap_kb": 1612,
+    "native_heap_kb": 11372,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41882,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10664,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 42023,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10776,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 42027,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10780,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 42223,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10980,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41639,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10396,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 42263,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 11024,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41727,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10488,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41279,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10040,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41551,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10228,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41619,
+    "java_heap_kb": 1620,
+    "native_heap_kb": 10284,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41159,
+    "java_heap_kb": 1628,
+    "native_heap_kb": 9816,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41407,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10076,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41303,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 9972,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41627,
+    "java_heap_kb": 1620,
+    "native_heap_kb": 10292,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 40891,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 9560,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41479,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10148,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41375,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10044,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41043,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 9712,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41535,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10204,
+    "graphics_kb": 0,
+    "step": "cancel"
+   },
+   {
+    "pss_kb": 41543,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10204,
+    "graphics_kb": 0,
+    "step": "timeout"
+   },
+   {
+    "pss_kb": 41543,
+    "java_heap_kb": 1616,
+    "native_heap_kb": 10204,
+    "graphics_kb": 0,
+    "step": "timeout"
+   },
+   {
+    "pss_kb": 41547,
+    "java_heap_kb": 1620,
+    "native_heap_kb": 10204,
+    "graphics_kb": 0,
+    "step": "timeout"
+   },
+   {
+    "pss_kb": 41547,
+    "java_heap_kb": 1620,
+    "native_heap_kb": 10204,
+    "graphics_kb": 0,
+    "step": "timeout"
+   },
+   {
+    "pss_kb": 41547,
+    "java_heap_kb": 1620,
+    "native_heap_kb": 10204,
+    "graphics_kb": 0,
+    "step": "timeout"
+   },
+   {
+    "pss_kb": 41179,
+    "java_heap_kb": 1624,
+    "native_heap_kb": 9832,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 41191,
+    "java_heap_kb": 1628,
+    "native_heap_kb": 9812,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 41231,
+    "java_heap_kb": 1632,
+    "native_heap_kb": 9844,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 41407,
+    "java_heap_kb": 1636,
+    "native_heap_kb": 10016,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 41003,
+    "java_heap_kb": 1640,
+    "native_heap_kb": 9608,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 41263,
+    "java_heap_kb": 1640,
+    "native_heap_kb": 9864,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 41283,
+    "java_heap_kb": 1644,
+    "native_heap_kb": 9880,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 41107,
+    "java_heap_kb": 1648,
+    "native_heap_kb": 9700,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 41219,
+    "java_heap_kb": 1652,
+    "native_heap_kb": 9808,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   },
+   {
+    "pss_kb": 41199,
+    "java_heap_kb": 1660,
+    "native_heap_kb": 9768,
+    "graphics_kb": 0,
+    "step": "after-abort"
+   }
+  ],
+  "poses": [
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4747.63
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4921.95
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4608.45
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 5032.63
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4504.83
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4836.2
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4414.96
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 5003.96
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4428.26
+   },
+   {
+    "kind": "repeat",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 5031.22
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4590.66
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_two_people.mp4",
+    "outcome": "ok",
+    "total_ms": 1420.65
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 5077.09
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_two_people.mp4",
+    "outcome": "ok",
+    "total_ms": 1589.65
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4565.31
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_two_people.mp4",
+    "outcome": "ok",
+    "total_ms": 1418.17
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4946.26
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_two_people.mp4",
+    "outcome": "ok",
+    "total_ms": 1530.36
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 5027.19
+   },
+   {
+    "kind": "alternate",
+    "clip": "real_two_people.mp4",
+    "outcome": "ok",
+    "total_ms": 1410.08
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4719.23
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 5005.03
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4689.51
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4973.55
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4627.76
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4967.6
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4620.62
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 5047.53
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4639.04
+   },
+   {
+    "kind": "after-abort",
+    "clip": "real_punt.mp4",
+    "outcome": "ok",
+    "total_ms": 4742.21
+   }
+  ]
+ }
+}

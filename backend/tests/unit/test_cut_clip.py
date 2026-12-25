@@ -56,7 +56,5 @@ def test_the_device_only_inputs_are_what_their_names_say(tmp_path: Path) -> None
     paths = {p.name: p for p in device_clips.write_device_only_inputs(tmp_path)}
     main10 = _stream(paths["bad_decode_unsupported__hevc_main10.mp4"])
     assert main10[:2] == ("hevc", "yuv420p10le")
-    codec, pixels, transfer = _stream(paths["bad_unsupported_pixel_format__hlg.mp4"])
-    assert (codec, pixels, transfer) == ("h264", "yuv420p", 18)  # ARIB STD-B67, HLG
     assert _stream(paths["bad_decode_unsupported__prores.mov"])[:2] == ("prores", "yuv422p10le")
     assert _stream(paths["bad_decode_unsupported__mjpeg.mov"])[:2] == ("mjpeg", "yuvj420p")

@@ -87,6 +87,19 @@ def frame_length_ms(frame: Any) -> Fraction | None:
     return Fraction(frame.duration) * Fraction(frame.time_base) * 1000
 
 
+def refused_colours(told: Any) -> bool:
+    """Whether a codec context or frame states HDR (PQ or HLG) or BT.2020 (ISO/IEC 23091-2 numbers).
+
+    The conversion to 8-bit RGB has no tone mapping, so their colours would silently be wrong; the
+    Android pipeline refuses them too. Unstated colours (2) are read as FFmpeg reads them.
+    """
+    return (
+        int(told.color_trc) in (16, 18)
+        or int(told.color_primaries) == 9
+        or int(told.colorspace) in (9, 10)
+    )
+
+
 def file_container(head: bytes) -> Literal["mp4", "mov"] | None:
     """The name a probe writes for these first 12 bytes; None for a brandless old movie."""
     if head[4:8] != b"ftyp":
@@ -187,6 +200,8 @@ class PyAVFrameSource:
         if self._declared_ms is not None and self._declared_ms > self._max_duration_ms:
             raise InputError("clip_too_long", "over 60 seconds")
         self._stream = stream
+        # The container's colours: decoding replaces them with the stream's; either may be right.
+        refused_by_container = refused_colours(stream.codec_context)
         self._iterator: Iterator[Any] = self._decode()
         first = next(self._iterator, None)
         if first is None:
@@ -196,6 +211,8 @@ class PyAVFrameSource:
         for sar in (stream.sample_aspect_ratio, stream.codec_context.sample_aspect_ratio):
             if sar and sar.numerator != sar.denominator:
                 raise InputError("unsupported_pixel_aspect", "non-square pixels")
+        if refused_by_container or refused_colours(first):
+            raise InputError("unsupported_pixel_format", "HDR or BT.2020 colours")
         self._first: Any = first
         self._preprocess_ms = 0.0
         self._rotation = clockwise_rotation(first.rotation)

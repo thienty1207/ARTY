@@ -1,0 +1,372 @@
+{
+ "what": "The same synthetic files through backend PyAVFrameSource and the Android spike (kotlin and libyuv gave the same answers). Android answers are an error code, or for a colour case the matrix used; python \"matrix\" is the one the sample colours agree with. same = same class of answer.",
+ "android_apk_sha256": "6d71a8bee0ddbef82294bbf7359204c4f3b6582b8c68993a293383b019004e35",
+ "rows": [
+  {
+   "file": "bad_decode_failed__cut_off.mp4",
+   "python": {
+    "answer": "decode_failed"
+   },
+   "android": "decode_failed",
+   "same": true
+  },
+  {
+   "file": "bad_decode_unsupported__hdr10.mp4",
+   "python": {
+    "answer": "unsupported_pixel_format"
+   },
+   "android": "decode_unsupported",
+   "same": false
+  },
+  {
+   "file": "bad_decode_unsupported__hevc_main10.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     39,
+     39,
+     39
+    ]
+   },
+   "android": "decode_unsupported",
+   "same": false
+  },
+  {
+   "file": "bad_decode_unsupported__main10_sdr.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     247,
+     89,
+     39
+    ],
+    "matrix": "BT709_LIMITED"
+   },
+   "android": "decode_unsupported",
+   "same": false
+  },
+  {
+   "file": "bad_decode_unsupported__mjpeg.mov",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     38,
+     40,
+     38
+    ]
+   },
+   "android": "decode_unsupported",
+   "same": false
+  },
+  {
+   "file": "bad_decode_unsupported__prores.mov",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     38,
+     38,
+     38
+    ]
+   },
+   "android": "decode_unsupported",
+   "same": false
+  },
+  {
+   "file": "bad_file_empty__empty.mp4",
+   "python": {
+    "answer": "file_empty"
+   },
+   "android": "file_empty",
+   "same": true
+  },
+  {
+   "file": "bad_no_video_track__audio_only.mp4",
+   "python": {
+    "answer": "no_video_track"
+   },
+   "android": "no_video_track",
+   "same": true
+  },
+  {
+   "file": "bad_not_a_video__text.mp4",
+   "python": {
+    "answer": "not_a_video"
+   },
+   "android": "not_a_video",
+   "same": true
+  },
+  {
+   "file": "bad_not_a_video__without_index.mp4",
+   "python": {
+    "answer": "not_a_video"
+   },
+   "android": "not_a_video",
+   "same": true
+  },
+  {
+   "file": "bad_unsupported_container__3gp.mp4",
+   "python": {
+    "answer": "unsupported_container"
+   },
+   "android": "unsupported_container",
+   "same": true
+  },
+  {
+   "file": "bad_unsupported_container__avi.mp4",
+   "python": {
+    "answer": "unsupported_container"
+   },
+   "android": "unsupported_container",
+   "same": true
+  },
+  {
+   "file": "bad_unsupported_pixel_aspect__pasp.mp4",
+   "python": {
+    "answer": "unsupported_pixel_aspect"
+   },
+   "android": "unsupported_pixel_aspect",
+   "same": true
+  },
+  {
+   "file": "bad_unsupported_pixel_aspect__vui.mp4",
+   "python": {
+    "answer": "unsupported_pixel_aspect"
+   },
+   "android": "unsupported_pixel_aspect",
+   "same": true
+  },
+  {
+   "file": "bad_unsupported_pixel_format__bt2020_box_only.mp4",
+   "python": {
+    "answer": "unsupported_pixel_format"
+   },
+   "android": "unsupported_pixel_format",
+   "same": true
+  },
+  {
+   "file": "bad_unsupported_pixel_format__bt2020_sdr.mp4",
+   "python": {
+    "answer": "unsupported_pixel_format"
+   },
+   "android": "unsupported_pixel_format",
+   "same": true
+  },
+  {
+   "file": "bad_unsupported_pixel_format__bt2020_stream_only.mp4",
+   "python": {
+    "answer": "unsupported_pixel_format"
+   },
+   "android": "unsupported_pixel_format",
+   "same": true
+  },
+  {
+   "file": "bad_unsupported_pixel_format__hlg.mp4",
+   "python": {
+    "answer": "unsupported_pixel_format"
+   },
+   "android": "unsupported_pixel_format",
+   "same": true
+  },
+  {
+   "file": "bad_unsupported_pixel_format__hlg_box709_stream.mp4",
+   "python": {
+    "answer": "unsupported_pixel_format"
+   },
+   "android": "unsupported_pixel_format",
+   "same": true
+  },
+  {
+   "file": "bad_unsupported_pixel_format__hlg_stream709_box.mp4",
+   "python": {
+    "answer": "unsupported_pixel_format"
+   },
+   "android": "unsupported_pixel_format",
+   "same": true
+  },
+  {
+   "file": "bad_unsupported_pixel_format__pq_8bit.mp4",
+   "python": {
+    "answer": "unsupported_pixel_format"
+   },
+   "android": "unsupported_pixel_format",
+   "same": true
+  },
+  {
+   "file": "bad_unsupported_size_change__half.mp4",
+   "python": {
+    "answer": "unsupported_size_change"
+   },
+   "android": "unsupported_size_change",
+   "same": true
+  },
+  {
+   "file": "matrix_BT601_FULL__bt601_full.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     220,
+     81,
+     52
+    ],
+    "matrix": "BT601_FULL"
+   },
+   "android": "BT601_FULL",
+   "same": true
+  },
+  {
+   "file": "matrix_BT601_LIMITED__bt601.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     235,
+     76,
+     44
+    ],
+    "matrix": "BT601_LIMITED"
+   },
+   "android": "BT601_LIMITED",
+   "same": true
+  },
+  {
+   "file": "matrix_BT601_LIMITED__stream601_box709.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     235,
+     76,
+     44
+    ],
+    "matrix": "BT601_LIMITED"
+   },
+   "android": "BT601_LIMITED",
+   "same": true
+  },
+  {
+   "file": "matrix_BT601_LIMITED__untagged.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     235,
+     76,
+     44
+    ],
+    "matrix": "BT601_LIMITED"
+   },
+   "android": "BT601_LIMITED",
+   "same": true
+  },
+  {
+   "file": "matrix_BT709_FULL__bt709_full.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     233,
+     93,
+     49
+    ],
+    "matrix": "BT709_FULL"
+   },
+   "android": "BT709_FULL",
+   "same": true
+  },
+  {
+   "file": "matrix_BT709_LIMITED__bt709.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     250,
+     90,
+     40
+    ],
+    "matrix": "BT709_LIMITED"
+   },
+   "android": "BT709_LIMITED",
+   "same": true
+  },
+  {
+   "file": "matrix_BT709_LIMITED__bt709_box_only.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     250,
+     90,
+     40
+    ],
+    "matrix": "BT709_LIMITED"
+   },
+   "android": "BT709_LIMITED",
+   "same": true
+  },
+  {
+   "file": "matrix_BT709_LIMITED__bt709_stream_only.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     250,
+     90,
+     40
+    ],
+    "matrix": "BT709_LIMITED"
+   },
+   "android": "BT709_LIMITED",
+   "same": true
+  },
+  {
+   "file": "matrix_BT709_LIMITED__h264_422.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     250,
+     90,
+     40
+    ],
+    "matrix": "BT709_LIMITED"
+   },
+   "android": "BT709_LIMITED",
+   "same": true
+  },
+  {
+   "file": "matrix_BT709_LIMITED__h264_444.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     250,
+     91,
+     41
+    ],
+    "matrix": "BT709_LIMITED"
+   },
+   "android": "BT709_LIMITED",
+   "same": true
+  },
+  {
+   "file": "matrix_BT709_LIMITED__stream709_box601.mp4",
+   "python": {
+    "answer": "ok",
+    "frames": 12,
+    "rgb_at_120_160": [
+     250,
+     90,
+     40
+    ],
+    "matrix": "BT709_LIMITED"
+   },
+   "android": "BT709_LIMITED",
+   "same": true
+  }
+ ]
+}

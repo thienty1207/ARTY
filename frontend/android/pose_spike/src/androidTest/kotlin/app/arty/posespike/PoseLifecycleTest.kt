@@ -46,7 +46,7 @@ class PoseLifecycleTest {
 
     /** A short clip with real movement. */
     private fun clip(): File {
-        val good = videos.filterNot { it.startsWith("bad_") || it.startsWith("limit_") }
+        val good = videos.filterNot { name -> listOf("bad_", "limit_", "matrix_").any(name::startsWith) }
         assumeTrue("no videos were packed (-Party.spikeFixtures)", good.isNotEmpty())
         return copy(good.firstOrNull { it.contains("_vfr") } ?: good.first())
     }

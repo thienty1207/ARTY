@@ -21,9 +21,11 @@ from app.modules.pose.adapters.pyav_source import (  # noqa: E402
 )
 from app.modules.pose.ports import InputError  # noqa: E402
 
+from tests.support.device_clips import COLOURS  # noqa: E402
 from tests.support.media import (  # noqa: E402
     anamorphic_video,
     size_change_video,
+    tagged_video,
     video,
 )
 
@@ -272,3 +274,37 @@ def test_a_picture_size_that_changes_part_way_is_refused(tmp_path: Path) -> None
         sizes = [(f.width, f.height) for f in container.decode(video=0)]
     assert sizes == [(320, 240)] * 6 + [(160, 120)] * 6
     assert _code(path) == "unsupported_size_change"
+
+
+# (120, 90, 200) in Y'CbCr through the BT.601 and BT.709 equations, by hand. Red alone separates any
+# two of them by 13 or more; the slack is for swscale, whose 10-bit input lands up to 3 levels low
+# although the decoded planes are exact.
+_SLACK = 3
+_RGB = {
+    "BT601_LIMITED": (236, 77, 44),
+    "BT601_FULL": (221, 82, 53),
+    "BT709_LIMITED": (250, 91, 41),
+    "BT709_FULL": (233, 93, 49),
+}
+
+
+@pytest.mark.parametrize(
+    ("options", "answer"),
+    [pytest.param(options, python, id=case) for case, options, python, _ in COLOURS],
+)
+def test_colour_tags_decide_the_matrix_or_the_refusal(
+    tmp_path: Path, options: dict[str, Any], answer: str
+) -> None:
+    path = tagged_video(tmp_path / "clip.mp4", **options)
+    if answer in _RGB:
+        source = PyAVFrameSource(path)
+        frames = list(source.frames())
+        source.close()
+        assert len(frames) == 12
+        for frame in frames:
+            pixel = [int(value) for value in frame.image[120, 160]]
+            assert all(
+                abs(got - want) <= _SLACK for got, want in zip(pixel, _RGB[answer], strict=True)
+            ), pixel
+    else:
+        assert _code(path) == answer
