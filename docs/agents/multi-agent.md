@@ -11,7 +11,8 @@ Mở `claude` tại thư mục ARTY là gặp ngay `arty-orchestrator`. Owner ch
 | Bắt đầu | Tại thư mục ARTY chạy `claude`. Đầu màn hình hiện `@arty-orchestrator`. |
 | Giao việc | Nói mục tiêu bằng lời bình thường. Không cần chọn agent hay model. |
 | Chỉ định chuyên gia | Nhắc tên, ví dụ "nhờ `arty-qa-engineer` tái hiện lỗi này". |
-| Xem ai đang chạy, model và effort | `/tasks` khi chuyên gia đang chạy; `/model` và `/effort` cho phiên chính. |
+| Xem ai đang chạy, model và effort | `/tasks` khi chuyên gia đang chạy: `Enter` để xem chi tiết, `x` để dừng. `/model` và `/effort` cho phiên chính. |
+| Theo dõi trên điện thoại | `/remote-control` trong phiên đang mở; tiến độ của chuyên gia hiện cùng cuộc trò chuyện. |
 | Dừng một việc | `Esc`, hoặc nhắn thẳng yêu cầu mới. Tin nhắn mới nhất của Owner được ưu tiên. |
 | Mở phiên không dùng đội | `claude --agent claude` |
 
@@ -98,7 +99,7 @@ Deploy, phát hành, chi phí, duyệt giao diện, đánh dấu SPEC `DONE`, ch
 | Security | đọc | có | không | không | không |
 | DevOps | đọc | có | phân tích code | không | `gh` để đọc |
 
-- **Graphify** trả lời theo commit đã index. So `commitSha` với `HEAD`; file sửa sau mốc đó, chưa commit hoặc không được index thì đọc trong checkout. Bản local luôn thắng, và "graph không thấy" không có nghĩa là "không tồn tại". Chỉ hỏi repo `thienty1207/ARTY`. Lập lại index là việc của Owner.
+- **Graphify** trả lời theo commit đã index. So `commitSha` với `HEAD`; file sửa sau mốc đó, chưa commit hoặc không được index thì đọc trong checkout. Bản local luôn thắng, và "graph không thấy" không có nghĩa là "không tồn tại". Chỉ hỏi repo `thienty1207/ARTY`. Index tự theo `main` sau khi push; lập lại bằng tay là việc của Owner.
 - **PostgreSQL dev**: Backend chạy SQL trực tiếp, không hỏi. Đổi schema vẫn qua Alembic. Quy tắc đầy đủ ở [developer-tooling](developer-tooling.md).
 - Quy tắc của ARTY thắng mặc định của skill. Skill chỉ là hướng dẫn, không cấp thêm quyền.
 
@@ -106,7 +107,8 @@ Deploy, phát hành, chi phí, duyệt giao diện, đánh dấu SPEC `DONE`, ch
 
 | Giới hạn | Giữ bằng | Mức |
 |---|---|---|
-| Công cụ `Agent` chỉ gọi được sáu chuyên gia; chuyên gia không gọi agent khác | Quy tắc quyền của Claude Code, độ sâu 1, không có công cụ `Agent`, hook | ENFORCED |
+| Chuyên gia không gọi agent khác qua công cụ `Agent`; phiên chính không gọi được agent có sẵn | Danh sách `tools`, độ sâu 1, quy tắc chặn | ENFORCED |
+| Phiên chính không gọi agent cá nhân hoặc agent của plugin | Hook | PARTIALLY ENFORCED |
 | Security không có shell và công cụ sửa file | Danh sách `tools` của agent | ENFORCED |
 | Không tắt được hệ thống quyền | `disableBypassPermissionsMode` | ENFORCED |
 | Công cụ ghi của Graphify | Quy tắc chặn trong `.claude/settings.json` | ENFORCED |
@@ -118,7 +120,7 @@ Deploy, phát hành, chi phí, duyệt giao diện, đánh dấu SPEC `DONE`, ch
 | Không đọc `.env` và credential | Quy tắc chặn với công cụ đọc file; lệnh shell thì theo hướng dẫn | PARTIALLY ENFORCED |
 | Một người ghi mỗi lúc; QA không sửa code sản phẩm qua shell; không deploy; không gửi dữ liệu ra ngoài | Hướng dẫn cho agent, Orchestrator kiểm tra | POLICY ONLY |
 
-Hook [`arty-guard.mjs`](../../.claude/hooks/arty-guard.mjs) nhỏ, có test, chỉ cho qua hoặc từ chối kèm lý do. Nó chống nhầm lẫn, **không phải ranh giới bảo mật**: bước đối chiếu Git và diff của Orchestrator mới là chốt cuối. Khi quy tắc của hook bị lỗi, chuyên gia bị chặn còn phiên của Owner vẫn làm việc được. Nếu máy không có Node, hook không chạy và phần PARTIALLY ENFORCED chỉ còn là hướng dẫn.
+Hook [`arty-guard.mjs`](../../.claude/hooks/arty-guard.mjs) nhỏ, có test, chỉ cho qua hoặc từ chối kèm lý do. Nó chống nhầm lẫn, **không phải ranh giới bảo mật**: bước đối chiếu Git và diff của Orchestrator mới là chốt cuối. Khi quy tắc của hook bị lỗi, chuyên gia bị chặn còn phiên của Owner vẫn làm việc được. Nếu hook không chạy (ví dụ máy không có Node) thì phần PARTIALLY ENFORCED chỉ còn là hướng dẫn. Vì vậy Orchestrator thử hook bằng một lời gọi chắc chắn bị từ chối trước khi giao việc có sửa file.
 
 ## Ngữ cảnh và quota
 

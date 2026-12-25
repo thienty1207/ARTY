@@ -81,14 +81,14 @@ Orchestrator chờ chuyên gia ở tiền cảnh, chạy song song năm việc c
 |---|---|---|
 | Context7 | Mọi agent | PASS: DevOps tra tài liệu Docker chính thức |
 | PostgreSQL dev | Chỉ Backend | PASS: 4 câu `SELECT`, không hỏi Owner. PostgreSQL 18.7, Alembic `0001` = head |
-| Dart & Flutter | Mobile, QA; AI và DevOps để phân tích code | NOT RUN qua agent: công cụ có trong danh sách của agent, máy chủ kết nối được |
+| Dart & Flutter | Mobile, QA; AI và DevOps để phân tích code | PASS: Mobile gọi `analyze_files` trên `frontend/lib/features/shell`, kết quả "No errors" |
 | GitHub | Orchestrator qua `gh` | PASS ở phần commit và CI của đợt này |
 
 ## Quyền
 
 | Giới hạn | Mức | Cách kiểm |
 |---|---|---|
-| Công cụ `Agent` chỉ gọi được sáu chuyên gia, không lồng nhau | ENFORCED | Danh sách agent mà phiên chính nhận được chỉ còn các agent ARTY; độ sâu 1; chuyên gia không có công cụ `Agent` |
+| Agent có sẵn bị chặn; chuyên gia không gọi agent khác qua công cụ `Agent` | ENFORCED | Danh sách agent mà phiên chính nhận được chỉ còn các agent ARTY; độ sâu 1; chuyên gia không có công cụ `Agent` |
 | Security không có shell và công cụ sửa file | ENFORCED | Danh sách công cụ của phiên thật |
 | Không bật được chế độ bỏ qua quyền | ENFORCED | Cấu hình dự án; không thử bật |
 | Công cụ ghi của Graphify | ENFORCED | Biến mất khỏi phiên sau khi áp cấu hình |
@@ -100,6 +100,10 @@ Orchestrator chờ chuyên gia ở tiền cảnh, chạy song song năm việc c
 Hook chống nhầm lẫn, không phải ranh giới bảo mật. Không thử push thật, xóa dữ liệu hay đăng nhập dịch vụ nào.
 
 **Đội tự tìm lỗi của chính mình.** Lần rà đầu tiên của `arty-security-engineer` chỉ ra bảy điểm yếu trong hook (nhận diện lệnh, đường dẫn qua liên kết, SQL, và hook mở cửa khi file quy tắc hỏng). Cả bảy đã sửa trong đợt này và có ca hồi quy trong `claude_agents.test.mjs`. Orchestrator tự đưa 18 đầu vào của báo cáo qua bản hook cũ và xác nhận chúng lọt; bản mới từ chối các đầu vào đó trong test.
+
+**Lần rà thứ hai, trên bản đã push `f5d99ff`:** 4 điểm PASS, 3 điểm FAIL một phần (in credential, xóa volume, SQL viết vòng). Nguyên nhân chung là hook đọc lệnh bằng mẫu chữ nên hiểu sai dấu nháy, ghi chú và cờ viết gộp. Đã thay bằng một bộ đọc nhỏ, thêm ca hồi quy (đỏ trước, xanh sau). Đối chứng: 6.096 lệnh thật từ các phiên ARTY trước đây, bản mới không chặn thêm lệnh nào và bỏ được 26 lần chặn nhầm. Orchestrator có thêm bước thử hook trước khi giao việc có sửa file; lời gọi thử bị từ chối đúng như mong đợi.
+
+**Hỏi tiếp cùng một chuyên gia: PASS.** Trong cùng phiên đó, Orchestrator dùng `SendMessage` tới đúng mã agent của lần gọi đầu; chuyên gia giữ nguyên ngữ cảnh, đính chính một ý trong báo cáo trước và trả lời câu hỏi mới.
 
 ## Kiểm thử hồi quy
 
@@ -127,7 +131,8 @@ Hook chống nhầm lẫn, không phải ranh giới bảo mật. Không thử p
 ## Giới hạn
 
 - Kiểm trên một máy Windows, một tài khoản, một phiên bản Claude Code. Nâng cấp Claude Code hoặc plugin thì chạy lại.
-- NOT RUN: tiếp tục cùng một chuyên gia bằng `SendMessage`; vòng sửa lỗi đầy đủ (sửa code, QA kiểm, commit) với việc thật. Lần đầu là Prompt 14.
+- NOT RUN: vòng sửa lỗi đầy đủ (sửa code, QA kiểm, commit) với việc thật. Lần đầu là Prompt 14.
+- Chuyên gia vẫn có thể ghi file qua shell theo cách hook không nhận ra. Bước đối chiếu Git của Orchestrator là chốt cuối.
 - `/code-review` và `/security-review` do Owner tự gõ trong ARTY chưa được thử.
 
 ## Chạy lại
