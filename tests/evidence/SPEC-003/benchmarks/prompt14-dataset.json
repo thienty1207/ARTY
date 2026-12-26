@@ -1,0 +1,815 @@
+{
+  "dataset": "arty.evaluation_dataset 2",
+  "angle_tolerance_degrees": 10.0,
+  "frame_match_ms": 1,
+  "synthetic": {
+    "status": "EVALUATED",
+    "reason": null,
+    "labelled_items": 13,
+    "without_prediction": [],
+    "predicted_by": [
+      "fake: fake fake 0"
+    ],
+    "all": {
+      "items": 13,
+      "shot_groups": 4,
+      "note": "fewer than 20 shot groups: these numbers describe these clips only",
+      "angle_labels": {
+        "total": 1148,
+        "measured": 1128,
+        "unknown": 20,
+        "without_frame": 0
+      },
+      "angle_error_degrees": {
+        "count": 1128,
+        "mae": 0.002,
+        "median": 0.001,
+        "p95": 0.008,
+        "max": 0.016
+      },
+      "angle_error_degrees_per_clip": {
+        "count": 12,
+        "mae": 0.002,
+        "median": 0.002,
+        "p95": 0.003,
+        "max": 0.003,
+        "shot_groups": 3
+      },
+      "false_acceptance": {
+        "numerator": 0,
+        "denominator": 1128,
+        "rate": 0.0
+      },
+      "false_rejection": {
+        "numerator": 20,
+        "denominator": 1148,
+        "rate": 0.0174
+      },
+      "phase_boundary_error_ms": {
+        "count": 62,
+        "mae": 21.548,
+        "median": 23.5,
+        "p95": 39.65,
+        "max": 42
+      },
+      "phase_boundaries_from_user_mark": 0,
+      "phases_missed": {
+        "numerator": 1,
+        "denominator": 36,
+        "rate": 0.0278
+      },
+      "phases_that_should_not_exist": {
+        "numerator": 0,
+        "denominator": 12,
+        "rate": 0.0
+      },
+      "phases_observed_without_label": 0,
+      "kicking_side": {
+        "labels": 10,
+        "correct": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "given_by_user": 10
+      },
+      "contact": {
+        "labels": 0,
+        "marked_by_user": 0,
+        "score": null,
+        "reason": "the engine does not predict contact; a user's mark is an input"
+      },
+      "pose_coverage": {
+        "numerator": 1006,
+        "denominator": 1085,
+        "rate": 0.9272
+      },
+      "observations_measured": {
+        "numerator": 327,
+        "denominator": 336,
+        "rate": 0.9732
+      },
+      "observations_unknown": {
+        "numerator": 9,
+        "denominator": 336,
+        "rate": 0.0268
+      }
+    },
+    "by_condition": {
+      "multiple_people": {
+        "items": 1,
+        "shot_groups": 1,
+        "note": "fewer than 20 shot groups: these numbers describe these clips only",
+        "angle_labels": {
+          "total": 91,
+          "measured": 91,
+          "unknown": 0,
+          "without_frame": 0
+        },
+        "angle_error_degrees": {
+          "count": 91,
+          "mae": 0.002,
+          "median": 0.001,
+          "p95": 0.008,
+          "max": 0.009
+        },
+        "angle_error_degrees_per_clip": {
+          "count": 1,
+          "mae": 0.002,
+          "median": 0.002,
+          "p95": 0.002,
+          "max": 0.002,
+          "shot_groups": 1
+        },
+        "false_acceptance": {
+          "numerator": 0,
+          "denominator": 91,
+          "rate": 0.0
+        },
+        "false_rejection": {
+          "numerator": 0,
+          "denominator": 91,
+          "rate": 0.0
+        },
+        "phase_boundary_error_ms": {
+          "count": 7,
+          "mae": 19.0,
+          "median": 17.0,
+          "p95": 33.0,
+          "max": 33
+        },
+        "phase_boundaries_from_user_mark": 0,
+        "phases_missed": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0.0
+        },
+        "phases_that_should_not_exist": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "phases_observed_without_label": 0,
+        "kicking_side": {
+          "labels": 1,
+          "correct": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "given_by_user": 1
+        },
+        "contact": {
+          "labels": 0,
+          "marked_by_user": 0,
+          "score": null,
+          "reason": "the engine does not predict contact; a user's mark is an input"
+        },
+        "pose_coverage": {
+          "numerator": 77,
+          "denominator": 78,
+          "rate": 0.9872
+        },
+        "observations_measured": {
+          "numerator": 35,
+          "denominator": 35,
+          "rate": 1.0
+        },
+        "observations_unknown": {
+          "numerator": 0,
+          "denominator": 35,
+          "rate": 0.0
+        }
+      },
+      "multiple_shots": {
+        "items": 1,
+        "shot_groups": 1,
+        "note": "fewer than 20 shot groups: these numbers describe these clips only",
+        "angle_labels": {
+          "total": 147,
+          "measured": 147,
+          "unknown": 0,
+          "without_frame": 0
+        },
+        "angle_error_degrees": {
+          "count": 147,
+          "mae": 0.002,
+          "median": 0.001,
+          "p95": 0.008,
+          "max": 0.009
+        },
+        "angle_error_degrees_per_clip": {
+          "count": 1,
+          "mae": 0.002,
+          "median": 0.002,
+          "p95": 0.002,
+          "max": 0.002,
+          "shot_groups": 1
+        },
+        "false_acceptance": {
+          "numerator": 0,
+          "denominator": 147,
+          "rate": 0.0
+        },
+        "false_rejection": {
+          "numerator": 0,
+          "denominator": 147,
+          "rate": 0.0
+        },
+        "phase_boundary_error_ms": {
+          "count": 0,
+          "mae": null,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "phase_boundaries_from_user_mark": 0,
+        "phases_missed": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "phases_that_should_not_exist": "not judged",
+        "phases_observed_without_label": 0,
+        "kicking_side": {
+          "labels": 1,
+          "correct": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "given_by_user": 1
+        },
+        "contact": {
+          "labels": 0,
+          "marked_by_user": 0,
+          "score": null,
+          "reason": "the engine does not predict contact; a user's mark is an input"
+        },
+        "pose_coverage": {
+          "numerator": 126,
+          "denominator": 126,
+          "rate": 1.0
+        },
+        "observations_measured": {
+          "numerator": 7,
+          "denominator": 7,
+          "rate": 1.0
+        },
+        "observations_unknown": {
+          "numerator": 0,
+          "denominator": 7,
+          "rate": 0.0
+        }
+      },
+      "no_people": {
+        "items": 1,
+        "shot_groups": 1,
+        "note": "fewer than 20 shot groups: these numbers describe these clips only",
+        "angle_labels": {
+          "total": 0,
+          "measured": 0,
+          "unknown": 0,
+          "without_frame": 0
+        },
+        "angle_error_degrees": {
+          "count": 0,
+          "mae": null,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "angle_error_degrees_per_clip": {
+          "count": 0,
+          "mae": null,
+          "median": null,
+          "p95": null,
+          "max": null,
+          "shot_groups": 0
+        },
+        "false_acceptance": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "false_rejection": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "phase_boundary_error_ms": {
+          "count": 0,
+          "mae": null,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "phase_boundaries_from_user_mark": 0,
+        "phases_missed": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "phases_that_should_not_exist": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0.0
+        },
+        "phases_observed_without_label": 0,
+        "kicking_side": {
+          "labels": 0,
+          "correct": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "given_by_user": 0
+        },
+        "contact": {
+          "labels": 0,
+          "marked_by_user": 0,
+          "score": null,
+          "reason": "the engine does not predict contact; a user's mark is an input"
+        },
+        "pose_coverage": {
+          "numerator": 0,
+          "denominator": 78,
+          "rate": 0.0
+        },
+        "observations_measured": {
+          "numerator": 0,
+          "denominator": 7,
+          "rate": 0.0
+        },
+        "observations_unknown": {
+          "numerator": 7,
+          "denominator": 7,
+          "rate": 1.0
+        }
+      },
+      "non_shot_motion": {
+        "items": 2,
+        "shot_groups": 2,
+        "note": "fewer than 20 shot groups: these numbers describe these clips only",
+        "angle_labels": {
+          "total": 182,
+          "measured": 182,
+          "unknown": 0,
+          "without_frame": 0
+        },
+        "angle_error_degrees": {
+          "count": 182,
+          "mae": 0.003,
+          "median": 0.002,
+          "p95": 0.008,
+          "max": 0.016
+        },
+        "angle_error_degrees_per_clip": {
+          "count": 2,
+          "mae": 0.003,
+          "median": 0.003,
+          "p95": 0.003,
+          "max": 0.003,
+          "shot_groups": 2
+        },
+        "false_acceptance": {
+          "numerator": 0,
+          "denominator": 182,
+          "rate": 0.0
+        },
+        "false_rejection": {
+          "numerator": 0,
+          "denominator": 182,
+          "rate": 0.0
+        },
+        "phase_boundary_error_ms": {
+          "count": 0,
+          "mae": null,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "phase_boundaries_from_user_mark": 0,
+        "phases_missed": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "phases_that_should_not_exist": {
+          "numerator": 0,
+          "denominator": 8,
+          "rate": 0.0
+        },
+        "phases_observed_without_label": 0,
+        "kicking_side": {
+          "labels": 0,
+          "correct": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "given_by_user": 0
+        },
+        "contact": {
+          "labels": 0,
+          "marked_by_user": 0,
+          "score": null,
+          "reason": "the engine does not predict contact; a user's mark is an input"
+        },
+        "pose_coverage": {
+          "numerator": 156,
+          "denominator": 156,
+          "rate": 1.0
+        },
+        "observations_measured": {
+          "numerator": 14,
+          "denominator": 14,
+          "rate": 1.0
+        },
+        "observations_unknown": {
+          "numerator": 0,
+          "denominator": 14,
+          "rate": 0.0
+        }
+      },
+      "occlusion": {
+        "items": 1,
+        "shot_groups": 1,
+        "note": "fewer than 20 shot groups: these numbers describe these clips only",
+        "angle_labels": {
+          "total": 91,
+          "measured": 89,
+          "unknown": 2,
+          "without_frame": 0
+        },
+        "angle_error_degrees": {
+          "count": 89,
+          "mae": 0.002,
+          "median": 0.001,
+          "p95": 0.008,
+          "max": 0.009
+        },
+        "angle_error_degrees_per_clip": {
+          "count": 1,
+          "mae": 0.002,
+          "median": 0.002,
+          "p95": 0.002,
+          "max": 0.002,
+          "shot_groups": 1
+        },
+        "false_acceptance": {
+          "numerator": 0,
+          "denominator": 89,
+          "rate": 0.0
+        },
+        "false_rejection": {
+          "numerator": 2,
+          "denominator": 91,
+          "rate": 0.022
+        },
+        "phase_boundary_error_ms": {
+          "count": 7,
+          "mae": 19.0,
+          "median": 17.0,
+          "p95": 33.0,
+          "max": 33
+        },
+        "phase_boundaries_from_user_mark": 0,
+        "phases_missed": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0.0
+        },
+        "phases_that_should_not_exist": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "phases_observed_without_label": 0,
+        "kicking_side": {
+          "labels": 1,
+          "correct": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "given_by_user": 1
+        },
+        "contact": {
+          "labels": 0,
+          "marked_by_user": 0,
+          "score": null,
+          "reason": "the engine does not predict contact; a user's mark is an input"
+        },
+        "pose_coverage": {
+          "numerator": 78,
+          "denominator": 78,
+          "rate": 1.0
+        },
+        "observations_measured": {
+          "numerator": 34,
+          "denominator": 35,
+          "rate": 0.9714
+        },
+        "observations_unknown": {
+          "numerator": 1,
+          "denominator": 35,
+          "rate": 0.0286
+        }
+      },
+      "out_of_frame": {
+        "items": 1,
+        "shot_groups": 1,
+        "note": "fewer than 20 shot groups: these numbers describe these clips only",
+        "angle_labels": {
+          "total": 91,
+          "measured": 73,
+          "unknown": 18,
+          "without_frame": 0
+        },
+        "angle_error_degrees": {
+          "count": 73,
+          "mae": 0.002,
+          "median": 0.0,
+          "p95": 0.008,
+          "max": 0.008
+        },
+        "angle_error_degrees_per_clip": {
+          "count": 1,
+          "mae": 0.002,
+          "median": 0.002,
+          "p95": 0.002,
+          "max": 0.002,
+          "shot_groups": 1
+        },
+        "false_acceptance": {
+          "numerator": 0,
+          "denominator": 73,
+          "rate": 0.0
+        },
+        "false_rejection": {
+          "numerator": 18,
+          "denominator": 91,
+          "rate": 0.1978
+        },
+        "phase_boundary_error_ms": {
+          "count": 6,
+          "mae": 27.667,
+          "median": 33.0,
+          "p95": 33.0,
+          "max": 33
+        },
+        "phase_boundaries_from_user_mark": 0,
+        "phases_missed": {
+          "numerator": 1,
+          "denominator": 4,
+          "rate": 0.25
+        },
+        "phases_that_should_not_exist": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "phases_observed_without_label": 0,
+        "kicking_side": {
+          "labels": 1,
+          "correct": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "given_by_user": 1
+        },
+        "contact": {
+          "labels": 0,
+          "marked_by_user": 0,
+          "score": null,
+          "reason": "the engine does not predict contact; a user's mark is an input"
+        },
+        "pose_coverage": {
+          "numerator": 78,
+          "denominator": 78,
+          "rate": 1.0
+        },
+        "observations_measured": {
+          "numerator": 27,
+          "denominator": 28,
+          "rate": 0.9643
+        },
+        "observations_unknown": {
+          "numerator": 1,
+          "denominator": 28,
+          "rate": 0.0357
+        }
+      },
+      "variable_frame_rate": {
+        "items": 1,
+        "shot_groups": 1,
+        "note": "fewer than 20 shot groups: these numbers describe these clips only",
+        "angle_labels": {
+          "total": 91,
+          "measured": 91,
+          "unknown": 0,
+          "without_frame": 0
+        },
+        "angle_error_degrees": {
+          "count": 91,
+          "mae": 0.002,
+          "median": 0.001,
+          "p95": 0.008,
+          "max": 0.009
+        },
+        "angle_error_degrees_per_clip": {
+          "count": 1,
+          "mae": 0.002,
+          "median": 0.002,
+          "p95": 0.002,
+          "max": 0.002,
+          "shot_groups": 1
+        },
+        "false_acceptance": {
+          "numerator": 0,
+          "denominator": 91,
+          "rate": 0.0
+        },
+        "false_rejection": {
+          "numerator": 0,
+          "denominator": 91,
+          "rate": 0.0
+        },
+        "phase_boundary_error_ms": {
+          "count": 7,
+          "mae": 19.0,
+          "median": 17.0,
+          "p95": 33.0,
+          "max": 33
+        },
+        "phase_boundaries_from_user_mark": 0,
+        "phases_missed": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0.0
+        },
+        "phases_that_should_not_exist": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "phases_observed_without_label": 0,
+        "kicking_side": {
+          "labels": 1,
+          "correct": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "given_by_user": 1
+        },
+        "contact": {
+          "labels": 0,
+          "marked_by_user": 0,
+          "score": null,
+          "reason": "the engine does not predict contact; a user's mark is an input"
+        },
+        "pose_coverage": {
+          "numerator": 52,
+          "denominator": 52,
+          "rate": 1.0
+        },
+        "observations_measured": {
+          "numerator": 35,
+          "denominator": 35,
+          "rate": 1.0
+        },
+        "observations_unknown": {
+          "numerator": 0,
+          "denominator": 35,
+          "rate": 0.0
+        }
+      }
+    },
+    "by_split": {
+      "unassigned": {
+        "items": 13,
+        "shot_groups": 4,
+        "note": "fewer than 20 shot groups: these numbers describe these clips only",
+        "angle_labels": {
+          "total": 1148,
+          "measured": 1128,
+          "unknown": 20,
+          "without_frame": 0
+        },
+        "angle_error_degrees": {
+          "count": 1128,
+          "mae": 0.002,
+          "median": 0.001,
+          "p95": 0.008,
+          "max": 0.016
+        },
+        "angle_error_degrees_per_clip": {
+          "count": 12,
+          "mae": 0.002,
+          "median": 0.002,
+          "p95": 0.003,
+          "max": 0.003,
+          "shot_groups": 3
+        },
+        "false_acceptance": {
+          "numerator": 0,
+          "denominator": 1128,
+          "rate": 0.0
+        },
+        "false_rejection": {
+          "numerator": 20,
+          "denominator": 1148,
+          "rate": 0.0174
+        },
+        "phase_boundary_error_ms": {
+          "count": 62,
+          "mae": 21.548,
+          "median": 23.5,
+          "p95": 39.65,
+          "max": 42
+        },
+        "phase_boundaries_from_user_mark": 0,
+        "phases_missed": {
+          "numerator": 1,
+          "denominator": 36,
+          "rate": 0.0278
+        },
+        "phases_that_should_not_exist": {
+          "numerator": 0,
+          "denominator": 12,
+          "rate": 0.0
+        },
+        "phases_observed_without_label": 0,
+        "kicking_side": {
+          "labels": 10,
+          "correct": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "given_by_user": 10
+        },
+        "contact": {
+          "labels": 0,
+          "marked_by_user": 0,
+          "score": null,
+          "reason": "the engine does not predict contact; a user's mark is an input"
+        },
+        "pose_coverage": {
+          "numerator": 1006,
+          "denominator": 1085,
+          "rate": 0.9272
+        },
+        "observations_measured": {
+          "numerator": 327,
+          "denominator": 336,
+          "rate": 0.9732
+        },
+        "observations_unknown": {
+          "numerator": 9,
+          "denominator": 336,
+          "rate": 0.0268
+        }
+      }
+    }
+  },
+  "human": {
+    "status": "NOT EVALUATED",
+    "reason": "no_labelled_item",
+    "labelled_items": 0,
+    "without_prediction": []
+  },
+  "coach": {
+    "status": "NOT EVALUATED",
+    "reason": "no_labelled_item",
+    "labelled_items": 0,
+    "without_prediction": []
+  },
+  "excluded": [
+    {
+      "fixture_id": "lic-punt",
+      "reason": "unlabeled"
+    },
+    {
+      "fixture_id": "lic-punt-vfr",
+      "reason": "unlabeled"
+    },
+    {
+      "fixture_id": "lic-punt-rotated",
+      "reason": "unlabeled"
+    },
+    {
+      "fixture_id": "lic-single-kick",
+      "reason": "unlabeled"
+    },
+    {
+      "fixture_id": "lic-two-people",
+      "reason": "unlabeled"
+    },
+    {
+      "fixture_id": "lic-beach-penalty-a",
+      "reason": "unlabeled"
+    },
+    {
+      "fixture_id": "lic-beach-penalty-b",
+      "reason": "unlabeled"
+    },
+    {
+      "fixture_id": "lic-set-piece-60fps",
+      "reason": "unlabeled"
+    },
+    {
+      "fixture_id": "lic-penalty-50fps",
+      "reason": "unlabeled"
+    },
+    {
+      "fixture_id": "lic-penalty-480p",
+      "reason": "unlabeled"
+    }
+  ]
+}

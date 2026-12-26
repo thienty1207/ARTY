@@ -187,9 +187,9 @@ def test_the_committed_manifest_and_schema_are_what_the_builder_writes() -> None
 
 def test_the_inventory_names_the_gaps() -> None:
     found = inventory(_committed())
-    assert found["by_status"] == {"synthetic": 13, "unlabeled": 5}
+    assert found["by_status"] == {"synthetic": 13, "unlabeled": 10}
     assert found["video_labelled_by_people"] == 0
-    assert found["football_video"] == 2
+    assert found["football_video"] == 7
     assert "low_light" in found["conditions_without_any_labelled_item"]
     assert "multiple_people" in found["conditions_without_labelled_video"]
 
@@ -198,7 +198,7 @@ def test_the_three_punt_clips_are_one_recorded_action() -> None:
     groups = {i.fixture_id: i.shot_group for i in _committed().items if i.media == "video"}
     punts = {groups.pop(name) for name in ("lic-punt", "lic-punt-vfr", "lic-punt-rotated")}
     assert len(punts) == 1
-    assert len(punts | set(groups.values())) == 3 and len(groups) == 2
+    assert len(punts | set(groups.values())) == 8 and len(groups) == 7
 
 
 def _predictions() -> dict[str, Prediction]:
@@ -220,7 +220,7 @@ def test_the_engine_matches_the_independent_synthetic_angles() -> None:
     for people in ("human", "coach"):
         assert report[people]["status"] == "NOT EVALUATED"
         assert report[people]["reason"] == "no_labelled_item"
-    assert [e["reason"] for e in report["excluded"]] == ["unlabeled"] * 5
+    assert [e["reason"] for e in report["excluded"]] == ["unlabeled"] * 10
     synthetic = report["synthetic"]
     assert synthetic["status"] == "EVALUATED" and not synthetic["without_prediction"]
     overall = synthetic["all"]

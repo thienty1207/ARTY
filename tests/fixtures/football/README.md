@@ -63,9 +63,21 @@ Hai dự đoán cho một mục, thiếu file, thừa file, sai checksum, hoặc
 
 Nhãn góc thuộc về một khung: chỉ khớp với khung đã phân tích cách tối đa 1 ms (làm tròn). Không có khung như vậy thì đếm riêng là `without_frame`, không lấy khung gần nhất.
 
-## Hiện có (25/12/2026)
+## Hiện có (26/12/2026)
 
-13 mục tổng hợp và 5 clip có giấy phép (chưa gán nhãn), trong đó 2 clip bóng đá (cảnh sút của Army All-Star Soccer Tour, phạm vi công cộng) và 3 bản của cú punt bóng bầu dục Úc (CC BY 2.5 AU, chỉ dùng số). **Chưa có nhãn người hay HLV nào**, nên chưa đo được độ chính xác trên video. Các mục video chỉ là 3 động tác khác nhau (3 bản punt là một nhóm); 13 mục tổng hợp là 4 nhóm. Thiếu: ánh sáng yếu, nhòe chuyển động, góc chéo trước/sau đã gán nhãn, sút bằng cả hai chân, nhiều cú sút trong một video.
+23 mục: 13 mục tổng hợp (4 nhóm động tác) và 10 clip có giấy phép, chưa gán nhãn. Trong 10 clip có 7 clip bóng đá và 3 bản của một cú punt bóng bầu dục Úc (chỉ dùng số). 10 clip là 8 động tác khác nhau. **Chưa có nhãn người hay HLV nào**, nên chưa đo được độ chính xác trên video.
+
+Năm clip thêm ở Prompt 14 (nguồn và giấy phép: [bằng chứng SPEC-003](../../evidence/SPEC-003/fixtures/README.md)):
+
+| `fixture_id` | Nội dung | Khung | Điều kiện đã ghi |
+|---|---|---|---|
+| `lic-beach-penalty-a` | Penalty bóng đá bãi biển | 1920×1080, 25 fps | nhiều người, ra khỏi khung |
+| `lic-beach-penalty-b` | Penalty bóng đá bãi biển, quay từ khán đài | 1920×1080, 25 fps | nhòe, nhiều người, ra khỏi khung |
+| `lic-set-piece-60fps` | Đá phạt bổng, không phải cú sút (`skill: none`) | dọc 1080×1920, 60 fps | nhiều người |
+| `lic-penalty-50fps` | Penalty, cầu thủ rất nhỏ, khán giả ở trước máy | 1920×1080, 50 fps | nhiều người |
+| `lic-penalty-480p` | Penalty, trọng tài đi ngang cầu thủ | 640×480, 30 fps | nhiều người, bị che |
+
+Còn thiếu: ánh sáng yếu, một người sút rõ và đủ lớn trong khung, góc máy đã xác nhận (`view` đang là `null`), sút bằng cả hai chân, nhiều cú sút trong một video. Năm clip mới là cảnh thi đấu quay từ xa, không giống video tập một mình mà ARTY nhắm tới.
 
 ## Nguồn được phép
 
@@ -83,6 +95,30 @@ Video không commit vào Git; chỉ manifest, checksum và số.
 3. Góc 2D trong mặt phẳng ảnh tại các mốc: gối, hông, khuỷu hai bên, nghiêng thân; đo bằng công cụ đánh dấu điểm khớp, ghi độ bất định. Không chép số từ model.
 4. Lệch quá độ bất định → `disputed`; thống nhất được → `human`. HLV duyệt mốc pha và quy tắc → `coach_reviewed`, tăng `version`.
 5. Ghi `annotator` bằng vai trò (`annotator-a`, `coach-1`), không ghi tên người.
+
+## Công cụ gán nhãn
+
+Công cụ nội bộ, chạy trên máy này: không phải app, không gửi gì ra ngoài. Cần Docker và image `arty-p3-dev:local` để đọc video; trang chỉ mở ở `127.0.0.1`. Chạy ở thư mục gốc:
+
+```bash
+uv run --no-project python scripts/prepare_annotation.py lic-punt --annotator annotator-a
+```
+
+Mở địa chỉ được in ra, `Ctrl+C` để dừng. Clip riêng: thay `lic-punt` bằng đường dẫn, thêm `--i-have-rights --fixture-id <id>`, và `--sport football --skill shooting_basic` nếu đúng. Không dùng cho video có trẻ em.
+
+- Bản nháp tự lưu sau mỗi thao tác, mở lại được, hoàn tác tới 200 bước. Mọi thứ nằm trong `.annotations/<fixture_id>/<annotator>/` (Git bỏ qua).
+- Mốc thời gian là PTS của khung đang xem, không tính từ fps. Độ bất định tối thiểu một khoảng khung.
+- Điểm khớp lưu theo pixel của ảnh đã xoay đứng. Góc gối, hông, khuỷu và nghiêng thân tính từ các điểm đó, cùng định nghĩa với engine, là góc 2D trong mặt phẳng ảnh. Thiếu điểm, điểm bị che hay hai điểm trùng nhau: không có góc, kèm lý do.
+- Trang không hiện kết quả của model hay nhãn của người khác. Người B chạy lệnh trên với `--annotator annotator-b` và không xem file của người A.
+- "Kiểm tra và xuất nhãn" liệt kê mọi lỗi trước khi ghi. Mỗi lần xuất với nhãn đã đổi là một phiên bản mới, không ghi đè. `*.annotation.json` là đủ mọi thứ đã gán (kể cả điểm gốc, đoạn bị che, gập gối sâu nhất); `*.dataset.json` là phần mà `app.tools.dataset` đọc được.
+
+So hai người, chạy trong `backend/`:
+
+```bash
+uv run python -m app.tools.annotation.compare A.annotation.json B.annotation.json --max-mark-ms 80 --max-angle-degrees 10 --out <thư mục>
+```
+
+Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Vượt ngưỡng thì cả hai bản được ghi lại với `disputed` và mã thoát là 1. Hai ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt. Lệnh không trộn nhãn và không ghi `coach_reviewed`.
 
 ## Chỉ số
 

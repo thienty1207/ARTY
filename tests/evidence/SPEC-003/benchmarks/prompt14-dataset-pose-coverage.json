@@ -1,0 +1,129 @@
+{
+  "what": "What MediaPipe Pose Landmarker returned on the five clips added in Prompt 14. Coverage, not accuracy: nobody has labelled these clips.",
+  "who_method": "The author of the run (an AI agent) looked at the drawn overlays. This is a review of the output, not a label and not ground truth; two rows were sampled.",
+  "clips": [
+    {
+      "fixture_id": "lic-beach-penalty-a",
+      "input_sha256": "d159e3387ea686ff374f29c8f038c6ddc2ec71e27f7c85e68048100e1c50e8f5",
+      "display": [
+        1920,
+        1080
+      ],
+      "last_frame_ms": 1160,
+      "frames_analyzed": 30,
+      "frames_with_one_pose": 4,
+      "frames_multiple_people": 26,
+      "frames_no_pose": 0,
+      "pose_ratio": 0.1333,
+      "one_pose_frames_show": {
+        "kicker": 0,
+        "other_person_or_mixture": 4,
+        "note": "defender in 3, goalkeeper in 1"
+      },
+      "phases_found": 0,
+      "kicking_side": null,
+      "kicking_side_reason": "multiple_people"
+    },
+    {
+      "fixture_id": "lic-beach-penalty-b",
+      "input_sha256": "5f4382b7261b0481c5fb67d020baf711a9ab6c002901932361663e03f453d2ed",
+      "display": [
+        1920,
+        1080
+      ],
+      "last_frame_ms": 1440,
+      "frames_analyzed": 37,
+      "frames_with_one_pose": 6,
+      "frames_multiple_people": 0,
+      "frames_no_pose": 31,
+      "pose_ratio": 0.1622,
+      "one_pose_frames_show": {
+        "kicker": 0,
+        "other_person_or_mixture": 6,
+        "note": "goal and net in 3; the next player or a mixture in 3"
+      },
+      "phases_found": 0,
+      "kicking_side": null,
+      "kicking_side_reason": "kicking_side_ambiguous"
+    },
+    {
+      "fixture_id": "lic-set-piece-60fps",
+      "input_sha256": "d5520d7877c45449881b3013fcdeffbd109d8f0ee9f33aee7e97bedad2765561",
+      "display": [
+        1080,
+        1920
+      ],
+      "last_frame_ms": 1685,
+      "frames_analyzed": 102,
+      "frames_with_one_pose": 76,
+      "frames_multiple_people": 26,
+      "frames_no_pose": 0,
+      "pose_ratio": 0.7451,
+      "one_pose_frames_show": {
+        "kicker": "most",
+        "other_person_or_mixture": "some",
+        "note": "about frames 74 to 84 mix the kicker with a defender behind; not counted frame by frame"
+      },
+      "phases_found": 0,
+      "kicking_side": null,
+      "kicking_side_reason": "multiple_people"
+    },
+    {
+      "fixture_id": "lic-penalty-50fps",
+      "input_sha256": "ad32f6cf84e1da660d7a6e4ad3981f696ff196f35af8d2a68f722387aa51cdcb",
+      "display": [
+        1920,
+        1080
+      ],
+      "last_frame_ms": 1580,
+      "frames_analyzed": 80,
+      "frames_with_one_pose": 56,
+      "frames_multiple_people": 24,
+      "frames_no_pose": 0,
+      "pose_ratio": 0.7,
+      "one_pose_frames_show": {
+        "kicker": 0,
+        "other_person_or_mixture": "all sampled",
+        "note": "a spectator in front of the pitch; sampled, not counted frame by frame"
+      },
+      "phases_found": 0,
+      "kicking_side": null,
+      "kicking_side_reason": "multiple_people"
+    },
+    {
+      "fixture_id": "lic-penalty-480p",
+      "input_sha256": "d1f9d1fb2ea1e0a8f3e2fd9ab2b2eb0298da61eb7ca444353b65de90bc302108",
+      "display": [
+        640,
+        480
+      ],
+      "last_frame_ms": 1467,
+      "frames_analyzed": 45,
+      "frames_with_one_pose": 6,
+      "frames_multiple_people": 7,
+      "frames_no_pose": 32,
+      "pose_ratio": 0.1333,
+      "one_pose_frames_show": {
+        "kicker": 0,
+        "other_person_or_mixture": 6,
+        "note": "background in 1, referee in 2, kicker mixed with the referee in 3"
+      },
+      "phases_found": 0,
+      "kicking_side": null,
+      "kicking_side_reason": "multiple_people"
+    }
+  ],
+  "model": {
+    "model_id": "pose_landmarker_lite",
+    "variant": "lite",
+    "version": "float16/1",
+    "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+    "runtime": "mediapipe-tasks-python",
+    "runtime_version": "1.4.0"
+  },
+  "decoder": {
+    "name": "pyav",
+    "version": "19.1.0"
+  },
+  "num_poses": 2
+}
