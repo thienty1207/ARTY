@@ -13,6 +13,8 @@ import 'package:arty/features/motion/domain/pose_landmarks.dart';
 import 'package:arty/features/motion/domain/pose_sequence.dart';
 import 'package:arty/features/motion/domain/reliability.dart';
 
+const _minVisibility = 0.5;
+
 double _smooth(double t, double start, double end) {
   final u = math.min(1.0, math.max(0.0, (t - start) / (end - start)));
   return (1 - math.cos(math.pi * u)) / 2;
@@ -55,6 +57,11 @@ Map<String, Object?> syntheticClip(
   String role = 'single',
 }) {
   final total = seconds * fps;
+  // Landmarks the kick does not place keep a visibility of 0.1, below the limit.
+  final hidden = [
+    for (final (i, row) in _kickLandmarks(0).indexed)
+      if (row[3] < _minVisibility) i,
+  ];
   final frames = [
     for (var i = 0; i < total; i++)
       {
@@ -64,6 +71,7 @@ Map<String, Object?> syntheticClip(
         'status': 'pose',
         'poses_detected': 1,
         'landmarks': _kickLandmarks(i / fps),
+        'unusable': {'low_visibility': hidden},
       },
   ];
   return {
@@ -92,7 +100,7 @@ Map<String, Object?> syntheticClip(
     },
     'thresholds': {
       'version': 1,
-      'min_visibility': 0.5,
+      'min_visibility': _minVisibility,
       'min_presence': 0.5,
       'edge_margin': 0.02,
       'source': 'synthetic',

@@ -1,0 +1,383 @@
+{
+ "note": "Prompt 14, 26/12/2026: tool/motion_benchmark.dart on the laptop (JIT with dart run, AOT with dart compile exe) after the reader's consistency checks (W17, P14-07). emulator_profile: the same clips in a profile build on the x86_64 emulator, network off. The sample clip now flags its unplaced landmarks (P14-24).",
+ "jit": {
+  "repeats": 5,
+  "clips": [
+   {
+    "seconds": 3,
+    "fps": 30,
+    "frames": 90,
+    "input_kib": 108,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 2.775,
+     "validate": 4.375,
+     "conversion": 0.747,
+     "metrics": 0.98,
+     "phases": 0.816,
+     "observations": 0.734,
+     "analyze_total": 2.508,
+     "reliability": 9.195,
+     "serialize": 6.226
+    },
+    "rss_grown_mib": -24.7
+   },
+   {
+    "seconds": 12,
+    "fps": 30,
+    "frames": 360,
+    "input_kib": 427,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 3.124,
+     "validate": 6.063,
+     "conversion": 1.348,
+     "metrics": 0.826,
+     "phases": 6.376,
+     "observations": 0.941,
+     "analyze_total": 3.115,
+     "reliability": 10.788,
+     "serialize": 10.024
+    },
+    "rss_grown_mib": -1.0
+   },
+   {
+    "seconds": 30,
+    "fps": 30,
+    "frames": 900,
+    "input_kib": 1065,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 9.883,
+     "validate": 20.05,
+     "conversion": 2.599,
+     "metrics": 1.63,
+     "phases": 2.135,
+     "observations": 2.264,
+     "analyze_total": 15.564,
+     "reliability": 40.105,
+     "serialize": 24.478
+    },
+    "rss_grown_mib": 21.9
+   },
+   {
+    "seconds": 60,
+    "fps": 30,
+    "frames": 1800,
+    "input_kib": 2129,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 15.281,
+     "validate": 54.9,
+     "conversion": 4.823,
+     "metrics": 2.98,
+     "phases": 3.245,
+     "observations": 5.143,
+     "analyze_total": 16.578,
+     "reliability": 57.424,
+     "serialize": 48.115
+    },
+    "rss_grown_mib": -4.8
+   },
+   {
+    "seconds": 12,
+    "fps": 60,
+    "frames": 720,
+    "input_kib": 855,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 6.053,
+     "validate": 6.534,
+     "conversion": 1.957,
+     "metrics": 1.363,
+     "phases": 1.419,
+     "observations": 1.771,
+     "analyze_total": 6.291,
+     "reliability": 29.78,
+     "serialize": 19.884
+    },
+    "rss_grown_mib": 10.5
+   }
+  ],
+  "session_12s_plus_3s_ms": 3.23,
+  "session_in_isolate_ms": 14.843,
+  "dart": "3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on \"windows_x64\"",
+  "max_rss_mib": 412.2
+ },
+ "aot": {
+  "repeats": 5,
+  "clips": [
+   {
+    "seconds": 3,
+    "fps": 30,
+    "frames": 90,
+    "input_kib": 108,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 0.895,
+     "validate": 1.162,
+     "conversion": 0.214,
+     "metrics": 0.19,
+     "phases": 0.163,
+     "observations": 0.124,
+     "analyze_total": 0.655,
+     "reliability": 1.96,
+     "serialize": 2.977
+    },
+    "rss_grown_mib": 31.5
+   },
+   {
+    "seconds": 12,
+    "fps": 30,
+    "frames": 360,
+    "input_kib": 427,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 3.008,
+     "validate": 8.193,
+     "conversion": 1.026,
+     "metrics": 0.665,
+     "phases": 0.426,
+     "observations": 0.51,
+     "analyze_total": 2.417,
+     "reliability": 6.255,
+     "serialize": 10.584
+    },
+    "rss_grown_mib": 5.2
+   },
+   {
+    "seconds": 30,
+    "fps": 30,
+    "frames": 900,
+    "input_kib": 1065,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 7.477,
+     "validate": 24.905,
+     "conversion": 2.812,
+     "metrics": 1.627,
+     "phases": 1.149,
+     "observations": 1.601,
+     "analyze_total": 7.495,
+     "reliability": 28.726,
+     "serialize": 25.873
+    },
+    "rss_grown_mib": 75.2
+   },
+   {
+    "seconds": 60,
+    "fps": 30,
+    "frames": 1800,
+    "input_kib": 2129,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 15.553,
+     "validate": 74.228,
+     "conversion": 9.292,
+     "metrics": 4.114,
+     "phases": 5.077,
+     "observations": 4.824,
+     "analyze_total": 16.123,
+     "reliability": 61.717,
+     "serialize": 52.52
+    },
+    "rss_grown_mib": -49.0
+   },
+   {
+    "seconds": 12,
+    "fps": 60,
+    "frames": 720,
+    "input_kib": 855,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 5.951,
+     "validate": 11.825,
+     "conversion": 2.29,
+     "metrics": 1.322,
+     "phases": 0.927,
+     "observations": 1.311,
+     "analyze_total": 7.797,
+     "reliability": 27.028,
+     "serialize": 21.118
+    },
+    "rss_grown_mib": -7.8
+   }
+  ],
+  "session_12s_plus_3s_ms": 3.275,
+  "session_in_isolate_ms": 11.261,
+  "dart": "3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on \"windows_x64\"",
+  "max_rss_mib": 160.6
+ },
+ "emulator_profile": {
+  "repeats": 5,
+  "clips": [
+   {
+    "seconds": 3,
+    "fps": 30,
+    "frames": 90,
+    "input_kib": 108,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 0.811,
+     "validate": 3.636,
+     "conversion": 0.226,
+     "metrics": 0.191,
+     "phases": 0.252,
+     "observations": 0.467,
+     "analyze_total": 1.205,
+     "reliability": 4.3,
+     "serialize": 3.205
+    }
+   },
+   {
+    "seconds": 12,
+    "fps": 30,
+    "frames": 360,
+    "input_kib": 427,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 4.102,
+     "validate": 5.709,
+     "conversion": 1.699,
+     "metrics": 0.815,
+     "phases": 1.393,
+     "observations": 0.843,
+     "analyze_total": 3.688,
+     "reliability": 20.23,
+     "serialize": 12.485
+    }
+   },
+   {
+    "seconds": 30,
+    "fps": 30,
+    "frames": 900,
+    "input_kib": 1065,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 8.689,
+     "validate": 35.713,
+     "conversion": 3.309,
+     "metrics": 1.664,
+     "phases": 3.123,
+     "observations": 3.048,
+     "analyze_total": 13.922,
+     "reliability": 44.39,
+     "serialize": 29.458
+    }
+   },
+   {
+    "seconds": 60,
+    "fps": 30,
+    "frames": 1800,
+    "input_kib": 2129,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 25.569,
+     "validate": 71.27,
+     "conversion": 6.722,
+     "metrics": 3.951,
+     "phases": 6.242,
+     "observations": 7.715,
+     "analyze_total": 25.933,
+     "reliability": 107.424,
+     "serialize": 59.409
+    }
+   },
+   {
+    "seconds": 12,
+    "fps": 60,
+    "frames": 720,
+    "input_kib": 855,
+    "phases_observed": [
+     "approach",
+     "preparation",
+     "swing",
+     "follow_through"
+    ],
+    "ms": {
+     "parse": 8.406,
+     "validate": 23.872,
+     "conversion": 3.189,
+     "metrics": 2.064,
+     "phases": 5.528,
+     "observations": 2.439,
+     "analyze_total": 8.899,
+     "reliability": 39.605,
+     "serialize": 26.117
+    }
+   }
+  ],
+  "session_12s_plus_3s_ms": 5.82,
+  "session_in_isolate_ms": 42.904
+ }
+}
