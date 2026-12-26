@@ -300,6 +300,12 @@ def test_a_link_is_never_followed(script: ModuleType, tmp_path: Path, name: str)
         ({"frames": [{"index": 0, "source_pts_ms": 0, "pts_ms": "0"}]}, "clip_invalid"),
         ({"duration_ms": "1"}, "clip_invalid"),
         ({"width": None}, "clip_invalid"),
+        ({"width": -5}, "clip_invalid"),
+        ({"height": 0}, "clip_invalid"),
+        ({"rotation_degrees": 45}, "clip_invalid"),
+        ({"duration_ms": -1}, "clip_invalid"),
+        ({"duration_ms": 10**400}, "clip_invalid"),
+        ({"variable_frame_rate": None}, "clip_invalid"),
         ({"schema_version": 2}, "clip_invalid"),
         (
             {"frames": [{"index": i, "source_pts_ms": i, "pts_ms": i} for i in range(26)]},

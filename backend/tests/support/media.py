@@ -117,6 +117,12 @@ def _mux(
     return path
 
 
+def later_anamorphic_video(path: Path) -> Path:
+    """320x240 whose pixels are square for ten frames and declared 2:1 by the stream after them."""
+    size = (320, 240)
+    return _mux(path, _annexb(size, 10) + _annexb(size, 10, sar="2/1"), size)
+
+
 def anamorphic_video(path: Path, *, in_stream: bool, in_container: bool) -> Path:
     """320x240 samples declared 2:1 by the H.264 sequence parameter set (in the ``avcC`` record and
     the stream alike), by the MP4 ``pasp`` box, or by both."""

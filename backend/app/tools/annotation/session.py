@@ -79,10 +79,14 @@ def _check_facts(clip: Any) -> None:
         listed = [f["index"] for f in clip["frames"]] == list(range(len(clip["frames"])))
         sizes = [clip[k] for k in ("width", "height", "rotation_degrees", "duration_ms")]
         times = [f[k] for f in clip["frames"] for k in ("source_pts_ms", "pts_ms")]
-        whole = all(type(n) is int for n in (*sizes, *(t for t in times if t is not None)))
+        whole = all(
+            type(n) is int and abs(n) < 2**53
+            for n in (*sizes, *(t for t in times if t is not None))
+        ) and isinstance(clip["variable_frame_rate"], bool)
+        fits = whole and min(sizes[:2]) > 0 and sizes[2] in (0, 90, 180, 270) and sizes[3] >= 0
     except (KeyError, TypeError) as error:
         raise LabelError("clip_invalid") from error
-    if not (known and named and listed and whole and clip["frames"]):
+    if not (known and named and listed and fits and clip["frames"]):
         raise LabelError("clip_invalid")
 
 

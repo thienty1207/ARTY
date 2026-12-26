@@ -5,6 +5,7 @@ Both "people" here are test data on a drawn clip.
 
 import copy
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -200,3 +201,28 @@ def test_a_version_is_a_whole_number_from_one(tmp_path: Path, version: Any) -> N
     wrong = {"annotation_version": version}
     assert _run(tmp_path, a, b | wrong) == _run(tmp_path, a | wrong, b) == 2
     assert {path.name for path in tmp_path.iterdir()} == {"a.json", "b.json"}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda e: e.pop("dataset_item"),
+        lambda e: e.update(dataset_item={}),
+        lambda e: e["dataset_item"].update(fixture_id="another-clip"),
+        lambda e: e["dataset_item"].update(sha256="0" * 64),
+        lambda e: e["dataset_item"]["annotation"].update(annotator="annotator-c"),
+        lambda e: e["labels"]["angles"][0].update(degrees=float("nan")),
+    ],
+    ids=["no item", "empty item", "another clip", "another video", "another person", "NaN"],
+)
+def test_an_export_that_contradicts_itself_is_refused_and_writes_nothing(
+    tmp_path: Path, change: Callable[[Json], Any]
+) -> None:
+    a = _export("annotator-a", *ONE_KICK, *LEG)
+    b = _export("annotator-b", *ONE_KICK, *LEG, point(3, "left_ankle", 0.9, 0.5))
+    change(b)
+    for name, labels in (("a", a), ("b", b)):
+        (tmp_path / f"{name}.json").write_text(json.dumps(labels), encoding="utf-8")
+    limits = ["--max-mark-ms", "0", "--max-angle-degrees", "1", "--out", str(tmp_path / "out")]
+    assert main([str(tmp_path / "a.json"), str(tmp_path / "b.json"), *limits]) == 2
+    assert not list((tmp_path / "out").glob("*")) if (tmp_path / "out").exists() else True

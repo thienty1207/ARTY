@@ -27,8 +27,8 @@ from typing import Any
 
 
 def refuse_non_square_pixels(stream: Any) -> None:
-    """Call after the first decoded frame: only then is the stream's own declaration known. The
-    container or the stream may declare it; 0/1 or None means unstated."""
+    """Call after every decoded frame: only then is the stream's own declaration known, and it may
+    change part way. The container or the stream may declare it; 0/1 or None means unstated."""
     for sar in (stream.sample_aspect_ratio, stream.codec_context.sample_aspect_ratio):
         if sar and sar.numerator != sar.denominator:
             shape = f"{sar.numerator}:{sar.denominator}"
@@ -42,9 +42,8 @@ def read_segment(av: Any, path: Path, start: float, end: float) -> list[tuple[in
         stream = container.streams.video[0]
         if start > 1:
             container.seek(int((start - 1) / stream.time_base), stream=stream)
-        for number, frame in enumerate(container.decode(stream)):
-            if number == 0:
-                refuse_non_square_pixels(stream)
+        for frame in container.decode(stream):
+            refuse_non_square_pixels(stream)
             if frame.pts is None:
                 continue
             moment = float(frame.pts * stream.time_base)

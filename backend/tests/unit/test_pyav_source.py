@@ -24,6 +24,7 @@ from app.modules.pose.ports import InputError  # noqa: E402
 from tests.support.device_clips import COLOURS  # noqa: E402
 from tests.support.media import (  # noqa: E402
     anamorphic_video,
+    later_anamorphic_video,
     size_change_video,
     tagged_video,
     video,
@@ -308,3 +309,7 @@ def test_colour_tags_decide_the_matrix_or_the_refusal(
             ), pixel
     else:
         assert _code(path) == answer
+
+
+def test_pixels_that_stop_being_square_part_way_are_refused(tmp_path: Path) -> None:
+    assert _code(later_anamorphic_video(tmp_path / "w.mp4")) == "unsupported_pixel_aspect"

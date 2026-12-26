@@ -43,6 +43,16 @@ SAME_VIDEO = (
 NOT_JUDGED = (None, "unlabelled", "unknown", "not_stated", "not_visible")
 
 
+def _own_item(export: Json) -> bool:
+    """The dataset item is of the same clip, video and person as the labels beside it, or None."""
+    item = export["dataset_item"]
+    return item is None or (
+        item["fixture_id"] == export["fixture_id"]
+        and item["sha256"] == export["video_sha256"]
+        and item["annotation"]["annotator"] == export["annotator"]
+    )
+
+
 def _check(one: Json, two: Json) -> None:
     for export in (one, two):
         if (export.get("schema_name"), export.get("schema_version")) != (EXPORT_SCHEMA, VERSION):
@@ -58,6 +68,8 @@ def _check(one: Json, two: Json) -> None:
         raise LabelError("same_annotator")
     if any(one[key] != two[key] for key in SAME_VIDEO):
         raise LabelError("different_video")
+    if not (_own_item(one) and _own_item(two)):
+        raise LabelError("not_an_annotation_export")
 
 
 def _turn(metric: str, a: float, b: float) -> float:
@@ -182,10 +194,13 @@ def main(arguments: list[str] | None = None) -> int:
                 item = disputed_item(export)
                 if item is not None:
                     targets[options.out / f"{name}.disputed.dataset.json"] = as_dataset(item)
-        for path, content in targets.items():
-            write_whole(path, encoded(content))
-    except (LabelError, OSError) as error:
-        print(error.code if isinstance(error, LabelError) else "file_error", file=sys.stderr)
+        # All of it can be written, or nothing is: a number that is no number stops here.
+        contents = {path: encoded(content) for path, content in targets.items()}
+        for path, whole in contents.items():
+            write_whole(path, whole)
+    except (ValueError, OSError) as error:
+        code = "file_error" if isinstance(error, OSError) else "not_an_annotation_export"
+        print(error.code if isinstance(error, LabelError) else code, file=sys.stderr)
         return 2
     counts = ", ".join(f"{n} {kind}" for kind, n in report["counts"].items())
     print(f"{report['result']}: {counts} (experimental limits)")

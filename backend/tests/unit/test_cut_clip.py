@@ -12,7 +12,7 @@ pytest.importorskip("numpy")
 from app.tools import cut_clip
 
 from tests.support import device_clips
-from tests.support.media import anamorphic_video, video
+from tests.support.media import anamorphic_video, later_anamorphic_video, video
 
 
 def _track_ms(path: Path) -> float:
@@ -71,4 +71,11 @@ def test_a_source_with_non_square_pixels_is_not_cut(
     out = tmp_path / "clip.mp4"
     with pytest.raises(SystemExit, match=r"non-square pixels \(2:1\)"):
         cut_clip.main([str(source), str(out), "--end", "0.1"])
+    assert not out.exists()
+
+
+def test_pixels_that_stop_being_square_part_way_are_not_cut(tmp_path: Path) -> None:
+    source, out = later_anamorphic_video(tmp_path / "w.mp4"), tmp_path / "clip.mp4"
+    with pytest.raises(SystemExit, match="non-square pixels"):
+        cut_clip.main([str(source), str(out), "--end", "60"])
     assert not out.exists()

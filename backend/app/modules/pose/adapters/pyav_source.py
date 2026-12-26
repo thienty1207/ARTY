@@ -206,11 +206,7 @@ class PyAVFrameSource:
         first = next(self._iterator, None)
         if first is None:
             raise InputError("no_frames", "the video track has no decodable frame")
-        # Declared by the container (the MP4 ``pasp`` box) or by the stream (H.264 VUI): either one
-        # makes the pixels non-square. 0/1 or None means unstated.
-        for sar in (stream.sample_aspect_ratio, stream.codec_context.sample_aspect_ratio):
-            if sar and sar.numerator != sar.denominator:
-                raise InputError("unsupported_pixel_aspect", "non-square pixels")
+        self._refuse_non_square_pixels()
         if refused_by_container or refused_colours(first):
             raise InputError("unsupported_pixel_format", "HDR or BT.2020 colours")
         self._first: Any = first
@@ -247,6 +243,14 @@ class PyAVFrameSource:
             display_width=self._size[0],
             display_height=self._size[1],
         )
+
+    def _refuse_non_square_pixels(self) -> None:
+        """Declared by the container (the MP4 ``pasp`` box) or by the stream (H.264 VUI), which may
+        change it part way: either one makes the pixels non-square. 0/1 or None means unstated."""
+        stream = self._stream
+        for sar in (stream.sample_aspect_ratio, stream.codec_context.sample_aspect_ratio):
+            if sar and sar.numerator != sar.denominator:
+                raise InputError("unsupported_pixel_aspect", "non-square pixels")
 
     def _decode(self) -> Iterator[Any]:
         try:
@@ -295,6 +299,7 @@ class PyAVFrameSource:
             # Landmarks are normalised to one picture size; frames of another cannot join them.
             if (frame.width, frame.height) != self._coded_size:
                 raise InputError("unsupported_size_change", "the picture size changes")
+            self._refuse_non_square_pixels()
             length.add(frame)
             yield self._decoded(frame)
         if self._declared_ms is None and length.end_ms <= 0:
