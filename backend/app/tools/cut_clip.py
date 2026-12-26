@@ -8,7 +8,9 @@ segment starts one frame interval after the previous copy and stops with the las
 within ``--repeat-to``, so the video is never longer than asked. ``--drop-every`` removes frames but
 keeps the times of the rest (variable frame rate). ``--rotate-metadata`` stores the picture turned
 and marks it to be turned back, as phones do. ``--hevc-8bit`` writes HEVC Main and ``--hevc-10bit``
-HEVC Main 10, as some phones record. Needs the ``worker`` extra.
+HEVC Main 10, as some phones record. A source with non-square pixels is refused, as the pipeline
+refuses it: the clip would lose that declaration and show everyone squeezed. Needs the ``worker``
+extra.
 """
 
 import argparse
@@ -24,6 +26,15 @@ from pathlib import Path
 from typing import Any
 
 
+def refuse_non_square_pixels(stream: Any) -> None:
+    """Call after the first decoded frame: only then is the stream's own declaration known. The
+    container or the stream may declare it; 0/1 or None means unstated."""
+    for sar in (stream.sample_aspect_ratio, stream.codec_context.sample_aspect_ratio):
+        if sar and sar.numerator != sar.denominator:
+            shape = f"{sar.numerator}:{sar.denominator}"
+            raise SystemExit(f"the source has non-square pixels ({shape}); it cannot be cut")
+
+
 def read_segment(av: Any, path: Path, start: float, end: float) -> list[tuple[int, Any]]:
     """(milliseconds from the segment start, rgb frame) for start <= time < end."""
     frames: list[tuple[int, Any]] = []
@@ -31,7 +42,9 @@ def read_segment(av: Any, path: Path, start: float, end: float) -> list[tuple[in
         stream = container.streams.video[0]
         if start > 1:
             container.seek(int((start - 1) / stream.time_base), stream=stream)
-        for frame in container.decode(stream):
+        for number, frame in enumerate(container.decode(stream)):
+            if number == 0:
+                refuse_non_square_pixels(stream)
             if frame.pts is None:
                 continue
             moment = float(frame.pts * stream.time_base)

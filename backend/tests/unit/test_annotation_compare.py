@@ -184,3 +184,19 @@ def test_the_limits_are_stated_and_the_files_are_checked(
         assert _run(tmp_path, broken, b) == 2
     assert not (tmp_path / "out").exists()
     assert str(tmp_path) not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("fixture_id", ["../../x", "a/b", "C:x", "x.y", "", None, 1])
+def test_a_fixture_id_never_becomes_a_path(tmp_path: Path, fixture_id: Any) -> None:
+    both = (_export(name, *ONE_KICK) for name in ("annotator-a", "annotator-b"))
+    a, b = (export | {"fixture_id": fixture_id} for export in both)
+    assert _run(tmp_path, a, b) == 2
+    assert {path.name for path in tmp_path.iterdir()} == {"a.json", "b.json"}
+
+
+@pytest.mark.parametrize("version", ["1/../../x", "1", 0, -1, 1.0, True, None])
+def test_a_version_is_a_whole_number_from_one(tmp_path: Path, version: Any) -> None:
+    a, b = (_export(name, *ONE_KICK) for name in ("annotator-a", "annotator-b"))
+    wrong = {"annotation_version": version}
+    assert _run(tmp_path, a, b | wrong) == _run(tmp_path, a | wrong, b) == 2
+    assert {path.name for path in tmp_path.iterdir()} == {"a.json", "b.json"}

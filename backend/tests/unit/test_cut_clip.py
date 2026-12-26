@@ -12,7 +12,7 @@ pytest.importorskip("numpy")
 from app.tools import cut_clip
 
 from tests.support import device_clips
-from tests.support.media import video
+from tests.support.media import anamorphic_video, video
 
 
 def _track_ms(path: Path) -> float:
@@ -58,3 +58,17 @@ def test_the_device_only_inputs_are_what_their_names_say(tmp_path: Path) -> None
     assert main10[:2] == ("hevc", "yuv420p10le")
     assert _stream(paths["bad_decode_unsupported__prores.mov"])[:2] == ("prores", "yuv422p10le")
     assert _stream(paths["bad_decode_unsupported__mjpeg.mov"])[:2] == ("mjpeg", "yuvj420p")
+
+
+@pytest.mark.parametrize(
+    ("in_stream", "in_container"), [(True, False), (False, True), (True, True)]
+)
+def test_a_source_with_non_square_pixels_is_not_cut(
+    tmp_path: Path, in_stream: bool, in_container: bool
+) -> None:
+    """The clip would lose the declaration, so the pipeline would measure squeezed bodies."""
+    source = anamorphic_video(tmp_path / "w.mp4", in_stream=in_stream, in_container=in_container)
+    out = tmp_path / "clip.mp4"
+    with pytest.raises(SystemExit, match=r"non-square pixels \(2:1\)"):
+        cut_clip.main([str(source), str(out), "--end", "0.1"])
+    assert not out.exists()

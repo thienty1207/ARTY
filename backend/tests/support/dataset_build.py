@@ -331,7 +331,6 @@ VIDEO: tuple[dict[str, Any], ...] = (
         "sport": "australian_rules",
         "skill": "punt_kick",
         "conditions": ["good_light", "multiple_people"],
-        "redistribution": "numbers_only",
     },
     {
         "id": "lic-punt-vfr",
@@ -345,7 +344,6 @@ VIDEO: tuple[dict[str, Any], ...] = (
         "sport": "australian_rules",
         "skill": "punt_kick",
         "conditions": ["good_light", "multiple_people", "variable_frame_rate"],
-        "redistribution": "numbers_only",
     },
     {
         "id": "lic-punt-rotated",
@@ -360,7 +358,6 @@ VIDEO: tuple[dict[str, Any], ...] = (
         "sport": "australian_rules",
         "skill": "punt_kick",
         "conditions": ["good_light", "multiple_people", "rotation_metadata"],
-        "redistribution": "numbers_only",
     },
     {
         "id": "lic-single-kick",
@@ -388,100 +385,11 @@ VIDEO: tuple[dict[str, Any], ...] = (
         "skill": "none",
         "conditions": ["good_light", "multiple_people"],
     },
-    {
-        "id": "lic-beach-penalty-a",
-        "group": "beach-31",
-        "file": "real_beach_penalty_a.mp4",
-        "sha256": "d159e3387ea686ff374f29c8f038c6ddc2ec71e27f7c85e68048100e1c50e8f5",
-        "size": (1920, 1080),
-        "duration_ms": 1160,
-        "fps": 25.0,
-        "source": "beach-31",
-        "sport": "football",
-        "skill": "shooting_basic",
-        "conditions": ["good_light", "multiple_people", "out_of_frame"],
-        "redistribution": "numbers_only",
-        "limits": (
-            "Beach soccer: barefoot, on sand. The kicker enters the picture during the "
-            "run-up; the kicking leg is slightly blurred; the camera pans."
-        ),
-    },
-    {
-        "id": "lic-beach-penalty-b",
-        "group": "beach-32",
-        "file": "real_beach_penalty_b.mp4",
-        "sha256": "5f4382b7261b0481c5fb67d020baf711a9ab6c002901932361663e03f453d2ed",
-        "size": (1920, 1080),
-        "duration_ms": 1440,
-        "fps": 25.0,
-        "source": "beach-32",
-        "sport": "football",
-        "skill": "shooting_basic",
-        "conditions": ["motion_blur", "multiple_people", "out_of_frame"],
-        "redistribution": "numbers_only",
-        "limits": (
-            "Beach soccer: barefoot, on sand. The kicker is small and enters the picture "
-            "during the run-up; the camera shakes and pans."
-        ),
-    },
-    {
-        "id": "lic-set-piece-60fps",
-        "group": "set-piece-60fps",
-        "file": "real_set_piece_60fps.mp4",
-        "sha256": "d5520d7877c45449881b3013fcdeffbd109d8f0ee9f33aee7e97bedad2765561",
-        "size": (1080, 1920),
-        "duration_ms": 1685,
-        "fps": 59.941,
-        "source": "set-piece-60fps",
-        "sport": "football",
-        "skill": "none",
-        "conditions": ["multiple_people"],
-        "redistribution": "numbers_only",
-        "limits": (
-            "A lofted set piece, not a shot at goal, seen from behind under floodlights; "
-            "the camera pans."
-        ),
-    },
-    {
-        "id": "lic-penalty-50fps",
-        "group": "penalty-50fps",
-        "file": "real_penalty_50fps.mp4",
-        "sha256": "ad32f6cf84e1da660d7a6e4ad3981f696ff196f35af8d2a68f722387aa51cdcb",
-        "size": (1920, 1080),
-        "duration_ms": 1580,
-        "fps": 50.0,
-        "source": "penalty-50fps",
-        "sport": "football",
-        "skill": "shooting_basic",
-        "conditions": ["good_light", "multiple_people"],
-        "redistribution": "numbers_only",
-        "limits": (
-            "The kicker is about 130 of 1080 pixels tall; spectators in front of the "
-            "camera are larger."
-        ),
-    },
-    {
-        "id": "lic-penalty-480p",
-        "group": "penalty-cup-2010",
-        "file": "real_penalty_480p.mp4",
-        "sha256": "d1f9d1fb2ea1e0a8f3e2fd9ab2b2eb0298da61eb7ca444353b65de90bc302108",
-        "size": (640, 480),
-        "duration_ms": 1467,
-        "fps": 29.993,
-        "source": "penalty-cup-2010",
-        "sport": "football",
-        "skill": "shooting_basic",
-        "conditions": ["good_light", "multiple_people", "occlusion"],
-        "redistribution": "numbers_only",
-        "limits": (
-            "The kicker is about 80 of 480 pixels tall; the referee passes in front of "
-            "him before the kick; the camera pans."
-        ),
-    },
 )
 
 
 NOT_LABELLED = "No human annotation yet; model outputs on it are never ground truth."
+PUNT_PEOPLE = "People in the background, some possibly children: numbers only, no pictures."
 UNLABELED = Annotation(
     status="unlabeled",
     method=None,
@@ -513,7 +421,7 @@ def _video_item(spec: dict[str, Any], sources: dict[str, dict[str, Any]]) -> Ite
         license=License(
             name=source["license"],
             url=source["license_url"],
-            redistribution=spec.get("redistribution", "allowed"),
+            redistribution="numbers_only" if spec["source"] == "punt" else "allowed",
         ),
         sha256=spec["sha256"],
         width=width,
@@ -528,7 +436,7 @@ def _video_item(spec: dict[str, Any], sources: dict[str, dict[str, Any]]) -> Ite
         camera_view="unknown",
         conditions=spec["conditions"],
         annotation=UNLABELED,
-        limits=" ".join([NOT_LABELLED, *([spec["limits"]] if "limits" in spec else [])]),
+        limits=" ".join([NOT_LABELLED, *([PUNT_PEOPLE] if spec["source"] == "punt" else [])]),
     )
 
 

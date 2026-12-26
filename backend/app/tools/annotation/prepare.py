@@ -19,9 +19,13 @@ from typing import Any
 from app.modules.pose.adapters.pyav_source import PyAVFrameSource
 from app.modules.pose.ports import InputError
 from app.tools.annotation.labels import FIXTURE_ID
-from app.tools.annotation.session import CLIP_SCHEMA
+from app.tools.annotation.session import (
+    CLIP_SCHEMA,
+    MAX_FRAMES,
+    MAX_PICTURE_BYTES,
+    MAX_PICTURES_BYTES,
+)
 
-MAX_FRAMES = 1200  # the page keeps every picture ready
 JPEG_QUALITY = 92
 
 
@@ -38,6 +42,7 @@ def prepare(video: Path, out: Path, fixture_id: str) -> dict[str, Any]:
         frames: list[dict[str, int | None]] = []
         origin: int | None = None
         last = -1
+        written = 0
         for index, frame in enumerate(source.frames()):
             if index == MAX_FRAMES:
                 raise InputError("too_many_frames", f"over {MAX_FRAMES}")
@@ -53,6 +58,10 @@ def prepare(video: Path, out: Path, fixture_id: str) -> dict[str, Any]:
             picture = cv2.cvtColor(frame.image, cv2.COLOR_RGB2BGR)
             if not cv2.imwrite(str(path), picture, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY]):
                 raise InputError("write_failed")
+            size = path.stat().st_size
+            written += size
+            if size > MAX_PICTURE_BYTES or written > MAX_PICTURES_BYTES:
+                raise InputError("pictures_too_large")
             frames.append({"index": index, "source_pts_ms": raw, "pts_ms": time})
         times = [f["pts_ms"] for f in frames if f["pts_ms"] is not None]
         if not times:

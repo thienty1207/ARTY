@@ -790,26 +790,6 @@
     {
       "fixture_id": "lic-two-people",
       "reason": "unlabeled"
-    },
-    {
-      "fixture_id": "lic-beach-penalty-a",
-      "reason": "unlabeled"
-    },
-    {
-      "fixture_id": "lic-beach-penalty-b",
-      "reason": "unlabeled"
-    },
-    {
-      "fixture_id": "lic-set-piece-60fps",
-      "reason": "unlabeled"
-    },
-    {
-      "fixture_id": "lic-penalty-50fps",
-      "reason": "unlabeled"
-    },
-    {
-      "fixture_id": "lic-penalty-480p",
-      "reason": "unlabeled"
     }
   ]
 }

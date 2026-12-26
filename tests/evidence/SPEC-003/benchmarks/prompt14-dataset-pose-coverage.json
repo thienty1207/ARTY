@@ -1,9 +1,9 @@
 {
-  "what": "What MediaPipe Pose Landmarker returned on the five clips added in Prompt 14. Coverage, not accuracy: nobody has labelled these clips.",
+  "what": "What MediaPipe Pose Landmarker returned on five openly licensed match clips tried in Prompt 14. They are not registered in the dataset: they show recognisable professional players. Coverage, not accuracy: nobody has labelled these clips.",
   "who_method": "The author of the run (an AI agent) looked at the drawn overlays. This is a review of the output, not a label and not ground truth; two rows were sampled.",
   "clips": [
     {
-      "fixture_id": "lic-beach-penalty-a",
+      "id": "match-clip-1",
       "input_sha256": "d159e3387ea686ff374f29c8f038c6ddc2ec71e27f7c85e68048100e1c50e8f5",
       "display": [
         1920,
@@ -25,7 +25,7 @@
       "kicking_side_reason": "multiple_people"
     },
     {
-      "fixture_id": "lic-beach-penalty-b",
+      "id": "match-clip-2",
       "input_sha256": "5f4382b7261b0481c5fb67d020baf711a9ab6c002901932361663e03f453d2ed",
       "display": [
         1920,
@@ -47,7 +47,7 @@
       "kicking_side_reason": "kicking_side_ambiguous"
     },
     {
-      "fixture_id": "lic-set-piece-60fps",
+      "id": "match-clip-3",
       "input_sha256": "d5520d7877c45449881b3013fcdeffbd109d8f0ee9f33aee7e97bedad2765561",
       "display": [
         1080,
@@ -69,7 +69,7 @@
       "kicking_side_reason": "multiple_people"
     },
     {
-      "fixture_id": "lic-penalty-50fps",
+      "id": "match-clip-4",
       "input_sha256": "ad32f6cf84e1da660d7a6e4ad3981f696ff196f35af8d2a68f722387aa51cdcb",
       "display": [
         1920,
@@ -91,7 +91,7 @@
       "kicking_side_reason": "multiple_people"
     },
     {
-      "fixture_id": "lic-penalty-480p",
+      "id": "match-clip-5",
       "input_sha256": "d1f9d1fb2ea1e0a8f3e2fd9ab2b2eb0298da61eb7ca444353b65de90bc302108",
       "display": [
         640,

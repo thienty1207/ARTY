@@ -19,7 +19,14 @@ from pathlib import Path
 from typing import Any
 
 from app.tools.annotation.geometry import LEAN_METHOD
-from app.tools.annotation.labels import ANNOTATOR, EXPORT_SCHEMA, VERSION, Json, LabelError
+from app.tools.annotation.labels import (
+    ANNOTATOR,
+    EXPORT_SCHEMA,
+    FIXTURE_ID,
+    VERSION,
+    Json,
+    LabelError,
+)
 from app.tools.annotation.labels import dataset_file as as_dataset
 from app.tools.annotation.session import encoded, read_json, write_whole
 
@@ -42,6 +49,11 @@ def _check(one: Json, two: Json) -> None:
             raise LabelError("not_an_annotation_export")
         if export["status"] != "human" or not ANNOTATOR.fullmatch(export["annotator"]):
             raise LabelError("not_a_person")
+        # Both become file names below, and the file is another person's.
+        version = export["annotation_version"]
+        named = FIXTURE_ID.fullmatch(export["fixture_id"])
+        if not named or type(version) is not int or version < 1:
+            raise LabelError("not_an_annotation_export")
     if one["annotator"] == two["annotator"]:
         raise LabelError("same_annotator")
     if any(one[key] != two[key] for key in SAME_VIDEO):

@@ -65,19 +65,7 @@ Nhãn góc thuộc về một khung: chỉ khớp với khung đã phân tích c
 
 ## Hiện có (26/12/2026)
 
-23 mục: 13 mục tổng hợp (4 nhóm động tác) và 10 clip có giấy phép, chưa gán nhãn. Trong 10 clip có 7 clip bóng đá và 3 bản của một cú punt bóng bầu dục Úc (chỉ dùng số). 10 clip là 8 động tác khác nhau. **Chưa có nhãn người hay HLV nào**, nên chưa đo được độ chính xác trên video.
-
-Năm clip thêm ở Prompt 14 (nguồn và giấy phép: [bằng chứng SPEC-003](../../evidence/SPEC-003/fixtures/README.md)):
-
-| `fixture_id` | Nội dung | Khung | Điều kiện đã ghi |
-|---|---|---|---|
-| `lic-beach-penalty-a` | Penalty bóng đá bãi biển | 1920×1080, 25 fps | nhiều người, ra khỏi khung |
-| `lic-beach-penalty-b` | Penalty bóng đá bãi biển, quay từ khán đài | 1920×1080, 25 fps | nhòe, nhiều người, ra khỏi khung |
-| `lic-set-piece-60fps` | Đá phạt bổng, không phải cú sút (`skill: none`) | dọc 1080×1920, 60 fps | nhiều người |
-| `lic-penalty-50fps` | Penalty, cầu thủ rất nhỏ, khán giả ở trước máy | 1920×1080, 50 fps | nhiều người |
-| `lic-penalty-480p` | Penalty, trọng tài đi ngang cầu thủ | 640×480, 30 fps | nhiều người, bị che |
-
-Còn thiếu: ánh sáng yếu, một người sút rõ và đủ lớn trong khung, góc máy đã xác nhận (`view` đang là `null`), sút bằng cả hai chân, nhiều cú sút trong một video. Năm clip mới là cảnh thi đấu quay từ xa, không giống video tập một mình mà ARTY nhắm tới.
+13 mục tổng hợp và 5 clip có giấy phép (chưa gán nhãn), trong đó 2 clip bóng đá (cảnh sút của Army All-Star Soccer Tour, phạm vi công cộng) và 3 bản của cú punt bóng bầu dục Úc (CC BY 2.5 AU, chỉ dùng số; nền có người có thể là trẻ em, đã ghi trong `limits`). **Chưa có nhãn người hay HLV nào**, nên chưa đo được độ chính xác trên video. Các mục video chỉ là 3 động tác khác nhau (3 bản punt là một nhóm); 13 mục tổng hợp là 4 nhóm. Thiếu: ánh sáng yếu, nhòe chuyển động, góc chéo trước/sau đã gán nhãn, sút bằng cả hai chân, nhiều cú sút trong một video.
 
 ## Nguồn được phép
 
@@ -101,12 +89,13 @@ Video không commit vào Git; chỉ manifest, checksum và số.
 Công cụ nội bộ, chạy trên máy này: không phải app, không gửi gì ra ngoài. Cần Docker và image `arty-p3-dev:local` để đọc video; trang chỉ mở ở `127.0.0.1`. Chạy ở thư mục gốc:
 
 ```bash
-uv run --no-project python scripts/prepare_annotation.py lic-punt --annotator annotator-a
+uv run --no-project python scripts/prepare_annotation.py lic-single-kick --annotator annotator-a
 ```
 
-Mở địa chỉ được in ra, `Ctrl+C` để dừng. Clip riêng: thay `lic-punt` bằng đường dẫn, thêm `--i-have-rights --fixture-id <id>`, và `--sport football --skill shooting_basic` nếu đúng. Không dùng cho video có trẻ em.
+Mở địa chỉ được in ra, `Ctrl+C` để dừng. Clip riêng: thay `lic-single-kick` bằng đường dẫn, thêm `--i-have-rights --fixture-id <id>`, và `--sport football --skill shooting_basic` nếu đúng. `<id>` là mã trung tính, không phải tên người. Không dùng cho video có trẻ em.
 
-- Bản nháp tự lưu sau mỗi thao tác, mở lại được, hoàn tác tới 200 bước. Mọi thứ nằm trong `.annotations/<fixture_id>/<annotator>/` (Git bỏ qua).
+- Bản nháp tự lưu sau mỗi thao tác, mở lại được, hoàn tác tới 200 bước. Mọi thứ nằm trong `.annotations/<fixture_id>/<annotator>/` (Git bỏ qua). `--work-dir` khác chỉ được ở ngoài repo.
+- Video được đọc trong container không mạng, không quyền root, chỉ ghi được vào thư mục kết quả và bị xóa khi xong hoặc quá 10 phút. Clip bị từ chối khi quá 1.200 khung, một ảnh quá 16 MB hoặc tổng ảnh quá 1 GB.
 - Mốc thời gian là PTS của khung đang xem, không tính từ fps. Độ bất định tối thiểu một khoảng khung.
 - Điểm khớp lưu theo pixel của ảnh đã xoay đứng. Góc gối, hông, khuỷu và nghiêng thân tính từ các điểm đó, cùng định nghĩa với engine, là góc 2D trong mặt phẳng ảnh. Thiếu điểm, điểm bị che hay hai điểm trùng nhau: không có góc, kèm lý do.
 - Trang không hiện kết quả của model hay nhãn của người khác. Người B chạy lệnh trên với `--annotator annotator-b` và không xem file của người A.
@@ -115,10 +104,10 @@ Mở địa chỉ được in ra, `Ctrl+C` để dừng. Clip riêng: thay `lic-
 So hai người, chạy trong `backend/`:
 
 ```bash
-uv run python -m app.tools.annotation.compare A.annotation.json B.annotation.json --max-mark-ms 80 --max-angle-degrees 10 --out <thư mục>
+uv run python -m app.tools.annotation.compare A.annotation.json B.annotation.json --max-mark-ms 80 --max-angle-degrees 10 --out ../.annotations/compare
 ```
 
-Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Vượt ngưỡng thì cả hai bản được ghi lại với `disputed` và mã thoát là 1. Hai ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt. Lệnh không trộn nhãn và không ghi `coach_reviewed`.
+Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Vượt ngưỡng thì cả hai bản được ghi lại với `disputed` và mã thoát là 1. Hai ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt. Giữ `--out` trong `.annotations/`: file ra là nhãn trên người thật, không commit. Lệnh không trộn nhãn và không ghi `coach_reviewed`.
 
 ## Chỉ số
 

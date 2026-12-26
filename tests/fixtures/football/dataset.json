@@ -7897,7 +7897,7 @@
     "time_origin": null,
     "reference": null
    },
-   "limits": "No human annotation yet; model outputs on it are never ground truth."
+   "limits": "No human annotation yet; model outputs on it are never ground truth. People in the background, some possibly children: numbers only, no pictures."
   },
   {
    "fixture_id": "lic-punt-vfr",
@@ -7943,7 +7943,7 @@
     "time_origin": null,
     "reference": null
    },
-   "limits": "No human annotation yet; model outputs on it are never ground truth."
+   "limits": "No human annotation yet; model outputs on it are never ground truth. People in the background, some possibly children: numbers only, no pictures."
   },
   {
    "fixture_id": "lic-punt-rotated",
@@ -7989,7 +7989,7 @@
     "time_origin": null,
     "reference": null
    },
-   "limits": "No human annotation yet; model outputs on it are never ground truth."
+   "limits": "No human annotation yet; model outputs on it are never ground truth. People in the background, some possibly children: numbers only, no pictures."
   },
   {
    "fixture_id": "lic-single-kick",
@@ -8079,233 +8079,6 @@
     "reference": null
    },
    "limits": "No human annotation yet; model outputs on it are never ground truth."
-  },
-  {
-   "fixture_id": "lic-beach-penalty-a",
-   "media": "video",
-   "sha256": "d159e3387ea686ff374f29c8f038c6ddc2ec71e27f7c85e68048100e1c50e8f5",
-   "shot_group": "beach-31",
-   "split": "unassigned",
-   "source": {
-    "type": "licensed_download",
-    "description": "Penalty kick, FIFA Beach Soccer World Cup 2021, match 31 (real_beach_penalty_a.mp4, cut by cut_clip)",
-    "url": "https://commons.wikimedia.org/wiki/File:2021-08-29_-_FIFA_Beach_Soccer_World_Cup_-_Match_31_-_Switzerland_v_Senegal_-_No%C3%ABl_Ott_scores_a_penalty_kick.webm",
-    "author": "Voltmetro"
-   },
-   "license": {
-    "name": "CC0 1.0",
-    "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "redistribution": "numbers_only"
-   },
-   "width": 1920,
-   "height": 1080,
-   "coordinate_space": "display_normalized",
-   "time_origin": "first_frame",
-   "fps": 25.0,
-   "timing": "constant",
-   "rotation_degrees": 0,
-   "duration_ms": 1160,
-   "sport": "football",
-   "skill": "shooting_basic",
-   "dominant_foot": "unknown",
-   "camera_view": "unknown",
-   "conditions": [
-    "good_light",
-    "multiple_people",
-    "out_of_frame"
-   ],
-   "annotation": {
-    "status": "unlabeled",
-    "method": null,
-    "annotator": null,
-    "version": null,
-    "subject": null,
-    "coordinate_space": null,
-    "time_origin": null,
-    "reference": null
-   },
-   "limits": "No human annotation yet; model outputs on it are never ground truth. Beach soccer: barefoot, on sand. The kicker enters the picture during the run-up; the kicking leg is slightly blurred; the camera pans."
-  },
-  {
-   "fixture_id": "lic-beach-penalty-b",
-   "media": "video",
-   "sha256": "5f4382b7261b0481c5fb67d020baf711a9ab6c002901932361663e03f453d2ed",
-   "shot_group": "beach-32",
-   "split": "unassigned",
-   "source": {
-    "type": "licensed_download",
-    "description": "Penalty kick, FIFA Beach Soccer World Cup 2021, match 32 (real_beach_penalty_b.mp4, cut by cut_clip)",
-    "url": "https://commons.wikimedia.org/wiki/File:2021-08-29_-_FIFA_Beach_Soccer_World_Cup_-_Match_32_-_Russian_Football_Union_v_Japan_-_Akaguma_scores_a_penalty_kick.ogv",
-    "author": "Voltmetro"
-   },
-   "license": {
-    "name": "CC0 1.0",
-    "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "redistribution": "numbers_only"
-   },
-   "width": 1920,
-   "height": 1080,
-   "coordinate_space": "display_normalized",
-   "time_origin": "first_frame",
-   "fps": 25.0,
-   "timing": "constant",
-   "rotation_degrees": 0,
-   "duration_ms": 1440,
-   "sport": "football",
-   "skill": "shooting_basic",
-   "dominant_foot": "unknown",
-   "camera_view": "unknown",
-   "conditions": [
-    "motion_blur",
-    "multiple_people",
-    "out_of_frame"
-   ],
-   "annotation": {
-    "status": "unlabeled",
-    "method": null,
-    "annotator": null,
-    "version": null,
-    "subject": null,
-    "coordinate_space": null,
-    "time_origin": null,
-    "reference": null
-   },
-   "limits": "No human annotation yet; model outputs on it are never ground truth. Beach soccer: barefoot, on sand. The kicker is small and enters the picture during the run-up; the camera shakes and pans."
-  },
-  {
-   "fixture_id": "lic-set-piece-60fps",
-   "media": "video",
-   "sha256": "d5520d7877c45449881b3013fcdeffbd109d8f0ee9f33aee7e97bedad2765561",
-   "shot_group": "set-piece-60fps",
-   "split": "unassigned",
-   "source": {
-    "type": "licensed_download",
-    "description": "Set piece in a professional league match, 4 April 2024 (real_set_piece_60fps.mp4, cut by cut_clip)",
-    "url": "https://commons.wikimedia.org/wiki/File:JDT%27s_Romeo_Morales_scoring_a_bicycle_kick_against_Lion_City_Sailors.webm",
-    "author": "Pangalau"
-   },
-   "license": {
-    "name": "CC BY-SA 4.0",
-    "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
-    "redistribution": "numbers_only"
-   },
-   "width": 1080,
-   "height": 1920,
-   "coordinate_space": "display_normalized",
-   "time_origin": "first_frame",
-   "fps": 59.941,
-   "timing": "constant",
-   "rotation_degrees": 0,
-   "duration_ms": 1685,
-   "sport": "football",
-   "skill": "none",
-   "dominant_foot": "unknown",
-   "camera_view": "unknown",
-   "conditions": [
-    "multiple_people"
-   ],
-   "annotation": {
-    "status": "unlabeled",
-    "method": null,
-    "annotator": null,
-    "version": null,
-    "subject": null,
-    "coordinate_space": null,
-    "time_origin": null,
-    "reference": null
-   },
-   "limits": "No human annotation yet; model outputs on it are never ground truth. A lofted set piece, not a shot at goal, seen from behind under floodlights; the camera pans."
-  },
-  {
-   "fixture_id": "lic-penalty-50fps",
-   "media": "video",
-   "sha256": "ad32f6cf84e1da660d7a6e4ad3981f696ff196f35af8d2a68f722387aa51cdcb",
-   "shot_group": "penalty-50fps",
-   "split": "unassigned",
-   "source": {
-    "type": "licensed_download",
-    "description": "Penalty kick in a first-division match, 21 April 2018 (real_penalty_50fps.mp4, cut by cut_clip)",
-    "url": "https://commons.wikimedia.org/wiki/File:Penalty_Max-Alain_Gradel_%282018-04-21%29.ogv",
-    "author": "Gaillac"
-   },
-   "license": {
-    "name": "CC BY-SA 4.0",
-    "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
-    "redistribution": "numbers_only"
-   },
-   "width": 1920,
-   "height": 1080,
-   "coordinate_space": "display_normalized",
-   "time_origin": "first_frame",
-   "fps": 50.0,
-   "timing": "constant",
-   "rotation_degrees": 0,
-   "duration_ms": 1580,
-   "sport": "football",
-   "skill": "shooting_basic",
-   "dominant_foot": "unknown",
-   "camera_view": "unknown",
-   "conditions": [
-    "good_light",
-    "multiple_people"
-   ],
-   "annotation": {
-    "status": "unlabeled",
-    "method": null,
-    "annotator": null,
-    "version": null,
-    "subject": null,
-    "coordinate_space": null,
-    "time_origin": null,
-    "reference": null
-   },
-   "limits": "No human annotation yet; model outputs on it are never ground truth. The kicker is about 130 of 1080 pixels tall; spectators in front of the camera are larger."
-  },
-  {
-   "fixture_id": "lic-penalty-480p",
-   "media": "video",
-   "sha256": "d1f9d1fb2ea1e0a8f3e2fd9ab2b2eb0298da61eb7ca444353b65de90bc302108",
-   "shot_group": "penalty-cup-2010",
-   "split": "unassigned",
-   "source": {
-    "type": "licensed_download",
-    "description": "Penalty kick in a national cup match, 19 September 2010 (real_penalty_480p.mp4, cut by cut_clip)",
-    "url": "https://commons.wikimedia.org/wiki/File:20100919-fc-blau-wei%C3%9F-linz-fc-red-bull-salzburg-%C3%B6fb-cup-david-wimleitner-h%C3%A4lt-elfmeter-von-roman-wallner.webm",
-    "author": "BikeMike"
-   },
-   "license": {
-    "name": "CC0 1.0",
-    "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "redistribution": "numbers_only"
-   },
-   "width": 640,
-   "height": 480,
-   "coordinate_space": "display_normalized",
-   "time_origin": "first_frame",
-   "fps": 29.993,
-   "timing": "constant",
-   "rotation_degrees": 0,
-   "duration_ms": 1467,
-   "sport": "football",
-   "skill": "shooting_basic",
-   "dominant_foot": "unknown",
-   "camera_view": "unknown",
-   "conditions": [
-    "good_light",
-    "multiple_people",
-    "occlusion"
-   ],
-   "annotation": {
-    "status": "unlabeled",
-    "method": null,
-    "annotator": null,
-    "version": null,
-    "subject": null,
-    "coordinate_space": null,
-    "time_origin": null,
-    "reference": null
-   },
-   "limits": "No human annotation yet; model outputs on it are never ground truth. The kicker is about 80 of 480 pixels tall; the referee passes in front of him before the kick; the camera pans."
   }
  ]
 }

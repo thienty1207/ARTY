@@ -53,3 +53,111 @@ QA rà `spike_bench.py`, các công cụ trong `backend/app/tools/`, ba module p
 **CI đỏ một lần** (run 51802292906 trên `3bc64c7`): test JSON lồng 100.000 cấp chờ đúng một câu báo lỗi, nhưng Linux có stack C lớn hơn nên đọc được file rồi từ chối bằng câu khác. Lỗi ở test, không ở sản phẩm; test giờ nhận cả hai câu và có ca riêng ép `RecursionError`.
 
 Quy tắc và mã lỗi: [hợp đồng](contracts/README.md); ca dùng chung cho hai ngôn ngữ: [120 ca](../../contract/pose_input_cases.v1.json) (81 từ chối, 39 nhận).
+
+## C. Xác minh lại Prompt 13 và benchmark
+
+### C1. Bằng chứng Prompt 13
+
+Tính lại từ dữ liệu từng lượt: 168 lượt ghi nhận = **156 lượt thành công + 12 lượt HEVC Main10 bị từ chối đúng như dự kiến**. Không phải 168 lần suy luận thành công. Mọi trung vị, min, max và n trong bảng tổng hợp khớp dữ liệu từng lượt.
+
+| Nhóm bằng chứng | Có | Thiếu | Phân loại |
+|---|---|---|---|
+| Benchmark Android release | kế hoạch, 168 lượt, tổng hợp, SHA-256 APK/model/clip | file pose của từng lượt (`plan/1` không ghi) | xác minh một phần: validator mới trả `UNVERIFIED`, không phải `PASS` |
+| Benchmark Python, engine Dart | tổng hợp | dữ liệu từng lượt | chỉ có tổng hợp |
+| Parity pose và khung hình | số so sánh, chạy lại ra kết quả y hệt | – | đủ để lặp lại |
+| Độ tin cậy, làm mượt | kết quả, mã sinh có hạt giống | – | đủ để lặp lại |
+
+**Đính chính 26/12/2026** (file cũ giữ nguyên):
+
+- `prompt13-android-release-verdict.json` ghi `PASS` do script cũ. Với quy tắc hiện tại (`b78cdf6`, `plan/2`), phiên đó là `UNVERIFIED` vì không có file pose để đối chiếu. Số đo thời gian không đổi.
+- `prompt13-stabilization.json` đo độ trễ ở chân phải cả khi đứng yên. Đo đúng chân sút (`2b86f4e`) thì độ trễ của baseline, median và Hampel là 0 ms, One Euro 42 ms, EMA 68 ms. Lý do giữ landmark gốc không đổi vì không dựa vào cột này.
+
+### C2. Benchmark release mới
+
+168/168 lượt hợp lệ, 56 dòng, 0 vấn đề, `PASS` theo `plan/2`: 156 lượt thành công, 12 lượt Main10 bị từ chối như dự kiến. Kế hoạch được ghi trước khi đo. Mỗi file pose có SHA-256 khớp `bench.json`. Khác Prompt 13: APK mặc định, **không đăng ký backend telemetry** (Prompt 13 bật backend đối chứng khi đã tắt mạng). [Kế hoạch](benchmarks/prompt14-android-release-plan.json) · [từng lượt](benchmarks/prompt14-android-release-runs.json) · [tổng hợp](benchmarks/prompt14-android-release.csv) · [kết luận](benchmarks/prompt14-android-release-verdict.json).
+
+Lite + libyuv, giây, trung vị [min–max] của 3 lượt:
+
+| Clip | Prompt 12 | Prompt 13 | Prompt 14 | Lệch Prompt 13 | Ngưỡng | Mức đạt |
+|---|---:|---:|---:|---:|---:|---|
+| 3,2 s | 4,546 | 4,699 | **4,593** [4,575–4,606] | -0,107 (-2,3 %) | ≤5 / ≤3 | cơ bản |
+| 12 s | 15,641 | 15,835 | **16,023** [15,971–16,261] | +0,187 (+1,2 %) | ≤18 / ≤12 | cơ bản |
+| 30 s | 38,346 | 39,108 | **39,146** [37,697–39,230] | +0,038 (+0,1 %) | ≤45 / ≤30 | cơ bản |
+| 60 s | 77,124 | 80,191 | **77,043** [76,214–77,367] | -3,148 (-3,9 %) | ≤90 / ≤60 | cơ bản |
+
+Clip 60 s còn lại: Lite + Kotlin 104,234 s, Full + libyuv 82,435 s, Full + Kotlin 109,190 s. Chênh giữa lượt nhanh và chậm nhất của cùng một tổ hợp: trung vị 4.1 %, cao nhất 66.5 %. Mức chênh với Prompt 13 nằm trong khoảng dao động này nên **không kết luận nhanh hơn hay chậm hơn**. Emulator x86_64 không nói gì về điện thoại ARM64.
+
+## D. Python và Dart
+
+Bảng quy tắc và mã lỗi chung: [hợp đồng](contracts/README.md). Hai ngôn ngữ chạy cùng 135 ca đầu vào sai/đúng và 41 ca chuyển động; góc lệch lớn nhất 0,0° trên 17.368 số. Các tài liệu cũ không bị sinh lại để che khác biệt: chỉ thêm ca mới, ca cũ so sánh bằng nhau.
+
+## E. Độ tin cậy theo FPS
+
+Chi tiết: [prompt14-fps.md](reliability/prompt14-fps.md). Tiêu chí viết và khoá bằng SHA-256 **trước** khi có kết quả.
+
+- **Vì sao 60 fps bị loại nhiều hơn 30 fps:** luật v0 dịch thử mỗi khung một cách độc lập 0,02 chiều dài thân. Ở 60 fps, cú dịch đó tạo ra tốc độ hông giả 2,4 thân/giây, gần bằng tốc độ chạy đà thật (2,0), nên cắt đứt pha chạy đà và cả 7 giá trị của pha đó thành "không rõ". Lỗi không tăng đều theo FPS: 120 fps không mất.
+- **Ba phương pháp mới đều không đạt đủ tiêu chí**, nên giữ v0:
+
+| Trên 92 clip giữ riêng | v0 | A: nhiễu theo ms | B: cửa sổ thời gian | C: thống kê bền |
+|---|---:|---:|---:|---:|
+| Loại dù đúng | 21,4 % | 28,6 % | 14,8 % | 10,0 % |
+| Giữ dù sai trên 10° (giới hạn 11,25) | 9 | 30 | 19 | 18 |
+| Chênh giữa các FPS (giới hạn 4,8 điểm) | 9,6 | 3,9 | 4,3 | 8,9 |
+| Giữ đúng ở cú vung nhanh | 81 | 84 | 75 | 95 |
+
+- **Khoảng lệch 23,037° giữa Lite và Full ở gối phải:** hai model đặt gối và cổ chân ở chỗ khác nhau trong cùng hai khung hình (lệch 10,8° và 35,3°). Ranh giới pha không gây ra. Chưa biết model nào đúng: cần người gán nhãn ở 2433–2533 ms.
+- **P14-18:** góc nghiêng thân trừ nhau không quấn qua 180° trong luật tin cậy; đã sửa ở Python và Dart. Kết quả v0 trên mọi dữ liệu cũ không đổi.
+- Sai lệch với kế hoạch: phần giữ riêng chạy hai lần, vì lần đầu lộ lỗi ở mã tính đáp án (thiếu ngưỡng chạy đà 300 ms). Lựa chọn tham số không đổi và không phương pháp nào đạt ở cả hai lần.
+
+## F. Công cụ gán nhãn
+
+Công cụ nội bộ, không thuộc app: mở clip, xem từng khung theo PTS thật, phát/dừng, đánh dấu pha và chạm bóng, đặt điểm khớp, tính 7 góc 2D, hoàn tác, lưu nháp, kiểm trước khi xuất. File xuất nhập thẳng được vào bộ dữ liệu v2. Security rà soát: trang web khác hay máy khác không điều khiển được server; bốn lỗi nhỏ quanh tên file, thư mục và container đã sửa. Chạy:
+
+```
+uv run --no-project python scripts/prepare_annotation.py <mã clip> --annotator annotator-a
+```
+
+- Giải mã trong container không mạng; server chỉ nghe `127.0.0.1`, có mã phiên, kiểm Host/Origin, CSP. Nhãn nằm ở `.annotations/` (Git bỏ qua).
+- Hai người gán nhãn độc lập: chế độ gán nhãn không hiện kết quả model hay đáp án người kia. Lệnh `compare` báo lệch mốc và góc, ghi `disputed` khi vượt ngưỡng thử nghiệm.
+- **Chưa có người thật nào gán nhãn.** Nhãn thử khi kiểm công cụ đã xoá.
+
+## G. Bộ dữ liệu
+
+| | Prompt 13 | Prompt 14 |
+|---|---:|---:|
+| Mục tổng hợp | 13 | 13 |
+| Clip có giấy phép | 5 | 5 |
+| Nhóm cú đá độc lập từ video (bóng đá) | 3 (2) | 3 (2) |
+| Clip có nhãn của người / HLV | 0 / 0 | 0 / 0 |
+
+**Mục tiêu 20–30 cú sút độc lập: chưa đạt.** Đã khảo sát khoảng 40 clip trên Wikimedia Commons (CC0, CC BY-SA, public domain); đa số quay từ khán đài, người sút chỉ cao 20–60 điểm ảnh. Năm clip đủ gần đã được cắt và chạy thử, nhưng quay cầu thủ chuyên nghiệp có tên, trái quy tắc "không dùng video người nổi tiếng" của dự án (Security S1), nên **chưa đăng ký**, chờ owner quyết. Một clip khác có điểm ảnh không vuông (720×576): `cut_clip` trước đây cắt ra hình méo mà không báo, giờ từ chối (P14-21).
+
+Cách hợp lý để đủ số: người lớn đồng ý cho quay, đúng góc máy app hướng dẫn. Công cụ ở mục F đã sẵn sàng để gán nhãn.
+
+## H. Đánh giá
+
+- Tính số đúng (tổng hợp): 1.128 góc, MAE 0,002°, giữ nguyên như commit nền.
+- Độ chính xác ngoài đời: **NOT EVALUATED** cho cả nhóm `human` và `coach`, vì chưa có nhãn.
+- **P14-22 (mới, chưa sửa):** model có thể bám nhầm người. Chạy Lite trên 5 clip trận đấu nói ở mục G, không clip nào ra pha hay chân sút; ở một clip 50 fps, 70 % khung có "một người" nhưng đó là khán giả. App nên có bước chọn người sút hoặc cảnh báo clip quá xa. Đây là việc của SPEC sau, không làm trong Prompt 14. [Số liệu](benchmarks/prompt14-dataset-pose-coverage.json).
+
+## I. Hiệu năng
+
+Thử trên emulator x86_64, `real_punt` 97 khung, 5 lượt mỗi loại, tổng ms trung vị. **Không thay gì ở mặc định.** Phiên bản khoá là tasks-vision 1.4.0: chỉnh được số luồng, XNNPACK và delegate.
+
+| Thử | Lite | Full | Kết luận |
+|---|---:|---:|---|
+| Mặc định | 4782 | 4789 | khởi tạo 202/226 ms, suy luận ấm 29 ms/khung |
+| 1 / 2 / 4 / 8 luồng | 6196 / 4894 / 4487 / 5366 | 6689 / 5415 / 4789 / 5695 | bỏ: 4 luồng nằm trong dao động của mặc định |
+| Tắt / bật XNNPACK | 4544 / 4581 | 4944 / 4956 | bỏ: công tắc không có tác dụng thấy được |
+| Chỉ dò một người | 3763 | 4182 | bỏ: mất phát hiện nhiều người, pha lệch tới 333 ms |
+| Giải mã đẩy sớm | 4581 | 4907 | bỏ: không nhanh hơn |
+| Bộ giải mã phần mềm | 3742 | 4253 | bỏ: chỉ nhanh hơn bộ giải mã của chính emulator |
+| GPU delegate | 6856 | 7307 | bỏ ở đây: chạy thật trên GPU ảo của emulator, chậm hơn, lệch tới 32 px. Điện thoại: NOT RUN |
+
+P14-13: khung dump giờ phải ghi đúng build và đúng số khung, thư mục được xoá trước mỗi lượt. [Số liệu](benchmarks/prompt14-android-trials.json).
+
+## J. HEVC, HDR, telemetry, độ ổn định
+
+- Ma trận 33 file: Python và Android cùng loại câu trả lời ở 28. Hai bên cùng từ chối BT.2020, PQ, HLG (P14-23: trước đó Python giải mã chúng với màu sai mà không báo). Khác biệt còn lại, đã ghi: Python đọc được Main10 SDR, MJPEG, ProRes; Android từ chối. [Ma trận](benchmarks/prompt14-input-matrix.json).
+- Độ ổn định: mỗi converter một tiến trình, 20 lần mở/đóng, 10 lần lặp, 5 lần xen hai clip, 20 lần huỷ, 5 lần quá hạn. PSS 44,9 → 40,4 MB (Kotlin), 45,1 → 41,2 MB (libyuv); heap Java tăng khoảng 0,3 MB. Một lượt mỗi bên chỉ cho thấy xu hướng, **không chứng minh không rò rỉ bộ nhớ**.
+- Telemetry: APK mặc định không có backend và không có quyền `INTERNET`. Cổng riêng tư của ADR-010 vẫn mở, chờ anh quyết.

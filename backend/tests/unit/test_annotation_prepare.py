@@ -5,14 +5,16 @@ import hashlib
 import importlib.util
 import json
 import re
+import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
 import pytest
 from app.modules.pose.ports import InputError
-from app.tools.annotation.labels import apply, dataset_file, export, new_draft
+from app.tools.annotation.labels import LabelError, apply, dataset_file, export, new_draft
 from app.tools.annotation.session import Session, encoded
 from app.tools.dataset import Dataset
 
@@ -185,3 +187,232 @@ def test_an_owners_clip_exports_to_a_valid_dataset(
     video.write_bytes(b"another clip")
     with pytest.raises(SystemExit, match="another file"):
         script.prepared(_options(tmp_path / "work", str(video), **named))
+
+
+# What the container wrote is checked before it is kept. ``docker`` is played by a function here.
+
+OWN = {"i_have_rights": True, "fixture_id": "own-1", "sport": "football"}
+CONTENT = b"some clip"
+
+
+class Docker:
+    """Stands in for the docker command: ``wrote`` fills the folder mounted at /out."""
+
+    def __init__(self, wrote: Callable[[Path], None], *, too_slow: bool = False) -> None:
+        self.wrote, self.too_slow = wrote, too_slow
+        self.calls: list[list[str]] = []
+
+    def __call__(self, command: list[str], **_options: Any) -> subprocess.CompletedProcess[str]:
+        self.calls.append(command)
+        if command[1] == "run":
+            (mount,) = (part for part in command if part.endswith(":/out"))
+            self.wrote(Path(mount.removesuffix(":/out")))
+            if self.too_slow:
+                raise subprocess.TimeoutExpired(command, 600)
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+
+def _made(out: Path, **changes: Any) -> Path:
+    """The folder an honest container leaves, but for ``changes`` in its facts."""
+    honest = {"video_sha256": hashlib.sha256(CONTENT).hexdigest(), "fixture_id": "own-1"}
+    made = prepared(out.parent / "made", clip(**(honest | changes)) | {"fixture_id": "own-1"})
+    facts = json.loads((made / "facts.json").read_bytes()) | changes
+    (made / "facts.json").write_bytes(encoded(facts))
+    (made / "item.json").unlink()
+    return made.rename(out / "clip")
+
+
+def _honest(out: Path) -> None:
+    _made(out)
+
+
+def _prepare(script: ModuleType, folder: Path, docker: Docker) -> Path:
+    video = folder / "clip.mp4"
+    video.write_bytes(CONTENT)
+    script.subprocess = argparse.Namespace(run=docker, TimeoutExpired=subprocess.TimeoutExpired)
+    return script.prepared(_options(folder / "work", str(video), **OWN))
+
+
+def test_only_the_facts_and_the_pictures_are_kept(script: ModuleType, tmp_path: Path) -> None:
+    def wrote(out: Path) -> None:
+        made = _made(out)
+        (made / "item.json").write_text("{}")
+        (made / "frames" / "run.exe").write_bytes(b"x")
+        (made / "frames" / "000025.jpg").write_bytes(b"one more than the facts list")
+        (out / "beside.txt").write_text("x")
+
+    kept = _prepare(script, tmp_path, Docker(wrote))
+    assert sorted(p.name for p in kept.iterdir()) == ["facts.json", "frames", "item.json"]
+    assert sorted(p.name for p in (kept / "frames").iterdir()) == [
+        f"{i:06d}.jpg" for i in range(25)
+    ]
+    assert json.loads((kept / "item.json").read_bytes())["fixture_id"] == "own-1"
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ({"fixture_id": "own-2"}, "clip_of_another_item"),
+        ({"fixture_id": "../x"}, "clip_invalid"),
+        ({"video_sha256": "cd" * 32}, "clip_of_another_item"),
+        ({"video_sha256": None}, "clip_invalid"),
+    ],
+)
+def test_pictures_of_something_else_are_refused(
+    script: ModuleType, tmp_path: Path, change: dict[str, Any], code: str
+) -> None:
+    def wrote(out: Path) -> None:
+        _made(out, **change)
+
+    with pytest.raises(LabelError, match=code):
+        _prepare(script, tmp_path, Docker(wrote))
+    assert not (tmp_path / "work" / "own-1" / "clip").exists()
+
+
+def _link(link: Path, target: Path) -> None:
+    """A symbolic link; Windows lets anyone make a junction, but not a link to a file."""
+    try:
+        link.symlink_to(target, target_is_directory=target.is_dir())
+    except OSError:
+        if not target.is_dir():
+            pytest.skip("this account may not make links to files")
+        importlib.import_module("_winapi").CreateJunction(str(target), str(link))
+
+
+@pytest.mark.parametrize("name", ["facts.json", "frames", "frames/000003.jpg", "."])
+def test_a_link_is_never_followed(script: ModuleType, tmp_path: Path, name: str) -> None:
+    def wrote(out: Path) -> None:
+        place = _made(out) / name
+        elsewhere = tmp_path / "elsewhere"
+        place.rename(elsewhere)  # the very content that would be accepted, reached by a link
+        _link(place, elsewhere)
+
+    with pytest.raises(LabelError, match="clip_not_plain_files"):
+        _prepare(script, tmp_path, Docker(wrote))
+    assert not (tmp_path / "work" / "own-1" / "clip").exists()
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ({"frames": []}, "clip_invalid"),
+        ({"frames": [{"index": "../0", "source_pts_ms": 0, "pts_ms": 0}]}, "clip_invalid"),
+        ({"frames": [{"index": 0, "source_pts_ms": 0, "pts_ms": "0"}]}, "clip_invalid"),
+        ({"duration_ms": "1"}, "clip_invalid"),
+        ({"width": None}, "clip_invalid"),
+        ({"schema_version": 2}, "clip_invalid"),
+        (
+            {"frames": [{"index": i, "source_pts_ms": i, "pts_ms": i} for i in range(26)]},
+            "clip_incomplete",
+        ),
+    ],
+)
+def test_facts_that_do_not_hold_together_are_refused(
+    script: ModuleType, tmp_path: Path, change: dict[str, Any], code: str
+) -> None:
+    def wrote(out: Path) -> None:
+        facts = _made(out) / "facts.json"
+        facts.write_bytes(encoded(json.loads(facts.read_bytes()) | change))
+
+    with pytest.raises(LabelError, match=code):
+        _prepare(script, tmp_path, Docker(wrote))
+
+
+def test_a_kept_clip_of_another_id_is_refused(script: ModuleType, tmp_path: Path) -> None:
+    kept = _prepare(script, tmp_path, Docker(_honest))
+    facts = json.loads((kept / "facts.json").read_bytes())
+    (kept / "facts.json").write_bytes(encoded(facts | {"fixture_id": "own-2"}))
+    with pytest.raises(LabelError, match="clip_of_another_item"):
+        _prepare(script, tmp_path, Docker(lambda _out: None))
+
+
+def _value(command: list[str], flag: str) -> str:
+    return command[command.index(flag) + 1]
+
+
+@pytest.mark.parametrize("too_slow", [False, True])
+def test_the_container_never_outlives_the_run(
+    script: ModuleType, tmp_path: Path, too_slow: bool
+) -> None:
+    docker = Docker(_honest, too_slow=too_slow)
+    if too_slow:
+        with pytest.raises(SystemExit, match="too long"):
+            _prepare(script, tmp_path, docker)
+        assert not (tmp_path / "work" / "own-1" / "clip").exists()
+    else:
+        _prepare(script, tmp_path, docker)
+    run, *after = docker.calls
+    assert after == [["docker", "rm", "-f", _value(run, "--name")]]
+    (tmp_path / "again").mkdir()
+    _prepare(script, tmp_path / "again", second := Docker(_honest))
+    assert _value(second.calls[0], "--name") != _value(run, "--name")
+
+
+def test_the_container_can_change_nothing_but_its_output(
+    script: ModuleType, tmp_path: Path
+) -> None:
+    docker = Docker(_honest)
+    _prepare(script, tmp_path, docker)
+    run = docker.calls[0]
+    assert "--read-only" in run and _value(run, "--network") == "none"
+    assert _value(run, "--cap-drop") == "ALL"
+    user, group = _value(run, "--user").split(":")
+    assert int(user) > 0 and int(group) >= 0
+    writable = [run[i + 1] for i, part in enumerate(run) if part == "-v"]
+    assert [v.rsplit(":", 1)[1] for v in writable if not v.endswith(":ro")] == ["/out"]
+
+
+@pytest.mark.parametrize(
+    ("limit", "value"),
+    # Each drawn picture is 18 or 19 bytes: 10 of 18 and 15 of 19 make 465.
+    [("MAX_FRAMES", 24), ("MAX_PICTURE_BYTES", 18), ("MAX_PICTURES_BYTES", 464)],
+)
+def test_too_much_from_the_container_is_refused(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, limit: str, value: int
+) -> None:
+    monkeypatch.setattr(f"app.tools.annotation.session.{limit}", value)
+    with pytest.raises(LabelError, match="clip_too_large"):
+        _prepare(script, tmp_path, Docker(_honest))
+    monkeypatch.setattr(f"app.tools.annotation.session.{limit}", value + 1)
+    assert _prepare(script, tmp_path, Docker(_honest)).is_dir()
+
+
+@pytest.mark.parametrize("limit", ["MAX_PICTURE_BYTES", "MAX_PICTURES_BYTES"])
+def test_pictures_over_the_limit_stop_the_preparation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, limit: str
+) -> None:
+    _need_video()
+    from app.tools.annotation import prepare as module
+
+    from tests.support.media import video
+
+    path = video(tmp_path / "v.mp4", 200)
+    facts = _facts(path, tmp_path / "all")
+    sizes = [p.stat().st_size for p in sorted((tmp_path / "all" / "frames").iterdir())]
+    assert len(sizes) == len(facts["frames"]) > 1
+    exact = max(sizes) if limit == "MAX_PICTURE_BYTES" else sum(sizes)
+    monkeypatch.setattr(module, limit, exact)
+    module.prepare(path, tmp_path / "fits", "x")
+    monkeypatch.setattr(module, limit, exact - 1)
+    with pytest.raises(InputError, match="pictures_too_large"):
+        module.prepare(path, tmp_path / "over", "x")
+
+
+@pytest.mark.parametrize("place", [".", "tests", "docs/new", ".annotations/../tests", ".ANNOT"])
+def test_labels_are_not_kept_where_git_would_see_them(
+    script: ModuleType, tmp_path: Path, place: str
+) -> None:
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(CONTENT)
+    inside = script.ROOT / place
+    with pytest.raises(SystemExit, match=re.escape(".annotations")):
+        script.prepared(_options(inside, str(video), **OWN))
+    assert not (inside / "own-1").exists()
+
+
+def test_labels_may_be_kept_in_the_ignored_folder_or_outside(
+    script: ModuleType, tmp_path: Path
+) -> None:
+    ignored = script.ROOT / ".annotations"
+    for folder in (ignored, ignored / "round-2", tmp_path):
+        assert script.work_folder(folder) == folder.resolve()

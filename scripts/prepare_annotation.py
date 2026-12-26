@@ -1,6 +1,6 @@
 """Label a clip by hand on this machine: prepares it, then opens a local page. Internal tool.
 
-    uv run --no-project python scripts/prepare_annotation.py lic-punt --annotator annotator-a
+    uv run --no-project python scripts/prepare_annotation.py lic-single-kick --annotator annotator-a
 
 The clip is a fixture id of tests/fixtures/football/dataset.json, or a video file. Decoding runs in
 the worker image without a network; the page is served on 127.0.0.1 only, to whoever has the printed
@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -25,8 +26,9 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from app.tools.annotation.labels import FIXTURE_ID, NOT_LABELLED, LabelError  # noqa: E402
 from app.tools.annotation.server import AnnotationServer  # noqa: E402
-from app.tools.annotation.session import Session, check_clip, encoded  # noqa: E402
+from app.tools.annotation.session import Session, check_clip, encoded, take_clip  # noqa: E402
 
+DECODE_SECONDS = 600
 OWN_LICENCE = {"name": "owner", "url": None, "redistribution": "not_allowed"}
 
 
@@ -106,43 +108,70 @@ def owner_item(facts: dict[str, Any], options: argparse.Namespace) -> dict[str, 
     }
 
 
+def container_user() -> str:
+    """Never root: this person, or an account without rights where that is root or not known."""
+    uid = os.getuid() if hasattr(os, "getuid") else 0
+    return f"{uid}:{os.getgid()}" if uid else "65534:65534"
+
+
 def decode(video: Path, fixture_id: str, image: str, out: Path) -> None:
     """Pictures and facts of the clip, made in the container. Docker may not see drive D:, so the
-    clip and the code go through a temporary folder."""
-    with tempfile.TemporaryDirectory(prefix="arty-annotate-") as name:
-        work = Path(name)
+    clip and the code go through a temporary folder. The clip is not trusted, so neither is what
+    the container leaves behind: ``take_clip`` checks it."""
+    with tempfile.TemporaryDirectory(prefix="arty-annotate-") as folder:
+        work = Path(folder)
         shutil.copyfile(video, work / "clip.mp4")
         ignored = shutil.ignore_patterns("__pycache__")
         shutil.copytree(ROOT / "backend" / "app", work / "code" / "app", ignore=ignored)
         (work / "out").mkdir()
-        user = ["--user", f"{os.getuid()}:{os.getgid()}"] if hasattr(os, "getuid") else []
+        (work / "out").chmod(0o777)  # the container's account may be another; the parent is private
+        name = f"arty-annotate-{secrets.token_hex(8)}"
         command = [
-            *("docker", "run", "--rm", "--pull", "never", "--network", "none"),
-            *("--cap-drop", "ALL", "--security-opt", "no-new-privileges"),
-            *("--memory", "2g", "--cpus", "2", "--pids-limit", "256", *user),
+            *("docker", "run", "--rm", "--name", name, "--pull", "never", "--network", "none"),
+            *("--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--read-only"),
+            *("--memory", "2g", "--cpus", "2", "--pids-limit", "256", "--user", container_user()),
             *("-v", f"{work / 'clip.mp4'}:/in/clip.mp4:ro", "-v", f"{work / 'code'}:/code:ro"),
             *("-v", f"{work / 'out'}:/out", "-w", "/code", "-e", "PYTHONDONTWRITEBYTECODE=1"),
             *("--entrypoint", "python", image, "-m", "app.tools.annotation.prepare"),
             *("/in/clip.mp4", "/out/clip", "--fixture-id", fixture_id),
         ]
-        ran = subprocess.run(command, capture_output=True, text=True, timeout=600, check=False)
+        try:
+            ran = subprocess.run(
+                command, capture_output=True, text=True, timeout=DECODE_SECONDS, check=False
+            )
+        except subprocess.TimeoutExpired:
+            raise SystemExit("The clip was not prepared: it took too long.") from None
+        finally:  # stopping the docker command alone leaves its container running
+            stop = ["docker", "rm", "-f", name]
+            subprocess.run(stop, capture_output=True, timeout=60, check=False)
         if ran.returncode:
-            raise SystemExit(f"The clip was not prepared: {ran.stderr.strip()[-400:]}")
+            said = "".join(c if c.isprintable() else " " for c in ran.stderr.strip()[-400:])
+            raise SystemExit(f"The clip was not prepared: {said}")
         partial = out.with_name("clip.partial")
         shutil.rmtree(partial, ignore_errors=True)
-        partial.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(work / "out" / "clip", partial)
-        print(ran.stdout.strip())
+        facts = take_clip(work / "out" / "clip", partial, fixture_id, sha256(work / "clip.mp4"))
+        print(f"{len(facts['frames'])} frames, {facts['duration_ms']} ms")
+
+
+def work_folder(path: Path) -> Path:
+    """Labels are about real people: inside the repository only the ignored folder may hold them."""
+    folder = path.resolve()
+    if folder.is_relative_to(ROOT) and not folder.is_relative_to(ROOT / ".annotations"):
+        raise SystemExit("--work-dir must be .annotations or outside the repository.")
+    return folder
 
 
 def prepared(options: argparse.Namespace) -> Path:
     """The clip folder, made on the first run and only checked on the next ones."""
+    folder = work_folder(options.work_dir)
     video, fixture_id, item = find(options)
-    clip = options.work_dir / fixture_id / "clip"
+    clip = folder / fixture_id / "clip"
     if clip.is_dir():
         facts = json.loads((clip / "facts.json").read_bytes())
         if facts["video_sha256"] != sha256(video):
             raise SystemExit(f"{fixture_id} was prepared from another file. Use another id.")
+        if facts["fixture_id"] != fixture_id:
+            raise LabelError("clip_of_another_item")
         if item is not None:  # its description may have been corrected since
             check_clip(facts, item)
             (clip / "item.json").write_bytes(encoded(item))
@@ -162,11 +191,13 @@ def main() -> int:
     parser.add_argument("clip", help="a video fixture id, or a video file")
     parser.add_argument("--annotator", required=True, help="a role such as annotator-a, not a name")
     parser.add_argument("--image", default="arty-p3-dev:local", help="has av, cv2 and numpy")
-    parser.add_argument("--work-dir", type=Path, default=ROOT / ".annotations")
+    parser.add_argument(
+        "--work-dir", type=Path, default=ROOT / ".annotations", help="ignored by Git"
+    )
     parser.add_argument("--port", type=int, default=0, help="0 takes a free one")
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--i-have-rights", action="store_true")
-    parser.add_argument("--fixture-id")
+    parser.add_argument("--fixture-id", help="a neutral id, never a person's name")
     parser.add_argument("--sport", choices=("football", "australian_rules", "none"))
     parser.add_argument("--skill", choices=("shooting_basic", "punt_kick", "none"), default="none")
     options = parser.parse_args()

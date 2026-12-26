@@ -54,3 +54,6 @@ tests/fixtures/pose/generated/
 
 # Football annotation drafts and exports with real people (backend/app/tools/annotation)
 /.annotations/
+*.annotation.json
+*.comparison.json
+*.disputed.dataset.json
