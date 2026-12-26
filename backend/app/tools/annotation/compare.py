@@ -1,0 +1,184 @@
+"""Compares two people's exports of one video and says where they disagree. Standard library only.
+
+    python -m app.tools.annotation.compare A.annotation.json B.annotation.json \
+        --max-mark-ms 80 --max-angle-degrees 10 --out FOLDER
+
+The two limits are an experiment the caller states; nobody has approved a value. Nothing is merged,
+averaged or chosen: each person's labels stay their own, and where they disagree beyond a limit both
+are written again as ``disputed``, which the evaluator keeps and never scores. Nothing here makes a
+label ``coach_reviewed``; only a coach can. Exit code 0 agreed, 1 disputed or nothing to compare,
+2 refused.
+"""
+
+import argparse
+import copy
+import sys
+from collections.abc import Callable
+from functools import partial
+from pathlib import Path
+from typing import Any
+
+from app.tools.annotation.geometry import LEAN_METHOD
+from app.tools.annotation.labels import ANNOTATOR, EXPORT_SCHEMA, VERSION, Json, LabelError
+from app.tools.annotation.labels import dataset_file as as_dataset
+from app.tools.annotation.session import encoded, read_json, write_whole
+
+SAME_VIDEO = (
+    "fixture_id",
+    "video_sha256",
+    "coordinate_space",
+    "time_origin",
+    "display_width",
+    "display_height",
+    "rotation_degrees",
+    "duration_ms",
+)
+NOT_JUDGED = (None, "unlabelled", "unknown", "not_stated", "not_visible")
+
+
+def _check(one: Json, two: Json) -> None:
+    for export in (one, two):
+        if (export.get("schema_name"), export.get("schema_version")) != (EXPORT_SCHEMA, VERSION):
+            raise LabelError("not_an_annotation_export")
+        if export["status"] != "human" or not ANNOTATOR.fullmatch(export["annotator"]):
+            raise LabelError("not_a_person")
+    if one["annotator"] == two["annotator"]:
+        raise LabelError("same_annotator")
+    if any(one[key] != two[key] for key in SAME_VIDEO):
+        raise LabelError("different_video")
+
+
+def _turn(metric: str, a: float, b: float) -> float:
+    """Degrees between two values; the lean goes round, so 179 and -179 are 2 apart."""
+    gap = abs(a - b)
+    return min(gap, 360 - gap) if metric == LEAN_METHOD else gap
+
+
+def _choice(what: str, a: Any, b: Any) -> Json:
+    judged = a not in NOT_JUDGED, b not in NOT_JUDGED
+    result = "not_compared" if not all(judged) else "agreed" if a == b else "disputed"
+    return {"what": what, "a": a, "b": b, "result": result}
+
+
+def _measured(
+    what: str, a: Json | None, b: Json | None, value: str, error: str, unit: str, limit: float,
+    gap: Callable[[float, float], float],
+) -> Json | None:  # fmt: skip
+    if a is None and b is None:
+        return None
+    found: Json = {"what": what, "unit": unit, "limit": limit}
+    for name, side in (("a", a), ("b", b)):
+        found[name] = side and side[value]
+        found[f"{name}_uncertainty"] = side and side[error]
+    if a is None or b is None:
+        return found | {"difference": None, "result": "not_compared"}
+    difference = gap(a[value], b[value])
+    return found | {
+        "difference": difference,
+        "result": "disputed" if difference > limit else "agreed",
+    }
+
+
+def compare(one: Json, two: Json, max_mark_ms: int, max_angle_degrees: float) -> Json:
+    """Every label of either person, side by side, each ``agreed``, ``disputed`` or
+    ``not_compared`` (only one of them judged it)."""
+    _check(one, two)
+    a, b = one["labels"], two["labels"]
+    rows: list[Json | None] = [
+        _choice("action", a["action"], b["action"]),
+        _choice("kicking_side", a["kicking_side"], b["kicking_side"]),
+    ]
+
+    def mark(what: str, left: Json | None, right: Json | None) -> Json | None:
+        apart: Callable[[float, float], float] = lambda x, y: abs(x - y)  # noqa: E731
+        return _measured(what, left, right, "time_ms", "uncertainty_ms", "ms", max_mark_ms, apart)
+
+    for phase in a["phases"]:
+        left, right = a["phases"][phase], b["phases"][phase]
+        rows.append(_choice(f"{phase}.state", left["state"], right["state"]))
+        for end in ("start", "end"):
+            rows.append(mark(f"{phase}.{end}", left[end], right[end]))
+    rows.append(mark("contact", a["contact"]["mark"], b["contact"]["mark"]))
+    rows.append(mark("deepest_knee_bend", a["deepest_knee_bend"], b["deepest_knee_bend"]))
+
+    def values(side: Json) -> dict[tuple[str, int], Json]:
+        given = (v for v in side["angles"] if v["degrees"] is not None)
+        return {(v["metric_id"], v["time_ms"]): v for v in given}
+
+    ours, theirs = values(a), values(b)
+    for spot in sorted(ours.keys() | theirs.keys()):
+        metric, time = spot
+        what, unit, error = f"{metric}@{time}ms", "degrees", "uncertainty_degrees"
+        left, right, turn = ours.get(spot), theirs.get(spot), partial(_turn, metric)
+        rows.append(_measured(what, left, right, unit, error, unit, max_angle_degrees, turn))
+
+    found = [row for row in rows if row is not None]
+    results = [row["result"] for row in found]
+    order = ("disputed", "agreed", "not_compared")
+    return {
+        "schema_name": "arty.annotation_comparison",
+        "schema_version": 1,
+        "fixture_id": one["fixture_id"],
+        "video_sha256": one["video_sha256"],
+        "a": {"annotator": one["annotator"], "annotation_version": one["annotation_version"]},
+        "b": {"annotator": two["annotator"], "annotation_version": two["annotation_version"]},
+        "limits": {
+            "max_mark_ms": max_mark_ms,
+            "max_angle_degrees": max_angle_degrees,
+            "status": "experimental, not approved by a person",
+        },
+        "result": next(kind for kind in order if kind in results),
+        "counts": {kind: results.count(kind) for kind in order},
+        "rows": found,
+    }
+
+
+def disputed_item(export: Json) -> Json | None:
+    """The person's own dataset item, unchanged but for its status."""
+    if export["dataset_item"] is None:
+        return None
+    item = copy.deepcopy(export["dataset_item"])
+    item["annotation"]["status"] = "disputed"
+    return item
+
+
+def main(arguments: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Compare two annotation exports of one video")
+    parser.add_argument("one", type=Path)
+    parser.add_argument("two", type=Path)
+    parser.add_argument("--max-mark-ms", type=int, required=True)
+    parser.add_argument("--max-angle-degrees", type=float, required=True)
+    parser.add_argument("--out", type=Path, required=True, help="a folder")
+    options = parser.parse_args(arguments)
+    try:
+        # Written this way, NaN is refused too.
+        if not (options.max_mark_ms >= 0 and 0 <= options.max_angle_degrees <= 180):
+            raise LabelError("invalid_limit")
+        one: Json = read_json(options.one)
+        two: Json = read_json(options.two)
+        exports = (one, two)
+        try:
+            report = compare(one, two, options.max_mark_ms, options.max_angle_degrees)
+        except (KeyError, TypeError, AttributeError) as error:
+            raise LabelError("not_an_annotation_export") from error
+        names = [f"{e['fixture_id']}.{e['annotator']}.v{e['annotation_version']}" for e in exports]
+        options.out.mkdir(parents=True, exist_ok=True)
+        stem = f"{names[0]}.with.{exports[1]['annotator']}.v{exports[1]['annotation_version']}"
+        targets: dict[Path, Json] = {options.out / f"{stem}.comparison.json": report}
+        if report["result"] == "disputed":
+            for name, export in zip(names, exports, strict=True):
+                item = disputed_item(export)
+                if item is not None:
+                    targets[options.out / f"{name}.disputed.dataset.json"] = as_dataset(item)
+        for path, content in targets.items():
+            write_whole(path, encoded(content))
+    except (LabelError, OSError) as error:
+        print(error.code if isinstance(error, LabelError) else "file_error", file=sys.stderr)
+        return 2
+    counts = ", ".join(f"{n} {kind}" for kind, n in report["counts"].items())
+    print(f"{report['result']}: {counts} (experimental limits)")
+    return 0 if report["result"] == "agreed" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

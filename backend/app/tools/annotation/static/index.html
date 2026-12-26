@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gán nhãn clip · công cụ nội bộ ARTY</title>
+<link rel="icon" href="frames/0">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <section class="viewer" aria-label="Khung hình">
+    <div id="stage">
+      <canvas id="picture"></canvas>
+      <svg id="overlay" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Điểm khớp trên khung hình"></svg>
+    </div>
+    <input id="seek" type="range" min="0" value="0" aria-label="Khung hình">
+    <div class="row">
+      <button id="back" title="Phím ←, giữ Shift để lùi 10">← Khung trước</button>
+      <button id="play" title="Phím cách">Phát</button>
+      <button id="next" title="Phím →, giữ Shift để tiến 10">Khung sau →</button>
+      <label>Tốc độ
+        <select id="speed"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.25" selected>0,25×</option></select>
+      </label>
+      <button id="whole" title="Phím 0">Xem cả khung</button>
+    </div>
+    <p id="where" class="numbers"></p>
+    <p id="about" class="quiet"></p>
+    <p class="quiet">Lăn chuột: phóng to. Shift + kéo: di chuyển ảnh. Bấm lên ảnh: đặt điểm đang chọn. Kéo một điểm: sửa vị trí. Delete: xóa điểm. N: không thấy điểm. Ctrl + Z: hoàn tác.</p>
+  </section>
+
+  <section class="panel" aria-label="Nhãn">
+    <p class="quiet">Công cụ nội bộ. Người gán nhãn: <strong id="annotator"></strong></p>
+    <p id="message" role="status"></p>
+    <div class="row">
+      <button id="undo">Hoàn tác</button>
+      <button id="export" class="main">Kiểm tra và xuất nhãn</button>
+      <span id="saved" class="quiet"></span>
+    </div>
+
+    <h2>Hành động</h2>
+    <div class="row">
+      <label>Trong clip có <select id="action"></select></label>
+      <label>Chân sút
+        <select id="side">
+          <option value="">Chưa đánh giá</option><option value="left">Trái</option>
+          <option value="right">Phải</option><option value="unknown">Không xác định</option>
+        </select>
+      </label>
+    </div>
+
+    <h2>Mốc thời gian</h2>
+    <label>Sai số của mốc sắp đặt (ms)
+      <input id="mark-error" type="number" min="1" step="1" placeholder="một khung hình">
+    </label>
+    <table>
+      <thead><tr><th>Giai đoạn</th><th>Bắt đầu</th><th>Kết thúc</th><th>Trạng thái</th></tr></thead>
+      <tbody id="phases"></tbody>
+    </table>
+    <div id="moments"></div>
+
+    <h2>Điểm khớp ở khung này</h2>
+    <div class="row">
+      <label>Điểm <select id="landmark"></select></label>
+      <label>Sai số (px)
+        <input id="point-error" type="number" min="0.5" step="0.5" value="3">
+      </label>
+      <button id="hidden" title="Phím N">Không thấy</button>
+      <button id="remove" title="Phím Delete">Xóa điểm</button>
+    </div>
+    <ul id="points"></ul>
+    <h3>Góc 2D trong mặt phẳng ảnh</h3>
+    <ul id="angles"></ul>
+    <p class="quiet">Tính từ điểm đã đặt, theo pixel hiển thị. Đây không phải góc 3D của cơ thể.</p>
+
+    <h2>Đoạn bị che</h2>
+    <div class="row">
+      <button id="cover-from">Bắt đầu tại khung này</button>
+      <button id="cover-to">Kết thúc tại khung này</button>
+    </div>
+    <ul id="covers"></ul>
+
+    <h2>Ghi chú</h2>
+    <textarea id="note" rows="2" maxlength="1000" aria-label="Ghi chú, không ghi tên người"></textarea>
+    <p class="quiet">Không ghi tên hoặc thông tin cá nhân.</p>
+
+    <h2>Cần sửa trước khi xuất</h2>
+    <ul id="problems"></ul>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,187 @@
+"""P14-ANNOTATE: from a video to pictures and facts, and the script a person starts."""
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import pytest
+from app.modules.pose.ports import InputError
+from app.tools.annotation.labels import apply, dataset_file, export, new_draft
+from app.tools.annotation.session import Session, encoded
+from app.tools.dataset import Dataset
+
+from tests.support.annotation import ONE_KICK, clip, item, prepared
+
+SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "prepare_annotation.py"
+
+
+def _facts(video: Path, out: Path) -> dict[str, Any]:
+    from app.tools.annotation.prepare import prepare
+
+    facts = prepare(video, out, "syn-clip")
+    assert json.loads((out / "facts.json").read_bytes()) == facts
+    return facts
+
+
+def _need_video() -> None:
+    for module in ("numpy", "av", "cv2"):
+        pytest.importorskip(module)
+
+
+def test_a_variable_rate_clip_keeps_its_own_timestamps(tmp_path: Path) -> None:
+    _need_video()
+    from tests.support.media import video
+
+    # The first frame is at 500 ms in the file; the gaps are 40, 60, 133 and 167 ms.
+    path = video(tmp_path / "v.mp4", 500, ticks=[0, 40, 100, 233, 400], offset_ms=500)
+    facts = _facts(path, tmp_path / "out")
+    assert [f["pts_ms"] for f in facts["frames"]] == [0, 40, 100, 233, 400]
+    assert [f["source_pts_ms"] for f in facts["frames"]] == [500, 540, 600, 733, 900]
+    assert (facts["start_source_pts_ms"], facts["duration_ms"]) == (500, 400)
+    assert facts["variable_frame_rate"] is True and facts["time_origin"] == "first_frame"
+    assert facts["video_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert sorted(p.name for p in (tmp_path / "out" / "frames").iterdir()) == [
+        f"{i:06d}.jpg" for i in range(5)
+    ]
+    assert "v.mp4" not in json.dumps(facts) and tmp_path.name not in json.dumps(facts)
+
+
+def test_rounded_timestamps_are_not_a_variable_rate(tmp_path: Path) -> None:
+    _need_video()
+    from tests.support.media import video
+
+    path = video(tmp_path / "v.mp4", 133, ticks=[0, 33, 67, 100])  # 30 fps in whole ms
+    assert _facts(path, tmp_path / "out")["variable_frame_rate"] is False
+
+
+def test_a_rotated_clip_is_labelled_upright(tmp_path: Path) -> None:
+    _need_video()
+    import cv2  # type: ignore[import-not-found, unused-ignore]
+
+    from tests.support.media import video
+
+    # FFmpeg counts counter-clockwise: 90 there is 270 clockwise.
+    path = video(tmp_path / "v.mp4", 200, size=(96, 64), rotation=90)
+    facts = _facts(path, tmp_path / "out")
+    assert (facts["width"], facts["height"], facts["rotation_degrees"]) == (64, 96, 270)
+    assert (facts["coded_width"], facts["coded_height"]) == (96, 64)
+    picture = cv2.imread(str(tmp_path / "out" / "frames" / "000000.jpg"))
+    assert picture.shape[:2] == (96, 64)
+
+
+def test_what_the_pipeline_refuses_is_refused_here(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _need_video()
+    from app.tools.annotation import prepare as module
+
+    from tests.support.media import video
+
+    broken = tmp_path / "private name.mp4"
+    broken.write_bytes(b"not a video")
+    arguments = [str(broken), str(tmp_path / "out"), "--fixture-id", "x"]
+    assert module.main(arguments) == 2
+    assert capsys.readouterr().err.strip() == "not_a_video"
+    with pytest.raises(InputError, match="fixture_id"):
+        module.prepare(broken, tmp_path / "out", "../x")
+    monkeypatch.setattr(module, "MAX_FRAMES", 3)
+    with pytest.raises(InputError, match="too_many_frames"):
+        module.prepare(video(tmp_path / "v.mp4", 400), tmp_path / "long", "x")
+
+
+# The script, without Docker
+
+
+@pytest.fixture
+def script() -> ModuleType:
+    if not SCRIPT.exists():
+        pytest.skip("scripts/ is not part of this image; the host and CI run this test")
+    spec = importlib.util.spec_from_file_location("prepare_annotation_under_test", SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _options(folder: Path, target: str, **changes: Any) -> argparse.Namespace:
+    given = {
+        "clip": target,
+        "work_dir": folder,
+        "image": "none",
+        "i_have_rights": False,
+        "fixture_id": None,
+        "sport": None,
+        "skill": "none",
+    }
+    return argparse.Namespace(**(given | changes))
+
+
+def test_earlier_answers_are_taken_out_of_the_item(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert script.registered() and not any("annotation" in i for i in script.registered().values())
+    draft = new_draft(clip(), "annotator-a")
+    for edit in ONE_KICK:
+        draft = apply(draft, clip(), edit)
+    labelled = export(draft, clip(), item(clip()), 1)["dataset_item"]
+    manifest = tmp_path / "dataset.json"
+    manifest.write_bytes(encoded(dataset_file(labelled)))
+    monkeypatch.setattr(script, "MANIFEST", manifest)
+    assert "annotator-a" not in json.dumps(script.registered()["syn-clip"])
+
+
+def test_a_clip_nobody_has_the_rights_to_is_refused(script: ModuleType, tmp_path: Path) -> None:
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"some clip")
+    for changes, said in (
+        ({}, "--i-have-rights"),
+        ({"i_have_rights": True}, "--fixture-id"),
+        ({"i_have_rights": True, "fixture_id": "A b", "sport": "football"}, "--fixture-id"),
+        ({"i_have_rights": True, "fixture_id": "lic-punt", "sport": "football"}, "another clip"),
+    ):
+        with pytest.raises(SystemExit, match=re.escape(said)):
+            script.find(_options(tmp_path, str(video), **changes))
+    with pytest.raises(SystemExit, match="Neither"):
+        script.find(_options(tmp_path, "no-such-clip"))
+
+
+def test_an_owners_clip_exports_to_a_valid_dataset(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"some clip")
+    digest = hashlib.sha256(b"some clip").hexdigest()
+
+    def decode(_video: Path, fixture_id: str, _image: str, out: Path) -> None:
+        made = prepared(tmp_path / "made", clip(video_sha256=digest, fixture_id=fixture_id))
+        (made / "item.json").unlink()
+        out.parent.mkdir(parents=True)
+        made.rename(out.with_name("clip.partial"))
+
+    monkeypatch.setattr(script, "decode", decode)
+    named = {"i_have_rights": True, "fixture_id": "own-1", "sport": "football"}
+    folder = script.prepared(_options(tmp_path / "work", str(video), **named))
+    work = Session(folder, "annotator-a")
+    for edit in ONE_KICK:
+        work.edit(edit)
+    name = work.export()["files"]["dataset"]
+    content = (folder.parent / "annotator-a" / "exports" / name).read_bytes()
+    (made,) = Dataset.model_validate_json(content).items
+    assert (made.license.redistribution, made.fps) == ("not_allowed", 25.0)
+    assert (made.source.author, made.shot_group) == (None, "own-1")
+    assert "clip.mp4" not in content.decode() and tmp_path.name not in content.decode()
+
+    # A second run keeps the work; another file under the same id is refused.
+    monkeypatch.setattr(script, "decode", None)
+    again = script.prepared(_options(tmp_path / "work", str(video), **named))
+    assert Session(again, "annotator-a").draft == work.draft
+    video.write_bytes(b"another clip")
+    with pytest.raises(SystemExit, match="another file"):
+        script.prepared(_options(tmp_path / "work", str(video), **named))
