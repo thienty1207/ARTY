@@ -1,6 +1,6 @@
 # SPEC-003 · Pose Motion
 
-Đợt mới nhất (Prompt 13, 24–25/12/2026): [báo cáo Prompt 13](prompt13-report.md). Đợt trước (Prompt 12, 23–24/12/2026): [báo cáo Prompt 12](prompt12-report.md) và [đính chính](prompt12-report.md#prompt13-errata). Owner đã chọn phương án C của ADR-010. Nội dung bên dưới là báo cáo Prompt 11, giữ nguyên làm lịch sử.
+Đợt mới nhất (Prompt 14, 25–26/12/2026): [báo cáo Prompt 14](prompt14-report.md). Đợt trước (Prompt 13, 24–25/12/2026): [báo cáo Prompt 13](prompt13-report.md). Đợt trước (Prompt 12, 23–24/12/2026): [báo cáo Prompt 12](prompt12-report.md) và [đính chính](prompt12-report.md#prompt13-errata). Owner đã chọn phương án C của ADR-010. Nội dung bên dưới là báo cáo Prompt 11, giữ nguyên làm lịch sử.
 
 | Mục | Nội dung |
 |---|---|
