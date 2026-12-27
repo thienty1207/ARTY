@@ -48,8 +48,8 @@ QA rà `spike_bench.py`, các công cụ trong `backend/app/tools/`, ba module p
 | P14-16 | Nhỏ | Số vượt 64 bit và nửa ký tự Unicode: Python và Dart phán khác nhau | cùng phán quyết; Dart còn hết lỗi tràn số khi trừ hai mốc thời gian |
 | P14-17 | Cao | Do bản sửa P14-11 gây ra, QA bắt được trước khi push: gõ nhầm `--out` xóa mất file nhãn hoặc video | chỉ thay file đọc được là báo cáo cũ của đúng công cụ đó |
 | P14-18 | Nhỏ | Luật tin cậy trừ góc nghiêng thân không quấn qua 180° | sửa ở Python và Dart (`0de37b7`) |
-| P14-19 | Nhỏ | Bộ đọc nhận ba giá trị vô nghĩa mà engine không bao giờ ghi: phép đo `measured` có `min_visibility` 0, tên phương pháp pha lạ, `method_version` âm | **mở**: không ảnh hưởng kết quả do engine tạo ra |
-| P14-20 | Nhỏ | Trung vị góc nghiêng thân có thể lấy −179° và 179° thành 0° | **mở**: chỉ xảy ra khi người lộn ngược; sửa sẽ đổi kết quả mặc định |
+| P14-19 | Nhỏ | Bộ đọc nhận ba giá trị vô nghĩa mà engine không bao giờ ghi: phép đo `measured` có `min_visibility` 0, tên phương pháp pha lạ, `method_version` âm | **mở**: không ảnh hưởng kết quả do engine tạo ra. *Đã sửa 27/12/2026, [Prompt 15B](prompt15-report.md#phiên-15b)* |
+| P14-20 | Nhỏ | Trung vị góc nghiêng thân có thể lấy −179° và 179° thành 0° | **mở**: chỉ xảy ra khi người lộn ngược; sửa sẽ đổi kết quả mặc định. *Đã sửa 27/12/2026, [Prompt 15B](prompt15-report.md#phiên-15b)* |
 | P14-21 | Trung bình | `cut_clip` cắt video điểm ảnh không vuông thành hình méo mà không báo | từ chối (`0eec5d6`) |
 | P14-22 | Cao | Clip quay xa: model bám nhầm khán giả hoặc cầu thủ khác | **mở**: cần bước chọn người sút hoặc cảnh báo trong app ([mục H](#h-đánh-giá)) |
 | P14-23 | Trung bình | Python giải mã BT.2020/HDR ra màu sai mà không báo | từ chối như Android (`bb92bf3`) |

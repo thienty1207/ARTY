@@ -197,7 +197,7 @@ Lệnh đọc bản ghi phiên trên máy này và in token, ngữ cảnh lớn 
 
 ### Nạp lại cấu hình
 
-[Tài liệu Claude Code](https://code.claude.com/docs/en/sub-agents) nói file agent được theo dõi và lượt gọi sau dùng bản mới, không cần mở lại phiên. Đo trên máy này (27/12/2026, bản 2.1.358, phiên mở bằng `--resume`) thì chưa thấy: gọi chuyên gia 4, 20 và 41 giây sau khi sửa file, cả ba lần vẫn chạy lời dẫn cũ và không chạy hook vừa thêm. Chưa rõ nguyên nhân.
+[Tài liệu Claude Code](https://code.claude.com/docs/en/sub-agents) nói file agent được theo dõi và lượt gọi sau dùng bản mới, không cần mở lại phiên. Đo trên máy này (27/12/2026, bản 2.1.358, phiên mở bằng `--resume`) thì chưa thấy: gọi chuyên gia 4, 20 và 41 giây sau khi sửa file, cả ba lần vẫn chạy lời dẫn cũ và không chạy hook vừa thêm. Khoảng một giờ sau, ở lượt kế tiếp của Owner trong cùng phiên, chuyên gia đã dùng lời dẫn mới. Thay đổi có vào phiên đang mở nhưng muộn; chưa rõ mốc chính xác.
 
 Vì vậy sau khi đổi file agent, coi thay đổi là **chưa có hiệu lực** cho tới khi một gói chỉ đọc trích đúng dòng mới; không được thì mở phiên mới.
 

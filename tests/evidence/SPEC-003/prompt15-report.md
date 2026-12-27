@@ -4,11 +4,11 @@ Prompt 15 chia ba phiên theo quyết định của Owner ngày 27/12/2026. Yêu
 
 | Phiên | Phạm vi | Trạng thái |
 |---|---|---|
-| **15A** | Phase A: cách vận hành đội agent; xóa năm clip; lệnh nén Docker | xong 27/12/2026, báo cáo này |
-| **15B** | Phase B, C: W25–W29, P14-19, P14-20 | **chưa bắt đầu** |
+| **15A** | Phase A: cách vận hành đội agent; xóa năm clip; lệnh nén Docker | xong 27/12/2026 ([chi tiết](#phiên-15a)) |
+| **15B** | Phase B, C: W25–W29, P14-19, P14-20 | xong 27/12/2026 ([chi tiết](#phiên-15b)) |
 | **15C** | Phase D, E: P14-22, dữ liệu và gán nhãn | **chưa bắt đầu** |
 
-SPEC-003 giữ `IN_PROGRESS`. 15A không đổi mã ứng dụng, engine, hợp đồng, giao diện, model hay ngưỡng nào.
+SPEC-003 giữ `IN_PROGRESS`. 15A không đổi mã ứng dụng, engine, hợp đồng, giao diện, model hay ngưỡng nào. 15B đổi bộ đọc kết quả, công cụ nội bộ và trung vị góc nghiêng thân; không đổi model, thuật toán pha, ngưỡng hay giao diện.
 
 # Phiên 15A
 
@@ -153,6 +153,8 @@ CI của `dfdc302` ([run 52043152771](https://github.com/thienty1207/ARTY/action
 
 # Bàn giao cho 15B
 
+*Đã dùng xong; giữ làm lịch sử. Kết quả: [Phiên 15B](#phiên-15b).*
+
 Yêu cầu: [mục 3](prompt15-scope.md#3-phase-b--fix-w25w29), [mục 4](prompt15-scope.md#4-phase-c--resolve-prompt-14-remaining-issues) và Điều chỉnh 4, 7. Chưa có dòng mã nào của phần này.
 
 ## Đã tái hiện tại `77c04d3` (27/12/2026)
@@ -198,3 +200,151 @@ Gói việc gợi ý, theo thứ tự, mỗi gói một mục tiêu: W25 và P14
 Đã xóa tám thư mục thử tạm của chính agent, gần hết từ Prompt 14 (bản dựng, bản sao dữ liệu, kết quả chạy lại). `cleanup_disk.ps1` chạy đủ các bước nhưng không có gì để xóa: Docker, emulator và Gradle không chạy trong phiên này. Giữ nguyên volume, fixture, bằng chứng và stash. **BLOCKED:** nén `docker_data.vhdx` (23,0 GB), cần Owner đồng ý và bấm UAC; chưa gấp vì ổ C còn trên 30 GB.
 
 **Sơ suất của Orchestrator:** tám thư mục trên bị xóa trước khi xem bên trong. Tra lại bản ghi phiên thì một thư mục còn giữ dữ liệu thô chưa có trong Git: từng lượt và pose của phiên thử ngắn 48 lượt, pose của các lượt thử luồng CPU, GPU và độ ổn định ở Prompt 14. Số tổng hợp của chúng vẫn ở `benchmarks/prompt14-{short-plan2,android-trials,android-stability,pose-parity}.json`; không kết luận nào của Prompt 14 thay đổi, nhưng các số đó không tính lại được từ dữ liệu gốc. Phiên 168 lượt, dùng cho kết luận về tốc độ, không bị ảnh hưởng. Từ 15B: xem nội dung thư mục trước khi xóa.
+
+# Phiên 15B
+
+| Mục | Nội dung |
+|---|---|
+| Ngày | 27/12/2026 (UTC+7) |
+| Nền | `3298343`, cây sạch, trùng `origin/main`; stash của Owner còn nguyên |
+| Yêu cầu | [mục 3](prompt15-scope.md#3-phase-b--fix-w25w29), [mục 4](prompt15-scope.md#4-phase-c--resolve-prompt-14-remaining-issues), Điều chỉnh 4 và 7 |
+| Môi trường | Windows 11 Pro, Python 3.14 (`uv`, có và không có NumPy 2.5.5), Flutter, Node; Docker, emulator và Gradle không bật |
+| Không đổi | model, engine đo góc khớp, thuật toán pha, quy tắc độ tin cậy, ngưỡng, JSON Schema, giao diện app, Kotlin, fixture và số đo cũ |
+
+SPEC-003 giữ `IN_PROGRESS`.
+
+## Kết quả từng lỗi
+
+Mỗi lỗi: dựng lại được trước khi sửa, viết test đỏ trên mã cũ, sửa, chạy xanh, rồi QA khác người viết kiểm.
+
+| ID | Nguyên nhân | Sau khi sửa | Đỏ trên mã cũ |
+|---|---|---|---|
+| **W25** | Bộ đọc chỉ xét trạng thái khung, không xét điểm khớp có được phép dùng hay không | Tính lại từng góc, số khung dùng được, `min_visibility`, trung vị và số khung thấy chân sút trong mỗi pha từ chính `pose` đi kèm. Vẫn đọc được khi máy không có NumPy | [100, thêm 2 chạy riêng](logs/prompt15-w25-red.txt) |
+| **P14-19** | Không có danh sách phương pháp và phiên bản hợp lệ | Danh sách theo cặp (phương pháp, phiên bản) cho góc và pha; `measured` với `min_visibility` 0 chỉ được nhận khi các điểm khớp đúng là như vậy | cùng log W25 |
+| **W26** | So hai bản xuất mà không kiểm mục dataset nhúng trong đó | [`reader.py`](../../../backend/app/tools/annotation/reader.py): dựng lại bản nháp từ `labels`, xuất lại, đòi giống hệt | [90](logs/prompt15-w26-w27-red.txt) |
+| **W27** | Ghi đè trong dictionary; duyệt theo phía A | Cả hai file luôn được kiểm trước; A–B và B–A cho cùng mã lỗi, cùng mã thoát, không ghi file khi từ chối | cùng log W26 |
+| **W28** | Chỉ có luật chạm bóng trước cú vung | Chạm bóng nằm hẳn sau cú vung (kể cả sai số người gán tự ghi) là dấu hiệu cần xem lại: phải sửa mốc hoặc ghi lý do mới xuất được; nhãn giữ nguyên; `dataset check` và `evaluate` liệt kê ở `review`. [Ảnh trang công cụ](ui/prompt15-annotation-late-contact.png) | [32](logs/prompt15-w28-red.txt) |
+| **P14-20** | Trung vị thường trên một góc quay vòng | `trunk_lean_image_plane` phiên bản 2: hướng gần mọi giá trị nhất theo vòng tròn, quyết định bằng số nguyên phần nghìn độ nên Python, Dart và bộ đọc luôn giống nhau; không có hướng duy nhất thì `unknown` | [Python 55, Dart 59](logs/prompt15-p14-20-red.txt) |
+| **W29** | Mỗi thời gian được xét riêng | Các khâu, tổng, thời gian tường và hai nửa của pair phải chứa được nhau; sai số cho phép chỉ là làm tròn 0,005 ms mỗi số | [20 test, 26 ca con](logs/prompt15-w29-red.txt) |
+
+**Lỗi mới, tìm và sửa trong 15B** ([log đỏ](logs/prompt15-qa-red.txt), 25 test):
+
+| ID | Lỗi | Người tìm |
+|---|---|---|
+| P15-02 | Clip chỉ có một khung dùng được không bao giờ qua được bộ kiểm benchmark, vì máy ghi `null` cho thời gian "ấm" | QA (gói W29) |
+| P15-03 | Số nguyên khổng lồ trong bản xuất làm `compare` văng traceback, mã thoát 1 thay vì 2 | QA độc lập |
+| P15-04 | `review` bỏ sót mục khi mốc đầu cú vung có sai số rộng | QA độc lập |
+| P15-05 | Mục dataset sai kiểu vẫn được ghi ra file `disputed` mà `dataset check` từ chối | QA độc lập |
+| P15-06 | Hai bản xuất có thời gian khung không thể thuộc một video vẫn được so | QA độc lập |
+| P15-07 | Thiếu mốc hết `swing` nhưng có mốc bắt đầu `follow_through`: chạm bóng muộn đi qua âm thầm | QA độc lập |
+| P15-08 | Tên sự kiện ở biên pha để trống vẫn được nhận | QA độc lập |
+
+## P14-20: giữ dữ liệu cũ
+
+- Chỉ chỉ số này lên phiên bản 2; sáu góc khớp giữ phiên bản 1. Tài liệu phiên bản 1 vẫn đọc theo quy tắc cũ. [Quy tắc phiên bản](contracts/README.md).
+- `motion_cases.v1.json.gz` và mọi fixture cũ không đổi một byte. Test nêu đích danh hai khác biệt duy nhất so với đáp án cũ: số phiên bản ở các dòng góc thân, và một số phụ của ca `upside_down_sway` (độ lệch khi rung thử điểm khớp, 4,289° → 1,14°; kết luận không đổi). Không góc thân nào trong 40 ca cũ đổi giá trị.
+- Fixture mới, đọc bởi cả hai ngôn ngữ: [`motion_median_cases.v1.json`](../../contract/motion_median_cases.v1.json) (23 ca giá trị, 3 clip quanh ±180°).
+
+## Kiểm toán lại thời gian benchmark cũ (W29)
+
+Emulator API 37 x86_64 trên laptop, APK release; không phải điện thoại. File: [`prompt15-timing-audit.json`](benchmarks/prompt15-timing-audit.json).
+
+Mỗi phiên (Prompt 14 và Prompt 13): 168 lượt, 156 thành công, 12 bị từ chối đúng dự kiến, 144 lượt có thời gian từng khâu, 12 dòng pair. **Vi phạm: 0.** Độ dư nhỏ nhất:
+
+| Quy tắc | P14 (ms) | P13 (ms) |
+|---|---:|---:|
+| tổng ≥ các khâu cộng lại | 34,70 | 30,52 |
+| tiền xử lý ≥ bốn bước con | 19,14 | 16,46 |
+| thời gian tường ≥ tổng + ghi kết quả | 82,62 | 86,74 |
+| pair ≥ hai nửa cộng lại | 23,03 | 22,23 |
+
+**Không kiểm lại được:** file pose của các lượt đã bị xóa khi dọn đĩa ngày 26/12/2026, nên checksum và nội dung pose không xác minh được nữa. File lượt chạy không lưu số khung đã phân tích, nên luật đếm khung chỉ áp ở dạng chặt nhất cho clip dài. `prompt14-short-plan2.json`, các bảng tổng hợp và các lượt thử chỉ còn trung vị, nhỏ nhất, lớn nhất. Dữ liệu Prompt 13 và 14 không bị sửa.
+
+## Kiểm độc lập
+
+| Ai kiểm | Phần | Cách làm | Kết quả |
+|---|---|---|---|
+| QA 1 | W25, P14-19, P14-20 | tự viết bộ sinh và cách tính vét cạn; khoảng 53.000 tài liệu do engine Python và Dart viết | 0 tài liệu bị từ chối oan; trung vị khớp vét cạn ở 151.364 ca (Python) và cùng các ca đó ở Dart |
+| QA 2 | W26–W28, P15-02 | 4.000 phiên gán nhãn ngẫu nhiên, 3.458 lần đổi một giá trị, 1.210 cặp đảo chiều, trang thật trong trình duyệt | 0 bản hợp lệ bị từ chối; P15-03 tới P15-07 |
+| Orchestrator | W29 (QA viết) | đọc từng luật cạnh mã Kotlin, chạy lại hai bản dựng lỗi | đúng thứ tự đo của máy; bổ sung P15-02 |
+| Orchestrator | P15-03 tới P15-08 (Orchestrator sửa) | chạy lại chính script của QA 2 trên bản đã sửa | 4.586 bản xuất hợp lệ, 0 bị từ chối oan; 1.210 cặp đảo chiều, 0 lệch; mọi bản dựng lỗi ra đúng kết quả. Script chỉ đổi một dòng cho khớp luật P15-07 |
+
+Đọc kết quả clip 60 giây, 60 khung/giây (4,7 MB) mất khoảng 0,5 giây trên laptop.
+
+## Kết quả kiểm thử của 15B
+
+| Kiểm | Môi trường | Kết quả |
+|---|---|---|
+| Backend, không NumPy (như CI) | Windows, Python 3.14 | PASS 1.117, SKIP 106 |
+| Backend, có NumPy 2.5.5 | Windows, Python 3.14 | PASS 2.061, SKIP 27 |
+| Backend trên Linux, tích hợp, cách ly test | CI | xem [Git và CI](#git-và-ci-của-15b); NOT RUN trên máy vì Docker không bật |
+| Ruff, format, Pyright | Windows | PASS, 0 lỗi |
+| `flutter test`, `flutter analyze`, `dart format` | Windows | PASS 1.721, SKIP 1; 0 cảnh báo |
+| Python và Dart cùng số | Windows | PASS: 40 ca cũ lệch 0,0; 60.000 bộ giá trị ngẫu nhiên giống hệt |
+| Harness | Windows | PASS Python 269, Node 55 |
+| Trang gán nhãn | Chromium, clip vẽ, không có video thật | PASS: báo đúng, chặn xuất, cho xuất khi có ghi chú |
+| Tài liệu | `scripts/check_docs_consistency.py` | PASS 22/22 |
+| Android (emulator), điện thoại thật | — | NOT RUN: không đổi Kotlin; máy thật do Owner hoãn |
+| Độ chính xác trên người thật | — | NOT EVALUATED: chưa có nhãn của người |
+
+## Mức dùng của 15B
+
+Đo bằng `scripts/agent_usage.py` từ 10:05 tới lúc viết phần này (khoảng 12:35); nghìn token, "mới" gồm cả ghi cache.
+
+| Lượt chạy | Lượt gọi model | Token mới | Trong đó nạp lại | Đỉnh ngữ cảnh | Tóm tắt | Phút |
+|---|---:|---:|---:|---:|---:|---:|
+| Orchestrator (Opus 5.6 `xhigh`) | 67 | 392 | 97 (25 %) | 365 | 1 | 141 |
+| AI & CV: W25, P14-19 | 23 | 231 | 49 | 167 | 1 | 16 |
+| AI & CV: W26, W27, rồi W28 | 34 | 306 | 40 | 164 | 1 | 23 |
+| AI & CV: P14-20 | 39 | 294 | 43 | 166 | 1 | 27 |
+| QA: W29 | 30 | 221 | 46 | 165 | 1 | 20 |
+| QA 1, kiểm độc lập | 39 | 343 | 178 | 164 | 1 | 35 |
+| QA 2, kiểm độc lập | 34 | 415 | 273 | 160 | 0 | 33 |
+| Thử nạp lại cấu hình | 2 | 41 | 0 | 41 | 0 | < 1 |
+| **Tổng** | **268** | **2.242** | **725 (32 %)** | | **6** | |
+
+- Đọc từ cache 37,1 triệu token. 7 lượt gọi chuyên gia và 2 lần gọi tiếp; Orchestrator chờ khoảng 2 giờ. Hai QA chạy song song vì chỉ đọc.
+- QA nêu 7 điểm, sửa cả 7. Một lần chuyên gia dừng để hỏi đúng chỗ (P14-20), một vòng sửa sau QA. CI: xem bên dưới.
+- Orchestrator còn 17 % token mới, so với 73 % ở 15A. **Hai lượt QA là chỗ phí nhất:** 408 nghìn token nạp lại vì cache 5 phút hết hạn trong lúc script kiểm của chính QA chạy lâu.
+- **Chưa kết luận được đội rẻ hơn hay nhanh hơn:** 15A là việc cấu hình, Prompt 14 lớn hơn nhiều; chưa có khối lượng tương đương để so.
+
+## Giới hạn còn lại
+
+- Đạt bộ đọc nghĩa là số đo khớp với `pose` trong cùng tài liệu, **không** nghĩa là đúng với cơ thể thật. Bộ đọc không tính lại biên pha, chân sút, lý do `unknown` và ngưỡng của engine.
+- Một bản xuất nhãn không chứng minh được người gán đánh dấu đúng khung; điều đó chỉ thấy khi so với người thứ hai.
+- `contact_after_swing` chưa được HLV duyệt nên là dấu hiệu, không phải lỗi; ghi chú nào cũng được nhận là lý do.
+- Trung vị phiên bản 2 mới kiểm trên dữ liệu tổng hợp; chưa có video thật nào quay người lộn ngược.
+- Khi rung thử điểm khớp mà không còn hướng duy nhất, lý do ghi là `unstable_phase`; tên này chưa sát nghĩa, kết luận vẫn là không dùng số đó.
+- Luật thời gian dựa vào việc spike đo tuần tự trên một luồng. Nếu Kotlin đổi sang chạy chồng khâu, luật phải đổi theo.
+
+## Nạp lại cấu hình agent: có hiệu lực muộn
+
+15A thấy ba lần gọi trong vòng 41 giây sau khi sửa file vẫn dùng lời dẫn cũ. Trong cùng phiên đó, khi 15B bắt đầu (khoảng một giờ sau, ở lượt kế tiếp của Owner), chuyên gia AI & CV đã trích đúng câu mới. Vậy thay đổi có vào phiên đang mở, nhưng muộn; chưa rõ mốc chính xác. [Cách kiểm](../../../docs/agents/multi-agent.md#nạp-lại-cấu-hình) giữ nguyên.
+
+## Ổ đĩa sau 15B
+
+C còn trống 95,1 GB, D còn 74,2 GB, trước và sau khi dọn như nhau: `cleanup_disk.ps1` chạy đủ nhưng không có gì để xóa (Docker, emulator và Gradle không chạy trong phiên). Không xóa file nào ngoài Git. **BLOCKED:** nén `docker_data.vhdx` (23,0 GB), cần Owner có mặt bấm UAC; chưa gấp.
+
+## Git và CI của 15B
+
+| Commit | Nội dung |
+|---|---|
+| `dee9ee6` | W25, P14-19 |
+| `7199719` | W26, W27 |
+| `889366b` | W28 |
+| `b24518f` | P14-20 |
+| `e022591` | W29, P15-02, kiểm toán thời gian |
+| `f810e21` | P15-03 tới P15-08 |
+| commit ngay sau `f810e21` | báo cáo này, STATUS, đính chính; chỉ có tài liệu |
+
+CI của `f810e21` ([run 52063379931](https://github.com/thienty1207/ARTY/actions/runs/52063379931)): xanh cả ba job. Backend trên Linux, có tích hợp và phần worker: 2.202 đạt, 54 bỏ qua; môi trường không NumPy: 1.119 đạt, 104 bỏ qua; cách ly test 17/17; harness Python 269, Node 55; Flutter xanh. Không có lượt CI nào đỏ trong 15B. CI của commit tài liệu: xem [trang Actions](https://github.com/thienty1207/ARTY/actions).
+
+# Bàn giao cho 15C
+
+Yêu cầu: [mục 5](prompt15-scope.md#5-phase-d--p14-22-wrong-subject-detection), [mục 6](prompt15-scope.md#6-phase-e--dataset--human-annotation-readiness) và Điều chỉnh 5. Điều cần biết trước khi làm:
+
+- Hợp đồng bỏ hẳn điểm khớp ở khung `multiple_people`. Ca nguy hiểm của P14-22 là model bám **ổn định một người sai** suốt clip: khi đó pose trông bình thường, không tín hiệu nào chỉ từ pose nhận ra được. Phải nói rõ giới hạn này.
+- Công cụ gán nhãn chưa có nhãn "ai là người sút". Đây là phần cho đề xuất ADR, không tự thêm vào hợp đồng.
+- Clip có giấy phép còn dùng được: `lic-punt` (3,2 giây, kèm bản VFR và bản xoay), `lic-single-kick` (0,57 giây), `lic-two-people` (0,57 giây). Bản thu nhỏ vào khung lớn là dữ liệu biến đổi: không tính thành `shot_group` mới, không gọi là video quay xa thật.
+- Chưa có mẫu phiếu đồng ý quay; hướng dẫn 17 bước cần nói rõ phần này do Owner chuẩn bị.
+- Thử nghiệm đứng riêng: không đổi pipeline mặc định, hợp đồng, ngưỡng hay giao diện app.
