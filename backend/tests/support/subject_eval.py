@@ -10,6 +10,14 @@ Run from ``backend/`` (the engine needs NumPy):
 The expected verdicts are read from the criteria file, which was written first. The bodies are
 drawn, so this shows that the rules follow their definitions. It gives no rate for real video and
 says nothing about a model's poses.
+
+With ``--work`` instead: MediaPipe on licensed clips that were shrunk and composed (see
+``subject_clips``), counted by the rules of prompt15-criteria-video.json. WORK is a folder on a
+drive Docker can mount; videos and poses stay there, and a pose that is there is not made again.
+Needs the licensed clips, the models and the image arty-p3-dev:local:
+
+    uv run --with numpy==2.5.5 python -m tests.support.subject_eval --work WORK \
+        --out ../tests/evidence/SPEC-003/subject/prompt15-video.json
 """
 
 import argparse
@@ -22,15 +30,18 @@ from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from statistics import median
 from typing import Any, Literal
 
 from app.modules.pose.adapters.fake import FakeEstimator, FakeFrameSource
 from app.modules.pose.domain import PoseSequence, Rotation
 from app.modules.pose.extract import extract_pose
 from app.modules.pose.ports import RawLandmark
-from app.tools.subject_check import SCHEMA, VERSION, check_clip
+from app.tools.subject_check import LIMITS, SCHEMA, VERSION, check_clip
 
+from tests.support import subject_clips
 from tests.support.pose_synthetic import TORSO, Body, kick, landmarks, smooth, standing, walking
+from tests.support.subject_clips import Placed, Rect
 
 type Foot = Literal["right", "left"]
 type Motion = Callable[[float], Body]
@@ -381,13 +392,385 @@ def seconds_for(frames: int) -> float:
     return min(taken)
 
 
+# ---- licensed clips, shrunk and composed ---------------------------------------------------------
+
+NOTHING_SAID = ("not_enough_evidence", "not_enough_landmarks")
+STEADY_ONE_POSE = 0.6
+STEADY_ON_OTHER = 0.9
+
+
+def on_whom(
+    pose: PoseSequence, frames: Sequence[Sequence[Placed]], max_wrong_share: float
+) -> dict[str, Any]:
+    """Criteria: who_a_pose_is_on, clip_truth and counting."""
+    size = (pose.display_width, pose.display_height)
+    on, switches, last = Counter[str](), 0, None
+    shown = wrong_while_shown = 0
+    for frame, placed in zip(pose.frames, frames, strict=True):
+        hidden = subject_clips.covered(placed, "performer")
+        is_shown = hidden is not None and hidden < 0.5
+        shown += is_shown
+        point = subject_clips.trunk(frame, size)
+        if point is None:
+            continue
+        who = subject_clips.who_is_at(placed, *point)
+        on[who] += 1
+        wrong_while_shown += is_shown and who == "other"
+        if who != "neither":
+            switches += last not in (None, who)
+            last = who
+    total, one = len(pose.frames), sum(on.values())
+    elsewhere = on["other"] + on["neither"]
+    truth = "empty" if not one else "wrong" if elsewhere > max_wrong_share * one else "right"
+    steady = None
+    if shown == total:
+        steady = one >= max(1, STEADY_ONE_POSE * total) and on["other"] >= STEADY_ON_OTHER * one
+    return {
+        "frames": total,
+        "one_pose": one,
+        "no_pose": pose.coverage.frames_no_pose,
+        "several": pose.coverage.frames_multiple_people,
+        "on": {who: on[who] for who in ("performer", "other", "neither")},
+        "switches": switches,
+        "truth": truth,
+        "performer_shown": shown,
+        "one_pose_on_other_while_shown": wrong_while_shown,
+        "steadily_on_other_while_shown": steady,
+    }
+
+
+def at_reference(
+    pose: PoseSequence, frames: Sequence[Sequence[Placed]], original: PoseSequence, height_px: float
+) -> list[bool]:
+    """Per frame: is the pose where the same model saw the body in the unchanged clip?"""
+    size = (pose.display_width, pose.display_height)
+    source_size = (original.display_width, original.display_height)
+    result: list[bool] = []
+    for frame, placed in zip(pose.frames, frames, strict=True):
+        same = False
+        point = subject_clips.trunk(frame, size)
+        for one in placed:
+            if one.who != "performer":
+                continue
+            first = subject_clips.trunk(original.frames[one.frame], source_size)
+            if point is not None and first is not None:
+                scale = one.rect.height / one.crop.height
+                there = (
+                    one.rect.x + (first[0] - one.crop.x) * scale,
+                    one.rect.y + (first[1] - one.crop.y) * scale,
+                )
+                same = math.dist(point, there) <= 0.25 * height_px * scale
+        result.append(same)
+    return result
+
+
+def angle_changes(
+    pose: PoseSequence, original: PoseSequence, same: Sequence[bool]
+) -> dict[str, dict[str, Any]]:
+    """Degrees between the model's angles here and in the unchanged clip, frame by frame.
+    ``frames`` counts the pairs compared out of the values the unchanged clip has."""
+    from app.modules.motion.geometry import pixel_points, turn
+    from app.modules.motion.metrics import metric_arrays
+
+    here, there = (metric_arrays(pixel_points(p)) for p in (pose, original))
+    result: dict[str, dict[str, Any]] = {}
+    for joint in ("knee", "hip", "trunk_lean"):
+        changes: list[float] = []
+        possible = 0
+        for metric in here:
+            if joint not in metric:
+                continue
+            for a, b, usable in zip(here[metric], there[metric], same, strict=True):
+                possible += math.isfinite(b)
+                if usable and math.isfinite(a) and math.isfinite(b):
+                    changes.append(abs(turn(float(b), float(a))))
+        result[joint] = {"changes": changes, "frames": [len(changes), possible]}
+    return result
+
+
+def spread(values: Sequence[float]) -> dict[str, float | int | None]:
+    ordered = sorted(values)
+    if not ordered:
+        return {"median_deg": None, "p95_deg": None, "n": 0}
+    high = ordered[math.ceil(0.95 * len(ordered)) - 1]
+    return {"median_deg": round(median(ordered), 2), "p95_deg": round(high, 2), "n": len(ordered)}
+
+
+def video_rates(rows: Sequence[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Criteria: counting. Every rate is a pair of counts; over nothing it is null."""
+
+    def total(name: str, among: Sequence[dict[str, Any]] = rows) -> int:
+        return sum(row[name] for row in among)
+
+    def held(among: Sequence[dict[str, Any]]) -> int:
+        return total("withhold", among)
+
+    def accepted(among: Sequence[dict[str, Any]], *, check: bool) -> int:
+        return sum(
+            row["engine_measurements"] > 0 and not (check and row["withhold"]) for row in among
+        )
+
+    wrong = [row for row in rows if row["truth"] == "wrong"]
+    right = [row for row in rows if row["truth"] == "right"]
+    alone = [row for row in right if row["group"] == "distance"]
+    large = [row for row in alone if row["large_enough"]]
+    small = [row for row in alone if not row["large_enough"]]
+    beside = [row for row in right if row["group"] == "another_person"]
+    shown = [row for row in rows if row["steadily_on_other_while_shown"] is not None]
+    steady = [row for row in shown if row["steadily_on_other_while_shown"]]
+    one = total("one_pose")
+    counts = {
+        "correct_subject_frames": (sum(row["on"]["performer"] for row in rows), one),
+        "correct_subject_clips": (len(right), len(right) + len(wrong)),
+        "wrong_accepted_today": (accepted(wrong, check=False), len(wrong)),
+        "wrong_accepted_with_check": (accepted(wrong, check=True), len(wrong)),
+        "wrong_not_withheld_by_check": (len(wrong) - held(wrong), len(wrong)),
+        "rejected": (held(rows), len(rows)),
+        "false_rejection": (held(large), len(large)),
+        "small_withheld": (held(small), len(small)),
+        "right_withheld_beside_another": (held(beside), len(beside)),
+        "unknown": (sum(row["verdict"] in NOTHING_SAID for row in rows), len(rows)),
+        "coverage": (one, total("frames")),
+        "clips_with_a_switch": (sum(row["switches"] > 0 for row in rows), len(rows)),
+        "one_pose_wrong_person_frames": (
+            total("one_pose_on_other_while_shown"),
+            total("performer_shown"),
+        ),
+        "one_pose_wrong_person_clips": (len(steady), len(shown)),
+        "one_pose_wrong_person_accepted_today": (accepted(steady, check=False), len(steady)),
+        "one_pose_wrong_person_accepted_with_check": (accepted(steady, check=True), len(steady)),
+    }
+    return {
+        name: {"counts": [part, whole], "rate": round(part / whole, 4) if whole else None}
+        for name, (part, whole) in counts.items()
+    }
+
+
+def by_size_and_motion(rows: Sequence[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """The clips with somebody else in them, over both performers."""
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        if row["group"] == "another_person":
+            name = f"{row['model']}, bystander x{row['size_ratio']}, {row['motion']}"
+            groups.setdefault(name, []).append(row)
+    wanted = (
+        "correct_subject_clips",
+        "wrong_accepted_today",
+        "wrong_accepted_with_check",
+        "one_pose_wrong_person_clips",
+        "one_pose_wrong_person_accepted_with_check",
+    )
+    result: dict[str, dict[str, Any]] = {}
+    for name, some in sorted(groups.items()):
+        rates = video_rates(some)
+        result[name] = {"clips": len(some), **{rate: rates[rate]["counts"] for rate in wanted}}
+    return result
+
+
+def _truth(path: Path) -> list[list[Placed]]:
+    return [
+        [
+            Placed(p["who"], p["clip"], p["frame"], Rect(**p["crop"]), Rect(**p["rect"]))
+            for p in frame["people"]
+        ]
+        for frame in json.loads(path.read_text(encoding="utf-8"))
+    ]
+
+
+def _verdict(pose: PoseSequence, foot: Foot | None) -> dict[str, Any]:
+    report, today = check_clip(pose), engine_today(pose, foot)
+    signals = report["signals"]
+    names = ("left_leg_usable", "right_leg_usable", "largest_move", "body_height", "readable")
+    return {
+        "verdict": report["verdict"],
+        "reasons": report["reasons"],
+        "withhold": report["withhold"],
+        "signals": {name: signals[name]["value"] for name in names},
+        "jumps": report["jumps"],
+        "engine_measurements": today["measurements"],
+        "engine_phases": today["phases"],
+        "engine_kicking_side": today["kicking_side"],
+    }
+
+
+def _timing(folder: Path, variant: str, name: str) -> dict[str, Any]:
+    return json.loads((folder / "timings" / variant / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def _cost(times: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    frames = sum(one["frames"] for one in times)
+    inference = sum(one["inference_ms"] for one in times)
+    check = sum(one["check_ms_best_of_3"] for one in times)
+    longest = max(times, key=lambda one: one["check_ms_best_of_3"])
+    return {
+        "clips": len(times),
+        "frames": frames,
+        "inference_ms_per_frame": round(inference / frames, 2),
+        "check_ms_per_frame": round(check / frames, 4),
+        "check_share_of_inference": round(check / inference, 5),
+        "slowest_check": {"ms": round(longest["check_ms_best_of_3"], 2), "of": longest["frames"]},
+        "largest_check_peak_kib": round(max(one["check_peak_bytes"] for one in times) / 1024, 1),
+    }
+
+
+def evaluate_videos(folder: Path, criteria: dict[str, Any]) -> dict[str, Any]:
+    """``folder`` is what the container wrote."""
+    sources, limit = criteria["sources"], criteria["clip_truth"]["max_wrong_share"]
+    references = json.loads((folder / "references.json").read_text(encoding="utf-8"))
+    left_out = json.loads((folder / "left_out.json").read_text(encoding="utf-8"))
+    rows: list[dict[str, Any]] = []
+    unchanged: list[dict[str, Any]] = []
+    changes: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    times: dict[str, list[dict[str, Any]]] = {"lite": [], "full": []}
+
+    def load(variant: str, name: str) -> PoseSequence:
+        path = folder / "poses" / variant / f"{name}.json"
+        return PoseSequence.model_validate_json(path.read_bytes())
+
+    for clip in subject_clips.plan(criteria):
+        if clip.name in left_out:
+            continue
+        both = clip.full_model or clip.group == "unchanged"
+        for variant in ("lite", "full") if both else ("lite",):
+            pose = load(variant, clip.name)
+            times[variant].append(_timing(folder, variant, clip.name))
+            said = _verdict(pose, sources[clip.performer]["foot"])
+            what = {"clip": clip.name, "model": variant}
+            if clip.canvas is None:
+                counted = {
+                    "frames": len(pose.frames),
+                    "one_pose": pose.coverage.frames_with_one_pose,
+                    "no_pose": pose.coverage.frames_no_pose,
+                    "several": pose.coverage.frames_multiple_people,
+                }
+                unchanged.append({**what, **counted, **said})
+                continue
+            frames = _truth(folder / "truth" / f"{clip.name}.json")
+            mine = next(p for frame in frames for p in frame if p.who == "performer")
+            height = references[clip.performer]["height_px"]
+            drawn = height * mine.rect.height / mine.crop.height
+            share = drawn / max(clip.canvas)
+            original = load(variant, f"unchanged-{clip.performer}")
+            same = at_reference(pose, frames, original, height)
+            seen = said["signals"]["body_height"]
+            rows.append(
+                {
+                    **what,
+                    "group": clip.group,
+                    "performer": clip.performer,
+                    "bystander": clip.bystander,
+                    "canvas": list(clip.canvas),
+                    "motion": clip.motion,
+                    "size_ratio": clip.ratio,
+                    "side": clip.side,
+                    "added": clip.added,
+                    "drawn_px": round(drawn, 1),
+                    "drawn_share": round(share, 4),
+                    "large_enough": drawn >= LIMITS.min_body_px and share >= LIMITS.min_body_share,
+                    **on_whom(pose, frames, limit),
+                    "at_the_reference": sum(same),
+                    "seen_height_over_drawn": None if seen is None else round(seen / drawn, 3),
+                    **said,
+                }
+            )
+            if clip.group == "distance":
+                size = str(clip.share) if isinstance(clip.share, str) else f"{clip.share:.3f}"
+                moved = angle_changes(pose, original, same)
+                changes.setdefault((variant, clip.performer, size), []).append(moved)
+
+    rates: dict[str, Any] = {}
+    for variant in ("lite", "full"):
+        for performer in ("real_single_kick", "real_punt"):
+            for name, group, added in (
+                ("distance", "distance", False),
+                ("another person, as registered", "another_person", False),
+                ("another person, added later", "another_person", True),
+            ):
+                key = (variant, performer, group, added)
+                some = [
+                    row
+                    for row in rows
+                    if (row["model"], row["performer"], row["group"], row["added"]) == key
+                ]
+                if some:
+                    rates[f"{variant}, {performer}, {name}"] = {
+                        "clips": len(some),
+                        "switches": sum(row["switches"] for row in some),
+                        **video_rates(some),
+                    }
+    angles = [
+        {
+            "model": variant,
+            "performer": performer,
+            "share": size,
+            "clips": len(some),
+            **{
+                joint: {
+                    **spread([c for one in some for c in one[joint]["changes"]]),
+                    "possible": sum(one[joint]["frames"][1] for one in some),
+                }
+                for joint in ("knee", "hip", "trunk_lean")
+            },
+        }
+        for (variant, performer, size), some in changes.items()
+    ]
+    return {
+        "rates": rates,
+        "another_person_by_size_and_motion": by_size_and_motion(rows),
+        "angles_against_the_unchanged_clip": angles,
+        "cost": {variant: _cost(some) for variant, some in times.items()},
+        "left_out_because_of_their_size": left_out,
+        "reference_height_px": {name: r["height_px"] for name, r in references.items()},
+        "unchanged": unchanged,
+        "clips": rows,
+    }
+
+
+def video_report(work: Path) -> dict[str, Any]:
+    subject_clips.run_container(work)
+    log = (work / "out/log.jsonl").read_text(encoding="utf-8").splitlines()
+    criteria = subject_clips.CRITERIA
+    return {
+        "schema": "arty.subject_check_video/1",
+        "check": {"schema": SCHEMA, "version": VERSION},
+        "criteria_sha256": subject_clips.sha256_of_text(criteria),
+        "what_this_is": "Licensed clips, shrunk and composed by us, and real MediaPipe. Truth is "
+        "where each picture was placed. Three shot groups, so these are trials and no "
+        "independent videos. Not filmed from far away.",
+        "correct_subject_rate_on_unmodified_video": "NOT EVALUATED: no human label",
+        "container_log": [json.loads(line) for line in log],
+        **evaluate_videos(work / "out", json.loads(criteria.read_text(encoding="utf-8"))),
+    }
+
+
+def rows_on_lines(report: dict[str, Any]) -> str:
+    """JSON with one line for each clip."""
+    long = {"unchanged", "clips", "angles_against_the_unchanged_clip", "container_log"}
+    parts = [
+        f" {json.dumps(name)}: "
+        + (
+            "[\n" + ",\n".join(f"  {json.dumps(row)}" for row in value) + "\n ]"
+            if name in long
+            else json.dumps(value, indent=1).replace("\n", "\n ")
+        )
+        for name, value in report.items()
+    ]
+    return "{\n" + ",\n".join(parts) + "\n}\n"
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
-    parser.add_argument("--criteria", type=Path, required=True)
+    what = parser.add_mutually_exclusive_group(required=True)
+    what.add_argument("--criteria", type=Path, help="the drawn bodies")
+    what.add_argument("--work", type=Path, help="the licensed clips")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.work:
+        text = rows_on_lines(video_report(args.work.resolve()))
+        args.out.write_text(text, encoding="utf-8", newline="\n")
+        return 0
     content = args.criteria.read_bytes()
     earlier = args.criteria.parent.parent / "reliability/prompt14-fps-criteria.json"
     report = {

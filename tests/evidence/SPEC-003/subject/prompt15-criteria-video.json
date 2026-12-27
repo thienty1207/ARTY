@@ -1,0 +1,125 @@
+{
+ "schema": "arty.subject_video_criteria/1",
+ "written_before_results": true,
+ "question": "On videos in which we placed the people ourselves: on whom does MediaPipe put its pose, and does the experimental check (arty.subject_check version 0) withhold when it is not the performer?",
+ "seen_when_written": [
+  "The check, its criteria and its synthetic results (prompt15-criteria.json, prompt15-synthetic.json).",
+  "README.md of SPEC-003, from Prompt 12: real_single_kick one pose in 18 of 18 frames (Lite and Full), no kick phase; real_punt, real_punt_vfr and real_punt_rotated one pose in 97 of 97, 65 of 65 and 97 of 97 frames, kicking side right for a user who said right; real_two_people one pose in 2 of 18 frames and several people in 16.",
+  "prompt14-dataset-pose-coverage.json: five match clips, never registered, in which the single poses were mostly on somebody else.",
+  "Not seen: the size of the body in the source clips, any landmark, any picture, and any result of the check on a real pose sequence."
+ ],
+ "what_this_is_not": "Shrinking is not filming from far away: optics, noise, compression and motion blur of a real far shot differ. The placed pictures are rectangles with visible edges. Correct subject rate on real, unmodified video is NOT EVALUATED: nobody has labelled who the performer is.",
+ "limits_of_the_check": "Version 0, unchanged whatever comes out.",
+ "sources": {
+  "real_single_kick": {"file": "real_single_kick.mp4", "shot_group": "army-tour/11.78", "foot": null, "people": "one adult alone, says sources.json"},
+  "real_two_people": {"file": "real_two_people.mp4", "shot_group": "army-tour/13.8", "foot": null, "people": "several adults"},
+  "real_punt": {"file": "real_punt.mp4", "shot_group": "punt/0.0", "foot": "right", "people": "a player and people in the background"},
+  "real_punt_vfr": {"file": "real_punt_vfr.mp4", "shot_group": "punt/0.0", "foot": "right", "people": "as real_punt"},
+  "real_punt_rotated": {"file": "real_punt_rotated.mp4", "shot_group": "punt/0.0", "foot": "right", "people": "as real_punt"}
+ },
+ "shot_groups": "Three. A drawn clip belongs to the groups of the clips it is made of and is never a new one, so the number of clips below is a number of trials and not of independent videos.",
+ "reference": {
+  "what": "Sizes and crops need to know how large the body is in each source picture. Nobody measured it, so Lite's own answer on the unchanged clip is used, by this rule and before anything is drawn.",
+  "height_px": "The body_height signal of the check (median standing height in display pixels). A share below is therefore a share of the size that Lite saw, not of a measured body.",
+  "box": "The smallest rectangle around all 33 points of all one-pose frames, widened on every side by box_margin x height_px and cut at the picture's edge. One rectangle for the whole clip.",
+  "box_margin": 0.15,
+  "trunk": "The middle of the two shoulder and the two hip points of that frame."
+ },
+ "drawing": {
+  "frames": "One drawn frame for each frame of the performer's source, at the same time in whole ms (what the pipeline reads). H.264 (libx264, crf 18, veryfast, yuv420p), no sound.",
+  "scaling": "Area averaging (swscale). Nothing is ever enlarged for the performer; a bystander may be.",
+  "plain": "Grey 118.",
+  "blurred": "The first frame of the performer's source averaged to 8 x 8 cells and stretched over the picture by linear interpolation: its colours without the shape of a person.",
+  "canvas": {"landscape": [1920, 1080], "portrait": [1080, 1920], "small": [1280, 720]},
+  "order": "The picture named on_top covers the other one where they overlap."
+ },
+ "groups": {
+  "unchanged": {
+   "what": "The five source files as they are.",
+   "clips": ["real_single_kick", "real_two_people", "real_punt", "real_punt_vfr", "real_punt_rotated"]
+  },
+  "distance": {
+   "what": "The whole source picture, smaller, in the middle of the canvas.",
+   "sources": ["real_single_kick", "real_punt"],
+   "canvases": ["landscape", "portrait"],
+   "backgrounds": ["plain", "blurred"],
+   "shares": ["full", 0.3, 0.2, 0.15, 0.13, 0.1, 0.06],
+   "share": "Standing height / longer side of the canvas. 'full' is the largest size that fits without enlarging. A share that would need enlarging or does not fit is left out and listed.",
+   "around_the_pixel_limit": {"canvas": "small", "background": "plain", "heights_px": [190, 182], "why": "At 1920 the pixel limit (186) never decides. At 1280 a body of 190 px passes both limits and one of 182 px only the share."}
+  },
+  "another_person": {
+   "what": "The performer small, and a picture with somebody from another shot. Each is cut to its reference box (real_two_people is not cut), and stands with its lower edge at 0.95 of the canvas height.",
+   "pairs": [["real_single_kick", "real_punt"], ["real_punt", "real_single_kick"]],
+   "canvases": ["landscape", "portrait"],
+   "background": "plain",
+   "performer_shares": [0.18, 0.1],
+   "size_ratios": [1, 2],
+   "ratio": "Bystander's standing height / performer's.",
+   "sides": ["left", "right"],
+   "side": "Where the bystander is. Middle of its picture at 0.72 of the canvas width for right and 0.28 for left; the performer at the other of the two, 0.32 or 0.68.",
+   "motions": {
+    "still": "The middle frame of the bystander's clip, all the time. Performer on top.",
+    "passing": "The bystander's clip played forwards and backwards; its picture moves from its side towards and past the performer at 1.5 of its own body lengths a second. Bystander on top.",
+    "takeover": "The performer in the first half of the frames; the bystander, playing, only in the second half.",
+    "stays": "The bystander as in still; the performer only in the first half of the frames. Performer on top."
+   },
+   "a_group": {"performer": "real_single_kick", "bystander": "real_two_people", "canvases": ["landscape"], "performer_shares": [0.18], "size_ratios": [1, 2], "motions": ["still", "stays"], "sides": ["left", "right"]}
+  }
+ },
+ "models": {
+  "lite": "Every clip. Two poses asked for, every other setting as in the product.",
+  "full": {"why": "To see whether it changes the picture. A named subset, chosen now.", "unchanged": true, "distance": {"canvases": ["landscape"], "backgrounds": ["plain"]}, "another_person": {"canvases": ["landscape"], "performer_shares": [0.18], "sides": ["right"], "a_group": false}}
+ },
+ "who_a_pose_is_on": {
+  "point": "The trunk point of the frame (as in reference.trunk), usable or not, in canvas pixels.",
+  "performer": "The uppermost placed picture that holds the point is the performer's.",
+  "other": "It is the bystander's.",
+  "neither": "No placed picture holds the point.",
+  "several": "Two poses came back. The contract keeps neither, so nobody can be named: counted apart, never as right or wrong.",
+  "truth": "The rectangles are true because we placed them. In real_single_kick there is one person, so the performer's picture is the performer. In real_punt there are people behind the player: there 'performer' means 'in the performer's picture', and rates are given for the two sources apart.",
+  "at_the_reference": "Also counted: the point lies within 0.25 body lengths of where the same model saw the trunk in the same source frame of the unchanged clip. That is agreement of a model with itself, not truth."
+ },
+ "clip_truth": {
+  "empty": "No one-pose frame.",
+  "wrong": "More than 0.1 of the one-pose frames are on other or neither (the share at which the engine calls a clip one of several people).",
+  "right": "Everything else.",
+  "max_wrong_share": 0.1,
+  "unchanged_clips": "No truth. They are not in any rate of right or wrong."
+ },
+ "counting": {
+  "correct_subject_frames": "One-pose frames on the performer / one-pose frames.",
+  "correct_subject_clips": "Right clips / clips with a one-pose frame.",
+  "wrong_accepted_today": "Wrong clips for which the engine alone gives at least one measurement / wrong clips.",
+  "wrong_accepted_with_check": "Wrong clips for which the engine gives a measurement and the check does not withhold / wrong clips.",
+  "rejected": "Clips the check withholds / clips.",
+  "false_rejection": "Group distance only: right clips of a size the check allows (share at least 0.14 and height at least 186 px, both as drawn) that it withholds / such clips. Below those sizes withholding is intended and counted as small_withheld.",
+  "right_withheld_beside_another": "Group another_person: right clips that are withheld / right clips. Not called false: somebody else was in the picture.",
+  "unknown": "Clips whose verdict is not_enough_evidence or not_enough_landmarks / clips.",
+  "coverage": "One-pose frames / decoded frames.",
+  "switches": "Times the pose goes from performer to other or back between two one-pose frames that follow each other; neither is passed over.",
+  "one_pose_wrong_person_frames": "One-pose frames on other while the performer is shown / frames in which the performer is shown. Shown: placed, and less than half of the performer's picture is covered.",
+  "one_pose_wrong_person_clips": "Clips in which the performer is shown in every frame, at least 0.6 of the frames have one pose and at least 0.9 of these are on other / clips in which the performer is shown in every frame.",
+  "angles": "Per frame, absolute difference in degrees from the same model's value in the unchanged clip, for knee and hip (left and right pooled) and trunk lean, only in frames where the pose is at_the_reference and both values exist. Median, 95th percentile (nearest rank), and the count out of the frames where the unchanged clip has a value. Self-consistency, never accuracy.",
+  "rule": "Every rate is given as two counts. A rate over nothing is null."
+ },
+ "expected": {
+  "note": "What we expect, written down so that surprises are visible. Not an acceptance limit.",
+  "unchanged": "real_single_kick, real_punt, real_punt_vfr, real_punt_rotated: one_consistent_body. real_two_people: several_people. Open question of the check's author: whether leg_hidden and unexplained_jump withhold these honest side views.",
+  "distance_at_or_above_the_limits": "one_consistent_body, poses in the performer's picture.",
+  "distance_below_the_limits": "too_small, or no pose at all; angles move more the smaller the body.",
+  "still_and_passing": "several_people when the model sees both. When it returns only one pose it may be either; size ratio 2 is expected to draw it to the bystander, and then the check is expected to accept the wrong person (known limit of version 0).",
+  "takeover": "Withheld: changed_during_clip at ratio 2, not_enough_evidence at ratio 1.",
+  "stays": "Withheld as several_people or as a change; accepted wrongly when the model was on the bystander from the start."
+ },
+ "changes_before_first_run": []
+,"added_after_first_inference": {
+  "original": "Without the lines from this block's first line to its last this file is the one of the first inference: sha256 63a50ac03058816af9c2f656dc52acfbe243fa85764a97a3b61453f4f9290358 (Unix line ends). Nothing above was changed.",
+  "when": "27/12/2026, while the first run was drawing the group distance.",
+  "seen": "The reference sizes (body 681 px in real_single_kick, 325 px in real_punt, 1243 px in real_two_people) and the timings of 40 clips. From the time the check took it could be guessed that real_single_kick has no pose at all at a share of 0.15 and less. No verdict, position or angle.",
+  "why": "real_punt cannot be drawn at 0.18 without enlarging, so one of the two performers would only appear below the limit; and a performer whom the model does not find even alone says nothing about choosing between two people. These sizes are the largest listed ones each source can be drawn at below its own size. Ratio 2 is left out at 0.3 because the bystander would be higher than the picture.",
+  "another_person": [
+   {"performer": "real_punt", "bystander": "real_single_kick", "canvases": ["landscape", "portrait"], "performer_shares": [0.15], "size_ratios": [1, 2], "motions": ["still", "passing", "takeover", "stays"], "sides": ["left", "right"], "full": {"canvases": ["landscape"], "performer_shares": [0.15], "sides": ["right"]}},
+   {"performer": "real_single_kick", "bystander": "real_punt", "canvases": ["landscape", "portrait"], "performer_shares": [0.3], "size_ratios": [1], "motions": ["still", "passing", "takeover", "stays"], "sides": ["left", "right"], "full": {"canvases": ["landscape"], "performer_shares": [0.3], "sides": ["right"]}}
+  ]
+ }
+}
