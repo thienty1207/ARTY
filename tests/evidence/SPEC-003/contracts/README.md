@@ -53,7 +53,7 @@ Schema JSON v1 không đổi. Bộ đọc Python (`pose/domain.py`) và Dart (`p
 
 **Phần `motion` của tài liệu kết quả** (P14-02, P14-07, W25, P14-19; Python đọc, Dart chỉ ghi). Bộ đọc từ chối điều engine không bao giờ viết ra; nó không lặp lại ngưỡng của engine.
 
-Bộ đọc tính lại từ các điểm khớp được phép dùng: từng giá trị của `series`, số khung dùng được, `min_visibility` và số khung thấy đủ chân sút trong mỗi pha. Nó **không** tính lại biên của pha, chân sút, ngưỡng hay lý do `unknown` của engine, và không nhận ra tọa độ đã đổi mà góc vẫn như cũ. Đạt kiểm tra này nghĩa là số đo khớp với `pose` trong cùng tài liệu, không có nghĩa là số đo đúng với cơ thể thật.
+Bộ đọc tính lại từ các điểm khớp được phép dùng: từng giá trị của `series`, số khung dùng được, `min_visibility` và số khung thấy đủ chân sút trong mỗi pha. Nó **không** tính lại biên của pha, chân sút, tên sự kiện ở biên (chỉ từ chối tên trống), `kicking_side.image_side`, ngưỡng hay lý do `unknown` của engine; clip có dù chỉ một khung `multiple_people` cũng được phép ghi cả phần đo là `unknown`. Nó cũng không nhận ra tọa độ đã đổi mà góc vẫn như cũ. Đạt kiểm tra này nghĩa là số đo khớp với `pose` trong cùng tài liệu, không có nghĩa là số đo đúng với cơ thể thật.
 
 **Phiên bản của `trunk_lean_image_plane`** (P14-20). Mỗi tài liệu được đọc theo đúng phiên bản nó ghi:
 
@@ -73,7 +73,7 @@ Cách tính từng khung không đổi. Các góc khớp vẫn ở phiên bản 
 | `observation_inconsistent` | `measured` mà không có giá trị hay khung dùng được; `unknown` mà có giá trị hoặc thiếu lý do |
 | `observation_duplicate`, `series_duplicate` | một khóa (pha, chỉ số, thống kê) hoặc một chỉ số xuất hiện hai lần |
 | `observation_scope` | thời gian của phép đo không phải của clip (`0` tới `duration_ms`), của pha hoặc của khung gần mốc chạm bóng nhất (bằng nhau thì khung trước); các phép đo tại mốc chỉ khung khác nhau |
-| `phase_inconsistent`, `phases_incomplete`, `phases_overlap` | pha không khớp trạng thái của nó, hoặc biên của pha không phải thời điểm của một khung hay mốc chạm bóng; pha `observed` khi không biết chân sút hoặc khi clip bị từ chối đo; thiếu, lặp hoặc sai thứ tự; chồng nhau |
+| `phase_inconsistent`, `phases_incomplete`, `phases_overlap` | pha không khớp trạng thái của nó, tên sự kiện ở biên để trống, hoặc biên của pha không phải thời điểm của một khung hay mốc chạm bóng; pha `observed` khi không biết chân sút hoặc khi clip bị từ chối đo; thiếu, lặp hoặc sai thứ tự; chồng nhau |
 | `contact_inconsistent` | `unknown` mà có thời điểm, hoặc `user_marked` mà không có |
 | `side_inconsistent` | chân sút, nguồn và lý do mâu thuẫn nhau |
 

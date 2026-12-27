@@ -15,7 +15,8 @@ What one export cannot prove, and what is therefore not checked:
   states that frame too, and a frame's time only against the clock of the other stated frames.
 - What only the real dataset knows about the clip: its shot group, split, rate, sport, skill, foot,
   view, given conditions, and the text of its source, licence and limits. With an item these three
-  texts have to be the same in both places; without one they stand alone.
+  texts have to be the same in both places; without one they stand alone. Whether a dataset could
+  hold such values at all is known to ``dataset.py``, and ``compare`` asks it.
 
 A dataset item on its own (``dataset.py``) holds no labels, so it cannot be checked this way: an
 item changed after it left the export is not noticed there.
@@ -226,7 +227,14 @@ def check_export(given: Any) -> None:
             item |= {"limits": own.strip()}
             made = export(draft, clip, item, given["annotation_version"])
             same = _same(_ordered(given), _ordered(made))
-    except (KeyError, TypeError, AttributeError, ValueError, RecursionError) as error:
+    except (
+        KeyError,
+        TypeError,
+        AttributeError,
+        ValueError,
+        OverflowError,
+        RecursionError,
+    ) as error:
         raise LabelError(NO_EXPORT) from error
     if not same:
         raise LabelError(CONTRADICTION)

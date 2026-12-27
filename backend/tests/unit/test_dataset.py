@@ -18,6 +18,7 @@ from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.motion.domain import METRICS, PHASE_ORDER, ClipMotion
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
+from app.tools.annotation.labels import AFTER_LIMIT
 from app.tools.dataset import (
     Dataset,
     Prediction,
@@ -473,12 +474,14 @@ def test_what_a_person_can_say_is_read() -> None:
         (_phases("complete", None, swing=(100, 300)), 320, False),  # 310: they touch
         (_phases("complete", None, swing=(100, 300)), 321, True),
         (_phases("complete", None, swing=(None, 300), follow_through=(300, 500)), 321, True),
-        (_phases("complete", None, swing=(100, None), follow_through=(300, 500)), 520, False),
-        (_phases("complete", None, swing=(100, None), follow_through=(300, 500)), 521, True),
-        (_phases("complete", None, swing=(100, None), follow_through=(300, None)), 800, False),
+        (_phases("complete", None, swing=(100, None), follow_through=(300, 500)), 320, False),
+        (_phases("complete", None, swing=(100, None), follow_through=(300, 500)), 321, True),
+        (_phases("complete", None, swing=(100, None), follow_through=(300, None)), 321, True),
+        (_phases("complete", None, swing=(100, None), follow_through=(None, 500)), 520, False),
+        (_phases("complete", None, swing=(100, None), follow_through=(None, 500)), 521, True),
         (_phases("complete", None, swing=(100, None)), 800, False),
         (_phases("partial", ["approach"], approach=(0, 100)), 800, False),
-        (_phases("partial", ["follow_through"], follow_through=(300, 500)), 521, True),
+        (_phases("partial", ["follow_through"], follow_through=(300, 500)), 321, True),
         (_phases("partial", ["follow_through"]), 800, False),
         (None, 800, False),
     ],
@@ -496,6 +499,19 @@ def test_a_contact_clearly_after_the_swing_is_listed_for_review(
         expected = [{"fixture_id": "clip-a"} | code] if listed else []
         assert inventory(dataset)["review"] == expected
         assert evaluate(dataset, {})["review"] == expected
+
+
+def test_an_item_that_says_it_itself_is_listed_too() -> None:
+    """An interval has one error, the wider of its two ends: with 200 ms at the start of the swing
+    a contact the annotator had to explain is not late by the item's own numbers."""
+    phases = _phases("complete", None, swing=(100, 300))
+    phases["intervals"][0]["uncertainty_ms"] = 200
+    said = _reference(phases=phases, contact_ms=400, contact_uncertainty_ms=10)
+    plain = _dataset(_video(annotation={"reference": said}))
+    assert inventory(plain)["review"] == []
+    asked = _dataset(_video(annotation={"reference": said}, limits=f"One person. {AFTER_LIMIT}"))
+    listed = [{"fixture_id": "clip-a", "code": "contact_after_swing"}]
+    assert inventory(asked)["review"] == evaluate(asked, {})["review"] == listed
 
 
 def test_a_review_changes_no_score_and_no_exit_code(

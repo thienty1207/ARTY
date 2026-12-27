@@ -444,6 +444,72 @@ def test_a_mark_is_not_surer_than_the_next_frame_the_export_states(
     assert _refusal(tmp_path, a, b, capsys) == NO_EXPORT
 
 
+@pytest.mark.parametrize(
+    "where",
+    [
+        "labels.angles.0.degrees",
+        "labels.angles.0.uncertainty_degrees",
+        "dataset_item.annotation.reference.angles.0.degrees",
+        "labels.contact.mark.time_ms",
+        "labels.contact.mark.uncertainty_ms",
+        "labels.points.0.landmarks.left_ankle.x",
+        "duration_ms",
+        "annotation_version",
+        "dataset_item.fps",
+    ],
+)
+def test_a_number_too_large_to_be_one_is_refused(
+    tmp_path: Path, where: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    a, b = (_export(name, *FULL) for name in ("annotator-a", "annotator-b"))
+    assert _place(b, _path(where)) is not None
+    for huge in (10**400, -(10**400)):
+        assert _refusal(tmp_path, a, _with(b, _path(where), huge), capsys)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("split", None),
+        ("split", "unassignedx"),
+        ("fps", "25"),
+        ("sport", 7),
+        ("dominant_foot", "both"),
+        ("conditions", ["occlusion", 0]),
+        ("shot_group", ""),
+    ],
+)
+def test_an_item_no_dataset_could_hold_is_refused(
+    tmp_path: Path, field: str, value: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Whether they agree or not: a disputed item would be written into a dataset file."""
+    a = _export("annotator-a", *ONE_KICK)
+    for side in ("left", "right"):
+        b = _export("annotator-b", *ONE_KICK, {"type": "set_kicking_side", "value": side})
+        b["dataset_item"][field] = value
+        assert _refusal(tmp_path, a, b, capsys) == NO_EXPORT
+
+
+def test_frames_of_two_clocks_are_not_of_one_video() -> None:
+    """No frame in common, but frame 6 of the one is before frame 5 of the other."""
+    even = clip([frame * 40 for frame in range(25)])
+    odd = clip([*range(24), 960])
+    action: Json = {"type": "set_action", "value": "one_kick"}
+
+    def contact(who: str, frame: int, facts: Json) -> Json:
+        mark: Json = {"type": "set_contact", "state": "marked", "frame": frame}
+        return _export(who, action, mark, facts=facts)
+
+    for later in (4, 6):
+        one, two = contact("annotator-a", 5, even), contact("annotator-b", later, odd)
+        assert _taken(one, two) is (later == 4)
+    # The same time for two frames is one frame too many.
+    again = contact("annotator-b", 6, clip([*range(6), 200, *range(201, 218), 960]))
+    assert not _taken(contact("annotator-a", 5, even), again)
+    # Both could be of the video that has the frames of both.
+    assert _taken(contact("annotator-a", 5, even), contact("annotator-b", 7, even))
+
+
 def test_a_key_given_twice_in_the_file_is_refused(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -488,7 +554,7 @@ def test_a_value_nested_too_deep_is_refused(
         files = [str(tmp_path / f"{name}.json") for name in "ab"]
         limits = ["--max-mark-ms", "0", "--max-angle-degrees", "0", "--out", str(tmp_path / "out")]
         codes = {main([*order, *limits]) for order in (files, files[::-1])}
-        assert codes == ({0} if depth == 400 else {2}), depth
+        assert codes == {2}, depth
         assert "Traceback" not in capsys.readouterr().err
 
 
@@ -522,8 +588,10 @@ def _taken(one: Json, two: Json) -> bool:
 
 def test_what_one_export_alone_cannot_prove_is_this_and_no_more() -> None:
     """Every value of an export is changed in turn. The ones still taken are what the person said
-    and nothing else repeats, and what only the real dataset knows about the clip."""
-    a, b = (_export(name, *FULL) for name in ("annotator-a", "annotator-b"))
+    and nothing else repeats, and what only the real dataset knows about the clip. The other export
+    states no frame, so its clock proves nothing about this one."""
+    side: Json = {"type": "set_kicking_side", "value": "right"}
+    a, b = _export("annotator-a", ACTION, side), _export("annotator-b", *FULL)
     changed = {".".join(map(str, path)): _with(b, path, _other(v)) for path, v in _leaves(b)}
     assert len(changed) > 150
     assert {where for where, export in changed.items() if _taken(a, export)} == {
@@ -540,14 +608,20 @@ def test_what_one_export_alone_cannot_prove_is_this_and_no_more() -> None:
         "labels.phases.swing.start.uncertainty_ms",
         # The clip as the dataset describes it.
         "dataset_item.shot_group",
-        "dataset_item.split",
         "dataset_item.fps",
-        "dataset_item.timing",
-        "dataset_item.sport",
-        "dataset_item.skill",
-        "dataset_item.dominant_foot",
-        "dataset_item.camera_view",
     }
+    # Its other words have to be words of the dataset.
+    words = {
+        "split": "tuning",
+        "timing": "variable",
+        "sport": "football",
+        "skill": "shooting_basic",
+        "dominant_foot": "left",
+        "camera_view": "side",
+    }
+    for field, word in words.items():
+        assert _taken(a, _with(b, ("dataset_item", field), word)), field
+        assert not _taken(a, _with(b, ("dataset_item", field), word + "x")), field
 
 
 def _objects(value: Any, path: Steps = ()) -> Iterator[Steps]:

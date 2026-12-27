@@ -542,8 +542,8 @@ def test_a_contact_clearly_after_the_swing_asks_for_a_reason(
     assert _codes(_draft(*ONE_KICK, contact)) == expected
 
 
-def _open(phase: str) -> Json:
-    return {"type": "clear_boundary", "phase": phase, "boundary": "end"}
+def _open(phase: str, end: str = "end") -> Json:
+    return {"type": "clear_boundary", "phase": phase, "boundary": end}
 
 
 def _state(phase: str, state: str) -> Json:
@@ -556,18 +556,23 @@ FOLLOWED = boundary("follow_through", "end", 20)  # 800 +-40
 @pytest.mark.parametrize(
     ("edits", "expected"),
     [
-        # Without the end of the swing, only the end of the follow-through can close it.
-        ((_open("swing"), _contact(24)), []),
-        ((_open("swing"), FOLLOWED, _contact(22)), []),  # 880 -40 = 840: they touch
-        ((_open("swing"), FOLLOWED, _contact(23)), [AFTER]),
+        # Without the end of the swing, the start of the follow-through closes it: 720 +-40.
+        ((_open("swing"), _contact(20)), []),  # 800 -40 = 760: they touch
+        ((_open("swing"), _contact(21)), [AFTER]),
+        ((_open("swing"), FOLLOWED, _contact(21)), [AFTER]),
+        # Without that start too, its end: 800 +-40.
+        ((_open("swing"), _open("follow_through", "start"), FOLLOWED, _contact(22)), []),
+        ((_open("swing"), _open("follow_through", "start"), FOLLOWED, _contact(23)), [AFTER]),
+        ((_open("swing"), _open("follow_through", "start"), _contact(24)), []),
         # A stated end of the swing goes first.
         ((boundary("follow_through", "end", 24), _contact(22)), [AFTER]),
         ((boundary("follow_through", "end", 24), _contact(21)), []),
-        # Not judged, or looked at without an answer: nothing is made up for it.
-        ((_state("swing", "unlabelled"), _contact(24)), []),
-        ((_state("swing", "unknown"), _contact(24)), []),
-        ((_state("swing", "unknown"), FOLLOWED, _contact(22)), []),
-        ((_state("swing", "unknown"), FOLLOWED, _contact(23)), [AFTER]),
+        # Not judged, or looked at without an answer: only the marks that are there count.
+        ((_state("swing", "unlabelled"), _contact(20)), []),
+        ((_state("swing", "unlabelled"), _contact(21)), [AFTER]),
+        ((_state("swing", "unknown"), _contact(20)), []),
+        ((_state("swing", "unknown"), _contact(21)), [AFTER]),
+        ((_state("swing", "unknown"), _state("follow_through", "unlabelled"), _contact(24)), []),
         ((_open("swing"), _state("follow_through", "unknown"), _contact(24)), []),
         ((_open("swing"), _state("follow_through", "absent"), _contact(24)), []),
         ((_state("follow_through", "absent"), _contact(22)), [AFTER]),
@@ -578,7 +583,7 @@ FOLLOWED = boundary("follow_through", "end", 20)  # 800 +-40
         ),
     ],
 )
-def test_only_a_stated_end_can_close_the_swing(
+def test_only_a_stated_mark_can_close_the_swing(
     edits: tuple[Json, ...], expected: list[tuple[str, str]]
 ) -> None:
     assert _codes(_draft(*ONE_KICK, *edits)) == expected
@@ -632,9 +637,20 @@ def test_with_a_reason_it_goes_out_as_entered_and_says_so(
     assert AFTER_SENTENCE not in export(_draft(*ONE_KICK, WHY), CLIP, item(CLIP), 1)["limits"]
 
 
-def test_the_dataset_lists_no_item_whose_export_does_not_say_so() -> None:
-    """Over random work. The dataset keeps the wider error of the two ends of a phase, so it may
-    list less than the annotator was asked about, never more."""
+def test_what_an_earlier_label_said_of_the_contact_does_not_stay() -> None:
+    """The item given to the next person may come from an export that had it."""
+    before = item(CLIP, limits=f"Drawn. {AFTER_SENTENCE} Filmed twice.")
+    for draft, late in ((_draft(*ONE_KICK), 0), (_draft(*ONE_KICK, _contact(23), WHY), 1)):
+        said = export(draft, CLIP, before, 1)
+        assert said["limits"].count(AFTER_SENTENCE) == late
+        assert "Drawn." in said["limits"] and "Filmed twice." in said["limits"]
+        dataset = Dataset.model_validate(labels.dataset_file(said["dataset_item"]))
+        assert len(inventory(dataset)["review"]) == late
+
+
+def test_the_dataset_lists_exactly_the_items_whose_export_says_so() -> None:
+    """Over random work. The dataset keeps the wider error of the two ends of a phase, so by its
+    numbers alone it would list fewer than the annotator was asked about, never more."""
     rng = random.Random(2812)  # noqa: S311 - repeatable test data
     late = asked = 0
     for _ in range(3000):
@@ -653,7 +669,10 @@ def test_the_dataset_lists_no_item_whose_export_does_not_say_so() -> None:
         asked += says_so
         if found["dataset_item"] is not None:
             dataset = Dataset.model_validate(labels.dataset_file(found["dataset_item"]))
-            listed = inventory(dataset)["review"]
+            assert bool(inventory(dataset)["review"]) == says_so
+            silent = found["dataset_item"] | {"limits": "Drawn."}
+            numbers = Dataset.model_validate(labels.dataset_file(silent))
+            listed = inventory(numbers)["review"]
             assert says_so or not listed
             late += bool(listed)
-    assert asked > late > 300  # both really happened, and the dataset did list less
+    assert asked > late > 300  # both really happened, and the numbers alone did list fewer

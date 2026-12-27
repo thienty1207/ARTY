@@ -321,6 +321,8 @@ CONTRADICTIONS: dict[str, tuple[Any, str]] = {
     "a phase left out": (_drop_a_phase, "phases_incomplete"),
     "a phase twice": (_repeat_a_phase, "phases_incomplete"),
     "observed without events": (_set("phases.2.end_event", None), "phase_inconsistent"),
+    "observed with an empty event": (_set("phases.2.start_event", ""), "phase_inconsistent"),
+    "observed with a blank event": (_set("phases.2.end_event", " "), "phase_inconsistent"),
     "observed with a reason": (_set("phases.2.reason", "too_short"), "phase_inconsistent"),
     "observed without coverage": (_set("phases.2.coverage", None), "phase_inconsistent"),
     "observed but called unknown": (_set("phases.2.validity", "unknown"), "phase_inconsistent"),

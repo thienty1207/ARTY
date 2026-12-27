@@ -1,0 +1,39 @@
+P15-03 to P15-08: findings of the two independent QA runs of session 15B, 27/12/2026
+Base: e022591 with the new tests and the old code. Environment: Windows 11, Python 3.14, no NumPy.
+Command (from backend/): uv run --offline pytest -q tests/unit/test_annotation_labels.py
+  tests/unit/test_annotation_compare.py tests/unit/test_dataset.py tests/unit/test_session_identity.py
+
+FAILED tests/unit/test_annotation_labels.py::test_only_a_stated_mark_can_close_the_swing[edits1-expected1]
+FAILED tests/unit/test_annotation_labels.py::test_only_a_stated_mark_can_close_the_swing[edits2-expected2]
+FAILED tests/unit/test_annotation_labels.py::test_only_a_stated_mark_can_close_the_swing[edits9-expected9]
+FAILED tests/unit/test_annotation_labels.py::test_only_a_stated_mark_can_close_the_swing[edits11-expected11]
+FAILED tests/unit/test_annotation_compare.py::test_a_number_too_large_to_be_one_is_refused[labels.angles.0.degrees]
+FAILED tests/unit/test_annotation_compare.py::test_a_number_too_large_to_be_one_is_refused[labels.angles.0.uncertainty_degrees]
+FAILED tests/unit/test_annotation_compare.py::test_a_number_too_large_to_be_one_is_refused[dataset_item.annotation.reference.angles.0.value_degrees]
+FAILED tests/unit/test_annotation_compare.py::test_a_number_too_large_to_be_one_is_refused[labels.points.0.landmarks.left_hip.0]
+FAILED tests/unit/test_annotation_compare.py::test_a_number_too_large_to_be_one_is_refused[dataset_item.fps]
+FAILED tests/unit/test_annotation_compare.py::test_an_item_no_dataset_could_hold_is_refused[split-None]
+FAILED tests/unit/test_annotation_compare.py::test_an_item_no_dataset_could_hold_is_refused[split-unassignedx]
+FAILED tests/unit/test_annotation_compare.py::test_an_item_no_dataset_could_hold_is_refused[fps-25]
+FAILED tests/unit/test_annotation_compare.py::test_an_item_no_dataset_could_hold_is_refused[sport-7]
+FAILED tests/unit/test_annotation_compare.py::test_an_item_no_dataset_could_hold_is_refused[dominant_foot-both]
+FAILED tests/unit/test_annotation_compare.py::test_an_item_no_dataset_could_hold_is_refused[conditions-value5]
+FAILED tests/unit/test_annotation_compare.py::test_an_item_no_dataset_could_hold_is_refused[shot_group-]
+FAILED tests/unit/test_annotation_compare.py::test_frames_of_two_clocks_are_not_of_one_video
+FAILED tests/unit/test_annotation_compare.py::test_a_value_nested_too_deep_is_refused
+FAILED tests/unit/test_annotation_compare.py::test_what_one_export_alone_cannot_prove_is_this_and_no_more
+FAILED tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases6-321-True]
+FAILED tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases7-321-True]
+FAILED tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases12-321-True]
+FAILED tests/unit/test_dataset.py::test_an_item_that_says_it_itself_is_listed_too
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[observed with an empty event]
+FAILED tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[observed with a blank event]
+25 failed, 499 passed, 14 skipped in 20.45s
+
+Notes
+- Two of the "too large" cases failed for a wrong key in the test itself (value_degrees, a list index
+  for a point); the keys were corrected afterwards and are green. The three labels.angles and
+  dataset_item cases are the real OverflowError.
+- After the fix the same four files pass: see the report.
+- QA's own scripts (random editing sessions, symmetry sweep, reproductions) were run again on the
+  fixed code by the orchestrator: see the report.

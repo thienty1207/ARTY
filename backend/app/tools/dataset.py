@@ -31,7 +31,12 @@ from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.motion.domain import METRICS, PHASE_ORDER, PhaseId, Side
 from app.modules.pose.domain import Contract, Float, Int, PoseSequence, Rotation
 from app.modules.pose.ports import InputError
-from app.tools.annotation.labels import CONTACT_AFTER_SWING, is_clearly_after
+from app.tools.annotation.labels import (
+    AFTER_LIMIT,
+    CLOSES_THE_SWING,
+    CONTACT_AFTER_SWING,
+    is_clearly_after,
+)
 
 SCHEMA = "arty.evaluation_dataset"
 PREDICTIONS_FILE = "predictions.json"
@@ -463,24 +468,25 @@ def check_prediction(item: Item, prediction: Prediction) -> None:
 def _contact_is_late(said: Reference) -> bool:
     if said.contact_ms is None or said.contact_uncertainty_ms is None or said.phases is None:
         return False
-    ends = {
-        i.phase_id: (i.end_ms, i.uncertainty_ms)
+    marks = {
+        (i.phase_id, end): (time, i.uncertainty_ms)
         for i in said.phases.intervals
-        if i.end_ms is not None
+        for end, time in (("start", i.start_ms), ("end", i.end_ms))
+        if time is not None
     }
     contact = (said.contact_ms, said.contact_uncertainty_ms)
-    return is_clearly_after(contact, ends.get("swing"), ends.get("follow_through"))
+    return is_clearly_after(contact, (marks.get(mark) for mark in CLOSES_THE_SWING))
 
 
 def review(dataset: Dataset) -> list[dict[str, str]]:
     """Labels a person should look at again. A sign, not a refusal: they are scored like any other.
-    An interval has one uncertainty, the wider of its two ends, so a contact that was only just late
-    for the annotator may be missing here."""
-    said = ((item.fixture_id, item.annotation.reference) for item in dataset.items)
+    An interval has one uncertainty, the wider of its two ends, so a contact that was late for the
+    annotator may not be by these numbers; then the limits of the item still say so."""
     return [
-        {"fixture_id": fixture_id, "code": CONTACT_AFTER_SWING}
-        for fixture_id, reference in said
-        if reference is not None and _contact_is_late(reference)
+        {"fixture_id": item.fixture_id, "code": CONTACT_AFTER_SWING}
+        for item in dataset.items
+        if (said := item.annotation.reference) is not None
+        and (_contact_is_late(said) or AFTER_LIMIT in item.limits)
     ]
 
 

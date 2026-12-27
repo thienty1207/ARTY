@@ -344,14 +344,16 @@ def _says_something(draft: Json, clip: Json) -> bool:
     return judged or side or measured or stated or draft["contact"]["state"] == "marked"
 
 
-def is_clearly_after(
-    contact: Moment | None, swing_end: Moment | None, follow_through_end: Moment | None
-) -> bool:
-    """The whole interval of the contact (time +- uncertainty) lies after the whole interval that
-    closes the swing: its stated end or, without one, the stated end of the follow-through. Touching
-    is not after, and without either end nothing is known. Only the annotator's own uncertainties
-    count. No coach approved a rule, so this is a sign to look again, not an error."""
-    closed = swing_end or follow_through_end
+# The marks by which the swing is over, the nearest to its end first: the phases have one order.
+CLOSES_THE_SWING = (("swing", "end"), ("follow_through", "start"), ("follow_through", "end"))
+
+
+def is_clearly_after(contact: Moment | None, closing: Iterable[Moment | None]) -> bool:
+    """The whole interval of the contact (time +- uncertainty) lies after the whole interval of the
+    first stated mark of ``closing``, given as in ``CLOSES_THE_SWING``. Touching is not after, and
+    without a mark nothing is known. Only the annotator's own uncertainties count. No coach approved
+    a rule, so this is a sign to look again, not an error."""
+    closed = next(filter(None, closing), None)
     if contact is None or closed is None:
         return False
     return contact[0] - contact[1] > closed[0] + closed[1]
@@ -364,8 +366,8 @@ def _contact_is_late(draft: Json, clip: Json) -> bool:
     phases = draft["phases"]
     if phases["swing"]["state"] == "absent":  # then any contact is wrong already
         return False
-    ends = (phases[phase]["end"] for phase in ("swing", "follow_through"))
-    return is_clearly_after(moment(draft["contact"]["mark"]), *map(moment, ends))
+    closing = (moment(phases[phase][end]) for phase, end in CLOSES_THE_SWING)
+    return is_clearly_after(moment(draft["contact"]["mark"]), closing)
 
 
 def problems(draft: Json, clip: Json) -> list[Json]:
@@ -482,7 +484,7 @@ def closing_limit(draft: Json, clip: Json) -> str:
 
 
 def _limits(draft: Json, clip: Json, item: Json) -> str:
-    about_the_clip = item["limits"].replace(NOT_LABELLED, "").strip()
+    about_the_clip = item["limits"].replace(NOT_LABELLED, "").replace(AFTER_LIMIT, "").strip()
     return " ".join(filter(None, (ONE_PERSON, about_the_clip, closing_limit(draft, clip))))
 
 

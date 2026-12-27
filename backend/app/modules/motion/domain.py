@@ -273,6 +273,7 @@ class PhaseInterval(Contract):
         if self.status == "observed":
             fits = (
                 None not in found
+                and all(str(event).strip() for event in (self.start_event, self.end_event))
                 and self.coverage is not None
                 and self.coverage.numerator > 0
                 and self.validity != "unknown"

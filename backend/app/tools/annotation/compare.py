@@ -1,4 +1,4 @@
-"""Compares two people's exports of one video and says where they disagree. Standard library only.
+"""Compares two people's exports of one video and says where they disagree.
 
     python -m app.tools.annotation.compare A.annotation.json B.annotation.json \
         --max-mark-ms 80 --max-angle-degrees 10 --out FOLDER
@@ -7,8 +7,9 @@ The two limits are an experiment the caller states; nobody has approved a value.
 averaged or chosen: each person's labels stay their own, and where they disagree beyond a limit both
 are written again as ``disputed``, which the evaluator keeps and never scores. Nothing here makes a
 label ``coach_reviewed``; only a coach can. Before anything is compared, ``reader`` holds each
-export against its own labels. Exit code 0 agreed, 1 disputed or nothing to compare, 2 refused: one
-code on stderr, the same whoever is A, and no file.
+export against its own labels, and its dataset item has to be one the dataset can hold. Exit code 0
+agreed, 1 disputed or nothing to compare, 2 refused: one code on stderr, the same whoever is A, and
+no file.
 """
 
 import argparse
@@ -16,6 +17,7 @@ import copy
 import sys
 from collections.abc import Callable, Iterable
 from functools import partial
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +34,7 @@ from app.tools.annotation.labels import (
 from app.tools.annotation.labels import dataset_file as as_dataset
 from app.tools.annotation.reader import NO_EXPORT, check_export, read_file, stated_frames
 from app.tools.annotation.session import encoded, write_whole
+from app.tools.dataset import Dataset
 
 SAME_VIDEO = (
     "fixture_id",
@@ -79,16 +82,30 @@ def _head(export: Json) -> Json:
     return {key: export[key] for key in SAME_VIDEO}
 
 
+def _check_one(export: Json) -> None:
+    check_export(export)
+    item = export["dataset_item"]
+    if item is not None:
+        try:
+            Dataset.model_validate(as_dataset(item))
+        except ValueError as error:
+            raise LabelError(NO_EXPORT) from error
+
+
 def _check(one: Json, two: Json) -> None:
     ours, theirs = _each(_head, (one, two))
     if one["annotator"] == two["annotator"]:
         raise LabelError("same_annotator")
     if ours != theirs:
         raise LabelError("different_video")
-    _each(check_export, (one, two))
+    _each(_check_one, (one, two))
     ours, theirs = stated_frames(one), stated_frames(two)
-    if any(ours[index] != theirs[index] for index in ours.keys() & theirs.keys()):
-        raise LabelError("different_video")  # one frame of one file has one time
+    both = ours | theirs
+    # One frame of one file has one time, later than that of every frame before it.
+    if both != theirs | ours or any(
+        both[a]["pts_ms"] >= both[b]["pts_ms"] for a, b in pairwise(sorted(both))
+    ):
+        raise LabelError("different_video")
 
 
 def _turn(metric: str, a: float, b: float) -> float:
