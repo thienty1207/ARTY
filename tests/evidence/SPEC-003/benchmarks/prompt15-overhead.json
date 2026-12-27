@@ -1,0 +1,189 @@
+{
+ "what": "Cost of the checks added in Prompt 15, measured before (77c04d3) and after (4429c28) on the same documents.",
+ "date": "2026-12-27",
+ "where": "Python 3.14, NumPy 2.5.5, the owner's laptop on Windows with Docker Desktop running. Not a phone, and not the Dart engine.",
+ "how": "Three processes for each version, taking turns; in each, two runs to warm up and nine that count (twenty for the comparison). Milliseconds.",
+ "what_the_names_mean": {
+  "read_ms": "PoseMotionResult.model_validate_json, all checks included",
+  "engine_ms": "analyze_clip on the pose",
+  "json_only_ms": "json.loads of the same bytes: the control, unchanged by us",
+  "subject_check_ms": "arty.subject_check v0, new and not part of the product"
+ },
+ "documents": {
+  "drawn body, 1,800 frames, 60 s": {
+   "read_ms": {
+    "before": {
+     "median": 168.7,
+     "min": 163.44,
+     "max": 196.83,
+     "runs": 27
+    },
+    "after": {
+     "median": 206.59,
+     "min": 200.65,
+     "max": 231.63,
+     "runs": 27
+    }
+   },
+   "engine_ms": {
+    "before": {
+     "median": 227.15,
+     "min": 224.48,
+     "max": 234.84,
+     "runs": 27
+    },
+    "after": {
+     "median": 230.0,
+     "min": 225.93,
+     "max": 240.44,
+     "runs": 27
+    }
+   },
+   "json_only_ms": {
+    "before": {
+     "median": 69.87,
+     "min": 68.15,
+     "max": 75.16,
+     "runs": 27
+    },
+    "after": {
+     "median": 69.96,
+     "min": 67.89,
+     "max": 73.22,
+     "runs": 27
+    }
+   },
+   "subject_check_ms": {
+    "after": {
+     "median": 67.88,
+     "min": 65.87,
+     "max": 90.17,
+     "runs": 27
+    }
+   }
+  },
+  "licensed clip lic-punt-vfr, 65 frames": {
+   "read_ms": {
+    "before": {
+     "median": 5.39,
+     "min": 4.92,
+     "max": 6.42,
+     "runs": 27
+    },
+    "after": {
+     "median": 7.19,
+     "min": 6.91,
+     "max": 8.84,
+     "runs": 27
+    }
+   },
+   "engine_ms": {
+    "before": {
+     "median": 17.81,
+     "min": 17.25,
+     "max": 18.6,
+     "runs": 27
+    },
+    "after": {
+     "median": 18.11,
+     "min": 17.7,
+     "max": 19.6,
+     "runs": 27
+    }
+   },
+   "json_only_ms": {
+    "before": {
+     "median": 2.13,
+     "min": 2.07,
+     "max": 3.68,
+     "runs": 27
+    },
+    "after": {
+     "median": 2.12,
+     "min": 2.09,
+     "max": 2.57,
+     "runs": 27
+    }
+   },
+   "subject_check_ms": {
+    "after": {
+     "median": 4.76,
+     "min": 4.57,
+     "max": 6.2,
+     "runs": 27
+    }
+   }
+  },
+  "licensed clip lic-single-kick, 18 frames": {
+   "read_ms": {
+    "before": {
+     "median": 1.49,
+     "min": 1.44,
+     "max": 2.21,
+     "runs": 27
+    },
+    "after": {
+     "median": 2.16,
+     "min": 2.04,
+     "max": 2.93,
+     "runs": 27
+    }
+   },
+   "engine_ms": {
+    "before": {
+     "median": 5.54,
+     "min": 5.27,
+     "max": 6.44,
+     "runs": 27
+    },
+    "after": {
+     "median": 5.71,
+     "min": 5.45,
+     "max": 7.67,
+     "runs": 27
+    }
+   },
+   "json_only_ms": {
+    "before": {
+     "median": 0.59,
+     "min": 0.58,
+     "max": 0.73,
+     "runs": 27
+    },
+    "after": {
+     "median": 0.59,
+     "min": 0.58,
+     "max": 0.73,
+     "runs": 27
+    }
+   },
+   "subject_check_ms": {
+    "after": {
+     "median": 1.35,
+     "min": 1.33,
+     "max": 1.98,
+     "runs": 27
+    }
+   }
+  }
+ },
+ "comparing_two_annotation_exports": {
+  "clip": "drawn, 1,200 frames",
+  "ms": {
+   "before": {
+    "median": 3.86,
+    "min": 3.3,
+    "max": 4.56,
+    "runs": 60
+   },
+   "after": {
+    "median": 5.0,
+    "min": 4.02,
+    "max": 5.94,
+    "runs": 60
+   }
+  }
+ },
+ "reading": "Reading a result costs about 38 ms more on a 60 s clip. The engine's times overlap in range on all three documents and differ by about 1 to 3 %, so no change in its speed is claimed.",
+ "android": "NOT RUN: no native code, model, converter or decoder changed since the Prompt 14 benchmark, whose app does not call this Python code."
+}

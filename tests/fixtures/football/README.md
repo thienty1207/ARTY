@@ -8,6 +8,8 @@ uv run python -m tests.support.dataset_build ../tests/fixtures/football
 uv run python -m app.tools.dataset check ../tests/fixtures/football/dataset.json
 ```
 
+**Chạy thử với 3–5 cú sút đầu tiên:** [hướng dẫn 17 bước](PILOT-GUIDE.md), [mẫu đồng ý](CONSENT-FORM.md) (bản nháp, chờ duyệt), [mẫu báo cáo độ chính xác](ACCURACY-REPORT-TEMPLATE.md).
+
 ## Loại đáp án
 
 | `status` | Nghĩa | `method` | Chỉ trên | Được chấm |
@@ -58,6 +60,8 @@ Thư mục dự đoán chỉ chứa `predictions.json` (`arty.prediction_set` v1
 uv run python -m app.tools.pose_spike --single real_punt.mp4 --i-have-rights --variant full --models <thư mục model> --out predictions/lic-punt.json --prediction single=lic-punt
 uv run python -m app.tools.dataset evaluate ../tests/fixtures/football/dataset.json --predictions predictions
 ```
+
+Trên máy này, `scripts/predict_clips.py` chạy engine cho mọi video của một bộ trong container không mạng, không đưa nhãn nào cho engine (cách dùng: [bước 16](PILOT-GUIDE.md#16-chạy-engine-và-chấm)). `dataset combine` ghép các file `*.dataset.json` thành một bộ, không ghi đè file nào.
 
 Hai dự đoán cho một mục, thiếu file, thừa file, sai checksum, hoặc khác cỡ ảnh, góc xoay, thời lượng (quá một khoảng khung ở cuối clip) hay loại nguồn đều là lỗi, mã thoát 2, kèm lý do trên stderr. Báo cáo cũ ở `--out` bị xóa trước khi chạm vào dữ liệu, nên lần chạy bị từ chối không để lại số của lần trước; `--out` không được là file đầu vào hay nằm trong thư mục dự đoán (`report_path`).
 
@@ -114,10 +118,11 @@ Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Vượt ng�
 
 Báo cáo tách ba phần `synthetic`, `human`, `coach`, không bao giờ gộp. Phần không có gì để chấm là `NOT EVALUATED` kèm lý do, không phải 0. Mục bị loại được liệt kê với lý do ở `excluded`. Mỗi tỷ lệ có tử số và mẫu số; mẫu số bằng 0 thì tỷ lệ là `null`.
 
-- Sai số góc (độ): MAE, trung vị, p95, lớn nhất trên mọi phép đo, và cùng các số đó trên trung bình của từng clip, kèm số clip và số `shot_group`. Dưới 20 nhóm thì có ghi chú: các số chỉ mô tả những clip này.
+- Sai số góc (độ): MAE, trung vị, p90, p95, lớn nhất trên mọi phép đo, và cùng các số đó trên trung bình của từng clip, kèm số clip và số `shot_group`. Dưới 20 nhóm thì có ghi chú: các số chỉ mô tả những clip này.
 - `false_acceptance`: giá trị đưa ra nhưng sai quá mức lớn hơn giữa 10° và độ bất định của nhãn. `false_rejection`: trả `unknown` tại khung có nhãn.
 - Pha: sai số mốc (ms), pha bỏ lỡ, pha không nên có. Pha không nên có chỉ xét khi nhãn đầy đủ hoặc pha có trong `labelled_phase_ids`; còn lại là `not judged`.
 - Chân sút: đúng, sai, `unknown`. Chân do người dùng khai (`given_by_user`), lần chạm bóng và mốc pha do người dùng đánh dấu là dữ liệu vào, không được chấm.
-- Coverage, tỷ lệ đo được và `unknown`; tất cả chia thêm theo điều kiện và theo `split`.
+- Coverage, tỷ lệ đo được và `unknown`; tất cả chia thêm theo điều kiện, `split`, fps (gộp về mức thông dụng trong khoảng 2%) và chiều hình.
+- `subject`: bộ dữ liệu chưa có nhãn nào nói ai là người thực hiện, nên tỷ lệ bám nhầm người luôn là `null` kèm lý do ([ADR-031](../../../docs/DECISIONS.md#adr-031)).
 
 Ngưỡng đạt do HLV đặt trước khi đo; chưa có ngưỡng nào.

@@ -361,3 +361,30 @@ Supersedes:
 **Trigger to revisit.** Có video có nhãn; đổi model hay bộ đổi màu; HLV đặt ngưỡng.
 
 **Supersedes.** Nothing.
+
+## ADR-031
+
+**Proposed · 27/12/2026 · Prompt 15C (P14-22). Related: S003, S004, S010, [ADR-010](#adr-010), [ADR-030](#adr-030). Chờ Owner.**
+
+**Context.** Khi có người khác to hơn trong hình, MediaPipe thường chỉ trả về một người, và đó có thể không phải người sút. Engine hiện chỉ biết "một người" hay "nhiều người", nên vẫn đưa ra số đo của người kia. Trên clip ghép (dữ liệu mô phỏng, từ ba cảnh có giấy phép), Lite bám người khác gần như suốt clip ở 11/56 clip; engine đưa ra số đo ở cả 11. Bản kiểm tra thử nghiệm `arty.subject_check` v0 chỉ chặn được 1: một dãy tư thế liền mạch không cho biết đó là ai ([số liệu](../tests/evidence/SPEC-003/subject/prompt15-subject.md)). Bộ dữ liệu cũng chưa có nhãn nào nói ai là người sút, nên chưa đo được tỷ lệ bám nhầm trên video thật.
+
+**Options.**
+
+1. Giữ như hiện nay và chỉ hướng dẫn cách quay. Rẻ nhất; người dùng không biết khi kết quả là của người khác.
+2. Tự chặn bằng luật trên dãy tư thế (`arty.subject_check`). Bắt được đổi người, nhiều người, người quá nhỏ. Không bắt được trường hợp chính; ngưỡng chưa ai duyệt.
+3. Người dùng chỉ ra người thực hiện: chạm vào người đó, hoặc xác nhận khung bao quanh, ở một khung hình. Engine bám theo và trả `unknown` khi mất dấu. Cần thêm một bước trong giao diện, thêm trường tùy chọn vào hợp đồng, và chạy nhận dạng trên vùng cắt quanh người đó.
+4. Tự chọn người theo bóng hoặc theo chuyển động. Cần model phát hiện bóng và người, thêm giấy phép, dung lượng và số đo riêng; vẫn có thể đoán sai mà không biết.
+
+Không phương án nào dùng nhận dạng khuôn mặt hay xác định danh tính.
+
+**Đề xuất.** (3) cho sản phẩm, kèm phần đã chạy được của (2) để cảnh báo sớm và (1) làm lời nhắc khi quay ([nội dung đề xuất](../tests/evidence/SPEC-003/subject/recording-guidance.md)). Làm theo thứ tự, mỗi bước cần Owner duyệt riêng:
+
+- **a. Nhãn.** Bộ dữ liệu thêm trường tùy chọn cho mỗi clip: vùng của người thực hiện ở vài khung có thời điểm, do người gán đánh dấu, kèm độ bất định. `evaluate` khi đó đo được tỷ lệ bám đúng người, bám nhầm nhưng vẫn nhận, và số lần đổi người.
+- **b. Đo.** Dùng nhãn (a) trên video thật quay xa, có người khác, để biết (2) và (3) giảm được bao nhiêu. Tiêu chí viết trước.
+- **c. Giao diện và hợp đồng.** Chỉ làm khi (b) cho thấy đáng làm. Bước chọn người là thay đổi giao diện, cần SPEC và duyệt UI.
+
+**Consequences.** (a) là thay đổi hợp đồng `arty.evaluation_dataset`: lên phiên bản 3 hoặc thêm trường tùy chọn, các file cũ vẫn đọc được. Người gán nhãn thêm một việc cho mỗi clip. Trước khi có (c), sản phẩm không được nói đã chọn đúng người. Chưa có gì của ADR này được áp dụng.
+
+**Trigger to revisit.** Có video thật được gán nhãn người thực hiện; đổi model tư thế; thêm nhận dạng bóng (S020); mở S004 hoặc S010.
+
+**Supersedes.** Nothing.
