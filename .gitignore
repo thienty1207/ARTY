@@ -52,8 +52,15 @@ tests/fixtures/pose/generated/
 # Third-party sources fetched at a pinned revision (scripts/prepare_libyuv.py), never committed
 /third_party/
 
-# Football annotation drafts and exports with real people (backend/app/tools/annotation)
-/.annotations/
+# Football annotation drafts and exports with real people (backend/app/tools/annotation), wherever a
+# mistyped path puts them. tests/harness/test_private_files.py holds this list.
+.annotations/
+predictions/
 *.annotation.json
 *.comparison.json
-*.disputed.dataset.json
+*.dataset.json
+
+# Videos are never committed: licensed ones are downloaded, private ones stay private
+*.[mM][pP]4
+*.[mM]4[vV]
+*.[mM][oO][vV]

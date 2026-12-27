@@ -943,6 +943,50 @@ def test_items_of_several_files_become_one_dataset(
     assert not new.exists()
 
 
+def test_an_export_that_was_corrected_later_is_not_combined(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The person exported again, so version 1 is not what they say any more."""
+    parts = [tmp_path / f"clip-a.annotator-a.v{n}.dataset.json" for n in (1, 2, 10)]
+    for path in parts:
+        path.write_text(_dataset(_video()).model_dump_json(), encoding="utf-8")
+    out = tmp_path / "pilot.json"
+    for old in parts[:2]:
+        said = _refusal_of(capsys, ["combine", str(old), "--out", str(out)])
+        assert "newer_export_exists" in said and "v10" in said
+    # Another person's, another clip's, and the copy a comparison wrote do not count.
+    for name in (
+        "clip-a.annotator-b.v11",
+        "clip-b.annotator-a.v11",
+        "clip-a.annotator-a.v11.disputed",
+    ):
+        (tmp_path / f"{name}.dataset.json").write_text("{}", encoding="utf-8")
+    assert main(["combine", str(parts[2]), "--out", str(out)]) == 0
+
+
+@pytest.mark.parametrize("command", ["combine", "evaluate"])
+def test_labels_of_private_clips_stay_out_of_a_checkout(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], command: str
+) -> None:
+    (tmp_path / ".git").mkdir()
+    (tmp_path / "backend").mkdir()
+    (tmp_path / ".annotations").mkdir()
+    private = {"name": "x", "url": "https://example.org/l", "redistribution": "not_allowed"}
+    part = tmp_path / ".annotations" / "one.json"
+    part.write_text(_dataset(_video(license=private)).model_dump_json(), encoding="utf-8")
+    given = [command, str(part)]
+    if command == "evaluate":
+        given += ["--predictions", str(tmp_path / "none")]
+    wrong = tmp_path / "backend" / "pilot.json"
+    assert "belongs in .annotations" in _refusal_of(capsys, [*given, "--out", str(wrong)])
+    assert not wrong.exists()
+    if command == "combine":
+        assert main([*given, "--out", str(tmp_path / ".annotations" / "pilot.json")]) == 0
+        public = tmp_path / "public.json"
+        public.write_text(_dataset(_video()).model_dump_json(), encoding="utf-8")
+        assert main([command, str(public), "--out", str(wrong)]) == 0
+
+
 def test_two_people_s_labels_of_one_clip_are_not_combined(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -19,6 +19,7 @@ only when this run wrote it. ``combine`` replaces nothing: its ``--out`` must be
 import argparse
 import hashlib
 import json
+import re
 import sys
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -41,6 +42,7 @@ from app.tools.annotation.labels import (
 
 SCHEMA = "arty.evaluation_dataset"
 PREDICTIONS_FILE = "predictions.json"
+ANNOTATIONS = ".annotations"  # ignored by Git, wherever it is
 AnnotationStatus = Literal[
     "synthetic", "human", "coach_reviewed", "model_prediction", "unlabeled", "disputed"
 ]
@@ -806,6 +808,30 @@ def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[st
     }
 
 
+EXPORT_NAME = re.compile(r"(.+\.v)([1-9][0-9]*)(\.(?:annotation|dataset)\.json)")
+
+
+def newer_export(path: Path) -> int | None:
+    """The latest version beside ``path``, when that is not ``path``. Whoever exports again has
+    corrected themselves, so an earlier version is not what they say any more."""
+    if (named := EXPORT_NAME.fullmatch(path.name)) is None or not path.parent.is_dir():
+        return None
+    person, version, kind = named.groups()
+    beside = (EXPORT_NAME.fullmatch(other.name) for other in path.parent.iterdir())
+    latest = max((int(n[2]) for n in beside if n and (n[1], n[3]) == (person, kind)), default=0)
+    return latest if latest > int(version) else None
+
+
+def _check_private(dataset: Dataset, out: Path | None) -> None:
+    """Labels of a clip that may not be passed on stay out of a checkout, where one ``git add``
+    would publish them."""
+    if out is None or all(i.license.redistribution != "not_allowed" for i in dataset.items):
+        return
+    folders = out.resolve().parents
+    if any((f / ".git").exists() for f in folders) and all(f.name != ANNOTATIONS for f in folders):
+        raise ValueError(f"report_path: this is about private clips and belongs in {ANNOTATIONS}")
+
+
 def combine(parts: Iterable[Dataset]) -> Dataset:
     """One dataset of several, such as the one-item files the labelling page exports. The rules of
     a dataset hold for the whole: two labels of one clip are refused, agree on one first."""
@@ -845,7 +871,11 @@ def clear_report(out: Path | None, inputs: Iterable[Path], report_keys: set[str]
 def _write_combined(parts: Sequence[Path], out: Path | None) -> int:
     if out is None:
         raise ValueError("combine needs --out")
+    for path in parts:
+        if (latest := newer_export(path)) is not None:
+            raise ValueError(f"newer_export_exists: {path.name} was replaced by v{latest}")
     dataset = combine(load(path) for path in parts)
+    _check_private(dataset, out)
     try:
         with out.open("x", encoding="utf-8", newline="\n") as file:
             file.write(dataset.model_dump_json(indent=2) + "\n")
@@ -874,6 +904,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "evaluate" and args.predictions is None:
             raise ValueError("evaluate needs --predictions")
         dataset = load(args.manifest[0])
+        _check_private(dataset, args.out)
         report = (
             inventory(dataset)
             if args.command == "check"

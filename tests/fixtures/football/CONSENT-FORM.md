@@ -2,6 +2,13 @@
 
 **Bản nháp do agent soạn, chưa được Owner hay người có chuyên môn pháp lý duyệt.** Không dùng khi chưa duyệt. Bản đã ký giữ ngoài repo, không chụp hay chép vào Git.
 
+Owner cần quyết trước khi dùng:
+
+- HLV có được xem video không. Hiện mẫu chỉ nêu hai người đánh dấu.
+- Giữ video tới khi nào, ai là người xóa, và bản sao lưu xử lý ra sao ([các chỗ phải xóa](PILOT-GUIDE.md#khi-có-người-rút-lại-đồng-ý)).
+- Có cho agent AI đọc dữ liệu này không. Mẫu hiện hứa là không gửi ra dịch vụ bên ngoài, nên câu trả lời đang là không.
+- Kết quả tính trên một người có còn được coi là số tổng hợp không.
+
 ---
 
 Tôi đồng ý cho ARTY dùng video quay tôi thực hiện động tác sút bóng.

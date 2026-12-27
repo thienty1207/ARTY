@@ -34,7 +34,7 @@ from app.tools.annotation.labels import (
 from app.tools.annotation.labels import dataset_file as as_dataset
 from app.tools.annotation.reader import NO_EXPORT, check_export, read_file, stated_frames
 from app.tools.annotation.session import encoded, write_whole
-from app.tools.dataset import Dataset
+from app.tools.dataset import Dataset, newer_export
 
 SAME_VIDEO = (
     "fixture_id",
@@ -214,6 +214,8 @@ def main(arguments: list[str] | None = None) -> int:
         # Written this way, NaN is refused too.
         if not (options.max_mark_ms >= 0 and 0 <= options.max_angle_degrees <= 180):
             raise LabelError("invalid_limit")
+        if any(newer_export(path) is not None for path in (options.one, options.two)):
+            raise LabelError("newer_export_exists")
         exports: tuple[Json, Json] = _each(read_file, (options.one, options.two))
         report = compare(*exports, options.max_mark_ms, options.max_angle_degrees)
         names = [f"{e['fixture_id']}.{e['annotator']}.v{e['annotation_version']}" for e in exports]

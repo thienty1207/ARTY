@@ -188,7 +188,7 @@ class _Outputs:
 def run(argv: Sequence[str]) -> int:
     args = _parse(argv)
     if network_reachable() and not args.allow_network:
-        raise InputError("network_open", "disconnect (docker --network none) or --allow-network")
+        raise InputError("network_open", "use scripts/predict_clips.py, which has no network")
     with _cancellable() as cancelled:
         return _run(args, Cancellation(cancelled))
 

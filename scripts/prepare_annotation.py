@@ -2,9 +2,10 @@
 
     uv run --no-project python scripts/prepare_annotation.py lic-single-kick --annotator annotator-a
 
-The clip is a fixture id of tests/fixtures/football/dataset.json, or a video file. Decoding runs in
-the worker image without a network; the page is served on 127.0.0.1 only, to whoever has the printed
-address. Work is kept in .annotations/ (git-ignored). Standard library only on the host.
+The clip is a fixture id of tests/fixtures/football/dataset.json, or a video file. Add --resume to
+go on with a draft. Decoding runs in the worker image without a network; the page is served on
+127.0.0.1 only, to whoever has the printed address. Work is kept in .annotations/ (git-ignored).
+Standard library only on the host.
 """
 
 import argparse
@@ -24,7 +25,12 @@ MANIFEST = ROOT / "tests" / "fixtures" / "football" / "dataset.json"
 VIDEOS = ROOT / "tests" / "fixtures" / "pose" / "generated"
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.tools.annotation.labels import FIXTURE_ID, NOT_LABELLED, LabelError  # noqa: E402
+from app.tools.annotation.labels import (  # noqa: E402
+    FIXTURE_ID,
+    NOT_LABELLED,
+    LabelError,
+    new_draft,
+)
 from app.tools.annotation.server import AnnotationServer  # noqa: E402
 from app.tools.annotation.session import Session, check_clip, encoded, take_clip  # noqa: E402
 
@@ -49,7 +55,13 @@ def registered() -> dict[str, dict[str, Any]]:
 def find(options: argparse.Namespace) -> tuple[Path, str, dict[str, Any] | None]:
     """(video, fixture id, dataset item or None for a clip of the owner's)."""
     items = registered()
+
+    def known_as(name: str) -> None:
+        if options.fixture_id not in (None, name):
+            raise SystemExit(f"This is the registered clip {name}: leave --fixture-id out.")
+
     if options.clip in items:
+        known_as(options.clip)
         item = items[options.clip]
         for path in sorted(VIDEOS.glob("*.mp4")):
             if sha256(path) == item["sha256"]:
@@ -60,6 +72,7 @@ def find(options: argparse.Namespace) -> tuple[Path, str, dict[str, Any] | None]
         raise SystemExit(f"Neither a video fixture nor a file. Fixtures: {', '.join(items)}")
     known = {item["sha256"]: name for name, item in items.items()}
     if name := known.get(sha256(video)):
+        known_as(name)
         return video, name, items[name]
     if not options.i_have_rights:
         raise SystemExit(
@@ -141,19 +154,19 @@ def run_offline(image: str, mounts: list[str], arguments: list[str], failed: str
         raise SystemExit(f"{failed}: {said}")
 
 
-def hand_over(work: Path, video: Path) -> list[str]:
+def hand_over(work: Path, video: Path, out: Path) -> list[str]:
     """Docker may not see drive D:, so the clip and the code go through ``work``. The mounts; the
-    container may write to ``work / "out"`` only."""
+    container may write to ``out`` only, which is made here."""
     shutil.copyfile(video, work / "clip.mp4")
     ignored = shutil.ignore_patterns("__pycache__")
     if not (work / "code").exists():
         shutil.copytree(ROOT / "backend" / "app", work / "code" / "app", ignore=ignored)
-        (work / "out").mkdir()
-        (work / "out").chmod(0o777)  # the container's account may be another; the parent is private
+    out.mkdir()
+    out.chmod(0o777)  # the container's account may be another; the parent is private
     return [
         f"{work / 'clip.mp4'}:/in/clip.mp4:ro",
         f"{work / 'code'}:/code:ro",
-        f"{work / 'out'}:/out",
+        f"{out}:/out",
     ]
 
 
@@ -162,7 +175,7 @@ def decode(video: Path, fixture_id: str, image: str, out: Path) -> None:
     is what the container leaves behind: ``take_clip`` checks it."""
     with tempfile.TemporaryDirectory(prefix="arty-annotate-") as folder:
         work = Path(folder)
-        mounts = hand_over(work, video)
+        mounts = hand_over(work, video, work / "out")
         prepare = ["-m", "app.tools.annotation.prepare", "/in/clip.mp4", "/out/clip"]
         run_offline(
             image, mounts, [*prepare, "--fixture-id", fixture_id], "The clip was not prepared"
@@ -206,10 +219,23 @@ def prepared(options: argparse.Namespace) -> Path:
     return clip
 
 
+def opened(clip: Path, options: argparse.Namespace) -> Session:
+    """The person's own draft. Going on with one is said aloud: a second person who keeps the
+    first one's name in the command would see their labels and change them."""
+    session = Session(clip, options.annotator)
+    if not options.resume and session.draft != new_draft(session.clip, options.annotator):
+        raise SystemExit(
+            f"{options.annotator} already has a draft of this clip. If it is yours, add --resume. "
+            "If not, use your own --annotator."
+        )
+    return session
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Label one clip by hand on a local page")
     parser.add_argument("clip", help="a video fixture id, or a video file")
     parser.add_argument("--annotator", required=True, help="a role such as annotator-a, not a name")
+    parser.add_argument("--resume", action="store_true", help="go on with this person's draft")
     parser.add_argument("--image", default="arty-p3-dev:local", help="has av, cv2 and numpy")
     parser.add_argument(
         "--work-dir", type=Path, default=ROOT / ".annotations", help="ignored by Git"
@@ -223,11 +249,11 @@ def main() -> int:
     options = parser.parse_args()
     try:
         clip = prepared(options)
-        session = Session(clip, options.annotator)
+        if options.prepare_only:
+            return 0
+        session = opened(clip, options)
     except LabelError as error:
         raise SystemExit(f"Refused: {error.code}") from error
-    if options.prepare_only:
-        return 0
     with AnnotationServer(session, options.port) as server:
         print("Open this address on this machine. It works until Ctrl+C:", flush=True)
         print(server.url, flush=True)

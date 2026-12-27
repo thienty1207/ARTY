@@ -121,6 +121,8 @@ def _options(folder: Path, target: str, **changes: Any) -> argparse.Namespace:
         "fixture_id": None,
         "sport": None,
         "skill": "none",
+        "annotator": "annotator-a",
+        "resume": False,
     }
     return argparse.Namespace(**(given | changes))
 
@@ -422,3 +424,35 @@ def test_labels_may_be_kept_in_the_ignored_folder_or_outside(
     ignored = script.ROOT / ".annotations"
     for folder in (ignored, ignored / "round-2", tmp_path):
         assert script.work_folder(folder) == folder.resolve()
+
+
+def test_another_person_s_draft_is_not_opened_by_mistake(
+    script: ModuleType, tmp_path: Path
+) -> None:
+    """Annotator B who types annotator-a would see and change A's labels."""
+    folder = _prepare(script, tmp_path, Docker(_honest))
+    options = _options(tmp_path / "work", "x")
+    assert script.opened(folder, options).draft == Session(folder, "annotator-a").draft
+    script.opened(folder, options)  # nothing was labelled yet
+    Session(folder, "annotator-a").edit(ONE_KICK[0])
+    with pytest.raises(SystemExit, match=r"annotator-a .*--resume"):
+        script.opened(folder, options)
+    options.resume = True
+    assert script.opened(folder, options).draft["action"] == "one_kick"
+    options.annotator, options.resume = "annotator-b", False
+    assert script.opened(folder, options).draft["action"] != "one_kick"
+
+
+def test_a_registered_clip_keeps_its_own_id_and_says_so(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    video = tmp_path / "copy.mp4"
+    video.write_bytes(CONTENT)
+    known = {"lic-x": {"fixture_id": "lic-x", "sha256": hashlib.sha256(CONTENT).hexdigest()}}
+    monkeypatch.setattr(script, "registered", lambda: known)
+    monkeypatch.setattr(script, "VIDEOS", tmp_path)
+    for target in (str(video), "lic-x"):
+        with pytest.raises(SystemExit, match="lic-x"):
+            script.find(_options(tmp_path, target, **OWN))
+        assert script.find(_options(tmp_path, target))[1] == "lic-x"
+        assert script.find(_options(tmp_path, target, fixture_id="lic-x"))[1] == "lic-x"

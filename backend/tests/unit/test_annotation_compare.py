@@ -204,6 +204,21 @@ def test_a_fixture_id_never_becomes_a_path(tmp_path: Path, fixture_id: Any) -> N
     assert {path.name for path in tmp_path.iterdir()} == {"a.json", "b.json"}
 
 
+def test_an_export_that_was_corrected_later_is_not_compared(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    files: dict[str, Path] = {}
+    for person in ("annotator-a", "annotator-b"):
+        files[person] = tmp_path / f"clip.{person}.v1.annotation.json"
+        files[person].write_text(json.dumps(_export(person, *ONE_KICK)), encoding="utf-8")
+    (tmp_path / "clip.annotator-b.v2.annotation.json").write_text("{}", encoding="utf-8")
+    limits = ["--max-mark-ms", "0", "--max-angle-degrees", "1", "--out", str(tmp_path / "out")]
+    for order in (files.values(), reversed(files.values())):
+        assert main([*map(str, order), *limits]) == 2
+        assert capsys.readouterr().err.strip() == "newer_export_exists"
+    assert not (tmp_path / "out").exists()
+
+
 @pytest.mark.parametrize("version", ["1/../../x", "1", 0, -1, 1.0, True, None])
 def test_a_version_is_a_whole_number_from_one(tmp_path: Path, version: Any) -> None:
     a, b = (_export(name, *ONE_KICK) for name in ("annotator-a", "annotator-b"))

@@ -84,6 +84,7 @@ Yêu cầu: Git, [uv](https://docs.astral.sh/uv/) (đã dùng 0.13.15, tự tả
 | SPEC-003: tải libyuv đúng revision vào `third_party/` (chỉ spike Android cần) | `uv run --no-project python scripts/prepare_libyuv.py` |
 | SPEC-003: inference thật trong image worker, không mạng | `docker build -t arty-ci-worker:local --target worker backend`, rồi `uv run --no-project python scripts/smoke_pose_inference.py arty-ci-worker:local` |
 | SPEC-003: bộ dữ liệu đánh giá, khoảng trống còn thiếu (trong `backend/`) | `uv run python -m app.tools.dataset check ../tests/fixtures/football/dataset.json` ([mô tả](tests/fixtures/football/README.md)) |
+| SPEC-003: gán nhãn và chấm 3–5 cú sút đầu tiên | [hướng dẫn 17 bước](tests/fixtures/football/PILOT-GUIDE.md) |
 | SPEC-003: đo engine chuyển động Dart (trong `frontend/`) | `dart run tool/motion_benchmark.dart` (JIT) hoặc `dart compile exe tool/motion_benchmark.dart -o <file>` (AOT) |
 
 Pipeline pose chạy trên file local bằng `python -m app.tools.pose_spike` trong image có extra `worker`, với `docker run --network none`; lệnh mẫu và spike Android nằm trong [báo cáo S003](tests/evidence/SPEC-003/README.md), [báo cáo Prompt 12](tests/evidence/SPEC-003/prompt12-report.md) và [báo cáo Prompt 13](tests/evidence/SPEC-003/prompt13-report.md) (libyuv, đo hiệu năng, độ tin cậy). Đây là spike theo ADR-010 (Owner chọn phương án C, điều kiện phát hành còn mở), app chưa gọi pipeline nào; engine chuyển động Dart ([ADR-029](docs/DECISIONS.md#adr-029)) chưa nối vào app.

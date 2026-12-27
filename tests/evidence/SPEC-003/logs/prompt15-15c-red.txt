@@ -1,0 +1,15 @@
+FAILED tests/unit/test_dataset.py::test_an_export_that_was_corrected_later_is_not_combined
+FAILED tests/unit/test_dataset.py::test_labels_of_private_clips_stay_out_of_a_checkout[combine]
+FAILED tests/unit/test_dataset.py::test_labels_of_private_clips_stay_out_of_a_checkout[evaluate]
+FAILED tests/unit/test_annotation_compare.py::test_an_export_that_was_corrected_later_is_not_compared
+FAILED tests/unit/test_annotation_prepare.py::test_another_person_s_draft_is_not_opened_by_mistake
+FAILED tests/unit/test_annotation_prepare.py::test_a_registered_clip_keeps_its_own_id_and_says_so
+FAILED tests/unit/test_predict_clips.py::test_every_video_of_the_dataset_gets_one_answer
+FAILED tests/unit/test_predict_clips.py::test_one_clip_cannot_touch_the_answer_of_another
+FAILED tests/unit/test_predict_clips.py::test_a_list_that_speaks_of_something_else_is_refused[change0]
+FAILED tests/unit/test_predict_clips.py::test_a_list_that_speaks_of_something_else_is_refused[change1]
+FAILED tests/unit/test_predict_clips.py::test_a_list_that_speaks_of_something_else_is_refused[change2]
+FAILED tests/unit/test_predict_clips.py::test_a_list_that_speaks_of_something_else_is_refused[change3]
+FAILED tests/unit/test_predict_clips.py::test_a_checksum_that_is_none_is_refused[checksum0]
+FAILED tests/unit/test_predict_clips.py::test_a_folder_that_cannot_be_made_stops_before_the_engine
+14 failed, 364 passed, 9 skipped in 21.51s

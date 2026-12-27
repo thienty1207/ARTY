@@ -54,14 +54,15 @@ Thư mục dự đoán chỉ chứa `predictions.json` (`arty.prediction_set` v1
 }
 ```
 
-`pose_spike` tự ghi mục này (chạy trong `backend/`, cần extra `worker` và ngắt mạng); `--timings` và `--overlay` phải trỏ ra ngoài thư mục dự đoán:
+`scripts/predict_clips.py` tạo cả thư mục này: chạy engine cho mọi video của một bộ trong container không mạng, không đưa nhãn nào cho engine. Không chạy `pose_spike` thẳng trên máy: thư viện MediaPipe có phần gửi thống kê sử dụng, nên nó từ chối chạy khi có mạng. Ở thư mục gốc, với các clip có giấy phép:
 
 ```bash
-uv run python -m app.tools.pose_spike --single real_punt.mp4 --i-have-rights --variant full --models <thư mục model> --out predictions/lic-punt.json --prediction single=lic-punt
-uv run python -m app.tools.dataset evaluate ../tests/fixtures/football/dataset.json --predictions predictions
+uv run --no-project python scripts/predict_clips.py tests/fixtures/football/dataset.json --out .annotations/licensed --i-have-rights
+cd backend
+uv run python -m app.tools.dataset evaluate ../tests/fixtures/football/dataset.json --predictions ../.annotations/licensed
 ```
 
-Trên máy này, `scripts/predict_clips.py` chạy engine cho mọi video của một bộ trong container không mạng, không đưa nhãn nào cho engine (cách dùng: [bước 16](PILOT-GUIDE.md#16-chạy-engine-và-chấm)). `dataset combine` ghép các file `*.dataset.json` thành một bộ, không ghi đè file nào.
+`dataset combine` ghép các file `*.dataset.json` thành một bộ, không ghi đè file nào, và từ chối bản xuất đã có bản mới hơn. Bộ có clip riêng (`redistribution: not_allowed`) chỉ được ghi vào `.annotations/` hoặc ra ngoài repo.
 
 Hai dự đoán cho một mục, thiếu file, thừa file, sai checksum, hoặc khác cỡ ảnh, góc xoay, thời lượng (quá một khoảng khung ở cuối clip) hay loại nguồn đều là lỗi, mã thoát 2, kèm lý do trên stderr. Báo cáo cũ ở `--out` bị xóa trước khi chạm vào dữ liệu, nên lần chạy bị từ chối không để lại số của lần trước; `--out` không được là file đầu vào hay nằm trong thư mục dự đoán (`report_path`).
 
@@ -73,7 +74,7 @@ Nhãn góc thuộc về một khung: chỉ khớp với khung đã phân tích c
 
 ## Nguồn được phép
 
-- Video tự quay có đồng ý bằng văn bản của người trong hình (người lớn; trẻ em cần người giám hộ), ghi rõ được dùng để đánh giá và có được công bố không.
+- Video tự quay có đồng ý bằng văn bản của người trong hình (chỉ người lớn: công cụ gán nhãn không dùng cho video có trẻ em), ghi rõ được dùng để đánh giá và có được công bố không.
 - Video có giấy phép mở hoặc phạm vi công cộng, ghi tác giả, giấy phép, URL trang và SHA-256.
 - Không YouTube, TikTok, mạng xã hội hay video người nổi tiếng (validator từ chối các máy chủ này).
 - Bộ dữ liệu học thuật chỉ khi giấy phép cho phép đúng mục đích này; ứng viên cần Owner kiểm giấy phép trước khi tải: CMU Motion Capture Database (có động tác đá bóng, dữ liệu 3D), chưa đưa vào repo.
@@ -102,7 +103,7 @@ Mở địa chỉ được in ra, `Ctrl+C` để dừng. Clip riêng: thay `lic-
 - Video được đọc trong container không mạng, không quyền root, chỉ ghi được vào thư mục kết quả và bị xóa khi xong hoặc quá 10 phút. Clip bị từ chối khi quá 1.200 khung, một ảnh quá 16 MB hoặc tổng ảnh quá 1 GB.
 - Mốc thời gian là PTS của khung đang xem, không tính từ fps. Độ bất định tối thiểu một khoảng khung.
 - Điểm khớp lưu theo pixel của ảnh đã xoay đứng. Góc gối, hông, khuỷu và nghiêng thân tính từ các điểm đó, cùng định nghĩa với engine, là góc 2D trong mặt phẳng ảnh. Thiếu điểm, điểm bị che hay hai điểm trùng nhau: không có góc, kèm lý do.
-- Trang không hiện kết quả của model hay nhãn của người khác. Người B chạy lệnh trên với `--annotator annotator-b` và không xem file của người A.
+- Trang không hiện kết quả của model hay nhãn của người khác. Người B chạy lệnh trên với `--annotator annotator-b` và không xem file của người A. Mở lại một bản nháp đã có nhãn cần `--resume`.
 - Mốc chạm bóng nằm hẳn sau lúc vung chân: sửa mốc, hoặc ghi lý do ở Ghi chú thì mới xuất được. Nhãn giữ nguyên như đã nhập và `limits` có thêm một câu nói rõ điều này. Quy tắc chỉ dùng độ bất định của người gán, chưa được HLV duyệt.
 - "Kiểm tra và xuất nhãn" liệt kê mọi lỗi trước khi ghi. Mỗi lần xuất với nhãn đã đổi là một phiên bản mới, không ghi đè. `*.annotation.json` là đủ mọi thứ đã gán (kể cả điểm gốc, đoạn bị che, gập gối sâu nhất); `*.dataset.json` là phần mà `app.tools.dataset` đọc được.
 
@@ -112,7 +113,7 @@ So hai người, chạy trong `backend/`:
 uv run python -m app.tools.annotation.compare A.annotation.json B.annotation.json --max-mark-ms 80 --max-angle-degrees 10 --out ../.annotations/compare
 ```
 
-Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Vượt ngưỡng thì cả hai bản được ghi lại với `disputed` và mã thoát là 1. Hai ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt. Giữ `--out` trong `.annotations/`: file ra là nhãn trên người thật, không commit. Lệnh không trộn nhãn và không ghi `coach_reviewed`.
+Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Vượt ngưỡng thì cả hai bản được ghi lại với `disputed` và mã thoát là 1. Bản đã có bản xuất mới hơn bên cạnh bị từ chối (`newer_export_exists`). Hai ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt. Giữ `--out` trong `.annotations/`: file ra là nhãn trên người thật, không commit. Lệnh không trộn nhãn và không ghi `coach_reviewed`.
 
 ## Chỉ số
 

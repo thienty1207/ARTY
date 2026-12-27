@@ -12,6 +12,7 @@ from types import ModuleType
 from typing import Any
 
 import pytest
+from app.tools.dataset import PredictionSet
 
 from tests.support.annotation import clip, item
 
@@ -43,6 +44,7 @@ class Docker:
         self.wrote, self.code = wrote or _engine, code
         self.calls: list[list[str]] = []
         self.seen: list[str] = []
+        self.found: list[list[str]] = []
 
     def __call__(self, command: list[str], **_options: Any) -> subprocess.CompletedProcess[str]:
         self.calls.append(command)
@@ -52,19 +54,28 @@ class Docker:
                 for part, flag in zip(command[1:], command, strict=False)
                 if flag == "-v"
             )
-            work = Path(mounts["/out"]).parent
+            work = Path(mounts["/code"]).parent
             self.seen += [
                 p.read_text("utf-8", "replace") for p in work.rglob("*.json") if p.is_file()
             ]
-            self.wrote(Path(mounts["/out"]), command[-1].split("=", 1)[1])
+            out = Path(mounts["/out"])
+            self.found.append(sorted(p.name for p in out.iterdir()))
+            self.wrote(out, command[-1].split("=", 1)[1])
         return subprocess.CompletedProcess(command, self.code, "", "it broke")
 
 
-def _engine(out: Path, fixture_id: str) -> None:
-    (out / f"{fixture_id}.json").write_text(json.dumps({"of": fixture_id}), encoding="utf-8")
-    known = out / "predictions.json"
-    listed = json.loads(known.read_bytes())["entries"] if known.exists() else []
-    known.write_text(json.dumps({"entries": [*listed, fixture_id]}), encoding="utf-8")
+def _engine(out: Path, fixture_id: str, /, **changes: Any) -> None:
+    answer = json.dumps({"of": fixture_id}).encode()
+    (out / f"{fixture_id}.json").write_bytes(answer)
+    entry = {
+        "fixture_id": fixture_id,
+        "input_sha256": hashlib.sha256(CONTENT[fixture_id]).hexdigest(),
+        "result_file": f"{fixture_id}.json",
+        "result_sha256": hashlib.sha256(answer).hexdigest(),
+        "clip_id": "single",
+    } | changes
+    listed = {"schema_name": "arty.prediction_set", "schema_version": 1, "entries": [entry]}
+    (out / "predictions.json").write_text(json.dumps(listed), encoding="utf-8")
 
 
 def _run(
@@ -98,7 +109,55 @@ def test_every_video_of_the_dataset_gets_one_answer(script: ModuleType, tmp_path
     assert _run(script, tmp_path, docker) == 0
     out = tmp_path / "predictions"
     assert sorted(p.name for p in out.iterdir()) == ["own-1.json", "own-2.json", "predictions.json"]
-    assert json.loads((out / "predictions.json").read_bytes())["entries"] == ["own-1", "own-2"]
+    listed = PredictionSet.model_validate_json((out / "predictions.json").read_bytes())
+    assert [e.fixture_id for e in listed.entries] == ["own-1", "own-2"]
+
+
+def test_one_clip_cannot_touch_the_answer_of_another(script: ModuleType, tmp_path: Path) -> None:
+    docker = Docker()
+    _run(script, tmp_path, docker)
+    assert docker.found == [[], []]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"fixture_id": "own-2"},
+        {"input_sha256": "ab" * 32},
+        {"result_sha256": "ab" * 32},
+        {"result_file": "own-2.json"},
+    ],
+)
+def test_a_list_that_speaks_of_something_else_is_refused(
+    script: ModuleType, tmp_path: Path, change: dict[str, str]
+) -> None:
+    docker = Docker(lambda out, name: _engine(out, name, **change))
+    with pytest.raises(SystemExit, match="own-1"):
+        _run(script, tmp_path, docker)
+    assert not (tmp_path / "predictions").exists()
+
+
+@pytest.mark.parametrize("checksum", [[1], None, 5, "AB", "../x"])
+def test_a_checksum_that_is_none_is_refused(
+    script: ModuleType, tmp_path: Path, checksum: Any
+) -> None:
+    manifest = tmp_path / "m.json"
+    items = [{"fixture_id": "own-1", "media": "video", "sha256": checksum}]
+    manifest.write_text(json.dumps({"items": items}), encoding="utf-8")
+    with pytest.raises(SystemExit) as stopped:
+        script.main([str(manifest), "--out", str(tmp_path / "p"), "--i-have-rights"])
+    assert isinstance(stopped.value.code, str)
+
+
+def test_a_folder_that_cannot_be_made_stops_before_the_engine(
+    script: ModuleType, tmp_path: Path
+) -> None:
+    (tmp_path / "a-file").write_text("x")
+    docker = Docker()
+    with pytest.raises(SystemExit) as stopped:
+        _run(script, tmp_path, docker, "--out", str(tmp_path / "a-file" / "p"))
+    assert isinstance(stopped.value.code, str)
+    assert not docker.calls
 
 
 def test_the_engine_never_sees_a_label(script: ModuleType, tmp_path: Path) -> None:

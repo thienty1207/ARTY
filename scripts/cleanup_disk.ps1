@@ -8,7 +8,9 @@
       Never removes named volumes (arty_db-data, arty_redis-data), never runs `down -v` or `system prune --volumes`.
     - Android emulator snapshots (only when no emulator is running).
     - Gradle's per-version cache folders (only when no Gradle daemon is running).
-    - %TEMP% items whose NAME marks them as created by Flutter tooling (`flutter_tools.*`) or by ARTY (`arty_*`).
+    - %TEMP% items whose NAME marks them as created by Flutter tooling (`flutter_tools.*`) or by ARTY (`arty_*`),
+      and what a stopped labelling or prediction run left behind (`arty-annotate-*`, `arty-predict-*`: a copy of
+      the video) once it is a day old, so that a run in progress keeps its files.
       Age or "being in Temp" is never a reason to delete anything: every other item is only counted and listed.
     - With -PackageCaches: npm and uv caches.
     - With -ProjectBuild: frontend/build, only if git ignores it and no Flutter/Dart process of this project is running.
@@ -152,7 +154,9 @@ elseif (-not $gradleBusy) { foreach ($d in $verDirs) { Remove-Safe $d.FullName @
 # ---- Temp: only items whose name proves a tool or ARTY made them ---------------------------------
 Say '--- Temp'
 $items = @(Get-ChildItem -LiteralPath $temp -Force -ErrorAction SilentlyContinue)
-$ours = @($items | Where-Object { $_.Name -match '^(flutter_tools\.[A-Za-z0-9]+|arty_[\w.\-]+)$' })
+$ours = @($items | Where-Object {
+    $_.Name -match '^(flutter_tools\.[A-Za-z0-9]+|arty_[\w.\-]+)$' -or
+    ($_.Name -match '^arty-(annotate|predict)-\w+$' -and $_.LastWriteTime -lt (Get-Date).AddDays(-1)) })
 Say ("{0} items in Temp ({1:N2} GB); {2} are Flutter/ARTY leftovers by name; the rest is not touched" -f $items.Count, (SizeGB $temp), $ours.Count)
 foreach ($o in $ours) { Remove-Safe $o.FullName @($temp) -Recurse }
 

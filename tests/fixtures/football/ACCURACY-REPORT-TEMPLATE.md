@@ -14,19 +14,20 @@ Chép file này vào `.annotations/` rồi điền; bản đã điền chỉ và
 
 | | Số | Lấy từ |
 |---|---|---|
-| Video | | `check`: `videos` |
+| Video | | `check`: `licensed_or_owned_video` |
 | Cú sút khác nhau | | `check`: `video_shot_groups` |
 | Có quyền sử dụng (đã ký) | | bảng ngoài repo |
 | Do người gán nhãn | | `check`: `video_labelled_by_people` |
-| HLV đã duyệt | | `check`: `by_status` → `coach_reviewed` |
+| HLV đã duyệt | | `check`: `video_coach_reviewed` |
 | Không thống nhất | | `check`: `by_status` → `disputed` |
 
 ## Hai người gán nhãn lệch nhau
 
-| | Trung vị | Lớn nhất |
-|---|---|---|
-| Mốc thời gian (ms) | | |
-| Góc (độ) | | |
+Ghi lại từng cặp đã so, để biết đúng bản nào đã vào bộ dữ liệu. Độ lệch là số lớn nhất ở `difference` trong `*.comparison.json`.
+
+| Clip | Bản của A, bản của B | Kết quả | Mốc lệch nhất (ms) | Góc lệch nhất (độ) |
+|---|---|---|---|---|
+| | v…, v… | | | |
 
 ## Engine so với nhãn
 
