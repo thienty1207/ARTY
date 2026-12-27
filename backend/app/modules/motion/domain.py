@@ -6,35 +6,108 @@ forces, speeds or distances, and nothing here is a score or a judgement of techn
 As in ``pose/domain.py``, a document that contradicts itself is refused with a code; the texts name
 the place and never quote the input. What the engine can never write is refused, but the thresholds
 of the engine are not repeated here.
+
+What a metric is made of and which methods exist is defined here, once and without NumPy: the engine
+(metrics.py, geometry.py, phases.py) takes it from here, and a reader of documents needs no engine.
 """
 
-from collections.abc import Hashable, Iterable
+import math
+from collections.abc import Callable, Hashable, Iterable, Sequence
 from typing import Literal, Self, get_args
 
 from pydantic import model_validator
 
-from app.modules.pose.domain import Contract, Float, Int
+from app.modules.pose.domain import Contract, Float, Int, PoseSequence
+from app.modules.pose.landmarks import INDEX
 
 Side = Literal["left", "right"]
 PhaseId = Literal["approach", "preparation", "swing", "follow_through"]
 PHASE_ORDER: tuple[PhaseId, ...] = get_args(PhaseId)
-# metric id -> (method, lowest value, highest value) in degrees, without NumPy: the engine
-# (metrics.py, geometry.py) needs it, a reader of documents does not. A test keeps them equal.
+ANGLE_METHOD = "angle_2d_display_pixels"
+LEAN_METHOD = "trunk_lean_image_plane"
+TRUNK_LEAN = "trunk_lean_image_plane"
+# metric id -> (method, lowest value, highest value) in degrees
 METRICS: dict[str, tuple[str, float, float]] = {
-    f"{side}_{joint}_angle": ("angle_2d_display_pixels", 0.0, 180.0)
+    f"{side}_{joint}_angle": (ANGLE_METHOD, 0.0, 180.0)
     for side in ("left", "right")
     for joint in ("knee", "hip", "elbow")
-} | {"trunk_lean_image_plane": ("trunk_lean_image_plane", -180.0, 180.0)}
+} | {TRUNK_LEAN: (LEAN_METHOD, -180.0, 180.0)}
+# metric id -> the landmarks it is made of, in the order its method takes them
+METRIC_LANDMARKS: dict[str, tuple[str, ...]] = {
+    f"{side}_{joint}_angle": (f"{side}_{a}", f"{side}_{vertex}", f"{side}_{c}")
+    for side in ("left", "right")
+    for joint, a, vertex, c in (
+        ("knee", "hip", "knee", "ankle"),
+        ("hip", "shoulder", "hip", "knee"),
+        ("elbow", "shoulder", "elbow", "wrist"),
+    )
+} | {TRUNK_LEAN: ("left_shoulder", "right_shoulder", "left_hip", "right_hip")}
+
+DEGENERATE_PX = 1e-6
+"""Points this close (display pixels) coincide: no direction."""
+
+Point = tuple[float, float]
+"""x to the right and y down, in display pixels."""
 
 
-def _check_metric(metric_id: str, method: str, values: Iterable[float | None]) -> None:
-    """A metric of the engine, by its method and within its range."""
+def _angle(points: Sequence[Point]) -> float | None:
+    """The angle a-vertex-c in degrees."""
+    (ax, ay), (bx, by), (cx, cy) = points
+    ux, uy, vx, vy = ax - bx, ay - by, cx - bx, cy - by
+    norm = math.sqrt(ux * ux + uy * uy) * math.sqrt(vx * vx + vy * vy)
+    if not norm > DEGENERATE_PX**2:
+        return None
+    return math.degrees(math.acos(max(-1.0, min(1.0, (ux * vx + uy * vy) / norm))))
+
+
+def _lean(points: Sequence[Point]) -> float | None:
+    """Middle of the hips to middle of the shoulders, from the image's upward direction; + leans
+    to the right of the image."""
+    (ax, ay), (bx, by), (cx, cy), (dx, dy) = points
+    x, y = (ax + bx) / 2 - (cx + dx) / 2, (ay + by) / 2 - (cy + dy) / 2
+    return math.degrees(math.atan2(x, -y)) if math.hypot(x, y) > DEGENERATE_PX else None
+
+
+METRIC_METHODS: dict[tuple[str, int], Callable[[Sequence[Point]], float | None]] = {
+    (ANGLE_METHOD, 1): _angle,
+    (LEAN_METHOD, 1): _lean,
+}
+"""(method, version) -> what it measures from the points of ``METRIC_LANDMARKS``, not rounded, or
+None where two of them coincide. The engine has the same definitions over whole clips, and tests
+keep them equal. A version the engine gains is added here; the ones before it stay readable."""
+
+
+def lowest_visibility(pose: PoseSequence, metric_id: str, frames: Iterable[int]) -> float | None:
+    """Of the landmarks of the metric on these frames; None when none of them has one."""
+    return min(
+        (
+            seen
+            for position in frames
+            for name in METRIC_LANDMARKS[metric_id]
+            if (rows := pose.frames[position].landmarks) is not None
+            and (seen := rows[INDEX[name]][3]) is not None
+        ),
+        default=None,
+    )
+
+
+PHASE_METHOD = "kick_leg_speed"
+PHASE_METHODS: frozenset[tuple[str, int]] = frozenset({(PHASE_METHOD, 0)})
+"""(method, version) of the phases. Version 0 is the experimental heuristic of phases.py."""
+
+
+def _check_metric(
+    metric_id: str, method: str, version: int, values: Iterable[float | None]
+) -> None:
+    """A metric of the engine, by a method and version it has had, and within its range."""
     known = METRICS.get(metric_id)
     if known is None:
         raise ValueError("unknown_metric: the engine has no such metric")
     expected, low, high = known
     if method != expected:
         raise ValueError(f"unknown_metric: {metric_id} is not measured by that method")
+    if (method, version) not in METRIC_METHODS:
+        raise ValueError(f"unknown_metric: the method of {metric_id} has no such version")
     if any(value is not None and not low <= value <= high for value in values):
         raise ValueError(f"value_out_of_range: {metric_id}")
 
@@ -72,7 +145,7 @@ class MetricSeries(Contract):
 
     @model_validator(mode="after")
     def _is_a_metric(self) -> Self:
-        _check_metric(self.metric_id, self.method, self.values)
+        _check_metric(self.metric_id, self.method, self.method_version, self.values)
         return self
 
 
@@ -98,7 +171,7 @@ class MetricObservation(Contract):
     @model_validator(mode="after")
     def _says_one_thing(self) -> Self:
         """Measured: a value from usable frames. Unknown: no value and the reason."""
-        _check_metric(self.metric_id, self.method, [self.value])
+        _check_metric(self.metric_id, self.method, self.method_version, [self.value])
         where = f"{self.phase_id or 'clip'}/{self.metric_id}"
         lowest = self.min_visibility
         if lowest is not None and not 0 <= lowest <= 1:
@@ -134,6 +207,10 @@ class PhaseInterval(Contract):
     @model_validator(mode="after")
     def _says_one_thing(self) -> Self:
         """Observed: a time, an event at each end and its frames. Unknown: only the reason."""
+        if (self.method, self.method_version) not in PHASE_METHODS:
+            raise ValueError(
+                f"unknown_metric: {self.phase_id} is not of a method and version of the engine"
+            )
         found = (self.start_pts_ms, self.end_pts_ms, self.start_event, self.end_event)
         if self.status == "observed":
             fits = (

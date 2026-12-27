@@ -21,12 +21,19 @@ One-frame jumps of a knee or ankle are removed first; the PoseSequence keeps the
 from dataclasses import dataclass
 from typing import Any
 
-from app.modules.motion.domain import Coverage, KickingSide, PhaseId, PhaseInterval, Side
+from app.modules.motion.domain import (
+    PHASE_METHOD,
+    Coverage,
+    KickingSide,
+    PhaseId,
+    PhaseInterval,
+    Side,
+)
 from app.modules.motion.geometry import angle_at, midpoint, np
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX
 
-METHOD = "kick_leg_speed"
+METHOD = PHASE_METHOD
 METHOD_VERSION = 0
 PHASES: tuple[PhaseId, ...] = ("approach", "preparation", "swing", "follow_through")
 

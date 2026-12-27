@@ -51,19 +51,21 @@ Schema JSON v1 không đổi. Bộ đọc Python (`pose/domain.py`) và Dart (`p
 | `contact_mark_outside_clip` | mốc ngoài `[0, duration_ms]` của chính clip đó |
 | `motion_clip_mismatch` | trong tài liệu kết quả, `motion` không thuộc `pose` bên cạnh: `motion.clip_id` hoặc `clip_id` của một `observation` hay `phase` khác `pose.clip_id`, hoặc một `series` không có đúng một giá trị cho mỗi frame |
 
-**Phần `motion` của tài liệu kết quả** (P14-02, P14-07; Python đọc, Dart chỉ ghi). Bộ đọc từ chối điều engine không bao giờ viết ra; nó không lặp lại ngưỡng của engine:
+**Phần `motion` của tài liệu kết quả** (P14-02, P14-07, W25, P14-19; Python đọc, Dart chỉ ghi). Bộ đọc từ chối điều engine không bao giờ viết ra; nó không lặp lại ngưỡng của engine.
+
+Bộ đọc tính lại từ các điểm khớp được phép dùng: từng giá trị của `series`, số khung dùng được, `min_visibility` và số khung thấy đủ chân sút trong mỗi pha. Nó **không** tính lại biên của pha, chân sút, ngưỡng hay lý do `unknown` của engine, và không nhận ra tọa độ đã đổi mà góc vẫn như cũ. Đạt kiểm tra này nghĩa là số đo khớp với `pose` trong cùng tài liệu, không có nghĩa là số đo đúng với cơ thể thật.
 
 | Mã | Từ chối khi |
 |---|---|
-| `unknown_metric` | mã chỉ số hoặc phương pháp không phải của engine, hoặc `method_version` của phép đo khác của `series` cùng chỉ số |
+| `unknown_metric` | mã chỉ số hoặc phương pháp không phải của engine, hoặc `method_version` của phép đo khác của `series` cùng chỉ số; phiên bản không có trong danh sách đã biết (`METRIC_METHODS`, `PHASE_METHODS` ở `motion/domain.py`; pha hiện chỉ có `kick_leg_speed` phiên bản 0), kể cả với pha `unknown` |
 | `value_out_of_range` | góc ngoài khoảng của chỉ số (0–180°, riêng `trunk_lean_image_plane` −180–180°) |
-| `coverage_mismatch` | tử số ngoài `[0, mẫu số]`, hoặc tỷ lệ không khớp hai số đếm; mẫu số khác số khung trong phạm vi (cả clip, pha hoặc khung tại mốc); tử số khác số khung có giá trị trong `series`. Riêng clip bị từ chối đo (mọi `series` đều `null`): tử số không vượt số khung có `pose` |
-| `value_mismatch` | `series` có giá trị ở khung không có `pose`; giá trị tại mốc khác giá trị của khung đó; trung vị lệch quá 0,001 so với trung vị tính lại từ `series` (hai bên được làm tròn 3 chữ số) |
+| `coverage_mismatch` | tử số ngoài `[0, mẫu số]`, hoặc tỷ lệ không khớp hai số đếm; mẫu số khác số khung trong phạm vi (cả clip, pha hoặc khung tại mốc); tử số của phép đo khác số khung mà các điểm khớp cần thiết cho ra giá trị, kể cả ở clip bị từ chối đo (riêng tại mốc của clip đó là 0); tử số của pha khác số khung thấy đủ hông, gối và cổ chân của chân sút |
+| `value_mismatch` | giá trị của `series` lệch quá 0,0005 (nửa chữ số cuối, cộng 10⁻⁶ sai số số thực) so với giá trị tính lại từ điểm khớp, có giá trị khi thiếu điểm khớp, hoặc thiếu giá trị khi đủ điểm khớp; mọi `series` đều `null` dù điểm khớp cho ra giá trị mà không khung nào có nhiều người; `min_visibility` khác mức thấp nhất của các điểm khớp đã dùng; giá trị tại mốc khác giá trị của khung đó; trung vị lệch quá 0,001 so với trung vị tính lại từ `series` (hai bên được làm tròn 3 chữ số) |
 | `series_incomplete`, `observations_incomplete` | thiếu `series` của một chỉ số; thiếu, hoặc thừa, phép đo so với danh sách engine luôn viết: cả clip, từng pha `observed` và mốc chạm bóng |
 | `observation_inconsistent` | `measured` mà không có giá trị hay khung dùng được; `unknown` mà có giá trị hoặc thiếu lý do |
 | `observation_duplicate`, `series_duplicate` | một khóa (pha, chỉ số, thống kê) hoặc một chỉ số xuất hiện hai lần |
 | `observation_scope` | thời gian của phép đo không phải của clip (`0` tới `duration_ms`), của pha hoặc của khung gần mốc chạm bóng nhất (bằng nhau thì khung trước); các phép đo tại mốc chỉ khung khác nhau |
-| `phase_inconsistent`, `phases_incomplete`, `phases_overlap` | pha không khớp trạng thái của nó, hoặc biên của pha không phải thời điểm của một khung hay mốc chạm bóng; thiếu, lặp hoặc sai thứ tự; chồng nhau |
+| `phase_inconsistent`, `phases_incomplete`, `phases_overlap` | pha không khớp trạng thái của nó, hoặc biên của pha không phải thời điểm của một khung hay mốc chạm bóng; pha `observed` khi không biết chân sút hoặc khi clip bị từ chối đo; thiếu, lặp hoặc sai thứ tự; chồng nhau |
 | `contact_inconsistent` | `unknown` mà có thời điểm, hoặc `user_marked` mà không có |
 | `side_inconsistent` | chân sút, nguồn và lý do mâu thuẫn nhau |
 

@@ -7,6 +7,7 @@ motions written here, not taken from the engine.
 import copy
 import hashlib
 import json
+import math
 import os
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -16,6 +17,7 @@ import pytest
 from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.motion.domain import METRICS, PHASE_ORDER, ClipMotion
 from app.modules.pose.domain import PoseSequence
+from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
 from app.tools.dataset import (
     Dataset,
     Prediction,
@@ -99,6 +101,29 @@ def _video(name: str = "clip-a", sha: str = A, **changes: Any) -> dict[str, Any]
     return item | changes | {"annotation": note | changes.get("annotation", {})}
 
 
+def _body(knees: Mapping[str, float], lean: float | None) -> list[list[float | None]]:
+    """The 33 rows of a body that shows these angles; the joints they do not need are missing.
+
+    Hips at one point, thighs straight down, shanks and trunk turned by hand-made angles.
+    """
+    rows: list[list[float | None]] = [[None] * 5 for _ in range(LANDMARK_COUNT)]
+
+    def put(name: str, x: float, y: float) -> None:
+        rows[INDEX[name]] = [x / 1280, y / 720, 0.0, 0.9, 0.9]
+
+    for side in ("left", "right"):
+        if side in knees or lean is not None:
+            put(f"{side}_hip", 400, 300)
+        if side in knees:
+            turned = math.radians(knees[side])
+            put(f"{side}_knee", 400, 410)
+            put(f"{side}_ankle", 400 + 100 * math.sin(turned), 410 - 100 * math.cos(turned))
+        if lean is not None:
+            turned = math.radians(lean)
+            put(f"{side}_shoulder", 400 + 150 * math.sin(turned), 300 - 150 * math.cos(turned))
+    return rows
+
+
 def _clip(
     times: list[int] = TIMES,
     series: Mapping[str, list[float | None]] | None = None,
@@ -111,19 +136,36 @@ def _clip(
 ) -> ClipAnalysis:
     """A result written by hand: only the numbers that are given are known.
 
-    A phase starts and ends at a time of ``times``, and so does a mark.
+    A phase starts and ends at a time of ``times``, and so does a mark. The pose shows the knee
+    angles and the lean of ``series``, and a straight kicking leg on the other frames of a phase.
     """
-    pose = clip(kick, pts_ms=times).model_copy(update={"source": source})
     spans = phases or {}
+    known = foot or side or ("right" if spans else None)
+    given = {k: list((series or {}).get(k, [None] * len(times))) for k in METRICS}
+    assert set(series or {}) <= {"left_knee_angle", "right_knee_angle", "trunk_lean_image_plane"}
+    document = clip(kick, pts_ms=times).model_dump(mode="json") | {"source": source}
+    for i, (time, frame) in enumerate(zip(times, document["frames"], strict=True)):
+        if any(start <= time <= end for start, end in spans.values()):
+            kicking = given[f"{known}_knee_angle"]
+            kicking[i] = 180.0 if kicking[i] is None else kicking[i]
+        sides = {s: given[f"{s}_knee_angle"][i] for s in ("left", "right")}
+        knees = {s: angle for s, angle in sides.items() if angle is not None}
+        lean = given["trunk_lean_image_plane"][i]
+        frame.update(landmarks=_body(knees, lean), unusable={})
+        for s in knees if lean is not None else ():  # the thigh points straight down
+            given[f"{s}_hip_angle"][i] = 180.0 - abs(lean or 0.0)
+    pose = PoseSequence.model_validate(document)
 
     def phase(phase_id: str) -> dict[str, Any]:
-        base = {"phase_id": phase_id, "clip_id": pose.clip_id, "method": "m", "method_version": 0}
+        base = {"phase_id": phase_id, "clip_id": pose.clip_id, "method": "kick_leg_speed"}
+        base |= {"method_version": 0}
         if phase_id not in spans:
             empty = dict.fromkeys(
                 ("start_pts_ms", "end_pts_ms", "start_event", "end_event", "coverage")
             )
             return base | empty | {"status": "unknown", "validity": "unknown", "reason": "none"}
         start, end = spans[phase_id]
+        inside = sum(start <= t <= end for t in times)
         return base | {
             "status": "observed",
             "start_pts_ms": start,
@@ -131,12 +173,10 @@ def _clip(
             "start_event": "user_contact_mark" if start == contact else "event",
             "end_event": "user_contact_mark" if end == contact else "event",
             "validity": "experimental_not_coach_validated",
-            "coverage": coverage(1, sum(start <= t <= end for t in times)),
+            "coverage": coverage(inside, inside),
             "reason": None,
         }
 
-    known = foot or side
-    given = {k: list((series or {}).get(k, [None] * len(times))) for k in METRICS}
     scopes = [(None, "median", 0, pose.duration_ms)]
     scopes += [(p, "median", *spans[p]) for p in PHASE_ORDER if p in spans]
     if contact is not None:
@@ -146,7 +186,7 @@ def _clip(
         "kicking_side": {
             "dominant_foot": foot,
             "side": known,
-            "source": "user_dominant_foot" if foot else "motion_inference" if side else None,
+            "source": "user_dominant_foot" if foot else "motion_inference" if known else None,
             "image_side": None,
             "reason": None if known else "not_seen",
         },
@@ -156,7 +196,7 @@ def _clip(
             | {"values": values}
             for k, values in given.items()
         ],
-        "observations": summaries(pose.clip_id, times, given, scopes),
+        "observations": summaries(document, given, scopes),
         "phases": [phase(p) for p in PHASE_ORDER],
     }
     return ClipAnalysis(pose=pose, motion=ClipMotion.model_validate(motion))
@@ -739,7 +779,8 @@ def test_every_legal_kind_together_stays_apart() -> None:
         _video("argued", "c" * 64, annotation={"status": "disputed"}),
         _video("guessed", "d" * 64, annotation=guessed),
     )
-    synthetic = ClipAnalysis(
+    # Nothing measured on a pose that shows everything: no reader takes that, the numbers here do.
+    synthetic = ClipAnalysis.model_construct(
         pose=pose, motion=_clip([round(i * 1000 / 30) for i in range(78)]).motion
     )
     found = {

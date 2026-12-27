@@ -7,12 +7,11 @@ same angle for the same body. A missing point is NaN and stays NaN.
 import importlib
 from typing import Any
 
+from app.modules.motion.domain import DEGENERATE_PX
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import LANDMARK_COUNT
 
 np: Any = importlib.import_module("numpy")
-
-_DEGENERATE = 1e-6  # pixels
 
 
 def pixel_points(sequence: PoseSequence) -> Any:
@@ -33,7 +32,7 @@ def angle_at(a: Any, b: Any, c: Any) -> Any:
     norm = np.linalg.norm(ba, axis=-1) * np.linalg.norm(bc, axis=-1)
     dot = np.sum(ba * bc, axis=-1)
     with np.errstate(invalid="ignore", divide="ignore"):
-        cosine = np.where(norm > _DEGENERATE**2, dot / norm, np.nan)
+        cosine = np.where(norm > DEGENERATE_PX**2, dot / norm, np.nan)
         return np.degrees(np.arccos(np.clip(cosine, -1.0, 1.0)))
 
 
@@ -44,7 +43,7 @@ def lean_from_vertical(bottom: Any, top: Any) -> Any:
     length = np.hypot(dx, dy)
     angle = np.degrees(np.arctan2(dx, -dy))
     with np.errstate(invalid="ignore"):
-        return np.where(length > _DEGENERATE, angle, np.nan)
+        return np.where(length > DEGENERATE_PX, angle, np.nan)
 
 
 def turn(start: float, end: float) -> float:

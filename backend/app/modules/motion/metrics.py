@@ -5,19 +5,23 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.modules.motion.domain import (
+    ANGLE_METHOD,
+    LEAN_METHOD,
+    METRIC_LANDMARKS,
+    METRICS,
+    TRUNK_LEAN,
     Coverage,
     MetricObservation,
     MetricSeries,
     PhaseId,
     PhaseInterval,
+    lowest_visibility,
 )
 from app.modules.motion.geometry import angle_at, lean_from_vertical, midpoint, np
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX
 
 METHOD_VERSION = 1
-ANGLE_METHOD = "angle_2d_display_pixels"
-LEAN_METHOD = "trunk_lean_image_plane"
 MIN_COVERAGE = 0.5
 MARK_TOLERANCE_MS = 50
 
@@ -25,26 +29,15 @@ MARK_TOLERANCE_MS = 50
 @dataclass(frozen=True, slots=True)
 class AngleMetric:
     metric_id: str
-    points: tuple[str, str, str]  # a, vertex, c
+    points: tuple[str, ...]  # a, vertex, c
 
 
 ANGLES: tuple[AngleMetric, ...] = tuple(
-    AngleMetric(f"{side}_{joint}_angle", (f"{side}_{a}", f"{side}_{vertex}", f"{side}_{c}"))
-    for side in ("left", "right")
-    for joint, a, vertex, c in (
-        ("knee", "hip", "knee", "ankle"),
-        ("hip", "shoulder", "hip", "knee"),
-        ("elbow", "shoulder", "elbow", "wrist"),
-    )
+    AngleMetric(metric_id, METRIC_LANDMARKS[metric_id])
+    for metric_id, (method, _, _) in METRICS.items()
+    if method == ANGLE_METHOD
 )
-TRUNK_LEAN = "trunk_lean_image_plane"
-TRUNK_LANDMARKS = ("left_shoulder", "right_shoulder", "left_hip", "right_hip")
-
-
-def landmarks_of(metric_id: str) -> tuple[str, ...]:
-    if metric_id == TRUNK_LEAN:
-        return TRUNK_LANDMARKS
-    return next(metric.points for metric in ANGLES if metric.metric_id == metric_id)
+TRUNK_LANDMARKS = METRIC_LANDMARKS[TRUNK_LEAN]
 
 
 def metric_arrays(points: Any) -> dict[str, Any]:
@@ -77,20 +70,6 @@ def metric_series(arrays: dict[str, Any]) -> list[MetricSeries]:
         )
         for metric_id, values in arrays.items()
     ]
-
-
-def _visibility(sequence: PoseSequence, metric_id: str, frames: list[int]) -> float | None:
-    names = landmarks_of(metric_id)
-    lowest: float | None = None
-    for position in frames:
-        rows = sequence.frames[position].landmarks
-        if rows is None:
-            continue
-        for name in names:
-            value = rows[INDEX[name]][3]
-            if value is not None and (lowest is None or value < lowest):
-                lowest = value
-    return lowest
 
 
 def _observation(
@@ -129,7 +108,7 @@ def _observation(
         start_pts_ms=bounds[0],
         end_pts_ms=bounds[1],
         coverage=Coverage(numerator=len(usable), denominator=total, ratio=ratio),
-        min_visibility=None if refused else _visibility(sequence, metric_id, usable),
+        min_visibility=None if refused else lowest_visibility(sequence, metric_id, usable),
         validity="measured" if value is not None else "unknown",
         uncertainty_reason=reason,
     )
@@ -205,7 +184,7 @@ def _at_mark(
                     denominator=int(nearest is not None),
                     ratio=None if nearest is None else float(value is not None),
                 ),
-                min_visibility=_visibility(
+                min_visibility=lowest_visibility(
                     sequence, metric_id, [] if nearest is None or refused else [nearest]
                 ),
                 validity="measured" if value is not None else "unknown",

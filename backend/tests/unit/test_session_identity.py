@@ -6,6 +6,7 @@ reads its session from the manifest, so wrong or equal ids there stay ``manifest
 """
 
 import json
+import math
 import os
 from pathlib import Path
 from typing import Any
@@ -41,10 +42,9 @@ def _with_personal_id(clip_id: str) -> dict[str, Any]:
 def _summaries(clip: dict[str, Any], phase: str | None, statistic: str, *bounds: int) -> None:
     """Adds what a complete motion states for one more scope."""
     motion = clip["motion"]
-    times = [frame["pts_ms"] for frame in clip["pose"]["frames"]]
     series = {s["metric_id"]: s["values"] for s in motion["series"]}
     scope = (phase, statistic, *bounds)
-    motion["observations"] += summaries(motion["clip_id"], times, series, [scope])
+    motion["observations"] += summaries(clip["pose"], series, [scope])
 
 
 def _with_mark(index: int, pts_ms: int) -> dict[str, Any]:
@@ -346,6 +346,13 @@ CONTRADICTIONS: dict[str, tuple[Any, str]] = {
         _set("kicking_side", {"dominant_foot": None, "side": None, "source": None,
                               "image_side": "left", "reason": "no_kick_motion"}),
         "side_inconsistent"),
+    "a visibility nobody saw": (_set("observations.0.min_visibility", 0.0), "value_mismatch"),
+    "phases by another method": (_set("phases.0.method", "ball_speed"), "unknown_metric"),
+    "a negative version of the phases": (
+        _set("phases.2.method_version", -1), "unknown_metric"),
+    "a negative version of a series": (_set("series.0.method_version", -1), "unknown_metric"),
+    "more frames than show the leg": (_coverage("phases.2", 3, 3, 1.0), "coverage_mismatch"),
+    "fewer frames than show the leg": (_coverage("phases.2", 1, 3, 0.3333), "coverage_mismatch"),
     "count as text": (_set("observations.0.coverage.numerator", "2"), "valid integer"),
     "count as a float": (_set("observations.0.coverage.denominator", 3.0), "valid integer"),
     "count as a truth value": (_set("observations.0.start_pts_ms", False), "valid integer"),
@@ -372,13 +379,43 @@ def test_a_motion_the_engine_cannot_write_is_refused(change: Any, code: str) -> 
     assert "ball_speed" not in message and "177.998" not in message
 
 
+def test_a_value_without_its_landmark_is_refused() -> None:
+    """W25, by a reader without NumPy: the right knee of the first frame is not to be measured."""
+    data = _example()
+    frame = data["clips"][0]["pose"]["frames"][0]
+    frame["landmarks"][26][4] = 0.0
+    frame["unusable"]["low_presence"] = [26]
+    assert "value_mismatch: right_" in _refusal(data)
+
+
+def test_a_value_of_other_coordinates_is_refused() -> None:
+    data = _example()
+    data["clips"][0]["pose"]["frames"][0]["landmarks"][27][0] += 0.001  # the left ankle
+    assert "value_mismatch: left_knee_angle" in _refusal(data)
+
+
 @pytest.mark.parametrize("value", [-180.0, -12.5, 180.0])
 def test_a_trunk_may_lean_either_way(value: float) -> None:
+    """The shoulders are 150 pixels from the hips, in that direction; no other joint is seen."""
     data = _example()
-    motion = data["clips"][0]["motion"]
+    clip = data["clips"][0]
+    angle = math.radians(max(value, -179.9999))  # which is written as -180.0
+    for frame in clip["pose"]["frames"][:2]:
+        rows = frame["landmarks"]
+        for shoulder, hip in ((11, 23), (12, 24)):
+            rows[shoulder][0] = rows[hip][0] + 150 * math.sin(angle) / 1280
+            rows[shoulder][1] = rows[hip][1] - 150 * math.cos(angle) / 720
+        for joint in (13, 14, 25, 26):  # elbows and knees
+            rows[joint][4] = 0.0
+        frame["unusable"]["low_presence"] = [13, 14, 25, 26]
+    motion = clip["motion"]
+    for series in motion["series"]:
+        series["values"] = [None] * 3
     motion["series"][6]["values"] = [value, value, None]
-    motion["observations"][6]["value"] = value
-    PoseMotionResult.model_validate(data)
+    motion["observations"].clear()
+    _summaries(clip, None, "median", 0, 80)
+    result = PoseMotionResult.model_validate(data)
+    assert result.clips[0].motion.observations[6].value == value
 
 
 @pytest.mark.parametrize("ratio", [0.0312, 0.0313])

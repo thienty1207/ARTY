@@ -1,0 +1,125 @@
+Prompt 15, W25 + P14-19 (packet P15B-1): the new tests against the OLD code
+Date: 27/12/2026. Production code: commit 3298343, unchanged. Only the two test files had been edited.
+Folder: backend/
+
+1. With NumPy
+$ uv run --offline --with numpy==2.5.5 pytest -q tests/unit/test_motion_of_pose.py tests/unit/test_session_identity.py
+100 failed, 249 passed in 26.53s
+Every failure is "DID NOT RAISE": the old reader accepted the document.
+
+2. Default environment, without NumPy (as in CI)
+$ uv run --offline pytest -q tests/unit/test_motion_of_pose.py tests/unit/test_session_identity.py
+6 failed, 100 passed, 14 skipped in 0.79s
+The 6 are the failing names of test_session_identity.py in the list below.
+
+Not in this log, because they were written or changed after the run and never ran on commit 3298343:
+- test_motion_of_pose.py::test_a_clip_that_shows_no_joint_well_enough_is_read_refused_or_not (2 cases).
+  Its case [26] failed on the first version of the new reader, which refused a document that the
+  engine had written (value_mismatch: clip/left_knee_angle has another lowest visibility).
+- test_session_identity.py::test_a_trunk_may_lean_either_way: only its synthetic pose changed.
+
+Added by the orchestrator, 27/12/2026: both cases of
+test_a_clip_that_shows_no_joint_well_enough_is_read_refused_or_not were then run on a separate copy
+of commit 3298343 with NumPy: 2 failed ("DID NOT RAISE").
+
+Failing names of run 1:
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_knee-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_knee-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_knee-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_knee-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-left_knee-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-left_knee-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-left_knee-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-left_knee-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_ankle-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_ankle-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_ankle-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_ankle-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_wrist-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_wrist-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_wrist-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_wrist-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_shoulder-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_shoulder-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_shoulder-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[all-right_shoulder-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_knee-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_knee-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_knee-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_knee-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-left_knee-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-left_knee-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-left_knee-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-left_knee-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_ankle-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_ankle-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_ankle-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_ankle-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_wrist-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_wrist-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_wrist-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_wrist-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_shoulder-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_shoulder-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_shoulder-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[some-right_shoulder-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_knee-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_knee-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_knee-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_knee-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-left_knee-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-left_knee-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-left_knee-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-left_knee-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_ankle-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_ankle-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_ankle-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_ankle-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_wrist-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_wrist-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_wrist-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_wrist-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_shoulder-low_presence]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_shoulder-low_visibility]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_shoulder-out_of_frame]
+tests/unit/test_motion_of_pose.py::test_a_value_without_its_landmark_is_refused[at the mark-right_shoulder-non_finite]
+tests/unit/test_motion_of_pose.py::test_a_knee_that_is_never_seen_is_unknown_and_not_the_old_170_degrees
+tests/unit/test_motion_of_pose.py::test_a_missing_landmark_that_nobody_flagged_is_still_missing
+tests/unit/test_motion_of_pose.py::test_a_value_that_the_landmarks_allow_is_not_left_out
+tests/unit/test_motion_of_pose.py::test_a_value_of_other_coordinates_is_refused[left_ankle]
+tests/unit/test_motion_of_pose.py::test_a_value_of_other_coordinates_is_refused[right_ankle]
+tests/unit/test_motion_of_pose.py::test_a_value_of_other_coordinates_is_refused[right_wrist]
+tests/unit/test_motion_of_pose.py::test_a_phase_counts_the_frames_that_show_the_kicking_leg[right]
+tests/unit/test_motion_of_pose.py::test_a_phase_counts_the_frames_that_show_the_kicking_leg[left]
+tests/unit/test_motion_of_pose.py::test_a_phase_is_of_a_leg
+tests/unit/test_motion_of_pose.py::test_the_counts_of_a_refused_clip_are_those_of_its_landmarks
+tests/unit/test_motion_of_pose.py::test_a_refused_clip_has_no_visibility_of_what_it_did_not_use
+tests/unit/test_motion_of_pose.py::test_a_clip_of_one_person_is_not_refused
+tests/unit/test_motion_of_pose.py::test_a_refused_clip_has_no_phase
+tests/unit/test_motion_of_pose.py::test_the_lowest_visibility_is_the_one_of_the_landmarks_used[scope0-0.0]
+tests/unit/test_motion_of_pose.py::test_the_lowest_visibility_is_the_one_of_the_landmarks_used[scope0-0.98]
+tests/unit/test_motion_of_pose.py::test_the_lowest_visibility_is_the_one_of_the_landmarks_used[scope0-1.0]
+tests/unit/test_motion_of_pose.py::test_the_lowest_visibility_is_the_one_of_the_landmarks_used[scope1-0.0]
+tests/unit/test_motion_of_pose.py::test_the_lowest_visibility_is_the_one_of_the_landmarks_used[scope1-0.98]
+tests/unit/test_motion_of_pose.py::test_the_lowest_visibility_is_the_one_of_the_landmarks_used[scope1-1.0]
+tests/unit/test_motion_of_pose.py::test_the_lowest_visibility_is_the_one_of_the_landmarks_used[scope2-0.0]
+tests/unit/test_motion_of_pose.py::test_the_lowest_visibility_is_the_one_of_the_landmarks_used[scope2-0.98]
+tests/unit/test_motion_of_pose.py::test_the_lowest_visibility_is_the_one_of_the_landmarks_used[scope2-1.0]
+tests/unit/test_motion_of_pose.py::test_the_lowest_visibility_is_of_the_frames_with_a_value
+tests/unit/test_motion_of_pose.py::test_a_mark_without_a_value_still_says_how_visible_its_landmarks_are
+tests/unit/test_motion_of_pose.py::test_a_method_the_engine_does_not_have_is_refused[a negative version]
+tests/unit/test_motion_of_pose.py::test_a_method_the_engine_does_not_have_is_refused[a version of phases, not of angles]
+tests/unit/test_motion_of_pose.py::test_a_method_the_engine_does_not_have_is_refused[a version that does not exist yet]
+tests/unit/test_motion_of_pose.py::test_a_method_the_engine_does_not_have_is_refused[a negative version of the lean]
+tests/unit/test_motion_of_pose.py::test_a_method_the_engine_does_not_have_is_refused[another phase method]
+tests/unit/test_motion_of_pose.py::test_a_method_the_engine_does_not_have_is_refused[a phase method without a name]
+tests/unit/test_motion_of_pose.py::test_a_method_the_engine_does_not_have_is_refused[the method of a metric]
+tests/unit/test_motion_of_pose.py::test_a_method_the_engine_does_not_have_is_refused[a negative phase version]
+tests/unit/test_motion_of_pose.py::test_a_method_the_engine_does_not_have_is_refused[a phase version that does not exist yet]
+tests/unit/test_motion_of_pose.py::test_an_unknown_phase_names_a_real_method_too
+tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[a visibility nobody saw]
+tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[phases by another method]
+tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[a negative version of the phases]
+tests/unit/test_session_identity.py::test_a_motion_the_engine_cannot_write_is_refused[fewer frames than show the leg]
+tests/unit/test_session_identity.py::test_a_value_without_its_landmark_is_refused
+tests/unit/test_session_identity.py::test_a_value_of_other_coordinates_is_refused

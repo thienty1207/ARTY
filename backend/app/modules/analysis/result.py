@@ -10,13 +10,24 @@ from typing import Literal, Self
 from pydantic import model_validator
 
 from app.modules.analysis.manifest_input import OPAQUE_ID
-from app.modules.motion.domain import ClipMotion, MetricObservation
+from app.modules.motion.domain import (
+    METRIC_LANDMARKS,
+    METRIC_METHODS,
+    ClipMotion,
+    MetricObservation,
+    MetricSeries,
+    Point,
+    lowest_visibility,
+)
 from app.modules.pose.domain import Contract, PoseSequence, SchemaVersion
+from app.modules.pose.landmarks import INDEX
 
 RESULT_CONTRACT = "arty.pose_motion"
 
 _MEDIAN_ROUNDING = 1e-3 + 1e-9
 """Series and medians are written with 3 decimals; the median is taken before that rounding."""
+_VALUE_ROUNDING = 5e-4 + 1e-6
+"""Half of the last decimal of a series, and the last bits in which two trigonometries differ."""
 
 
 class ClipAnalysis(Contract):
@@ -39,31 +50,32 @@ class ClipAnalysis(Contract):
 
     @model_validator(mode="after")
     def _motion_is_supported_by_this_pose(self) -> Self:
-        """Times, counts and values of the motion are those of the frames beside it (P14-07)."""
+        """Times, counts and values of the motion are those of the landmarks beside it.
+
+        Each value is measured again from the landmarks that may be used (P14-07, W25). Where the
+        phases are and which leg kicks is the engine's reading of the motion: it is not repeated.
+        """
         pose, motion = self.pose, self.motion
         mark = motion.contact.pts_ms
-        posed = [frame.status == "pose" for frame in pose.frames]
+        usable = [frozenset(frame.usable_landmarks()) for frame in pose.frames]
         times = [(i, f.pts_ms) for i, f in enumerate(pose.frames) if f.pts_ms is not None]
-        instants = {time for _, time in times}
-        for phase in motion.phases:
-            start, end = phase.start_pts_ms, phase.end_pts_ms
-            if start is None or end is None or phase.coverage is None:
-                continue
-            if not {start, end} <= instants | {mark}:
-                raise ValueError(f"phase_inconsistent: {phase.phase_id} is not between two frames")
-            inside = [i for i, time in times if start <= time <= end]
-            counts = phase.coverage
-            if counts.denominator != len(inside) or counts.numerator > sum(
-                posed[i] for i in inside
-            ):
-                raise ValueError(f"coverage_mismatch: {phase.phase_id} has other frames")
-
         series = {one.metric_id: one.values for one in motion.series}
-        for metric_id, values in series.items():
-            if any(v is not None and not one for v, one in zip(values, posed, strict=True)):
-                raise ValueError(f"value_mismatch: {metric_id} has a value without a pose")
+        measured = {one.metric_id: _measure(pose, usable, one) for one in motion.series}
         # A clip that cannot be read as one person keeps its counts and has no value at all (W11).
-        withheld = all(v is None for values in series.values() for v in values)
+        empty = all(v is None for values in series.values() for v in values)
+        withheld = empty and any(v is not None for values in measured.values() for v in values)
+        # Where the landmarks give no value either, such a clip shows only by its visibilities.
+        unseen = withheld or (
+            empty
+            and pose.coverage.frames_multiple_people > 0
+            and all(o.min_visibility is None for o in motion.observations)
+        )
+        if not withheld:
+            for metric_id, values in series.items():
+                pairs = zip(values, measured[metric_id], strict=True)
+                if not all(_is_rounded(written, exact) for written, exact in pairs):
+                    raise ValueError(f"value_mismatch: {metric_id} is not what its landmarks give")
+        _check_phases(motion, times, usable)
         nearest = (
             None if mark is None else min(((abs(t - mark), i) for i, t in times), default=None)
         )
@@ -84,22 +96,75 @@ class ClipAnalysis(Contract):
                 scope = list(range(len(pose.frames)))
             else:
                 scope = [i for i, t in times if (start or 0) <= t <= (end or 0)]
-            values = [series[o.metric_id][i] for i in scope]
-            _check_summary(where, o, values, sum(posed[i] for i in scope) if withheld else 0)
+            _check_summary(where, o, [series[o.metric_id][i] for i in scope])
+            used = [i for i in scope if measured[o.metric_id][i] is not None]
+            at_mark = o.statistic == "at_mark"
+            if o.coverage.numerator != (0 if withheld and at_mark else len(used)):
+                raise ValueError(f"coverage_mismatch: {where} counts other frames")
+            # At a mark there is one frame, and its visibility is stated even without a value.
+            seen = [] if unseen else scope if at_mark else used
+            if o.min_visibility != lowest_visibility(pose, o.metric_id, seen):
+                raise ValueError(f"value_mismatch: {where} has another lowest visibility")
+        if withheld:
+            if not pose.coverage.frames_multiple_people:
+                raise ValueError("value_mismatch: the landmarks of one person give values")
+            if any(phase.status == "observed" for phase in motion.phases):
+                raise ValueError("phase_inconsistent: a clip without a value has no phase")
         return self
 
 
-def _check_summary(
-    where: str, o: MetricObservation, values: list[float | None], withheld: int
+def _check_phases(
+    motion: ClipMotion, times: list[tuple[int, int]], usable: list[frozenset[int]]
 ) -> None:
-    """``values`` is the series over the scope; ``withheld`` counts poses whose value is kept back.
+    """An observed phase lies between two frames and counts those that show the kicking leg.
 
-    An unknown summary may still have usable frames: too few of them, or not reliable enough.
+    ``times`` holds the position and time of each frame that has one.
     """
+    instants = {time for _, time in times}
+    side = motion.kicking_side.side
+    for phase in motion.phases:
+        start, end = phase.start_pts_ms, phase.end_pts_ms
+        if start is None or end is None or phase.coverage is None:
+            continue
+        if side is None:
+            raise ValueError(f"phase_inconsistent: {phase.phase_id} is of no leg")
+        if not {start, end} <= instants | {motion.contact.pts_ms}:
+            raise ValueError(f"phase_inconsistent: {phase.phase_id} is not between two frames")
+        leg = {INDEX[f"{side}_{joint}"] for joint in ("hip", "knee", "ankle")}
+        shown = [leg <= usable[i] for i, time in times if start <= time <= end]
+        if (phase.coverage.numerator, phase.coverage.denominator) != (sum(shown), len(shown)):
+            raise ValueError(f"coverage_mismatch: {phase.phase_id} has other frames")
+
+
+def _measure(
+    pose: PoseSequence, usable: list[frozenset[int]], series: MetricSeries
+) -> list[float | None]:
+    """The metric on each frame by the method and version of ``series``, not rounded; None where
+    a landmark it needs may not be used."""
+    method = METRIC_METHODS[series.method, series.method_version]
+    needed = [INDEX[name] for name in METRIC_LANDMARKS[series.metric_id]]
+    values: list[float | None] = []
+    for frame, allowed in zip(pose.frames, usable, strict=True):
+        points: list[Point] = []
+        for landmark in needed:
+            x, y = frame.landmarks[landmark][:2] if frame.landmarks else (None, None)
+            if landmark in allowed and x is not None and y is not None:
+                points.append((x * pose.display_width, y * pose.display_height))
+        values.append(method(points) if len(points) == len(needed) else None)
+    return values
+
+
+def _is_rounded(written: float | None, measured: float | None) -> bool:
+    if written is None or measured is None:
+        return written is measured
+    return abs(written - measured) <= _VALUE_ROUNDING
+
+
+def _check_summary(where: str, o: MetricObservation, values: list[float | None]) -> None:
+    """``values`` is the series over the scope. An unknown summary may still have usable frames:
+    too few of them, or not reliable enough."""
     usable = [value for value in values if value is not None]
-    used = o.coverage.numerator
-    kept_back = o.value is None and used <= withheld
-    if o.coverage.denominator != len(values) or not (used == len(usable) or kept_back):
+    if o.coverage.denominator != len(values) or (o.value is not None and not usable):
         raise ValueError(f"coverage_mismatch: {where} counts other frames")
     if o.value is not None:
         rounding = 0.0 if o.statistic == "at_mark" else _MEDIAN_ROUNDING
