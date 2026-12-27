@@ -152,3 +152,66 @@ def upside_down(frame: int) -> Body:
         )
         for name, (x, y) in body.items()
     }
+
+
+def trunk_at(hips: Point, lean: float) -> Body:
+    """The shoulders one trunk length from the hips, ``lean`` degrees from straight up, + to the
+    right of the image. Left and right are apart, so that neither pair coincides."""
+    angle = math.radians(lean)
+    x, y = hips[0] + TORSO * math.sin(angle), hips[1] - TORSO * math.cos(angle)
+    return {
+        "right_hip": (hips[0] + 4, hips[1]),
+        "left_hip": (hips[0] - 4, hips[1]),
+        "right_shoulder": (x + 4, y),
+        "left_shoulder": (x - 4, y),
+    }
+
+
+def exactly(pose: PoseSequence, bodies: Sequence[list[list[RawLandmark]]]) -> PoseSequence:
+    """The same clip with its points as they were given: a pose is written with 5 decimals, which
+    moves a lean by some thousandths of a degree."""
+    data = pose.model_dump(mode="json")
+    for frame, people in zip(data["frames"], bodies, strict=True):
+        for row, point in zip(frame["landmarks"] or [], people[0] if people else [], strict=True):
+            row[:2] = [point.x, point.y]
+    return PoseSequence.model_validate(data)
+
+
+def leaning(leans: Sequence[float | None]) -> PoseSequence:
+    """One frame per lean, 30 a second, with only the trunk in sight; nobody where it is None."""
+    bodies = [
+        [] if lean is None else [landmarks(trunk_at((640.0, 360.0), lean), 1280, 720)]
+        for lean in leans
+    ]
+    return exactly(sequence(bodies, [round(i * 1000 / 30) for i in range(len(leans))]), bodies)
+
+
+def direction_by_search(thousandths: Sequence[int]) -> float | None:
+    """The oracle of the median direction: degrees in (-180, 180], or None when it is not unique.
+
+    It follows the definition and nothing else. The sum of the distances round the circle is a
+    straight line between neighbours among the values and their opposites, so its lowest places are
+    found by trying each of those and the middle of each gap. It is slow, and shares no step with
+    the engines, which walk once over sorted values.
+    """
+    whole = 720_000  # half thousandths of a degree, so that the middle of a gap is a whole number
+    values = [2 * v % whole for v in thousandths]
+
+    def total(at: int) -> int:
+        return sum(min((at - v) % whole, (v - at) % whole) for v in values)
+
+    corners = sorted({at % whole for v in values for at in (v, v + whole // 2)})
+    gaps = list(zip(corners, [*corners[1:], corners[0] + whole], strict=True))
+    lowest = min(map(total, corners))
+    low = [total(at) == lowest for at in corners]
+    # A gap is low all along when both of its ends and its middle are.
+    flat = [total((a + b) // 2) == lowest for a, b in gaps]
+    starts = [i for i in range(len(corners)) if low[i] and not flat[i - 1]]
+    if len(starts) != 1:
+        return None
+    start = end = starts[0]
+    while flat[end % len(corners)]:
+        end += 1
+    turns, at = divmod(end, len(corners))
+    middle = (corners[start] + corners[at] + turns * whole) / 2 % whole
+    return (middle - whole if middle > whole / 2 else middle) / 2000

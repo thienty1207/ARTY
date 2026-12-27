@@ -11,9 +11,13 @@ import 'numbers.dart';
 import 'pose_landmarks.dart';
 import 'pose_sequence.dart';
 
-const metricMethodVersion = 1;
 const angleMethod = 'angle_2d_display_pixels';
 const leanMethod = 'trunk_lean_image_plane';
+
+/// Version 1 of the trunk lean had the ordinary median as its summary, which is wrong where the
+/// values lie on both sides of straight down (P14-20).
+const metricMethodVersions = {angleMethod: 1, leanMethod: 2};
+const noMedianDirection = 'no_unique_median_direction';
 const minCoverage = 0.5;
 const markToleranceMs = 50;
 const trunkLean = 'trunk_lean_image_plane';
@@ -85,7 +89,7 @@ List<MetricSeries> metricSeries(Map<String, Float64List> arrays) => [
     MetricSeries(
       metricId: entry.key,
       method: methodOf(entry.key),
-      methodVersion: metricMethodVersion,
+      methodVersion: metricMethodVersions[methodOf(entry.key)]!,
       values: List.unmodifiable([for (final v in entry.value) metricNumber(v)]),
     ),
 ];
@@ -137,7 +141,13 @@ MetricObservation _observation(
   } else if (ratio != null && ratio < minCoverage) {
     reason = 'insufficient_coverage';
   } else {
-    value = metricNumber(median([for (final i in usable) values[i]]));
+    final measuredValues = [for (final i in usable) values[i]];
+    if (methodOf(metricId) == leanMethod) {
+      value = medianDirection(measuredValues);
+      if (value == null) reason = noMedianDirection;
+    } else {
+      value = metricNumber(median(measuredValues));
+    }
   }
   return MetricObservation(
     metricId: metricId,
@@ -146,7 +156,7 @@ MetricObservation _observation(
     statistic: 'median',
     value: value,
     method: methodOf(metricId),
-    methodVersion: metricMethodVersion,
+    methodVersion: metricMethodVersions[methodOf(metricId)]!,
     startPtsMs: start,
     endPtsMs: end,
     coverage: Coverage(usable.length, total, ratio),
@@ -242,7 +252,7 @@ List<MetricObservation> _atMark(
           statistic: 'at_mark',
           value: value,
           method: methodOf(entry.key),
-          methodVersion: metricMethodVersion,
+          methodVersion: metricMethodVersions[methodOf(entry.key)]!,
           startPtsMs: at,
           endPtsMs: at,
           coverage: Coverage(

@@ -12,7 +12,9 @@ What a metric is made of and which methods exist is defined here, once and witho
 """
 
 import math
+from bisect import bisect_right
 from collections.abc import Callable, Hashable, Iterable, Sequence
+from itertools import accumulate
 from typing import Literal, Self, get_args
 
 from pydantic import model_validator
@@ -71,10 +73,66 @@ def _lean(points: Sequence[Point]) -> float | None:
 METRIC_METHODS: dict[tuple[str, int], Callable[[Sequence[Point]], float | None]] = {
     (ANGLE_METHOD, 1): _angle,
     (LEAN_METHOD, 1): _lean,
+    (LEAN_METHOD, 2): _lean,
 }
 """(method, version) -> what it measures from the points of ``METRIC_LANDMARKS``, not rounded, or
 None where two of them coincide. The engine has the same definitions over whole clips, and tests
 keep them equal. A version the engine gains is added here; the ones before it stay readable."""
+
+DIRECTION_METHODS: frozenset[tuple[str, int]] = frozenset({(LEAN_METHOD, 2)})
+"""(method, version) whose values are directions round a circle: -180 and 180 are the same one, and
+the summary is the ``median_direction``. The summary of every other one is the ordinary median, also
+of version 1 of the trunk lean, where 179 and -179 degrees gave 0 (P14-20)."""
+
+NO_MEDIAN_DIRECTION = "no_unique_median_direction"
+
+_CIRCLE = 360_000  # thousandths of a degree
+
+
+def median_direction(degrees: Iterable[float]) -> float | None:
+    """The direction with the smallest sum of distances, the short way round, to these directions:
+    in (-180, 180] with 3 decimals, or None when there is no such direction or no single one.
+
+    Where a whole arc is equally near, it is the middle of that arc. So directions that lie on less
+    than half a circle have their ordinary median. Which directions are nearest is decided in whole
+    thousandths of a degree, as they are written: an engine that has more decimals and a reader of
+    its document always decide alike.
+    """
+    placed: list[tuple[int, float]] = []
+    for value in degrees:
+        at = round(round(value, 3) * 1000)
+        placed.append((at, value) if at > -_CIRCLE // 2 else (at + _CIRCLE, value + 360))
+    placed.sort()
+    count = len(placed)
+    # Twice round, so that half a circle ahead of any of them is one slice.
+    line = [at for at, _ in placed]
+    line += [at + _CIRCLE for at in line]
+    sums = list(accumulate(line, initial=0))
+    least: int | None = None
+    # First and last position of each nearest direction, and whether the arc after it is as near.
+    nearest: list[tuple[int, int, bool]] = []
+    first = 0
+    for last in range(count):
+        at = line[last]
+        if line[last + 1] == at:
+            continue
+        half = bisect_right(line, at + _CIRCLE // 2)
+        ahead = half - last - 1
+        behind = count - ahead  # itself and its equals too
+        total = sums[half] - sums[last + 1] - ahead * at
+        total += behind * (at + _CIRCLE) - (sums[last + 1 + count] - sums[half])
+        if least is None or total < least:
+            least, nearest = total, []
+        if total == least:
+            nearest.append((first, last, ahead == behind))
+        first = last + 1
+    ends = [i for i, (_, _, goes_on) in enumerate(nearest) if not goes_on]
+    if len(ends) != 1:  # several apart, or the whole circle
+        return None
+    start = placed[nearest[(ends[0] + 1) % len(nearest)][1]]
+    end = placed[nearest[ends[0]][0]]
+    middle = round((start[1] + end[1] + (360 if end[0] < start[0] else 0)) / 2, 3)
+    return round(middle - 360, 3) if middle > 180 else middle
 
 
 def lowest_visibility(pose: PoseSequence, metric_id: str, frames: Iterable[int]) -> float | None:

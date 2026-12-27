@@ -1,6 +1,7 @@
 """The shared motion cases (tests/contract/motion_cases.v1.json.gz) hold for the Python engine;
 the Dart engine runs the same file (frontend/test/motion/motion_parity_test.dart)."""
 
+import copy
 import math
 import os
 from pathlib import Path
@@ -27,6 +28,62 @@ CONTRACT_DIR = Path(
 PATH = CONTRACT_DIR / "motion_cases.v1.json.gz"
 DOCUMENT = motion_cases.read(PATH)
 CASES = DOCUMENT["cases"]
+
+
+# P14-20: the file keeps its answers of version 1 of the trunk lean, whose summary was the ordinary
+# median. This engine writes version 2, the median direction round the circle. That may change the
+# version on the trunk's rows and the values named here, and nothing else in the file:
+# (case, phase, statistic) -> (recorded, version 2). None of the recorded trunks has values on both
+# sides of straight down with a median that differs; motion_median_cases.v1.json has those.
+TRUNK = "trunk_lean_image_plane"
+TRUNK_VALUES: dict[tuple[str, str | None, str], tuple[float | None, float | None]] = {}
+# How far a summary moves when the landmarks are nudged is measured with the same rule. Here the
+# nudged leans lie on both sides of straight down. The verdict has no reasons, before and after.
+TRUNK_PROBE_SHIFTS: dict[tuple[str, str | None, str], tuple[float, float]] = {
+    ("upside_down_sway", None, "median"): (4.289, 1.14),
+}
+
+
+def _in_version_2(motion: dict[str, Any], case: str) -> dict[str, Any]:
+    """A recorded motion as this engine must give it."""
+    motion = copy.deepcopy(motion)
+    for row in (*motion["series"], *motion["observations"]):
+        if row["metric_id"] == TRUNK:
+            assert row["method_version"] == 1
+            row["method_version"] = 2
+    for row in motion["observations"]:
+        named = (case, row["phase_id"], row["statistic"])
+        if row["metric_id"] == TRUNK and named in TRUNK_VALUES:
+            recorded, value = TRUNK_VALUES[named]
+            assert row["value"] == recorded != value
+            row["value"] = value
+    return motion
+
+
+def _verdicts_in_version_2(verdicts: list[dict[str, Any]], case: str) -> list[dict[str, Any]]:
+    verdicts = copy.deepcopy(verdicts)
+    changed = {key for key in TRUNK_PROBE_SHIFTS if key[0] == case}
+    for row in verdicts:
+        named = (case, row["phase_id"], row["statistic"])
+        if row["metric_id"] == TRUNK and named in changed:
+            recorded, shift = TRUNK_PROBE_SHIFTS[named]
+            assert row["probe_shift_degrees"] == recorded != shift
+            assert row["reasons"] == []
+            row["probe_shift_degrees"] = shift
+            changed.remove(named)
+    assert not changed, "a named exception that is not in the file"
+    return verdicts
+
+
+def _case_in_version_2(case: dict[str, Any]) -> dict[str, Any]:
+    case = dict(case)
+    if "expected" in case:
+        case["expected"] = _in_version_2(case["expected"], case["name"])
+    if "expected_reliability" in case:
+        case["expected_reliability"] = _verdicts_in_version_2(
+            case["expected_reliability"], case["name"]
+        )
+    return case
 
 
 def _same(actual: Any, expected: Any, where: str) -> None:
@@ -59,6 +116,7 @@ def test_the_python_engine_gives_the_recorded_answer(case: dict[str, Any]) -> No
         else:
             assert knee.values == pytest.approx([truth] * 3, abs=0.01)
         return
+    case = _case_in_version_2(case)
     _same(motion.model_dump(mode="json"), case["expected"], case["name"])
     if "expected_reliability" in case:
         verdicts = [
@@ -82,9 +140,13 @@ def test_refused_requests_keep_their_code(case: dict[str, Any]) -> None:
 
 def test_the_synthetic_part_is_what_the_generator_builds() -> None:
     built = motion_cases.build({})
-    committed = [c for c in CASES if c["kind"] != "licensed"]
+    committed = [_case_in_version_2(c) for c in CASES if c["kind"] != "licensed"]
+    sessions = [
+        {**s, "expected": [_in_version_2(motion, s["name"]) for motion in s["expected"]]}
+        for s in DOCUMENT["sessions"]
+    ]
     _same(built["cases"], committed, "cases")
-    _same(built["sessions"], DOCUMENT["sessions"], "sessions")
+    _same(built["sessions"], sessions, "sessions")
     _same(built["refusals"], DOCUMENT["refusals"], "refusals")
     assert {c["name"] for c in CASES if c["kind"] == "licensed"} == {
         "punt_lite_python",

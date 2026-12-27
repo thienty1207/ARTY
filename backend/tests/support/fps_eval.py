@@ -27,7 +27,7 @@ from statistics import median
 from typing import Any
 
 from app.modules.motion.analyze import analyze_clip
-from app.modules.motion.domain import ClipMotion, Side
+from app.modules.motion.domain import TRUNK_LEAN, ClipMotion, Side, median_direction
 from app.modules.motion.geometry import np, pixel_points, turn
 from app.modules.motion.metrics import metric_arrays, observations
 from app.modules.motion.phases import (
@@ -118,7 +118,7 @@ def _angles(body: Body) -> dict[str, float]:
         result[f"{side}_elbow_angle"] = _bend(shoulder, elbow, wrist)
     dx = sum(body[f"{s}_shoulder"][0] - body[f"{s}_hip"][0] for s in ("left", "right"))
     dy = sum(body[f"{s}_hip"][1] - body[f"{s}_shoulder"][1] for s in ("left", "right"))
-    result["trunk_lean_image_plane"] = math.degrees(math.atan2(dx, dy))
+    result[TRUNK_LEAN] = math.degrees(math.atan2(dx, dy))
     return result
 
 
@@ -177,7 +177,10 @@ def continuous_truth(motion: Motion, seconds: float, foot: Side | None) -> Truth
     scopes: dict[Any, tuple[int, int]] = {None: (0, count), **phases}
     for phase, (start, end) in scopes.items():
         for metric in angles[0]:
-            values[metric, phase, "median"] = median(a[metric] for a in angles[start : end + 1])
+            inside = [a[metric] for a in angles[start : end + 1]]
+            middle = median_direction(inside) if metric == TRUNK_LEAN else median(inside)
+            if middle is not None:
+                values[metric, phase, "median"] = middle
     return Truth(values, phases, peak_speed)
 
 

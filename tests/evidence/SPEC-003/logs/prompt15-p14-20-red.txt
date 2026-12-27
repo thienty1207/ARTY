@@ -1,0 +1,166 @@
+Prompt 15, P14-20 (packet P15B-4): the new tests against the OLD code
+Date: 27/12/2026. Production code: commit 889366b (a copy outside the checkout, for the final test files;
+afterwards only a line break in one docstring changed, and one test was added that needs the new
+function: test_the_middle_of_two_values_is_written_like_in_dart). Folder: backend/
+
+$ pytest -q --tb=short -rfp tests/unit/test_motion_median.py tests/unit/test_motion_median_reader.py
+55 failed, 10 passed in 1.30s
+
+What the old code gives, measured value first, expected value second:
+  (0.0, None) == (180.0, None)            -179 and 179 degrees
+  (0.0, None) == (-178.5, None)           an even count round straight down
+  (170.0, None) == (178.0, None)          an odd count
+  (0.0, None) == (None, 'no_unique_median_direction')   opposite directions
+  unknown_metric: the method of trunk_lean_image_plane has no such version   (reader, version 2)
+Five tests call domain.median_direction, which the old code does not have (AttributeError).
+Where the old number was already right, the test fails on the version: {1} == {2}.
+
+The first run, before the product code changed, also gave 55 failed, 10 passed. After it the test
+poses were given exact points (the 5 decimals of a pose moved a lean by some thousandths of a
+degree), the fixture was written again, and the random drafts were changed to give more ties.
+
+The Dart part is at the end of this file.
+
+Failing names:
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[either_side_of_straight_down]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[minus_180_and_180]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[written_as_minus_180]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[either_side_of_upright]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[around_upright]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[one_value]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[one_value_repeated]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[two_of_three_the_same]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[odd_count]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[even_count]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[wider_than_half_a_circle]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[a_pair_of_opposites_changes_nothing]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[most_values_win_over_the_opposite]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[opposite_directions]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[up_and_down]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[three_directions_120_apart]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[two_groups_as_near_as_each_other]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[opposite_but_for_a_little_below]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[opposite_but_for_a_little_above]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[opposite_as_written]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[three_directions_almost_120_apart]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[half_of_the_frames_missing]
+tests/unit/test_motion_median.py::test_the_trunk_summary_is_the_median_direction[more_than_half_of_the_frames_missing]
+tests/unit/test_motion_median.py::test_every_summary_of_the_trunk_in_a_whole_clip[kick_with_the_trunk_down]
+tests/unit/test_motion_median.py::test_every_summary_of_the_trunk_in_a_whole_clip[handstand_even_count]
+tests/unit/test_motion_median.py::test_every_summary_of_the_trunk_in_a_whole_clip[three_ways_as_often]
+tests/unit/test_motion_median.py::test_minus_180_and_180_are_one_direction
+tests/unit/test_motion_median.py::test_random_directions_agree_with_an_exhaustive_search
+tests/unit/test_motion_median.py::test_turning_every_value_turns_the_median
+tests/unit/test_motion_median.py::test_values_on_less_than_half_a_circle_keep_their_ordinary_median
+tests/unit/test_motion_median.py::test_the_reader_takes_every_near_tie_the_engine_writes
+tests/unit/test_motion_median.py::test_ten_thousand_frames_take_well_under_a_second
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[either_side_of_straight_down]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[minus_180_and_180]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[written_as_minus_180]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[either_side_of_upright]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[around_upright]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[one_value]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[one_value_repeated]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[two_of_three_the_same]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[odd_count]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[even_count]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[wider_than_half_a_circle]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[a_pair_of_opposites_changes_nothing]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[most_values_win_over_the_opposite]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[opposite_but_for_a_little_below]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[opposite_but_for_a_little_above]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[three_directions_almost_120_apart]
+tests/unit/test_motion_median_reader.py::test_each_version_is_read_by_its_own_rule[half_of_the_frames_missing]
+tests/unit/test_motion_median_reader.py::test_no_unique_direction_is_unknown_and_never_a_number[opposite_directions]
+tests/unit/test_motion_median_reader.py::test_no_unique_direction_is_unknown_and_never_a_number[up_and_down]
+tests/unit/test_motion_median_reader.py::test_no_unique_direction_is_unknown_and_never_a_number[three_directions_120_apart]
+tests/unit/test_motion_median_reader.py::test_no_unique_direction_is_unknown_and_never_a_number[two_groups_as_near_as_each_other]
+tests/unit/test_motion_median_reader.py::test_no_unique_direction_is_unknown_and_never_a_number[opposite_as_written]
+tests/unit/test_motion_median_reader.py::test_minus_180_and_180_are_one_direction_in_version_2_only
+
+Passing before and after:
+tests/unit/test_motion_median.py::test_the_shared_file_is_what_the_generator_builds
+tests/unit/test_motion_median.py::test_the_expected_medians_are_those_of_an_exhaustive_search
+tests/unit/test_motion_median.py::test_a_joint_angle_keeps_its_ordinary_median_and_version_1
+tests/unit/test_motion_median_reader.py::test_enough_cases_tell_the_two_rules_apart
+tests/unit/test_motion_median_reader.py::test_a_version_without_a_rule_is_refused[-1]
+tests/unit/test_motion_median_reader.py::test_a_version_without_a_rule_is_refused[0]
+tests/unit/test_motion_median_reader.py::test_a_version_without_a_rule_is_refused[3]
+tests/unit/test_motion_median_reader.py::test_a_version_without_a_rule_is_refused[99]
+tests/unit/test_motion_median_reader.py::test_one_metric_changed_its_version_and_no_other
+tests/unit/test_motion_median_reader.py::test_the_series_and_its_summary_are_of_one_version
+
+----------------------------------------------------------------------------------------------------
+Dart, 27/12/2026, before frontend/lib changed (commit 889366b). Folder: frontend/
+
+$ flutter test test/motion/motion_median_test.dart      (first draft: only tests through the engine)
+26 failed. Values as in Python: 0.0 for 180.0, 170.0 for 178.0, 0.0 for no unique direction.
+
+Failing names:
+the trunk summary is the median direction: either_side_of_straight_down
+the trunk summary is the median direction: minus_180_and_180
+the trunk summary is the median direction: written_as_minus_180
+the trunk summary is the median direction: either_side_of_upright
+the trunk summary is the median direction: around_upright
+the trunk summary is the median direction: one_value
+the trunk summary is the median direction: one_value_repeated
+the trunk summary is the median direction: two_of_three_the_same
+the trunk summary is the median direction: odd_count
+the trunk summary is the median direction: even_count
+the trunk summary is the median direction: wider_than_half_a_circle
+the trunk summary is the median direction: a_pair_of_opposites_changes_nothing
+the trunk summary is the median direction: most_values_win_over_the_opposite
+the trunk summary is the median direction: opposite_directions
+the trunk summary is the median direction: up_and_down
+the trunk summary is the median direction: three_directions_120_apart
+the trunk summary is the median direction: two_groups_as_near_as_each_other
+the trunk summary is the median direction: opposite_but_for_a_little_below
+the trunk summary is the median direction: opposite_but_for_a_little_above
+the trunk summary is the median direction: opposite_as_written
+the trunk summary is the median direction: three_directions_almost_120_apart
+the trunk summary is the median direction: half_of_the_frames_missing
+the trunk summary is the median direction: more_than_half_of_the_frames_missing
+every summary of the trunk in a whole clip: kick_with_the_trunk_down
+every summary of the trunk in a whole clip: handstand_even_count
+every summary of the trunk in a whole clip: three_ways_as_often
+
+$ flutter test test/motion/motion_median_test.dart      (with the tests of medianDirection added)
+Does not compile: Method not found: 'medianDirection'. (One type error of the test was fixed too.)
+
+$ flutter test test/motion/motion_parity_test.dart      (with the version 2 exceptions)
+33 failed. The old engine still writes version 1.
+
+Failing names:
+case right_kick_30fps
+case right_kick_inferred_side
+case left_kick
+case wrong_foot_answer
+case variable_frame_rate
+case portrait_display
+case two_kicks
+case walking
+case standing
+case nobody
+case mostly_two_people
+case second_person_in_swing
+case no_approach
+case contact_at_peak
+case contact_before_backswing
+case contact_after_settling
+case one_or_two_frames_per_phase
+case arm_hidden_in_preparation
+case leg_hidden_in_swing
+case duplicate_timestamps
+case missing_timestamps
+case backwards_timestamps
+case long_clip_600_frames
+case fps_24
+case fps_60
+case upside_down_sway
+case punt_lite_python
+case punt_rotated_lite_libyuv
+case punt_vfr_lite_libyuv
+case single_kick_lite_python
+case two_people_lite_python
+session two_different_clips: two clips, one after the other
+session contact_on_both: two clips, one after the other

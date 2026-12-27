@@ -107,7 +107,13 @@ def test_the_angles_agree_with_the_engine_but_do_not_come_from_it() -> None:
 
     assert method_of("left_knee_angle") == engine_metrics.ANGLE_METHOD
     assert method_of(LEAN_METHOD) == engine_metrics.LEAN_METHOD
-    assert engine_metrics.METHOD_VERSION == METHOD_VERSION
+    # The tool measures one frame, and that rule has not changed since version 1. Version 2 of the
+    # engine's trunk lean only summarises the frames of a phase in another way (P14-20).
+    assert METHOD_VERSION == 1
+    assert engine_metrics.METHOD_VERSIONS == {
+        engine_metrics.ANGLE_METHOD: METHOD_VERSION,
+        engine_metrics.LEAN_METHOD: 2,
+    }
     rng = random.Random(3)  # noqa: S311
     for _ in range(500):
         points = {n: _p(rng.uniform(0, 1920), rng.uniform(0, 1080)) for n in LANDMARKS}

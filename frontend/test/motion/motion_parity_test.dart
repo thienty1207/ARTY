@@ -12,6 +12,50 @@ import 'motion_cases.dart';
 Side? _side(Object? name) =>
     name == null ? null : Side.values.byName(name as String);
 
+// P14-20: the file keeps its answers of version 1 of the trunk lean, whose summary was the ordinary
+// median; this engine writes version 2, the median direction. Only the version on the trunk's rows
+// and the one number below may differ from the file: how far this summary moves when the landmarks
+// are nudged, where the nudged leans lie on both sides of straight down. The same exceptions are in
+// backend/tests/unit/test_motion_cases.py.
+const _trunk = 'trunk_lean_image_plane';
+const _probeCase = 'upside_down_sway';
+const _probeRecorded = 4.289;
+const _probeNow = 1.14;
+
+/// A recorded motion as this engine must give it.
+Map<String, Object?> _inVersion2(Object? recorded) {
+  final motion = recorded! as Map<String, Object?>;
+  List<Object?> rows(String key) => [
+    for (final row in casesOf(motion, key))
+      if (row['metric_id'] == _trunk)
+        () {
+          expect(row['method_version'], 1);
+          return {...row, 'method_version': 2};
+        }()
+      else
+        row,
+  ];
+  return {
+    ...motion,
+    'series': rows('series'),
+    'observations': rows('observations'),
+  };
+}
+
+List<Object?> _verdictsInVersion2(List<Object?> recorded, String name) {
+  if (name != _probeCase) return recorded;
+  final rows = recorded.cast<Map<String, Object?>>();
+  final at = rows.indexWhere(
+    (r) =>
+        r['metric_id'] == _trunk &&
+        r['phase_id'] == null &&
+        r['statistic'] == 'median',
+  );
+  expect(rows[at]['probe_shift_degrees'], _probeRecorded);
+  expect(rows[at]['reasons'], isEmpty);
+  return [...rows]..[at] = {...rows[at], 'probe_shift_degrees': _probeNow};
+}
+
 void main() {
   final document = loadMotionCases();
   var widest = 0.0;
@@ -58,7 +102,7 @@ void main() {
       expect(
         differences(
           motion.toJson(),
-          shared['expected'],
+          _inVersion2(shared['expected']),
           name,
           largest: largest,
         ),
@@ -67,10 +111,15 @@ void main() {
       final reliability = shared['expected_reliability'] as List<Object?>?;
       if (reliability != null) {
         final verdicts = [for (final v in assess(pose, motion)) v.toJson()];
+        if (name == _probeCase) {
+          final trunk = verdicts.singleWhere((v) => v['metric_id'] == _trunk);
+          expect(trunk['probe_shift_degrees'], _probeNow);
+          expect(trunk['reasons'], isEmpty);
+        }
         expect(
           differences(
             verdicts,
-            reliability,
+            _verdictsInVersion2(reliability, name),
             '$name.reliability',
             largest: largest,
           ),
@@ -94,7 +143,10 @@ void main() {
       expect(
         differences(
           [for (final r in results) r.toJson()],
-          shared['expected'],
+          [
+            for (final motion in shared['expected']! as List<Object?>)
+              _inVersion2(motion),
+          ],
           name,
           largest: largest,
         ),

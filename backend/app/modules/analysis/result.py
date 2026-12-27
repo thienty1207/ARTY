@@ -4,6 +4,7 @@ A document whose parts belong to different clips, or whose motion says more than
 support, is refused with a code (contracts README of SPEC-003).
 """
 
+import math
 from statistics import median
 from typing import Literal, Self
 
@@ -11,6 +12,7 @@ from pydantic import model_validator
 
 from app.modules.analysis.manifest_input import OPAQUE_ID
 from app.modules.motion.domain import (
+    DIRECTION_METHODS,
     METRIC_LANDMARKS,
     METRIC_METHODS,
     ClipMotion,
@@ -18,6 +20,7 @@ from app.modules.motion.domain import (
     MetricSeries,
     Point,
     lowest_visibility,
+    median_direction,
 )
 from app.modules.pose.domain import Contract, PoseSequence, SchemaVersion
 from app.modules.pose.landmarks import INDEX
@@ -60,6 +63,7 @@ class ClipAnalysis(Contract):
         usable = [frozenset(frame.usable_landmarks()) for frame in pose.frames]
         times = [(i, f.pts_ms) for i, f in enumerate(pose.frames) if f.pts_ms is not None]
         series = {one.metric_id: one.values for one in motion.series}
+        directions = {o.metric_id for o in motion.series if _is_direction(o)}
         measured = {one.metric_id: _measure(pose, usable, one) for one in motion.series}
         # A clip that cannot be read as one person keeps its counts and has no value at all (W11).
         empty = all(v is None for values in series.values() for v in values)
@@ -73,7 +77,8 @@ class ClipAnalysis(Contract):
         if not withheld:
             for metric_id, values in series.items():
                 pairs = zip(values, measured[metric_id], strict=True)
-                if not all(_is_rounded(written, exact) for written, exact in pairs):
+                circle = metric_id in directions
+                if not all(_is_rounded(written, exact, circle) for written, exact in pairs):
                     raise ValueError(f"value_mismatch: {metric_id} is not what its landmarks give")
         _check_phases(motion, times, usable)
         nearest = (
@@ -154,10 +159,19 @@ def _measure(
     return values
 
 
-def _is_rounded(written: float | None, measured: float | None) -> bool:
+def _is_direction(measured: MetricSeries | MetricObservation) -> bool:
+    return (measured.method, measured.method_version) in DIRECTION_METHODS
+
+
+def _apart(a: float, b: float, circle: bool) -> float:
+    """In degrees; the short way round for directions."""
+    return abs(math.remainder(a - b, 360) if circle else a - b)
+
+
+def _is_rounded(written: float | None, measured: float | None, circle: bool) -> bool:
     if written is None or measured is None:
         return written is measured
-    return abs(written - measured) <= _VALUE_ROUNDING
+    return _apart(written, measured, circle) <= _VALUE_ROUNDING
 
 
 def _check_summary(where: str, o: MetricObservation, values: list[float | None]) -> None:
@@ -167,8 +181,10 @@ def _check_summary(where: str, o: MetricObservation, values: list[float | None])
     if o.coverage.denominator != len(values) or (o.value is not None and not usable):
         raise ValueError(f"coverage_mismatch: {where} counts other frames")
     if o.value is not None:
-        rounding = 0.0 if o.statistic == "at_mark" else _MEDIAN_ROUNDING
-        if abs(o.value - median(usable)) > rounding:
+        circle, at_mark = _is_direction(o), o.statistic == "at_mark"
+        middle = median_direction(usable) if circle and not at_mark else median(usable)
+        rounding = 0.0 if at_mark else _MEDIAN_ROUNDING
+        if middle is None or _apart(o.value, middle, circle) > rounding:
             raise ValueError(f"value_mismatch: {where} is not the value of its series")
 
 

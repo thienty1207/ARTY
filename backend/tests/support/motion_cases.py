@@ -1,11 +1,16 @@
 """Shared cases for the Python and Dart motion engines (tests/contract/motion_cases.v1.json.gz).
 
     python -m tests.support.motion_cases OUT.json.gz [--licensed NAME=POSE.json ...]
+    python -m tests.support.motion_cases --medians OUT.json
 
 Three kinds: ``geometry`` states the right answer itself (angles worked out by hand, missing or
 unusable points); ``python`` records what the Python reference gives on synthetic skeletons, for
 the Dart engine to reproduce; ``licensed`` does the same on PoseSequences the models produced from
 licensed clips (numbers only). The Python tests recompute every case too.
+
+``--medians`` writes the cases of the median trunk lean instead (P14-20,
+tests/contract/motion_median_cases.v1.json). The recorded file above stays as it was: it holds what
+method version 1 gave.
 """
 
 import argparse
@@ -27,10 +32,13 @@ from app.modules.pose.ports import InputError, RawLandmark
 
 from tests.support.pose_synthetic import (
     Body,
+    exactly,
     kick,
     landmarks,
+    leaning,
     sequence,
     standing,
+    trunk_at,
     two_kicks,
     upside_down,
     walking,
@@ -111,9 +119,14 @@ def _set(name: str, **changes: float) -> Callable[[list[RawLandmark]], None]:
     return edit
 
 
+def geometry_pose(degrees: float) -> PoseSequence:
+    """Three frames with the right knee at an exact angle."""
+    return _still(_angle_body(degrees))
+
+
 def geometry_cases() -> list[dict[str, Any]]:
     cases: list[tuple[str, PoseSequence, float | None]] = [
-        (f"knee_{degrees}_degrees", _still(_angle_body(degrees)), float(degrees))
+        (f"knee_{degrees}_degrees", geometry_pose(degrees), float(degrees))
         for degrees in (0, 45, 90, 135, 180)
     ]
     cases += [
@@ -310,6 +323,151 @@ def refusal_cases() -> list[dict[str, Any]]:
     return refusals
 
 
+# --- the median trunk lean ---------------------------------------------------------------------
+
+MEDIAN_SCHEMA = "arty.motion_median_cases/1"
+NO_MEDIAN = "no_unique_median_direction"
+FEW = "insufficient_coverage"
+
+# Worked out by hand from the definition; the tests ask an exhaustive search as well.
+# name -> (lean on each frame, the median or None, the reason when there is none)
+MEDIANS: dict[str, tuple[list[float | None], float | None, str | None]] = {
+    "either_side_of_straight_down": ([-179.0, 179.0], 180.0, None),
+    "minus_180_and_180": ([-180.0, 180.0], 180.0, None),
+    "written_as_minus_180": ([-179.9996, -179.9997], 180.0, None),
+    "either_side_of_upright": ([-1.0, 1.0], 0.0, None),
+    "around_upright": ([-2.0, 3.0, -1.0], -1.0, None),
+    "one_value": ([-179.5], -179.5, None),
+    "one_value_repeated": ([-179.0, -179.0, -179.0, -179.0], -179.0, None),
+    "two_of_three_the_same": ([179.0, -179.0, 179.0], 179.0, None),
+    "odd_count": ([170.0, -175.0, 178.0], 178.0, None),
+    # 170, 178, 185 and 190 on one side: between 178 and 185.
+    "even_count": ([170.0, -175.0, 178.0, -170.0], -178.5, None),
+    # 85 + 15 + 0 + 5 + 155 = 260 from -175; 265 from -170 and 275 from 170.
+    "wider_than_half_a_circle": ([-170.0, 170.0, 100.0, -20.0, -175.0], -175.0, None),
+    # From -10 to 10 every direction is 20 + 180 away in all, and nothing is nearer.
+    "a_pair_of_opposites_changes_nothing": ([-10.0, 10.0, 0.0, 180.0], 0.0, None),
+    "most_values_win_over_the_opposite": ([0.0, 180.0, 0.0], 0.0, None),
+    "opposite_directions": ([90.0, -90.0], None, NO_MEDIAN),
+    "up_and_down": ([0.0, 180.0], None, NO_MEDIAN),
+    "three_directions_120_apart": ([0.0, 120.0, -120.0], None, NO_MEDIAN),
+    # 460 in all from 0 and from 100, 560 from the middle between them.
+    "two_groups_as_near_as_each_other": (
+        [0.0, 0.0, 100.0, 100.0, -130.0, -130.0], None, NO_MEDIAN),
+    "opposite_but_for_a_little_below": ([90.0, -90.002], 179.999, None),
+    "opposite_but_for_a_little_above": ([90.0, -89.998], 0.001, None),
+    "opposite_as_written": ([90.0004, -90.0004], None, NO_MEDIAN),
+    # 240 from -120.001, 240.001 from 0, 239.999 from 120.
+    "three_directions_almost_120_apart": ([0.0, 120.0, -120.001], 120.0, None),
+    "half_of_the_frames_missing": ([-179.0, None, 179.0, None], 180.0, None),
+    "more_than_half_of_the_frames_missing": ([90.0, None, -90.0, None, None], None, FEW),
+}  # fmt: skip
+
+
+def _kick_with_the_trunk_down() -> tuple[PoseSequence, list[float | None]]:
+    """The legs of ``kick`` at 15 frames a second, so its phases, and a trunk of its own."""
+    leans: list[float | None] = [-179.0 if i % 2 == 0 else 179.0 for i in range(17)]
+    leans += [178.0, None, None, -178.0]
+    leans += [90.0, -90.0, 90.0, -90.0]
+    leans += [0.0, 10.0, 20.0, 100.0, 10.0]
+    leans += [179.0] * 9
+    times = _times(15)
+    bodies = []
+    for t, lean in zip(times, leans, strict=True):
+        body = {k: v for k, v in kick(t / 1000).items() if k.endswith(("hip", "knee", "ankle"))}
+        hips = ((body["left_hip"][0] + body["right_hip"][0]) / 2, body["left_hip"][1])
+        shoulders = trunk_at(hips, lean or 0.0)
+        body |= {k: v for k, v in shoulders.items() if k.endswith("shoulder")}
+        hidden = () if lean is not None else ("left_shoulder", "right_shoulder")
+        bodies.append([landmarks(body, WIDTH, HEIGHT, hidden=hidden)])
+    return exactly(sequence(bodies, times, width=WIDTH, height=HEIGHT), bodies), leans
+
+
+def _trunk(
+    phase: str | None, start: int, end: int, used: int, total: int, value: float | None,
+    *, statistic: str = "median",
+) -> dict[str, Any]:  # fmt: skip
+    return {
+        "metric_id": "trunk_lean_image_plane",
+        "clip_id": "clip-synthetic",
+        "phase_id": phase,
+        "statistic": statistic,
+        "value": value,
+        "unit": "deg",
+        "method": "trunk_lean_image_plane",
+        "method_version": 2,
+        "source": "pose_landmarks_2d",
+        "start_pts_ms": start,
+        "end_pts_ms": end,
+        "coverage": {
+            "numerator": used,
+            "denominator": total,
+            "ratio": round(used / total, 4),
+        },
+        "min_visibility": 0.99,
+        "validity": "unknown" if value is None else "measured",
+        "uncertainty_reason": NO_MEDIAN if value is None else None,
+    }
+
+
+def median_clips() -> list[dict[str, Any]]:
+    """Whole clips with every summary of the trunk, worked out by hand from the leans; the phases
+    of the kick are the recorded ones of ``right_kick_inferred_side``, whose legs it has."""
+    kicking, kick_leans = _kick_with_the_trunk_down()
+    handstand: list[float | None] = [179.0 if i % 2 else -179.0 for i in range(20)]
+    turning: list[float | None] = [0.0, 120.0, -120.0] * 3
+    specs: list[tuple[str, PoseSequence, list[float | None], int | None, list[dict[str, Any]]]] = [
+        (
+            "kick_with_the_trunk_down", kicking, kick_leans, 1600,
+            [
+                # 17 times 179; going round, 8 values come before it and 12 after it.
+                _trunk(None, 0, 2533, 37, 39, 179.0),
+                _trunk("approach", 67, 1067, 16, 16, 180.0),
+                # 90, 178, 181 and 182 on one side.
+                _trunk("preparation", 1067, 1400, 4, 6, 179.5),
+                _trunk("swing", 1400, 1600, 4, 4, None),
+                # -90, 0, 10, 10, 20, 100.
+                _trunk("follow_through", 1600, 1933, 6, 6, 10.0),
+                _trunk(None, 1600, 1600, 1, 1, -90.0, statistic="at_mark"),
+            ],
+        ),
+        (
+            "handstand_even_count", leaning(handstand), handstand, 167,
+            [
+                _trunk(None, 0, 633, 20, 20, 180.0),
+                _trunk(None, 167, 167, 1, 1, 179.0, statistic="at_mark"),
+            ],
+        ),
+        (
+            "three_ways_as_often", leaning(turning), turning, None,
+            [_trunk(None, 0, 267, 9, 9, None)],
+        ),
+    ]  # fmt: skip
+    return [
+        {
+            "name": name,
+            "leans": leans,
+            "pose": pose.model_dump(mode="json"),
+            "dominant_foot": "right",
+            "contact_pts_ms": mark,
+            "expected_trunk": expected,
+        }
+        for name, pose, leans, mark, expected in specs
+    ]
+
+
+def median_document() -> dict[str, Any]:
+    return {
+        "schema": MEDIAN_SCHEMA,
+        "expected_values": "worked out by hand from the definition; not from an engine",
+        "values": [
+            {"name": name, "leans": leans, "median": median, "reason": reason}
+            for name, (leans, median, reason) in MEDIANS.items()
+        ],
+        "clips": median_clips(),
+    }
+
+
 def build(licensed: dict[str, Path]) -> dict[str, Any]:
     return {
         "schema": SCHEMA,
@@ -334,7 +492,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("out", type=Path)
     parser.add_argument("--licensed", action="append", default=[], metavar="NAME=FILE")
+    parser.add_argument("--medians", action="store_true")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.medians:
+        text = json.dumps(median_document(), separators=(",", ":")) + "\n"
+        args.out.write_text(text, encoding="utf-8", newline="\n")
+        return 0
     licensed = {name: Path(f) for name, _, f in (s.partition("=") for s in args.licensed)}
     document = build(licensed)
     write(args.out, document)

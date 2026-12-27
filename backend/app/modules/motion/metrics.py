@@ -6,9 +6,11 @@ from typing import Any
 
 from app.modules.motion.domain import (
     ANGLE_METHOD,
+    DIRECTION_METHODS,
     LEAN_METHOD,
     METRIC_LANDMARKS,
     METRICS,
+    NO_MEDIAN_DIRECTION,
     TRUNK_LEAN,
     Coverage,
     MetricObservation,
@@ -16,12 +18,14 @@ from app.modules.motion.domain import (
     PhaseId,
     PhaseInterval,
     lowest_visibility,
+    median_direction,
 )
 from app.modules.motion.geometry import angle_at, lean_from_vertical, midpoint, np
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX
 
-METHOD_VERSION = 1
+METHOD_VERSIONS = {ANGLE_METHOD: 1, LEAN_METHOD: 2}
+"""What this engine writes. Older versions stay readable (METRIC_METHODS)."""
 MIN_COVERAGE = 0.5
 MARK_TOLERANCE_MS = 50
 
@@ -65,11 +69,18 @@ def metric_series(arrays: dict[str, Any]) -> list[MetricSeries]:
             metric_id=metric_id,
             unit="deg",
             method=_method(metric_id),
-            method_version=METHOD_VERSION,
+            method_version=METHOD_VERSIONS[_method(metric_id)],
             values=[_number(v) for v in values],
         )
         for metric_id, values in arrays.items()
     ]
+
+
+def _median(metric_id: str, values: Any) -> float | None:
+    method = _method(metric_id)
+    if (method, METHOD_VERSIONS[method]) in DIRECTION_METHODS:
+        return median_direction(values.tolist())
+    return _number(float(np.median(values)))
 
 
 def _observation(
@@ -95,7 +106,8 @@ def _observation(
     elif ratio is not None and ratio < MIN_COVERAGE:
         reason = "insufficient_coverage"
     else:
-        value = _number(float(np.median(values[usable])))
+        value = _median(metric_id, values[usable])
+        reason = NO_MEDIAN_DIRECTION if value is None else None
     return MetricObservation(
         metric_id=metric_id,
         clip_id=sequence.clip_id,
@@ -104,7 +116,7 @@ def _observation(
         value=value,
         unit="deg",
         method=_method(metric_id),
-        method_version=METHOD_VERSION,
+        method_version=METHOD_VERSIONS[_method(metric_id)],
         start_pts_ms=bounds[0],
         end_pts_ms=bounds[1],
         coverage=Coverage(numerator=len(usable), denominator=total, ratio=ratio),
@@ -176,7 +188,7 @@ def _at_mark(
                 value=value,
                 unit="deg",
                 method=_method(metric_id),
-                method_version=METHOD_VERSION,
+                method_version=METHOD_VERSIONS[_method(metric_id)],
                 start_pts_ms=at,
                 end_pts_ms=at,
                 coverage=Coverage(
