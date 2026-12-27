@@ -27,7 +27,7 @@ from typing import Any
 
 from app.modules.pose.domain import PoseFrame, PoseSequence
 from app.modules.pose.landmarks import INDEX
-from app.tools.subject_check import check_clip
+from app.tools.subject_check import VERSION, check_clip
 
 ROOT = Path(__file__).resolve().parents[3]
 CRITERIA_FILE = "prompt15-criteria-video.json"
@@ -435,6 +435,7 @@ def _infer(clip: Clip, variant: str, video: Path, models: Path, work: Path) -> P
             "inference_ms": spent.inference_ms,
             "check_ms_best_of_3": min(taken),
             "check_peak_bytes": peak,
+            "check_version": VERSION,
         },
     )
     _write(done, pose.model_dump_json())

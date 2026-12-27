@@ -18,7 +18,7 @@ from app.modules.pose.adapters.fake import FakeEstimator, FakeFrameSource
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.extract import extract_pose
 from app.modules.pose.ports import RawLandmark
-from app.tools.subject_check import CONSISTENT, LIMITS, VERDICTS, check_clip, main
+from app.tools.subject_check import CONSISTENT, LIMITS, VERDICTS, VERSION, check_clip, main
 
 from tests.support import subject_eval
 from tests.support.pose_synthetic import (
@@ -37,6 +37,7 @@ EVIDENCE = ROOT / "tests/evidence/SPEC-003"
 CRITERIA_TEXT = (EVIDENCE / "subject/prompt15-criteria.json").read_text(encoding="utf-8")
 CRITERIA: dict[str, Any] = json.loads(CRITERIA_TEXT)
 MATRIX: dict[str, dict[str, Any]] = {item["item"]: item for item in CRITERIA["matrix"]}
+VERSION_0_CRITERIA = "c5196b4074b30afbaf6b7a04ff578f9278fa28c8cf4f28420d3dcb104a6e3e64"
 WIDTH, HEIGHT = 1920, 1080
 
 
@@ -328,6 +329,134 @@ def test_one_frame_elsewhere_is_no_change_and_two_are(at: int) -> None:
         assert reasons(film(bodies, every(33, 40))) == ["unexplained_jump"]
 
 
+OTHERS = {
+    "elsewhere": figure(1500),
+    "far smaller in the same place": figure(height=200),
+    "smaller and elsewhere": figure(1400, 500, 250),
+}
+
+
+@pytest.mark.parametrize("other", OTHERS)
+@pytest.mark.parametrize("period", [2, 3, 4, 5, 8])
+@pytest.mark.parametrize("ms", [8, 17, 33, 42])
+def test_somebody_else_again_and_again_for_one_frame_is_withheld(
+    other: str, period: int, ms: int
+) -> None:
+    bodies = [OTHERS[other] if i % period == period - 1 else figure() for i in range(48)]
+
+    report = check_clip(film(bodies, every(ms, 48)))
+
+    assert report["withhold"]
+    if period == 2:  # the median exchanges the two, so the jumps stay to be seen
+        assert len(report["jumps"]) > 40
+        return
+    assert (report["verdict"], report["reasons"]) == ("not_enough_evidence", ["repeated_jumps"])
+    signal = report["signals"]["one_frame_jumps"]
+    assert (signal["frames"], signal["of_frames"]) == (48 // period, 48)
+    away = [one["to_pts_ms"] for one in report["one_frame_jumps"]][::2]
+    assert away == [i * ms for i in range(period - 1, 48, period)]
+
+
+def test_a_tenth_of_the_frames_elsewhere_is_shown_and_more_is_withheld() -> None:
+    def film_of(jumps: int) -> PoseSequence:
+        at = range(3, 3 + 4 * jumps, 4)
+        return film([figure(1500) if i in at else figure() for i in range(40)], every(33, 40))
+
+    allowed, more = check_clip(film_of(4)), check_clip(film_of(5))
+
+    assert (allowed["verdict"], allowed["reasons"]) == ("one_consistent_body", [])
+    # 540 px of a body of 500 px.
+    assert allowed["signals"]["one_frame_jumps"] == {
+        "value": 0.1,
+        "unit": "share of the one-pose frames",
+        "frames": 4,
+        "of_frames": 40,
+        "largest_body_lengths": 1.08,
+        "largest_size_factor": 1.0,
+    }
+    assert [(j["from_pts_ms"], j["to_pts_ms"]) for j in allowed["one_frame_jumps"][:2]] == [
+        (66, 99),
+        (99, 132),
+    ]
+    assert more["reasons"] == ["repeated_jumps"]
+    assert more["signals"]["one_frame_jumps"]["value"] == 0.125
+
+
+def test_a_flicker_too_small_for_a_jump_is_still_shown() -> None:
+    # 200 px of a body of 500 px: 0.4 body lengths, and 33 ms allow 0.25 + 7.2 x 0.033 = 0.49.
+    bodies = [figure(1160) if i % 3 == 2 else figure() for i in range(48)]
+
+    report = check_clip(film(bodies, every(33, 48)))
+
+    assert report["reasons"] == []
+    signal = report["signals"]["one_frame_jumps"]
+    assert (signal["frames"], signal["largest_body_lengths"]) == (0, 0.4)
+
+
+def test_somebody_else_on_each_side_of_the_body_for_one_frame_is_two_jumps() -> None:
+    bodies = [{3: figure(1500), 4: figure(400)}.get(i % 12, figure()) for i in range(48)]
+
+    report = check_clip(film(bodies, every(33, 48)))
+
+    assert report["reasons"] == ["repeated_jumps"]
+    assert report["signals"]["one_frame_jumps"]["frames"] == 8
+
+
+def test_a_jump_away_and_a_slow_way_back_is_not_lost() -> None:
+    # Away in 33 ms (1.08 body lengths, allowed 0.49), back after 200 ms (allowed 1.69).
+    times, bodies, now = list[int](), list[Body](), 0
+    for i in range(48):
+        bodies.append(figure(1500) if i % 3 == 2 else figure())
+        times.append(now)
+        now += 200 if i % 3 == 2 else 33
+
+    report = check_clip(film(bodies, times))
+
+    assert report["reasons"] == ["repeated_jumps"]
+    assert report["signals"]["one_frame_jumps"]["frames"] == 16
+
+
+def test_a_side_view_does_not_halve_the_jump_to_somebody_seen_from_the_front() -> None:
+    # The median has no right side to compare with, so it puts the frame half-way: twice 0.4 body
+    # lengths, each allowed, instead of 0.8.
+    hidden = [[] if i % 3 == 2 else ["right_shoulder", "right_hip"] for i in range(48)]
+    bodies = [figure(1360) if i % 3 == 2 else figure() for i in range(48)]
+
+    report = check_clip(film(bodies, every(33, 48), hidden))
+
+    assert "repeated_jumps" in report["reasons"]
+
+
+def test_a_stretched_body_hides_its_jump_and_only_its_height_shows_it() -> None:
+    """A limit that stays: a move is divided by the larger size, and one wild ankle makes it 8 times
+    as large. 1.08 body lengths become 0.13."""
+    wild = figure(1500) | {"left_ankle": (500.0, figure()["left_knee"][1])}
+    bodies = [wild if i % 3 == 2 else figure() for i in range(48)]
+
+    report = check_clip(film(bodies, every(33, 48)))
+
+    assert report["reasons"] == []
+    height = report["signals"]["body_height_range"]
+    assert height["value"] == 1
+    # The shank is 1000 to 1010 px long instead of 123.
+    assert height["before_smoothing"] == pytest.approx(1005 / 123, abs=0.05)
+
+
+def test_a_body_that_turns_back_at_once_is_no_jump() -> None:
+    # Half a body length to and fro every 40 ms, then the same after 100 ms: allowed 0.54 and 0.97.
+    for ms, step in ((40, 250), (100, 470)):
+        bodies = [figure(700 + step * (i % 2)) for i in range(40)]
+        report = check_clip(film(bodies, every(ms, 40)))
+        assert (report["reasons"], report["one_frame_jumps"]) == ([], []), ms
+
+
+def test_a_body_fallen_into_one_point_is_not_made_readable_by_its_neighbours() -> None:
+    point = dict.fromkeys(figure(), (960.0, 540.0))
+    bodies = [point if i % 3 == 2 else figure() for i in range(48)]
+
+    assert check_clip(film(bodies, every(33, 48)))["signals"]["readable"]["frames"] == 32
+
+
 def test_a_side_view_that_changes_the_side_it_sees_is_one_body() -> None:
     far = [f"right_{j}" for j in ("shoulder", "hip")]
     near = [f"left_{j}" for j in ("shoulder", "hip")]
@@ -440,6 +569,9 @@ SCENES: dict[str, Callable[[], PoseSequence]] = {
         [figure(600, 540, 600)] * 20 + [figure(1400, 540, 330)] * 20, every(33, 40)
     ),
     "jerk": lambda: film([figure(600)] * 20 + [figure(1100)] * 20, every(33, 40)),
+    "somebody else in every third frame": lambda: film(
+        [figure(1400) if i % 3 == 1 else figure(600) for i in range(40)], every(33, 40)
+    ),
 }
 
 
@@ -486,16 +618,43 @@ def test_the_same_places_in_half_the_time_are_judged_by_the_times() -> None:
 # --- boundaries -----------------------------------------------------------------------------------
 
 
-def test_the_limits_are_the_ones_written_before_the_first_run() -> None:
-    assert {k: v["value"] for k, v in CRITERIA["limits"].items()} == LIMITS.as_dict()
+def test_the_limits_are_the_ones_written_before_the_first_run_and_the_one_of_version_1() -> None:
+    [change] = CRITERIA["changes_after_first_run"]
+    written = CRITERIA["limits"] | change["limits"]
+    assert {k: v["value"] for k, v in written.items()} == LIMITS.as_dict()
+    assert VERSION == change["version"] == 1
 
 
-def test_the_verdicts_and_their_order_are_the_ones_written_before_the_first_run() -> None:
+def test_the_verdicts_are_the_ones_written_before_the_first_run_and_one_more_reason() -> None:
+    added = CRITERIA["changes_after_first_run"][0]["verdict"]
     written = [
         (v["verdict"], tuple(v["for"]), v["withhold"])
         for v in CRITERIA["verdicts_in_order_of_priority"]
     ]
-    assert written == [*VERDICTS, (CONSISTENT, (), False)]
+    now = [
+        (verdict, tuple(r for r in reasons if r != added["reason"]), withhold)
+        for verdict, reasons, withhold in VERDICTS
+    ]
+    assert written == [*now, (CONSISTENT, (), False)]
+    [place] = [v for v in VERDICTS if added["reason"] in v[1]]
+    assert (place[0], place[1][-1], place[2]) == (
+        added["verdict"],
+        added["reason"],
+        added["withhold"],
+    )
+
+
+def test_the_text_of_version_0_is_unchanged() -> None:
+    before, _ = CRITERIA_TEXT.split(' "changes_after_first_run": [')
+    first = before + ' "changes_after_first_run": []\n}\n'
+    assert hashlib.sha256(first.encode()).hexdigest() == VERSION_0_CRITERIA
+
+
+def test_the_share_of_repeated_jumps_is_the_one_that_makes_a_clip_a_wrong_one() -> None:
+    video = json.loads(
+        (EVIDENCE / "subject/prompt15-criteria-video.json").read_text(encoding="utf-8")
+    )
+    assert LIMITS.max_one_frame_jump_ratio == video["clip_truth"]["max_wrong_share"]
 
 
 def test_the_shared_limits_are_the_ones_of_the_engine() -> None:
@@ -626,7 +785,7 @@ def test_the_command_writes_the_report_and_prints_it(
     assert main([str(result_file), "--out", str(out)]) == 0
     report = json.loads(capsys.readouterr().out)
     assert report == json.loads(out.read_text(encoding="utf-8"))
-    assert (report["schema"], report["version"]) == ("arty.subject_check", 0)
+    assert (report["schema"], report["version"]) == ("arty.subject_check", 1)
     assert report["status"] == "experimental_not_approved"
     assert report["identity"] == "not_checked"
     assert set(report["not_checked"]) == {"identity", "camera_movement", "background", "kick"}

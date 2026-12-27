@@ -1,6 +1,6 @@
 # Người đứng xa và người khác trong hình (P14-22, phần 2)
 
-27/12/2026 · bản kiểm tra `arty.subject_check` phiên bản 0 (thử nghiệm, chưa gắn vào sản phẩm) · MediaPipe chạy trong container không có mạng trên máy tính xách tay.
+27/12/2026 · bản kiểm tra `arty.subject_check` phiên bản 1 (thử nghiệm, chưa gắn vào sản phẩm) · MediaPipe chạy trong container không có mạng trên máy tính xách tay.
 
 ## Kết luận
 
@@ -11,6 +11,29 @@
 - **Tỷ lệ chọn đúng người trên video thật, không chỉnh sửa: NOT EVALUATED.** Chưa có người nào gắn nhãn.
 
 Đề xuất: muốn chặn trường hợp của owner thì cần biết ai là người thực hiện, ví dụ người dùng chọn. Một dãy tư thế của một người, liền mạch, không cho biết đó là ai.
+
+## Phiên bản 1: sửa lỗi P15-09
+
+Kiểm thử độc lập phát hiện phiên bản 0 bỏ qua **mọi** cú nhảy dài một khung hình, dù lặp lại bao nhiêu lần. Một clip có người khác ở mỗi khung hình thứ ba vẫn được trả lời "một người liền mạch", không kèm lý do nào.
+
+- Phiên bản 1 đếm các khung hình đó. Quá 10% số khung hình có một người thì giữ lại, với lý do `repeated_jumps`. Mức 10% lấy từ tiêu chí "clip sai người" đã viết trước, không phải số mới.
+- Dưới mức đó clip không bị giữ lại vì lý do này, nhưng báo cáo ghi rõ số khung hình và cú nhảy lớn nhất.
+- Luật được đổi **sau khi** đã thấy kết quả của phiên bản 0. Ghi chú có ngày nằm trong `changes_after_first_run` của `prompt15-criteria.json`; phần chữ của phiên bản 0 giữ nguyên.
+
+**Đếm lại từ các tư thế đã lưu, không chạy lại model: mọi tỷ lệ và kết luận trên trang này giống phiên bản 0.** Chỉ có 3 clip Lite nhận thêm lý do mới:
+
+| Clip Lite | Khung hình nhảy | Phiên bản 0 | Phiên bản 1 |
+|---|---|---|---|
+| `distance-real_punt-portrait-blurred-0.13` | 9/67 | giữ lại, 3 lý do | giữ lại, 4 lý do |
+| `distance-real_punt-portrait-blurred-0.1` | 2/11 | giữ lại, 4 lý do | giữ lại, 5 lý do |
+| `beside-real_single_kick-real_punt-landscape-0.1-x2-passing-left` | 1/9 | giữ lại, 4 lý do | giữ lại, 5 lý do |
+
+Cú nhảy một khung hình có ở 9/203 clip Lite và 0/35 clip Full; cả 9 clip đều đã bị phiên bản 0 giữ lại. Vì vậy bản sửa này bịt một lỗ hổng, nhưng **không giúp gì cho trường hợp của owner**.
+
+Hai điều cần biết:
+
+- Clip chỉ có 6–9 khung hình có một người thì một cú nhảy đã quá 10% và bị giữ lại. Phiên bản 0 chấp nhận.
+- Vẫn còn một chỗ che: nếu một điểm gối hoặc cổ chân bay rất xa, cơ thể trông to gấp nhiều lần và cú nhảy trông nhỏ đi. Báo cáo cho thấy điều này ở `body_height_range`, nhưng không có lý do nào giữ clip lại. Trong 238 tư thế đã lưu, việc này không làm đổi kết quả nào.
 
 ## Đã thử gì
 
@@ -133,7 +156,9 @@ Trên clip thu nhỏ, `unexplained_jump` có xuất hiện ở người thật �
 | Kiểm tra, mỗi khung hình | 0,024 ms | 0,035 ms |
 | Kiểm tra chậm nhất (97 khung hình) | 7,9 ms | 6,8 ms |
 
-Bản kiểm tra dùng thêm nhiều nhất 104 KiB. Cả tiến trình, gồm dựng video, giải mã và MediaPipe, lên tới 1,05 GiB. Đo trong container trên máy tính xách tay, không phải điện thoại.
+Thời gian kiểm tra trong bảng là của phiên bản 0. Trên máy tính, ngoài container, phiên bản 1 mất 0,031 ms mỗi khung hình so với 0,027 ms của phiên bản 0 trên cùng 238 tư thế.
+
+Phiên bản 0 dùng thêm nhiều nhất 104 KiB; phiên bản 1 chưa đo. Cả tiến trình, gồm dựng video, giải mã và MediaPipe, lên tới 1,05 GiB. Đo trong container trên máy tính xách tay, không phải điện thoại.
 
 ## Giới hạn
 
@@ -150,7 +175,7 @@ Bản kiểm tra dùng thêm nhiều nhất 104 KiB. Cả tiến trình, gồm d
 - Lần chạy đầu dừng ở clip đầu tiên vì lỗi trong mã hỗ trợ. Không có kết quả nào được lưu hay xem.
 - **48 clip được thêm sau khi lần chạy đã bắt đầu**, lúc đã thấy cỡ người và thời gian chạy của 40 clip, chưa thấy kết quả bám người. Lý do ghi trong file tiêu chí. Các clip này có dấu `added` và có tỷ lệ riêng; các bảng trên gộp chung.
 - Không tính 48 clip này: sai người, engine nhận 29/42, thêm kiểm tra 20/42; trường hợp của owner 7/40 clip, 6/7 vẫn được nhận. Khung hình bám đúng người chỉ còn 1/779, nên gần như mọi lần bám đúng đều đến từ 48 clip thêm sau.
-- Không giới hạn nào của bản kiểm tra bị đổi sau khi có kết quả.
+- Các giới hạn của phiên bản 0 không bị đổi sau khi có kết quả. Phiên bản 1 thêm một giới hạn, như ghi ở trên.
 
 ## Chạy lại
 
@@ -160,4 +185,6 @@ Từ `backend/`, với `WORK` là một thư mục trống trên ổ mà Docker 
 uv run --with numpy==2.5.5 python -m tests.support.subject_eval --work WORK --out WORK/prompt15-video.json
 ```
 
-So file mới với `prompt15-video.json`. Phần `container_log` và `cost` khác nhau ở mỗi lần chạy. Đã chạy lại từ thư mục trống (11 phút): mọi phần khác giống hệt. Video, tư thế và điểm mốc chỉ ở trong `WORK`; bằng chứng chỉ có số tổng hợp.
+Thêm `--recount` thì không mở container, chỉ đếm lại các tư thế đã có trong `WORK`; số liệu của phiên bản 1 được tạo bằng cách này.
+
+So file mới với `prompt15-video.json`. Phần `container_log` và `cost` khác nhau ở mỗi lần chạy. Đã chạy lại từ thư mục trống với phiên bản 0 (11 phút): mọi phần khác giống hệt. Video, tư thế và điểm mốc chỉ ở trong `WORK`; bằng chứng chỉ có số tổng hợp.

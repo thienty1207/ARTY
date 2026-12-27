@@ -12,7 +12,8 @@ background, or know that there was a kick. It picks nobody: not the largest, the
 fastest or the most confident.
 
 The definitions, the limits with their arithmetic and the expected answers were written before the
-first run: tests/evidence/SPEC-003/subject/prompt15-criteria.json.
+first run: tests/evidence/SPEC-003/subject/prompt15-criteria.json. Version 1 counts the jumps of one
+frame, which version 0 removed without a word; ``changes_after_first_run`` there says why.
 """
 
 import argparse
@@ -22,7 +23,7 @@ import math
 import sys
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from itertools import pairwise
+from itertools import groupby, pairwise
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -34,7 +35,7 @@ from app.modules.pose.landmarks import INDEX
 from app.tools.dataset import clear_report
 
 SCHEMA = "arty.subject_check"
-VERSION = 0
+VERSION = 1
 STATUS = "experimental_not_approved"
 
 NOT_CHECKED = {
@@ -61,6 +62,7 @@ class SubjectLimits:
     max_size_rate: float = 4.0  # ln of the size ratio a second
     min_frames: int = 6
     min_seen_ms: int = 300
+    max_one_frame_jump_ratio: float = 0.1  # of the one-pose frames
 
     def as_dict(self) -> dict[str, float | int]:
         return asdict(self)
@@ -78,7 +80,7 @@ VERDICTS: tuple[tuple[str, tuple[str, ...], bool], ...] = (
     ("hidden", ("leg_hidden",), True),
     (
         "not_enough_evidence",
-        ("one_person_asked", "too_short", "long_gap", "unexplained_jump"),
+        ("one_person_asked", "too_short", "long_gap", "unexplained_jump", "repeated_jumps"),
         True,
     ),
     ("leaves_or_enters", ("entered_frame", "left_frame"), False),
@@ -133,7 +135,8 @@ def _points(pose: PoseSequence, frame: PoseFrame) -> Points:
 
 
 def _without_one_frame_jumps(frames: Sequence[Points]) -> list[Points]:
-    """Every point as the median of itself and its neighbours in time, where all three exist."""
+    """Every point as the median of itself and its neighbours in time, where all three exist.
+    What this hides is counted by ``_frames_elsewhere``."""
     if len(frames) < 3:
         return list(frames)
     result: list[Points] = []
@@ -194,6 +197,12 @@ def _jump(move: Move, centre: Point, limits: SubjectLimits) -> str | None:
     return "body_changed" if off > reach else "unexplained_jump"
 
 
+def _frames_elsewhere(hidden: Sequence[bool]) -> int:
+    """The fewest frames that explain these jumps between neighbours: one frame elsewhere is a jump
+    there and a jump back, so half of every run of jumps, rounded up."""
+    return sum((len(list(run)) + 1) // 2 for jump, run in groupby(hidden) if jump)
+
+
 def _at_the_edge(pose: PoseSequence, frame: PoseFrame) -> bool:
     outside = set((frame.unusable or {}).get("out_of_frame", []))
     margin = pose.thresholds.edge_margin
@@ -234,11 +243,16 @@ def check_clip(pose: PoseSequence, limits: SubjectLimits = LIMITS) -> dict[str, 
     frames, coverage = pose.frames, pose.coverage
     total, one = coverage.frames_decoded, coverage.frames_with_one_pose
     seen = [(f, f.pts_ms) for f in frames if f.status == "pose" and f.pts_ms is not None]
-    steady = _without_one_frame_jumps([_points(pose, f) for f, _ in seen])
-    readable = [
-        r for (_, pts), points in zip(seen, steady, strict=True) if (r := _readable(pts, points))
-    ]
+    points = [_points(pose, f) for f, _ in seen]
+    readable: list[Readable] = []
+    unsmoothed: list[Readable] = []
+    for (_, pts), raw, smooth in zip(seen, points, _without_one_frame_jumps(points), strict=True):
+        model, steady = _readable(pts, raw), _readable(pts, smooth)
+        if model and steady:
+            unsmoothed.append(model)
+            readable.append(steady)
     moves = [_move(a, b) for a, b in pairwise(readable)]
+    raw_moves = [_move(a, b) for a, b in pairwise(unsmoothed)]
 
     # Entering and leaving: nobody at all before the first or after the last pose, at the edge.
     before = frames[: seen[0][0].index] if seen else []
@@ -259,6 +273,7 @@ def check_clip(pose: PoseSequence, limits: SubjectLimits = LIMITS) -> dict[str, 
 
     heights = [r.height for r in readable]
     height = median(heights) if heights else None
+    as_given = [r.height for r in unsmoothed]
     long_side = max(pose.display_width, pose.display_height)
     legs = {
         side: [
@@ -294,8 +309,16 @@ def check_clip(pose: PoseSequence, limits: SubjectLimits = LIMITS) -> dict[str, 
     if any(move.ms > limits.max_gap_ms for move in moves):
         found.add("long_gap")
     centre = (pose.display_width / 2, pose.display_height / 2)
-    jumps = [(move, why) for move in moves if (why := _jump(move, centre, limits))]
-    found |= {why for _, why in jumps}
+    kinds = [_jump(move, centre, limits) for move in moves]
+    # A jump of the model that the median took out of the moves.
+    hidden = [
+        None if kind else _jump(move, centre, limits)
+        for kind, move in zip(kinds, raw_moves, strict=True)
+    ]
+    elsewhere = _frames_elsewhere([why is not None for why in hidden])
+    found |= {why for why in kinds if why}
+    if elsewhere > limits.max_one_frame_jump_ratio * one:
+        found.add("repeated_jumps")
 
     order = [reason for _, reasons, _ in VERDICTS for reason in reasons]
     verdict, withhold = next(
@@ -307,6 +330,8 @@ def check_clip(pose: PoseSequence, limits: SubjectLimits = LIMITS) -> dict[str, 
     sizes = [(abs(m.log_size), m) for m in moves if m.log_size is not None]
     grown = max(sizes, key=lambda s: s[0], default=None)
     longest = max(moves, key=lambda m: m.ms, default=None)
+    raw_move = max((m.distance for m in raw_moves), default=None)
+    raw_size = max((abs(m.log_size) for m in raw_moves if m.log_size is not None), default=None)
 
     def between(move: Move | None) -> dict[str, int | None]:
         return {
@@ -338,6 +363,7 @@ def check_clip(pose: PoseSequence, limits: SubjectLimits = LIMITS) -> dict[str, 
             "largest / smallest standing height",
             len(heights),
             one,
+            before_smoothing=round(max(as_given) / min(as_given), 4) if as_given else None,
         ),
         "largest_move": _signal(
             furthest.distance if furthest else None,
@@ -363,6 +389,14 @@ def check_clip(pose: PoseSequence, limits: SubjectLimits = LIMITS) -> dict[str, 
             pairs,
             **between(longest),
         ),
+        "one_frame_jumps": _signal(
+            elsewhere / one if one else None,
+            "share of the one-pose frames",
+            elsewhere,
+            one,
+            largest_body_lengths=None if raw_move is None else round(raw_move, 4),
+            largest_size_factor=None if raw_size is None else round(math.exp(raw_size), 4),
+        ),
         "no_single_pose_at_start": _signal(start_ms, "ms", len(before), total),
         "no_single_pose_at_end": _signal(end_ms, "ms", len(after), total),
         "at_the_edge": _share(sum(edge), one, "share of the one-pose frames"),
@@ -374,6 +408,19 @@ def check_clip(pose: PoseSequence, limits: SubjectLimits = LIMITS) -> dict[str, 
         signals[f"{side}_leg_longest_hidden"] = _signal(
             _longest_hidden_ms(legs[side]), "ms", one - leg_frames[side], one
         )
+
+    def listed(some: Sequence[Move], why: Sequence[str | None]) -> list[dict[str, Any]]:
+        return [
+            {
+                "reason": reason,
+                **between(move),
+                "body_lengths": round(move.distance, 4),
+                "size_ratio": None if move.log_size is None else round(math.exp(move.log_size), 4),
+            }
+            for move, reason in zip(some, why, strict=True)
+            if reason
+        ]
+
     return {
         "clip_id": pose.clip_id,
         "role": pose.role,
@@ -383,15 +430,8 @@ def check_clip(pose: PoseSequence, limits: SubjectLimits = LIMITS) -> dict[str, 
         "reasons": [reason for reason in order if reason in found],
         "withhold": withhold,
         "signals": signals,
-        "jumps": [
-            {
-                "reason": why,
-                **between(move),
-                "body_lengths": round(move.distance, 4),
-                "size_ratio": None if move.log_size is None else round(math.exp(move.log_size), 4),
-            }
-            for move, why in jumps
-        ],
+        "jumps": listed(moves, kinds),
+        "one_frame_jumps": listed(raw_moves, hidden),
     }
 
 

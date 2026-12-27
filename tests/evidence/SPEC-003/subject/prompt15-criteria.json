@@ -135,5 +135,27 @@
  "changes_before_first_run": [
   {"what": "definitions.one_frame_jumps", "old": "nothing was said of the first and the last one-pose frame, which have a neighbour on one side only", "new": "they take the median of the first or last three", "why": "found while writing the unit tests, before the tool existed: a bad first frame would have counted as a change of body"}
  ],
- "changes_after_first_run": []
+ "changes_after_first_run": [
+  {
+   "version": 1,
+   "when": "27/12/2026, after the results of version 0 on drawn bodies (prompt15-synthetic.json) and on composed clips (prompt15-video.json) had been seen.",
+   "original": "With an empty list here this file is the one of version 0: sha256 c5196b4074b30afbaf6b7a04ff578f9278fa28c8cf4f28420d3dcb104a6e3e64 (Unix line ends). Nothing above was changed.",
+   "found_by": "Independent QA (P15-09): with another body in every third frame version 0 answered one_consistent_body, without a reason and with a largest move of 0. Also known then: QA found jumps of one frame in 5 Lite clips of prompt15-video.json, by its own count, and all 5 were withheld by version 0.",
+   "why": "one_frame_jumps above speaks of a jump of one frame. Version 0 removed every one of them, however many there were, and said so nowhere.",
+   "definitions": {
+    "hidden_jump": "A move between two readable frames that is a jump in the points as the model gave them, by the same limits as any other move, and is none after the median. So every jump of the model is either in jumps or in one_frame_jumps.",
+    "frames_elsewhere": "One frame elsewhere is a jump there and a jump back. A run of k hidden jumps from frame to frame therefore counts as k / 2 frames, rounded up: the fewest that explain it.",
+    "readable_frame": "Also readable before the median: a body whose points fall together in one frame is not made readable by its neighbours."
+   },
+   "first_wording": "First a frame counted when the median moved its position or size further than a body can go. It was run on the drawn bodies and the saved poses, with the same verdicts as now. It was replaced because of two worked examples, not because of a result: when the neighbours show one side only the median puts the frame half-way and halves the jump, and a removed jump could then stay uncounted. The limit and its value were not touched.",
+   "limits": {
+    "max_one_frame_jump_ratio": {"value": 0.1, "unit": "jumps of one frame / one-pose frames", "rule": "more is not enough evidence", "why": "No new number: a clip with more than 0.1 of its one-pose frames on another body is a wrong one (clip_truth.max_wrong_share in prompt15-criteria-video.json, written before the first inference), as is one with several people in more than 0.1 of its frames."}
+   },
+   "verdict": {"reason": "repeated_jumps", "verdict": "not_enough_evidence", "withhold": true, "why": "The points may be on somebody else or the model may have slipped; a pose sequence cannot tell which. Last of the reasons of that verdict."},
+   "always_shown": "The signal one_frame_jumps gives the number of frames, also below the limit, and the largest move and size factor between two readable frames before the median, to be compared with largest_move and largest_size_change. body_height_range has before_smoothing. The list one_frame_jumps gives the times.",
+   "what_it_costs": "In a clip of 6 to 9 one-pose frames a single jump is already more than a tenth, so it is withheld; version 0 accepted it.",
+   "still_hidden": "A move is divided by the larger of the two sizes, and the size is that of the longest part. One wild knee or ankle can make a body look 8 times as large and its jump 8 times as small. body_height_range shows it, no reason does. In the 238 saved poses dividing by the smaller size would change no reason, so the definition stays.",
+   "expected": "All 52 items and the 134 earlier honest clips as in version 0. prompt15-video.json is counted again from the same poses, without a new inference."
+  }
+ ]
 }

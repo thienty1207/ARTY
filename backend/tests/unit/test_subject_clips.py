@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from app.tools.subject_check import VERSION
 
 from tests.support import subject_eval
 from tests.support.pose_synthetic import landmarks, sequence
@@ -387,6 +388,11 @@ def test_the_saved_numbers_belong_to_the_criteria_and_add_up() -> None:
     assert saved["criteria_sha256"] == starts[-1] == criteria
     assert saved["container_log"][0]["poses_so_far"] == 0
     assert starts[0] == FIRST_CRITERIA
+    assert saved["check"]["version"] == VERSION
+    for row in [*saved["unchanged"], *saved["clips"]]:
+        elsewhere, one = row["one_frame_jumps"]
+        assert one == row["one_pose"]
+        assert ("repeated_jumps" in row["reasons"]) == (elsewhere > 0.1 * one), row["clip"]
     # Nothing planned is missing without being named.
     lite = [row["clip"] for row in saved["clips"] if row["model"] == "lite"]
     drawn = {clip.name for clip in plan(CRITERIA) if clip.group != "unchanged"}
@@ -411,6 +417,20 @@ def test_the_saved_numbers_belong_to_the_criteria_and_add_up() -> None:
     assert saved["another_person_by_size_and_motion"] == subject_eval.by_size_and_motion(
         saved["clips"]
     )
+
+
+def test_a_recount_starts_no_container(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out/log.jsonl").write_text('{"event": "end"}\n', encoding="utf-8")
+    started: list[Path] = []
+    monkeypatch.setattr(subject_eval.subject_clips, "run_container", started.append)
+    monkeypatch.setattr(subject_eval, "evaluate_videos", lambda *_: {"clips": []})
+
+    report = subject_eval.video_report(tmp_path, recount=True)
+
+    assert (started, report["container_log"]) == ([], [{"event": "end"}])
+    subject_eval.video_report(tmp_path)
+    assert started == [tmp_path]
 
 
 # ---- drawing: PyAV and NumPy ---------------------------------------------------------------------

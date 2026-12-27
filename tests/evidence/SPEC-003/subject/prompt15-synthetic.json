@@ -2,9 +2,9 @@
  "schema": "arty.subject_check_synthetic/1",
  "check": {
   "schema": "arty.subject_check",
-  "version": 0
+  "version": 1
  },
- "criteria_sha256": "c5196b4074b30afbaf6b7a04ff578f9278fa28c8cf4f28420d3dcb104a6e3e64",
+ "criteria_sha256": "d288b8e8924c70e9c0c5fde264311db15d81f17c4f858eee8fad4028f089a994",
  "what_this_is": "Drawn bodies, no video and no model. Truth is how each scene was drawn.",
  "summary": {
   "items": 52,

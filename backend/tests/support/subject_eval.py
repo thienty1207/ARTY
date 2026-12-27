@@ -18,6 +18,9 @@ Needs the licensed clips, the models and the image arty-p3-dev:local:
 
     uv run --with numpy==2.5.5 python -m tests.support.subject_eval --work WORK \
         --out ../tests/evidence/SPEC-003/subject/prompt15-video.json
+
+``--recount`` starts no container: it counts the poses in WORK again, for a new version of the
+check. The cost stays that of the run which made the poses and names the version it timed.
 """
 
 import argparse
@@ -581,12 +584,14 @@ def _verdict(pose: PoseSequence, foot: Foot | None) -> dict[str, Any]:
     report, today = check_clip(pose), engine_today(pose, foot)
     signals = report["signals"]
     names = ("left_leg_usable", "right_leg_usable", "largest_move", "body_height", "readable")
+    flicker = signals["one_frame_jumps"]
     return {
         "verdict": report["verdict"],
         "reasons": report["reasons"],
         "withhold": report["withhold"],
         "signals": {name: signals[name]["value"] for name in names},
         "jumps": report["jumps"],
+        "one_frame_jumps": [flicker["frames"], flicker["of_frames"]],
         "engine_measurements": today["measurements"],
         "engine_phases": today["phases"],
         "engine_kicking_side": today["kicking_side"],
@@ -609,6 +614,7 @@ def _cost(times: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "check_ms_per_frame": round(check / frames, 4),
         "check_share_of_inference": round(check / inference, 5),
         "slowest_check": {"ms": round(longest["check_ms_best_of_3"], 2), "of": longest["frames"]},
+        "check_version": sorted({one.get("check_version", 0) for one in times}),
         "largest_check_peak_kib": round(max(one["check_peak_bytes"] for one in times) / 1024, 1),
     }
 
@@ -726,8 +732,9 @@ def evaluate_videos(folder: Path, criteria: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def video_report(work: Path) -> dict[str, Any]:
-    subject_clips.run_container(work)
+def video_report(work: Path, *, recount: bool = False) -> dict[str, Any]:
+    if not recount:
+        subject_clips.run_container(work)
     log = (work / "out/log.jsonl").read_text(encoding="utf-8").splitlines()
     criteria = subject_clips.CRITERIA
     return {
@@ -765,10 +772,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     what = parser.add_mutually_exclusive_group(required=True)
     what.add_argument("--criteria", type=Path, help="the drawn bodies")
     what.add_argument("--work", type=Path, help="the licensed clips")
+    parser.add_argument("--recount", action="store_true", help="with --work: only count its poses")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     if args.work:
-        text = rows_on_lines(video_report(args.work.resolve()))
+        text = rows_on_lines(video_report(args.work.resolve(), recount=args.recount))
         args.out.write_text(text, encoding="utf-8", newline="\n")
         return 0
     content = args.criteria.read_bytes()
