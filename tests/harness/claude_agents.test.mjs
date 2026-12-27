@@ -110,6 +110,10 @@ for (const name of SPECIALISTS) {
   test(`${name}: shares the protocol and the handoff format`, () => {
     const shared = (agent) => agent.body.slice(agent.body.indexOf('## Working protocol'));
     assert.match(shared(agents[name]), /^## Working protocol[\s\S]*## Handoff[\s\S]*Write ownership released: yes/);
+    // Prompt 14 measured what these prevent: whole files read at the start, compactions, and a cache that expires during long commands.
+    for (const rule of ['**Read narrowly.**', '**Finish small.**', '**Long commands go back.**', '\nNeeds run: ']) {
+      assert.ok(shared(agents[name]).includes(rule), rule);
+    }
     assert.equal(shared(agents[name]), shared(agents[SPECIALISTS[0]]));
   });
 }
@@ -117,7 +121,11 @@ for (const name of SPECIALISTS) {
 test('the orchestrator knows every specialist, the packet and the closing steps', () => {
   const { body } = agents[ORCHESTRATOR];
   for (const name of SPECIALISTS) assert.ok(section(body, 'Routing').includes(`\`${name}\``), name);
-  for (const field of ['Task ID:', 'May change:', 'Accept when:', 'Stop when:']) assert.ok(section(body, 'Work packet').includes(field), field);
+  const packet = section(body, 'Work packet');
+  for (const field of ['Task ID:', 'Goal:', 'SPEC / ADR:', 'Base commit:', 'Input:', 'Output:', 'May change:', 'Read only:',
+    'Behaviour:', 'Accept when:', 'Tests:', 'Stop when:']) assert.ok(packet.includes(`\n${field}`), field);
+  for (const rule of ['**One goal per packet**', '### Long commands are yours', '`Needs run:`']) assert.ok(packet.includes(rule), rule);
+  assert.ok(section(body, 'Closing accepted work').includes('scripts/agent_usage.py'));
   for (const step of ['docs/STATUS.md', 'Handoff log', 'git diff --check', 'Push to `origin main`', 'CI run']) {
     assert.ok(section(body, 'Closing accepted work').includes(step), step);
   }

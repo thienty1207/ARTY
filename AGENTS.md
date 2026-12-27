@@ -5,7 +5,8 @@
 ## 1. Read-before-write / continuity
 - Bắt đầu tại [START-HERE](START-HERE.md). Dùng [STATUS](docs/STATUS.md) để tìm đúng SPEC hiện tại và [CONVENTIONS](docs/CONVENTIONS.md) cho cấu trúc, Git, đặt tên và bàn giao. Xem cả các thay đổi đã stage và file chưa được Git theo dõi.
 - MUST đọc README, PRD, ARCHITECTURE, DESIGN, DECISIONS, STATUS, UI-REVIEW khi có UI, SPEC active và SPEC phụ thuộc. Xem git status/diff, bảo toàn thay đổi người dùng.
-- Chuyên gia trong [đội agent Claude Code](docs/agents/multi-agent.md) đọc theo gói việc của `arty-orchestrator` thay cho danh sách trên; orchestrator vẫn đọc đủ. Các quy tắc khác giữ nguyên với mọi agent.
+- **Đọc theo phạm vi (owner, 27/12/2026).** Mỗi phiên đọc trọn: phần đầu STATUS, các dòng Handoff log kể từ lần tiếp nhận trước, SPEC active và mọi ADR mà phần sửa dựa vào. Các tài liệu còn lại trong danh sách trên (STATUS cũ, DECISIONS, PRD, ARCHITECTURE, DESIGN, SPEC phụ thuộc, báo cáo cũ) đọc mục liên quan, tìm bằng tiêu đề và mã. Không chắc một mục có liên quan thì đọc nó. Quyết định kiến trúc, dependency và quy định vẫn ràng buộc, kể cả khi chưa mở mục đó.
+- Chuyên gia trong [đội agent Claude Code](docs/agents/multi-agent.md) đọc theo gói việc của `arty-orchestrator` thay cho danh sách trên. Các quy tắc khác giữ nguyên với mọi agent.
 - PRD quyết định phạm vi; ARCHITECTURE/ADR quyết định kỹ thuật; DESIGN quyết định trải nghiệm; SPEC quyết định hành vi và test. STATUS là trạng thái thực tế, không thay đổi yêu cầu. Nếu xung đột, dừng phần bị ảnh hưởng, ghi blocker và đề xuất ADR; không tự chọn nguồn thuận tiện.
 - Một SPEC active tại một thời điểm. Nêu input/output, dependency, test plan, phạm vi file trước khi sửa. Không tạo feature ngoài SPEC; không sửa unrelated code.
 - Không tự chuyển phase, cài paid service, deploy, publish store, gửi dữ liệu thật, xóa dữ liệu production, thay model/stack hoặc thay đổi quota/billing nếu chưa được duyệt.
@@ -61,7 +62,9 @@ Cập nhật STATUS: SPEC, trạng thái, commit, việc hoàn thành, test th�
 
 Owner đã cho phép dọn mọi cache và rác tạo lại được (18/12/2026). Chỉ một SPEC cũng có thể lấy hàng chục GB trên ổ C (S002: ổ C còn 3,6 GB trống; thủ phạm là `docker_data.vhdx` 41 GB, volume Docker vô danh, build cache, snapshot emulator 4 GB, cache Gradle).
 - MUST chạy `scripts\cleanup_disk.ps1 -ReportOnly` trước khi đóng phiên làm SPEC, rồi `scripts\cleanup_disk.ps1` (thêm `-PackageCaches -ProjectBuild` khi cần). Ghi dung lượng ổ C trước/sau và các bước đã chạy vào báo cáo SPEC và dòng [Handoff log](docs/STATUS.md#handoff-log).
-- MUST chạy `scripts\cleanup_disk.ps1 -CompactDocker` (có hộp thoại UAC) khi `docker_data.vhdx` lớn hơn nhiều so với `docker system df`, hoặc ổ C còn dưới 30 GB. File này chỉ phình, không tự co.
+- MUST nén `docker_data.vhdx` khi file này lớn hơn nhiều so với `docker system df`, hoặc ổ C còn dưới 30 GB (file chỉ phình, không tự co): `scripts\cleanup_disk.ps1 -CompactDocker -AcceptDockerRestart`. Thiếu cờ thứ hai thì script bỏ qua bước nén.
+  - **Tác động:** dừng Docker Desktop và mọi bản WSL trong vài phút, rồi bật lại Docker và các container đang chạy trước đó. Volume có tên được giữ.
+  - **Điều kiện:** Owner đồng ý trong phiên đó và có mặt để bấm hộp thoại UAC; không có test, build hay công việc WSL nào đang chạy. Thiếu một điều kiện thì ghi `BLOCKED`.
 - MUST dùng `docker run --rm` và volume đặt tên cố định cho test. Không để volume vô danh mồ côi. Chạy emulator với `-no-snapshot-save`.
 - Được xóa: build cache, image dangling, volume vô danh không gắn container, snapshot emulator, cache Gradle khi không có daemon, `%TEMP%` cũ, cache npm/uv, `frontend/build`. Không tự xóa: volume có tên (`arty_db-data`, `arty_redis-data`), fixture, bằng chứng, file chưa được Git theo dõi, Thùng rác của owner, dữ liệu người dùng. Không dùng `docker compose down -v` hay `docker system prune --volumes`.
 - Chỉ dừng tiến trình do mình khởi động (daemon Gradle, emulator, preview). Script bỏ qua bước nếu thấy tiến trình đang chạy.

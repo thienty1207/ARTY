@@ -17,7 +17,7 @@ Mở `claude` tại thư mục ARTY là gặp ngay `arty-orchestrator`. Owner ch
 | Mở phiên không dùng đội | `claude --agent claude` |
 | Đưa phiên chính về đúng mức đã chốt | `/effort xhigh` và `/model claude-opus-5-6` |
 
-Phiên mở trước khi cấu hình đội thay đổi thì cần thoát và chạy lại `claude`.
+Cấu hình đội vừa đổi thì mở phiên mới cho chắc: [nạp lại cấu hình](#nạp-lại-cấu-hình).
 
 ## Đội hình
 
@@ -69,9 +69,9 @@ Vùng file mỗi chuyên gia được sửa nằm ở mục "Files you may chang
 ## Một việc đi qua đội như thế nào
 
 1. **Nhận việc.** Orchestrator đọc STATUS, SPEC, ADR và Git theo [START-HERE](../../START-HERE.md).
-2. **Giao gói việc.** Mục tiêu, SPEC, mốc Git, đầu vào, file được sửa, tiêu chí nghiệm thu, test và điều kiện dừng. Chuyên gia chỉ đọc những gì gói việc dẫn tới, không đọc lại cả bộ tài liệu.
+2. **Giao gói việc.** Một mục tiêu, SPEC, mốc Git, đầu vào, file được sửa, hành vi mong đợi, tiêu chí nghiệm thu, test và điều kiện dừng ([mẫu](../../.claude/agents/arty-orchestrator.md)). Chuyên gia chỉ đọc những gì gói việc dẫn tới, không đọc lại cả bộ tài liệu.
 3. **Một người ghi.** Mỗi lúc chỉ một agent sửa checkout; các agent chỉ đọc có thể chạy song song. Không tạo worktree riêng cho từng agent.
-4. **Bàn giao.** Chuyên gia trả một mẫu ngắn: file đã sửa, test đã chạy, kết quả thật, rủi ro, việc tiếp. Thay đổi để nguyên, chưa commit.
+4. **Bàn giao.** Chuyên gia trả một mẫu ngắn: file đã sửa, test đã chạy, kết quả thật, lệnh dài cần Orchestrator chạy (`Needs run`), rủi ro, việc tiếp. Thay đổi để nguyên, chưa commit.
 5. **Kiểm chứng.** Orchestrator đối chiếu diff với gói việc và tự thấy test quyết định chạy qua, hoặc nhờ QA. QA lấy kết quả mong đợi từ SPEC, không từ code đang kiểm tra, và không sửa code sản phẩm để test xanh.
 6. **Có lỗi.** QA đưa cách tái hiện, người phụ trách viết test đỏ rồi sửa, QA kiểm tra lại. Sau hai lần sửa không xong cùng một nguyên nhân thì xem lại giả định.
 7. **Đóng việc.** Owner cho phép thường trực từ 25/12/2026: sau khi nghiệm thu, Orchestrator tự ghi bằng chứng, STATUS và Handoff log, dọn ổ đĩa, commit, push lên `main` và theo dõi CI.
@@ -168,11 +168,38 @@ Claude Code mặc định **cho thao tác đi tiếp** nếu hook thiếu file, 
 
 ## Ngữ cảnh và quota
 
-- Nguồn sự thật vẫn là các file trong repo ([STATUS](../STATUS.md), SPEC, ADR, bằng chứng). Đội không có bộ nhớ, bảng việc hay tracker riêng.
-- Mỗi chuyên gia bắt đầu từ đầu, nên mỗi lần gọi đều tốn. Orchestrator tiếp tục cùng một chuyên gia cho vòng sửa lỗi thay vì gọi người mới.
+Nguồn sự thật vẫn là các file trong repo ([STATUS](../STATUS.md), SPEC, ADR, bằng chứng). Đội không có bộ nhớ, bảng việc hay tracker riêng.
+
+Mỗi lượt gọi model gửi lại toàn bộ ngữ cảnh. Đo 14 lượt chuyên gia trong phiên chính của Prompt 14 (6,6 triệu token mới, 26/12/2026):
+
+| Token mới đến từ | Triệu | Quy tắc từ 27/12/2026 |
+|---|---:|---|
+| Nội dung đọc và làm thêm | 3,33 | Một gói một mục tiêu; chỉ rõ `path:từ-đến`; tìm rồi đọc đoạn, không in nguyên file. Mỗi lượt đọc 95–550 nghìn ký tự trong 5 lượt gọi đầu, nên phần lớn vượt 100k token ở lượt gọi thứ 3–6 |
+| Nạp lại vì cache 5 phút hết hạn khi chờ | 1,81 | Lệnh dự kiến trên khoảng 4 phút do Orchestrator chạy (cache 1 giờ); chuyên gia trả gói với `Needs run` |
+| Nạp lại sau khi bị tóm tắt | 0,99 | Bàn giao quanh 100k token, phần còn lại là gói mới |
+| Khởi động (32–36k mỗi lượt) | 0,46 | Không giao việc sửa câu chữ; prompt bàn giao ngắn, vì tin nhắn dài của Owner được chép vào mỗi chuyên gia |
+
+- 100k token, 80 nghìn ký tự và 4 phút là mức tham khảo, không phải giới hạn: không bỏ test bắt buộc để giữ mức đó.
+- **Gọi tiếp hay gọi mới.** Gọi tiếp chuyên gia vừa xong khi cùng phạm vi và ngữ cảnh còn nhỏ. Khác mục tiêu, hoặc đã bị tóm tắt, thì gói mới với vài dữ kiện cần thiết rẻ hơn.
+- **QA** kiểm một lần cho mỗi nhóm thay đổi, trước khi push. Sửa chữ và thay đổi không đụng hành vi do Orchestrator kiểm.
+- **Một việc nặng mỗi lúc.** Máy có 15 GB RAM: build APK, tắt Gradle, rồi mới bật emulator; build Docker chạy riêng.
+- **Giữ cache 5 phút cho chuyên gia.** Claude Code cho đặt 1 giờ (`experimental.cacheTtl`). Ước tính trên chính 14 lượt đó theo hệ số giá API: phần token vào đắt hơn khoảng 16 %, chỉ lượt Android chờ nhiều lần mới lợi rõ (rẻ hơn khoảng 30 %). Bỏ việc chờ thì không cần đổi.
 - Mỗi agent nạp sẵn tối đa hai skill. Mô tả của các skill khác được cắt ngắn bằng `skillListingMaxDescChars`.
-- Test hẹp trong lúc làm, test đầy đủ của module ở cuối.
 - `maxTurns` là chốt chặn vòng lặp. Khi chuyên gia hết lượt, chỉ giao tiếp phần còn thiếu.
+
+### Đo mức dùng
+
+```powershell
+uv run --no-project python scripts/agent_usage.py --since 2026-12-27T08:45
+```
+
+Lệnh đọc bản ghi phiên trên máy này và in token, ngữ cảnh lớn nhất, số lần tóm tắt, thời gian chờ của từng lượt; không in nội dung, không gửi đi đâu. Ý nghĩa từng cột ở đầu file. Chỉ so hai đợt có khối lượng việc tương đương. Token không cho biết quota còn lại.
+
+### Nạp lại cấu hình
+
+[Tài liệu Claude Code](https://code.claude.com/docs/en/sub-agents) nói file agent được theo dõi và lượt gọi sau dùng bản mới, không cần mở lại phiên. Đo trên máy này (27/12/2026, bản 2.1.358, phiên mở bằng `--resume`) thì chưa thấy: gọi chuyên gia 4, 20 và 41 giây sau khi sửa file, cả ba lần vẫn chạy lời dẫn cũ và không chạy hook vừa thêm. Chưa rõ nguyên nhân.
+
+Vì vậy sau khi đổi file agent, coi thay đổi là **chưa có hiệu lực** cho tới khi một gói chỉ đọc trích đúng dòng mới; không được thì mở phiên mới.
 
 ## Cài trên máy mới
 
@@ -206,6 +233,7 @@ Chạy được ở mọi nơi, không cần tài khoản, CI cũng chạy:
 
 ```powershell
 node --test tests/harness/claude_agents.test.mjs
+uv run --no-project python -m unittest discover -s tests/harness -p "test_agent_usage.py"
 ```
 
 Cần Claude Code trên máy:

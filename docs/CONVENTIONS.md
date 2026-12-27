@@ -42,7 +42,7 @@
 
 ## Dọn dung lượng ổ đĩa
 
-Bắt buộc sau mỗi SPEC, theo [AGENTS §8](../AGENTS.md#8-dọn-dung-lượng-ổ-đĩa-sau-mỗi-spec-bắt-buộc). Chạy `scripts\cleanup_disk.ps1 -ReportOnly`, sau đó `scripts\cleanup_disk.ps1`. Khi file `docker_data.vhdx` phình hoặc ổ C còn dưới 30 GB, thêm `-CompactDocker`. Ghi dung lượng ổ C trước/sau vào báo cáo SPEC và [Handoff log](STATUS.md#handoff-log). Nguồn phình hay gặp: file Docker VHDX, volume vô danh sinh ra khi chạy test backend, build cache, snapshot emulator, cache Gradle, `frontend/build`. Không xóa volume có tên, fixture, bằng chứng hay file chưa theo dõi.
+Bắt buộc sau mỗi SPEC, theo [AGENTS §8](../AGENTS.md#8-dọn-dung-lượng-ổ-đĩa-sau-mỗi-spec-bắt-buộc). Chạy `scripts\cleanup_disk.ps1 -ReportOnly`, sau đó `scripts\cleanup_disk.ps1`. Khi file `docker_data.vhdx` phình hoặc ổ C còn dưới 30 GB, thêm `-CompactDocker -AcceptDockerRestart` khi Owner đồng ý (dừng Docker và WSL, cần UAC). Ghi dung lượng ổ C trước/sau vào báo cáo SPEC và [Handoff log](STATUS.md#handoff-log). Nguồn phình hay gặp: file Docker VHDX, volume vô danh sinh ra khi chạy test backend, build cache, snapshot emulator, cache Gradle, `frontend/build`. Không xóa volume có tên, fixture, bằng chứng hay file chưa theo dõi.
 
 ## Phối hợp giữa các AI
 

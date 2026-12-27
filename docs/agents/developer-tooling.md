@@ -42,7 +42,7 @@ Launcher và script đăng ký nằm ngoài Git, trong `%USERPROFILE%\.claude\to
 
 ## Dung lượng ổ đĩa của công cụ
 
-Docker Desktop (`docker_data.vhdx`), emulator Android, Gradle và Flutter build lấy nhiều GB trên ổ C. Dọn bằng `scripts\cleanup_disk.ps1` sau mỗi SPEC theo [AGENTS §8](../../AGENTS.md#8-dọn-dung-lượng-ổ-đĩa-sau-mỗi-spec-bắt-buộc). File VHDX không tự co: dùng `-CompactDocker` (UAC). Script chỉ xóa phần tạo lại được và giữ volume `arty_db-data`, `arty_redis-data`. Chạy emulator với `-no-snapshot-save`.
+Docker Desktop (`docker_data.vhdx`), emulator Android, Gradle và Flutter build lấy nhiều GB trên ổ C. Dọn bằng `scripts\cleanup_disk.ps1` sau mỗi SPEC theo [AGENTS §8](../../AGENTS.md#8-dọn-dung-lượng-ổ-đĩa-sau-mỗi-spec-bắt-buộc). File VHDX không tự co: dùng `-CompactDocker -AcceptDockerRestart`, theo điều kiện ở cùng mục. Script chỉ xóa phần tạo lại được và giữ volume `arty_db-data`, `arty_redis-data`. Chạy emulator với `-no-snapshot-save`.
 
 ## Quy trình kiểm chứng và dự phòng
 

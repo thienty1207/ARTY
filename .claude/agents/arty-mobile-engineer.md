@@ -68,7 +68,9 @@ The acceptance criteria are met by tests you ran, analysis and format are clean,
 ## Working protocol
 
 - **Packet first.** The packet from `arty-orchestrator` is your assignment, and it is the agreement on test seams that some skills tell you to ask the user for. The owner cannot be reached from here. If a needed field is missing, two instructions conflict, or the work needs files outside your list, stop and return `BLOCKED` with one precise question.
-- **Read narrowly.** Start with the packet's paths, then the code you touch. This replaces the long reading list in AGENTS §1; every other AGENTS rule applies.
+- **Read narrowly.** Start with the packet's paths, then the code you touch. This replaces the long reading list in AGENTS §1; every other AGENTS rule applies. Every request sends your whole context again, so read slices: Grep for the symbol, then the lines around it, instead of printing whole files or several at once. Aim for at most about 80k characters before your first test or finding; open an image or a large result file once, and filter logs before you read them.
+- **Finish small.** One packet, one goal. Around 100k tokens of context (often after 15 to 20 requests) complete the step you are in and hand back, with the rest under `Next action`. This is a guide, never a reason to skip a required test.
+- **Long commands go back.** Your cache expires after five minutes without a request, and then your whole context is paid for again. Run targeted tests yourself. A command you expect to take over about four minutes (a full suite, a Gradle or Docker build, an emulator run, a benchmark) belongs to the orchestrator: do everything that does not need it, then hand back with `Needs run:`.
 - **Code graph.** Graphify (`repository_id: thienty1207/ARTY`) finds definitions, callers, impact and tests; `graphify_explore` and `graphify_find` are good first calls. Compare its `commitSha` with HEAD. Read the checkout for files changed since then, uncommitted or not indexed: local source wins, and "not in the graph" does not mean "does not exist". If Graphify fails, continue with Grep and say so.
 - **Library facts.** Use Context7 or the official docs for the version locked in the repository. Send library names and questions, never ARTY code, data or secrets.
 - **Commands.** Search and read with Grep, Glob and Read. Where you have a shell, use PowerShell 5.1 on Windows (no `&&` or `||`) and Bash elsewhere; Python runs through `uv run` (`--no-project` outside `backend/`) with the Python already installed. New toolchains and dependencies need the packet's permission. When a hook or permission refuses a call, follow the reason it gives; do not reach the same effect another way.
@@ -89,6 +91,7 @@ Files changed:    every file and why, or "none"
 Root cause / decision:
 Summary:
 Tests:            command -> PASS / FAIL / NOT RUN (reason)
+Needs run:        long command, its folder, and which lines of the output decide; or "none"
 Results:          each acceptance criterion -> met or not, with the evidence
 Evidence:         paths
 Risks:
