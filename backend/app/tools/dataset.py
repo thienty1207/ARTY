@@ -1,6 +1,7 @@
 """The labelled evaluation dataset: what a manifest may say, and the metrics it allows.
 
     python -m app.tools.dataset check MANIFEST
+    python -m app.tools.dataset combine ITEM.dataset.json [ITEM.dataset.json ...] --out MANIFEST
     python -m app.tools.dataset evaluate MANIFEST --predictions DIR [--out report.json]
 
 Ground truth only comes from a synthetic generator or a person: a model prediction (the Python
@@ -12,7 +13,7 @@ DIR holds ``predictions.json`` (``arty.prediction_set`` v1, written by ``app.too
 an item by the checksum of the input it was made from, never by a file name. Without NumPy.
 
 A refusal exits with 2 and says why. The report at ``--out`` is removed first, so the file is there
-only when this run wrote it.
+only when this run wrote it. ``combine`` replaces nothing: its ``--out`` must be a new file.
 """
 
 import argparse
@@ -83,6 +84,7 @@ CameraView = Literal["side", "front", "rear", "front_diagonal", "rear_diagonal",
 BLOCKED_HOSTS = ("youtube.com", "youtu.be", "tiktok.com", "instagram.com", "facebook.com", "x.com")
 ANGLE_TOLERANCE = 10.0  # degrees: a given value further than this from the truth counts as wrong
 FRAME_MATCH_MS = 1  # a label belongs to a frame; its time may only differ by rounding
+USUAL_RATES = (24, 25, 30, 50, 60, 100, 120, 240)
 MIN_SHOT_GROUPS = 20  # fewer recorded actions than this describe themselves, not a population
 
 Sha256 = Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
@@ -526,7 +528,7 @@ def inventory(dataset: Dataset) -> dict[str, Any]:
 
 def _spread(values: Sequence[float]) -> dict[str, float | int | None]:
     if not values:
-        return {"count": 0, "mae": None, "median": None, "p95": None, "max": None}
+        return {"count": 0, "mae": None, "median": None, "p90": None, "p95": None, "max": None}
     ordered = sorted(values)
 
     def at(share: float) -> float:
@@ -539,6 +541,7 @@ def _spread(values: Sequence[float]) -> dict[str, float | int | None]:
         "count": len(ordered),
         "mae": round(sum(ordered) / len(ordered), 3),
         "median": round(at(0.5), 3),
+        "p90": round(at(0.9), 3),
         "p95": round(at(0.95), 3),
         "max": round(ordered[-1], 3),
     }
@@ -707,6 +710,11 @@ def _combine(scores: Sequence[_Score]) -> dict[str, Any]:
             "score": None,
             "reason": "the engine does not predict contact; a user's mark is an input",
         },
+        "subject": {
+            "labels": 0,
+            "wrong_person_accepted": None,
+            "reason": "no label says which person in the picture is meant (P14-22)",
+        },
         "pose_coverage": _rate(
             total(lambda s: s.clip.pose.coverage.frames_with_one_pose),
             total(lambda s: s.clip.pose.coverage.frames_decoded),
@@ -714,6 +722,27 @@ def _combine(scores: Sequence[_Score]) -> dict[str, Any]:
         "observations_measured": _rate(measured, len(observations)),
         "observations_unknown": _rate(len(observations) - measured, len(observations)),
     }
+
+
+def orientation(width: int, height: int) -> str:
+    """Of the picture as it is shown: the sizes of an item are the upright ones."""
+    return "square" if width == height else "landscape" if width > height else "portrait"
+
+
+def _frame_rate(item: Item) -> str:
+    """29.97 and 30 are one kind of recording, and times in whole milliseconds blur the rate."""
+    if item.timing == "variable":
+        return "variable"
+    if item.fps is None:
+        return "not_stated"
+    fps = item.fps
+    usual = min(USUAL_RATES, key=lambda rate: abs(rate - fps))
+    return str(usual if abs(usual - fps) <= usual * 0.02 else round(fps))
+
+
+def _by(scores: Sequence[_Score], kind: Callable[[Item], str]) -> dict[str, Any]:
+    kinds = sorted({kind(s.item) for s in scores})
+    return {k: _combine([s for s in scores if kind(s.item) == k]) for k in kinds}
 
 
 def _producer(clip: ClipAnalysis) -> str:
@@ -745,10 +774,9 @@ def _report(items: Sequence[Item], predictions: Mapping[str, Prediction]) -> dic
         "by_condition": {
             c: _combine([s for s in scores if c in s.item.conditions]) for c in conditions
         },
-        "by_split": {
-            split: _combine([s for s in scores if s.item.split == split])
-            for split in sorted({s.item.split for s in scores})
-        },
+        "by_split": _by(scores, lambda item: item.split),
+        "by_fps": _by(scores, _frame_rate),
+        "by_orientation": _by(scores, lambda item: orientation(item.width, item.height)),
     }
 
 
@@ -776,6 +804,13 @@ def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[st
         "excluded": excluded,
         "review": review(dataset),
     }
+
+
+def combine(parts: Iterable[Dataset]) -> Dataset:
+    """One dataset of several, such as the one-item files the labelling page exports. The rules of
+    a dataset hold for the whole: two labels of one clip are refused, agree on one first."""
+    items = sorted((i for part in parts for i in part.items), key=lambda item: item.fixture_id)
+    return Dataset(schema_name=SCHEMA, schema_version=2, items=items)
 
 
 REPORT_KEYS = {
@@ -807,21 +842,38 @@ def clear_report(out: Path | None, inputs: Iterable[Path], report_keys: set[str]
     out.unlink()
 
 
+def _write_combined(parts: Sequence[Path], out: Path | None) -> int:
+    if out is None:
+        raise ValueError("combine needs --out")
+    dataset = combine(load(path) for path in parts)
+    try:
+        with out.open("x", encoding="utf-8", newline="\n") as file:
+            file.write(dataset.model_dump_json(indent=2) + "\n")
+    except FileExistsError:
+        raise ValueError("report_path: --out exists; combine replaces nothing") from None
+    print(json.dumps(inventory(dataset), indent=2))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
-    parser.add_argument("command", choices=["check", "evaluate"])
-    parser.add_argument("manifest", type=Path)
+    parser.add_argument("command", choices=["check", "combine", "evaluate"])
+    parser.add_argument("manifest", type=Path, nargs="+")
     parser.add_argument("--predictions", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    inputs = [args.manifest, *([args.predictions] if args.predictions else [])]
     try:
+        if args.command == "combine":
+            return _write_combined(args.manifest, args.out)
+        if len(args.manifest) != 1:
+            raise ValueError(f"{args.command} takes one manifest")
+        inputs = [*args.manifest, *([args.predictions] if args.predictions else [])]
         clear_report(args.out, inputs, REPORT_KEYS[args.command])
         if args.command == "evaluate" and args.predictions is None:
             raise ValueError("evaluate needs --predictions")
-        dataset = load(args.manifest)
+        dataset = load(args.manifest[0])
         report = (
             inventory(dataset)
             if args.command == "check"

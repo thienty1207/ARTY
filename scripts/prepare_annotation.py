@@ -28,7 +28,7 @@ from app.tools.annotation.labels import FIXTURE_ID, NOT_LABELLED, LabelError  # 
 from app.tools.annotation.server import AnnotationServer  # noqa: E402
 from app.tools.annotation.session import Session, check_clip, encoded, take_clip  # noqa: E402
 
-DECODE_SECONDS = 600
+CONTAINER_SECONDS = 600
 OWN_LICENCE = {"name": "owner", "url": None, "redistribution": "not_allowed"}
 
 
@@ -114,39 +114,59 @@ def container_user() -> str:
     return f"{uid}:{os.getgid()}" if uid else "65534:65534"
 
 
-def decode(video: Path, fixture_id: str, image: str, out: Path) -> None:
-    """Pictures and facts of the clip, made in the container. Docker may not see drive D:, so the
-    clip and the code go through a temporary folder. The clip is not trusted, so neither is what
-    the container leaves behind: ``take_clip`` checks it."""
-    with tempfile.TemporaryDirectory(prefix="arty-annotate-") as folder:
-        work = Path(folder)
-        shutil.copyfile(video, work / "clip.mp4")
-        ignored = shutil.ignore_patterns("__pycache__")
+def run_offline(image: str, mounts: list[str], arguments: list[str], failed: str) -> None:
+    """``python -m ...`` on the code at /code, in a container that has no network, no rights and
+    no life after this call. ``mounts`` are ``host:container[:ro]``. Stops the script on failure."""
+    name = f"arty-local-{secrets.token_hex(8)}"
+    command = [
+        *("docker", "run", "--rm", "--name", name, "--pull", "never", "--network", "none"),
+        *("--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--read-only"),
+        *("--memory", "2g", "--cpus", "2", "--pids-limit", "256", "--user", container_user()),
+        *("--tmpfs", "/tmp:size=64m", "-e", "MPLCONFIGDIR=/tmp"),  # noqa: S108 - in the container
+        *(part for mount in mounts for part in ("-v", mount)),
+        *("-w", "/code", "-e", "PYTHONDONTWRITEBYTECODE=1", "--entrypoint", "python", image),
+        *arguments,
+    ]
+    try:
+        ran = subprocess.run(
+            command, capture_output=True, text=True, timeout=CONTAINER_SECONDS, check=False
+        )
+    except subprocess.TimeoutExpired:
+        raise SystemExit(f"{failed}: it took too long.") from None
+    finally:  # stopping the docker command alone leaves its container running
+        stop = ["docker", "rm", "-f", name]
+        subprocess.run(stop, capture_output=True, timeout=60, check=False)
+    if ran.returncode:
+        said = "".join(c if c.isprintable() else " " for c in ran.stderr.strip()[-400:])
+        raise SystemExit(f"{failed}: {said}")
+
+
+def hand_over(work: Path, video: Path) -> list[str]:
+    """Docker may not see drive D:, so the clip and the code go through ``work``. The mounts; the
+    container may write to ``work / "out"`` only."""
+    shutil.copyfile(video, work / "clip.mp4")
+    ignored = shutil.ignore_patterns("__pycache__")
+    if not (work / "code").exists():
         shutil.copytree(ROOT / "backend" / "app", work / "code" / "app", ignore=ignored)
         (work / "out").mkdir()
         (work / "out").chmod(0o777)  # the container's account may be another; the parent is private
-        name = f"arty-annotate-{secrets.token_hex(8)}"
-        command = [
-            *("docker", "run", "--rm", "--name", name, "--pull", "never", "--network", "none"),
-            *("--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--read-only"),
-            *("--memory", "2g", "--cpus", "2", "--pids-limit", "256", "--user", container_user()),
-            *("-v", f"{work / 'clip.mp4'}:/in/clip.mp4:ro", "-v", f"{work / 'code'}:/code:ro"),
-            *("-v", f"{work / 'out'}:/out", "-w", "/code", "-e", "PYTHONDONTWRITEBYTECODE=1"),
-            *("--entrypoint", "python", image, "-m", "app.tools.annotation.prepare"),
-            *("/in/clip.mp4", "/out/clip", "--fixture-id", fixture_id),
-        ]
-        try:
-            ran = subprocess.run(
-                command, capture_output=True, text=True, timeout=DECODE_SECONDS, check=False
-            )
-        except subprocess.TimeoutExpired:
-            raise SystemExit("The clip was not prepared: it took too long.") from None
-        finally:  # stopping the docker command alone leaves its container running
-            stop = ["docker", "rm", "-f", name]
-            subprocess.run(stop, capture_output=True, timeout=60, check=False)
-        if ran.returncode:
-            said = "".join(c if c.isprintable() else " " for c in ran.stderr.strip()[-400:])
-            raise SystemExit(f"The clip was not prepared: {said}")
+    return [
+        f"{work / 'clip.mp4'}:/in/clip.mp4:ro",
+        f"{work / 'code'}:/code:ro",
+        f"{work / 'out'}:/out",
+    ]
+
+
+def decode(video: Path, fixture_id: str, image: str, out: Path) -> None:
+    """Pictures and facts of the clip, made in the container. The clip is not trusted, so neither
+    is what the container leaves behind: ``take_clip`` checks it."""
+    with tempfile.TemporaryDirectory(prefix="arty-annotate-") as folder:
+        work = Path(folder)
+        mounts = hand_over(work, video)
+        prepare = ["-m", "app.tools.annotation.prepare", "/in/clip.mp4", "/out/clip"]
+        run_offline(
+            image, mounts, [*prepare, "--fixture-id", fixture_id], "The clip was not prepared"
+        )
         partial = out.with_name("clip.partial")
         shutil.rmtree(partial, ignore_errors=True)
         facts = take_clip(work / "out" / "clip", partial, fixture_id, sha256(work / "clip.mp4"))
@@ -157,7 +177,7 @@ def work_folder(path: Path) -> Path:
     """Labels are about real people: inside the repository only the ignored folder may hold them."""
     folder = path.resolve()
     if folder.is_relative_to(ROOT) and not folder.is_relative_to(ROOT / ".annotations"):
-        raise SystemExit("--work-dir must be .annotations or outside the repository.")
+        raise SystemExit("This folder must be in .annotations or outside the repository.")
     return folder
 
 

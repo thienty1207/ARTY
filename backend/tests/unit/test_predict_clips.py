@@ -1,0 +1,203 @@
+"""``scripts/predict_clips.py`` without Docker: a function plays the container."""
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import subprocess
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import pytest
+
+from tests.support.annotation import clip, item
+
+SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "predict_clips.py"
+CONTENT = {"own-1": b"first clip", "own-2": b"second clip"}
+LABEL = {"status": "human", "annotator": "annotator-a", "secret": "what the person said"}
+
+
+@pytest.fixture
+def script(tmp_path: Path) -> ModuleType:
+    if not SCRIPT.exists():
+        pytest.skip("scripts/ is not part of this image; the host and CI run this test")
+    spec = importlib.util.spec_from_file_location("predict_clips_under_test", SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    module.MODELS = tmp_path / "models"  # the real ones are not in Git
+    module.MODELS.mkdir()
+    for variant in ("lite", "full"):
+        (module.MODELS / f"pose_landmarker_{variant}.task").write_bytes(b"a model")
+    return module
+
+
+class Docker:
+    """Stands in for the docker command and writes what the engine would write."""
+
+    def __init__(self, wrote: Callable[[Path, str], None] | None = None, code: int = 0) -> None:
+        self.wrote, self.code = wrote or _engine, code
+        self.calls: list[list[str]] = []
+        self.seen: list[str] = []
+
+    def __call__(self, command: list[str], **_options: Any) -> subprocess.CompletedProcess[str]:
+        self.calls.append(command)
+        if command[1] == "run":
+            mounts = dict(
+                reversed(part.removesuffix(":ro").rsplit(":", 1))
+                for part, flag in zip(command[1:], command, strict=False)
+                if flag == "-v"
+            )
+            work = Path(mounts["/out"]).parent
+            self.seen += [
+                p.read_text("utf-8", "replace") for p in work.rglob("*.json") if p.is_file()
+            ]
+            self.wrote(Path(mounts["/out"]), command[-1].split("=", 1)[1])
+        return subprocess.CompletedProcess(command, self.code, "", "it broke")
+
+
+def _engine(out: Path, fixture_id: str) -> None:
+    (out / f"{fixture_id}.json").write_text(json.dumps({"of": fixture_id}), encoding="utf-8")
+    known = out / "predictions.json"
+    listed = json.loads(known.read_bytes())["entries"] if known.exists() else []
+    known.write_text(json.dumps({"entries": [*listed, fixture_id]}), encoding="utf-8")
+
+
+def _run(
+    script: ModuleType, folder: Path, docker: Docker, *more: str, clips: dict[str, bytes] = CONTENT
+) -> int:
+    items: list[dict[str, Any]] = []
+    argv: list[str] = []
+    for name, content in clips.items():
+        video = folder / f"{name}.mp4"
+        video.write_bytes(content)
+        facts = clip(video_sha256=hashlib.sha256(content).hexdigest(), fixture_id=name)
+        items.append(item(facts, annotation=LABEL))
+        argv += ["--clip", f"{name}={video}"]
+    items.append({"fixture_id": "drawn", "media": "pose_document", "sha256": "cd" * 32})
+    manifest = folder / "pilot.json"
+    manifest.write_text(json.dumps({"items": items}), encoding="utf-8")
+    script.container.subprocess = argparse.Namespace(
+        run=docker, TimeoutExpired=subprocess.TimeoutExpired
+    )
+    out = str(folder / "predictions")
+    answer: int = script.main([str(manifest), *argv, "--out", out, "--i-have-rights", *more])
+    return answer
+
+
+def _value(command: list[str], name: str) -> str:
+    return command[command.index(name) + 1]
+
+
+def test_every_video_of_the_dataset_gets_one_answer(script: ModuleType, tmp_path: Path) -> None:
+    docker = Docker()
+    assert _run(script, tmp_path, docker) == 0
+    out = tmp_path / "predictions"
+    assert sorted(p.name for p in out.iterdir()) == ["own-1.json", "own-2.json", "predictions.json"]
+    assert json.loads((out / "predictions.json").read_bytes())["entries"] == ["own-1", "own-2"]
+
+
+def test_the_engine_never_sees_a_label(script: ModuleType, tmp_path: Path) -> None:
+    docker = Docker()
+    _run(script, tmp_path, docker)
+    given = " ".join([*docker.seen, *(part for call in docker.calls for part in call)])
+    assert "own-1" in given
+    assert "annotator" not in given and "what the person said" not in given
+    assert not {"--contact", "--dominant-foot"} & {part for c in docker.calls for part in c}
+
+
+def test_the_container_has_no_network_and_is_removed(script: ModuleType, tmp_path: Path) -> None:
+    docker = Docker()
+    _run(script, tmp_path, docker, "--variant", "full")
+    runs = [c for c in docker.calls if c[1] == "run"]
+    assert len(runs) == 2
+    for run in runs:
+        assert _value(run, "--network") == "none" and _value(run, "--cap-drop") == "ALL"
+        assert "--read-only" in run and _value(run, "--variant") == "full"
+        # MediaPipe imports matplotlib, which stops when it finds no folder to write to.
+        assert _value(run, "--tmpfs").startswith("/tmp:") and "MPLCONFIGDIR=/tmp" in run  # noqa: S108
+        assert ["docker", "rm", "-f", _value(run, "--name")] in docker.calls
+        mounts = [run[i + 1] for i, part in enumerate(run) if part == "-v"]
+        assert [m.rsplit(":", 1)[1] for m in mounts if not m.endswith(":ro")] == ["/out"]
+
+
+@pytest.mark.parametrize("problem", ["another_file", "missing", "unknown", "twice", "exists"])
+def test_a_wrong_request_stops_before_the_engine(
+    script: ModuleType, tmp_path: Path, problem: str
+) -> None:
+    docker = Docker()
+    other = tmp_path / "other.mp4"
+    other.write_bytes(b"not that clip")
+    if problem == "exists":
+        (tmp_path / "predictions").mkdir()
+        (tmp_path / "predictions" / "kept.txt").write_text("kept")
+    clips = {"another_file": {"own-1": b"first clip"}}.get(problem, CONTENT)
+    more = {
+        "another_file": (),
+        "unknown": ("--clip", f"own-9={other}"),
+        "twice": ("--clip", f"own-1={other}"),
+    }.get(problem, ())
+    with pytest.raises(SystemExit) as stopped:
+        if problem in ("another_file", "missing"):
+            manifest = tmp_path / "one.json"
+            facts = clip(video_sha256="ef" * 32, fixture_id="own-1")
+            manifest.write_text(json.dumps({"items": [item(facts)]}), encoding="utf-8")
+            given = ["--clip", f"own-1={other}"] if problem == "another_file" else []
+            out = str(tmp_path / "predictions")
+            script.main([str(manifest), *given, "--out", out, "--i-have-rights"])
+        else:
+            _run(script, tmp_path, docker, *more, clips=clips)
+    assert isinstance(stopped.value.code, str)
+    assert not docker.calls
+    if problem == "exists":
+        assert (tmp_path / "predictions" / "kept.txt").read_text() == "kept"
+    else:
+        assert not (tmp_path / "predictions").exists()
+
+
+def test_a_failed_clip_leaves_no_half_folder(script: ModuleType, tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="own-1"):
+        _run(script, tmp_path, Docker(code=2))
+    assert not (tmp_path / "predictions").exists()
+
+
+def test_only_the_expected_files_are_taken(script: ModuleType, tmp_path: Path) -> None:
+    def wrote(out: Path, fixture_id: str) -> None:
+        _engine(out, fixture_id)
+        (out / "beside.exe").write_bytes(b"x")
+
+    _run(script, tmp_path, Docker(wrote))
+    assert not (tmp_path / "predictions" / "beside.exe").exists()
+
+
+def test_an_answer_that_is_missing_or_not_a_file_is_refused(
+    script: ModuleType, tmp_path: Path
+) -> None:
+    def wrote(out: Path, fixture_id: str) -> None:
+        (out / f"{fixture_id}.json").mkdir()
+
+    with pytest.raises(SystemExit, match="own-1"):
+        _run(script, tmp_path, Docker(wrote))
+    assert not (tmp_path / "predictions").exists()
+
+
+def test_answers_about_people_are_not_kept_where_git_would_see_them(
+    script: ModuleType, tmp_path: Path
+) -> None:
+    root = SCRIPT.parents[1]
+    manifest = tmp_path / "m.json"
+    manifest.write_text(json.dumps({"items": []}), encoding="utf-8")
+    with pytest.raises(SystemExit, match=r"\.annotations"):
+        script.main([str(manifest), "--out", str(root / "tests" / "x"), "--i-have-rights"])
+
+
+def test_rights_are_stated_by_a_person(script: ModuleType, tmp_path: Path) -> None:
+    manifest = tmp_path / "m.json"
+    facts = clip(fixture_id="own-1")
+    manifest.write_text(json.dumps({"items": [item(facts)]}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="rights"):
+        script.main([str(manifest), "--out", str(tmp_path / "p")])

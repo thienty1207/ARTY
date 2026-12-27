@@ -28,6 +28,7 @@ from app.tools.dataset import (
     load,
     load_predictions,
     main,
+    orientation,
     pose_checksum,
     schema,
     with_result,
@@ -697,7 +698,7 @@ def test_a_label_belongs_to_a_frame_and_not_to_the_nearest_one() -> None:
         "total": 6, "measured": 3, "unknown": 1, "without_frame": 2,
     }  # fmt: skip
     assert overall["angle_error_degrees"] == {
-        "count": 3, "mae": 10.0, "median": 5.0, "p95": 18.5, "max": 20.0,
+        "count": 3, "mae": 10.0, "median": 5.0, "p90": 17.0, "p95": 18.5, "max": 20.0,
     }  # fmt: skip
     assert overall["false_rejection"] == {"numerator": 1, "denominator": 4, "rate": 0.25}
     assert overall["false_acceptance"] == {"numerator": 1, "denominator": 3, "rate": 0.3333}
@@ -753,7 +754,8 @@ def test_a_long_clip_does_not_outweigh_a_short_one() -> None:
     overall = evaluate(items, found)["human"]["all"]
     assert overall["angle_error_degrees"]["mae"] == 3.6  # (4 * 2 + 10) / 5
     assert overall["angle_error_degrees_per_clip"] == {
-        "count": 2, "mae": 6.0, "median": 6.0, "p95": 9.6, "max": 10.0, "shot_groups": 1,
+        "count": 2, "mae": 6.0, "median": 6.0, "p90": 9.2, "p95": 9.6, "max": 10.0,
+        "shot_groups": 1,
     }  # fmt: skip
 
 
@@ -879,6 +881,87 @@ def test_every_legal_kind_together_stays_apart() -> None:
         "guessed": "model_prediction",
     }
     assert evaluate(items, dict(reversed(found.items()))) == report
+
+
+def test_the_numbers_are_split_by_rate_and_by_orientation() -> None:
+    clips = {
+        "a": (A, {"fps": 29.851}, 91),
+        "b": (B, {"fps": 30.0}, 93),
+        "slow": ("e" * 64, {"fps": 12.4}, 99),
+        "c": ("c" * 64, {"fps": None, "timing": "variable"}, 95),
+        "d": ("d" * 64, {"fps": None}, 97),
+    }
+    items = [_video(name, sha, **said) for name, (sha, said, _) in clips.items()]
+    found = {
+        name: Prediction(sha, _clip(series=_knee(None, value)))
+        for name, (sha, _, value) in clips.items()
+    }
+    report = evaluate(_dataset(*items), found)["human"]
+    errors = {k: v["angle_error_degrees"]["mae"] for k, v in report["by_fps"].items()}
+    assert errors == {"12": 9.0, "30": 2.0, "not_stated": 7.0, "variable": 5.0}
+    width, height = items[0]["width"], items[0]["height"]
+    shape = "landscape" if width > height else "portrait"
+    assert {k: v["items"] for k, v in report["by_orientation"].items()} == {shape: 5}
+    for size, name in (((1080, 1920), "portrait"), ((1920, 1080), "landscape"), ((9, 9), "square")):
+        assert orientation(*size) == name
+
+
+def test_whether_the_right_person_was_followed_is_not_evaluated() -> None:
+    """The dataset has no field for it, so a report must say that it does not know."""
+    report = _human(_video(), _clip(series=_knee(None, 91)))
+    assert report["all"]["subject"] == {
+        "labels": 0,
+        "wrong_person_accepted": None,
+        "reason": "no label says which person in the picture is meant (P14-22)",
+    }
+
+
+def test_items_of_several_files_become_one_dataset(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    parts: list[str] = []
+    for name, sha in (("clip-b", B), ("clip-a", A)):
+        path = tmp_path / f"{name}.dataset.json"
+        path.write_text(_dataset(_video(name, sha)).model_dump_json(), encoding="utf-8")
+        parts.append(str(path))
+    out = tmp_path / "pilot.json"
+    assert main(["combine", *parts, "--out", str(out)]) == 0
+    made = json.loads(out.read_text("utf-8"))
+    assert [i["fixture_id"] for i in made["items"]] == ["clip-a", "clip-b"]
+    assert json.loads(capsys.readouterr().out)["video_labelled_by_people"] == 2
+    assert Dataset.model_validate(made) == _dataset(_video("clip-a", A), _video("clip-b", B))
+    assert main(["check", str(out)]) == 0
+
+    before = out.read_bytes()
+    again = _refusal_of(capsys, ["combine", *parts, "--out", str(out)])
+    assert "report_path" in again  # nothing is overwritten, whatever it is
+    assert out.read_bytes() == before
+    new = tmp_path / "new.json"
+    assert "unique" in _refusal_of(capsys, ["combine", parts[0], parts[0], "--out", str(new)])
+    assert "needs --out" in _refusal_of(capsys, ["combine", *parts])
+    assert "one manifest" in _refusal_of(capsys, ["check", *parts])
+    assert not new.exists()
+
+
+def test_two_people_s_labels_of_one_clip_are_not_combined(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    parts: list[str] = []
+    for person in ("annotator-a", "annotator-b"):
+        path = tmp_path / f"{person}.dataset.json"
+        dataset = _dataset(_video(annotation={"annotator": person}))
+        path.write_text(dataset.model_dump_json(), encoding="utf-8")
+        parts.append(str(path))
+    argv = ["combine", *parts, "--out", str(tmp_path / "pilot.json")]
+    assert "unique" in _refusal_of(capsys, argv)
+
+
+def _refusal_of(capsys: pytest.CaptureFixture[str], argv: list[str]) -> str:
+    capsys.readouterr()
+    assert main(argv) == 2
+    seen = capsys.readouterr()
+    assert not seen.out and seen.err.startswith("refused: ")
+    return seen.err
 
 
 def test_a_disputed_label_is_kept_but_not_scored() -> None:
