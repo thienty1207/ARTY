@@ -707,3 +707,86 @@ def test_a_phase_only_one_or_nobody_judged_is_not_compared() -> None:
             assert _row(report, f"{phase}.state")["result"] == "not_compared"
         # Action, swing.state and swing.start; the fourth not compared is the kicking side.
         assert report["counts"] == {"disputed": 0, "agreed": 3, "not_compared": 4}
+
+
+# A contact clearly after the swing (W28), and the frames both exports state
+
+LATE: tuple[Json, ...] = (
+    *ONE_KICK,
+    {"type": "set_contact", "state": "marked", "frame": 23},
+    {"type": "set_note", "text": "The ball bounced back to the foot."},
+)
+AFTER_SENTENCE = (
+    "The contact is marked clearly after the swing; the annotator's note is in the export."
+)
+
+
+def test_a_late_contact_with_a_reason_is_compared_like_any_other(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    a, b = _export("annotator-a", *LATE), _export("annotator-b", *ONE_KICK)
+    row = _row(compare(a, b, 100, 10), "contact")
+    assert (row["a"], row["b"], row["result"]) == (920, 680, "disputed")
+    assert a["limits"].endswith(AFTER_SENTENCE)
+    # Without the sentence, in one place or in both, or without the reason, it is no export.
+    cut = {w: _place(a, _path(w)).removesuffix(AFTER_SENTENCE).strip() for w in LIMITS}
+    for where in LIMITS:
+        changed = _with(a, _path(where), cut[where])
+        assert _refusal(tmp_path, changed, b, capsys) == CONTRADICTION
+    both = a
+    for where in LIMITS:
+        both = _with(both, _path(where), cut[where])
+    assert _refusal(tmp_path, both, b, capsys) == CONTRADICTION
+    silent = _with(a, _path("labels.note"), " ")
+    assert _refusal(tmp_path, silent, b, capsys) == NO_EXPORT
+
+
+LIMITS = ("limits", "dataset_item.limits")
+
+
+def test_a_disputed_late_contact_keeps_its_sentence_and_is_listed(tmp_path: Path) -> None:
+    a, b = _export("annotator-a", *LATE), _export("annotator-b", *ONE_KICK)
+    assert _run(tmp_path, a, b) == 1
+    listed = {
+        path.name: evaluate(Dataset.model_validate_json(path.read_bytes()), {})["review"]
+        for path in (tmp_path / "out").glob("*.disputed.dataset.json")
+    }
+    late = [{"fixture_id": "syn-clip", "code": "contact_after_swing"}]
+    assert listed == {
+        "syn-clip.annotator-a.v1.disputed.dataset.json": late,
+        "syn-clip.annotator-b.v1.disputed.dataset.json": [],
+    }
+
+
+def _late_clock(change: Json, at: int) -> Json:
+    facts = clip()
+    facts["frames"][at] |= change
+    return facts
+
+
+@pytest.mark.parametrize(
+    ("facts", "same_video"),
+    [
+        (_late_clock({"pts_ms": 681, "source_pts_ms": 1181}, 17), False),  # the contact of both
+        (_late_clock({"pts_ms": 401, "source_pts_ms": 901}, 10), False),  # a boundary of both
+        (_late_clock({"pts_ms": 481, "source_pts_ms": 981}, 12), True),  # nobody states it
+        (clip(frames=[f | {"source_pts_ms": f["pts_ms"] + 600} for f in CLIP["frames"]]), False),
+    ],
+)
+def test_one_frame_of_one_video_has_one_time(
+    facts: Json, same_video: bool, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Each export is right by itself; only together they show two different readings."""
+    a, b = _export("annotator-a", *ONE_KICK), _export("annotator-b", *ONE_KICK, facts=facts)
+    if same_video:
+        assert compare(a, b, 0, 0)["result"] == compare(b, a, 0, 0)["result"] == "agreed"
+    else:
+        assert _refusal(tmp_path, a, b, capsys) == "different_video"
+
+
+def test_a_frame_only_one_of_them_states_is_no_other_video() -> None:
+    contact: Json = {"type": "set_contact", "state": "marked", "frame": 16}
+    facts = _late_clock({"pts_ms": 681, "source_pts_ms": 1181}, 17)
+    a = _export("annotator-a", *ONE_KICK)
+    b = _export("annotator-b", *ONE_KICK, contact, facts=facts)
+    assert compare(a, b, 100, 0)["result"] == compare(b, a, 100, 0)["result"] == "agreed"

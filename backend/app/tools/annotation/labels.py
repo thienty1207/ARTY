@@ -24,6 +24,7 @@ from app.tools.annotation.geometry import (
 )
 
 Json = dict[str, Any]
+Moment = tuple[int, int]  # a time and its uncertainty, both in ms
 
 DRAFT_SCHEMA = "arty.annotation_draft"
 EXPORT_SCHEMA = "arty.annotation_export"
@@ -41,6 +42,10 @@ ACTION_LIMITS = {
     "multiple_actions": "Several actions, so the phases are not labelled.",
     "unknown": "The annotator could not tell the action.",
 }
+CONTACT_AFTER_SWING = "contact_after_swing"
+AFTER_LIMIT = (
+    "The contact is marked clearly after the swing; the annotator's note is in the export."
+)
 
 # Every code the page has to put into words.
 EDIT_ERRORS = (
@@ -60,6 +65,7 @@ PROBLEMS = (
     "phase_overlap",
     "contact_before_swing",
     "contact_without_swing",
+    CONTACT_AFTER_SWING,
     "nothing_labelled",
 )
 NO_ANGLE = ("landmark_not_visible", "point_missing", "points_coincide")
@@ -338,6 +344,30 @@ def _says_something(draft: Json, clip: Json) -> bool:
     return judged or side or measured or stated or draft["contact"]["state"] == "marked"
 
 
+def is_clearly_after(
+    contact: Moment | None, swing_end: Moment | None, follow_through_end: Moment | None
+) -> bool:
+    """The whole interval of the contact (time +- uncertainty) lies after the whole interval that
+    closes the swing: its stated end or, without one, the stated end of the follow-through. Touching
+    is not after, and without either end nothing is known. Only the annotator's own uncertainties
+    count. No coach approved a rule, so this is a sign to look again, not an error."""
+    closed = swing_end or follow_through_end
+    if contact is None or closed is None:
+        return False
+    return contact[0] - contact[1] > closed[0] + closed[1]
+
+
+def _contact_is_late(draft: Json, clip: Json) -> bool:
+    def moment(mark: Json | None) -> Moment | None:
+        return (time_of(clip, mark["frame"]) or 0, mark["uncertainty_ms"]) if mark else None
+
+    phases = draft["phases"]
+    if phases["swing"]["state"] == "absent":  # then any contact is wrong already
+        return False
+    ends = (phases[phase]["end"] for phase in ("swing", "follow_through"))
+    return is_clearly_after(moment(draft["contact"]["mark"]), *map(moment, ends))
+
+
 def problems(draft: Json, clip: Json) -> list[Json]:
     """Everything that stops the export, each with the place to look at."""
     found: list[Json] = []
@@ -379,6 +409,10 @@ def problems(draft: Json, clip: Json) -> list[Json]:
         start, touch = (time_of(clip, m["frame"]) or 0 for m in (swing["start"], contact["mark"]))
         if touch < start:
             add("contact_before_swing", "contact")
+    # Phases that contradict each other say nothing about the contact until they are put right.
+    in_order = all(problem["code"] != "phase_overlap" for problem in found)
+    if in_order and _contact_is_late(draft, clip) and not draft["note"].strip():
+        add(CONTACT_AFTER_SWING, "contact")
     if not _says_something(draft, clip):
         add("nothing_labelled", "action")
     return found
@@ -441,10 +475,15 @@ def _stated(clip: Json, mark: Json | None) -> Json | None:
     return {**_where(clip, mark["frame"]), "uncertainty_ms": mark["uncertainty_ms"]}
 
 
-def _limits(draft: Json, item: Json) -> str:
+def closing_limit(draft: Json, clip: Json) -> str:
+    """What the limits say last: something about these labels the dataset has no field for."""
+    late = _contact_is_late(draft, clip)
+    return AFTER_LIMIT if late else ACTION_LIMITS.get(draft["action"], "")
+
+
+def _limits(draft: Json, clip: Json, item: Json) -> str:
     about_the_clip = item["limits"].replace(NOT_LABELLED, "").strip()
-    said = (ONE_PERSON, about_the_clip, ACTION_LIMITS.get(draft["action"]))
-    return " ".join(filter(None, said))
+    return " ".join(filter(None, (ONE_PERSON, about_the_clip, closing_limit(draft, clip))))
 
 
 def labels(draft: Json, clip: Json) -> Json:
@@ -499,7 +538,7 @@ def export(draft: Json, clip: Json, item: Json, version: int) -> Json:
         labelled = {
             **item,
             "conditions": [*item["conditions"], *(c for c in extra if c not in item["conditions"])],
-            "limits": _limits(draft, item),
+            "limits": _limits(draft, clip, item),
             "annotation": {
                 "status": "human",
                 "method": method,
@@ -528,7 +567,7 @@ def export(draft: Json, clip: Json, item: Json, version: int) -> Json:
         "duration_ms": clip["duration_ms"],
         "source": item["source"],
         "license": item["license"],
-        "limits": _limits(draft, item),
+        "limits": _limits(draft, clip, item),
         "labels": said,
         "dataset_item": labelled,
     }

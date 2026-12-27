@@ -28,11 +28,11 @@ from pathlib import Path
 from typing import Any, cast
 
 from app.tools.annotation.labels import (
-    ACTION_LIMITS,
     EDITS,
     ONE_PERSON,
     Json,
     LabelError,
+    closing_limit,
     edits_of,
     export,
     new_draft,
@@ -74,8 +74,8 @@ def _marks(said: Json) -> list[Json]:
     return [mark for mark in marks if mark is not None]
 
 
-def _clip_of(given: Json) -> Json:
-    """The facts of the clip as far as the export states them; the other frames have no time."""
+def stated_frames(given: Json) -> dict[int, Json]:
+    """The times of the frames the export mentions."""
     said = given["labels"]
     hidden = [span[end] for span in said["occlusions"] for end in ("first", "last")]
     stated: dict[int, Json] = {}
@@ -86,6 +86,12 @@ def _clip_of(given: Json) -> Json:
         # Another time for the same frame is left out here, so the export cannot come out equal.
         frame = {"source_pts_ms": place["source_pts_ms"], "pts_ms": place["time_ms"]}
         stated.setdefault(index, frame)
+    return stated
+
+
+def _clip_of(given: Json) -> Json:
+    """The facts of the clip as far as the export states them; the other frames have no time."""
+    stated = stated_frames(given)
     untimed = {"source_pts_ms": None, "pts_ms": None}
     return {
         "schema_name": CLIP_SCHEMA,
@@ -119,12 +125,12 @@ def _clock_runs(clip: Json) -> bool:
 
 
 def _item_of(given: Json, clip: Json) -> Json:
-    """The dataset item the person was given, before the export added their answer."""
+    """The dataset item the person was given, before the export added their answer. Its limits still
+    have the sentences the export put around them."""
     own = given["dataset_item"]
     known: Json = {"conditions": []}
     if own is not None:
         known = {key: own[key] for key in FROM_THE_DATASET}
-    closing = ACTION_LIMITS.get(given["labels"]["action"], "")
     return known | {
         "fixture_id": clip["fixture_id"],
         "media": "video",
@@ -133,7 +139,7 @@ def _item_of(given: Json, clip: Json) -> Json:
         "time_origin": "first_frame",
         "source": given["source"],
         "license": given["license"],
-        "limits": given["limits"].removeprefix(ONE_PERSON).removesuffix(closing).strip(),
+        "limits": given["limits"],
         **{key: clip[key] for key in ("width", "height", "rotation_degrees", "duration_ms")},
     }
 
@@ -215,7 +221,10 @@ def check_export(given: Any) -> None:
             raise LabelError(NO_EXPORT)
         same = _clock_runs(clip)
         if same:
-            made = export(_draft_of(given, clip), clip, item, given["annotation_version"])
+            draft = _draft_of(given, clip)
+            own = item["limits"].removeprefix(ONE_PERSON).removesuffix(closing_limit(draft, clip))
+            item |= {"limits": own.strip()}
+            made = export(draft, clip, item, given["annotation_version"])
             same = _same(_ordered(given), _ordered(made))
     except (KeyError, TypeError, AttributeError, ValueError, RecursionError) as error:
         raise LabelError(NO_EXPORT) from error

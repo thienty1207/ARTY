@@ -45,6 +45,7 @@ const WORDS = {
   phase_overlap: "Mốc bị chồng hoặc sai thứ tự.",
   contact_before_swing: "Chạm bóng đang nằm trước lúc vung chân.",
   contact_without_swing: "Đã chọn không có vung chân nên mục này phải để trống.",
+  contact_after_swing: "Chạm bóng nằm hẳn sau lúc vung chân. Sửa mốc, hoặc ghi lý do ở Ghi chú.",
   nothing_labelled: "Chưa có nhãn nào để xuất.",
   // refused edits
   unknown_edit: "Thao tác không hợp lệ.",

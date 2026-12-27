@@ -1,0 +1,49 @@
+Prompt 15, W28 and the rest of W27 (packet P15B-3): the new tests against the OLD code
+Date: 27/12/2026. Production code: commit 7199719 (a copy outside the checkout, for the final test files).
+Folder: backend/
+
+$ pytest -q --tb=line -rf tests/unit/test_annotation_labels.py tests/unit/test_annotation_compare.py tests/unit/test_dataset.py
+32 failed, 360 passed, 1 skipped in 15.47s
+
+54 of these tests are new: 32 fail and 22 pass on the old code. The 339 older ones pass or skip.
+The 22 say where nothing may be reported (contact inside, touching, not judged, no end stated) and
+that a frame only one person states is no other video; they hold before and after.
+The first run, before the product code changed, gave the same counts and the same failing names.
+After it one more test was written and removed again (it needed a mark on a frame without a time,
+which the tool never makes), and the random drafts of
+test_the_dataset_lists_no_item_whose_export_does_not_say_so were changed to give more late contacts.
+In test_dataset.py the cases that expect an empty list fail because the old report has no "review".
+
+Failing names:
+tests/unit/test_annotation_labels.py::test_a_contact_clearly_after_the_swing_asks_for_a_reason[contact6-expected6]
+tests/unit/test_annotation_labels.py::test_a_contact_clearly_after_the_swing_asks_for_a_reason[contact7-expected7]
+tests/unit/test_annotation_labels.py::test_a_contact_clearly_after_the_swing_asks_for_a_reason[contact8-expected8]
+tests/unit/test_annotation_labels.py::test_only_a_stated_end_can_close_the_swing[edits2-expected2]
+tests/unit/test_annotation_labels.py::test_only_a_stated_end_can_close_the_swing[edits3-expected3]
+tests/unit/test_annotation_labels.py::test_only_a_stated_end_can_close_the_swing[edits8-expected8]
+tests/unit/test_annotation_labels.py::test_only_a_stated_end_can_close_the_swing[edits11-expected11]
+tests/unit/test_annotation_labels.py::test_at_a_variable_rate_the_times_of_the_frames_decide[6-expected2]
+tests/unit/test_annotation_labels.py::test_without_a_reason_it_is_not_exported[None]
+tests/unit/test_annotation_labels.py::test_without_a_reason_it_is_not_exported[]
+tests/unit/test_annotation_labels.py::test_without_a_reason_it_is_not_exported[ \n\t\xa0]
+tests/unit/test_annotation_labels.py::test_with_a_reason_it_goes_out_as_entered_and_says_so
+tests/unit/test_annotation_labels.py::test_the_dataset_lists_no_item_whose_export_does_not_say_so
+tests/unit/test_annotation_compare.py::test_a_late_contact_with_a_reason_is_compared_like_any_other
+tests/unit/test_annotation_compare.py::test_a_disputed_late_contact_keeps_its_sentence_and_is_listed
+tests/unit/test_annotation_compare.py::test_one_frame_of_one_video_has_one_time[facts0-False]
+tests/unit/test_annotation_compare.py::test_one_frame_of_one_video_has_one_time[facts1-False]
+tests/unit/test_annotation_compare.py::test_one_frame_of_one_video_has_one_time[facts3-False]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases0-100-False]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases1-300-False]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases2-320-False]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases3-321-True]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases4-321-True]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases5-520-False]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases6-521-True]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases7-800-False]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases8-800-False]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases9-800-False]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases10-521-True]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[phases11-800-False]
+tests/unit/test_dataset.py::test_a_contact_clearly_after_the_swing_is_listed_for_review[None-800-False]
+tests/unit/test_dataset.py::test_a_review_changes_no_score_and_no_exit_code

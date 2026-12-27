@@ -29,7 +29,7 @@ Validator từ chối tổ hợp khác bảng này và bộ chấm kiểm tra l�
 - `annotation.subject` ghi mục và checksum mà nhãn được gán trên đó; phải trùng với mục chứa nhãn, `coordinate_space` và `time_origin` cũng vậy.
 - `phases`: `null` là chưa gán. `scope: "complete"` là đã xem cả bốn pha; `intervals` rỗng nghĩa là xác nhận không có cú sút. `scope: "partial"` phải ghi `labelled_phase_ids`; pha có tên ở đó mà không có khoảng nghĩa là xác nhận không có.
 - Các khoảng theo thứ tự `approach`, `preparation`, `swing`, `follow_through`, không trùng, không chồng nhau. Một đầu chưa gán thì để `null`, không đoán. Video có nhiều cú sút: để `phases: null` và ghi lý do trong `limits`.
-- `contact_ms` đi cùng độ bất định và không được trước lúc bắt đầu `swing`. `kicking_side` là `left`, `right` hoặc `null`.
+- `contact_ms` đi cùng độ bất định và không được trước lúc bắt đầu `swing`. Chạm bóng nằm hẳn sau `swing` (cả khoảng thời điểm ± độ bất định ở sau khoảng của mốc hết `swing`; thiếu mốc đó thì xét mốc hết `follow_through`, thiếu cả hai thì không xét) là dấu hiệu cần xem lại, không phải lỗi: `check` và `evaluate` liệt kê mục trong `review` với mã `contact_after_swing`, điểm số và mã thoát giữ nguyên. `kicking_side` là `left`, `right` hoặc `null`.
 - Góc chỉ dùng mã chỉ số của engine, trong khoảng của chỉ số đó (0 đến 180°; `trunk_lean_image_plane` từ -180 đến 180°), mỗi chỉ số một nhãn tại một thời điểm.
 
 ## Chấm một thư mục dự đoán
@@ -99,6 +99,7 @@ Mở địa chỉ được in ra, `Ctrl+C` để dừng. Clip riêng: thay `lic-
 - Mốc thời gian là PTS của khung đang xem, không tính từ fps. Độ bất định tối thiểu một khoảng khung.
 - Điểm khớp lưu theo pixel của ảnh đã xoay đứng. Góc gối, hông, khuỷu và nghiêng thân tính từ các điểm đó, cùng định nghĩa với engine, là góc 2D trong mặt phẳng ảnh. Thiếu điểm, điểm bị che hay hai điểm trùng nhau: không có góc, kèm lý do.
 - Trang không hiện kết quả của model hay nhãn của người khác. Người B chạy lệnh trên với `--annotator annotator-b` và không xem file của người A.
+- Mốc chạm bóng nằm hẳn sau lúc vung chân: sửa mốc, hoặc ghi lý do ở Ghi chú thì mới xuất được. Nhãn giữ nguyên như đã nhập và `limits` có thêm một câu nói rõ điều này. Quy tắc chỉ dùng độ bất định của người gán, chưa được HLV duyệt.
 - "Kiểm tra và xuất nhãn" liệt kê mọi lỗi trước khi ghi. Mỗi lần xuất với nhãn đã đổi là một phiên bản mới, không ghi đè. `*.annotation.json` là đủ mọi thứ đã gán (kể cả điểm gốc, đoạn bị che, gập gối sâu nhất); `*.dataset.json` là phần mà `app.tools.dataset` đọc được.
 
 So hai người, chạy trong `backend/`:

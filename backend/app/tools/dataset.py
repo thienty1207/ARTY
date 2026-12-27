@@ -31,6 +31,7 @@ from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.motion.domain import METRICS, PHASE_ORDER, PhaseId, Side
 from app.modules.pose.domain import Contract, Float, Int, PoseSequence, Rotation
 from app.modules.pose.ports import InputError
+from app.tools.annotation.labels import CONTACT_AFTER_SWING, is_clearly_after
 
 SCHEMA = "arty.evaluation_dataset"
 PREDICTIONS_FILE = "predictions.json"
@@ -459,6 +460,30 @@ def check_prediction(item: Item, prediction: Prediction) -> None:
         raise ValueError(f"duration_mismatch: {where}")
 
 
+def _contact_is_late(said: Reference) -> bool:
+    if said.contact_ms is None or said.contact_uncertainty_ms is None or said.phases is None:
+        return False
+    ends = {
+        i.phase_id: (i.end_ms, i.uncertainty_ms)
+        for i in said.phases.intervals
+        if i.end_ms is not None
+    }
+    contact = (said.contact_ms, said.contact_uncertainty_ms)
+    return is_clearly_after(contact, ends.get("swing"), ends.get("follow_through"))
+
+
+def review(dataset: Dataset) -> list[dict[str, str]]:
+    """Labels a person should look at again. A sign, not a refusal: they are scored like any other.
+    An interval has one uncertainty, the wider of its two ends, so a contact that was only just late
+    for the annotator may be missing here."""
+    said = ((item.fixture_id, item.annotation.reference) for item in dataset.items)
+    return [
+        {"fixture_id": fixture_id, "code": CONTACT_AFTER_SWING}
+        for fixture_id, reference in said
+        if reference is not None and _contact_is_late(reference)
+    ]
+
+
 def inventory(dataset: Dataset) -> dict[str, Any]:
     """What the dataset can and cannot support."""
     items = dataset.items
@@ -489,6 +514,7 @@ def inventory(dataset: Dataset) -> dict[str, Any]:
             for view in ("side", "front_diagonal", "rear_diagonal")
             if not any(i.camera_view == view for i in by_people)
         ],
+        "review": review(dataset),
     }
 
 
@@ -742,6 +768,7 @@ def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[st
         "frame_match_ms": FRAME_MATCH_MS,
         **{group: _report(members, predictions) for group, members in scored.items()},
         "excluded": excluded,
+        "review": review(dataset),
     }
 
 

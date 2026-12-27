@@ -1,5 +1,6 @@
 """P14-ANNOTATE: what a draft takes, what stops an export, and what the export says."""
 
+import contextlib
 import itertools
 import json
 import random
@@ -12,7 +13,7 @@ from app.tools.annotation import labels
 from app.tools.annotation.geometry import LANDMARKS
 from app.tools.annotation.labels import LabelError, angles, apply, export, new_draft, problems
 from app.tools.annotation.session import Session, encoded
-from app.tools.dataset import Dataset, evaluate, main
+from app.tools.dataset import Dataset, evaluate, inventory, main
 
 from tests.support.annotation import (
     JPEG,
@@ -501,3 +502,158 @@ def test_the_longer_gap_next_to_a_frame_is_its_least_error() -> None:
     assert [labels.frame_interval(facts, i) for i in (0, 1, 2, 4)] == [10, 30, 60, 60]
     assert labels.frame_interval(clip([0]), 0) == 1
     assert list(itertools.chain(labels.EDITS))  # the page and the tests name the same edits
+
+
+# A contact clearly after the swing (W28): a sign to look at, not a rule about bodies
+
+ACTION: Json = {"type": "set_action", "value": "one_kick"}
+AFTER = ("contact_after_swing", "contact")
+AFTER_SENTENCE = (
+    "The contact is marked clearly after the swing; the annotator's note is in the export."
+)
+WHY: Json = {"type": "set_note", "text": "The ball bounced back to the foot."}
+
+
+def _contact(frame: int, **more: Any) -> Json:
+    return {"type": "set_contact", "state": "marked", "frame": frame} | more
+
+
+@pytest.mark.parametrize(
+    ("contact", "expected"),
+    [
+        # The swing of ONE_KICK is 560 to 720 ms and its end is +-80, so it closes by 800 ms.
+        (_contact(13), [("contact_before_swing", "contact")]),
+        (_contact(14), []),  # at its start
+        (_contact(16), []),
+        (_contact(18), []),  # at its end
+        (_contact(20), []),  # 800 -40 = 760
+        (_contact(21), []),  # 840 -40 = 800: they touch
+        (_contact(22), [AFTER]),  # 880 -40 = 840
+        (_contact(23), [AFTER]),  # the case of the review, 920 -40 = 880
+        (_contact(23, uncertainty_ms=119), [AFTER]),
+        (_contact(23, uncertainty_ms=120), []),  # as unsure as that, it touches again
+        ({"type": "set_contact", "state": "not_visible"}, []),
+        ({"type": "set_contact", "state": "unlabelled"}, []),
+    ],
+)
+def test_a_contact_clearly_after_the_swing_asks_for_a_reason(
+    contact: Json, expected: list[tuple[str, str]]
+) -> None:
+    assert _codes(_draft(*ONE_KICK, contact)) == expected
+
+
+def _open(phase: str) -> Json:
+    return {"type": "clear_boundary", "phase": phase, "boundary": "end"}
+
+
+def _state(phase: str, state: str) -> Json:
+    return {"type": "set_phase", "phase": phase, "state": state}
+
+
+FOLLOWED = boundary("follow_through", "end", 20)  # 800 +-40
+
+
+@pytest.mark.parametrize(
+    ("edits", "expected"),
+    [
+        # Without the end of the swing, only the end of the follow-through can close it.
+        ((_open("swing"), _contact(24)), []),
+        ((_open("swing"), FOLLOWED, _contact(22)), []),  # 880 -40 = 840: they touch
+        ((_open("swing"), FOLLOWED, _contact(23)), [AFTER]),
+        # A stated end of the swing goes first.
+        ((boundary("follow_through", "end", 24), _contact(22)), [AFTER]),
+        ((boundary("follow_through", "end", 24), _contact(21)), []),
+        # Not judged, or looked at without an answer: nothing is made up for it.
+        ((_state("swing", "unlabelled"), _contact(24)), []),
+        ((_state("swing", "unknown"), _contact(24)), []),
+        ((_state("swing", "unknown"), FOLLOWED, _contact(22)), []),
+        ((_state("swing", "unknown"), FOLLOWED, _contact(23)), [AFTER]),
+        ((_open("swing"), _state("follow_through", "unknown"), _contact(24)), []),
+        ((_open("swing"), _state("follow_through", "absent"), _contact(24)), []),
+        ((_state("follow_through", "absent"), _contact(22)), [AFTER]),
+        # Without a swing the contact is wrong already.
+        (
+            (_state("swing", "absent"), FOLLOWED, _contact(24)),
+            [("contact_without_swing", "contact"), ("contact_without_swing", "kicking_side")],
+        ),
+    ],
+)
+def test_only_a_stated_end_can_close_the_swing(
+    edits: tuple[Json, ...], expected: list[tuple[str, str]]
+) -> None:
+    assert _codes(_draft(*ONE_KICK, *edits)) == expected
+
+
+@pytest.mark.parametrize(
+    ("contact", "expected"),
+    [
+        (4, []),  # 160 ms, one frame after the end
+        (5, []),  # 1000 ms and 5 is 840 ms from frame 4, so its least error reaches back to 160
+        (6, [AFTER]),  # 1040 -40 = 1000
+    ],
+)
+def test_at_a_variable_rate_the_times_of_the_frames_decide(
+    contact: int, expected: list[tuple[str, str]]
+) -> None:
+    facts = clip([0, 40, 80, 120, 160, 1000, 1040, 1080])
+    swing = (boundary("swing", "start", 1), boundary("swing", "end", 3))
+    assert _codes(_draft(ACTION, *swing, _contact(contact), facts=facts), facts) == expected
+
+
+@pytest.mark.parametrize("note", [None, "", " \n\t\u00a0"])
+def test_without_a_reason_it_is_not_exported(note: str | None) -> None:
+    said = () if note is None else ({"type": "set_note", "text": note},)
+    draft = _draft(*ONE_KICK, _contact(23), *said)
+    assert _codes(draft) == [AFTER]
+    with pytest.raises(LabelError, match="not_valid"):
+        export(draft, CLIP, item(CLIP), 1)
+
+
+def test_with_a_reason_it_goes_out_as_entered_and_says_so(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    draft = _draft(*ONE_KICK, _contact(23), WHY)
+    assert _codes(draft) == []
+    said = export(draft, CLIP, item(CLIP), 1)
+    where = {"frame_index": 23, "time_ms": 920, "source_pts_ms": 1420, "uncertainty_ms": 40}
+    assert said["labels"]["contact"] == {"state": "marked", "mark": where}
+    assert said["labels"]["phases"]["swing"]["end"]["time_ms"] == 720
+    assert said["labels"]["note"] == WHY["text"]
+    truth = said["dataset_item"]["annotation"]["reference"]
+    assert (truth["contact_ms"], truth["contact_uncertainty_ms"]) == (920, 40)
+    for limits in (said["limits"], said["dataset_item"]["limits"]):
+        assert limits.endswith(f"Drawn. {AFTER_SENTENCE}")
+    manifest = tmp_path / "dataset.json"
+    manifest.write_bytes(encoded(labels.dataset_file(said["dataset_item"])))
+    assert main(["check", str(manifest)]) == 0
+    review = [{"fixture_id": "syn-clip", "code": "contact_after_swing"}]
+    assert json.loads(capsys.readouterr().out)["review"] == review
+    # A note on any other label changes nothing but the note.
+    assert AFTER_SENTENCE not in export(_draft(*ONE_KICK, WHY), CLIP, item(CLIP), 1)["limits"]
+
+
+def test_the_dataset_lists_no_item_whose_export_does_not_say_so() -> None:
+    """Over random work. The dataset keeps the wider error of the two ends of a phase, so it may
+    list less than the annotator was asked about, never more."""
+    rng = random.Random(2812)  # noqa: S311 - repeatable test data
+    late = asked = 0
+    for _ in range(3000):
+        start = boundary("swing", "start", 2, uncertainty_ms=rng.choice((40, 200)))
+        end = boundary("swing", "end", rng.randrange(3, 9))
+        draft = _draft(ACTION, WHY, start, end, _contact(rng.randrange(25)))
+        for _ in range(rng.randrange(6)):
+            with contextlib.suppress(LabelError):
+                draft = apply(draft, CLIP, _any_edit(rng))
+        if problems(draft, CLIP):
+            continue
+        found = export(draft, CLIP, item(CLIP), 1)
+        says_so = found["limits"].endswith(AFTER_SENTENCE)
+        unexplained = _codes(apply(draft, CLIP, {"type": "set_note", "text": ""}))
+        assert unexplained == ([AFTER] if says_so else [])
+        asked += says_so
+        if found["dataset_item"] is not None:
+            dataset = Dataset.model_validate(labels.dataset_file(found["dataset_item"]))
+            listed = inventory(dataset)["review"]
+            assert says_so or not listed
+            late += bool(listed)
+    assert asked > late > 300  # both really happened, and the dataset did list less

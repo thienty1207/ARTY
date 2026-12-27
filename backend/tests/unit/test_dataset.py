@@ -464,6 +464,66 @@ def test_what_a_person_can_say_is_read() -> None:
         _dataset(_video(annotation={"reference": _reference(**said)}))
 
 
+@pytest.mark.parametrize(
+    ("phases", "contact", "listed"),
+    [
+        # 10 ms of error on each side: the swing closes by 310, the follow-through by 510.
+        (_phases("complete", None, swing=(100, 300)), 100, False),
+        (_phases("complete", None, swing=(100, 300)), 300, False),
+        (_phases("complete", None, swing=(100, 300)), 320, False),  # 310: they touch
+        (_phases("complete", None, swing=(100, 300)), 321, True),
+        (_phases("complete", None, swing=(None, 300), follow_through=(300, 500)), 321, True),
+        (_phases("complete", None, swing=(100, None), follow_through=(300, 500)), 520, False),
+        (_phases("complete", None, swing=(100, None), follow_through=(300, 500)), 521, True),
+        (_phases("complete", None, swing=(100, None), follow_through=(300, None)), 800, False),
+        (_phases("complete", None, swing=(100, None)), 800, False),
+        (_phases("partial", ["approach"], approach=(0, 100)), 800, False),
+        (_phases("partial", ["follow_through"], follow_through=(300, 500)), 521, True),
+        (_phases("partial", ["follow_through"]), 800, False),
+        (None, 800, False),
+    ],
+)
+def test_a_contact_clearly_after_the_swing_is_listed_for_review(
+    phases: Any, contact: int, listed: bool
+) -> None:
+    """Also when the item does not say so itself, and whatever became of the label."""
+    said = _reference(phases=phases, contact_ms=contact, contact_uncertainty_ms=10)
+    code = {"code": "contact_after_swing"}
+    for status in ("human", "coach_reviewed", "disputed"):
+        dataset = _dataset(
+            _video("clip-b", B), _video(annotation={"reference": said, "status": status})
+        )
+        expected = [{"fixture_id": "clip-a"} | code] if listed else []
+        assert inventory(dataset)["review"] == expected
+        assert evaluate(dataset, {})["review"] == expected
+
+
+def test_a_review_changes_no_score_and_no_exit_code(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The committed items have none; of the two below only the listed one is late."""
+    assert inventory(_committed())["review"] == []
+    late = _phases("complete", None, swing=(100, 300))
+    said = [
+        _reference(phases=late, contact_ms=contact, contact_uncertainty_ms=10)
+        for contact in (300, 700)
+    ]
+    reports: list[dict[str, Any]] = []
+    for number, reference in enumerate(said):
+        manifest = tmp_path / f"{number}.json"
+        dataset = _dataset(_video(annotation={"reference": reference}))
+        manifest.write_text(dataset.model_dump_json(), encoding="utf-8")
+        capsys.readouterr()
+        assert main(["check", str(manifest)]) == 0
+        reports.append(json.loads(capsys.readouterr().out))
+    fine, listed = reports
+    assert [fine.pop("review"), listed.pop("review")] == [
+        [],
+        [{"fixture_id": "clip-a", "code": "contact_after_swing"}],
+    ]
+    assert fine == listed
+
+
 # A prediction belongs to an item by content
 
 

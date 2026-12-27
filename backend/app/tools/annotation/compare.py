@@ -30,7 +30,7 @@ from app.tools.annotation.labels import (
     LabelError,
 )
 from app.tools.annotation.labels import dataset_file as as_dataset
-from app.tools.annotation.reader import NO_EXPORT, check_export, read_file
+from app.tools.annotation.reader import NO_EXPORT, check_export, read_file, stated_frames
 from app.tools.annotation.session import encoded, write_whole
 
 SAME_VIDEO = (
@@ -86,6 +86,9 @@ def _check(one: Json, two: Json) -> None:
     if ours != theirs:
         raise LabelError("different_video")
     _each(check_export, (one, two))
+    ours, theirs = stated_frames(one), stated_frames(two)
+    if any(ours[index] != theirs[index] for index in ours.keys() & theirs.keys()):
+        raise LabelError("different_video")  # one frame of one file has one time
 
 
 def _turn(metric: str, a: float, b: float) -> float:
