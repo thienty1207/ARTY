@@ -28,6 +28,7 @@ from app.tools.dataset import (
     load,
     load_predictions,
     main,
+    newer_export,
     orientation,
     pose_checksum,
     schema,
@@ -962,6 +963,21 @@ def test_an_export_that_was_corrected_later_is_not_combined(
     ):
         (tmp_path / f"{name}.dataset.json").write_text("{}", encoding="utf-8")
     assert main(["combine", str(parts[2]), "--out", str(out)]) == 0
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("c.a.v1.disputed.dataset.json", "c.a.v2.disputed.dataset.json"),
+        ("C.A.V9.Dataset.json", "c.a.v10.dataset.json"),
+    ],
+)
+def test_a_disputed_copy_and_another_spelling_are_versions_too(
+    tmp_path: Path, old: str, new: str
+) -> None:
+    (tmp_path / new).write_text("{}", encoding="utf-8")
+    assert newer_export(tmp_path / old) in (2, 10)
+    assert newer_export(tmp_path / new) is None
 
 
 @pytest.mark.parametrize("command", ["combine", "evaluate"])

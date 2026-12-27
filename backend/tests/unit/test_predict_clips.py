@@ -137,6 +137,19 @@ def test_a_list_that_speaks_of_something_else_is_refused(
     assert not (tmp_path / "predictions").exists()
 
 
+@pytest.mark.parametrize("content", ["[" * 30_000, "{", "", "\ud800"])
+def test_a_list_that_cannot_be_read_is_refused(
+    script: ModuleType, tmp_path: Path, content: str
+) -> None:
+    def wrote(out: Path, fixture_id: str) -> None:
+        _engine(out, fixture_id)
+        (out / "predictions.json").write_bytes(content.encode("utf-8", "surrogatepass"))
+
+    with pytest.raises(SystemExit, match="own-1"):
+        _run(script, tmp_path, Docker(wrote))
+    assert not (tmp_path / "predictions").exists()
+
+
 @pytest.mark.parametrize("checksum", [[1], None, 5, "AB", "../x"])
 def test_a_checksum_that_is_none_is_refused(
     script: ModuleType, tmp_path: Path, checksum: Any

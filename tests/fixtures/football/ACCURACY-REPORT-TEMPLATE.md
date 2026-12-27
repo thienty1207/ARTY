@@ -23,6 +23,8 @@ Chép file này vào `.annotations/` rồi điền; bản đã điền chỉ và
 
 ## Hai người gán nhãn lệch nhau
 
+**Bảng này chỉ ở trong `.annotations/`: xóa nó trước khi đưa báo cáo vào Git**, vì mỗi dòng nói về một người. Bảng chia theo điều kiện ở dưới cũng vậy khi một nhóm chỉ có một clip.
+
 Ghi lại từng cặp đã so, để biết đúng bản nào đã vào bộ dữ liệu. Độ lệch là số lớn nhất ở `difference` trong `*.comparison.json`.
 
 | Clip | Bản của A, bản của B | Kết quả | Mốc lệch nhất (ms) | Góc lệch nhất (độ) |

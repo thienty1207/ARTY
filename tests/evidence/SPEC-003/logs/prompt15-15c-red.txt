@@ -13,3 +13,7 @@ FAILED tests/unit/test_predict_clips.py::test_a_list_that_speaks_of_something_el
 FAILED tests/unit/test_predict_clips.py::test_a_checksum_that_is_none_is_refused[checksum0]
 FAILED tests/unit/test_predict_clips.py::test_a_folder_that_cannot_be_made_stops_before_the_engine
 14 failed, 364 passed, 9 skipped in 21.51s
+FAILED tests/unit/test_dataset.py::test_a_disputed_copy_and_another_spelling_are_versions_too[c.a.v1.disputed.dataset.json-c.a.v2.disputed.dataset.json]
+FAILED tests/unit/test_dataset.py::test_a_disputed_copy_and_another_spelling_are_versions_too[C.A.V9.Dataset.json-c.a.v10.dataset.json]
+FAILED tests/unit/test_predict_clips.py::test_a_list_that_cannot_be_read_is_refused[content0]
+3 failed, 180 passed, 1 skipped in 10.78s

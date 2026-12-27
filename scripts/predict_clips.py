@@ -40,7 +40,7 @@ def wanted(manifest: Path) -> dict[str, str]:
     try:
         items = json.loads(manifest.read_bytes())["items"]
         videos = [(i["fixture_id"], i["sha256"]) for i in items if i["media"] == "video"]
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, RecursionError) as error:
         raise SystemExit(f"This is not a dataset: {type(error).__name__}") from None
     for name, checksum in videos:
         if not (isinstance(name, str) and container.FIXTURE_ID.fullmatch(name)):
@@ -93,7 +93,7 @@ def answer_of(made: Path, name: str, checksum: str) -> tuple[bytes, dict[str, st
     }
     try:
         said = json.loads(listed)
-    except ValueError:
+    except ValueError, RecursionError:
         said = None
     if said != prediction_list([entry]):
         raise SystemExit(f"{name}: the engine's list does not fit its answer.")

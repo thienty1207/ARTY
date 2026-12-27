@@ -808,16 +808,16 @@ def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[st
     }
 
 
-EXPORT_NAME = re.compile(r"(.+\.v)([1-9][0-9]*)(\.(?:annotation|dataset)\.json)")
+EXPORT_NAME = re.compile(r"(.+\.v)([1-9][0-9]*)((?:\.disputed)?\.(?:annotation|dataset)\.json)")
 
 
 def newer_export(path: Path) -> int | None:
     """The latest version beside ``path``, when that is not ``path``. Whoever exports again has
     corrected themselves, so an earlier version is not what they say any more."""
-    if (named := EXPORT_NAME.fullmatch(path.name)) is None or not path.parent.is_dir():
+    if (named := EXPORT_NAME.fullmatch(path.name.casefold())) is None or not path.parent.is_dir():
         return None
     person, version, kind = named.groups()
-    beside = (EXPORT_NAME.fullmatch(other.name) for other in path.parent.iterdir())
+    beside = (EXPORT_NAME.fullmatch(other.name.casefold()) for other in path.parent.iterdir())
     latest = max((int(n[2]) for n in beside if n and (n[1], n[3]) == (person, kind)), default=0)
     return latest if latest > int(version) else None
 

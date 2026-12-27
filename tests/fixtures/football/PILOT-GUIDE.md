@@ -172,13 +172,14 @@ So sai số của engine với mức lệch giữa hai người ở bước 13. 
 
 ## Khi có người rút lại đồng ý
 
-Xóa đủ các chỗ sau cho clip đó (ví dụ `pilot-01`), rồi ghi ngày xóa vào bảng ngoài repo:
+Làm như dưới đây khi có người rút lại đồng ý, và cả khi hết thời hạn giữ đã ghi trong mẫu đồng ý. Xóa đủ các chỗ sau cho clip đó (ví dụ `pilot-01`), rồi ghi ngày xóa vào bảng ngoài repo:
 
 1. Video gốc, và bản còn trên điện thoại, thẻ nhớ hay ứng dụng dùng để chuyển file.
 2. Thư mục `.annotations\pilot-01\`: ảnh từng khung, bản nháp và bản xuất của cả hai người.
 3. Trong `.annotations\compare\`: mọi file có `pilot-01` trong tên.
-4. `.annotations\pilot.json`, thư mục `.annotations\predictions\` và `.annotations\report.json`. Làm lại từ bước 15 với các clip còn lại.
+4. `.annotations\pilot.json`, thư mục `.annotations\predictions\`, `.annotations\report.json` và bản báo cáo đã điền. Làm lại từ bước 15 với các clip còn lại.
 5. Trong `%TEMP%`: thư mục `arty-annotate-…` và `arty-predict-…`, chỉ còn khi một lần chạy bị tắt ngang.
 6. Bản sao lưu và thư mục đồng bộ đám mây có chứa các chỗ trên.
+7. Sau cùng, làm trống Thùng rác của Windows: xóa trong Explorer mới chỉ chuyển file vào đó.
 
 Xóa clip khác thì thay mã. Chưa có lệnh nào làm việc này tự động.
