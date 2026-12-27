@@ -64,9 +64,11 @@ services:
       ARTY_CELERY_QUEUE: arty-test
       ARTY_OPENAPI_CONTRACT: /contract/openapi.json
       ARTY_FIXTURES: /fixtures
+      ARTY_EVIDENCE: /evidence
     volumes:
       - ./tests/contract:/contract:ro
       - ./tests/fixtures:/fixtures:ro # manifests and source lists; videos are generated, not committed
+      - ./tests/evidence/SPEC-003:/evidence:ro # criteria written before a run; tests hold them
     depends_on:
       test-db: { condition: service_healthy }
       test-redis: { condition: service_healthy }

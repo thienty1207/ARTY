@@ -9,6 +9,7 @@ import ast
 import hashlib
 import json
 import math
+import os
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
@@ -32,8 +33,9 @@ from tests.support.pose_synthetic import (
     walking,
 )
 
-ROOT = Path(__file__).resolve().parents[3]
-EVIDENCE = ROOT / "tests/evidence/SPEC-003"
+EVIDENCE = Path(
+    os.environ.get("ARTY_EVIDENCE", Path(__file__).resolve().parents[3] / "tests/evidence/SPEC-003")
+)
 CRITERIA_TEXT = (EVIDENCE / "subject/prompt15-criteria.json").read_text(encoding="utf-8")
 CRITERIA: dict[str, Any] = json.loads(CRITERIA_TEXT)
 MATRIX: dict[str, dict[str, Any]] = {item["item"]: item for item in CRITERIA["matrix"]}
@@ -667,7 +669,7 @@ def test_the_shared_limits_are_the_ones_of_the_engine() -> None:
 
 
 def test_no_module_of_the_app_uses_it_and_it_needs_no_worker_library() -> None:
-    app = ROOT / "backend/app"
+    app = Path(__file__).resolve().parents[2] / "app"
     users = [
         path.relative_to(app).as_posix()
         for path in app.rglob("*.py")

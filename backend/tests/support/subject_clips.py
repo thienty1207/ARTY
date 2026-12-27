@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -31,7 +32,8 @@ from app.tools.subject_check import VERSION, check_clip
 
 ROOT = Path(__file__).resolve().parents[3]
 CRITERIA_FILE = "prompt15-criteria-video.json"
-CRITERIA = ROOT / "tests/evidence/SPEC-003/subject" / CRITERIA_FILE
+EVIDENCE = Path(os.environ.get("ARTY_EVIDENCE", ROOT / "tests/evidence/SPEC-003"))
+CRITERIA = EVIDENCE / "subject" / CRITERIA_FILE
 IMAGE = "arty-p3-dev:local"
 GREY = 118
 TRUNK = tuple(

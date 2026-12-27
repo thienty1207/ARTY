@@ -17,6 +17,7 @@ from app.tools.subject_check import VERSION
 from tests.support import subject_eval
 from tests.support.pose_synthetic import landmarks, sequence
 from tests.support.subject_clips import (
+    CRITERIA,
     Clip,
     Placed,
     Rect,
@@ -31,7 +32,7 @@ from tests.support.subject_clips import (
     who_is_at,
 )
 
-EVIDENCE = Path(__file__).resolve().parents[3] / "tests/evidence/SPEC-003/subject"
+EVIDENCE = CRITERIA.parent
 CRITERIA: dict[str, Any] = json.loads(
     (EVIDENCE / "prompt15-criteria-video.json").read_text(encoding="utf-8")
 )
