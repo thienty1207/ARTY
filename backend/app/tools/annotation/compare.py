@@ -6,14 +6,15 @@
 The two limits are an experiment the caller states; nobody has approved a value. Nothing is merged,
 averaged or chosen: each person's labels stay their own, and where they disagree beyond a limit both
 are written again as ``disputed``, which the evaluator keeps and never scores. Nothing here makes a
-label ``coach_reviewed``; only a coach can. Exit code 0 agreed, 1 disputed or nothing to compare,
-2 refused.
+label ``coach_reviewed``; only a coach can. Before anything is compared, ``reader`` holds each
+export against its own labels. Exit code 0 agreed, 1 disputed or nothing to compare, 2 refused: one
+code on stderr, the same whoever is A, and no file.
 """
 
 import argparse
 import copy
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -23,12 +24,14 @@ from app.tools.annotation.labels import (
     ANNOTATOR,
     EXPORT_SCHEMA,
     FIXTURE_ID,
+    PHASES,
     VERSION,
     Json,
     LabelError,
 )
 from app.tools.annotation.labels import dataset_file as as_dataset
-from app.tools.annotation.session import encoded, read_json, write_whole
+from app.tools.annotation.reader import NO_EXPORT, check_export, read_file
+from app.tools.annotation.session import encoded, write_whole
 
 SAME_VIDEO = (
     "fixture_id",
@@ -43,33 +46,46 @@ SAME_VIDEO = (
 NOT_JUDGED = (None, "unlabelled", "unknown", "not_stated", "not_visible")
 
 
-def _own_item(export: Json) -> bool:
-    """The dataset item is of the same clip, video and person as the labels beside it, or None."""
-    item = export["dataset_item"]
-    return item is None or (
-        item["fixture_id"] == export["fixture_id"]
-        and item["sha256"] == export["video_sha256"]
-        and item["annotation"]["annotator"] == export["annotator"]
-    )
+def _each[T](take: Callable[[Any], T], pair: Iterable[Any]) -> tuple[T, T]:
+    """``take`` of both. Both are always looked at, so a refusal does not depend on who is A."""
+    taken: list[T] = []
+    codes: list[str] = []
+    for one in pair:
+        try:
+            taken.append(take(one))
+        except LabelError as error:
+            codes.append(error.code)
+        except OSError:
+            codes.append("file_error")
+        except KeyError, TypeError, AttributeError:
+            codes.append(NO_EXPORT)
+    if codes:
+        raise LabelError(min(codes))
+    one, two = taken
+    return one, two
+
+
+def _head(export: Json) -> Json:
+    """Who and which video it says it is; what it says about them is not looked at yet."""
+    if (export["schema_name"], export["schema_version"]) != (EXPORT_SCHEMA, VERSION):
+        raise LabelError(NO_EXPORT)
+    if export["status"] != "human" or not ANNOTATOR.fullmatch(export["annotator"]):
+        raise LabelError("not_a_person")
+    # Both become file names below, and the file is another person's.
+    version = export["annotation_version"]
+    named = FIXTURE_ID.fullmatch(export["fixture_id"])
+    if not named or type(version) is not int or version < 1:
+        raise LabelError(NO_EXPORT)
+    return {key: export[key] for key in SAME_VIDEO}
 
 
 def _check(one: Json, two: Json) -> None:
-    for export in (one, two):
-        if (export.get("schema_name"), export.get("schema_version")) != (EXPORT_SCHEMA, VERSION):
-            raise LabelError("not_an_annotation_export")
-        if export["status"] != "human" or not ANNOTATOR.fullmatch(export["annotator"]):
-            raise LabelError("not_a_person")
-        # Both become file names below, and the file is another person's.
-        version = export["annotation_version"]
-        named = FIXTURE_ID.fullmatch(export["fixture_id"])
-        if not named or type(version) is not int or version < 1:
-            raise LabelError("not_an_annotation_export")
+    ours, theirs = _each(_head, (one, two))
     if one["annotator"] == two["annotator"]:
         raise LabelError("same_annotator")
-    if any(one[key] != two[key] for key in SAME_VIDEO):
+    if ours != theirs:
         raise LabelError("different_video")
-    if not (_own_item(one) and _own_item(two)):
-        raise LabelError("not_an_annotation_export")
+    _each(check_export, (one, two))
 
 
 def _turn(metric: str, a: float, b: float) -> float:
@@ -117,7 +133,7 @@ def compare(one: Json, two: Json, max_mark_ms: int, max_angle_degrees: float) ->
         apart: Callable[[float, float], float] = lambda x, y: abs(x - y)  # noqa: E731
         return _measured(what, left, right, "time_ms", "uncertainty_ms", "ms", max_mark_ms, apart)
 
-    for phase in a["phases"]:
+    for phase in PHASES:
         left, right = a["phases"][phase], b["phases"][phase]
         rows.append(_choice(f"{phase}.state", left["state"], right["state"]))
         for end in ("start", "end"):
@@ -178,15 +194,9 @@ def main(arguments: list[str] | None = None) -> int:
         # Written this way, NaN is refused too.
         if not (options.max_mark_ms >= 0 and 0 <= options.max_angle_degrees <= 180):
             raise LabelError("invalid_limit")
-        one: Json = read_json(options.one)
-        two: Json = read_json(options.two)
-        exports = (one, two)
-        try:
-            report = compare(one, two, options.max_mark_ms, options.max_angle_degrees)
-        except (KeyError, TypeError, AttributeError) as error:
-            raise LabelError("not_an_annotation_export") from error
+        exports: tuple[Json, Json] = _each(read_file, (options.one, options.two))
+        report = compare(*exports, options.max_mark_ms, options.max_angle_degrees)
         names = [f"{e['fixture_id']}.{e['annotator']}.v{e['annotation_version']}" for e in exports]
-        options.out.mkdir(parents=True, exist_ok=True)
         stem = f"{names[0]}.with.{exports[1]['annotator']}.v{exports[1]['annotation_version']}"
         targets: dict[Path, Json] = {options.out / f"{stem}.comparison.json": report}
         if report["result"] == "disputed":
@@ -196,10 +206,11 @@ def main(arguments: list[str] | None = None) -> int:
                     targets[options.out / f"{name}.disputed.dataset.json"] = as_dataset(item)
         # All of it can be written, or nothing is: a number that is no number stops here.
         contents = {path: encoded(content) for path, content in targets.items()}
+        options.out.mkdir(parents=True, exist_ok=True)
         for path, whole in contents.items():
             write_whole(path, whole)
-    except (ValueError, OSError) as error:
-        code = "file_error" if isinstance(error, OSError) else "not_an_annotation_export"
+    except (ValueError, OSError, RecursionError) as error:
+        code = "file_error" if isinstance(error, OSError) else NO_EXPORT
         print(error.code if isinstance(error, LabelError) else code, file=sys.stderr)
         return 2
     counts = ", ".join(f"{n} {kind}" for kind, n in report["counts"].items())

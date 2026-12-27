@@ -5,13 +5,22 @@ Both "people" here are test data on a drawn clip.
 
 import copy
 import json
-from collections.abc import Callable
+import random
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
 from app.tools.annotation.compare import compare, main
-from app.tools.annotation.labels import LabelError, apply, export, new_draft
+from app.tools.annotation.labels import (
+    ACTIONS,
+    PHASES,
+    LabelError,
+    apply,
+    export,
+    new_draft,
+    problems,
+)
 from app.tools.annotation.session import encoded
 from app.tools.dataset import Dataset, evaluate
 
@@ -226,3 +235,475 @@ def test_an_export_that_contradicts_itself_is_refused_and_writes_nothing(
     limits = ["--max-mark-ms", "0", "--max-angle-degrees", "1", "--out", str(tmp_path / "out")]
     assert main([str(tmp_path / "a.json"), str(tmp_path / "b.json"), *limits]) == 2
     assert not list((tmp_path / "out").glob("*")) if (tmp_path / "out").exists() else True
+
+
+# An export is taken only when its parts are one statement (W26, W27)
+
+FULL = (
+    *ONE_KICK,
+    *LEG,
+    {"type": "set_deepest_knee_bend", "frame": 12},
+    {"type": "add_occlusion", "first": 4, "last": 6},
+    {"type": "add_occlusion", "first": 20, "last": 22},
+    {"type": "set_note", "text": "the ball is hidden"},
+)
+CONTRADICTION = "export_contradicts_itself"
+NO_EXPORT = "not_an_annotation_export"
+REFERENCE = "dataset_item.annotation.reference"
+type Steps = tuple[str | int, ...]
+
+
+def _place(whole: Any, path: Steps) -> Any:
+    for step in path:
+        whole = whole[step]
+    return whole
+
+
+def _with(whole: Json, path: Steps, value: Any) -> Json:
+    changed = copy.deepcopy(whole)
+    _place(changed, path[:-1])[path[-1]] = value
+    return changed
+
+
+def _path(dotted: str) -> Steps:
+    return tuple(int(step) if step.isdigit() else step for step in dotted.split("."))
+
+
+def _refusal(folder: Path, one: Json, two: Json, capsys: pytest.CaptureFixture[str]) -> str:
+    """The code both directions give; neither may write a file or say anything else."""
+    said: list[str] = []
+    capsys.readouterr()
+    for a, b in ((one, two), (two, one)):
+        assert _run(folder, a, b) == 2
+        assert not (folder / "out").exists()
+        out, err = capsys.readouterr()
+        assert out == ""
+        said.append(err.strip())
+    assert said[0] == said[1]
+    return said[0]
+
+
+@pytest.mark.parametrize(
+    ("where", "value"),
+    [
+        # The embedded dataset item.
+        ("dataset_item", None),
+        ("dataset_item.fixture_id", "another-clip"),
+        ("dataset_item.sha256", "0" * 64),
+        ("dataset_item.media", "pose_document"),
+        ("dataset_item.width", 201),
+        ("dataset_item.height", 101),
+        ("dataset_item.rotation_degrees", 90),
+        ("dataset_item.duration_ms", 961),
+        ("dataset_item.coordinate_space", "pixels"),
+        ("dataset_item.time_origin", "file"),
+        ("dataset_item.source.description", "somebody else's"),
+        ("dataset_item.license.redistribution", "not_allowed"),
+        ("dataset_item.conditions", []),
+        ("dataset_item.limits", "Reviewed by a coach."),
+        ("dataset_item.annotation.status", "coach_reviewed"),
+        ("dataset_item.annotation.method", "manual_times"),
+        ("dataset_item.annotation.annotator", "annotator-c"),
+        ("dataset_item.annotation.version", "2"),
+        ("dataset_item.annotation.version", 1),
+        ("dataset_item.annotation.subject", None),
+        ("dataset_item.annotation.subject.fixture_id", "another-clip"),
+        ("dataset_item.annotation.subject.sha256", "0" * 64),
+        ("dataset_item.annotation.coordinate_space", "pixels"),
+        ("dataset_item.annotation.time_origin", "file"),
+        (REFERENCE, None),
+        (f"{REFERENCE}.phases", None),
+        (f"{REFERENCE}.phases.scope", "partial"),
+        (f"{REFERENCE}.phases.labelled_phase_ids", list(PHASES)),
+        (f"{REFERENCE}.phases.intervals", []),
+        (f"{REFERENCE}.phases.intervals.2.phase_id", "approach"),
+        (f"{REFERENCE}.phases.intervals.2.start_ms", 600),
+        (f"{REFERENCE}.phases.intervals.2.end_ms", None),
+        (f"{REFERENCE}.phases.intervals.2.uncertainty_ms", 40),
+        (f"{REFERENCE}.contact_ms", 640),
+        (f"{REFERENCE}.contact_uncertainty_ms", 80),
+        (f"{REFERENCE}.kicking_side", "left"),
+        (f"{REFERENCE}.angles", []),
+        (f"{REFERENCE}.angles.0.metric_id", "right_knee_angle"),
+        (f"{REFERENCE}.angles.0.time_ms", 160),
+        (f"{REFERENCE}.angles.0.degrees", 5),
+        (f"{REFERENCE}.angles.0.uncertainty_degrees", 0),
+        # The fields beside it.
+        ("annotation_version", 2),
+        ("annotator", "annotator-c"),
+        ("fixture_id", "another-clip"),
+        ("video_sha256", "0" * 64),
+        ("method", "manual_times"),
+        ("status", "coach_reviewed"),
+        ("coordinate_space", "pixels"),
+        ("time_origin", "file"),
+        ("display_width", 201),
+        ("display_height", 101),
+        ("rotation_degrees", 90),
+        ("duration_ms", 961),
+        ("source.description", "somebody else's"),
+        ("license.name", "none"),
+        ("limits", "Reviewed by a coach."),
+        # What the tool works out from the person's marks and points.
+        ("labels.scope", "partial"),
+        ("labels.contact.state", "not_visible"),
+        ("labels.contact.mark.time_ms", 640),
+        ("labels.contact.mark.uncertainty_ms", 80),
+        ("labels.phases.swing.start.time_ms", 600),
+        ("labels.phases.swing.start.source_pts_ms", 1),
+        ("labels.phases.swing.state", "unknown"),
+        ("labels.deepest_knee_bend.time_ms", 481),
+        ("labels.occlusions.0.first.time_ms", 161),
+        ("labels.points.0.time_ms", 121),
+        ("labels.points.0.landmarks.left_ankle.x", 0.9),
+        ("labels.points.0.landmarks.left_ankle.uncertainty_px", 9),
+        ("labels.angles", []),
+        ("labels.angles.0.degrees", 5),
+        ("labels.angles.0.uncertainty_degrees", 0),
+        ("labels.angles.0.time_ms", 160),
+        ("labels.angles.0.frame_index", 4),
+        ("labels.angles.0.metric_id", "right_knee_angle"),
+        ("labels.angles.0.method", "guess"),
+        ("labels.angles.0.method_version", 2),
+        ("labels.angles.1.reason", "points_coincide"),
+        ("labels.angles.1.degrees", 0),
+        ("labels.kicking_side", "left"),
+    ],
+)
+def test_a_part_that_says_something_else_is_refused_both_ways(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], where: str, value: Any
+) -> None:
+    a, b = (_export(name, *FULL) for name in ("annotator-a", "annotator-b"))
+    path = _path(where)
+    assert _place(b, path) != value
+    _refusal(tmp_path, a, _with(b, path, value), capsys)
+    # The same change in both exports makes them agree with each other, not with themselves.
+    _refusal(tmp_path, _with(a, path, value), _with(b, path, value), capsys)
+
+
+def test_the_embedded_answer_is_the_answer_of_the_labels(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W26 as it was found: the labels of both say 90 degrees, the item of B says 5."""
+    a, b = (_export(name, *ONE_KICK, *LEG) for name in ("annotator-a", "annotator-b"))
+    assert compare(a, b, 40, 10)["result"] == "agreed"
+    wrong = _with(b, _path(f"{REFERENCE}.angles.0.degrees"), 5)
+    assert _refusal(tmp_path, a, wrong, capsys) == CONTRADICTION
+
+
+@pytest.mark.parametrize("item_too", [False, True], ids=["no item", "item"])
+@pytest.mark.parametrize("backwards", [False, True], ids=["10 first", "10 last"])
+def test_two_values_for_one_angle_are_refused_in_any_order(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], item_too: bool, backwards: bool
+) -> None:
+    """W27, first case: the later of the two used to win."""
+    a, b = (_export(name, *ONE_KICK, *LEG) for name in ("annotator-a", "annotator-b"))
+    for listed in (a["labels"]["angles"], _place(a, _path(f"{REFERENCE}.angles"))):
+        listed.insert(0, listed[0] | {"degrees": 10.0})
+        if backwards:
+            listed.reverse()
+    if not item_too:
+        a["dataset_item"] = b["dataset_item"] = None
+    assert _refusal(tmp_path, a, b, capsys) == CONTRADICTION
+
+
+@pytest.mark.parametrize("phase", PHASES)
+def test_a_phase_that_is_missing_is_not_a_phase_without_a_label(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], phase: str
+) -> None:
+    """W27, second case: only the phases of A were looked at."""
+    a, b = (_export(name, *ONE_KICK) for name in ("annotator-a", "annotator-b"))
+    del b["labels"]["phases"][phase]
+    assert _refusal(tmp_path, a, b, capsys) == NO_EXPORT
+    del a["labels"]["phases"][phase]
+    assert _refusal(tmp_path, a, b, capsys) == NO_EXPORT
+
+
+def test_one_frame_has_one_set_of_points_and_one_time(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    a, b = (_export(name, *FULL) for name in ("annotator-a", "annotator-b"))
+    twice = copy.deepcopy(b)
+    twice["labels"]["points"] *= 2
+    assert _refusal(tmp_path, a, twice, capsys) == CONTRADICTION
+    # Frame 12 is at 480 ms and the file's clock is 500 ms ahead. The first of these is a clock of
+    # its own, the others are the times of frames 10 and 14 and one after the last frame.
+    for time, source in ((480, 981), (400, 900), (560, 1060), (1000, 1500)):
+        moved = copy.deepcopy(b)
+        moved["labels"]["deepest_knee_bend"] |= {"time_ms": time, "source_pts_ms": source}
+        assert _refusal(tmp_path, a, moved, capsys) == CONTRADICTION
+
+
+def test_a_mark_is_not_surer_than_the_next_frame_the_export_states(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Contact is at frame 17 and the swing ends at frame 18, 40 ms later.
+    a, b = (_export(name, *ONE_KICK) for name in ("annotator-a", "annotator-b"))
+    b["labels"]["contact"]["mark"]["uncertainty_ms"] = 39
+    b["dataset_item"]["annotation"]["reference"]["contact_uncertainty_ms"] = 39
+    assert _refusal(tmp_path, a, b, capsys) == NO_EXPORT
+
+
+def test_a_key_given_twice_in_the_file_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    a, b = (_export(name, *ONE_KICK) for name in ("annotator-a", "annotator-b"))
+    text = encoded(b).decode()
+    twice = text.replace('"note": ""', '"note": "x", "note": ""')
+    assert twice != text
+    (tmp_path / "a.json").write_bytes(encoded(a))
+    (tmp_path / "b.json").write_text(twice, encoding="utf-8")
+    limits = ["--max-mark-ms", "0", "--max-angle-degrees", "0", "--out", str(tmp_path / "out")]
+    for order in ("ab", "ba"):
+        assert main([*(str(tmp_path / f"{name}.json") for name in order), *limits]) == 2
+        assert capsys.readouterr().err.strip() == NO_EXPORT
+    assert not (tmp_path / "out").exists()
+
+
+def test_two_bad_files_give_one_code_in_either_order(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    a, b = (_export(name, *FULL) for name in ("annotator-a", "annotator-b"))
+    bad: list[Json] = [
+        {},
+        a | {"schema_version": 2},
+        a | {"status": "coach_reviewed"},
+        a | {"annotator": None},
+        a | {"labels": None},
+        a | {"method": "manual_times"},
+    ]
+    for one in bad:
+        for two in (*bad, b, b | {"display_width": 7}, b | {"labels": {}}):
+            _refusal(tmp_path, one, two, capsys)
+
+
+def test_a_value_nested_too_deep_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    a, b = (_export(name, *FULL) for name in ("annotator-a", "annotator-b"))
+    for depth in (400, 900, 5000, 200_000):
+        deep = encoded(b).decode().replace('"unassigned"', "[" * depth + "]" * depth)
+        (tmp_path / "a.json").write_bytes(encoded(a))
+        (tmp_path / "b.json").write_text(deep, encoding="utf-8")
+        files = [str(tmp_path / f"{name}.json") for name in "ab"]
+        limits = ["--max-mark-ms", "0", "--max-angle-degrees", "0", "--out", str(tmp_path / "out")]
+        codes = {main([*order, *limits]) for order in (files, files[::-1])}
+        assert codes == ({0} if depth == 400 else {2}), depth
+        assert "Traceback" not in capsys.readouterr().err
+
+
+def _leaves(value: Any, path: Steps = ()) -> Iterator[tuple[Steps, Any]]:
+    for step, inner in value.items() if isinstance(value, dict) else enumerate(value):
+        if isinstance(inner, dict | list) and inner:
+            yield from _leaves(inner, (*path, step))
+        else:
+            yield (*path, step), inner
+
+
+def _other(value: Any) -> Any:
+    if isinstance(value, str):
+        return value + "x"
+    return 1 if value is None else [1] if isinstance(value, list) else value + 1
+
+
+def _taken(one: Json, two: Json) -> bool:
+    """Whether they can be compared; both directions have to say the same."""
+    answers: set[bool] = set()
+    for a, b in ((one, two), (two, one)):
+        try:
+            compare(a, b, 40, 10)
+        except LabelError:
+            answers.add(False)
+        else:
+            answers.add(True)
+    (answer,) = answers
+    return answer
+
+
+def test_what_one_export_alone_cannot_prove_is_this_and_no_more() -> None:
+    """Every value of an export is changed in turn. The ones still taken are what the person said
+    and nothing else repeats, and what only the real dataset knows about the clip."""
+    a, b = (_export(name, *FULL) for name in ("annotator-a", "annotator-b"))
+    changed = {".".join(map(str, path)): _with(b, path, _other(v)) for path, v in _leaves(b)}
+    assert len(changed) > 150
+    assert {where for where, export in changed.items() if _taken(a, export)} == {
+        "labels.note",
+        # Which frame it is, as long as the clock still runs forward through the stated frames. The
+        # deepest bend cannot be frame 13: frame 14 is stated 80 ms later and the mark says 40.
+        "labels.phases.approach.start.frame_index",
+        "labels.occlusions.0.first.frame_index",
+        "labels.occlusions.0.last.frame_index",
+        "labels.occlusions.1.first.frame_index",
+        "labels.occlusions.1.last.frame_index",
+        # How sure a mark is, where the dataset has no field for it or keeps the wider of two.
+        "labels.deepest_knee_bend.uncertainty_ms",
+        "labels.phases.swing.start.uncertainty_ms",
+        # The clip as the dataset describes it.
+        "dataset_item.shot_group",
+        "dataset_item.split",
+        "dataset_item.fps",
+        "dataset_item.timing",
+        "dataset_item.sport",
+        "dataset_item.skill",
+        "dataset_item.dominant_foot",
+        "dataset_item.camera_view",
+    }
+
+
+def _objects(value: Any, path: Steps = ()) -> Iterator[Steps]:
+    if isinstance(value, dict):
+        yield path
+    for step, inner in value.items() if isinstance(value, dict) else enumerate(value):
+        if isinstance(inner, dict | list):
+            yield from _objects(inner, (*path, step))
+
+
+def test_no_field_may_be_missing_or_added() -> None:
+    a, b = (_export(name, *FULL) for name in ("annotator-a", "annotator-b"))
+    tried = 0
+    for path in _objects(b):
+        for key in _place(b, path):
+            less = copy.deepcopy(b)
+            del _place(less, path)[key]
+            assert not _taken(a, less), (*path, key)
+            tried += 1
+        assert not _taken(a, _with(b, (*path, "extra"), None)), path
+    assert tried > 150
+
+
+def test_the_same_number_written_another_way_is_the_same() -> None:
+    a, b = (_export(name, *FULL) for name in ("annotator-a", "annotator-b"))
+    angle, copied = b["labels"]["angles"][0], _place(b, _path(f"{REFERENCE}.angles.0"))
+    assert angle["degrees"] == pytest.approx(90)
+    angle["degrees"], copied["degrees"] = 90, 90.0
+    # The last digits of an arc cosine differ between machines.
+    angle["uncertainty_degrees"] += 1e-9
+    assert compare(a, b, 0, 1e-6)["result"] == "agreed"
+    # A whole number of the contract stays one, and true is no number.
+    assert not _taken(a, _with(b, _path("labels.angles.0.method_version"), True))
+    assert not _taken(a, _with(b, _path("labels.points.0.time_ms"), 120.0))
+
+
+# Order
+
+
+def _work(rng: random.Random, facts: Json) -> Iterator[Json]:
+    """Random edits of one person: often partial, with unknown and absent phases."""
+    count = len(facts["frames"])
+    one_kick = rng.random() < 0.75
+    yield ACTION if one_kick else {"type": "set_action", "value": rng.choice(ACTIONS[1:])}
+    if one_kick:
+        frames = iter(sorted(rng.sample(range(count), 2 * len(PHASES))))
+        for phase in PHASES:
+            state = rng.choice(("marked", "marked", "absent", "unknown", "unlabelled"))
+            for end in ("start", "end"):
+                unsure = {"uncertainty_ms": rng.randrange(1, 900)} if rng.random() < 0.3 else {}
+                frame = next(frames)
+                if state == "marked" and rng.random() < 0.8:
+                    yield boundary(phase, end, frame, **unsure)
+            if state != "marked":
+                yield {"type": "set_phase", "phase": phase, "state": state}
+        state = rng.choice(("marked", "not_visible", "unlabelled"))
+        yield {"type": "set_contact", "state": state, "frame": rng.randrange(count)}
+        side = rng.choice((None, "left", "right", "unknown"))
+        yield {"type": "set_kicking_side", "value": side}
+        yield {"type": "set_deepest_knee_bend", "frame": rng.choice((None, rng.randrange(count)))}
+    for _ in range(rng.randrange(4)):
+        frame = rng.randrange(count)
+        for joint in ("shoulder", "hip", "knee", "ankle"):
+            for side in ("left", "right"):
+                name = f"{side}_{joint}"
+                spot = (rng.random(), rng.random(), rng.choice((1, 0.5, 7.25)))
+                hidden: Json = {"type": "mark_not_visible", "frame": frame, "landmark": name}
+                yield hidden if rng.random() < 0.1 else point(frame, name, *spot)
+    for _ in range(rng.randrange(3)):
+        at = rng.randrange(count)
+        yield {"type": "add_occlusion", "first": at, "last": min(count - 1, at + 2)}
+
+
+def _person(rng: random.Random, annotator: str, facts: Json) -> Json | None:
+    """Their export, or None when the tool would not write one."""
+    draft = new_draft(facts, annotator)
+    for edit in _work(rng, facts):
+        try:
+            draft = apply(draft, facts, edit)
+        except LabelError:
+            continue
+    if problems(draft, facts):
+        return None
+    own = item(facts, conditions=rng.choice(([], ["occlusion"], ["good_light", "low_light"])))
+    own["limits"] = rng.choice((own["limits"], "", "Drawn.  Twice. "))
+    return json.loads(encoded(export(draft, facts, own, rng.randrange(1, 4))))
+
+
+def _pairs(seed: int, count: int) -> Iterator[tuple[random.Random, Json, Json]]:
+    """Two people's exports of a clip with a constant or variable rate and frames without time."""
+    rng = random.Random(seed)  # noqa: S311 - repeatable test data
+    while count:
+        steady, now = rng.random() < 0.3, 0
+        times: list[int | None] = [0] if steady or rng.random() < 0.7 else [None, 0]
+        for _ in range(24):
+            now += 40 if steady else rng.choice((1, 17, 33, 100, 400))
+            times.append(None if not steady and rng.random() < 0.2 else now)
+        facts = clip(times)
+        a, b = (_person(rng, name, facts) for name in ("annotator-a", "annotator-b"))
+        if a is not None and b is not None:
+            count -= 1
+            yield rng, a, b
+
+
+def test_every_export_of_the_tool_is_taken_and_the_people_can_change_places() -> None:
+    results: set[str] = set()
+    columns = {
+        "a": "b",
+        "b": "a",
+        "a_uncertainty": "b_uncertainty",
+        "b_uncertainty": "a_uncertainty",
+    }
+    for _, a, b in _pairs(1527, 400):
+        here, there = compare(a, b, 100, 20), compare(b, a, 100, 20)
+        assert (here["result"], here["counts"]) == (there["result"], there["counts"])
+        assert (here["a"], here["b"]) == (there["b"], there["a"])
+        turned = [{columns.get(k, k): v for k, v in row.items()} for row in there["rows"]]
+        assert here["rows"] == turned
+        results.add(here["result"])
+    assert results == {"agreed", "disputed", "not_compared"}
+
+
+def _shuffled(rng: random.Random, value: Any) -> Any:
+    """Keys anywhere, and the lists without an order of their own: angles, points, occlusions."""
+    if isinstance(value, list):
+        return [_shuffled(rng, inner) for inner in value]
+    if not isinstance(value, dict):
+        return value
+    mixed: Json = {}
+    for key in rng.sample(list(value), len(value)):
+        mixed[key] = _shuffled(rng, value[key])
+        if key in ("angles", "points", "occlusions"):
+            rng.shuffle(mixed[key])
+    return mixed
+
+
+def test_the_order_in_the_file_means_nothing() -> None:
+    moved = 0
+    for rng, a, b in _pairs(2715, 200):
+        mixed = _shuffled(rng, a), _shuffled(rng, b)
+        kept = copy.deepcopy(mixed)
+        moved += mixed[0]["labels"]["angles"] != a["labels"]["angles"]
+        assert compare(*mixed, 100, 20) == compare(a, b, 100, 20)
+        assert mixed == kept
+    assert moved > 50
+
+
+def test_a_phase_only_one_or_nobody_judged_is_not_compared() -> None:
+    swing = boundary("swing", "start", 14)
+    unknown: Json = {"type": "set_phase", "phase": "approach", "state": "unknown"}
+    absent: Json = {"type": "set_phase", "phase": "preparation", "state": "absent"}
+    a = _export("annotator-a", ACTION, swing)
+    b = _export("annotator-b", ACTION, swing, unknown, absent)
+    for report in (compare(a, b, 0, 0), compare(b, a, 0, 0)):
+        assert report["result"] == "agreed"
+        for phase in ("approach", "preparation", "follow_through"):
+            assert _row(report, f"{phase}.state")["result"] == "not_compared"
+        # Action, swing.state and swing.start; the fourth not compared is the kicking side.
+        assert report["counts"] == {"disputed": 0, "agreed": 3, "not_compared": 4}

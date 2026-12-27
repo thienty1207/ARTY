@@ -37,6 +37,10 @@ MIN_POINT_ERROR = 0.5  # display pixels: a click cannot say more than its own pi
 MAX_NOTE = 1000
 NOT_LABELLED = "No human annotation yet; model outputs on it are never ground truth."
 ONE_PERSON = "Labelled by one annotator; not compared with a second one, not reviewed by a coach."
+ACTION_LIMITS = {
+    "multiple_actions": "Several actions, so the phases are not labelled.",
+    "unknown": "The annotator could not tell the action.",
+}
 
 # Every code the page has to put into words.
 EDIT_ERRORS = (
@@ -248,7 +252,8 @@ def apply(draft: Json, clip: Json, edit: Json) -> Json:
     return changed
 
 
-def _edits_of(draft: Json) -> Iterable[Json]:
+def edits_of(draft: Json) -> Iterable[Json]:
+    """The edits that make this draft out of a new one."""
     yield {"type": "set_action", "value": draft["action"]}
     yield {"type": "set_kicking_side", "value": draft["kicking_side"]}
     yield {"type": "set_note", "text": draft["note"]}
@@ -277,7 +282,7 @@ def read_draft(value: Any, clip: Json, annotator: str) -> Json:
         for key in ("fixture_id", "video_sha256", "annotator"):
             if value[key] != fresh[key]:
                 raise LabelError("draft_of_another_clip")
-        for edit in _edits_of(value):
+        for edit in edits_of(value):
             fresh = apply(fresh, clip, edit)
     except (KeyError, TypeError, ValueError, AttributeError) as error:
         code = error.code if isinstance(error, LabelError) else "draft_invalid"
@@ -437,11 +442,8 @@ def _stated(clip: Json, mark: Json | None) -> Json | None:
 
 
 def _limits(draft: Json, item: Json) -> str:
-    said = [ONE_PERSON, item["limits"].replace(NOT_LABELLED, "").strip()]
-    if draft["action"] == "multiple_actions":
-        said.append("Several actions, so the phases are not labelled.")
-    if draft["action"] == "unknown":
-        said.append("The annotator could not tell the action.")
+    about_the_clip = item["limits"].replace(NOT_LABELLED, "").strip()
+    said = (ONE_PERSON, about_the_clip, ACTION_LIMITS.get(draft["action"]))
     return " ".join(filter(None, said))
 
 

@@ -1,0 +1,114 @@
+Prompt 15, W26 + W27 (packet P15B-2): the new tests against the OLD code
+Date: 27/12/2026. Production code: commit dee9ee6, unchanged. Only test_annotation_compare.py had been edited.
+Folder: backend/
+
+$ uv run --offline pytest -q --tb=line -rf tests/unit/test_annotation_compare.py
+89 failed, 48 passed in 7.41s
+
+The 39 tests that were there before all pass. Of the 98 new ones 9 pass on the old code: seven parts
+the old code already refused (fixture id and checksum, inside and outside the item; annotator, inside
+and outside; status), and two that guard valid exports:
+- test_every_export_of_the_tool_is_taken_and_the_people_can_change_places
+- test_a_phase_only_one_or_nobody_judged_is_not_compared
+Most failures are "assert 0 == 2": the old tool said "agreed" with exit code 0.
+
+Changed in the tests after this run, so not shown by it:
+- test_a_value_nested_too_deep_is_refused is new and never ran on the old code.
+- test_what_one_export_alone_cannot_prove_is_this_and_no_more: "labels.deepest_knee_bend.frame_index"
+  left the expected list. The expectation was wrong: frame 13 would lie 80 ms before the stated
+  frame 14, and the mark says 40 ms. This does not explain its failure below: the old code also took
+  fields that are not on the list, such as dataset_item.coordinate_space (it has its own test below).
+
+Failing names:
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item-None]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.media-pose_document]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.width-201]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.height-101]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.rotation_degrees-90]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.duration_ms-961]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.coordinate_space-pixels]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.time_origin-file]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.source.description-somebody else's]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.license.redistribution-not_allowed]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.conditions-value12]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.limits-Reviewed by a coach.]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.status-coach_reviewed]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.method-manual_times]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.version-2]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.version-1]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.subject-None]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.subject.fixture_id-another-clip]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.subject.sha256-0000000000000000000000000000000000000000000000000000000000000000]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.coordinate_space-pixels]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.time_origin-file]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference-None]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.phases-None]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.phases.scope-partial]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.phases.labelled_phase_ids-value27]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.phases.intervals-value28]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.phases.intervals.2.phase_id-approach]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.phases.intervals.2.start_ms-600]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.phases.intervals.2.end_ms-None]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.phases.intervals.2.uncertainty_ms-40]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.contact_ms-640]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.contact_uncertainty_ms-80]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.kicking_side-left]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.angles-value36]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.angles.0.metric_id-right_knee_angle]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.angles.0.time_ms-160]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.angles.0.degrees-5]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[dataset_item.annotation.reference.angles.0.uncertainty_degrees-0]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[annotation_version-2]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[method-manual_times]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[coordinate_space-pixels]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[time_origin-file]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[display_width-201]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[display_height-101]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[rotation_degrees-90]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[duration_ms-961]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[source.description-somebody else's]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[license.name-none]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[limits-Reviewed by a coach.]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.scope-partial]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.contact.state-not_visible]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.contact.mark.time_ms-640]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.contact.mark.uncertainty_ms-80]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.phases.swing.start.time_ms-600]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.phases.swing.start.source_pts_ms-1]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.phases.swing.state-unknown]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.deepest_knee_bend.time_ms-481]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.occlusions.0.first.time_ms-161]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.points.0.time_ms-121]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.points.0.landmarks.left_ankle.x-0.9]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.points.0.landmarks.left_ankle.uncertainty_px-9]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.angles-value68]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.angles.0.degrees-5]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.angles.0.uncertainty_degrees-0]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.angles.0.time_ms-160]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.angles.0.frame_index-4]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.angles.0.metric_id-right_knee_angle]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.angles.0.method-guess]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.angles.0.method_version-2]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.angles.1.reason-points_coincide]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.angles.1.degrees-0]
+tests/unit/test_annotation_compare.py::test_a_part_that_says_something_else_is_refused_both_ways[labels.kicking_side-left]
+tests/unit/test_annotation_compare.py::test_the_embedded_answer_is_the_answer_of_the_labels
+tests/unit/test_annotation_compare.py::test_two_values_for_one_angle_are_refused_in_any_order[10 first-no item]
+tests/unit/test_annotation_compare.py::test_two_values_for_one_angle_are_refused_in_any_order[10 first-item]
+tests/unit/test_annotation_compare.py::test_two_values_for_one_angle_are_refused_in_any_order[10 last-no item]
+tests/unit/test_annotation_compare.py::test_two_values_for_one_angle_are_refused_in_any_order[10 last-item]
+tests/unit/test_annotation_compare.py::test_a_phase_that_is_missing_is_not_a_phase_without_a_label[approach]
+tests/unit/test_annotation_compare.py::test_a_phase_that_is_missing_is_not_a_phase_without_a_label[preparation]
+tests/unit/test_annotation_compare.py::test_a_phase_that_is_missing_is_not_a_phase_without_a_label[swing]
+tests/unit/test_annotation_compare.py::test_a_phase_that_is_missing_is_not_a_phase_without_a_label[follow_through]
+tests/unit/test_annotation_compare.py::test_one_frame_has_one_set_of_points_and_one_time
+tests/unit/test_annotation_compare.py::test_a_mark_is_not_surer_than_the_next_frame_the_export_states
+tests/unit/test_annotation_compare.py::test_a_key_given_twice_in_the_file_is_refused
+tests/unit/test_annotation_compare.py::test_two_bad_files_give_one_code_in_either_order
+tests/unit/test_annotation_compare.py::test_what_one_export_alone_cannot_prove_is_this_and_no_more
+tests/unit/test_annotation_compare.py::test_no_field_may_be_missing_or_added
+tests/unit/test_annotation_compare.py::test_the_same_number_written_another_way_is_the_same
+tests/unit/test_annotation_compare.py::test_the_order_in_the_file_means_nothing
+
+Added by the orchestrator, 27/12/2026: the final test file was then run on a separate copy of the old
+product code: 90 failed, 48 passed, test_a_value_nested_too_deep_is_refused among the failures.
