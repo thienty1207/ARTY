@@ -6,9 +6,9 @@ Prompt 15 chia ba phiên theo quyết định của Owner ngày 27/12/2026. Yêu
 |---|---|---|
 | **15A** | Phase A: cách vận hành đội agent; xóa năm clip; lệnh nén Docker | xong 27/12/2026 ([chi tiết](#phiên-15a)) |
 | **15B** | Phase B, C: W25–W29, P14-19, P14-20 | xong 27/12/2026 ([chi tiết](#phiên-15b)) |
-| **15C** | Phase D, E: P14-22, dữ liệu và gán nhãn | **chưa bắt đầu** |
+| **15C** | Phase D, E, F2, F3: P14-22, dữ liệu và gán nhãn | xong 27/12/2026 ([chi tiết](#phiên-15c)); **P14-22 còn mở** |
 
-SPEC-003 giữ `IN_PROGRESS`. 15A không đổi mã ứng dụng, engine, hợp đồng, giao diện, model hay ngưỡng nào. 15B đổi bộ đọc kết quả, công cụ nội bộ và trung vị góc nghiêng thân; không đổi model, thuật toán pha, ngưỡng hay giao diện.
+SPEC-003 giữ `IN_PROGRESS`. 15A không đổi mã ứng dụng, engine, hợp đồng, giao diện, model hay ngưỡng nào. 15B đổi bộ đọc kết quả, công cụ nội bộ và trung vị góc nghiêng thân; không đổi model, thuật toán pha, ngưỡng hay giao diện. 15C chỉ thêm thử nghiệm đứng riêng, công cụ nội bộ và tài liệu.
 
 # Phiên 15A
 
@@ -341,6 +341,8 @@ CI của `f810e21` ([run 52063379931](https://github.com/thienty1207/ARTY/action
 
 # Bàn giao cho 15C
 
+*Đã dùng xong; giữ làm lịch sử. Kết quả: [Phiên 15C](#phiên-15c).*
+
 Yêu cầu: [mục 5](prompt15-scope.md#5-phase-d--p14-22-wrong-subject-detection), [mục 6](prompt15-scope.md#6-phase-e--dataset--human-annotation-readiness) và Điều chỉnh 5. Điều cần biết trước khi làm:
 
 - Hợp đồng bỏ hẳn điểm khớp ở khung `multiple_people`. Ca nguy hiểm của P14-22 là model bám **ổn định một người sai** suốt clip: khi đó pose trông bình thường, không tín hiệu nào chỉ từ pose nhận ra được. Phải nói rõ giới hạn này.
@@ -348,3 +350,177 @@ Yêu cầu: [mục 5](prompt15-scope.md#5-phase-d--p14-22-wrong-subject-detectio
 - Clip có giấy phép còn dùng được: `lic-punt` (3,2 giây, kèm bản VFR và bản xoay), `lic-single-kick` (0,57 giây), `lic-two-people` (0,57 giây). Bản thu nhỏ vào khung lớn là dữ liệu biến đổi: không tính thành `shot_group` mới, không gọi là video quay xa thật.
 - Chưa có mẫu phiếu đồng ý quay; hướng dẫn 17 bước cần nói rõ phần này do Owner chuẩn bị.
 - Thử nghiệm đứng riêng: không đổi pipeline mặc định, hợp đồng, ngưỡng hay giao diện app.
+
+# Phiên 15C
+
+| Mục | Nội dung |
+|---|---|
+| Ngày | 27/12/2026 (UTC+7) |
+| Nền | `07bf9cf`, cây sạch, trùng `origin/main`; stash của Owner còn nguyên |
+| Yêu cầu | [mục 5](prompt15-scope.md#5-phase-d--p14-22-wrong-subject-detection), [mục 6](prompt15-scope.md#6-phase-e--dataset--human-annotation-readiness), F2, F3 và Điều chỉnh 5 |
+| Môi trường | Windows 11 Pro, RAM 15,3 GB, Python 3.14, Docker Desktop (do phiên này bật), image `arty-p3-dev:local` với MediaPipe 1.4.0, chạy không mạng |
+| Không đổi | model, engine, hợp đồng, ngưỡng, giao diện app, Kotlin, Dart, fixture cũ. Không file nào trong `app/modules` dùng phần thử nghiệm |
+
+SPEC-003 giữ `IN_PROGRESS`. **P14-22 còn mở.**
+
+## P14-22: bám nhầm người
+
+Chẩn đoán đầy đủ, có bảng số: [trang riêng](subject/prompt15-subject.md). Tóm tắt:
+
+- **Trường hợp Owner nêu chưa giải quyết được.** Khi người khác to gấp đôi, MediaPipe Lite thường chỉ trả về người đó. Ở 11/56 clip ghép, model bám người khác gần như suốt clip trong khi người thực hiện vẫn trong hình. Engine đưa ra số đo ở cả 11; thêm bản kiểm tra vẫn còn 10. Một dãy tư thế liền mạch không cho biết đó là ai.
+- **Bản kiểm tra thử nghiệm có ích một phần.** `arty.subject_check` (phiên bản 1) đứng riêng, đọc file kết quả và nói vì sao không nên tin: nhiều người, đổi người, người quá nhỏ, chân bị che, mất dấu, nhảy vị trí. Trong 73 clip model bám sai người, số clip vẫn có số đo giảm từ 49 xuống 34.
+- **Không giữ lại oan clip thật quay ngang nào** trong bốn clip một người đang có. Chúng chỉ là hai cảnh quay.
+- **Tỷ lệ bám đúng người trên video thật: NOT EVALUATED.** Chưa ai gắn nhãn người thực hiện.
+
+Dữ liệu là **mô phỏng**: clip có giấy phép được thu nhỏ hoặc ghép, từ ba cảnh quay. Đây không phải video quay xa thật và không tính thành nhóm cú sút mới. Tiêu chí được viết trước khi chạy; 48 clip thêm sau được đánh dấu và có tỷ lệ riêng.
+
+Đề xuất: [ADR-031](../../../docs/DECISIONS.md#adr-031) (**Proposed**): người dùng chỉ ra người thực hiện, sau khi có nhãn để đo. Lời hướng dẫn quay song ngữ, chưa đưa vào app: [nội dung đề xuất](subject/recording-guidance.md).
+
+## Dữ liệu và gán nhãn
+
+| Phần | Kết quả |
+|---|---|
+| Hướng dẫn cho Owner và người gán nhãn | [17 bước](../../fixtures/football/PILOT-GUIDE.md), kèm cách xóa khi có người rút lại đồng ý |
+| [Mẫu đồng ý](../../fixtures/football/CONSENT-FORM.md) | **Bản nháp, chưa được duyệt**; có danh sách điều Owner phải quyết |
+| [Mẫu báo cáo độ chính xác](../../fixtures/football/ACCURACY-REPORT-TEMPLATE.md) | Sẵn sàng; hiện ghi `NOT EVALUATED` |
+| `dataset evaluate` | Thêm P90, kết quả theo fps và chiều hình, và dòng nói rõ chưa đo được bám nhầm người |
+| `dataset combine` | Mới: ghép các bản xuất thành một bộ |
+| `scripts/predict_clips.py` | Mới: chạy engine cho cả bộ, trong container không mạng, không đưa nhãn cho engine |
+
+Dữ liệu hiện có: 5 video có giấy phép từ 3 cảnh quay (2 bóng đá), 13 mục tổng hợp. Nhãn của người: **0**. HLV duyệt: **0**. Năm clip trận đấu loại ở Prompt 14 đã xóa ở 15A và không được dùng lại.
+
+**Rà soát E2.** QA làm theo hướng dẫn từ bước 4 tới 17 bằng PowerShell và trình duyệt thật, đóng vai hai người gán nhãn. Dấu mốc là dữ liệu thử, không phải nhãn của người và không được công bố thành độ chính xác. Bị từ chối đúng: một người xuất hai lần, hai clip khác nhau, đổi video sau khi gán, hai nhãn cho một clip, một video hai mã, nhãn từ model, sai số âm, chạm bóng ngoài clip, file không phải bản xuất.
+
+## Lỗi mới, tìm và sửa trong 15C
+
+Test đỏ trên mã cũ: [14 test, rồi 3 test](logs/prompt15-15c-red.txt), thêm 26 ca đường dẫn của P15-11 và các test của P15-09.
+
+| ID | Mức | Lỗi | Sau khi sửa | Người tìm |
+|---|---|---|---|---|
+| P15-09 | cao | Bản kiểm tra bỏ qua mọi cú nhảy một khung hình; cứ ba khung có một khung là người khác vẫn được nhận | Đếm và hiện ra; quá 10 % thì giữ lại. Đếm lại từ tư thế đã lưu: không tỷ lệ nào đổi | QA |
+| P15-10 | cao | Người gán xuất lại bản sửa, làm theo hướng dẫn vẫn dùng bản cũ mà không báo | `combine` và `compare` từ chối bản đã có bản mới hơn | QA |
+| P15-11 | vừa | Thiếu `..\` trong một lệnh là nhãn, video hoặc kết quả về người thật rơi vào chỗ Git nhận | `.gitignore` chặn ở mọi thư mục, có test; bộ có clip riêng không ghi được vào repo ngoài `.annotations/` | Security |
+| P15-12 | vừa | README chỉ cách chạy MediaPipe thẳng trên máy, và câu từ chối gợi ý cờ cho phép mạng | Thay bằng lệnh chạy trong container không mạng; bỏ gợi ý | Security |
+| P15-13 | vừa | `predict_clips.py`: các clip dùng chung một thư mục kết quả; hai lỗi văng traceback, một lỗi mất công chạy | Mỗi clip một thư mục, danh sách phải khớp đáp án, từ chối trước khi chạy | Security, QA |
+| P15-14 | vừa | Người B gõ nhầm `annotator-a` là thấy và sửa được nhãn của A | Bản nháp đã có nhãn chỉ mở lại khi có `--resume` | Security |
+| P15-15 | thấp | Clip có sẵn bị đổi về mã cũ mà không báo | Báo mã đúng và dừng | QA |
+| P15-16 | thấp | Lần chạy bị tắt ngang để lại bản sao video trong `%TEMP%` | `cleanup_disk.ps1` xóa sau một ngày; hướng dẫn có nêu | Security |
+| P15-17 | vừa | Hướng dẫn thiếu: đối chiếu số clip và số `disputed`, cách xóa khi rút đồng ý, điều Owner phải duyệt trước | Đã bổ sung | QA, Security |
+
+## Chi phí của phần thêm vào (F2)
+
+[Số đo](benchmarks/prompt15-overhead.json) trên laptop, mã trước Prompt 15 so với mã hiện nay, cùng tài liệu.
+
+| | Trước | Sau |
+|---|---:|---:|
+| Đọc kết quả, clip 60 giây (1.800 khung) | 169 ms | 207 ms |
+| Đọc kết quả, clip 65 khung | 5,4 ms | 7,2 ms |
+| Engine Python, clip 60 giây | 227 ms | 230 ms |
+| So hai bản xuất nhãn, 1.200 khung | 3,9 ms | 5,0 ms |
+
+Thời gian engine chồng khoảng dao động nên không kết luận nhanh hay chậm hơn. Bản kiểm tra người: khoảng 0,03 ms mỗi khung, so với 21 ms của MediaPipe Lite. **Benchmark Android: NOT RUN**, vì không đổi mã native, model, bộ giải mã hay bộ đổi màu.
+
+## Rust (F3)
+
+**Chưa có lý do dùng Rust.** Chỉ cập nhật đánh giá, không có mã.
+
+| Điều kiện xét lại | Hiện nay |
+|---|---|
+| Thuật toán riêng của ARTY chiếm 15–20 % thời gian trở lên | Ước tính nhiều nhất khoảng 6 % (Prompt 14); engine Dart khoảng 0,4 % |
+| Có điểm nóng CPU hay bộ nhớ thuộc quyền ARTY | Không. Khoảng 91 % là MediaPipe và giải mã video |
+| Thư viện có sẵn không đáp ứng | Chưa thấy |
+| Có số đo chứng minh lợi ích | Không có |
+
+Phần thêm ở Prompt 15 không đổi kết luận này: vài chục mili giây cho clip 60 giây, trong công cụ Python. Trên điện thoại ARM64 thật chưa đo, nên cần xem lại khi có máy.
+
+## Kiểm độc lập
+
+| Ai kiểm | Phần | Kết quả |
+|---|---|---|
+| QA | Mọi con số chính của thử nghiệm P14-22, tính lại bằng mã riêng từ tư thế đã lưu | Khớp tuyệt đối |
+| QA | P90, theo fps, theo chiều hình, các tổng của `evaluate` | 0 sai lệch trên 9 mục × 60 bộ ngẫu nhiên |
+| QA | Làm theo hướng dẫn trong trình duyệt thật; tấn công ba công cụ | P15-09, 10, 13, 15, 17 |
+| Security | Video, nhãn, đường dẫn, log, đồng ý, telemetry, cấu hình agent (chỉ đọc) | Không có lỗi nghiêm trọng, không lộ dữ liệu; P15-11 tới 14, 16, 17 |
+| QA, lượt hai | Bản sửa của cả đợt, làm lại hướng dẫn với hai người gán | Bảy điểm đóng; thêm hai điểm nhỏ (bản `disputed` cũng có phiên bản; danh sách lồng quá sâu), đã sửa kèm test |
+| Security, lượt hai | Bản sửa P15-11 tới P15-17 | Đóng hoặc chấp nhận kèm lý do; thêm hai câu chữ, đã sửa |
+
+**Chờ Owner quyết:** agent AI có được đọc nhãn và video của người thật không. Cần trả lời trước khi có clip thật đầu tiên.
+
+## Kết quả kiểm thử của 15C
+
+| Kiểm | Môi trường | Kết quả |
+|---|---|---|
+| Backend, không NumPy (như CI) | Windows, Python 3.14 | PASS 1.384, SKIP 115 (Docker tắt: 1.383 và 116) |
+| Backend, có NumPy 2.5.5 | Windows, Python 3.14 | PASS 2.333, SKIP 31 |
+| Backend trên Linux, tích hợp, cách ly test | CI | xem [Git và CI](#git-và-ci-của-15c); NOT RUN trên máy |
+| Ruff, format, Pyright | Windows | PASS, 0 lỗi |
+| Harness | Windows | PASS Python 271, Node 55 |
+| Inference thật (MediaPipe Lite 203 clip, Full 35 clip) | container không mạng trên laptop | chạy hết; dữ liệu mô phỏng |
+| `predict_clips.py` chạy thật | như trên, 2 clip có giấy phép | PASS |
+| Tài liệu | `scripts/check_docs_consistency.py` | PASS 22/22 |
+| Flutter | CI | không đổi mã Dart; NOT RUN trên máy |
+| Android (emulator), điện thoại thật | — | NOT RUN: không đổi Kotlin; máy thật do Owner hoãn |
+| Độ chính xác và bám đúng người trên video thật | — | NOT EVALUATED: chưa có nhãn của người |
+
+## Mức dùng của 15C
+
+Đo bằng `scripts/agent_usage.py` từ 12:44 tới khi CI của `bcf9cba` xanh (khoảng 15:05); nghìn token, "mới" gồm cả ghi cache.
+
+| Lượt chạy | Lượt gọi model | Token mới | Trong đó nạp lại | Đỉnh ngữ cảnh | Tóm tắt | Phút |
+|---|---:|---:|---:|---:|---:|---:|
+| Orchestrator (Opus 5.6 `xhigh`) | 76 | 398 | 89 (22 %) | 366 | 1 | 120 |
+| AI & CV: bản kiểm tra | 15 | 162 | 50 | 160 | 1 | 17 |
+| AI & CV: đo trên clip dựng, rồi P15-09 | 55 | 609 | 239 | 167 | 2 | 78 |
+| QA, hai lượt (Sonnet 5.6) | 97 | 526 | 193 | 166 | 2 | 45 |
+| Security, hai lượt | 15 | 311 | 99 | 163 | 1 | 38 |
+| **Tổng** | **258** | **2.006** | **670 (33 %)** | | **7** | |
+
+- Đọc từ cache 38,9 triệu token. Bốn lượt gọi chuyên gia và ba lần gọi tiếp; Orchestrator chờ khoảng 65 phút. Phút của chuyên gia gồm cả lúc nằm chờ lượt gọi tiếp.
+- Hai vòng sửa sau kiểm độc lập, một lượt CI đỏ. QA nêu 9 điểm, Security 9 điểm; đã sửa hoặc chấp nhận kèm lý do, trừ một điểm chờ Owner.
+- Chỗ phí nhất là 305 nghìn token nạp lại sau lúc chờ quá 5 phút, chủ yếu khi chuyên gia chờ model chạy trong container.
+- **Chưa kết luận được đội rẻ hơn hay nhanh hơn**: chưa có khối lượng tương đương để so.
+
+## Giới hạn còn lại
+
+- P14-22 chưa giải quyết: bám ổn định một người sai thì không luật nào trên dãy tư thế nhận ra được.
+- Bản kiểm tra là thử nghiệm: ngưỡng chưa ai duyệt, chưa gắn vào engine hay app, chưa thử trên video quay xa thật. Hai người bằng cỡ đổi chỗ sát nhau vẫn lọt; một điểm gối hay cổ chân bay xa có thể che một cú nhảy.
+- Clip một người ở xa thường không được model tìm thấy; bản kiểm tra không sửa được điều đó.
+- Nhãn không được ký: người cố ý sửa file cho khớp nhau thì công cụ không phát hiện. Đây là giới hạn có chủ đích của công cụ nội bộ.
+- Mốc hết vung chân: engine lấy lúc cổ chân nhanh nhất, người gán lấy lúc chạm bóng. Sai số mốc này gồm cả khác biệt định nghĩa.
+- Mỗi clip gán nhãn được coi là một nhóm cú sút riêng; đưa hai bản cắt của một cú sút vào dưới hai mã thì công cụ không biết.
+
+## Chờ Owner
+
+1. Agent AI có được đọc nhãn và video của người thật không.
+2. Duyệt hoặc sửa mẫu đồng ý; quyết thời hạn giữ, bản sao lưu, HLV có được xem không.
+3. Quay 3–5 cú sút có đồng ý và mời hai người gán nhãn, sau khi xong mục 1 và 2.
+4. [ADR-031](../../../docs/DECISIONS.md#adr-031): có đi theo hướng người dùng chỉ ra người thực hiện không.
+5. Còn từ trước: ngưỡng do HLV duyệt (ADR-030), telemetry của MediaPipe và máy Android thật (ADR-010), nén Docker, 11 video ứng viên trong thư mục tạm.
+
+## Ổ đĩa sau 15C
+
+C còn trống 94,6 GB, D còn 74,2 GB, trước và sau khi dọn như nhau: `cleanup_disk.ps1` chạy đủ, không có gì để xóa. Đã xóa bốn thư mục tạm do phiên này tạo (bản sao mã, bản dựng clip thứ hai, dữ liệu đo chi phí và thử pilot, khoảng 335 MB). Còn giữ trong thư mục tạm: clip dựng và tư thế của thử nghiệm P14-22 (42 MB), để đếm lại khi cần. Docker Desktop do phiên này bật đã tắt; container cũ `arty-db-1` và volume có tên không bị động tới. **BLOCKED:** nén `docker_data.vhdx` (23,0 GB), cần Owner có mặt bấm UAC; chưa gấp.
+
+## Git và CI của 15C
+
+| Commit | Nội dung |
+|---|---|
+| `f862ce7` | bản kiểm tra thử nghiệm và tiêu chí |
+| `b687191` | đo trên clip dựng từ video có giấy phép |
+| `4429c28` | `evaluate`, `combine`, `predict_clips.py` |
+| `7b432b8` | hướng dẫn, mẫu, ADR-031, chi phí |
+| `54babbc` | P15-09 |
+| `47a6b83` | P15-10 tới P15-17 |
+| `092510e` | hai điểm nhỏ của QA lượt hai |
+| `bcf9cba` | cho container test trên Linux đọc thư mục bằng chứng |
+| commit ngay sau `bcf9cba` | báo cáo này và STATUS; chỉ có tài liệu |
+
+**Một lượt CI đỏ:** `092510e` ([run 52077000511](https://github.com/thienty1207/ARTY/actions/runs/52077000511)). Hai file test mới đọc tiêu chí trong `tests/evidence/`, nhưng container test trên Linux không thấy thư mục đó nên không nạp được. Kiểm trên máy không lộ vì máy có đủ thư mục, và phiên này không chạy bộ test Linux trước khi push. Đã dựng lại bố cục của container, thấy đúng lỗi, rồi gắn thư mục vào container ở chế độ chỉ đọc; không test nào bị bỏ qua để lấy màu xanh.
+
+CI của `bcf9cba` ([run 52078132988](https://github.com/thienty1207/ARTY/actions/runs/52078132988)): xanh cả ba job. Backend trên Linux, có tích hợp và phần worker: 2.448 đạt, 84 bỏ qua; môi trường không NumPy: 1.385 đạt, 114 bỏ qua; cách ly test 17/17; stack 13/13; harness Python 271, Node 55; Flutter xanh. CI của commit tài liệu: xem [trang Actions](https://github.com/thienty1207/ARTY/actions).
+
+# Sau Prompt 15
+
+Ba phiên đã xong phần kỹ thuật làm được. SPEC-003 giữ `IN_PROGRESS`: còn thiếu nhãn của người, máy Android thật, ngưỡng của HLV và quyết định về telemetry. SPEC-004 chưa mở. Không tự bắt đầu Prompt 16.
+
+**Việc kế tiếp đúng thứ tự:** Owner trả lời mục 1 và 2 ở [Chờ Owner](#chờ-owner-1); rồi quay 3–5 cú sút và gán nhãn theo [hướng dẫn](../../fixtures/football/PILOT-GUIDE.md); rồi điền báo cáo độ chính xác đầu tiên. Lỗi mới của đợt kiểm toán tiếp theo đánh số từ W30.
