@@ -235,7 +235,7 @@ Model và effort đọc từ bản ghi: QA, DevOps chạy Sonnet 5.6; AI & CV, S
 
 1. **Cache của chuyên gia hết hạn sau 5 phút.** Mỗi lần họ chờ lệnh lâu (Gradle, emulator, Docker, bộ test), cả ngữ cảnh 100–165k token bị nạp lại từ đầu. Lượt Android nạp lại 817k trong 1.098k token mới; toàn đội khoảng **2,8 triệu trong 6,6 triệu** token mới của chuyên gia trong phiên chính, tính cả các lần tóm tắt khi chạm trần (mục 3).
 2. **Orchestrator phình tới 372k token** vì đọc file dài, diff và ảnh ngay trong phiên chính. 966k trong 2,4 triệu token mới của phiên là nạp lại: đổi model giữa phiên (371k), nghỉ quá một giờ, phiên bị ngắt.
-3. **Gói việc quá to.** 11 trong 18 lượt chuyên gia chạm trần khoảng 165k, phải tóm tắt 1–5 lần rồi làm tiếp bằng bản tóm tắt. Gói nhỏ (sửa lỗi Security: 225k, 15 phút) rẻ hơn gói to 2–5 lần.
+3. **Gói việc quá to.** 11 trong 18 lượt chuyên gia chạm trần khoảng 165k, phải tóm tắt 1–5 lần rồi làm tiếp bằng bản tóm tắt. Gói nhỏ nhất của AI & CV (sửa lỗi Security) dùng 225k token mới, sáu gói còn lại 287–1.098k. *Đính chính 27/12/2026: bản trước ghi "rẻ hơn 2–5 lần"; đúng là khoảng 1,3–5 lần, giữa những việc khác nhau, nên chưa chứng minh gói nhỏ là nguyên nhân.*
 4. **Khởi động lạnh 26–36k token mỗi lượt**, trước khi làm gì: quy tắc dự án, danh sách skill và công cụ.
 5. **Kiểm trên máy khác CI.** CI đỏ hai lần vì hai khác biệt mà máy này không có: stack C của Linux và môi trường không có numpy. Mỗi lần là một vòng sửa, push, chờ.
 6. **Thời gian chờ thật:** laptop ngủ hoặc phiên đóng giữa lượt làm mất kết quả; lượt QA trình duyệt phải đọc lại từ bản ghi. Hai lượt chạy nền bị dừng vì thiếu RAM (15,3 GB): một lần Docker, một lần Gradle 3,1 GB cùng emulator 4 GB. Cách tránh: build xong, tắt Gradle, rồi mới bật emulator.
@@ -294,11 +294,11 @@ Kiểm độc lập có ích thật: QA tìm 17 lỗi P14 và Security nêu 12 �
 | C còn trống | 97,6 GB | 89,5 GB | 95,3 GB |
 | D còn trống | 74,2 GB | 71,5 GB | 74,4 GB |
 
-Đã dọn: cache build Docker, snapshot emulator, cache Gradle, `frontend/build`. Giữ nguyên: volume `arty_db-data`, `arty_redis-data`, fixture, bằng chứng, stash. **BLOCKED:** nén `docker_data.vhdx` (23,0 GB trong khi Docker dùng khoảng 11,8 GB) cần owner bấm hộp thoại quyền quản trị: `scripts\cleanup_disk.ps1 -CompactDocker`. Chưa gấp vì ổ C còn 95 GB.
+Đã dọn: cache build Docker, snapshot emulator, cache Gradle, `frontend/build`. Giữ nguyên: volume `arty_db-data`, `arty_redis-data`, fixture, bằng chứng, stash. **BLOCKED:** nén `docker_data.vhdx` (23,0 GB trong khi Docker dùng khoảng 11,8 GB) cần owner bấm hộp thoại quyền quản trị: `scripts\cleanup_disk.ps1 -CompactDocker -AcceptDockerRestart` (*đính chính 27/12/2026: bản trước thiếu cờ thứ hai nên lệnh không nén gì*). Chưa gấp vì ổ C còn 95 GB.
 
 ### Chờ owner
 
-1. **Năm clip trận đấu có giấy phép mở** nhưng quay cầu thủ có tên: cho phép dùng làm dữ liệu đánh giá, hay bỏ hẳn?
+1. **Năm clip trận đấu có giấy phép mở** nhưng quay cầu thủ có tên: cho phép dùng làm dữ liệu đánh giá, hay bỏ hẳn? *Đã quyết 27/12/2026: xóa khỏi máy, xem [báo cáo Prompt 15](prompt15-report.md#năm-clip-trận-đấu).*
 2. **Nguồn cú sút thật:** quay 20–30 clip người lớn đồng ý cho dùng, rồi hai người gán nhãn bằng công cụ mới.
 3. Các mục cũ còn mở: máy Android thật, telemetry MediaPipe (ADR-010), HLV duyệt ngưỡng (ADR-030).
 
