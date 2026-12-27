@@ -12,6 +12,8 @@ import hashlib
 import importlib.util
 import io
 import json
+import math
+import random
 import re
 import shutil
 import sys
@@ -40,10 +42,36 @@ STAGES = (
 )  # fmt: skip
 
 
+# Times the device could have measured: what a time contains adds up to no more than it, and the
+# inference of 97 frames holds the first one and at least 49 warm ones of the median (W29).
+POSSIBLE_MS = {
+    "total_ms": 20.0, "open_ms": 0.5, "model_init_ms": 1.0, "decode_ms": 1.0,
+    "preprocess_ms": 5.0, "copy_ms": 0.25, "rotate_ms": 0.25, "convert_ms": 2.0,
+    "bitmap_ms": 0.25, "inference_ms": 2.0, "landmark_ms": 0.2, "serialize_ms": 0.5,
+    "first_inference_ms": 0.5, "warm_inference_median_ms": 0.01, "warm_inference_p95_ms": 0.02,
+}  # fmt: skip
+# Two halves of 120 ms one after another, and what is done between them.
+RUN_WALL_MS, PAIR_WALL_MS = 120.0, 270.0
+
+
 def timings(converter: str) -> dict:
-    values: dict = {stage: 10.0 for stage in STAGES}
+    values: dict = {stage: 10.0 for stage in STAGES} | POSSIBLE_MS  # memory and GC: 10
     values.update(frames=97, converter_used=converter, converter_fallback_frames=0)
     return values
+
+
+def few_frames(times: dict, count: int) -> dict:
+    """The inference times of a run of 1, 2 or 3 frames, which leave nothing to choose."""
+    inference, first = times["inference_ms"], times["first_inference_ms"]
+    if count == 1:  # the one inference is the first; there is no warm one
+        inference_of_warm, first = None, inference
+    else:
+        inference_of_warm = (inference - first) / (count - 1)
+    return {
+        "first_inference_ms": first,
+        "warm_inference_median_ms": inference_of_warm,
+        "warm_inference_p95_ms": inference_of_warm,
+    }
 
 
 def legacy_run(converter: str, model: str, kind: str, clip: str = CLIP) -> dict:
@@ -228,7 +256,7 @@ def make_runs(plan: dict, converter: str) -> list[dict]:
     runs = []
     for (kind, model, clip), outcome in bench.expected_runs(plan).items():
         entry: dict = {"kind": kind, "model": model, "clip": clip, "outcome": outcome}
-        entry["wall_ms"] = 120.0
+        entry["wall_ms"] = PAIR_WALL_MS if kind == "pair" else RUN_WALL_MS
         if kind != "pair":
             entry["sha256"] = checksums[clip]
             if outcome == "ok":
@@ -249,6 +277,8 @@ def write_session(out: Path, plan: dict, frames: dict[str, int] | None = None) -
                 count = (frames or {}).get(run["clip"], 97)
                 if "timings" in run:
                     run["timings"]["frames"] = count
+                    if count <= 3:  # up to two warm frames: their median is their mean
+                        run["timings"].update(few_frames(run["timings"], count))
                     run["coverage"] = pose_of(run["model"], run["clip"], count)["coverage"]
                 if run["kind"] == "single" and run["outcome"] == "ok":
                     name = f"{run['model']}__{Path(run['clip']).stem}.json"
@@ -880,7 +910,7 @@ class RunsAgainstThePlan(Session):
         def level(report: dict) -> None:
             for run in report["runs"]:
                 if "timings" in run:
-                    run["timings"]["total_ms"] = run["wall_ms"]
+                    run["timings"].update(total_ms=run["wall_ms"], serialize_ms=0.0)
 
         self.change_all(level)
         self.assert_accepted()
@@ -907,7 +937,7 @@ class RunsAgainstThePlan(Session):
                 self.start()
                 self.change(
                     "release-kotlin-1",
-                    lambda d, k=kind, c=clip: self.run_of(d, k, c).update(wall_ms=120.01),
+                    lambda d, k=kind, c=clip: self.run_of(d, k, c).update(wall_ms=270.01),
                 )
                 self.assert_fails("shorter than its longer half")
 
@@ -1149,6 +1179,13 @@ class PoseFiles(Session):
         for name in [p.name for p in self.out.iterdir() if p.is_dir()]:
             for model in ("lite", "full"):
                 self.rewrite_pose(name, lambda d, m=model: written(d, m), model)
+
+        def three_analysed(data: dict) -> None:  # of the five frames: the times are those of three
+            for run in data["runs"]:
+                if run["kind"] == "single" and run["clip"] == A:
+                    run["timings"].update(few_frames(run["timings"], 3))
+
+        self.change_all(three_analysed)
         self.assert_accepted()
 
     def test_a_ratio_rounded_up_or_to_even_at_a_tie(self) -> None:
@@ -1294,9 +1331,10 @@ class CommittedPrompt13Data(Base):
     """The real shapes of the emulator run: no rule added later may refuse them."""
 
     EVIDENCE = ROOT / "tests" / "evidence" / "SPEC-003" / "benchmarks"
+    PROMPT, CODE = 13, bench.EXIT_UNVERIFIED
 
     def test_its_plan_and_all_168_records_pass_every_check(self) -> None:
-        name = "prompt13-android-release-{}.json"
+        name = f"prompt{self.PROMPT}-android-release-" + "{}.json"
         plan = json.loads((self.EVIDENCE / name.format("plan")).read_text(encoding="utf-8"))
         records = json.loads((self.EVIDENCE / name.format("runs")).read_text(encoding="utf-8"))
         checksums = {clip["name"]: clip["sha256"] for clip in plan["clips"]}
@@ -1319,19 +1357,405 @@ class CommittedPrompt13Data(Base):
             folder = self.out / f"release-{converter}-{number}"
             folder.mkdir()
             report = {"converter": converter, "session": plan["session"], "round": number}
-            (folder / "bench.json").write_text(json.dumps(report | {"runs": runs}))
             for run in runs:
                 if run["kind"] == "single" and run["outcome"] == "ok":
                     frames = run["timings"]["frames"]
                     pose = pose_of(run["model"], run["clip"], frames)
                     file = f"{run['model']}__{Path(run['clip']).stem}.json"
-                    (folder / file).write_text(json.dumps(pose), encoding="utf-8")
+                    data = json.dumps(pose).encode()
+                    (folder / file).write_bytes(data)
+                    if plan["schema"] == V2:
+                        run["pose"] = {"file": file, "sha256": digest(data), "frames": frames}
+                if plan["schema"] == V2 and "timings" in run:
+                    frames = run["timings"]["frames"]
+                    run["coverage"] = pose_of(run["model"], run["clip"], frames)["coverage"]
+            (folder / "bench.json").write_text(json.dumps(report | {"runs": runs}))
         code, output = summarise(self.out)
-        self.assertEqual(code, bench.EXIT_UNVERIFIED, output)
+        self.assertEqual(code, self.CODE, output)
         verdict = json.loads((self.out / "verdict.json").read_text(encoding="utf-8"))
         self.assertEqual(
             (verdict["valid_runs"], verdict["expected_runs"], verdict["rows"]), (168, 168, 56)
         )
+
+
+class CommittedPrompt14Data(CommittedPrompt13Data):
+    """The same for plan/2. Its pose files are gone: synthetic ones of as many frames stand in."""
+
+    PROMPT, CODE = 14, bench.EXIT_PASS
+
+
+# ---- W29: times that cannot come from the way the device measures them --------------------------
+#
+# PoseExtractor.kt and PoseBenchmark.kt time everything on one thread and one clock, one part after
+# another, and write each time rounded to 2 decimals: a sum of n written numbers is at most
+# 0.005 ms x n away from what it would be unrounded.
+
+PAIR = f"{A}+{B}"
+STAGE_FIELDS = ("open_ms", "model_init_ms", "decode_ms", "preprocess_ms", "inference_ms",
+                "landmark_ms")  # fmt: skip
+
+
+class ImpossibleTimes(Session):
+    def edit(self, kind: str = "single", clip: str = A, wall: float | None = None, **times) -> None:
+        """One run of one round, from the possible sample with some of its times replaced."""
+        self.start(**self.shape)
+
+        def apply(data: dict) -> None:
+            run = self.run_of(data, kind, clip)
+            if wall is not None:
+                run["wall_ms"] = wall
+            if times:
+                run["timings"].update(times)
+
+        self.change("release-kotlin-1", apply)
+
+    def setUp(self) -> None:
+        self.shape: dict = {}
+        super().setUp()
+
+    def boundary(self, needle: str, at: dict, beyond: dict, **run) -> None:
+        """``at`` is exactly as far as rounding reaches; ``beyond`` is 0.001 ms further."""
+        self.edit(**run, **at)
+        self.assert_accepted()
+        self.edit(**run, **beyond)
+        self.assert_fails(needle)
+
+    # the two reproductions
+
+    def test_a_pair_shorter_than_its_halves_in_sequence(self) -> None:
+        self.edit("pair", PAIR, wall=130.0)
+        self.assert_fails(f"pair lite {PAIR}: wall_ms 130.0")
+        self.assert_fails("pair-first wall_ms 120.0 + pair-second wall_ms 120.0")
+
+    def test_an_inference_longer_than_the_whole_extraction(self) -> None:
+        for kind, clip in (("cold", A), ("single", A), ("pair-first", A), ("pair-second", B)):
+            with self.subTest(kind=kind):
+                self.edit(kind, clip, inference_ms=9999, total_ms=10)
+                output = self.assert_fails(f"release-kotlin-1: {kind} lite {clip}: ")
+                self.assertIn("inference_ms 9999", output)
+                self.assertIn("total_ms 10", output)
+
+    # each rule, at the rounding limit and just beyond it
+
+    def test_the_extraction_holds_its_stages_one_after_another(self) -> None:
+        # 0.5 + 1 + 1 + 5 + 2 + 0.2 = 9.7; seven written numbers: 0.035
+        self.boundary("total_ms 9.664", at={"total_ms": 9.665}, beyond={"total_ms": 9.664})
+
+    def test_each_stage_counts_in_the_extraction(self) -> None:
+        for field in STAGE_FIELDS:
+            with self.subTest(field=field):
+                self.edit(**{field: 100.0})
+                output = self.assert_fails(f"{field} 100.0")
+                self.assertIn("total_ms 20.0", output)
+
+    def test_preprocessing_holds_the_conversion_steps(self) -> None:
+        # 0.25 + 0.25 + 2 + 0.25 = 2.75; five written numbers: 0.025
+        self.boundary(
+            "preprocess_ms 2.724",
+            at={"preprocess_ms": 2.725},
+            beyond={"preprocess_ms": 2.724},
+        )
+        for field in ("copy_ms", "rotate_ms", "convert_ms", "bitmap_ms"):
+            with self.subTest(field=field):
+                self.edit(**{field: 4.9})
+                self.assert_fails(f"{field} 4.9")
+
+    def test_the_wall_time_holds_the_extraction_and_the_serialisation(self) -> None:
+        # 100 + 10 = 110; three written numbers: 0.015
+        self.boundary(
+            "wall_ms 109.984",
+            at={"wall": 109.985},
+            beyond={"wall": 109.984},
+            total_ms=100.0,
+            serialize_ms=10.0,
+        )
+
+    def test_the_inference_holds_the_first_frame_and_the_warm_p95_one(self) -> None:
+        # 0.5 + p95 <= 2; three written numbers: 0.015
+        self.boundary(
+            "warm_inference_p95_ms 1.516",
+            at={"warm_inference_p95_ms": 1.515},
+            beyond={"warm_inference_p95_ms": 1.516},
+        )
+        self.edit(first_inference_ms=2.1)
+        self.assert_fails("first_inference_ms 2.1")
+
+    def test_the_median_is_not_above_the_95th_percentile(self) -> None:
+        # two written numbers: 0.01
+        self.boundary(
+            "warm_inference_median_ms 0.031",
+            at={"warm_inference_median_ms": 0.03},
+            beyond={"warm_inference_median_ms": 0.031},
+        )
+
+    def test_half_of_the_warm_frames_take_at_least_the_median(self) -> None:
+        # 97 frames: 96 warm, of which 49 take the median or longer. 0.5 + 49 x 0.1 = 5.4;
+        # the numbers counted, 1 + 49 + 1: 0.255
+        self.boundary(
+            "49 x warm_inference_median_ms 0.1",
+            at={"inference_ms": 5.145},
+            beyond={"inference_ms": 5.144},
+            warm_inference_median_ms=0.1,
+            warm_inference_p95_ms=0.2,
+        )
+
+    def test_an_odd_number_of_warm_frames(self) -> None:
+        # 4 frames: 3 warm, 2 of them the median or longer. 0.5 + 2 x 1 = 2.5; 0.02
+        self.shape = {"frames": {A: 4}}
+        self.boundary(
+            "2 x warm_inference_median_ms 1.0",
+            at={"inference_ms": 2.48},
+            beyond={"inference_ms": 2.479},
+            warm_inference_median_ms=1.0,
+            warm_inference_p95_ms=1.5,
+        )
+        self.edit(
+            total_ms=40.0, inference_ms=15.0, warm_inference_median_ms=1.0,
+            warm_inference_p95_ms=1.5,
+        )  # fmt: skip
+        self.assert_accepted()  # a third warm frame may take any time
+
+    def test_the_inference_of_one_frame_is_the_first_one(self) -> None:
+        self.shape = {"frames": {A: 1}}
+        self.boundary(
+            "first_inference_ms 1.989",
+            at={"first_inference_ms": 1.99},
+            beyond={"first_inference_ms": 1.989},
+        )
+        self.boundary(
+            "first_inference_ms 2.011",
+            at={"first_inference_ms": 2.01},
+            beyond={"first_inference_ms": 2.011},
+        )
+
+    def test_one_frame_cannot_have_a_warm_time(self) -> None:
+        self.shape = {"frames": {A: 1}}
+        for field in ("warm_inference_median_ms", "warm_inference_p95_ms"):
+            with self.subTest(field=field):
+                self.edit(**{field: 0.0})
+                self.assert_fails(f"{field} 0.0")
+
+    def test_one_warm_frame_is_the_rest_of_the_inference(self) -> None:
+        # 2 frames: inference = first + the median; three written numbers: 0.015
+        self.shape = {"frames": {A: 2}}
+        warm = {"warm_inference_median_ms": 1.5, "warm_inference_p95_ms": 1.5}
+        self.boundary(
+            "inference_ms 2.016",
+            at={"inference_ms": 2.015},
+            beyond={"inference_ms": 2.016},
+            **warm,
+        )
+
+    def test_two_warm_frames_are_the_rest_of_the_inference(self) -> None:
+        # 3 frames: inference = first + 2 x the median; four written numbers: 0.02
+        self.shape = {"frames": {A: 3}}
+        warm = {"warm_inference_median_ms": 0.75, "warm_inference_p95_ms": 0.75}
+        self.boundary(
+            "inference_ms 2.021",
+            at={"inference_ms": 2.02},
+            beyond={"inference_ms": 2.021},
+            **warm,
+        )
+
+    def test_the_frames_counted_are_those_the_coverage_says_were_analysed(self) -> None:
+        # 97 frames, 3 of them with a usable time: inference = 0.5 + 2 x 0.5
+        def three_analysed(inference: float) -> None:
+            self.start()
+
+            def apply(data: dict) -> None:
+                run = self.run_of(data, "cold", A)
+                run["coverage"].update(
+                    frames_analyzed=3, frames_no_pose=2, frames_without_usable_timestamp=94
+                )
+                run["timings"].update(
+                    inference_ms=inference,
+                    warm_inference_median_ms=0.5,
+                    warm_inference_p95_ms=0.5,
+                )
+
+            self.change("release-kotlin-1", apply)
+
+        three_analysed(1.5)
+        self.assert_accepted()
+        three_analysed(2.0)
+        self.assert_fails(f"cold lite {A}: first_inference_ms 0.5 + 2 x warm_inference_median_ms")
+        self.assert_fails("is shorter than inference_ms 2.0")
+
+    def test_a_pair_holds_its_halves_one_after_another(self) -> None:
+        # 120 + 120 = 240; three written numbers: 0.015
+        self.boundary(
+            f"pair lite {PAIR}: wall_ms 239.984",
+            at={"wall": 239.985},
+            beyond={"wall": 239.984},
+            kind="pair",
+            clip=PAIR,
+        )
+
+    def test_a_pair_with_its_own_overhead(self) -> None:
+        for wall in (240.0, 263.0, 309.0):
+            with self.subTest(wall=wall):
+                self.edit("pair", PAIR, wall=wall)
+                self.assert_accepted()
+
+    def test_a_refused_half_takes_its_time_in_the_pair_too(self) -> None:
+        self.shape = {"pairs": [(A, H), (B, B)]}
+        self.boundary(
+            f"pair lite {A}+{H}: wall_ms 239.984",
+            at={"wall": 239.985},
+            beyond={"wall": 239.984},
+            kind="pair",
+            clip=f"{A}+{H}",
+        )
+
+
+    def test_a_clip_with_one_usable_frame_has_no_warm_time(self) -> None:
+        """P15-02: the device writes null when only one of many frames had a usable time."""
+
+        def apply(data: dict, analysed: int, warm: float | None) -> None:
+            run = self.run_of(data, "cold", A)
+            run["coverage"].update(
+                frames_analyzed=analysed,
+                frames_with_one_pose=1,
+                frames_no_pose=analysed - 1,
+                frames_without_usable_timestamp=97 - analysed,
+            )
+            run["timings"].update(
+                inference_ms=run["timings"]["first_inference_ms"],
+                warm_inference_median_ms=warm,
+                warm_inference_p95_ms=warm,
+            )
+
+        self.start()
+        self.change("release-kotlin-1", lambda data: apply(data, 1, None))
+        self.assert_accepted()
+        self.start()
+        self.change("release-kotlin-1", lambda data: apply(data, 1, 0.0))
+        self.assert_fails("although only one frame was analysed")
+        self.start()  # two analysed frames have one warm time, and it cannot be left out
+        self.change("release-kotlin-1", lambda data: apply(data, 2, None))
+        self.assert_fails("warm_inference_median_ms is None")
+        self.start()  # true is not one frame
+        self.change("release-kotlin-1", lambda data: apply(data, True, None))
+        self.assert_fails("warm_inference_median_ms is None")
+
+
+class ImpossibleTimesFromPrompt13(Session):
+    SCHEMA = V1
+
+    def test_without_coverage_the_analysed_frames_are_unknown(self) -> None:
+        # 97 frames of which maybe only 3 had a usable time: no count can be held against this.
+        def apply(data: dict) -> None:
+            run = self.run_of(data, "cold", A)
+            del run["coverage"]
+            run["timings"].update(
+                inference_ms=1.5, warm_inference_median_ms=0.5, warm_inference_p95_ms=0.5
+            )
+
+        self.change("release-kotlin-1", apply)
+        self.assert_accepted()
+
+
+def round2(value: float) -> float:
+    return math.floor(value * 100 + 0.5) / 100  # Math.round(value * 100) / 100.0 of Kotlin
+
+
+def percentile(ordered: list[float], share: float) -> float | None:
+    if not ordered:
+        return None
+    position = share * (len(ordered) - 1)
+    low = int(position)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+
+
+class DeviceClock:
+    """elapsedRealtimeNanos() / 1e6, and a benchmark timed with it as the two Kotlin files do."""
+
+    def __init__(self, rng: random.Random) -> None:
+        self.rng = rng
+        self.ns = rng.randrange(10**15)  # up to 11 days after boot
+
+    def now(self) -> float:
+        return self.ns / 1e6
+
+    def gap(self) -> None:
+        """Untimed work, mostly none: the tightest case."""
+        self.ns += self.rng.choice((0, 0, 0, self.rng.randrange(10**6)))
+
+    def spend(self) -> float:
+        """A timed part, often at half a written step, where rounding moves it furthest."""
+        rng = self.rng
+        step = rng.choice((rng.randrange(5), rng.randrange(3000))) * 10_000
+        started = self.now()
+        self.ns += rng.choice((0, step + 4_999, step + 5_000, rng.randrange(10**7)))
+        return self.now() - started
+
+    def extraction(self, frames: int) -> tuple[dict, float]:
+        """The times of one run as written, and its wall_ms."""
+        ms = dict.fromkeys(POSSIBLE_MS, 0.0)
+        each = []
+        began = self.now()
+        self.gap()
+        started = self.now()
+        self.spend()
+        ms["open_ms"] = self.now() - started
+        self.gap()
+        ms["model_init_ms"] = self.spend()
+        for _ in range(frames):
+            self.gap()
+            ms["decode_ms"] += self.spend()
+            converting = self.now()
+            for step in ("copy_ms", "rotate_ms", "convert_ms", "bitmap_ms"):
+                self.gap()
+                ms[step] += self.spend()
+            self.gap()
+            ms["preprocess_ms"] += self.now() - converting
+            each.append(self.spend())
+            ms["inference_ms"] += each[-1]
+            self.gap()
+            ms["landmark_ms"] += self.spend()
+        ms["total_ms"] = self.now() - started
+        for _ in range(2):  # building the sequence, then writing it as text
+            self.gap()
+            ms["serialize_ms"] += self.spend()
+        self.gap()
+        wall = self.now() - began
+        warm = sorted(each[1:])
+        ms["first_inference_ms"] = each[0]
+        ms["warm_inference_median_ms"] = percentile(warm, 0.5)
+        ms["warm_inference_p95_ms"] = percentile(warm, 0.95)
+        return {k: None if v is None else round2(v) for k, v in ms.items()}, round2(wall)
+
+
+class TimesAsTheDeviceMeasuresThem(Session):
+    """Property: whatever the stages take, times measured that way are never refused."""
+
+    def measure(self, data: dict, clock: DeviceClock, frames: dict[str, int]) -> None:
+        began = 0.0
+        for run in data["runs"]:  # cold, singles, then pair-first, pair-second, pair
+            if run["kind"] == "pair":
+                clock.gap()
+                run["wall_ms"] = round2(clock.now() - began)
+                continue
+            if run["kind"] == "pair-first":
+                began = clock.now()
+                clock.gap()
+            if "timings" in run:
+                times, run["wall_ms"] = clock.extraction(frames.get(run["clip"], 97))
+                run["timings"].update(times)
+            else:
+                run["wall_ms"] = round2(clock.spend() + 0.01)
+
+    def test_they_are_always_accepted(self) -> None:
+        rng = random.Random(20261227)  # noqa: S311 - a fixed seed, to repeat a case
+        for case in range(48):
+            count = (97, 97, 1, 2, 3, 4)[case % 6]
+            frames = {A: count}
+            with self.subTest(case=case, frames=count):
+                self.start(frames=frames, rounds=1)
+                clock = DeviceClock(rng)
+                self.change_all(lambda data, c=clock, f=frames: self.measure(data, c, f))
+                self.assert_accepted()
 
 
 # ---- no field is left unchecked ----------------------------------------------------------------
@@ -1443,7 +1867,10 @@ class Statistics(Session):
 
     def test_a_percentile_of_a_run_is_summarised_as_a_value(self) -> None:
         # The device computes each run's p95; the script takes median, min and max of those.
-        row = self.timed(3, warm_inference_p95_ms=[50.0, 10.0, 90.0])
+        row = self.timed(
+            3, warm_inference_p95_ms=[50.0, 10.0, 90.0],
+            inference_ms=[100.0] * 3, total_ms=[110.0] * 3,  # a p95 is one of the inference times
+        )  # fmt: skip
         self.assertEqual(
             row["warm_inference_p95_ms"], {"n": 3, "median": 50.0, "min": 10.0, "max": 90.0}
         )

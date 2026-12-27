@@ -1,0 +1,459 @@
+W29 RED: the new tests of tests/harness/test_spike_bench.py against scripts/spike_bench.py of b24518f (unchanged).
+Base b24518f, 27/12/2026, Windows 11, uv run --no-project python (stdlib only), run on a temporary copy.
+Command: uv run --no-project python -m unittest discover -s tests/harness -p "test_spike_bench.py" -k ImpossibleTimes -k TimesAsTheDevice
+The tests that accept possible times (pair overhead, device property, no coverage) pass here by design.
+
+FF.FFFFFFFFFFFFFFFFFFFFFFFF..
+======================================================================
+FAIL: test_a_pair_holds_its_halves_one_after_another (test_spike_bench.ImpossibleTimes.test_a_pair_holds_its_halves_one_after_another)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1586, in test_a_pair_holds_its_halves_one_after_another
+    self.boundary(
+    ~~~~~~~~~~~~~^
+        f"pair lite {PAIR}: wall_ms 239.984",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        clip=PAIR,
+        ^^^^^^^^^^
+    )
+    ^
+  File ".\tests\harness\test_spike_bench.py", line 1421, in boundary
+    self.assert_fails(needle)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_a_pair_shorter_than_its_halves_in_sequence (test_spike_bench.ImpossibleTimes.test_a_pair_shorter_than_its_halves_in_sequence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1427, in test_a_pair_shorter_than_its_halves_in_sequence
+    self.assert_fails(f"pair lite {PAIR}: wall_ms 130.0")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_a_refused_half_takes_its_time_in_the_pair_too (test_spike_bench.ImpossibleTimes.test_a_refused_half_takes_its_time_in_the_pair_too)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1602, in test_a_refused_half_takes_its_time_in_the_pair_too
+    self.boundary(
+    ~~~~~~~~~~~~~^
+        f"pair lite {A}+{H}: wall_ms 239.984",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        clip=f"{A}+{H}",
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File ".\tests\harness\test_spike_bench.py", line 1421, in boundary
+    self.assert_fails(needle)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 40 rows, 80 valid runs of 80, 0 problems
+
+
+======================================================================
+FAIL: test_an_inference_longer_than_the_whole_extraction (test_spike_bench.ImpossibleTimes.test_an_inference_longer_than_the_whole_extraction) (kind='cold')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1434, in test_an_inference_longer_than_the_whole_extraction
+    output = self.assert_fails(f"release-kotlin-1: {kind} lite {clip}: ")
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_an_inference_longer_than_the_whole_extraction (test_spike_bench.ImpossibleTimes.test_an_inference_longer_than_the_whole_extraction) (kind='single')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1434, in test_an_inference_longer_than_the_whole_extraction
+    output = self.assert_fails(f"release-kotlin-1: {kind} lite {clip}: ")
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_an_inference_longer_than_the_whole_extraction (test_spike_bench.ImpossibleTimes.test_an_inference_longer_than_the_whole_extraction) (kind='pair-first')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1434, in test_an_inference_longer_than_the_whole_extraction
+    output = self.assert_fails(f"release-kotlin-1: {kind} lite {clip}: ")
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_an_inference_longer_than_the_whole_extraction (test_spike_bench.ImpossibleTimes.test_an_inference_longer_than_the_whole_extraction) (kind='pair-second')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1434, in test_an_inference_longer_than_the_whole_extraction
+    output = self.assert_fails(f"release-kotlin-1: {kind} lite {clip}: ")
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_an_odd_number_of_warm_frames (test_spike_bench.ImpossibleTimes.test_an_odd_number_of_warm_frames)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1505, in test_an_odd_number_of_warm_frames
+    self.boundary(
+    ~~~~~~~~~~~~~^
+        "2 x warm_inference_median_ms 1.0",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        warm_inference_p95_ms=1.5,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File ".\tests\harness\test_spike_bench.py", line 1421, in boundary
+    self.assert_fails(needle)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_each_stage_counts_in_the_extraction (test_spike_bench.ImpossibleTimes.test_each_stage_counts_in_the_extraction) (field='open_ms')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1448, in test_each_stage_counts_in_the_extraction
+    output = self.assert_fails(f"{field} 100.0")
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_each_stage_counts_in_the_extraction (test_spike_bench.ImpossibleTimes.test_each_stage_counts_in_the_extraction) (field='model_init_ms')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1448, in test_each_stage_counts_in_the_extraction
+    output = self.assert_fails(f"{field} 100.0")
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_each_stage_counts_in_the_extraction (test_spike_bench.ImpossibleTimes.test_each_stage_counts_in_the_extraction) (field='decode_ms')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1448, in test_each_stage_counts_in_the_extraction
+    output = self.assert_fails(f"{field} 100.0")
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_each_stage_counts_in_the_extraction (test_spike_bench.ImpossibleTimes.test_each_stage_counts_in_the_extraction) (field='preprocess_ms')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1448, in test_each_stage_counts_in_the_extraction
+    output = self.assert_fails(f"{field} 100.0")
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_each_stage_counts_in_the_extraction (test_spike_bench.ImpossibleTimes.test_each_stage_counts_in_the_extraction) (field='inference_ms')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1448, in test_each_stage_counts_in_the_extraction
+    output = self.assert_fails(f"{field} 100.0")
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_each_stage_counts_in_the_extraction (test_spike_bench.ImpossibleTimes.test_each_stage_counts_in_the_extraction) (field='landmark_ms')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1448, in test_each_stage_counts_in_the_extraction
+    output = self.assert_fails(f"{field} 100.0")
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_half_of_the_warm_frames_take_at_least_the_median (test_spike_bench.ImpossibleTimes.test_half_of_the_warm_frames_take_at_least_the_median)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1494, in test_half_of_the_warm_frames_take_at_least_the_median
+    self.boundary(
+    ~~~~~~~~~~~~~^
+        "49 x warm_inference_median_ms 0.1",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        warm_inference_p95_ms=0.2,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File ".\tests\harness\test_spike_bench.py", line 1421, in boundary
+    self.assert_fails(needle)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_one_frame_cannot_have_a_warm_time (test_spike_bench.ImpossibleTimes.test_one_frame_cannot_have_a_warm_time) (field='warm_inference_median_ms')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1536, in test_one_frame_cannot_have_a_warm_time
+    self.assert_fails(f"{field} 0.0")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_one_frame_cannot_have_a_warm_time (test_spike_bench.ImpossibleTimes.test_one_frame_cannot_have_a_warm_time) (field='warm_inference_p95_ms')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1536, in test_one_frame_cannot_have_a_warm_time
+    self.assert_fails(f"{field} 0.0")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_one_warm_frame_is_the_rest_of_the_inference (test_spike_bench.ImpossibleTimes.test_one_warm_frame_is_the_rest_of_the_inference)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1542, in test_one_warm_frame_is_the_rest_of_the_inference
+    self.boundary(
+    ~~~~~~~~~~~~~^
+        "inference_ms 2.016",
+        ^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        **warm,
+        ^^^^^^^
+    )
+    ^
+  File ".\tests\harness\test_spike_bench.py", line 1421, in boundary
+    self.assert_fails(needle)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_preprocessing_holds_the_conversion_steps (test_spike_bench.ImpossibleTimes.test_preprocessing_holds_the_conversion_steps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1453, in test_preprocessing_holds_the_conversion_steps
+    self.boundary(
+    ~~~~~~~~~~~~~^
+        "preprocess_ms 2.724",
+        ^^^^^^^^^^^^^^^^^^^^^^
+        at={"preprocess_ms": 2.725},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        beyond={"preprocess_ms": 2.724},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File ".\tests\harness\test_spike_bench.py", line 1421, in boundary
+    self.assert_fails(needle)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_the_extraction_holds_its_stages_one_after_another (test_spike_bench.ImpossibleTimes.test_the_extraction_holds_its_stages_one_after_another)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1442, in test_the_extraction_holds_its_stages_one_after_another
+    self.boundary("total_ms 9.664", at={"total_ms": 9.665}, beyond={"total_ms": 9.664})
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 1421, in boundary
+    self.assert_fails(needle)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_the_frames_counted_are_those_the_coverage_says_were_analysed (test_spike_bench.ImpossibleTimes.test_the_frames_counted_are_those_the_coverage_says_were_analysed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1581, in test_the_frames_counted_are_those_the_coverage_says_were_analysed
+    self.assert_fails(f"cold lite {A}: first_inference_ms 0.5 + 2 x warm_inference_median_ms")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_the_inference_holds_the_first_frame_and_the_warm_p95_one (test_spike_bench.ImpossibleTimes.test_the_inference_holds_the_first_frame_and_the_warm_p95_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1475, in test_the_inference_holds_the_first_frame_and_the_warm_p95_one
+    self.boundary(
+    ~~~~~~~~~~~~~^
+        "warm_inference_p95_ms 1.516",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        at={"warm_inference_p95_ms": 1.515},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        beyond={"warm_inference_p95_ms": 1.516},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File ".\tests\harness\test_spike_bench.py", line 1421, in boundary
+    self.assert_fails(needle)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_the_inference_of_one_frame_is_the_first_one (test_spike_bench.ImpossibleTimes.test_the_inference_of_one_frame_is_the_first_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1520, in test_the_inference_of_one_frame_is_the_first_one
+    self.boundary(
+    ~~~~~~~~~~~~~^
+        "first_inference_ms 1.989",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        at={"first_inference_ms": 1.99},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        beyond={"first_inference_ms": 1.989},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File ".\tests\harness\test_spike_bench.py", line 1421, in boundary
+    self.assert_fails(needle)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_the_median_is_not_above_the_95th_percentile (test_spike_bench.ImpossibleTimes.test_the_median_is_not_above_the_95th_percentile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1485, in test_the_median_is_not_above_the_95th_percentile
+    self.boundary(
+    ~~~~~~~~~~~~~^
+        "warm_inference_median_ms 0.031",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        at={"warm_inference_median_ms": 0.03},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        beyond={"warm_inference_median_ms": 0.031},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File ".\tests\harness\test_spike_bench.py", line 1421, in boundary
+    self.assert_fails(needle)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_the_wall_time_holds_the_extraction_and_the_serialisation (test_spike_bench.ImpossibleTimes.test_the_wall_time_holds_the_extraction_and_the_serialisation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1465, in test_the_wall_time_holds_the_extraction_and_the_serialisation
+    self.boundary(
+    ~~~~~~~~~~~~~^
+        "wall_ms 109.984",
+        ^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        serialize_ms=10.0,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File ".\tests\harness\test_spike_bench.py", line 1421, in boundary
+    self.assert_fails(needle)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+======================================================================
+FAIL: test_two_warm_frames_are_the_rest_of_the_inference (test_spike_bench.ImpossibleTimes.test_two_warm_frames_are_the_rest_of_the_inference)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File ".\tests\harness\test_spike_bench.py", line 1553, in test_two_warm_frames_are_the_rest_of_the_inference
+    self.boundary(
+    ~~~~~~~~~~~~~^
+        "inference_ms 2.021",
+        ^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        **warm,
+        ^^^^^^^
+    )
+    ^
+  File ".\tests\harness\test_spike_bench.py", line 1421, in boundary
+    self.assert_fails(needle)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File ".\tests\harness\test_spike_bench.py", line 318, in assert_fails
+    self.assertEqual(code, bench.EXIT_FAIL, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : PASS: 28 rows, 56 valid runs of 56, 0 problems
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 19.196s
+
+FAILED (failures=26)
+
+P15-02 (QA finding W29-F1, fixed by the orchestrator, 27/12/2026)
+Test: ImpossibleTimes.test_a_clip_with_one_usable_frame_has_no_warm_time. Before the fix: 1 failed,
+"PROBLEM: release-kotlin-1: cold lite real_punt.mp4: warm_inference_p95_ms is None". After: passes.

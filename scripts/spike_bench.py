@@ -80,6 +80,20 @@ TIMINGS = (
 )  # fmt: skip
 STAGES = ("total_ms", "wall_ms", *TIMINGS[1:])
 NEEDS_TWO_FRAMES = {"warm_inference_median_ms", "warm_inference_p95_ms"}
+# The device times everything on one thread and one clock, one part after another (PoseExtractor.kt,
+# PoseBenchmark.kt), and writes each time rounded to 2 decimals: n written numbers are together at
+# most n x 0.005 ms away from the truth. FLOAT_NOISE is only for reading decimals as floats.
+ROUNDING_MS, FLOAT_NOISE = 0.005, 1e-6
+# What each time holds: parts that never overlap, and the median below the 95th percentile.
+HOLDS = {
+    "total_ms": (
+        "open_ms", "model_init_ms", "decode_ms", "preprocess_ms", "inference_ms", "landmark_ms",
+    ),
+    "preprocess_ms": ("copy_ms", "rotate_ms", "convert_ms", "bitmap_ms"),
+    "wall_ms": ("total_ms", "serialize_ms"),
+    "inference_ms": ("first_inference_ms", "warm_inference_p95_ms"),
+    "warm_inference_p95_ms": ("warm_inference_median_ms",),
+}  # fmt: skip
 FOLDER = re.compile(r"^(?P<label>[a-z]+)-(?P<converter>[a-z0-9]+)-(?P<round>\d+)$")
 # No path, and none of the characters that separate clips and pairs on the command line.
 CLIP_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.[A-Za-z0-9]+")
@@ -797,9 +811,13 @@ def _timing_problems(entry: dict[str, Any], converter: str, label: str | None) -
     if not isinstance(frames, int) or isinstance(frames, bool) or frames <= 0:
         found.append(f"frames is {frames!r}")
         frames = 0
+    # The device has no warm time when a single frame was analysed, however many it decoded.
+    coverage = entry.get("coverage")
+    analysed = coverage.get("frames_analyzed") if isinstance(coverage, dict) else None
+    alone = frames == 1 or (_integer(analysed) and analysed == 1)
     for stage in TIMINGS:
         value = timings.get(stage)
-        if stage in NEEDS_TWO_FRAMES and frames == 1 and value is None:
+        if stage in NEEDS_TWO_FRAMES and alone and value is None:
             continue
         if not _finite(value) or value < 0:
             found.append(f"{stage} is {value!r}")
@@ -812,6 +830,57 @@ def _timing_problems(entry: dict[str, Any], converter: str, label: str | None) -
         found.append("a debuggable build in a release run")
     if label == "debug" and timings.get("debuggable") is not True:
         found.append("a release build in a debug run")
+    return found
+
+
+def _shorter(times: dict[str, Any], holder: dict[str, int], held: dict[str, int]) -> list[str]:
+    """The problem when ``held`` takes longer than ``holder``, which contains it, by more than
+    rounding explains. Both say how many times each field counts."""
+
+    def total(terms: dict[str, int]) -> float:
+        return sum(times[field] * count for field, count in terms.items())
+
+    def said(terms: dict[str, int]) -> str:
+        return " + ".join(
+            f"{field} {times[field]}" if count == 1 else f"{count} x {field} {times[field]}"
+            for field, count in terms.items()
+        )
+
+    numbers = sum(holder.values()) + sum(held.values())
+    if total(held) - total(holder) <= numbers * ROUNDING_MS + FLOAT_NOISE:
+        return []
+    return [f"{said(holder)} is shorter than {said(held)}"]
+
+
+def _nesting_problems(times: dict[str, Any]) -> list[str]:
+    """Times of one run, each already a finite number, that do not fit into one another."""
+    found = []
+    for holder, fields in HOLDS.items():
+        held = {field: 1 for field in fields if times[field] is not None}
+        if times[holder] is not None and held:
+            found += _shorter(times, {holder: 1}, held)
+    return found
+
+
+def _inference_problems(entry: dict[str, Any]) -> list[str]:
+    """inference_ms against the number of frames it ran on: the first one and the warm ones."""
+    times = entry["timings"]
+    analysed = entry.get("coverage", {}).get("frames_analyzed")
+    if not (_integer(analysed) and 0 < analysed <= times["frames"]):
+        if times["frames"] != 1:  # not stated: any number of frames may have had no usable time
+            return []
+        analysed = 1  # the first frame always has one
+    warm = analysed - 1
+    if not warm:
+        stated = [f for f in sorted(NEEDS_TWO_FRAMES) if times.get(f) is not None]
+        if stated:
+            return [f"{f} {times[f]} although only one frame was analysed" for f in stated]
+    first, median, inference = "first_inference_ms", "warm_inference_median_ms", "inference_ms"
+    found = []
+    if warm:  # half of the warm frames, and one more of an even number, take the median or longer
+        found = _shorter(times, {inference: 1}, {first: 1, median: warm // 2 + 1})
+    if warm <= 2:  # the median of one or two times is their mean: nothing else is left
+        found += _shorter(times, {first: 1} | ({median: warm} if warm else {}), {inference: 1})
     return found
 
 
@@ -966,10 +1035,14 @@ class Check:
                     return
             else:
                 found = _timing_problems(entry, converter, label if self.plan else None)
-                # total_ms is timed inside the span wall_ms times: it cannot be the longer one.
-                total = None if found else entry["timings"]["total_ms"]
-                if total is not None and wall < total:
-                    found = [f"wall_ms {wall} is shorter than its own total_ms {total}"]
+                if not found:
+                    times = entry["timings"] | {"wall_ms": wall}
+                    # total_ms is timed inside the span wall_ms times: rounding keeps that order.
+                    if wall < times["total_ms"]:
+                        total = times["total_ms"]
+                        found = [f"wall_ms {wall} is shorter than its own total_ms {total}"]
+                    else:
+                        found = _nesting_problems(times)
                 if found:
                     self.problems.extend(f"{where}: {p}" for p in found)
                     return
@@ -981,6 +1054,10 @@ class Check:
                 if not self._coverage(where, entry):
                     return
                 if kind == "single" and not self._pose(folder, name, converter, key, entry):
+                    return
+                # Only now is the number of analysed frames one that holds up.
+                if found := _inference_problems(entry):
+                    self.problems.extend(f"{where}: {p}" for p in found)
                     return
         self.rows[label, converter, model, clip, kind].append(values)
         self.records.append(
@@ -1025,9 +1102,14 @@ class Check:
             return f"{outcome!r} disagrees with its halves"
         whole, a, b = (e.get("wall_ms") for e in (entry, first, second))
         # A time that is not a time is reported as such, not compared.
-        if all(_finite(v) and v > 0 for v in (whole, a, b)) and whole < max(a, b):
+        if not all(_finite(v) and v > 0 for v in (whole, a, b)):
+            return None
+        if whole < max(a, b):
             return f"wall_ms {whole} is shorter than its longer half {max(a, b)}"
-        return None
+        # The halves run one after the other inside the time of the pair.
+        walls = {"wall_ms": whole, "pair-first wall_ms": a, "pair-second wall_ms": b}
+        halves = {"pair-first wall_ms": 1, "pair-second wall_ms": 1}
+        return next(iter(_shorter(walls, {"wall_ms": 1}, halves)), None)
 
     def _pose(
         self,

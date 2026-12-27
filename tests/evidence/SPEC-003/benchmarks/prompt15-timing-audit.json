@@ -1,0 +1,155 @@
+{
+ "what": "SPEC-003 W29: the timing rules of scripts/spike_bench.py applied to the saved per-run times. Read only; no measurement was made or changed.",
+ "date": "2026-12-27",
+ "base_commit": "b24518f plus the uncommitted W29 change",
+ "environment_of_the_data": "Android emulator API 37 x86_64 on a laptop host, release APK; not a phone",
+ "unit": "ms; slack = what holds minus what is held, before tolerance",
+ "tolerance": "0.005 ms for every written number counted (they are rounded to 2 decimals) plus 1e-6 for float reading",
+ "method": "uv run --no-project python (stdlib), one pass over every record",
+ "sessions": [
+  {
+   "prompt": 14,
+   "session": "056ea45233474fea9e14aa0b45c2b163",
+   "plan_schema": "arty.spike_bench.plan/2",
+   "source": "tests/evidence/SPEC-003/benchmarks/prompt14-android-release-runs.json",
+   "source_sha256_lf": "265db566ac6d62816336cce716f441b669cc3bd13cef8077c45a6466db0da967",
+   "runs": 168,
+   "successful": 156,
+   "refused_as_expected_decode_unsupported": 12,
+   "runs_with_stage_times": 144,
+   "pair_rows": 12,
+   "frames_per_run": [
+    18,
+    1800
+   ],
+   "violations_total": 0,
+   "script_nesting_problems": 0,
+   "rules": {
+    "a total >= open+model_init+decode+preprocess+inference+landmark": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 34.7,
+     "smallest_slack_run": "libyuv-3 single lite real_two_people.mp4"
+    },
+    "b preprocess >= copy+rotate+convert+bitmap": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 19.14,
+     "smallest_slack_run": "libyuv-2 single lite real_two_people.mp4"
+    },
+    "c wall >= total+serialize": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 82.62,
+     "smallest_slack_run": "libyuv-2 single lite no_person_3000ms.mp4"
+    },
+    "c0 wall >= total (older rule, no tolerance)": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 84.52,
+     "smallest_slack_run": "libyuv-2 single lite no_person_3000ms.mp4"
+    },
+    "e1 inference >= first_inference+warm_p95": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 405.44,
+     "smallest_slack_run": "kotlin-2 single lite real_two_people.mp4"
+    },
+    "e2 warm_p95 >= warm_median": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 2.9,
+     "smallest_slack_run": "libyuv-1 single lite no_person_3000ms.mp4"
+    },
+    "e3 inference >= first_inference+(warm//2+1)*warm_median, warm = frames-1 (strictest case)": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 232.07,
+     "smallest_slack_run": "kotlin-3 single lite real_two_people.mp4"
+    },
+    "d pair wall >= pair-first wall + pair-second wall": {
+     "checked": 12,
+     "violations": [],
+     "smallest_slack_ms": 23.03,
+     "smallest_slack_run": "libyuv-1 pair full real_punt_loop_12s.mp4+real_punt.mp4"
+    }
+   }
+  },
+  {
+   "prompt": 13,
+   "session": "6a90a7757905426da443c2c70f4243c2",
+   "plan_schema": "arty.spike_bench.plan/1",
+   "source": "tests/evidence/SPEC-003/benchmarks/prompt13-android-release-runs.json",
+   "source_sha256_lf": "cc292844ef9b2f650b919a0e6579244dc5e2212e090fb9a0ec8743ae4050f3f1",
+   "runs": 168,
+   "successful": 156,
+   "refused_as_expected_decode_unsupported": 12,
+   "runs_with_stage_times": 144,
+   "pair_rows": 12,
+   "frames_per_run": [
+    18,
+    1800
+   ],
+   "violations_total": 0,
+   "script_nesting_problems": 0,
+   "rules": {
+    "a total >= open+model_init+decode+preprocess+inference+landmark": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 30.52,
+     "smallest_slack_run": "kotlin-2 single full real_two_people.mp4"
+    },
+    "b preprocess >= copy+rotate+convert+bitmap": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 16.46,
+     "smallest_slack_run": "libyuv-3 single lite real_two_people.mp4"
+    },
+    "c wall >= total+serialize": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 86.74,
+     "smallest_slack_run": "libyuv-3 single full no_person_3000ms.mp4"
+    },
+    "c0 wall >= total (older rule, no tolerance)": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 87.76,
+     "smallest_slack_run": "libyuv-3 single full no_person_3000ms.mp4"
+    },
+    "e1 inference >= first_inference+warm_p95": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 414.56,
+     "smallest_slack_run": "libyuv-2 single lite real_two_people.mp4"
+    },
+    "e2 warm_p95 >= warm_median": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 2.61,
+     "smallest_slack_run": "libyuv-1 single lite real_two_people.mp4"
+    },
+    "e3 inference >= first_inference+(warm//2+1)*warm_median, warm = frames-1 (strictest case)": {
+     "checked": 144,
+     "violations": [],
+     "smallest_slack_ms": 231.95,
+     "smallest_slack_run": "kotlin-2 single lite real_two_people.mp4"
+    },
+    "d pair wall >= pair-first wall + pair-second wall": {
+     "checked": 12,
+     "violations": [],
+     "smallest_slack_ms": 22.23,
+     "smallest_slack_run": "kotlin-3 pair full real_punt_loop_12s.mp4+real_punt.mp4"
+    }
+   }
+  }
+ ],
+ "end_to_end": "tests/harness/test_spike_bench.py CommittedPrompt14Data and CommittedPrompt13Data rebuild the folders from plan and runs and pass the whole validator (168 of 168); pose files and coverage in them are synthetic stand-ins.",
+ "not_checked": [
+  "Pose files of these runs (deleted in a disk cleanup): their checksums, contents and link to bench.json.",
+  "The raw bench.json reports are not among the saved files; runs.json is a flattened copy without coverage.",
+  "frames_analyzed is not saved, so the exact analysed-frame count of the inference rules is unknown. e3 is checked with every frame counted as analysed, its strictest form, which covers any smaller count of 4 or more; the bound for 3 frames or fewer was not applied.",
+  "prompt13/14-android-release.json and .csv, prompt14-short-plan2.json and prompt14-android-trials.json hold median, min and max, not runs: no rule was applied to them.",
+  "prompt14-android-stability.json holds only total_ms per run: no rule applies."
+ ]
+}
