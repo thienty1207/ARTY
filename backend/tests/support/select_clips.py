@@ -771,9 +771,8 @@ def prepare(work: Path) -> None:
         ("models", models, root / "models/pose"),
     ):
         (work / folder).mkdir(parents=True, exist_ok=True)
-        for name in names:
-            if not (work / folder / name).is_file():
-                shutil.copy2(origin / name, work / folder / name)
+        for name in names:  # always: a file that lies there may be another one
+            shutil.copy2(origin / name, work / folder / name)
     for folder in ("open", "closed"):
         (work / folder).mkdir(exist_ok=True)
 

@@ -15,7 +15,7 @@ def work(tmp_path: Path) -> Path:
     select_work.start(made)
     for folder in ("open/videos", "closed", "models", "run"):
         (made / folder).mkdir(parents=True)
-    (made / "open/selections.json").write_text("{}", encoding="utf-8")
+    (made / "open/selections.json").write_text('{"aa11": {}}', encoding="utf-8")
     clip = made / "open/videos/aa11.mp4"
     clip.write_bytes(b"drawn")
     listed = {"aa11": select_work.sha256_of(clip)}
@@ -56,13 +56,19 @@ def test_a_drawn_clip_that_was_exchanged_is_refused(work: Path) -> None:
         select_work.check(work, FOLDERS)
 
 
+def test_a_clip_that_is_asked_for_but_not_there_is_refused(work: Path) -> None:
+    (work / "open/videos/aa11.mp4").unlink()
+    with pytest.raises(select_work.WorkError, match="not there"):
+        select_work.check(work, FOLDERS)
+
+
 def test_a_folder_that_the_tool_did_not_make_is_refused(tmp_path: Path) -> None:
     (tmp_path / "open").mkdir()
     with pytest.raises(select_work.WorkError):
         select_work.check(tmp_path, FOLDERS)
 
 
-@pytest.mark.parametrize("folder", ["open", "results", "models"])
+@pytest.mark.parametrize("folder", ["open", "open/videos", "results", "models"])
 def test_a_link_to_another_place_is_refused(work: Path, tmp_path: Path, folder: str) -> None:
     away = tmp_path / "away"
     if (work / folder).exists():
@@ -75,7 +81,23 @@ def test_a_link_to_another_place_is_refused(work: Path, tmp_path: Path, folder: 
 
 
 @pytest.mark.parametrize(
-    "name", ["", ".", "..", "../x", "a/b", "a\\b", "C:x", "open", "Closed", "run", "models", "-x"]
+    "name",
+    [
+        "",
+        ".",
+        "..",
+        "../x",
+        "a/b",
+        "a\\b",
+        "C:x",
+        "open",
+        "Closed",
+        "run",
+        "models",
+        "-x",
+        "open.",
+        "x.",
+    ],
 )
 def test_results_go_to_a_new_folder_of_work_only(work: Path, name: str) -> None:
     with pytest.raises(select_work.WorkError):

@@ -30,7 +30,8 @@ def sha256_of(path: Path) -> str:
 
 
 def result_folder(name: str) -> str:
-    if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]*", name, re.IGNORECASE) or name.lower() in OWN:
+    # Windows drops a dot at the end, so "open." would be open.
+    if not re.fullmatch(r"[a-z0-9]([a-z0-9_.-]*[a-z0-9_-])?", name, re.I) or name.lower() in OWN:
         raise WorkError("--results is the name of a new folder in WORK")
     return name
 
@@ -52,8 +53,9 @@ def check(work: Path, folders: Iterable[str]) -> None:
     if not (work / MARK).is_file():
         raise WorkError(NOT_WORK)
     drawn = json.loads((work / "closed" / DRAWN).read_text(encoding="utf-8"))
+    chosen = json.loads((work / "open" / "selections.json").read_text(encoding="utf-8"))
     clips = [path for path in (work / "open").rglob("*") if path.is_file()]
-    for path in (*(work / folder for folder in folders), *clips):
+    for path in (*(work / folder for folder in folders), work / "open" / "videos", *clips):
         if is_protected(path) or not path.resolve().is_relative_to(work.resolve()):
             raise WorkError("a folder or clip of WORK is a link to another place")
     for path in clips:
@@ -62,6 +64,8 @@ def check(work: Path, folders: Iterable[str]) -> None:
         name = path.name.removesuffix(".mp4")
         if path.parent != work / "open" / "videos" or drawn.get(name) != sha256_of(path):
             raise WorkError("open/ holds a file that select_clips did not draw")
+    if not chosen.keys() <= {path.stem for path in clips if path.suffix == ".mp4"}:
+        raise WorkError("a clip of selections.json is not there")
 
 
 def clear(work: Path, folder: str) -> Path:
