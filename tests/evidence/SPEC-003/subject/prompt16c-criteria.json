@@ -174,6 +174,7 @@
    "cut_bottom": "Was not defined: the performer's picture is moved down until that share of its box lies below the canvas.",
    "p15_selection": "Was not defined: point and box in turn, in the order of plan(), so that both kinds meet every size and motion.",
    "overlapped": "Kept as written. While the performer's picture is on top nothing of the other person can be seen inside his box, so the answer is no; it is yes in the scenarios where the other picture is on top.",
+   "K5_points": "Counted on the frames on which D has the right person and nothing hides or cuts him: K5 asks what cutting a region out does to the joints. Losing the person is what K2 and K4 count; the share of all visible frames is reported beside it.",
    "variant_foot": "The dominant foot given to the engine is the one of prompt15-criteria-video.json (sources.foot), for every variant."
   }
  ],

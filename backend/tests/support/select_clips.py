@@ -217,6 +217,10 @@ def _picture(
         scale = body * size / reference.height_px
         rect = subject_clips._at(reference.box, scale, x * width, lower * height)
         rect = Rect(rect.x + offset[0], rect.y + offset[1], rect.width, rect.height)
+        if who == "performer" and "cut_bottom" in spec:
+            # Moved down until that share of its box lies below the canvas.
+            top = height - (rect.height - round(spec["cut_bottom"] * rect.height))
+            rect = Rect(rect.x, top + offset[1], rect.width, rect.height)
         placed[who] = Placed(who, source, indices[who], reference.box, rect)
     on_top = spec.get("on_top", "performer")
     order = sorted(placed, key=lambda who: who == on_top)
@@ -236,8 +240,6 @@ def _picture(
 
 def layout(scene: Scene, references: dict[str, Reference], counts: dict[str, int]) -> list[Frame]:
     """``counts``: how many frames each source clip has."""
-    if "cut_bottom" in scene.spec:
-        raise NotDefined("cut_bottom is not defined by the drawing rules of the criteria")
     blur = scene.spec.get("blur", 1)
     frames = []
     for ms in frame_times(scene):
@@ -352,9 +354,7 @@ def truth_of(frames: Sequence[Frame], canvas: Size) -> list[dict[str, Any]]:
 # ---- the simulated user --------------------------------------------------------------------------
 
 
-def _mapped(
-    placed: Placed, references: dict[str, Reference], seen: Seen
-) -> list[tuple[float, ...]]:
+def _mapped(placed: Placed, seen: Seen) -> list[tuple[float, ...]]:
     """The points of that source frame where the picture put them on the canvas."""
     points = seen(placed.clip, placed.frame)
     if points is None:
@@ -400,13 +400,13 @@ def selection(
     if wanted not in people:
         raise ValueError(f"no {wanted} on the first frame")
     one = people[wanted]
-    points = _mapped(one, references, seen)
+    points = _mapped(one, seen)
     towards = (0.0, 0.0)
     if "shift" in select:
         others = [p for p in first if p.who != wanted]
         if not others:
             raise ValueError("a shift towards somebody else needs somebody else")
-        mine, theirs = _middle(points), _middle(_mapped(others[0], references, seen))
+        mine, theirs = _middle(points), _middle(_mapped(others[0], seen))
         towards = tuple(
             share * ((b > a) - (b < a))
             for share, a, b in zip(select["shift"], mine, theirs, strict=True)
@@ -587,6 +587,22 @@ def _read_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
+def p15_jobs(
+    old: dict[str, Any],
+    references: dict[str, Reference],
+    times: dict[str, list[int]],
+    files: dict[str, Path],
+    seen: Seen,
+) -> list[Job]:
+    """Point and box in turn, in the order of plan(), over every composed clip of Prompt 15: also
+    those that then cannot be drawn, so that a clip's kind does not depend on the others."""
+    composed = [clip for clip in subject_clips.plan(old) if clip.group != "unchanged"]
+    return [
+        p15_job(clip, references, times, files, seen, kind)
+        for clip, kind in zip(composed, cycle(("point", "box")), strict=False)
+    ]
+
+
 def draw_jobs(jobs: Sequence[Job], work: Path, salt: str, limit: int | None) -> dict[str, str]:
     """Draws what is not there yet, in the order of the opaque names, which says nothing about the
     order of the plan. Returns the clips that could not be drawn, with the reason."""
@@ -681,11 +697,7 @@ def _inside(args: argparse.Namespace) -> int:
 
     times = {name: subject_clips.read(path)[1] for name, path in files.items()}
     if args.set == "p15":
-        jobs = [
-            p15_job(clip, references, times, files, seen, args.p15_select)
-            for clip in subject_clips.plan(old)
-            if clip.group != "unchanged"
-        ]
+        jobs = p15_jobs(old, references, times, files, seen)
     else:
         counts = {name: len(found) for name, found in times.items()}
         jobs = [scene_job(s, references, counts, files, seen) for s in scenes(new, args.set)]
@@ -727,8 +739,6 @@ def container_command(args: argparse.Namespace) -> list[str]:
     ]  # fmt: skip
     if args.limit is not None:
         command += ["--limit", str(args.limit)]
-    if args.p15_select:
-        command += ["--p15-select", args.p15_select]
     return command
 
 
@@ -762,18 +772,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--set", choices=("development", "new", "p15"), required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--limit", type=int, help="draw at most this many more clips")
-    parser.add_argument(
-        "--p15-select",
-        choices=("point", "box"),
-        help="how the user chooses in set p15: the criteria do not say, so somebody has to",
-    )
     parser.add_argument("--memory", default="1500m")
     parser.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
     for name in ("--criteria", "--clips", "--models"):
         parser.add_argument(name, type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    if args.set == "p15" and not args.p15_select:
-        parser.error("--set p15 needs --p15-select: the criteria do not define it")
     if args.inside:
         return _inside(args)
     args.work = args.work.resolve()

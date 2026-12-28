@@ -14,17 +14,16 @@ from typing import Any
 
 import pytest
 
+from tests.support import select_clips
 from tests.support.select_clips import (
     CRITERIA,
     Frame,
     Job,
-    NotDefined,
     Scene,
     container_command,
     draw_jobs,
     frame_times,
     layout,
-    main,
     opaque,
     p15_job,
     region,
@@ -107,16 +106,22 @@ def test_like_copies_the_scenario_and_keeps_its_own_group_and_choice() -> None:
     assert scene("q05-A2").select == {"kind": "box", "on": "other"}
 
 
-def test_a_cut_of_the_legs_is_not_drawn_because_nothing_says_how() -> None:
-    with pytest.raises(NotDefined, match="cut_bottom"):
-        laid("s06-A1")
-    left_out = []
-    for one in scenes(RULES, "new"):
-        try:
-            layout(one, REFERENCES, COUNTS)
-        except NotDefined:
-            left_out.append(one.name)
-    assert left_out == ["s06-A1", "s06-A2", "s06-B1", "s06-B2"]
+def test_cut_legs_leave_three_tenths_of_the_picture_below_the_canvas() -> None:
+    # Near kick person: 300 x 480. 0.3 of 480 = 144 below the edge, so the top is 720 - 336 = 384;
+    # the centre 0.5 x 1280 keeps x = 490. 336 / 480 = 0.7 is visible; 0.15 x 384 = 57.6 px.
+    row = rows("s06-A1")[0]
+    assert row["people"][0]["rect"] == {"x": 490, "y": 384, "width": 300, "height": 480}
+    assert (row["state"], row["visible_share"], row["truncated"]) == ("visible", 0.7, True)
+    assert row["uncertainty_px"] == 57.6
+    assert row["box"] == {
+        "left": pytest.approx(490 / 1280),
+        "top": pytest.approx(384 / 720),
+        "right": pytest.approx(790 / 1280),
+        "bottom": 1.0,
+    }
+    # Portrait and mirrored: 720 x 1280, x = 360 - 150, top = 1280 - 336.
+    portrait = rows("s06-A2")[0]["people"][0]["rect"]
+    assert portrait == {"x": 210, "y": 944, "width": 300, "height": 480}
 
 
 # ---- time ----------------------------------------------------------------------------------------
@@ -422,7 +427,7 @@ def test_a_choice_on_nobody_is_on_nobody(version: str) -> None:
 @pytest.mark.parametrize("version", ["A1", "A2", "B1", "B2"])
 def test_every_choice_lies_on_the_person_it_is_meant_for(version: str) -> None:
     for one in scenes(RULES, "new"):
-        if one.version != version or one.scenario in ("s06", "q01", "q02", "q03", "q04"):
+        if one.version != version or one.scenario in ("q01", "q02", "q03", "q04"):
             continue
         people = rects(laid(one.name)[0])
         found = chosen(one.name)
@@ -505,9 +510,7 @@ def test_a_run_goes_on_where_it_stopped_and_draws_nothing_twice(tmp_path: Path) 
 def test_the_container_has_no_network_and_both_folders_apart(tmp_path: Path) -> None:
     import argparse
 
-    args = argparse.Namespace(
-        work=tmp_path, set="development", limit=None, p15_select=None, memory="1500m"
-    )
+    args = argparse.Namespace(work=tmp_path, set="development", limit=None, memory="1500m")
     command = container_command(args)
     assert command[command.index("--network") + 1] == "none"
     mounts = [command[i + 1] for i, a in enumerate(command) if a == "-v"]
@@ -516,10 +519,16 @@ def test_the_container_has_no_network_and_both_folders_apart(tmp_path: Path) -> 
     assert not any(m.startswith(f"{tmp_path}:") for m in mounts)
 
 
-def test_the_choice_of_the_old_clips_is_not_made_silently(tmp_path: Path) -> None:
-    with pytest.raises(SystemExit):
-        main(["--set", "p15", "--work", str(tmp_path)])
-    assert list(tmp_path.iterdir()) == []
+def test_the_old_clips_get_point_and_box_in_turn_in_the_order_of_the_plan(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`changes.p15_selection` of the criteria."""
+    monkeypatch.setattr(select_clips, "p15_job", lambda clip, *given: (clip.name, given[-1]))
+    old = json.loads(P15_CRITERIA.read_text(encoding="utf-8"))
+    found = select_clips.p15_jobs(old, {}, {}, {}, seen)
+    composed = [clip.name for clip in plan(old) if clip.group != "unchanged"]
+    assert [name for name, _ in found] == composed
+    assert [kind for _, kind in found] == [("point", "box")[at % 2] for at in range(len(composed))]
 
 
 # ---- pixels --------------------------------------------------------------------------------------
