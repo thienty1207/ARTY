@@ -493,6 +493,43 @@ def test_the_tools_that_stop_with_a_sentence_do_so_here(
         importlib.import_module(f"app.tools.{tool}").main(given)
 
 
+@pytest.mark.parametrize(
+    ("tool", "argv"),
+    [
+        ("select_clips", ["--set", "new", "--work", "{private}"]),
+        ("select_run", ["--work", "{private}"]),
+        ("select_run", ["--work", "{open}", "--results", "{private}"]),
+        ("select_run", ["--work", "{open}", "--results", "../elsewhere"]),
+        ("select_judge", ["--work", "{private}"]),
+        ("select_judge", ["--work", "{open}", "--work", "{private}"]),
+        ("select_judge", ["--work", "{open}", "--out", "{private}"]),
+        ("select_perf", ["--work", "{private}", "--out", "{open}"]),
+        ("select_perf", ["--work", "{open}", "--out", "{private}"]),
+    ],
+)
+@pytest.mark.parametrize("env", [{}, {"CLAUDECODE": "1"}])
+def test_the_selection_experiment_takes_no_private_folder_from_anybody(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    env: dict[str, str],
+    tool: str,
+    argv: list[str],
+) -> None:
+    """It works on clips that the repository draws; its container cannot tell whose clip it has."""
+    for variable in AGENTS:
+        monkeypatch.delenv(variable, raising=False)
+    for variable, value in env.items():
+        monkeypatch.setenv(variable, value)
+    folders = {"{private}": tmp_path / "arty-private" / "work", "{open}": tmp_path / "open"}
+    given = [str(folders.get(part, part)) for part in argv]
+    with pytest.raises(SystemExit) as stopped:
+        _with_numpy(f"tests.support.{tool}").main(given)
+    assert stopped.value.code == 2
+    assert "error: " in capsys.readouterr().err
+    assert not list(tmp_path.iterdir())
+
+
 def test_the_module_needs_the_standard_library_only() -> None:
     source = Path(private_data.__file__).read_text(encoding="utf-8")
     lines = [line for line in source.splitlines() if line.startswith(("import ", "from "))]

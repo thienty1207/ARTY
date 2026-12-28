@@ -17,6 +17,7 @@ import pytest
 from tests.support import select_clips
 from tests.support.select_clips import (
     CRITERIA,
+    PREFIX,
     Frame,
     Job,
     Scene,
@@ -82,6 +83,24 @@ def box(left: int, top: int, right: int, bottom: int, size: tuple[int, int] = (1
 
 
 # ---- the sets ------------------------------------------------------------------------------------
+
+
+def test_the_two_later_sets_are_the_same_scenes_with_point_and_box_exchanged() -> None:
+    def kind(which: str) -> dict[str, tuple[str, bool]]:
+        return {
+            f"{s.scenario}-{s.version}": (s.select["kind"], "at" in s.select)
+            for s in scenes(RULES, which)
+        }
+
+    for first, second in (("new", "confirm"), ("development", "development_box")):
+        before, after = kind(first), kind(second)
+        assert before.keys() == after.keys()
+        for name, (was, fixed) in before.items():
+            assert (after[name][0] == was) is fixed
+    names = [s.name for which in PREFIX for s in scenes(RULES, which)]
+    assert len(names) == len(set(names)) == 2 * 148 + 2 * 16
+    confirm, new = scenes(RULES, "confirm"), scenes(RULES, "new")
+    assert all(a.share != b.share and a.stretch == 1.1 for a, b in zip(confirm, new, strict=True))
 
 
 def test_the_sets_are_every_scenario_in_every_version_once() -> None:

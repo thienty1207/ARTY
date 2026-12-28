@@ -237,6 +237,19 @@ def test_a_hidden_or_cut_performer_says_nothing_about_the_joints_a_region_costs(
     assert found["points"] == [8, 8, 4, 4]
 
 
+def test_the_evidence_counts_to_the_same_numbers() -> None:
+    rows = [row(i) for i in range(12)]
+    record = one_record(rows, [[body()]] * 7 + [[]] * 5) | {"choice": "box"}
+    summary = judge.summarize([record], [], development=True) | {"cannot_be_drawn": []}
+    made = json.loads(judge.written_short(judge.evidence([record], summary)))
+    ((only,),) = made["clips"].values()
+    found = dict(zip(made["columns"], only, strict=True))
+    assert (found["role"], found["states"], found["choice"]) == ("7c5l", "12v", "box")
+    assert found["accepted"] is record["clip"]["accepted"]
+    ((name, shares),) = made["by_choice"].items()
+    assert name.endswith("|box|D") and shares["role"]["correct_of_visible"]["n"] == 7
+
+
 # ---- clip rules ----------------------------------------------------------------------------------
 
 
@@ -386,7 +399,7 @@ def test_the_plan_gives_every_clip_its_set_and_whom_the_user_chose() -> None:
         (group, version) for group in ("one_person", "two_people") for version in ("A1", "B1")
     }
     only = judge.items(new, old, development=True)
-    assert len(only) == 16 and {i.set for i in only} == {"development"}
+    assert len(only) == 32 and {i.set for i in only} == {"development", "development_box"}
 
 
 # ---- success and decision ------------------------------------------------------------------------

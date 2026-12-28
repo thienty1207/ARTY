@@ -35,6 +35,8 @@ from itertools import accumulate, cycle, islice, pairwise
 from pathlib import Path
 from typing import Any
 
+from app.tools.private_data import is_protected
+
 from tests.support import subject_clips
 from tests.support.subject_clips import TRUNK, Clip, Placed, Rect, Reference, Size, ping_pong
 
@@ -113,11 +115,17 @@ class Frame:
 # ---- layout (no pixels) --------------------------------------------------------------------------
 
 
+PREFIX = {"new": "", "development": "dev-", "development_box": "devbox-", "confirm": "confirm-"}
+
+
 def scenes(criteria: dict[str, Any], which: str) -> list[Scene]:
-    """Set ``new`` or ``development``."""
-    development = which == "development"
+    """Set ``new``, or one that is ``new`` with changes: ``development``, ``development_box`` and
+    ``confirm``."""
+    development = which.startswith("development")
     versions = criteria["sets"]["new"]["versions"]
-    changes = criteria["sets"]["development"]["changes"] if development else {}
+    changed = criteria["sets"][which] if which != "new" else {}
+    changes = changed.get("changes", {})
+    other = {"point": "box", "box": "point"} if changed.get("swap_select") else {}
     drawing = {**criteria["drawing"], **{k: changes[k] for k in ("near", "far") if k in changes}}
     by_id = {one["id"]: one for one in criteria["scenarios"]}
     found = []
@@ -128,10 +136,12 @@ def scenes(criteria: dict[str, Any], which: str) -> list[Scene]:
         for key, version in versions.items():
             if development and key not in DEVELOPMENT_VERSIONS:
                 continue
-            chosen = spec.get("select", {})
+            chosen = {"kind": version["select"], **spec.get("select", {})}
+            if "at" not in chosen:
+                chosen["kind"] = other.get(chosen["kind"], chosen["kind"])
             found.append(
                 Scene(
-                    name=f"{'dev-' if development else ''}{one['id']}-{key}",
+                    name=f"{PREFIX[which]}{one['id']}-{key}",
                     scenario=one["id"],
                     version=key,
                     group=spec["group"],
@@ -142,7 +152,7 @@ def scenes(criteria: dict[str, Any], which: str) -> list[Scene]:
                     other=version["other"],
                     spec=spec,
                     share=drawing[spec["size"]][version["performer"]],
-                    select={"kind": version["select"], **chosen},
+                    select=chosen,
                     rotation=spec.get("rotation", {}).get(key, 0),
                     x_shift=changes.get("x_shift", 0.0),
                     stretch=changes.get("time_stretch", 1.0),
@@ -769,7 +779,7 @@ def prepare(work: Path) -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--set", choices=("development", "new", "p15"), required=True)
+    parser.add_argument("--set", choices=(*PREFIX, "p15"), required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--limit", type=int, help="draw at most this many more clips")
     parser.add_argument("--memory", default="1500m")
@@ -777,6 +787,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     for name in ("--criteria", "--clips", "--models"):
         parser.add_argument(name, type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if is_protected(args.work):
+        parser.error("this is for clips that the repository draws, not for a protected folder")
     if args.inside:
         return _inside(args)
     args.work = args.work.resolve()

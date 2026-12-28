@@ -7,6 +7,7 @@ OUT/summary.json, OUT/table.txt                 every number of these comes from
 
 From backend/ (WORK may be given once per folder that was drawn):
   uv run --offline --with "numpy==2.5.5" python -m tests.support.select_judge --work WORK
+  add --fresh confirm to count the set ``confirm`` in the place of ``new``;
   add --development to count the development set only; K1-K8 are then never made.
 
 One letter per frame. Role judge (first): c correct, o wrong on the other, n wrong on nobody,
@@ -28,6 +29,7 @@ from typing import Any, NamedTuple, cast
 from app.modules.pose.domain import PoseFrame, PoseSequence
 from app.modules.pose.landmarks import INDEX
 from app.tools import performer as method2
+from app.tools.private_data import is_protected
 from app.tools.subject_check import check_clip
 
 from tests.support import select_clips, subject_clips
@@ -37,7 +39,7 @@ MODELS = ("lite", "full")
 RUN = ("A", "C", "D")
 VARIANTS = ("A", "B", "C", "D")
 K_SETS = (("p15", "another_person"), ("new", "two_people"))
-"""K1, K2 and K8 hold for each of these on its own."""
+"""K1, K2 and K8 hold for each of these on its own; ``confirm`` takes the place of ``new``."""
 FULL_NEW = ({"one_person", "two_people"}, {"A1", "B1"})
 ONE_SOURCE = "made-from-three-shots"
 """Everything is made from three shots: one independent source, and nothing is significant."""
@@ -117,9 +119,12 @@ class Engine:
     measurements: int
 
 
-def items(new: dict[str, Any], old: dict[str, Any], *, development: bool) -> list[Item]:
+def items(
+    new: dict[str, Any], old: dict[str, Any], *, development: bool, fresh: str = "new"
+) -> list[Item]:
+    """``fresh``: the set that counts beside ``p15``, ``new`` or ``confirm``."""
     found = []
-    for which in ("development",) if development else ("new",):
+    for which in ("development", "development_box") if development else (fresh,):
         for scene in select_clips.scenes(new, which):
             chosen = "performer"
             if scene.select.get("on") == "other":
@@ -753,7 +758,9 @@ def coverage(records: Sequence[Record]) -> tuple[int, int]:
 
 def decide(records: Sequence[Record], never_drawn: Sequence[str] = ()) -> dict[str, Any]:
     """`success` and `decision`, on Lite. A rule over nothing is not true."""
-    lite = [r for r in records if r["model"] == "lite" and r["set"] in ("p15", "new")]
+    fresh = "confirm" if any(r["set"] == "confirm" for r in records) else "new"
+    k_sets = [(fresh if name == "new" else name, group) for name, group in K_SETS]
+    lite = [r for r in records if r["model"] == "lite" and r["set"] in ("p15", fresh)]
     by = {v: [r for r in lite if r["variant"] == v] for v in VARIANTS}
 
     def among(variant: str, set_name: str, group: str) -> list[Record]:
@@ -765,7 +772,7 @@ def decide(records: Sequence[Record], never_drawn: Sequence[str] = ()) -> dict[s
     reject_b: dict[str, bool] = {}
     fewer_right: list[bool] = []
     by_refusing = []
-    for set_name, group in K_SETS:
+    for set_name, group in k_sets:
         a, b, c, d = (among(v, set_name, group) for v in VARIANTS)
         wa, wb, wd = (count(rows, "wrong") for rows in (a, b, d))
         ra, rc, rd = (count(rows, "right") for rows in (a, c, d))
@@ -797,7 +804,7 @@ def decide(records: Sequence[Record], never_drawn: Sequence[str] = ()) -> dict[s
         if 2 * rd < rc:
             by_refusing.append({"set": set_name, "right_accepted_D": rd, "right_accepted_C": rc})
 
-    a, d = (among(v, "new", "two_people") for v in ("A", "D"))
+    a, d = (among(v, fresh, "two_people") for v in ("A", "D"))
     wrong_frames = sum(r["clip"]["bad_frames"] for r in d)
     frames = sum(r["frames"] for r in d)
     k3 = {
@@ -807,7 +814,7 @@ def decide(records: Sequence[Record], never_drawn: Sequence[str] = ()) -> dict[s
 
     alone = ("s01", "s02", "s05", "s13")
     covered = {
-        v: coverage([r for r in by[v] if r["set"] == "new" and r["scenario"] in alone])
+        v: coverage([r for r in by[v] if r["set"] == fresh and r["scenario"] in alone])
         for v in ("A", "D")
     }
     (hit_a, of_a), (hit_d, of_d) = covered["A"], covered["D"]
@@ -889,7 +896,7 @@ def decide(records: Sequence[Record], never_drawn: Sequence[str] = ()) -> dict[s
     not_decided = []
     if never_drawn:
         not_decided.append(f"{len(never_drawn)} clips of the sets were never drawn")
-    for set_name, group in K_SETS:
+    for set_name, group in k_sets:
         for variant in ("A", "D"):
             if not among(variant, set_name, group):
                 not_decided.append(f"no clip of {set_name}/{group} for {variant}")
@@ -995,7 +1002,12 @@ def table(summary: dict[str, Any]) -> str:
 
 
 def judge_folders(
-    works: Sequence[Path], new: dict[str, Any], old: dict[str, Any], *, development: bool
+    works: Sequence[Path],
+    new: dict[str, Any],
+    old: dict[str, Any],
+    *,
+    development: bool,
+    fresh: str = "new",
 ) -> tuple[list[Record], list[str], list[dict[str, str]], list[str]]:
     """Records, clips never drawn, clips that cannot be drawn, result files that match no clip."""
     records: list[Record] = []
@@ -1004,13 +1016,17 @@ def judge_folders(
         work: read_json(path) if (path := work / "closed" / "names.json").is_file() else {}
         for work in works
     }
+    chosen_by = {
+        work: read_json(path) if (path := work / "open" / "selections.json").is_file() else {}
+        for work in works
+    }
     failed_draws: dict[str, str] = {}
     for work in works:
         path = work / "closed" / "could_not_draw.json"
         failed_draws |= read_json(path) if path.is_file() else {}
     cache: dict[tuple[Path, str], dict[str, Seen]] = {}
     used: set[tuple[Path, str]] = set()
-    for item in items(new, old, development=development):
+    for item in items(new, old, development=development, fresh=fresh):
         work = next(
             (w for w in works if (w / "closed" / "truth" / f"{item.name}.json").is_file()), None
         )
@@ -1035,7 +1051,11 @@ def judge_folders(
             if (work, model) not in cache:
                 cache[(work, model)] = seen_of(work, model, old)
             foot = old["sources"][item.performer]["foot"]
-            records += judge_clip(item, model, work, opaque, cache[(work, model)], foot)
+            made = judge_clip(item, model, work, opaque, cache[(work, model)], foot)
+            how = chosen_by[work].get(opaque, {})
+            for record in made:
+                record["choice"] = next((k for k in ("point", "box") if k in how), None)
+            records += made
     drawn_names = {(w, o) for w in works for o in names[w].values()}
     strange = sorted(
         f"{path.parts[-3]}/{path.parts[-2]}/{path.name}"
@@ -1046,16 +1066,72 @@ def judge_folders(
     return records, never, cannot, strange
 
 
+def short(letters: str) -> str:
+    """``cccll`` as ``3c2l``."""
+    return "".join(f"{len(list(run))}{letter}" for letter, run in itertools.groupby(letters))
+
+
+ROW = ("name", "group", "choice", "variant", "failed", "states", "role", "angles", "total_ms")
+
+
+def evidence(records: Sequence[Record], summary: dict[str, Any]) -> dict[str, Any]:
+    """What goes into the repository: enough to count every clip and coverage number again. One row
+    a clip and variant; ``states``, ``role`` and ``angles`` are one letter a frame, written short
+    (``states`` as in the truth, ``role`` as in ROLE, ``angles`` 1 where an angle was given)."""
+    rows: dict[str, list[list[Any]]] = {}
+    for r in records:
+        row = [short(r[k]) if k in ("states", "role", "angles") else r[k] for k in ROW]
+        clip = r["clip"]
+        knees = [v for pair in r["diffs"]["knee"] for v in pair or () if v is not None]
+        row += [clip["accepted"], round(median(knees), 3) if knees else None]
+        rows.setdefault(f"{r['model']}|{r['set']}", []).append(row)
+    groups = {
+        name: {k: v for k, v in one.items() if k != "match_method2"}
+        for name, one in summary["cells"].items()
+        if name.split("|")[2] == "group"
+    }
+    by_choice: dict[str, list[Record]] = {}
+    for r in records:
+        if r["group"] not in ("wrong_choice", "selection"):
+            name = f"{r['model']}|{r['set']}|{r['group']}|{r['choice']}|{r['variant']}"
+            by_choice.setdefault(name, []).append(r)
+    return {
+        **{k: v for k, v in summary.items() if k not in ("cells", "cannot_be_drawn")},
+        "cannot_be_drawn": len(summary["cannot_be_drawn"]),
+        "groups": groups,
+        "by_choice": {name: same_set(found) for name, found in sorted(by_choice.items())},
+        "letters": ROLE,
+        "columns": [*ROW, "accepted", "knee_median_degrees"],
+        "clips": rows,
+    }
+
+
+def written_short(made: dict[str, Any]) -> str:
+    """JSON with one line a clip."""
+    clips = made.pop("clips")
+    parts = [
+        f" {json.dumps(name)}: [\n" + ",\n".join(f"  {json.dumps(row)}" for row in rows) + "\n ]"
+        for name, rows in clips.items()
+    ]
+    head = json.dumps(made, indent=1)[:-2]
+    return head + ',\n "clips": {\n' + ",\n".join(parts) + "\n }\n}\n"
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, action="append", required=True)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--development", action="store_true")
+    parser.add_argument("--evidence", type=Path, help="also the short form for the repository")
+    parser.add_argument("--fresh", choices=("new", "confirm"), default="new")
     args = parser.parse_args(argv)
+    written = [path for path in (args.out, args.evidence) if path]
+    if any(is_protected(path) for path in (*args.work, *written)):
+        parser.error("this is for clips that the repository draws, not for a protected folder")
     out: Path = args.out or args.work[0] / ("judged-development" if args.development else "judged")
     new, old = (read_json(p) for p in (select_clips.CRITERIA, subject_clips.CRITERIA))
     records, never, cannot, strange = judge_folders(
-        args.work, new, old, development=args.development
+        args.work, new, old, development=args.development, fresh=args.fresh
     )
     out.mkdir(parents=True, exist_ok=True)
     with (out / "records.jsonl").open("w", encoding="utf-8", newline="\n") as file:
@@ -1076,6 +1152,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8", newline="\n")
     (out / "table.txt").write_text(text, encoding="utf-8", newline="\n")
+    if args.evidence:
+        args.evidence.write_text(
+            written_short(evidence(records, summary)), encoding="utf-8", newline="\n"
+        )
     print(text)
     print(f"written: {out}")
     return 0

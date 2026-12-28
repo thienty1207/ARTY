@@ -88,6 +88,16 @@
     "x_shift": 0.04,
     "seed": 7
    }
+  },
+  "development_box": {
+   "what": "Added 28/12/2026 after the results of version 1: 21 of 30 and 24 of 32 clips chosen by a box never started, and every development clip had been chosen by a point. The development clips again, with point and box exchanged. Never counted.",
+   "swap_select": true,
+   "changes": {"near": {"real_single_kick": 0.26, "real_punt": 0.19}, "far": {"real_single_kick": 0.17, "real_punt": 0.14}, "time_stretch": 1.2, "x_shift": 0.04, "seed": 7}
+  },
+  "confirm": {
+   "what": "Added 28/12/2026, before version 2 of the prototype was written. All scenarios and versions, drawn once more with the changes below, point and box exchanged. K1 to K8 stay word for word, with this set in the place of `new`. Drawn after version 2 is frozen, run once. The three shots are the same: this is no holdout and says nothing about other people.",
+   "swap_select": true,
+   "changes": {"near": {"real_single_kick": 0.28, "real_punt": 0.21}, "far": {"real_single_kick": 0.16, "real_punt": 0.135}, "time_stretch": 1.1, "x_shift": -0.03, "seed": 11}
   }
  },
  "drawing": {

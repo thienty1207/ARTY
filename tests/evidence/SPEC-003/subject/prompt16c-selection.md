@@ -69,3 +69,40 @@ Clip `development` là những clip duy nhất được xem khi viết tracker. 
 - **C dùng hai lượt nạp model:** một lượt ở chế độ ảnh để tìm người, một lượt ở chế độ video như app cho vùng cố định.
 - **D0** là D bỏ phép so phần thân. Trên clip `development` có hai người, D0 bám nhầm 49 khung và nhận 4 clip sai; D bám nhầm 0. Vì vậy phép so được giữ, dù làm mất vài khung đúng.
 - Phép so phần thân chỉ nhìn màu áo quần ở vùng vai–hông của khung gần nhất. Hai người mặc giống nhau thì nó không phân biệt được. Nó không nhận dạng ai và không lưu gì sau khi clip kết thúc.
+
+## 7. Kết quả phiên bản 1
+
+28/12/2026. Mã đóng băng ở `b0528e6`, tiêu chí SHA-256 `3b51b5c7…` (bản ở `b0a7b74`), 1.424 kết quả, không thiếu cái nào. Số đầy đủ và từng clip: [`prompt16c-select-v1.json`](prompt16c-select-v1.json). Theo luật viết trước, kết luận là **INCONCLUSIVE**: đạt K1, K3, K5, K6, K7, K8; không đạt **K2** và **K4**.
+
+| Lite | A | B | C | D |
+|---|---:|---:|---:|---:|
+| Nhầm người mà vẫn đưa số, bộ `p15` (152 clip) | 49 | 34 | 8 | **0** |
+| Nhầm người mà vẫn đưa số, bộ `new` (64 clip) | 24 | 14 | 11 | **0** |
+| Đúng người và đưa số, `p15` | 4 | 2 | 76 | **83** |
+| Đúng người và đưa số, `new` | 10 | 7 | 11 | **25** |
+| Clip một người: khung bám đúng | 4.106/4.677 | như A | 2.654 | **2.584** |
+
+- **K2:** ở `p15`, khung thấy rõ người đủ lớn, D bám đúng 1.365/2.586 (53 %), cần 60 %.
+- **K4:** clip một người, D 898/1.440 (62 %), A 1.027/1.440 (71 %); cho phép kém 5 điểm.
+- **K7 (0,63 lần) không có nghĩa là D rẻ hơn:** D ngừng gọi model sau khi mất dấu hoặc không bắt đầu được.
+
+**Vì sao D bỏ cuộc: cách chọn bằng khung.** Tách theo cách người dùng chọn, bám đúng trên khung thấy người:
+
+| Lite, D | Chọn bằng điểm | Chọn bằng khung |
+|---|---:|---:|
+| `new`, một người | 1.946/2.336 (83 %) | 638/2.341 (27 %) |
+| `new`, hai người | 1.982/2.441 (81 %) | 590/2.243 (26 %) |
+| `p15`, hai người | 2.291/2.813 (81 %) | 438/2.813 (16 %) |
+| Clip không có khung đúng nào, cả ba dòng | 3/138 | 100/138 |
+
+Khi chọn bằng khung, phiên bản 1 đòi 90 % điểm khớp nằm trong khung đúng như người dùng vẽ. Tiêu chí cho người dùng lệch tới 10 % mỗi cạnh, nên tay hay chân thường lọt ra ngoài và D từ chối bắt đầu. Cả 16 clip `development` đều chọn bằng điểm, nên lỗi này không lộ ra khi viết mã. Đó là lỗi của cách thử, do Orchestrator chọn bộ `development`.
+
+Các nguyên nhân còn lại: mất dấu quá 500 ms (đúng thiết kế) và một clip một người bị coi là "nhiều hơn một người" lúc bắt đầu (`s05-B1`).
+
+## 8. Phiên bản 2: điều được đổi và cách thử lại
+
+Viết trước khi sửa mã. **Chỉ đổi luật chọn bằng khung**: khung được nới ra trước khi đếm điểm khớp. Mức nới được chọn trên bộ `development_box` (đúng 16 clip `development`, đổi điểm thành khung). Không giới hạn nào khác đổi.
+
+Sau khi đóng băng, chạy một lần trên bộ **`confirm`**: 148 clip vẽ mới, cỡ người, vị trí, nhịp thời gian và độ lệch tay khác, điểm và khung đổi chéo. K1–K8 giữ nguyên từng chữ, `confirm` thay chỗ `new`. Bộ `p15` chạy lại với phiên bản 2.
+
+Kết quả phiên bản 1 vẫn là kết quả của lần thử theo đúng tiêu chí ban đầu. Phiên bản 2 được sửa **sau khi thấy** kết quả đó, và ba cảnh gốc vẫn là ba cảnh ấy, nên nó chỉ trả lời: lỗi vừa tìm thấy có phải là lý do chính không.
