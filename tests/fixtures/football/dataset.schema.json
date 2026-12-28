@@ -51,6 +51,7 @@
         "generator_formula",
         "manual_points",
         "manual_times",
+        "manual_boxes",
         "model",
         "ai_generated"
        ],
@@ -167,6 +168,14 @@
      "minLength": 1,
      "title": "Shot Group",
      "type": "string"
+    },
+    "made_from": {
+     "items": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "title": "Made From",
+     "type": "array"
     },
     "split": {
      "enum": [
@@ -367,6 +376,144 @@
    "title": "License",
    "type": "object"
   },
+  "PerformerBox": {
+   "additionalProperties": false,
+   "description": "Shares of the upright picture around the part of the performer that is seen.",
+   "properties": {
+    "left": {
+     "title": "Left",
+     "type": "number"
+    },
+    "top": {
+     "title": "Top",
+     "type": "number"
+    },
+    "right": {
+     "title": "Right",
+     "type": "number"
+    },
+    "bottom": {
+     "title": "Bottom",
+     "type": "number"
+    }
+   },
+   "required": [
+    "left",
+    "top",
+    "right",
+    "bottom"
+   ],
+   "title": "PerformerBox",
+   "type": "object"
+  },
+  "PerformerMark": {
+   "additionalProperties": false,
+   "description": "Where the performer is on one frame. ``performer`` is the person; ``annotation.subject`` is\nthe file a label was made on.",
+   "properties": {
+    "time_ms": {
+     "title": "Time Ms",
+     "type": "integer"
+    },
+    "state": {
+     "enum": [
+      "visible",
+      "hidden",
+      "outside",
+      "unknown"
+     ],
+     "title": "State",
+     "type": "string"
+    },
+    "box": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PerformerBox"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "uncertainty_px": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Uncertainty Px"
+    },
+    "occluded": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Occluded"
+    },
+    "truncated": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Truncated"
+    },
+    "overlapped": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Overlapped"
+    }
+   },
+   "required": [
+    "time_ms",
+    "state",
+    "box",
+    "uncertainty_px",
+    "occluded",
+    "truncated",
+    "overlapped"
+   ],
+   "title": "PerformerMark",
+   "type": "object"
+  },
+  "PerformerReference": {
+   "additionalProperties": false,
+   "properties": {
+    "method_version": {
+     "const": 1,
+     "title": "Method Version",
+     "type": "integer"
+    },
+    "marks": {
+     "items": {
+      "$ref": "#/$defs/PerformerMark"
+     },
+     "title": "Marks",
+     "type": "array"
+    }
+   },
+   "required": [
+    "method_version",
+    "marks"
+   ],
+   "title": "PerformerReference",
+   "type": "object"
+  },
   "PhaseInterval": {
    "additionalProperties": false,
    "properties": {
@@ -519,6 +666,17 @@
       }
      ],
      "title": "Kicking Side"
+    },
+    "performer": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PerformerReference"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     }
    },
    "required": [
@@ -537,6 +695,7 @@
     "type": {
      "enum": [
       "synthetic_generator",
+      "composed_footage",
       "licensed_download",
       "owner_recording"
      ],
@@ -610,7 +769,10 @@
    "type": "string"
   },
   "schema_version": {
-   "const": 2,
+   "enum": [
+    2,
+    3
+   ],
    "title": "Schema Version",
    "type": "integer"
   },

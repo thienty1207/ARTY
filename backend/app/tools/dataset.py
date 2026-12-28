@@ -5,8 +5,12 @@
     python -m app.tools.dataset evaluate MANIFEST --predictions DIR [--out report.json]
 
 Ground truth only comes from a synthetic generator or a person: a model prediction (the Python
-reference included) is never a reference, and a disputed label is kept but not scored. Synthetic,
-human and coach labels are reported apart. What has no label is NOT EVALUATED, not zero.
+reference included) is never a reference, and a disputed label is kept but not scored. Labels of a
+generator, of people on made clips, of people on real footage and of coaches are reported apart.
+What has no label is NOT EVALUATED, not zero.
+
+Version 3 is written, 2 and 3 are read. A version 2 file with something only version 3 has (a
+performer, composed footage, boxes alone) is refused: a reader of version 2 would refuse it too.
 
 DIR holds ``predictions.json`` (``arty.prediction_set`` v1, written by ``app.tools.pose_spike
 --prediction``) and the PoseMotionResult documents it names, nothing else. A prediction belongs to
@@ -23,20 +27,29 @@ import re
 import sys
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 from typing import Annotated, Any, Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import Field, model_validator
+from pydantic import Field, Strict, model_validator
 
 from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.motion.domain import METRICS, PHASE_ORDER, PhaseId, Side
-from app.modules.pose.domain import Contract, Float, Int, PoseSequence, Rotation
+from app.modules.pose.domain import (
+    Contract,
+    Float,
+    Int,
+    PoseSequence,
+    Rotation,
+    SchemaVersion,
+)
 from app.modules.pose.ports import InputError
 from app.tools.annotation.labels import (
     AFTER_LIMIT,
     CLOSES_THE_SWING,
     CONTACT_AFTER_SWING,
+    MIN_POINT_ERROR,
     is_clearly_after,
 )
 from app.tools.private_data import refuse_agent, require_private
@@ -46,15 +59,17 @@ PREDICTIONS_FILE = "predictions.json"
 AnnotationStatus = Literal[
     "synthetic", "human", "coach_reviewed", "model_prediction", "unlabeled", "disputed"
 ]
-Method = Literal["generator_formula", "manual_points", "manual_times", "model", "ai_generated"]
-MANUAL: tuple[Method, ...] = ("manual_points", "manual_times")
+Method = Literal[
+    "generator_formula", "manual_points", "manual_times", "manual_boxes", "model", "ai_generated"
+]
+MANUAL: tuple[Method, ...] = ("manual_points", "manual_times", "manual_boxes")
 BY_A_MODEL: tuple[Method, ...] = ("model", "ai_generated")
-# The statuses that are scored -> their part of the report. The parts are never mixed.
-GROUPS: dict[AnnotationStatus, str] = {
-    "synthetic": "synthetic",
-    "human": "human",
-    "coach_reviewed": "coach",
-}
+# The parts of the report, never mixed. Only the last two say anything about real video.
+Part = Literal["synthetic", "composed", "practice", "human", "coach"]
+PARTS: tuple[Part, ...] = ("synthetic", "composed", "practice", "human", "coach")
+Footage = Literal["drawn", "composed", "real"]
+# The sources that are not real footage.
+FOOTAGE: dict[str, Footage] = {"synthetic_generator": "drawn", "composed_footage": "composed"}
 Condition = Literal[
     "good_light",
     "low_light",
@@ -87,11 +102,13 @@ BLOCKED_HOSTS = ("youtube.com", "youtu.be", "tiktok.com", "instagram.com", "face
 ANGLE_TOLERANCE = 10.0  # degrees: a given value further than this from the truth counts as wrong
 FRAME_MATCH_MS = 1  # a label belongs to a frame; its time may only differ by rounding
 USUAL_RATES = (24, 25, 30, 50, 60, 100, 120, 240)
-MIN_SHOT_GROUPS = 20  # fewer recorded actions than this describe themselves, not a population
+MIN_SOURCES = 20  # fewer independent sources than this describe themselves, not a population
 
 Sha256 = Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
 Name = Annotated[str, Field(min_length=1)]
 PlainName = Annotated[str, Field(pattern=r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")]
+YesNo = Annotated[bool, Strict()]
+_ROUNDING_PX = 1e-6  # a share of the picture times its size may miss a whole pixel by a last bit
 
 
 def _repeats(keys: Iterable[Hashable]) -> bool:
@@ -100,7 +117,8 @@ def _repeats(keys: Iterable[Hashable]) -> bool:
 
 
 class Source(Contract):
-    type: Literal["synthetic_generator", "licensed_download", "owner_recording"]
+    type: Literal["synthetic_generator", "composed_footage", "licensed_download", "owner_recording"]
+    """Composed: a program put licensed scenes together, so it knows where it placed the people."""
     description: str
     url: str | None
     author: str | None
@@ -174,6 +192,63 @@ class AngleReference(Contract):
         return self
 
 
+class PerformerBox(Contract):
+    """Shares of the upright picture around the part of the performer that is seen."""
+
+    left: Float
+    top: Float
+    right: Float
+    bottom: Float
+
+    @model_validator(mode="after")
+    def _lies_in_the_picture(self) -> Self:
+        if not (0 <= self.left < self.right <= 1 and 0 <= self.top < self.bottom <= 1):
+            raise ValueError("performer_box: left to right and top to bottom, from 0 to 1")
+        return self
+
+
+class PerformerMark(Contract):
+    """Where the performer is on one frame. ``performer`` is the person; ``annotation.subject`` is
+    the file a label was made on."""
+
+    time_ms: Int
+    state: Literal["visible", "hidden", "outside", "unknown"]
+    """Hidden: covered completely. Outside: out of the picture. Unknown: looked, cannot tell."""
+    box: PerformerBox | None
+    uncertainty_px: Float | None
+    """How far each edge of the box may be off, in pixels of the upright picture."""
+    occluded: YesNo | None
+    """Something or somebody covers a part of the body."""
+    truncated: YesNo | None
+    """A part of the body is out of the picture."""
+    overlapped: YesNo | None
+    """Another person is inside the box."""
+
+    @model_validator(mode="after")
+    def _only_who_is_seen_has_a_box(self) -> Self:
+        seen = (self.box, self.uncertainty_px, self.occluded, self.truncated, self.overlapped)
+        if any((part is None) == (self.state == "visible") for part in seen):
+            raise ValueError("performer_state: visible answers every question, the others none")
+        if self.uncertainty_px is not None and self.uncertainty_px < 0:
+            raise ValueError("performer_uncertainty: it is not negative")
+        return self
+
+
+class PerformerReference(Contract):
+    method_version: SchemaVersion
+    marks: list[PerformerMark]
+
+    @model_validator(mode="after")
+    def _runs_forward(self) -> Self:
+        times = [mark.time_ms for mark in self.marks]
+        if not times or any(b <= a for a, b in pairwise(times)):
+            raise ValueError("performer_marks: at least one, in order of time, one per time")
+        return self
+
+    def says_something(self) -> bool:
+        return any(mark.state != "unknown" for mark in self.marks)
+
+
 class Reference(Contract):
     phases: PhaseReference | None
     """Null: not labelled. Complete without an interval: confirmed that there is no shot."""
@@ -181,6 +256,8 @@ class Reference(Contract):
     contact_ms: Int | None
     contact_uncertainty_ms: Int | None
     kicking_side: Side | None
+    performer: PerformerReference | None = None
+    """Null: nobody said who the performer is. Version 3 only."""
 
     @model_validator(mode="after")
     def _agrees_with_itself(self) -> Self:
@@ -199,11 +276,17 @@ class Reference(Contract):
         return self
 
     def is_empty(self) -> bool:
+        """Marks that are all ``unknown`` answer nothing, so alone they are not a label. Beside
+        another answer they stay: somebody looked at those frames and could not tell."""
+        return self.only_says_who() and not (self.performer and self.performer.says_something())
+
+    def only_says_who(self) -> bool:
         said = (self.phases, self.contact_ms, self.kicking_side)
         return not self.angles and all(part is None for part in said)
 
     def times(self) -> list[int]:
         found = [self.contact_ms, *(a.time_ms for a in self.angles)]
+        found += [mark.time_ms for mark in self.performer.marks] if self.performer else []
         for interval in self.phases.intervals if self.phases else []:
             found += [interval.start_ms, interval.end_ms]
         return [t for t in found if t is not None]
@@ -235,6 +318,8 @@ class Item(Contract):
     sha256: Sha256
     shot_group: Name
     """One recorded action: its cuts, re-encodes and mirrored, rotated, slowed or looped copies."""
+    made_from: list[Name] = Field(default_factory=list[Name])
+    """The other shot groups with pictures in this composed clip. Version 3 only."""
     split: Literal["tuning", "holdout", "unassigned"]
     source: Source
     license: License
@@ -265,28 +350,58 @@ class Item(Contract):
         host = (urlsplit(self.source.url or "").hostname or "").lower()
         if any(host == blocked or host.endswith(f".{blocked}") for blocked in BLOCKED_HOSTS):
             raise ValueError(f"social video is not a source: {host}")
-        if self.source.type == "licensed_download" and not self.license.url:
-            raise ValueError("a downloaded file needs its licence URL")
+        if self.source.type in ("licensed_download", "composed_footage") and not self.license.url:
+            raise ValueError("downloaded and composed footage needs its licence URL")
+        if self.made_from and self.source.type != "composed_footage":
+            raise ValueError("made_from: only composed footage is made from other recordings")
+        if self.shot_group in self.made_from or _repeats(self.made_from):
+            raise ValueError("made_from: every other shot group once, and never its own")
         problem = label_problem(self)
         if problem is not None:
             raise ValueError(problem)
         reference = self.annotation.reference
         if reference and not all(0 <= t <= self.duration_ms for t in reference.times()):
             raise ValueError("label_outside_clip: a label lies outside the clip")
+        if (problem := _performer_problem(self)) is not None:
+            raise ValueError(problem)
         return self
+
+
+def footage(item: Item) -> Footage:
+    """Where the pictures come from. Only ``real`` footage says anything about real video."""
+    return FOOTAGE.get(item.source.type, "real")
+
+
+def _performer_problem(item: Item) -> str | None:
+    """What only the size of the picture and the maker of the label can tell about a mark."""
+    reference = item.annotation.reference
+    performer = reference.performer if reference else None
+    for mark in performer.marks if performer else []:
+        if mark.box is None or mark.uncertainty_px is None:
+            continue
+        box, width, height = mark.box, item.width, item.height
+        size = ((box.right - box.left) * width, (box.bottom - box.top) * height)
+        if min(size) < 1 - _ROUNDING_PX:
+            return f"performer_box_too_small: narrower than a pixel at {mark.time_ms} ms"
+        if item.annotation.status != "synthetic" and mark.uncertainty_px < MIN_POINT_ERROR:
+            return f"performer_uncertainty: a person is not surer than {MIN_POINT_ERROR} px"
+        edges = (box.left * width, box.top * height)
+        edges += ((1 - box.right) * width, (1 - box.bottom) * height)
+        if mark.truncated and min(edges) > mark.uncertainty_px + _ROUNDING_PX:
+            return f"performer_truncated: the box at {mark.time_ms} ms is away from every edge"
+    return None
 
 
 def label_problem(item: Item) -> str | None:
     """Why this label may not stand on this item. The manifest and the evaluator both ask."""
     note = item.annotation
-    synthetic = (
-        note.status == "synthetic",
-        note.method == "generator_formula",
-        item.source.type == "synthetic_generator",
-        item.media == "pose_document",
-    )
-    if any(synthetic) and not all(synthetic):
-        return "synthetic_mismatch: generator, pose document, formula and status go together"
+    generated = note.status == "synthetic"
+    if generated != (note.method == "generator_formula"):
+        return "synthetic_mismatch: the status synthetic and a generator's formula go together"
+    if generated and footage(item) == "real":
+        return "synthetic_mismatch: no generator knows what is in real footage"
+    if item.media == "pose_document" and not (generated and footage(item) == "drawn"):
+        return "synthetic_mismatch: a pose document has a generator, and its label"
     made = (note.method, note.subject, note.coordinate_space, note.time_origin)
     if note.status == "unlabeled":
         said = (*made, note.annotator, note.version, note.reference)
@@ -309,27 +424,56 @@ def label_problem(item: Item) -> str | None:
         return f"label_incomplete: {note.status} needs a reference"
     if note.method == "manual_times" and note.reference.angles:
         return "label_inconsistent: an angle needs marked points, not only times"
+    if note.method == "manual_boxes" and not note.reference.only_says_who():
+        return "label_inconsistent: manual_boxes only says where the performer is"
     return None
+
+
+def independent_sources(items: Iterable[Item]) -> dict[str, str]:
+    """Fixture id -> its independent source, named after the first shot group in it by name. Two
+    items are one source when they share a shot group or are linked through ``made_from``, however
+    long the chain, and whether or not a group between them is itself an item."""
+    listed = list(items)
+    source = {group: group for item in listed for group in (item.shot_group, *item.made_from)}
+    for item in listed:
+        joined = {source[group] for group in (item.shot_group, *item.made_from)}
+        first = min(joined)
+        source = {group: first if name in joined else name for group, name in source.items()}
+    return {item.fixture_id: source[item.shot_group] for item in listed}
+
+
+def _only_in_version_3(item: Item) -> str | None:
+    """``made_from`` needs no line of its own: only composed footage has it."""
+    reference = item.annotation.reference
+    if item.source.type == "composed_footage":
+        return "composed_footage"
+    if item.annotation.method == "manual_boxes":
+        return "manual_boxes"
+    return "performer" if reference and reference.performer else None
 
 
 class Dataset(Contract):
     schema_name: Literal["arty.evaluation_dataset"]
-    schema_version: Literal[2]
+    schema_version: Literal[2, 3]
     items: list[Item]
 
     @model_validator(mode="after")
     def _items_are_apart(self) -> Self:
+        for item in self.items if self.schema_version == 2 else []:
+            if (name := _only_in_version_3(item)) is not None:
+                raise ValueError(f"version_mismatch: {item.fixture_id} has {name}, of version 3")
         if _repeats(item.fixture_id for item in self.items):
             raise ValueError("fixture ids must be unique")
+        sources = independent_sources(self.items)
         splits: dict[str, set[str]] = {}
         files: dict[str, str] = {}
         for item in self.items:
-            splits.setdefault(item.shot_group, set()).add(item.split)
+            splits.setdefault(sources[item.fixture_id], set()).add(item.split)
             if files.setdefault(item.sha256, item.shot_group) != item.shot_group:
                 raise ValueError("shot_group_mismatch: one file is one recorded action")
-        for group, used in splits.items():
+        for source, used in splits.items():
             if {"tuning", "holdout"} <= used:
-                raise ValueError(f"split_leak: {group} is in tuning and in holdout")
+                raise ValueError(f"split_leak: {source} is in tuning and in holdout")
         if len(files) != len(self.items):
             raise ValueError("media_duplicate: one file is one item, or it counts twice")
         return self
@@ -482,6 +626,19 @@ def _contact_is_late(said: Reference) -> bool:
     return is_clearly_after(contact, (marks.get(mark) for mark in CLOSES_THE_SWING))
 
 
+def part_of(item: Item) -> Part | None:
+    """The part of the report this item is scored in; None when its label is not scored. What
+    people say about drawn or composed clips is practice with the tool, whoever they are."""
+    status, kind = item.annotation.status, footage(item)
+    if status == "synthetic":
+        return "composed" if kind == "composed" else "synthetic"
+    if status not in ("human", "coach_reviewed"):
+        return None
+    if kind != "real":
+        return "practice"
+    return "human" if status == "human" else "coach"
+
+
 def review(dataset: Dataset) -> list[dict[str, str]]:
     """Labels a person should look at again. A sign, not a refusal: they are scored like any other.
     An interval has one uncertainty, the wider of its two ends, so a contact that was late for the
@@ -501,22 +658,36 @@ def inventory(dataset: Dataset) -> dict[str, Any]:
     def count(values: Sequence[str]) -> dict[str, int]:
         return {value: values.count(value) for value in sorted(set(values))}
 
-    scored = [i for i in items if i.annotation.status in GROUPS]
-    real = [i for i in items if i.media == "video"]
-    by_people = [i for i in real if i.annotation.status in ("human", "coach_reviewed")]
+    def by_footage(chosen: Iterable[Item]) -> dict[str, int]:
+        found = [footage(i) for i in chosen]
+        return {kind: found.count(kind) for kind in ("drawn", "composed", "real")}
+
+    scored = [i for i in items if part_of(i) is not None]
+    real = [i for i in items if footage(i) == "real"]
+    by_people = [i for i in real if part_of(i) in ("human", "coach")]
     covered = {c for i in by_people for c in i.conditions}
     anywhere = {c for i in scored for c in i.conditions}
     return {
         "items": len(items),
         "by_status": count([i.annotation.status for i in items]),
         "by_split": count([i.split for i in items]),
-        "synthetic": len(items) - len(real),
+        "by_footage": by_footage(items),
+        "independent_sources": len(set(independent_sources(items).values())),
+        "synthetic": sum(footage(i) == "drawn" for i in items),
         "licensed_or_owned_video": len(real),
         "football_video": sum(i.sport == "football" for i in real),
         "video_shot_groups": len({i.shot_group for i in real}),
         "video_labelled_by_people": len(by_people),
         "video_shot_groups_labelled_by_people": len({i.shot_group for i in by_people}),
         "video_coach_reviewed": sum(i.annotation.status == "coach_reviewed" for i in real),
+        # Of the labels that are scored, those that say on one frame at least who is meant.
+        "items_with_performer_marks": by_footage(
+            i
+            for i in scored
+            if (said := i.annotation.reference)
+            and said.performer
+            and said.performer.says_something()
+        ),
         "conditions_without_labelled_video": [c for c in NEEDED_CONDITIONS if c not in covered],
         "conditions_without_any_labelled_item": [c for c in NEEDED_CONDITIONS if c not in anywhere],
         "views_without_labelled_video": [
@@ -562,6 +733,8 @@ class _Score:
     """The counts of one clip; every number of the report is a sum over these."""
 
     item: Item
+    source: str
+    """The independent source of the item, in the whole dataset."""
     clip: ClipAnalysis
     angle_errors: list[float]
     angles_wrong: int
@@ -594,7 +767,7 @@ def _side(expected: Side | None, clip: ClipAnalysis) -> SideAnswer | None:
     return "correct" if found.side == expected else "wrong"
 
 
-def _score(item: Item, clip: ClipAnalysis) -> _Score:
+def _score(item: Item, source: str, clip: ClipAnalysis) -> _Score:
     reference = item.annotation.reference
     assert reference is not None  # noqa: S101 - label_problem has refused it
     frames = [(f.pts_ms, f.index) for f in clip.pose.frames if f.pts_ms is not None]
@@ -639,6 +812,7 @@ def _score(item: Item, clip: ClipAnalysis) -> _Score:
                 boundary.append(abs(got - truth))
     return _Score(
         item=item,
+        source=source,
         clip=clip,
         angle_errors=errors,
         angles_wrong=wrong,
@@ -663,6 +837,8 @@ def _combine(scores: Sequence[_Score]) -> dict[str, Any]:
     errors = [e for s in scores for e in s.angle_errors]
     per_clip = [s for s in scores if s.angle_errors]
     groups = len({s.item.shot_group for s in scores})
+    sources = len({s.source for s in scores})
+    counted = "shot groups" if sources == groups else "independent sources"
     unknown = total(lambda s: s.angles_unknown)
     without_frame = total(lambda s: s.angles_without_frame)
     judged = total(lambda s: s.phases_judged)
@@ -676,8 +852,9 @@ def _combine(scores: Sequence[_Score]) -> dict[str, Any]:
     return {
         "items": len(scores),
         "shot_groups": groups,
-        "note": f"fewer than {MIN_SHOT_GROUPS} shot groups: these numbers describe these clips only"
-        if groups < MIN_SHOT_GROUPS
+        "independent_sources": sources,
+        "note": f"fewer than {MIN_SOURCES} {counted}: these numbers describe these clips only"
+        if sources < MIN_SOURCES
         else None,
         "angle_labels": {
             "total": len(errors) + unknown + without_frame,
@@ -752,10 +929,14 @@ def _producer(clip: ClipAnalysis) -> str:
     return f"{clip.pose.source}: {model.model_id} {model.variant} {model.version}"
 
 
-def _report(items: Sequence[Item], predictions: Mapping[str, Prediction]) -> dict[str, Any]:
+def _report(
+    items: Sequence[Item], sources: Mapping[str, str], predictions: Mapping[str, Prediction]
+) -> dict[str, Any]:
     """One kind of label. NOT EVALUATED, with the reason, when no label met an answer."""
     scores = [
-        _score(i, predictions[i.fixture_id].clip) for i in items if i.fixture_id in predictions
+        _score(i, sources[i.fixture_id], predictions[i.fixture_id].clip)
+        for i in items
+        if i.fixture_id in predictions
     ]
     report: dict[str, Any] = {
         "status": "EVALUATED",
@@ -783,26 +964,27 @@ def _report(items: Sequence[Item], predictions: Mapping[str, Prediction]) -> dic
 
 
 def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[str, Any]:
-    """Synthetic, human and coach labels apart; only the last two say anything about video."""
+    """The parts of ``part_of`` apart; only ``human`` and ``coach`` say anything about video."""
     items = {item.fixture_id: item for item in dataset.items}
     for fixture_id, prediction in predictions.items():
         if fixture_id not in items:
             raise ValueError(f"unknown_fixture: {fixture_id} is not in the manifest")
         check_prediction(items[fixture_id], prediction)
-    scored: dict[str, list[Item]] = {group: [] for group in GROUPS.values()}
+    scored: dict[Part, list[Item]] = {part: [] for part in PARTS}
     excluded: list[dict[str, str]] = []
     for item in dataset.items:
-        group = GROUPS.get(item.annotation.status)
-        problem = item.annotation.status if group is None else label_problem(item)
-        if group is None or problem is not None:
+        part = part_of(item)
+        problem = item.annotation.status if part is None else label_problem(item)
+        if part is None or problem is not None:
             excluded.append({"fixture_id": item.fixture_id, "reason": str(problem)})
         else:
-            scored[group].append(item)
+            scored[part].append(item)
+    sources = independent_sources(dataset.items)
     return {
         "dataset": f"{dataset.schema_name} {dataset.schema_version}",
         "angle_tolerance_degrees": ANGLE_TOLERANCE,
         "frame_match_ms": FRAME_MATCH_MS,
-        **{group: _report(members, predictions) for group, members in scored.items()},
+        **{part: _report(members, sources, predictions) for part, members in scored.items()},
         "excluded": excluded,
         "review": review(dataset),
     }
@@ -833,9 +1015,10 @@ def _check_private(dataset: Dataset, out: Path | None) -> None:
 
 def combine(parts: Iterable[Dataset]) -> Dataset:
     """One dataset of several, such as the one-item files the labelling page exports. The rules of
-    a dataset hold for the whole: two labels of one clip are refused, agree on one first."""
+    a dataset hold for the whole: two labels of one clip are refused, agree on one first. The parts
+    may be of version 2 or 3, the whole is of version 3."""
     items = sorted((i for part in parts for i in part.items), key=lambda item: item.fixture_id)
-    return Dataset(schema_name=SCHEMA, schema_version=2, items=items)
+    return Dataset(schema_name=SCHEMA, schema_version=3, items=items)
 
 
 REPORT_KEYS = {

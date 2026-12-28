@@ -1,12 +1,13 @@
 {
  "schema_name": "arty.evaluation_dataset",
- "schema_version": 2,
+ "schema_version": 3,
  "items": [
   {
    "fixture_id": "syn-kick-30fps",
    "media": "pose_document",
    "sha256": "e16ddb8940ba086068c15eb3505393bbc9ea2f321fdb605cac6c74ebdd18601f",
    "shot_group": "syn-kick",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -36,7 +37,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-kick-30fps",
      "sha256": "e16ddb8940ba086068c15eb3505393bbc9ea2f321fdb605cac6c74ebdd18601f"
@@ -624,7 +625,82 @@
      ],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": "right"
+     "kicking_side": "right",
+     "performer": {
+      "method_version": 1,
+      "marks": [
+       {
+        "time_ms": 0,
+        "state": "visible",
+        "box": {
+         "left": 0.147675,
+         "top": 0.347222,
+         "right": 0.20625,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 633,
+        "state": "visible",
+        "box": {
+         "left": 0.2938,
+         "top": 0.347222,
+         "right": 0.354609,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1267,
+        "state": "visible",
+        "box": {
+         "left": 0.316078,
+         "top": 0.347222,
+         "right": 0.472972,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1933,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 2567,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       }
+      ]
+     }
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
@@ -634,6 +710,7 @@
    "media": "pose_document",
    "sha256": "538903731a4b912b192aff5bfc435c36035ed4c18a70885296219cb52dacea21",
    "shot_group": "syn-kick",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -663,7 +740,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-kick-24fps",
      "sha256": "538903731a4b912b192aff5bfc435c36035ed4c18a70885296219cb52dacea21"
@@ -1251,7 +1328,82 @@
      ],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": "right"
+     "kicking_side": "right",
+     "performer": {
+      "method_version": 1,
+      "marks": [
+       {
+        "time_ms": 0,
+        "state": "visible",
+        "box": {
+         "left": 0.147675,
+         "top": 0.347222,
+         "right": 0.20625,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 625,
+        "state": "visible",
+        "box": {
+         "left": 0.290314,
+         "top": 0.347222,
+         "right": 0.352734,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1250,
+        "state": "visible",
+        "box": {
+         "left": 0.314144,
+         "top": 0.347222,
+         "right": 0.469577,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1917,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 2542,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       }
+      ]
+     }
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
@@ -1261,6 +1413,7 @@
    "media": "pose_document",
    "sha256": "d92090c9061341e80afe9288f26d8e4a4d904cf1a5624233e66e028ef09d7987",
    "shot_group": "syn-kick",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -1290,7 +1443,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-kick-25fps",
      "sha256": "d92090c9061341e80afe9288f26d8e4a4d904cf1a5624233e66e028ef09d7987"
@@ -1878,7 +2031,82 @@
      ],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": "right"
+     "kicking_side": "right",
+     "performer": {
+      "method_version": 1,
+      "marks": [
+       {
+        "time_ms": 0,
+        "state": "visible",
+        "box": {
+         "left": 0.147675,
+         "top": 0.347222,
+         "right": 0.20625,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 640,
+        "state": "visible",
+        "box": {
+         "left": 0.296885,
+         "top": 0.347222,
+         "right": 0.35625,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1280,
+        "state": "visible",
+        "box": {
+         "left": 0.319002,
+         "top": 0.347222,
+         "right": 0.475604,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1920,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 2560,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       }
+      ]
+     }
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
@@ -1888,6 +2116,7 @@
    "media": "pose_document",
    "sha256": "2b88c477f31758155dff8a9577a85b3dbb31124bf6bd68dbf0eec571d8eb5e9e",
    "shot_group": "syn-kick",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -1917,7 +2146,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-kick-60fps",
      "sha256": "2b88c477f31758155dff8a9577a85b3dbb31124bf6bd68dbf0eec571d8eb5e9e"
@@ -2505,7 +2734,82 @@
      ],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": "right"
+     "kicking_side": "right",
+     "performer": {
+      "method_version": 1,
+      "marks": [
+       {
+        "time_ms": 0,
+        "state": "visible",
+        "box": {
+         "left": 0.147675,
+         "top": 0.347222,
+         "right": 0.20625,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 650,
+        "state": "visible",
+        "box": {
+         "left": 0.300019,
+         "top": 0.347222,
+         "right": 0.358594,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1300,
+        "state": "visible",
+        "box": {
+         "left": 0.325357,
+         "top": 0.347222,
+         "right": 0.479687,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1933,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 2583,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       }
+      ]
+     }
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
@@ -2515,6 +2819,7 @@
    "media": "pose_document",
    "sha256": "0423c6e67972eaa9226af8041b85d575f334a5e28e226c0672366fb98da972ed",
    "shot_group": "syn-kick",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -2546,7 +2851,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-kick-vfr",
      "sha256": "0423c6e67972eaa9226af8041b85d575f334a5e28e226c0672366fb98da972ed"
@@ -3134,7 +3439,82 @@
      ],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": "right"
+     "kicking_side": "right",
+     "performer": {
+      "method_version": 1,
+      "marks": [
+       {
+        "time_ms": 0,
+        "state": "visible",
+        "box": {
+         "left": 0.147675,
+         "top": 0.347222,
+         "right": 0.20625,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 633,
+        "state": "visible",
+        "box": {
+         "left": 0.2938,
+         "top": 0.347222,
+         "right": 0.354609,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1300,
+        "state": "visible",
+        "box": {
+         "left": 0.325357,
+         "top": 0.347222,
+         "right": 0.479687,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1900,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 2533,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       }
+      ]
+     }
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
@@ -3144,6 +3524,7 @@
    "media": "pose_document",
    "sha256": "9b6cc8edf2215a2fb973684841f3d86c9dbc541487848edfdd5ff495b523ef89",
    "shot_group": "syn-kick",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -3173,7 +3554,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-kick-left",
      "sha256": "9b6cc8edf2215a2fb973684841f3d86c9dbc541487848edfdd5ff495b523ef89"
@@ -3761,7 +4142,82 @@
      ],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": "left"
+     "kicking_side": "left",
+     "performer": {
+      "method_version": 1,
+      "marks": [
+       {
+        "time_ms": 0,
+        "state": "visible",
+        "box": {
+         "left": 0.147675,
+         "top": 0.347222,
+         "right": 0.20625,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 633,
+        "state": "visible",
+        "box": {
+         "left": 0.2938,
+         "top": 0.347222,
+         "right": 0.354609,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1267,
+        "state": "visible",
+        "box": {
+         "left": 0.316078,
+         "top": 0.347222,
+         "right": 0.472972,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1933,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 2567,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       }
+      ]
+     }
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
@@ -3771,6 +4227,7 @@
    "media": "pose_document",
    "sha256": "8f5b51de6572261d0931f3d108162b964f6b2b91f8eee6549a6e00a914ee4ed0",
    "shot_group": "syn-kick",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -3802,7 +4259,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-kick-arm-occluded",
      "sha256": "8f5b51de6572261d0931f3d108162b964f6b2b91f8eee6549a6e00a914ee4ed0"
@@ -4390,7 +4847,82 @@
      ],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": "right"
+     "kicking_side": "right",
+     "performer": {
+      "method_version": 1,
+      "marks": [
+       {
+        "time_ms": 0,
+        "state": "visible",
+        "box": {
+         "left": 0.147675,
+         "top": 0.347222,
+         "right": 0.20625,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 633,
+        "state": "visible",
+        "box": {
+         "left": 0.2938,
+         "top": 0.347222,
+         "right": 0.354609,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1267,
+        "state": "visible",
+        "box": {
+         "left": 0.316078,
+         "top": 0.347222,
+         "right": 0.472972,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": true,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1933,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 2567,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       }
+      ]
+     }
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
@@ -4400,6 +4932,7 @@
    "media": "pose_document",
    "sha256": "b355e25f6024c31d003c205cb6ef561d21b81bfd261e927fc2e6a4c27a77b781",
    "shot_group": "syn-kick",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -4431,7 +4964,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-kick-second-person",
      "sha256": "b355e25f6024c31d003c205cb6ef561d21b81bfd261e927fc2e6a4c27a77b781"
@@ -5019,7 +5552,96 @@
      ],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": "right"
+     "kicking_side": "right",
+     "performer": {
+      "method_version": 1,
+      "marks": [
+       {
+        "time_ms": 0,
+        "state": "visible",
+        "box": {
+         "left": 0.147675,
+         "top": 0.347222,
+         "right": 0.20625,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 633,
+        "state": "visible",
+        "box": {
+         "left": 0.2938,
+         "top": 0.347222,
+         "right": 0.354609,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1267,
+        "state": "visible",
+        "box": {
+         "left": 0.316078,
+         "top": 0.347222,
+         "right": 0.472972,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1467,
+        "state": "visible",
+        "box": {
+         "left": 0.361228,
+         "top": 0.347222,
+         "right": 0.509655,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": true
+       },
+       {
+        "time_ms": 1933,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 2567,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       }
+      ]
+     }
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
@@ -5029,6 +5651,7 @@
    "media": "pose_document",
    "sha256": "00ef7ae5c62c372ca6bb9875ce18985c686df26f1908cf5b5d29b7976b01b3d4",
    "shot_group": "syn-kick",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -5060,7 +5683,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-kick-out-of-frame",
      "sha256": "00ef7ae5c62c372ca6bb9875ce18985c686df26f1908cf5b5d29b7976b01b3d4"
@@ -5648,7 +6271,82 @@
      ],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": "right"
+     "kicking_side": "right",
+     "performer": {
+      "method_version": 1,
+      "marks": [
+       {
+        "time_ms": 0,
+        "state": "visible",
+        "box": {
+         "left": 0.655488,
+         "top": 0.347222,
+         "right": 0.714063,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 633,
+        "state": "visible",
+        "box": {
+         "left": 0.801612,
+         "top": 0.347222,
+         "right": 0.862422,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1267,
+        "state": "visible",
+        "box": {
+         "left": 0.82389,
+         "top": 0.347222,
+         "right": 0.980784,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1933,
+        "state": "visible",
+        "box": {
+         "left": 0.967988,
+         "top": 0.347222,
+         "right": 1.0,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": true,
+        "overlapped": false
+       },
+       {
+        "time_ms": 2567,
+        "state": "visible",
+        "box": {
+         "left": 0.967988,
+         "top": 0.347222,
+         "right": 1.0,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": true,
+        "overlapped": false
+       }
+      ]
+     }
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
@@ -5658,6 +6356,7 @@
    "media": "pose_document",
    "sha256": "af27696090209d3bffdcfc77869a3cb4ffad0436005be2b01c1c6fb70dbe4470",
    "shot_group": "syn-nobody",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -5689,7 +6388,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-nobody",
      "sha256": "af27696090209d3bffdcfc77869a3cb4ffad0436005be2b01c1c6fb70dbe4470"
@@ -5705,7 +6404,8 @@
      "angles": [],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": null
+     "kicking_side": null,
+     "performer": null
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
@@ -5715,6 +6415,7 @@
    "media": "pose_document",
    "sha256": "8766eeadbd4da80ec657ff44d86f2f6a13e1f08bee5e30d006a60a277466619e",
    "shot_group": "syn-kick",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -5746,7 +6447,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-two-kicks",
      "sha256": "8766eeadbd4da80ec657ff44d86f2f6a13e1f08bee5e30d006a60a277466619e"
@@ -6641,7 +7342,82 @@
      ],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": "right"
+     "kicking_side": "right",
+     "performer": {
+      "method_version": 1,
+      "marks": [
+       {
+        "time_ms": 0,
+        "state": "visible",
+        "box": {
+         "left": 0.147675,
+         "top": 0.347222,
+         "right": 0.20625,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1033,
+        "state": "visible",
+        "box": {
+         "left": 0.382632,
+         "top": 0.347222,
+         "right": 0.441207,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 2067,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 3133,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.51875,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 4167,
+        "state": "visible",
+        "box": {
+         "left": 0.460175,
+         "top": 0.347222,
+         "right": 0.634751,
+         "bottom": 0.846884
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       }
+      ]
+     }
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model. Two shots, so the phases are not labelled."
@@ -6651,6 +7427,7 @@
    "media": "pose_document",
    "sha256": "f453b4cf937748369ffaf8add31211bb806b8a004a1292c3ccb44e16349d3d10",
    "shot_group": "syn-walking",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -6682,7 +7459,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-walking",
      "sha256": "f453b4cf937748369ffaf8add31211bb806b8a004a1292c3ccb44e16349d3d10"
@@ -7245,7 +8022,82 @@
      ],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": null
+     "kicking_side": null,
+     "performer": {
+      "method_version": 1,
+      "marks": [
+       {
+        "time_ms": 0,
+        "state": "visible",
+        "box": {
+         "left": 0.114564,
+         "top": 0.347222,
+         "right": 0.20625,
+         "bottom": 0.84249
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 633,
+        "state": "visible",
+        "box": {
+         "left": 0.179039,
+         "top": 0.347222,
+         "right": 0.275484,
+         "bottom": 0.834032
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1267,
+        "state": "visible",
+        "box": {
+         "left": 0.219292,
+         "top": 0.347222,
+         "right": 0.344828,
+         "bottom": 0.837143
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1933,
+        "state": "visible",
+        "box": {
+         "left": 0.284386,
+         "top": 0.347222,
+         "right": 0.417672,
+         "bottom": 0.831386
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 2567,
+        "state": "visible",
+        "box": {
+         "left": 0.344157,
+         "top": 0.347222,
+         "right": 0.487016,
+         "bottom": 0.83341
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       }
+      ]
+     }
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
@@ -7255,6 +8107,7 @@
    "media": "pose_document",
    "sha256": "279c738edad49a1da49ef32df4a42bcd1458ea45b2eb8eb573640e64a08783c1",
    "shot_group": "syn-standing",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "synthetic_generator",
@@ -7286,7 +8139,7 @@
     "status": "synthetic",
     "method": "generator_formula",
     "annotator": "generator",
-    "version": "1",
+    "version": "2",
     "subject": {
      "fixture_id": "syn-standing",
      "sha256": "279c738edad49a1da49ef32df4a42bcd1458ea45b2eb8eb573640e64a08783c1"
@@ -7849,7 +8702,82 @@
      ],
      "contact_ms": null,
      "contact_uncertainty_ms": null,
-     "kicking_side": null
+     "kicking_side": null,
+     "performer": {
+      "method_version": 1,
+      "marks": [
+       {
+        "time_ms": 0,
+        "state": "visible",
+        "box": {
+         "left": 0.306648,
+         "top": 0.347222,
+         "right": 0.3625,
+         "bottom": 0.847138
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 633,
+        "state": "visible",
+        "box": {
+         "left": 0.306648,
+         "top": 0.347222,
+         "right": 0.3625,
+         "bottom": 0.847138
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1267,
+        "state": "visible",
+        "box": {
+         "left": 0.306648,
+         "top": 0.347222,
+         "right": 0.3625,
+         "bottom": 0.847138
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 1933,
+        "state": "visible",
+        "box": {
+         "left": 0.306648,
+         "top": 0.347222,
+         "right": 0.3625,
+         "bottom": 0.847138
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       },
+       {
+        "time_ms": 2567,
+        "state": "visible",
+        "box": {
+         "left": 0.306648,
+         "top": 0.347222,
+         "right": 0.3625,
+         "bottom": 0.847138
+        },
+        "uncertainty_px": 0.0,
+        "occluded": false,
+        "truncated": false,
+        "overlapped": false
+       }
+      ]
+     }
     }
    },
    "limits": "A 2D skeleton without a video or a model: it tests the computation, never a model."
@@ -7859,6 +8787,7 @@
    "media": "video",
    "sha256": "388800a88eaa5c8de31d2d94f53b0ebacf70ba206b27f5fff5c3e7dd0511965b",
    "shot_group": "punt",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "licensed_download",
@@ -7904,6 +8833,7 @@
    "media": "video",
    "sha256": "5cd625ce98180a8e6d7c017f08b31579aca02663dc34db5f77159b08a514faad",
    "shot_group": "punt",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "licensed_download",
@@ -7950,6 +8880,7 @@
    "media": "video",
    "sha256": "954877fcd0848267ea617780f700011f86799484cba46de137ed6635d0edc5c8",
    "shot_group": "punt",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "licensed_download",
@@ -7996,6 +8927,7 @@
    "media": "video",
    "sha256": "e4ac5cb656bed38600d121975de7e63d3f9f21af1c0c10d0d6fd4d3829f03099",
    "shot_group": "army-tour-kick",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "licensed_download",
@@ -8040,6 +8972,7 @@
    "media": "video",
    "sha256": "6ad4fddf69caf70d22bab8814f3ca8f74e5bb9ecbe8c2dff6daf871943451a26",
    "shot_group": "army-tour-two-people",
+   "made_from": [],
    "split": "unassigned",
    "source": {
     "type": "licensed_download",

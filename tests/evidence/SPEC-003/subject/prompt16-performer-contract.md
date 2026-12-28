@@ -113,4 +113,10 @@ Thiếu nhãn người thực hiện: cả khối là `NOT EVALUATED` với lý 
 
 ## Thay đổi sau khi viết
 
-Chưa có.
+28/12/2026, sau khi cài hợp đồng (gói A), trước khi có mã tính chỉ số:
+
+- `manual_boxes` chỉ chứa khung người; có thêm mốc, góc hay chân sút thì dùng `manual_times` hoặc `manual_points`.
+- Nhãn chỉ toàn `unknown` không được tính là một nhãn. Đi cùng câu trả lời khác thì được giữ.
+- `uncertainty_px` không lớn hơn cạnh dài của hình.
+- Clip ghép không khai `made_from` vẫn được nhận (có thể chỉ gồm một cảnh), nhưng `check` liệt kê để người xem lại, vì có thể thiếu một nguồn.
+- Bộ dữ liệu không có danh sách khung hình, nên việc mốc nằm đúng khung có thật do công cụ gán nhãn kiểm khi lưu, và `evaluate` đếm riêng nhãn không có khung tương ứng.

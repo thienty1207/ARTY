@@ -2,9 +2,9 @@
 
     python -m tests.support.dataset_build OUT_DIR
 
-Synthetic truth comes from the generator's own joint angles (not from the engine's geometry); video
-clips carry no labels yet. ``OUT_DIR`` receives dataset.json and dataset.schema.json
-(tests/fixtures/football/).
+Synthetic truth comes from the generator's own joint angles and points (not from the engine's
+geometry); video clips carry no labels yet. ``OUT_DIR`` receives dataset.json and
+dataset.schema.json (tests/fixtures/football/).
 """
 
 import json
@@ -23,6 +23,9 @@ from app.tools.dataset import (
     Dataset,
     Item,
     License,
+    PerformerBox,
+    PerformerMark,
+    PerformerReference,
     PhaseInterval,
     PhaseReference,
     Reference,
@@ -34,6 +37,7 @@ from app.tools.dataset import (
 
 from tests.support.pose_synthetic import (
     Body,
+    Point,
     _leg,  # pyright: ignore[reportPrivateUsage]
     clip,
     kick,
@@ -44,7 +48,17 @@ from tests.support.pose_synthetic import (
 )
 
 GENERATOR = "tests/support/pose_synthetic.py"
-VERSION = "1"
+VERSION = "2"  # 2: the labels also say where the performer is
+WIDTH, HEIGHT = 1280, 720
+LIMBS = [
+    *(
+        (f"{side}_{a}", f"{side}_{b}")
+        for side in ("left", "right")
+        for a, b in pairwise(("wrist", "elbow", "shoulder", "hip", "knee", "ankle"))
+    ),
+    ("left_shoulder", "right_shoulder"),
+    ("left_hip", "right_hip"),
+]
 # Arm points relative to the hip: shoulder (0, -150), elbow (20, -80), wrist (60, -50).
 ELBOW = math.degrees(math.acos((-20 * 40 - 70 * 30) / (math.hypot(20, 70) * math.hypot(40, 30))))
 
@@ -148,6 +162,64 @@ def _mirrored(motion: Callable[[float], Body]) -> Callable[[float], Body]:
 
 def _shifted(motion: Callable[[float], Body], dx: float) -> Callable[[float], Body]:
     return lambda t: {k: (x + dx, y) for k, (x, y) in motion(t).items()}
+
+
+def _leaves_at(inside: Point, beyond: Point) -> Point:
+    """Where the line from a point in the picture to one out of it meets the edge."""
+    share = 1.0
+    for a, b, size in zip(inside, beyond, (WIDTH, HEIGHT), strict=True):
+        if not 0 <= b <= size:
+            share = min(share, ((0 if b < 0 else size) - a) / (b - a))
+    return tuple(a + share * (b - a) for a, b in zip(inside, beyond, strict=True))
+
+
+def _seen(point: Point) -> bool:
+    return 0 <= point[0] <= WIDTH and 0 <= point[1] <= HEIGHT
+
+
+def _mark(time_ms: int, body: Body, hidden: Sequence[str], people: int) -> PerformerMark:
+    """What the drawing knows: the box of the joints and limbs that are in the picture and not
+    covered. The drawing is a skeleton, so the box is not that of a real body."""
+    drawn = {name: point for name, point in body.items() if name not in hidden}
+    points = [point for point in drawn.values() if _seen(point)]
+    if not points:
+        raise ValueError(f"no joint is in the picture at {time_ms} ms")
+    for limb in LIMBS:
+        if all(name in drawn for name in limb):
+            a, b = (drawn[name] for name in limb)
+            if _seen(a) != _seen(b):
+                points.append(_leaves_at(a, b) if _seen(a) else _leaves_at(b, a))
+    return PerformerMark(
+        time_ms=time_ms,
+        state="visible",
+        box=PerformerBox(
+            left=round(min(x for x, _ in points) / WIDTH, 6),
+            top=round(min(y for _, y in points) / HEIGHT, 6),
+            right=round(max(x for x, _ in points) / WIDTH, 6),
+            bottom=round(max(y for _, y in points) / HEIGHT, 6),
+        ),
+        uncertainty_px=0.0,
+        occluded=bool(hidden),
+        truncated=not all(_seen(point) for point in body.values()),
+        overlapped=people > 1,
+    )
+
+
+def _performer(
+    motion: Callable[[float], Body],
+    times: Sequence[int],
+    hidden: dict[int, tuple[str, ...]],
+    people: dict[int, int],
+) -> PerformerReference | None:
+    """The first, the last and three frames between them, and each frame with a second person."""
+    frames = {round(share * (len(times) - 1) / 4) for share in range(5)}
+    frames |= {i for i, count in people.items() if count > 1}
+    marks = [
+        _mark(times[i], motion(times[i] / 1000), hidden.get(i, ()), people.get(i, 1))
+        for i in sorted(frames)
+        if people.get(i, 1) > 0
+    ]
+    return PerformerReference(method_version=1, marks=marks) if marks else None
 
 
 def synthetic() -> list[tuple[str, PoseSequence, dict[str, Any]]]:
@@ -265,6 +337,7 @@ def synthetic() -> list[tuple[str, PoseSequence, dict[str, Any]]]:
                         contact_ms=None,
                         contact_uncertainty_ms=None,
                         kicking_side=spec.get("side", spec.get("foot", "right")),
+                        performer=_performer(spec.get("motion", kick), times, hidden, people),
                     ),
                     "group": spec.get("group", "syn-kick"),
                     "limits": spec.get("limits", ""),
@@ -445,7 +518,7 @@ def build_dataset(sources_file: Path) -> Dataset:
     sources = {s["id"]: s for s in listing["sources"]}
     items = [_synthetic_item(*entry) for entry in synthetic()]
     items += [_video_item(spec, sources) for spec in VIDEO]
-    return Dataset(schema_name="arty.evaluation_dataset", schema_version=2, items=items)
+    return Dataset(schema_name="arty.evaluation_dataset", schema_version=3, items=items)
 
 
 def write(folder: Path, sources_file: Path) -> None:

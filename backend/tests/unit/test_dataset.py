@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 import os
+import random
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
@@ -23,13 +24,17 @@ from app.tools.dataset import (
     Dataset,
     Prediction,
     PredictionSet,
+    Reference,
+    combine,
     evaluate,
+    independent_sources,
     inventory,
     load,
     load_predictions,
     main,
     newer_export,
     orientation,
+    part_of,
     pose_checksum,
     schema,
     with_result,
@@ -59,9 +64,9 @@ def _item(fixture_id: str) -> dict[str, Any]:
     return next(i for i in _committed().model_dump()["items"] if i["fixture_id"] == fixture_id)
 
 
-def _dataset(*items: dict[str, Any]) -> Dataset:
+def _dataset(*items: dict[str, Any], version: int = 3) -> Dataset:
     return Dataset.model_validate(
-        {"schema_name": "arty.evaluation_dataset", "schema_version": 2, "items": list(items)}
+        {"schema_name": "arty.evaluation_dataset", "schema_version": version, "items": list(items)}
     )
 
 
@@ -81,6 +86,27 @@ def _phases(scope: str, labelled: list[str] | None, **intervals: tuple[Any, Any]
 def _reference(**said: Any) -> dict[str, Any]:
     nothing = {"phases": None, "angles": [], "contact_ms": None, "contact_uncertainty_ms": None}
     return nothing | {"kicking_side": None} | said
+
+
+def _box(left: float, top: float, right: float, bottom: float) -> dict[str, float]:
+    return {"left": left, "top": top, "right": right, "bottom": bottom}
+
+
+def _mark(time_ms: int, state: str = "visible", **more: Any) -> dict[str, Any]:
+    """Of a picture of 1280 x 720: a visible person stands free in the middle, 2 px either way."""
+    names = ("box", "uncertainty_px", "occluded", "truncated", "overlapped")
+    seen = (_box(0.25, 0.25, 0.5, 0.75), 2.0, False, False, False)
+    said = dict(zip(names, seen, strict=True)) if state == "visible" else dict.fromkeys(names)
+    return {"time_ms": time_ms, "state": state} | said | more
+
+
+def _performer(*marks: dict[str, Any]) -> dict[str, Any]:
+    return {"method_version": 1, "marks": list(marks)}
+
+
+def _boxes(*marks: dict[str, Any], **more: Any) -> dict[str, Any]:
+    """An annotation that only says where the performer is."""
+    return {"method": "manual_boxes", "reference": _reference(performer=_performer(*marks))} | more
 
 
 def _video(name: str = "clip-a", sha: str = A, **changes: Any) -> dict[str, Any]:
@@ -229,6 +255,105 @@ def test_the_committed_manifest_and_schema_are_what_the_builder_writes() -> None
     assert json.loads((FOLDER / "dataset.schema.json").read_text(encoding="utf-8")) == schema()
 
 
+def _marks(fixture_id: str) -> dict[int, dict[str, Any]]:
+    performer = _item(fixture_id)["annotation"]["reference"]["performer"]
+    return {mark["time_ms"]: mark for mark in performer["marks"]}
+
+
+def test_the_generator_marks_the_person_it_drew() -> None:
+    """Worked out by hand. At 0 ms the hips are at x 204 and 196, y 400; the shoulders 150 px above;
+    the front wrist 60 px ahead; the left knee 110 px below, bent by 4 degrees, and the left ankle
+    100 px from it: x 196 - 100 sin 4, y 510 + 100 cos 4. The picture is 1280 x 720."""
+    first = _marks("syn-kick-30fps")[0]
+    assert first["box"] == {
+        "left": pytest.approx(0.147675, abs=1e-6),
+        "top": pytest.approx(0.347222, abs=1e-6),
+        "right": pytest.approx(0.20625, abs=1e-6),
+        "bottom": pytest.approx(0.846884, abs=1e-6),
+    }
+    assert first["uncertainty_px"] == 0
+    assert (first["occluded"], first["truncated"], first["overlapped"]) == (False, False, False)
+
+    # 650 px further, at the end: the left hip at x 1246, the kicking leg level and past the edge.
+    marks = _marks("syn-kick-out-of-frame")
+    last = marks[max(marks)]
+    assert last["box"] == {
+        "left": pytest.approx(0.967988, abs=1e-6),  # (1246 - 100 sin 4) / 1280
+        "top": pytest.approx(0.347222, abs=1e-6),
+        "right": 1.0,
+        "bottom": pytest.approx(0.846884, abs=1e-6),
+    }
+    assert last["truncated"] and not marks[0]["truncated"]
+
+
+def test_the_generator_says_when_an_arm_is_covered_or_somebody_else_is_there() -> None:
+    covered = {t for t, m in _marks("syn-kick-arm-occluded").items() if m["occluded"]}
+    assert covered and all(1_067 <= t <= 1_433 for t in covered)  # frames 32 to 43 at 30 a second
+    others = [t for t, m in _marks("syn-kick-second-person").items() if m["overlapped"]]
+    assert others == [1_467]  # frame 44
+
+
+def test_only_a_drawn_person_is_marked() -> None:
+    marked = {
+        item.fixture_id: len(said.performer.marks)
+        for item in _committed().items
+        if (said := item.annotation.reference) and said.performer
+    }
+    drawn = {i.fixture_id for i in _committed().items if i.media == "pose_document"}
+    assert set(marked) == drawn - {"syn-nobody"}
+    assert all(5 <= count <= 6 for count in marked.values())
+    assert inventory(_committed())["items_with_performer_marks"] == {
+        "drawn": 12,
+        "composed": 0,
+        "real": 0,
+    }
+
+
+# A file of version 2
+
+
+def test_a_file_of_version_2_is_read_and_scored_as_before() -> None:
+    """Four items of tests/fixtures/football/dataset.json as it was at commit 57a4216, the last one
+    of version 2, copied as text. The numbers are what the tool of that commit said about it."""
+    sample = load(FOLDER / "dataset-v2-sample.json")
+    assert sample.schema_version == 2
+    names = ["syn-kick-30fps", "syn-nobody", "lic-punt", "lic-single-kick"]
+    assert [i.fixture_id for i in sample.items] == names
+    assert (
+        inventory(sample).items()
+        >= {
+            "items": 4,
+            "by_status": {"synthetic": 2, "unlabeled": 2},
+            "synthetic": 2,
+            "licensed_or_owned_video": 2,
+            "football_video": 1,
+            "video_shot_groups": 2,
+            "video_labelled_by_people": 0,
+        }.items()
+    )
+    whole = combine([sample])
+    assert whole.schema_version == 3
+    assert whole.items == sorted(sample.items, key=lambda i: i.fixture_id)
+
+    pytest.importorskip("numpy")
+    found = {k: v for k, v in _predictions().items() if k in names}
+    report = evaluate(sample, found)
+    assert report["dataset"] == "arty.evaluation_dataset 2"
+    assert [e["fixture_id"] for e in report["excluded"]] == names[2:]
+    overall = report["synthetic"]["all"]
+    assert overall["note"].startswith("fewer than 20 shot groups")
+    assert overall["angle_labels"] == {
+        "total": 91,
+        "measured": 91,
+        "unknown": 0,
+        "without_frame": 0,
+    }
+    assert overall["angle_error_degrees"]["max"] == 0.009
+    assert overall["phase_boundary_error_ms"]["mae"] == 19.0
+    assert overall["phases_that_should_not_exist"]["denominator"] == 4
+    assert overall["pose_coverage"] == {"numerator": 78, "denominator": 156, "rate": 0.5}
+
+
 def test_the_inventory_names_the_gaps() -> None:
     found = inventory(_committed())
     assert found["by_status"] == {"synthetic": 13, "unlabeled": 5}
@@ -291,6 +416,11 @@ def test_the_checksum_of_a_pose_survives_a_file() -> None:
 # Which label may stand on which item
 
 
+BY_THE_GENERATOR = {"annotation": {"status": "synthetic", "method": "generator_formula"}}
+DRAWN = {"type": "synthetic_generator", "description": "drawn", "url": None, "author": "ARTY"}
+COMPOSED = DRAWN | {"type": "composed_footage", "description": "licensed scenes put together"}
+
+
 @pytest.mark.parametrize(
     ("change", "message"),
     [
@@ -318,7 +448,20 @@ def test_the_checksum_of_a_pose_survives_a_file() -> None:
         ({"annotation": {"method": "generator_formula"}}, "synthetic_mismatch"),
         ({"annotation": {"status": "synthetic"}}, "synthetic_mismatch"),
         ({"media": "pose_document"}, "synthetic_mismatch"),
-        ({"source": {"type": "synthetic_generator"}}, "synthetic_mismatch"),
+        ({"source": {"type": "synthetic_generator"}, "media": "pose_document"}, "_mismatch"),
+        ({"source": {"type": "owner_recording"}} | BY_THE_GENERATOR, "synthetic_mismatch"),
+        (BY_THE_GENERATOR, "synthetic_mismatch"),
+        ({"source": {"type": "composed_footage"}, "media": "pose_document"}, "_mismatch"),
+        (
+            {"source": {"type": "composed_footage"}, "media": "pose_document"} | BY_THE_GENERATOR,
+            "synthetic_mismatch",
+        ),
+        ({"source": {"type": "composed_footage"}, "license": {"url": None}}, "licence"),
+        ({"source": {"type": "composed_footage"}, "made_from": ["clip-a"]}, "made_from"),
+        ({"source": {"type": "composed_footage"}, "made_from": ["g", "h", "g"]}, "made_from"),
+        ({"source": {"type": "composed_footage"}, "made_from": [""]}, "made_from"),
+        ({"made_from": ["another"]}, "made_from"),
+        ({"source": {"type": "synthetic_generator"}, "made_from": ["another"]}, "made_from"),
         ({"annotation": {"coordinate_space": "pixels"}}, "coordinate_space"),
         ({"annotation": {"coordinate_space": None}}, "label_incomplete"),
         ({"annotation": {"time_origin": "container_start"}}, "time_origin"),
@@ -333,6 +476,50 @@ def test_a_claim_it_cannot_back_is_refused(change: dict[str, Any], message: str)
     for key, value in change.items():
         item[key] = {**item[key], **value} if isinstance(value, dict) else value
     _refused(message, item)
+
+
+@pytest.mark.parametrize("source", [DRAWN, COMPOSED], ids=["drawn", "composed"])
+def test_a_made_video_takes_a_label_of_its_generator_or_of_a_person(source: dict[str, Any]) -> None:
+    """The owner's decision on ``synthetic_mismatch`` (28/12/2026): a person may label it too."""
+    for note in (
+        BY_THE_GENERATOR["annotation"],
+        {"status": "human"},
+        {"status": "coach_reviewed"},
+        {"status": "disputed"},
+        {"status": "model_prediction", "method": "model", "reference": None},
+        _item("lic-punt")["annotation"],
+    ):
+        _dataset(_video(source=source, annotation=note))
+
+
+def test_version_2_takes_a_person_s_label_on_a_drawn_video() -> None:
+    """The labelling tool already wrote such files."""
+    _dataset(_video(source=DRAWN), version=2)
+
+
+@pytest.mark.parametrize(
+    ("change", "name"),
+    [
+        ({"source": COMPOSED}, "composed_footage"),
+        ({"source": COMPOSED, "made_from": ["another"]}, "composed_footage"),
+        ({"annotation": _boxes(_mark(100))}, "manual_boxes"),
+        (
+            {
+                "annotation": {
+                    "reference": _reference(
+                        angles=[_angle(100, 90.0)], performer=_performer(_mark(100, "unknown"))
+                    )
+                }
+            },
+            "performer",
+        ),
+    ],
+)
+def test_version_2_holds_nothing_of_version_3(change: dict[str, Any], name: str) -> None:
+    item = _video(**change)
+    _dataset(item)
+    with pytest.raises(ValidationError, match=f"version_mismatch: .*{name}.*version 3"):
+        _dataset(item, version=2)
 
 
 def test_the_synthetic_label_of_another_fixture_never_stands_on_a_video() -> None:
@@ -378,15 +565,61 @@ def test_version_1_is_no_longer_read() -> None:
         Dataset.model_validate({"items": []})
 
 
+def test_only_versions_2_and_3_are_read() -> None:
+    for version in (2, 3):
+        assert _dataset(_video(), version=version).schema_version == version
+    for version in (1, 4, "3", None):
+        with pytest.raises(ValidationError, match="schema_version"):
+            _dataset(_video(), version=version)  # pyright: ignore[reportArgumentType]
+
+
 def test_one_recorded_action_stays_on_one_side_of_the_split() -> None:
     tuning = _video("clip-a", A, shot_group="kick", split="tuning")
     holdout = _video("clip-b", B, shot_group="kick", split="holdout")
     _refused("split_leak", tuning, holdout)
     _dataset(tuning, holdout | {"shot_group": "another"})
     _dataset(tuning, holdout | {"split": "unassigned"})
+    composed = {"source": COMPOSED, "shot_group": "composed"}
+    _refused("split_leak", tuning, holdout | composed | {"made_from": ["kick"]})
+    _dataset(tuning, holdout | composed | {"made_from": ["another"]})
+    # Linked by a third clip, whatever its own side is.
+    link = _video("clip-c", "c" * 64, **composed, made_from=["kick", "another"])
+    other = holdout | {"shot_group": "another"}
+    for items in ((tuning, other, link), (link, other, tuning)):
+        _refused("split_leak", *items)
     same_file = _video("clip-b", A, shot_group="another", split="holdout")
     _refused("shot_group_mismatch", tuning, same_file)
     _refused("unique", tuning, tuning)
+
+
+def test_an_independent_source_is_what_shares_no_recorded_action() -> None:
+    def made(name: str, group: str, *of: str) -> dict[str, Any]:
+        sha = hashlib.sha256(name.encode()).hexdigest()
+        kind = {"source": COMPOSED, "made_from": list(of)} if of else {}
+        return _video(name, sha, shot_group=group, **kind)
+
+    items = [
+        made("cut-1", "kick-a"),
+        made("cut-2", "kick-a"),
+        made("alone", "kick-b"),
+        made("two-people", "mix-1", "kick-c", "kick-a"),
+        made("again", "mix-2", "mix-1"),
+        # Made of one scene that is no item itself.
+        made("small", "mix-3", "kick-z"),
+        made("smaller", "mix-4", "kick-z"),
+    ]
+    expected = {
+        **dict.fromkeys(("cut-1", "cut-2", "two-people", "again"), "kick-a"),
+        "alone": "kick-b",
+        **dict.fromkeys(("small", "smaller"), "kick-z"),
+    }
+    rng = random.Random(16)  # noqa: S311 - a repeatable order, not a secret
+    for _ in range(20):
+        dataset = _dataset(*items)
+        assert independent_sources(dataset.items) == expected
+        assert inventory(dataset)["independent_sources"] == 3
+        rng.shuffle(items)
+    assert independent_sources([]) == {}
 
 
 # What a reference may say
@@ -466,6 +699,181 @@ def test_what_a_person_can_say_is_read() -> None:
         },
     ):
         _dataset(_video(annotation={"reference": _reference(**said)}))
+
+
+# Who the performer is
+
+
+def test_a_performer_label_is_read_as_it_was_written() -> None:
+    marks = [
+        _mark(0, "outside"),
+        _mark(100),
+        _mark(200, box=_box(0.0, 0.0, 1.0, 1.0), occluded=True, truncated=True, overlapped=True),
+        _mark(300, "hidden"),
+        _mark(800, "unknown"),
+    ]
+    dataset = _dataset(_video(annotation=_boxes(*marks)))
+    assert dataset.items[0].annotation.reference == Reference.model_validate(
+        _reference(performer=_performer(*marks))
+    )
+    written = json.loads(dataset.model_dump_json())["items"][0]["annotation"]["reference"]
+    assert written["performer"] == _performer(*marks)
+
+
+def test_a_reference_without_a_performer_says_so() -> None:
+    reference = _dataset(_video()).items[0].annotation.reference
+    assert reference is not None and reference.performer is None
+
+
+@pytest.mark.parametrize(
+    ("marks", "message"),
+    [
+        ([], "performer_marks"),
+        ([_mark(100), _mark(100)], "performer_marks"),
+        ([_mark(200), _mark(100)], "performer_marks"),
+        ([_mark(-1)], "label_outside_clip"),
+        ([_mark(801)], "label_outside_clip"),
+        ([_mark(801, "unknown"), _mark(900, "hidden")], "label_outside_clip"),
+        ([_mark(100, "gone")], "state"),
+        ([_mark(100) | {"time_ms": 100.0}], "time_ms"),
+        *(
+            ([_mark(100, box=_box(*corners))], message)
+            for corners, message in (
+                ((-0.01, 0.25, 0.5, 0.75), "performer_box:"),
+                ((0.25, -0.01, 0.5, 0.75), "performer_box:"),
+                ((0.25, 0.25, 1.01, 0.75), "performer_box:"),
+                ((0.25, 0.25, 0.5, 1.01), "performer_box:"),
+                ((0.5, 0.25, 0.25, 0.75), "performer_box:"),
+                ((0.25, 0.75, 0.5, 0.25), "performer_box:"),
+                ((0.25, 0.25, 0.25, 0.75), "performer_box:"),
+                ((float("nan"), 0.25, 0.5, 0.75), "finite"),
+                ((0.25, 0.25, float("inf"), 0.75), "finite"),
+                # 1280 x 720: one pixel is 0.00078125 wide and 0.001388... high.
+                ((0.25, 0.25, 0.2507, 0.75), "performer_box_too_small"),
+                ((0.25, 0.25, 0.5, 0.2513), "performer_box_too_small"),
+            )
+        ),
+        ([_mark(100, uncertainty_px=-1.0)], "performer_uncertainty"),
+        ([_mark(100, uncertainty_px=0.49)], "performer_uncertainty"),
+        ([_mark(100, uncertainty_px=0.0)], "performer_uncertainty"),
+        ([_mark(100, uncertainty_px=float("nan"))], "finite"),
+        *(
+            ([_mark(100, **{name: None})], "performer_state")
+            for name in ("box", "uncertainty_px", "occluded", "truncated", "overlapped")
+        ),
+        *(
+            ([_mark(100), _mark(200, state, **{name: value})], "performer_state")
+            for state in ("hidden", "outside", "unknown")
+            for name, value in (
+                ("box", _box(0.25, 0.25, 0.5, 0.75)),
+                ("uncertainty_px", 2.0),
+                ("occluded", True),
+                ("truncated", False),
+                ("overlapped", False),
+            )
+        ),
+        ([_mark(100, occluded=1)], "occluded"),
+        ([_mark(100, overlapped="no")], "overlapped"),
+        # The nearest edge is 3 px away (left: 3 / 1280), and the edges are good to 2 px.
+        ([_mark(100, box=_box(3 / 1280, 0.25, 0.5, 0.75), truncated=True)], "performer_truncated"),
+        ([_mark(100, box=_box(0.25, 3 / 720, 0.5, 0.75), truncated=True)], "performer_truncated"),
+        ([_mark(100, box=_box(0.25, 0.25, 1277 / 1280, 0.75), truncated=True)], "_truncated"),
+        ([_mark(100, box=_box(0.25, 0.25, 0.5, 717 / 720), truncated=True)], "_truncated"),
+    ],
+)
+def test_a_performer_label_that_cannot_be_is_refused(
+    marks: list[dict[str, Any]], message: str
+) -> None:
+    _refused(message, _video(annotation=_boxes(*marks)))
+
+
+def test_only_a_generator_may_be_certain() -> None:
+    def drawn(error: float) -> dict[str, Any]:
+        said = _reference(performer=_performer(_mark(100, uncertainty_px=error)))
+        return _video(source=DRAWN, annotation=BY_THE_GENERATOR["annotation"] | {"reference": said})
+
+    _dataset(drawn(0.0))
+    _refused("performer_uncertainty", drawn(-0.1))
+
+
+def test_the_limits_of_a_performer_label_are_allowed() -> None:
+    for more in (
+        {"box": _box(0.25, 0.25, 0.25 + 1 / 1280, 0.25 + 1 / 720)},  # one pixel
+        {"uncertainty_px": 0.5},
+        # 2 px from an edge that may be 2 px off; a box at the edge may still hold the whole person
+        {"box": _box(2 / 1280, 0.25, 0.5, 0.75), "truncated": True},
+        {"box": _box(0.25, 2 / 720, 0.5, 0.75), "truncated": True},
+        {"box": _box(0.25, 0.25, 1278 / 1280, 0.75), "truncated": True},
+        {"box": _box(0.25, 0.25, 0.5, 718 / 720), "truncated": True},
+        {"box": _box(0, 0, 1, 1)},
+    ):
+        _dataset(_video(annotation=_boxes(_mark(0, **more), _mark(800, **more))))
+
+
+@pytest.mark.parametrize("part", ["box", "uncertainty_px", "occluded", "truncated", "overlapped"])
+def test_a_mark_that_leaves_a_question_out_is_refused(part: str) -> None:
+    mark = _mark(100)
+    del mark[part]
+    _refused(part, _video(annotation=_boxes(mark)))
+
+
+def test_marks_that_say_nothing_are_not_a_label() -> None:
+    unknown = [_mark(100, "unknown"), _mark(200, "unknown")]
+    _refused("needs a reference", _video(annotation=_boxes(*unknown)))
+    _refused("needs a reference", _video(annotation=_boxes(*unknown, status="disputed")))
+    _dataset(_video(annotation=_boxes(*unknown, _mark(300, "hidden"))))
+    # Beside another answer they are kept: somebody looked at those frames and could not tell.
+    said = _reference(angles=[_angle(100, 90.0)], performer=_performer(*unknown))
+    _dataset(_video(annotation={"reference": said}))
+
+
+def test_boxes_alone_carry_nothing_else() -> None:
+    marks = {"performer": _performer(_mark(100))}
+    _dataset(_video(annotation=_boxes(_mark(100))))
+    for more in (
+        {"angles": [_angle(100, 90.0)]},
+        {"phases": _phases("complete", None)},
+        {"contact_ms": 100, "contact_uncertainty_ms": 5},
+        {"kicking_side": "left"},
+    ):
+        reference = _reference(**marks, **more)
+        _refused("label_inconsistent", _video(annotation=_boxes() | {"reference": reference}))
+        _dataset(_video(annotation={"reference": reference}))  # with marked points it may
+
+
+def _any_performer(rng: random.Random) -> list[dict[str, Any]]:
+    """Valid marks of a clip of 1280 x 720 and 800 ms."""
+
+    def side(size: int) -> tuple[float, float]:
+        low = rng.choice([0.0, rng.uniform(0, 1 - 2 / size)])
+        return low, rng.choice([1.0, rng.uniform(low + 1.5 / size, 1)])
+
+    def mark(time: int) -> dict[str, Any]:
+        state = rng.choice(["visible", "visible", "hidden", "outside", "unknown"])
+        if state != "visible":
+            return _mark(time, state)
+        (left, right), (top, bottom) = side(1280), side(720)
+        return _mark(
+            time,
+            box=_box(left, top, right, bottom),
+            uncertainty_px=rng.choice([0.5, rng.uniform(0.5, 40)]),
+            occluded=rng.random() < 0.5,
+            truncated=0.0 in (left, top) or 1.0 in (right, bottom),
+            overlapped=rng.random() < 0.5,
+        )
+
+    times = sorted(rng.sample(range(801), rng.randint(1, 12)))
+    return [_mark(times[0], "outside"), *(mark(t) for t in times[1:])]
+
+
+@pytest.mark.parametrize("seed", range(100))
+def test_any_valid_performer_label_survives_a_file(seed: int) -> None:
+    marks = _any_performer(random.Random(seed))  # noqa: S311 - a repeatable case, not a secret
+    dataset = _dataset(_video(annotation=_boxes(*marks)))
+    text = dataset.model_dump_json()
+    assert json.loads(text)["items"][0]["annotation"]["reference"]["performer"]["marks"] == marks
+    again = Dataset.model_validate_json(text)
+    assert again == dataset and again.model_dump_json() == text
 
 
 @pytest.mark.parametrize(
@@ -885,6 +1293,121 @@ def test_every_legal_kind_together_stays_apart() -> None:
     assert evaluate(items, dict(reversed(found.items()))) == report
 
 
+def test_each_label_is_scored_in_the_part_its_footage_and_its_maker_allow() -> None:
+    """One angle label of 90 degrees per clip; the answer is off by another number of degrees each,
+    so that a clip in the wrong part shows."""
+    generated = BY_THE_GENERATOR["annotation"]
+    coach = {"status": "coach_reviewed"}
+    owner = _video()["source"] | {"type": "owner_recording"}
+    clips: dict[str, tuple[str, dict[str, Any]]] = {
+        "drawn-generated": ("synthetic", {"source": DRAWN, "annotation": generated}),
+        "composed-generated": ("composed", {"source": COMPOSED, "annotation": generated}),
+        "drawn-human": ("practice", {"source": DRAWN}),
+        "drawn-coach": ("practice", {"source": DRAWN, "annotation": coach}),
+        "composed-human": ("practice", {"source": COMPOSED}),
+        "composed-coach": ("practice", {"source": COMPOSED, "annotation": coach}),
+        "licensed-human": ("human", {}),
+        "own-human": ("human", {"source": owner}),
+        "licensed-coach": ("coach", {"annotation": coach}),
+        "own-coach": ("coach", {"source": owner, "annotation": coach}),
+    }
+    items: list[dict[str, Any]] = []
+    found: dict[str, Prediction] = {}
+    errors: dict[str, list[float]] = {}
+    for degrees, (name, (part, changes)) in enumerate(clips.items(), start=1):
+        sha = hashlib.sha256(name.encode()).hexdigest()
+        items.append(_video(name, sha, **changes))
+        found[name] = Prediction(sha, _clip(series=_knee(None, 90 + degrees)))
+        errors.setdefault(part, []).append(degrees)
+    dataset = _dataset(*items)
+    report = evaluate(dataset, found)
+    assert report["excluded"] == []
+    for part, off in errors.items():
+        overall = report[part]["all"]
+        assert overall["items"] == overall["independent_sources"] == len(off), part
+        assert overall["angle_error_degrees"]["mae"] == sum(off) / len(off), part
+    assert {k for k, v in report.items() if isinstance(v, dict)} == set(errors)
+    assert [part_of(item) for item in dataset.items] == [part for part, _ in clips.values()]
+
+
+def test_labels_that_are_not_scored_have_no_part() -> None:
+    guessed = {"status": "model_prediction", "method": "model", "reference": None}
+    for source in (DRAWN, COMPOSED, _video()["source"]):
+        for note in ({"status": "disputed"}, guessed, _item("lic-punt")["annotation"]):
+            assert part_of(_dataset(_video(source=source, annotation=note)).items[0]) is None
+
+
+def test_the_reminder_counts_independent_sources_and_not_shot_groups() -> None:
+    """20 shot groups, but the last two share the scene ``kick-0``: 19 sources."""
+
+    def noted(linked: bool) -> dict[str, Any]:
+        items: list[dict[str, Any]] = []
+        for n in range(20):
+            sha = f"{n:064x}"
+            made = {"source": COMPOSED, "made_from": ["scene" if linked else f"scene-{n}"]}
+            more = made if n >= 18 else {"source": COMPOSED, "made_from": [f"other-{n}"]}
+            items.append(_video(f"clip-{n}", sha, **more))
+        found = {
+            i["fixture_id"]: Prediction(i["sha256"], _clip(series=_knee(None, 90))) for i in items
+        }
+        return evaluate(_dataset(*items), found)["practice"]["all"]
+
+    linked, apart = noted(True), noted(False)
+    assert (linked["shot_groups"], linked["independent_sources"]) == (20, 19)
+    assert "fewer than 20 independent sources" in linked["note"]
+    assert (apart["shot_groups"], apart["independent_sources"]) == (20, 20)
+    assert apart["note"] is None
+
+
+def test_the_inventory_never_takes_a_made_clip_for_real_video() -> None:
+    marks = _boxes(_mark(100))
+    light = {"conditions": ["low_light"], "camera_view": "side", "sport": "football"}
+    made = [
+        _video("drawn", "1" * 64, source=DRAWN, annotation=marks, **light),
+        _video("drawn-coach", "2" * 64, source=DRAWN, **light)
+        | {
+            "annotation": _video("drawn-coach", "2" * 64)["annotation"]
+            | {"status": "coach_reviewed"}
+        },
+        _video(
+            "composed", "3" * 64, source=COMPOSED, made_from=["real"], annotation=marks, **light
+        ),
+        _item("syn-standing"),
+    ]
+    found = inventory(_dataset(*made))
+    for name in (
+        "licensed_or_owned_video",
+        "football_video",
+        "video_shot_groups",
+        "video_labelled_by_people",
+        "video_shot_groups_labelled_by_people",
+        "video_coach_reviewed",
+    ):
+        assert found[name] == 0, name
+    assert {"low_light", "good_light"} <= set(found["conditions_without_labelled_video"])
+    assert "low_light" not in found["conditions_without_any_labelled_item"]
+    assert "side" in found["views_without_labelled_video"]
+    assert found["synthetic"] == 3
+    assert found["by_footage"] == {"drawn": 3, "composed": 1, "real": 0}
+    assert found["independent_sources"] == 4
+
+    silent = _reference(angles=[_angle(100, 90.0)], performer=_performer(_mark(100, "unknown")))
+    real = [
+        _video("real", "4" * 64, annotation=marks, **light),
+        _video("real-silent", "5" * 64, annotation={"reference": silent}),
+        _video("real-disputed", "6" * 64, annotation=marks | {"status": "disputed"}),
+    ]
+    found = inventory(_dataset(*made, *real))
+    assert found["by_footage"] == {"drawn": 3, "composed": 1, "real": 3}
+    assert found["independent_sources"] == 6  # the composed clip shows the action of "real"
+    assert (found["licensed_or_owned_video"], found["video_labelled_by_people"]) == (3, 2)
+    assert found["football_video"] == 1 and found["video_coach_reviewed"] == 0
+    assert "low_light" not in found["conditions_without_labelled_video"]
+    assert "side" not in found["views_without_labelled_video"]
+    # Not the one that cannot tell, nor the disputed one. The committed drawing has marks too.
+    assert found["items_with_performer_marks"] == {"drawn": 2, "composed": 1, "real": 1}
+
+
 def test_the_numbers_are_split_by_rate_and_by_orientation() -> None:
     clips = {
         "a": (A, {"fps": 29.851}, 91),
@@ -924,7 +1447,8 @@ def test_items_of_several_files_become_one_dataset(
     parts: list[str] = []
     for name, sha in (("clip-b", B), ("clip-a", A)):
         path = tmp_path / f"{name}.dataset.json"
-        path.write_text(_dataset(_video(name, sha)).model_dump_json(), encoding="utf-8")
+        dataset = _dataset(_video(name, sha), version=2 if name == "clip-b" else 3)
+        path.write_text(dataset.model_dump_json(), encoding="utf-8")
         parts.append(str(path))
     out = tmp_path / "pilot.json"
     assert main(["combine", *parts, "--out", str(out)]) == 0
@@ -932,6 +1456,7 @@ def test_items_of_several_files_become_one_dataset(
     assert [i["fixture_id"] for i in made["items"]] == ["clip-a", "clip-b"]
     assert json.loads(capsys.readouterr().out)["video_labelled_by_people"] == 2
     assert Dataset.model_validate(made) == _dataset(_video("clip-a", A), _video("clip-b", B))
+    assert made["schema_version"] == 3
     assert main(["check", str(out)]) == 0
 
     before = out.read_bytes()
