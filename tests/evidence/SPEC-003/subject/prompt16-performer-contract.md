@@ -120,3 +120,11 @@ Thiếu nhãn người thực hiện: cả khối là `NOT EVALUATED` với lý 
 - `uncertainty_px` không lớn hơn cạnh dài của hình.
 - Clip ghép không khai `made_from` vẫn được nhận (có thể chỉ gồm một cảnh), nhưng `check` liệt kê để người xem lại, vì có thể thiếu một nguồn.
 - Bộ dữ liệu không có danh sách khung hình, nên việc mốc nằm đúng khung có thật do công cụ gán nhãn kiểm khi lưu, và `evaluate` đếm riêng nhãn không có khung tương ứng.
+
+Sau khi cài chỉ số (gói B). Làm rõ câu chữ, không đổi định nghĩa theo kết quả:
+
+- Nhãn `hidden` hoặc `outside` là một lần mất người, kể cả khi không có khung hình của engine ở thời điểm đó.
+- Clip "có khung sai" tính cả `wrong_while_absent`.
+- Chỉ số theo nguồn độc lập tên là `sources_any_wrong`.
+- Lần mất mà sau đó không còn nhãn đã chấm được đếm riêng, không nằm trong mẫu số của `reacquisition`. Thời gian bám lại là mức **tối đa**.
+- Giới hạn của phép chấm và lý do nằm trong `backend/app/tools/performer.py`; tình huống vẽ và đáp án viết trước ở [`prompt16-match-criteria.json`](prompt16-match-criteria.json), số đo ở [`prompt16-match.json`](prompt16-match.json).

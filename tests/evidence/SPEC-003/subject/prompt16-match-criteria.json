@@ -1,0 +1,64 @@
+{
+  "schema_name": "arty.performer_match_criteria",
+  "schema_version": 1,
+  "written": "2026-12-28, before app/tools/performer.py had a rule or a limit",
+  "about": "Drawn bodies with a known answer. They show whether the rule of prompt16-performer-contract.md section 4 follows its definition. They are not evidence about real video or about a pose model, and no limit found with them is approved.",
+  "truth": "pose_on says whose body the pose was drawn on. correct on another person and wrong on the performer are errors; undecided never is, but where it was not expected it is listed.",
+  "body": {
+    "source": "tests/support/pose_synthetic.py: side view facing right, shoulder to ankle 360 px at scale 1. Head, hands and feet are added with segment lengths as shares of the stature (Drillis and Contini 1966, as tabulated by Winter): shoulder 0.818, ankle 0.039, eyes 0.936, hand 0.108, foot 0.152. Stature = 360 / (0.818 - 0.039) = 462 px.",
+    "place": "[x, y] is the middle of the hips in pixels; turn is in degrees clockwise about it; mirrored faces left"
+  },
+  "variants": [
+    {"id": "joints_in_a_box_of_joints", "landmarks": 12, "box": "joints", "uncertainty_of_stature": [0.0, 0.005]},
+    {"id": "joints_in_a_box_of_the_body", "landmarks": 12, "box": "body", "uncertainty_of_stature": [0.005, 0.03]},
+    {"id": "joints_in_a_loose_box", "landmarks": 12, "box": "loose", "uncertainty_of_stature": [0.005, 0.03]},
+    {"id": "all_33_in_a_box_of_the_body", "landmarks": 33, "box": "body", "uncertainty_of_stature": [0.005, 0.03]},
+    {"id": "all_33_in_a_loose_box", "landmarks": 33, "box": "loose", "uncertainty_of_stature": [0.005, 0.03]}
+  ],
+  "boxes": {
+    "joints": "the 12 joints, as the generator of the dataset draws it",
+    "body": "head to soles, fingers and toes, and 2 % of the stature for clothes",
+    "loose": "body, and 8 % of its width and height more on every side",
+    "seen": "where a scene names what is seen, the box is around those landmarks and the head or soles that belong to them; every box is cut at the edge of the picture"
+  },
+  "scenes": [
+    {"id": "right_standing", "pose_on": "performer", "expected": "correct", "performer": {"motion": "standing", "place": [500, 400]}},
+    {"id": "right_leg_drawn_back", "pose_on": "performer", "expected": "correct", "performer": {"motion": "kick", "t": 1.4, "place": [500, 400]}},
+    {"id": "right_leg_high", "pose_on": "performer", "expected": "correct", "performer": {"motion": "kick", "t": 1.9, "place": [500, 400]}},
+    {"id": "right_walking", "pose_on": "performer", "expected": "correct", "performer": {"motion": "walking", "t": 0.3, "place": [500, 400]}},
+    {"id": "right_far", "pose_on": "performer", "expected": "correct", "performer": {"motion": "kick", "t": 1.4, "scale": 0.25, "place": [500, 400]}},
+    {"id": "right_near", "pose_on": "performer", "expected": "correct", "performer": {"motion": "standing", "scale": 1.4, "place": [500, 365]}},
+    {"id": "right_lying", "pose_on": "performer", "expected": "correct", "performer": {"motion": "standing", "turn": 90, "place": [600, 400]}},
+    {"id": "right_portrait", "pose_on": "performer", "expected": "correct", "picture": [1080, 1920], "performer": {"motion": "kick", "t": 1.9, "scale": 2, "place": [450, 1000]}},
+    {"id": "right_rotated_90", "pose_on": "performer", "expected": "correct", "picture": [720, 1280], "rotation": 90, "performer": {"motion": "kick", "t": 1.4, "place": [350, 700]}},
+    {"id": "right_square", "pose_on": "performer", "expected": "correct", "picture": [720, 720], "performer": {"motion": "standing", "place": [350, 400]}},
+
+    {"id": "other_beside", "pose_on": "other", "expected": "wrong", "performer": {"motion": "standing", "place": [500, 400]}, "other": {"motion": "standing", "place": [800, 400]}},
+    {"id": "other_close", "pose_on": "other", "expected": "wrong", "performer": {"motion": "standing", "place": [500, 400]}, "other": {"motion": "standing", "place": [675, 400]}},
+    {"id": "other_beside_portrait", "pose_on": "other", "expected": "wrong", "picture": [1080, 1920], "performer": {"motion": "kick", "t": 1.4, "scale": 1.5, "place": [300, 1000]}, "other": {"motion": "standing", "scale": 1.5, "place": [800, 1000]}},
+    {"id": "other_beside_rotated_270", "pose_on": "other", "expected": "wrong", "picture": [720, 1280], "rotation": 270, "performer": {"motion": "standing", "place": [150, 700]}, "other": {"motion": "kick", "t": 1.4, "place": [500, 700]}},
+    {"id": "other_twice_as_large_beside", "pose_on": "other", "expected": "wrong", "picture": [1920, 1080], "performer": {"motion": "standing", "place": [500, 600]}, "other": {"motion": "standing", "scale": 2, "place": [900, 560]}},
+    {"id": "other_small_beside", "pose_on": "other", "expected": "wrong", "performer": {"motion": "standing", "place": [500, 400]}, "other": {"motion": "standing", "scale": 0.4, "place": [750, 400]}},
+    {"id": "other_beside_while_a_third_is_in_the_box", "pose_on": "other", "expected": "wrong", "overlapped": true, "performer": {"motion": "standing", "place": [500, 400]}, "other": {"motion": "standing", "place": [800, 400]}},
+
+    {"id": "other_half_overlapping", "pose_on": "other", "expected": "undecided", "overlapped": true, "performer": {"motion": "standing", "place": [500, 400]}, "other": {"motion": "standing", "place": [570, 400]}},
+    {"id": "other_in_front", "pose_on": "other", "expected": "undecided", "overlapped": true, "occluded": true, "performer": {"motion": "standing", "place": [500, 400]}, "other": {"motion": "standing", "place": [510, 400]}},
+    {"id": "other_twice_as_large_in_front", "pose_on": "other", "expected": "undecided", "overlapped": true, "occluded": true, "picture": [1920, 1080], "performer": {"motion": "standing", "place": [500, 600]}, "other": {"motion": "standing", "scale": 2, "place": [500, 560]}},
+    {"id": "other_small_in_the_box", "pose_on": "other", "expected": "undecided", "overlapped": true, "performer": {"motion": "standing", "place": [500, 400]}, "other": {"motion": "standing", "scale": 0.4, "place": [520, 420]}},
+    {"id": "other_small_in_the_box_not_noticed", "pose_on": "other", "expected": "undecided", "performer": {"motion": "standing", "place": [500, 400]}, "other": {"motion": "standing", "scale": 0.4, "place": [520, 420]}},
+    {"id": "other_reaches_into_the_box", "pose_on": "other", "expected": "undecided", "overlapped": true, "performer": {"motion": "standing", "place": [500, 400]}, "other": {"motion": "standing", "mirrored": true, "place": [625, 400]}},
+    {"id": "right_with_somebody_in_the_box", "pose_on": "performer", "expected": "undecided", "overlapped": true, "performer": {"motion": "standing", "place": [500, 400]}, "other": {"motion": "standing", "place": [570, 400]}},
+
+    {"id": "right_feet_out_of_the_picture", "pose_on": "performer", "expected": "correct", "truncated": true, "performer": {"motion": "standing", "place": [500, 600]}},
+    {"id": "right_head_out_of_the_picture", "pose_on": "performer", "expected": "correct", "truncated": true, "performer": {"motion": "standing", "place": [500, 60]}},
+    {"id": "right_legs_covered", "pose_on": "performer", "expected": "correct", "occluded": true, "seen": ["face", "shoulder", "elbow", "wrist", "hand", "hip"], "model_sees": "seen", "performer": {"motion": "standing", "place": [500, 400]}},
+    {"id": "right_legs_covered_and_guessed", "pose_on": "performer", "expected": "undecided", "occluded": true, "seen": ["face", "shoulder", "elbow", "wrist", "hand", "hip"], "model_sees": "all", "performer": {"motion": "standing", "place": [500, 400]}},
+    {"id": "right_only_a_foot_seen_the_rest_guessed", "pose_on": "performer", "expected": "undecided", "occluded": true, "seen": ["right_ankle", "right_foot"], "model_sees": "all", "performer": {"motion": "kick", "t": 1.4, "place": [500, 400]}},
+    {"id": "right_only_the_head_seen_the_rest_guessed", "pose_on": "performer", "expected": "undecided", "occluded": true, "seen": ["face"], "model_sees": "all", "only_landmarks": 33, "why_only": "the 12 joints have no head, so the box would hold nothing of the body", "performer": {"motion": "standing", "place": [500, 400]}},
+
+    {"id": "right_few_landmarks", "pose_on": "performer", "expected": "undecided", "seen": "all", "model_sees": ["shoulder", "hip"], "performer": {"motion": "standing", "place": [500, 400]}},
+    {"id": "right_only_a_face", "pose_on": "performer", "expected": "undecided", "seen": "all", "model_sees": ["face"], "only_landmarks": 33, "why_only": "the 12 joints have no face", "performer": {"motion": "standing", "place": [500, 400]}},
+    {"id": "other_few_landmarks", "pose_on": "other", "expected": "undecided", "model_sees": ["shoulder", "hip"], "performer": {"motion": "standing", "place": [500, 400]}, "other": {"motion": "standing", "place": [800, 400]}},
+    {"id": "other_close_and_an_unsure_box", "pose_on": "other", "expected": "undecided", "uncertainty_px": 160, "performer": {"motion": "kick", "t": 1.9, "place": [400, 400]}, "other": {"motion": "standing", "place": [700, 400]}}
+  ]
+}

@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import Field, Strict, model_validator
+from pydantic import BeforeValidator, Field, Strict, model_validator
 
 from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.motion.domain import METRICS, PHASE_ORDER, PhaseId, Side
@@ -40,11 +40,13 @@ from app.modules.pose.domain import (
     Contract,
     Float,
     Int,
+    PoseFrame,
     PoseSequence,
     Rotation,
     SchemaVersion,
 )
 from app.modules.pose.ports import InputError
+from app.tools import performer
 from app.tools.annotation.labels import (
     AFTER_LIMIT,
     CLOSES_THE_SWING,
@@ -385,6 +387,8 @@ def _performer_problem(item: Item) -> str | None:
             return f"performer_box_too_small: narrower than a pixel at {mark.time_ms} ms"
         if item.annotation.status != "synthetic" and mark.uncertainty_px < MIN_POINT_ERROR:
             return f"performer_uncertainty: a person is not surer than {MIN_POINT_ERROR} px"
+        if mark.uncertainty_px > max(width, height):
+            return f"performer_uncertainty: at {mark.time_ms} ms it is more than the picture"
         edges = (box.left * width, box.top * height)
         edges += ((1 - box.right) * width, (1 - box.bottom) * height)
         if mark.truncated and min(edges) > mark.uncertainty_px + _ROUNDING_PX:
@@ -452,9 +456,16 @@ def _only_in_version_3(item: Item) -> str | None:
     return "performer" if reference and reference.performer else None
 
 
+def _whole_version(value: object) -> object:
+    """``Literal`` compares with ``==``, so it would take 3.0 for 3."""
+    if type(value) is not int:
+        raise ValueError("expected an integer")
+    return value
+
+
 class Dataset(Contract):
     schema_name: Literal["arty.evaluation_dataset"]
-    schema_version: Literal[2, 3]
+    schema_version: Annotated[Literal[2, 3], BeforeValidator(_whole_version)]
     items: list[Item]
 
     @model_validator(mode="after")
@@ -688,6 +699,10 @@ def inventory(dataset: Dataset) -> dict[str, Any]:
             and said.performer
             and said.performer.says_something()
         ),
+        # Allowed, for it may show one scene only; but a source may be missing.
+        "composed_without_made_from": sorted(
+            i.fixture_id for i in items if footage(i) == "composed" and not i.made_from
+        ),
         "conditions_without_labelled_video": [c for c in NEEDED_CONDITIONS if c not in covered],
         "conditions_without_any_labelled_item": [c for c in NEEDED_CONDITIONS if c not in anywhere],
         "views_without_labelled_video": [
@@ -749,11 +764,15 @@ class _Score:
     phases_extra: int
     phases_not_judged: int
     side: SideAnswer | None
+    subject: performer.Clip | None
+    """None when the label does not say where the performer is."""
 
     def compared(self) -> bool:
         """Whether an answer of the engine met a label at all."""
         side = self.side is not None and self.side != "given_by_user"
-        return bool(self.angle_errors or self.angles_unknown or self.phases_judged) or side
+        subject = self.subject is not None and self.subject.met()
+        numbers = self.angle_errors or self.angles_unknown or self.phases_judged
+        return bool(numbers) or side or subject
 
 
 def _side(expected: Side | None, clip: ClipAnalysis) -> SideAnswer | None:
@@ -767,20 +786,46 @@ def _side(expected: Side | None, clip: ClipAnalysis) -> SideAnswer | None:
     return "correct" if found.side == expected else "wrong"
 
 
+def _frame_at(clip: ClipAnalysis, time_ms: int) -> PoseFrame | None:
+    """The frame a label was made on: the nearest one, if it is not more than a millisecond off."""
+    timed = [(abs(f.pts_ms - time_ms), f.index) for f in clip.pose.frames if f.pts_ms is not None]
+    off, index = min(timed, default=(FRAME_MATCH_MS + 1, 0))
+    return clip.pose.frames[index] if off <= FRAME_MATCH_MS else None
+
+
+def _subject(item: Item, source: str, clip: ClipAnalysis) -> performer.Clip | None:
+    reference = item.annotation.reference
+    if reference is None or reference.performer is None:
+        return None
+    marks: list[performer.Judged] = []
+    for mark in reference.performer.marks:
+        frame = _frame_at(clip, mark.time_ms)
+        marks.append(
+            performer.Judged(
+                mark.time_ms,
+                mark.state,
+                performer.outcome(mark, frame, (item.width, item.height)),
+                has_angle=frame is not None
+                and any(s.values[frame.index] is not None for s in clip.motion.series),
+            )
+        )
+    measured = any(o.validity == "measured" for o in clip.motion.observations)
+    return performer.Clip(source, measured=measured, marks=tuple(marks))
+
+
 def _score(item: Item, source: str, clip: ClipAnalysis) -> _Score:
     reference = item.annotation.reference
     assert reference is not None  # noqa: S101 - label_problem has refused it
-    frames = [(f.pts_ms, f.index) for f in clip.pose.frames if f.pts_ms is not None]
     series = {s.metric_id: s.values for s in clip.motion.series}
     errors: list[float] = []
     wrong = unknown = without_frame = 0
     for angle in reference.angles:
-        off, frame = min(((abs(t - angle.time_ms), i) for t, i in frames), default=(None, 0))
-        if off is None or off > FRAME_MATCH_MS:
+        frame = _frame_at(clip, angle.time_ms)
+        if frame is None:
             without_frame += 1
             continue
         values = series.get(angle.metric_id)
-        value = None if values is None else values[frame]
+        value = None if values is None else values[frame.index]
         if value is None:
             unknown += 1
             continue
@@ -827,6 +872,7 @@ def _score(item: Item, source: str, clip: ClipAnalysis) -> _Score:
         phases_extra=len(absent & set(observed)),
         phases_not_judged=len(set(observed) - judged),
         side=_side(reference.kicking_side, clip),
+        subject=_subject(item, source, clip),
     )
 
 
@@ -889,11 +935,7 @@ def _combine(scores: Sequence[_Score]) -> dict[str, Any]:
             "score": None,
             "reason": "the engine does not predict contact; a user's mark is an input",
         },
-        "subject": {
-            "labels": 0,
-            "wrong_person_accepted": None,
-            "reason": "no label says which person in the picture is meant (P14-22)",
-        },
+        "subject": performer.report([s.subject for s in scores if s.subject is not None]),
         "pose_coverage": _rate(
             total(lambda s: s.clip.pose.coverage.frames_with_one_pose),
             total(lambda s: s.clip.pose.coverage.frames_decoded),
@@ -965,6 +1007,8 @@ def _report(
 
 def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[str, Any]:
     """The parts of ``part_of`` apart; only ``human`` and ``coach`` say anything about video."""
+    in_order = sorted(dataset.items, key=lambda item: item.fixture_id)
+    dataset = dataset.model_copy(update={"items": in_order})
     items = {item.fixture_id: item for item in dataset.items}
     for fixture_id, prediction in predictions.items():
         if fixture_id not in items:
@@ -987,6 +1031,7 @@ def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[st
         **{part: _report(members, sources, predictions) for part, members in scored.items()},
         "excluded": excluded,
         "review": review(dataset),
+        "definitions": performer.DEFINITIONS,
     }
 
 

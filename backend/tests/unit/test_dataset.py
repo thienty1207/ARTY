@@ -10,7 +10,7 @@ import json
 import math
 import os
 import random
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -163,8 +163,13 @@ def _clip(
     foot: str | None = None,
     contact: int | None = None,
     source: str = "python_reference",
+    people: Mapping[int, int] | None = None,
+    withheld: Sequence[int] = (),
 ) -> ClipAnalysis:
     """A result written by hand: only the numbers that are given are known.
+
+    ``people`` says by time where nobody or more than one person was found. At the times of
+    ``withheld`` the hips are missing, and without them the other joints give no angle.
 
     A phase starts and ends at a time of ``times``, and so does a mark. The pose shows the knee
     angles and the lean of ``series``, and a straight kicking leg on the other frames of a phase.
@@ -173,8 +178,14 @@ def _clip(
     known = foot or side or ("right" if spans else None)
     given = {k: list((series or {}).get(k, [None] * len(times))) for k in METRICS}
     assert set(series or {}) <= {"left_knee_angle", "right_knee_angle", "trunk_lean_image_plane"}
-    document = clip(kick, pts_ms=times).model_dump(mode="json") | {"source": source}
+    found = {times.index(time): count for time, count in (people or {}).items()}
+    drawn = clip(kick, pts_ms=times, people=lambda i: found.get(i, 1))
+    document = drawn.model_dump(mode="json") | {"source": source}
     for i, (time, frame) in enumerate(zip(times, document["frames"], strict=True)):
+        if i in found:
+            for values in given.values():
+                values[i] = None
+            continue
         if any(start <= time <= end for start, end in spans.values()):
             kicking = given[f"{known}_knee_angle"]
             kicking[i] = 180.0 if kicking[i] is None else kicking[i]
@@ -184,6 +195,11 @@ def _clip(
         frame.update(landmarks=_body(knees, lean), unusable={})
         for s in knees if lean is not None else ():  # the thigh points straight down
             given[f"{s}_hip_angle"][i] = 180.0 - abs(lean or 0.0)
+        if time in withheld:
+            for hip in ("left_hip", "right_hip"):
+                frame["landmarks"][INDEX[hip]] = [None] * 5
+            for values in given.values():
+                values[i] = None
     pose = PoseSequence.model_validate(document)
 
     def phase(phase_id: str) -> dict[str, Any]:
@@ -398,6 +414,10 @@ def test_the_engine_matches_the_independent_synthetic_angles() -> None:
     synthetic = report["synthetic"]
     assert synthetic["status"] == "EVALUATED" and not synthetic["without_prediction"]
     overall = synthetic["all"]
+    # One person was drawn, so nobody else can have been followed.
+    # 12 clips have five marks each; one clip has a sixth, where a second person was drawn.
+    outcomes = overall["subject"]["outcomes"]
+    assert {k: v for k, v in outcomes.items() if v} == {"correct": 60, "several": 1}
     assert (overall["items"], overall["shot_groups"]) == (13, 4)
     assert "fewer than 20 shot groups" in overall["note"]
     assert overall["angle_error_degrees"]["max"] <= 0.1
@@ -568,7 +588,7 @@ def test_version_1_is_no_longer_read() -> None:
 def test_only_versions_2_and_3_are_read() -> None:
     for version in (2, 3):
         assert _dataset(_video(), version=version).schema_version == version
-    for version in (1, 4, "3", None):
+    for version in (1, 4, "3", None, 2.0, 3.0, True):
         with pytest.raises(ValidationError, match="schema_version"):
             _dataset(_video(), version=version)  # pyright: ignore[reportArgumentType]
 
@@ -757,6 +777,7 @@ def test_a_reference_without_a_performer_says_so() -> None:
         ([_mark(100, uncertainty_px=0.49)], "performer_uncertainty"),
         ([_mark(100, uncertainty_px=0.0)], "performer_uncertainty"),
         ([_mark(100, uncertainty_px=float("nan"))], "finite"),
+        ([_mark(100, uncertainty_px=1280.5)], "performer_uncertainty"),
         *(
             ([_mark(100, **{name: None})], "performer_state")
             for name in ("box", "uncertainty_px", "occluded", "truncated", "overlapped")
@@ -794,12 +815,14 @@ def test_only_a_generator_may_be_certain() -> None:
 
     _dataset(drawn(0.0))
     _refused("performer_uncertainty", drawn(-0.1))
+    _refused("performer_uncertainty", drawn(1280.5))
 
 
 def test_the_limits_of_a_performer_label_are_allowed() -> None:
     for more in (
         {"box": _box(0.25, 0.25, 0.25 + 1 / 1280, 0.25 + 1 / 720)},  # one pixel
         {"uncertainty_px": 0.5},
+        {"uncertainty_px": 1280.0},  # the longer side of the picture
         # 2 px from an edge that may be 2 px off; a box at the edge may still hold the whole person
         {"box": _box(2 / 1280, 0.25, 0.5, 0.75), "truncated": True},
         {"box": _box(0.25, 2 / 720, 0.5, 0.75), "truncated": True},
@@ -1390,6 +1413,7 @@ def test_the_inventory_never_takes_a_made_clip_for_real_video() -> None:
     assert found["synthetic"] == 3
     assert found["by_footage"] == {"drawn": 3, "composed": 1, "real": 0}
     assert found["independent_sources"] == 4
+    assert found["composed_without_made_from"] == []
 
     silent = _reference(angles=[_angle(100, 90.0)], performer=_performer(_mark(100, "unknown")))
     real = [
@@ -1406,6 +1430,20 @@ def test_the_inventory_never_takes_a_made_clip_for_real_video() -> None:
     assert "side" not in found["views_without_labelled_video"]
     # Not the one that cannot tell, nor the disputed one. The committed drawing has marks too.
     assert found["items_with_performer_marks"] == {"drawn": 2, "composed": 1, "real": 1}
+
+
+def test_a_composed_clip_that_names_no_recording_is_listed() -> None:
+    """It may show one scene only, but somebody has to look: a source may be missing."""
+    found = inventory(
+        _dataset(
+            _video("silent-b", "1" * 64, source=COMPOSED),
+            _video("silent-a", "2" * 64, source=COMPOSED, annotation={"status": "disputed"}),
+            _video("linked", "3" * 64, source=COMPOSED, made_from=["real"]),
+            _video("drawn", "4" * 64, source=DRAWN),
+            _video("real", "5" * 64),
+        )
+    )
+    assert found["composed_without_made_from"] == ["silent-a", "silent-b"]
 
 
 def test_the_numbers_are_split_by_rate_and_by_orientation() -> None:
@@ -1431,14 +1469,168 @@ def test_the_numbers_are_split_by_rate_and_by_orientation() -> None:
         assert orientation(*size) == name
 
 
-def test_whether_the_right_person_was_followed_is_not_evaluated() -> None:
-    """The dataset has no field for it, so a report must say that it does not know."""
-    report = _human(_video(), _clip(series=_knee(None, 91)))
-    assert report["all"]["subject"] == {
-        "labels": 0,
-        "wrong_person_accepted": None,
-        "reason": "no label says which person in the picture is meant (P14-22)",
+# Whether the right person was followed. Counting and limits: test_performer.py.
+
+ON = _box(0.28, 0.2, 0.36, 0.72)
+"""Around the body of ``_followed``: x 400 to 417 and y 150 to 508 of 1280 x 720."""
+BESIDE = _box(0.6, 0.2, 0.68, 0.72)
+
+
+def _followed(times: list[int] = TIMES, **more: Any) -> ClipAnalysis:
+    """Legs bent by ten degrees and a straight trunk on every frame: 8 joints, 5 angles."""
+    names = {"left_knee_angle": 170.0, "right_knee_angle": 170.0, "trunk_lean_image_plane": 0.0}
+    return _clip(times, {name: [value] * len(times) for name, value in names.items()}, **more)
+
+
+def _on(time_ms: int) -> dict[str, Any]:
+    return _mark(time_ms, box=ON)
+
+
+def _beside(time_ms: int) -> dict[str, Any]:
+    return _mark(time_ms, box=BESIDE)
+
+
+def _subject(found: ClipAnalysis, *marks: dict[str, Any]) -> dict[str, Any]:
+    return _human(_video(annotation=_boxes(*marks)), found)["all"]["subject"]
+
+
+def _shares(block: dict[str, Any], *names: str) -> list[tuple[int, int]]:
+    return [(block[name]["numerator"], block[name]["denominator"]) for name in names]
+
+
+def test_without_a_performer_label_the_subject_is_not_evaluated() -> None:
+    """The other numbers are what they were."""
+    plain = _human(_video(), _clip(series=_knee(None, 91)))["all"]
+    assert plain["subject"]["status"] == "NOT EVALUATED"
+    assert plain["subject"]["reason"] == "no_performer_label"
+    assert plain["subject"]["labels"] == 0
+    assert plain["angle_error_degrees"]["mae"] == 1.0
+
+    silent = _reference(
+        angles=[_angle(100, 90.0)], performer=_performer(_mark(0, "unknown"), _mark(100, "unknown"))
+    )
+    report = _human(_video(annotation={"reference": silent}), _clip(series=_knee(None, 91)))["all"]
+    assert report["subject"]["reason"] == "no_label_met_a_frame"
+    assert report["subject"]["outcomes"]["unknown"] == 2
+    assert {k: v for k, v in report.items() if k != "subject"} == {
+        k: v for k, v in plain.items() if k != "subject"
     }
+
+
+def test_the_right_and_the_wrong_person_are_told_apart() -> None:
+    """The clip shows one body all the time; the label says who it should have been."""
+    marks = [_on(0), _on(100), _beside(200), _beside(300), _on(400), _mark(500, "hidden")]
+    marks += [_mark(600, "outside"), _mark(700), _mark(750, "hidden"), _mark(800, "unknown")]
+    found = _subject(_followed(people={600: 0}, withheld=[100, 300]), *marks)
+    assert (found["status"], found["labels"]) == ("EVALUATED", 10)
+    # 700 ms: the box of _mark is y 180 to 540, x 320 to 640; two shoulders of 8 joints are above.
+    # 750 ms: the prediction has no frame there.
+    assert {k: v for k, v in found["outcomes"].items() if v} == {
+        "correct": 3,
+        "wrong": 2,
+        "undecided": 1,
+        "wrong_while_absent": 1,
+        "rightly_empty": 1,
+        "without_frame": 1,
+        "unknown": 1,
+    }
+    frames = found["frames"]
+    assert _shares(frames, "correct_subject_tracking", "wrong_subject_tracking") == [(3, 5), (2, 5)]
+    assert _shares(frames, "wrong_subject_accepted", "wrong_subject_withheld") == [(2, 3), (1, 3)]
+    assert _shares(frames, "correct_subject_rejected", "wrong_while_absent") == [(1, 3), (1, 2)]
+    clips = found["clips"]
+    assert clips["subject_switches"]["count"] == 2
+    assert _shares(clips, "clips_any_wrong", "wrong_clips_accepted") == [(1, 1), (1, 1)]
+    assert clips["reacquisition"]["losses_without_a_later_judgement"] == 1
+
+
+def test_a_loss_of_the_performer_is_counted() -> None:
+    engine = _followed(people={200: 0, 300: 2, 600: 0})
+    marks = [_on(100), _on(200), _on(300), _on(400), _mark(600, "hidden"), _on(700)]
+    found = _subject(engine, *marks)
+    assert _shares(found["frames"], "lost_tracking", "abstention") == [(1, 5), (1, 5)]
+    assert _shares(found["clips"], "reacquisition") == [(2, 2)]
+    delay = found["clips"]["reacquisition"]["delay_ms_upper_bound"]
+    assert delay == {"count": 2, "median": 200, "max": 300}  # 400 - 100 and 700 - 600
+    never = _subject(engine, *marks[:3])["clips"]["reacquisition"]
+    assert (never["denominator"], never["losses_without_a_later_judgement"]) == (0, 1)
+
+
+def test_a_mark_meets_the_frame_of_its_time_and_not_of_its_number() -> None:
+    """Variable frame rate. One frame has another person; a mark within 1 ms meets a frame, one
+    that lies between two frames meets none."""
+    times = [0, 17, 90, 101, 250, 800]
+    engine = _followed(times, people={101: 0})
+    marks = [_on(0), _on(18), _on(50), _on(89), _on(101), _on(248), _on(799)]
+    outcomes = _subject(engine, *marks)["outcomes"]
+    assert (outcomes["correct"], outcomes["lost"], outcomes["without_frame"]) == (4, 1, 2)
+
+
+def test_the_uncertainty_is_in_pixels_of_the_picture() -> None:
+    """The ankles are at x 417, the box starts at 460 and may be 30 px off: nobody is in it. Taken
+    as shares of the height, 30 px would be 53 px of the width and reach the ankles."""
+    beside = _mark(100, box=_box(460 / 1280, 0.2, 540 / 1280, 0.72), uncertainty_px=30.0)
+    assert _subject(_followed(), beside)["outcomes"]["wrong"] == 1
+
+
+def test_a_clip_without_any_measurement_accepted_nobody() -> None:
+    held = _followed(withheld=TIMES)
+    wrong = _subject(held, _beside(100))["clips"]
+    assert _shares(wrong, "wrong_clips_accepted", "correct_clips_rejected") == [(0, 1), (0, 0)]
+    right = _subject(held, _on(100))["clips"]
+    assert _shares(right, "wrong_clips_accepted", "correct_clips_rejected") == [(0, 0), (1, 1)]
+
+
+def test_a_label_of_the_performer_alone_is_an_evaluation() -> None:
+    report = _human(_video(annotation=_boxes(_on(100))), _followed())
+    assert report["status"] == "EVALUATED"
+    assert report["all"]["angle_error_degrees"]["count"] == 0
+    assert report["all"]["false_acceptance"]["rate"] is None
+    for apart in ("by_condition", "by_split", "by_fps", "by_orientation"):
+        for block in report[apart].values():
+            assert block["subject"]["frames"]["correct_subject_tracking"]["rate"] == 1.0
+    # A mark that meets no frame is no comparison, and neither is one that cannot tell.
+    missed = _boxes(_on(150), _mark(200, "unknown"))
+    report = _human(_video(annotation=missed), _followed())
+    assert (report["status"], report["reason"]) == ("NOT EVALUATED", "no_label_compared")
+
+
+def test_the_subject_is_counted_per_clip_and_per_source_in_any_order() -> None:
+    """Two cuts of one shot and one other clip; one cut and the other clip follow somebody else."""
+    items = [
+        _video("cut-b", "1" * 64, shot_group="kick", annotation=_boxes(_on(0), _on(100))),
+        _video("cut-a", "2" * 64, shot_group="kick", annotation=_boxes(_beside(0), _on(100))),
+        _video("other", "3" * 64, annotation=_boxes(_beside(0))),
+        _video("disputed", "4" * 64, annotation=_boxes(_beside(0), status="disputed")),
+        _video("away", "5" * 64, annotation=_boxes(_beside(0))),
+        _video("absent", "6" * 64, annotation=_boxes(_beside(0))),
+    ]
+    given = {
+        item["fixture_id"]: Prediction(item["sha256"], _followed())
+        for item in items
+        if item["fixture_id"] not in ("away", "absent")
+    }
+    report = evaluate(_dataset(*items), given)
+    assert report["human"]["without_prediction"] == ["absent", "away"]
+    found = report["human"]["all"]["subject"]
+    assert (found["labelled_clips"], found["labels"]) == (3, 5)
+    assert _shares(found["frames"], "wrong_subject_tracking") == [(2, 5)]
+    assert _shares(found["clips"], "clips_any_wrong", "clips_all_wrong") == [(2, 3), (1, 3)]
+    assert _shares(found["sources"], "sources_any_wrong") == [(2, 2)]
+    text = json.dumps(report)
+    assert json.dumps(evaluate(_dataset(*items[::-1]), given)) == text
+
+
+def test_the_definitions_are_in_the_report_once() -> None:
+    video = _video(annotation=_boxes(_on(100)))
+    report = evaluate(_dataset(video), {"clip-a": Prediction(A, _followed())})
+    assert report["definitions"][0]["status"] == "experimental_not_approved"
+    metrics = {d["metric"] for d in report["definitions"][1:]}
+    found = report["human"]["all"]["subject"]
+    assert metrics == {*found["frames"], *found["clips"], *found["sources"]}
+    text = json.dumps(report)
+    assert text.count('"definitions"') == 1 and text.count('"left_out"') == len(metrics)
+    assert "approved" not in text.replace("experimental_not_approved", "")
 
 
 def test_items_of_several_files_become_one_dataset(

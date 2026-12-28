@@ -1,0 +1,564 @@
+{
+ "schema_name": "arty.performer_match_evaluation",
+ "schema_version": 1,
+ "method": "arty.performer_match",
+ "version": 1,
+ "status": "experimental_not_approved",
+ "about": "drawn bodies only: nothing here is a rate for real video",
+ "limits": {
+  "min_joints": 6,
+  "min_inside_correct": 0.9,
+  "max_inside_wrong": 0.05,
+  "min_extent": 0.45,
+  "min_well_inside": 0.2
+ },
+ "rule": {
+  "rows": 321,
+  "correct_on_somebody_else": 0,
+  "wrong_on_the_performer": 0,
+  "not_as_expected": 0
+ },
+ "each_measure_alone": {
+  "all_scenes": {
+   "inside": {
+    "performer": [0.083, 1.0],
+    "somebody_else": [0.0, 1.0],
+    "best_single_cut": 1.0,
+    "rows": 321,
+    "somebody_else_taken_for_the_performer": 35,
+    "performer_taken_for_somebody_else": 22,
+    "in_scenes": [
+     "other_close_and_an_unsure_box",
+     "other_half_overlapping",
+     "other_in_front",
+     "other_reaches_into_the_box",
+     "other_small_in_the_box",
+     "other_small_in_the_box_not_noticed",
+     "right_legs_covered_and_guessed",
+     "right_only_a_foot_seen_the_rest_guessed",
+     "right_only_the_head_seen_the_rest_guessed"
+    ]
+   },
+   "iou": {
+    "performer": [0.003, 1.0],
+    "somebody_else": [0.0, 0.763],
+    "best_single_cut": 0.003,
+    "rows": 321,
+    "somebody_else_taken_for_the_performer": 60,
+    "performer_taken_for_somebody_else": 0,
+    "in_scenes": [
+     "other_half_overlapping",
+     "other_in_front",
+     "other_reaches_into_the_box",
+     "other_small_in_the_box",
+     "other_small_in_the_box_not_noticed",
+     "other_twice_as_large_in_front"
+    ]
+   },
+   "centre_distance": {
+    "performer": [0.0, 3.75],
+    "somebody_else": [0.01, 1.19],
+    "best_single_cut": 0.302,
+    "rows": 321,
+    "somebody_else_taken_for_the_performer": 60,
+    "performer_taken_for_somebody_else": 26,
+    "in_scenes": [
+     "other_half_overlapping",
+     "other_in_front",
+     "other_reaches_into_the_box",
+     "other_small_in_the_box",
+     "other_small_in_the_box_not_noticed",
+     "other_twice_as_large_in_front",
+     "right_legs_covered_and_guessed",
+     "right_only_a_face",
+     "right_only_a_foot_seen_the_rest_guessed",
+     "right_only_the_head_seen_the_rest_guessed"
+    ]
+   }
+  },
+  "nobody_else_said_to_be_in_the_box": {
+   "inside": {
+    "performer": [0.083, 1.0],
+    "somebody_else": [0.0, 1.0],
+    "best_single_cut": 0.083,
+    "rows": 251,
+    "somebody_else_taken_for_the_performer": 15,
+    "performer_taken_for_somebody_else": 0,
+    "in_scenes": [
+     "other_close_and_an_unsure_box",
+     "other_small_in_the_box_not_noticed"
+    ]
+   },
+   "iou": {
+    "performer": [0.003, 1.0],
+    "somebody_else": [0.0, 0.16],
+    "best_single_cut": 0.003,
+    "rows": 251,
+    "somebody_else_taken_for_the_performer": 10,
+    "performer_taken_for_somebody_else": 0,
+    "in_scenes": [
+     "other_small_in_the_box_not_noticed"
+    ]
+   },
+   "centre_distance": {
+    "performer": [0.0, 3.75],
+    "somebody_else": [0.01, 1.19],
+    "best_single_cut": 0.302,
+    "rows": 251,
+    "somebody_else_taken_for_the_performer": 10,
+    "performer_taken_for_somebody_else": 26,
+    "in_scenes": [
+     "other_small_in_the_box_not_noticed",
+     "right_legs_covered_and_guessed",
+     "right_only_a_face",
+     "right_only_a_foot_seen_the_rest_guessed",
+     "right_only_the_head_seen_the_rest_guessed"
+    ]
+   }
+  }
+ },
+ "scenes": {
+  "right_standing": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.583, 1.0],
+   "extent": [0.643, 1.0],
+   "iou": [0.26, 1.0],
+   "centre_distance": [0.0, 0.069]
+  },
+  "right_leg_drawn_back": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.583, 1.0],
+   "extent": [0.641, 1.0],
+   "iou": [0.343, 1.0],
+   "centre_distance": [0.0, 0.066]
+  },
+  "right_leg_high": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.667, 1.0],
+   "extent": [0.641, 1.0],
+   "iou": [0.428, 1.0],
+   "centre_distance": [0.0, 0.065]
+  },
+  "right_walking": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.667, 1.0],
+   "extent": [0.633, 1.0],
+   "iou": [0.356, 1.0],
+   "centre_distance": [0.0, 0.07]
+  },
+  "right_far": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.583, 1.0],
+   "extent": [0.641, 1.0],
+   "iou": [0.343, 1.0],
+   "centre_distance": [0.0, 0.066]
+  },
+  "right_near": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.583, 1.0],
+   "extent": [0.7, 1.0],
+   "iou": [0.283, 1.0],
+   "centre_distance": [0.0, 0.069]
+  },
+  "right_lying": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.583, 1.0],
+   "extent": [0.643, 1.0],
+   "iou": [0.26, 1.0],
+   "centre_distance": [0.0, 0.218]
+  },
+  "right_portrait": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.667, 1.0],
+   "extent": [0.641, 1.0],
+   "iou": [0.428, 1.0],
+   "centre_distance": [0.0, 0.065]
+  },
+  "right_rotated_90": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.583, 1.0],
+   "extent": [0.641, 1.0],
+   "iou": [0.343, 1.0],
+   "centre_distance": [0.0, 0.066]
+  },
+  "right_square": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.583, 1.0],
+   "extent": [0.643, 1.0],
+   "iou": [0.26, 1.0],
+   "centre_distance": [0.0, 0.069]
+  },
+  "other_beside": {
+   "pose_on": "other",
+   "expected": "wrong",
+   "found": {
+    "wrong": 10
+   },
+   "joints": 12,
+   "inside": [0.0, 0.0],
+   "well_inside": [0.0, 0.0],
+   "extent": [0.643, 1.0],
+   "iou": [0.0, 0.0],
+   "centre_distance": [0.524, 0.833]
+  },
+  "other_close": {
+   "pose_on": "other",
+   "expected": "wrong",
+   "found": {
+    "wrong": 10
+   },
+   "joints": 12,
+   "inside": [0.0, 0.0],
+   "well_inside": [0.0, 0.0],
+   "extent": [0.643, 1.0],
+   "iou": [0.0, 0.0],
+   "centre_distance": [0.303, 0.486]
+  },
+  "other_beside_portrait": {
+   "pose_on": "other",
+   "expected": "wrong",
+   "found": {
+    "wrong": 10
+   },
+   "joints": 12,
+   "inside": [0.0, 0.0],
+   "well_inside": [0.0, 0.0],
+   "extent": [0.641, 1.0],
+   "iou": [0.0, 0.0],
+   "centre_distance": [0.702, 1.076]
+  },
+  "other_beside_rotated_270": {
+   "pose_on": "other",
+   "expected": "wrong",
+   "found": {
+    "wrong": 10
+   },
+   "joints": 12,
+   "inside": [0.0, 0.0],
+   "well_inside": [0.0, 0.0],
+   "extent": [0.643, 0.999],
+   "iou": [0.0, 0.0],
+   "centre_distance": [0.504, 0.823]
+  },
+  "other_twice_as_large_beside": {
+   "pose_on": "other",
+   "expected": "wrong",
+   "found": {
+    "wrong": 10
+   },
+   "joints": 12,
+   "inside": [0.0, 0.0],
+   "well_inside": [0.0, 0.0],
+   "extent": [1.287, 2.0],
+   "iou": [0.0, 0.0],
+   "centre_distance": [0.751, 1.19]
+  },
+  "other_small_beside": {
+   "pose_on": "other",
+   "expected": "wrong",
+   "found": {
+    "wrong": 10
+   },
+   "joints": 12,
+   "inside": [0.0, 0.0],
+   "well_inside": [0.0, 0.0],
+   "extent": [0.257, 0.4],
+   "iou": [0.0, 0.0],
+   "centre_distance": [0.402, 0.649]
+  },
+  "other_beside_while_a_third_is_in_the_box": {
+   "pose_on": "other",
+   "expected": "wrong",
+   "found": {
+    "wrong": 10
+   },
+   "joints": 12,
+   "inside": [0.0, 0.0],
+   "well_inside": [0.0, 0.0],
+   "extent": [0.643, 1.0],
+   "iou": [0.0, 0.0],
+   "centre_distance": [0.524, 0.833]
+  },
+  "other_half_overlapping": {
+   "pose_on": "other",
+   "expected": "undecided",
+   "found": {
+    "undecided": 10
+   },
+   "joints": 12,
+   "inside": [0.083, 1.0],
+   "well_inside": [0.0, 0.833],
+   "extent": [0.643, 1.0],
+   "iou": [0.011, 0.303],
+   "centre_distance": [0.124, 0.194]
+  },
+  "other_in_front": {
+   "pose_on": "other",
+   "expected": "undecided",
+   "found": {
+    "undecided": 10
+   },
+   "joints": 12,
+   "inside": [0.833, 1.0],
+   "well_inside": [0.5, 1.0],
+   "extent": [0.643, 1.0],
+   "iou": [0.26, 0.763],
+   "centre_distance": [0.028, 0.067]
+  },
+  "other_twice_as_large_in_front": {
+   "pose_on": "other",
+   "expected": "undecided",
+   "found": {
+    "undecided": 10
+   },
+   "joints": 12,
+   "inside": [0.167, 0.667],
+   "well_inside": [0.167, 0.583],
+   "extent": [1.287, 2.0],
+   "iou": [0.25, 0.637],
+   "centre_distance": [0.053, 0.088]
+  },
+  "other_small_in_the_box": {
+   "pose_on": "other",
+   "expected": "undecided",
+   "found": {
+    "undecided": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [1.0, 1.0],
+   "extent": [0.257, 0.4],
+   "iou": [0.042, 0.16],
+   "centre_distance": [0.01, 0.072]
+  },
+  "other_small_in_the_box_not_noticed": {
+   "pose_on": "other",
+   "expected": "undecided",
+   "found": {
+    "undecided": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [1.0, 1.0],
+   "extent": [0.257, 0.4],
+   "iou": [0.042, 0.16],
+   "centre_distance": [0.01, 0.072]
+  },
+  "other_reaches_into_the_box": {
+   "pose_on": "other",
+   "expected": "undecided",
+   "found": {
+    "undecided": 10
+   },
+   "joints": 12,
+   "inside": [0.083, 1.0],
+   "well_inside": [0.083, 0.788],
+   "extent": [0.643, 1.0],
+   "iou": [0.021, 0.443],
+   "centre_distance": [0.092, 0.19]
+  },
+  "right_with_somebody_in_the_box": {
+   "pose_on": "performer",
+   "expected": "undecided",
+   "found": {
+    "undecided": 10
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.583, 1.0],
+   "extent": [0.643, 1.0],
+   "iou": [0.26, 1.0],
+   "centre_distance": [0.0, 0.069]
+  },
+  "right_feet_out_of_the_picture": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 10,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.7, 1.0],
+   "extent": [0.647, 0.963],
+   "iou": [0.249, 0.916],
+   "centre_distance": [0.02, 0.153]
+  },
+  "right_head_out_of_the_picture": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 8,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.611, 1.0],
+   "extent": [0.77, 0.963],
+   "iou": [0.311, 0.963],
+   "centre_distance": [0.006, 0.089]
+  },
+  "right_legs_covered": {
+   "pose_on": "performer",
+   "expected": "correct",
+   "found": {
+    "correct": 10
+   },
+   "joints": 8,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.375, 1.0],
+   "extent": [0.512, 1.0],
+   "iou": [0.197, 1.0],
+   "centre_distance": [0.0, 0.169]
+  },
+  "right_legs_covered_and_guessed": {
+   "pose_on": "performer",
+   "expected": "undecided",
+   "found": {
+    "undecided": 10
+   },
+   "joints": 12,
+   "inside": [0.667, 0.758],
+   "well_inside": [0.25, 0.758],
+   "extent": [1.228, 2.4],
+   "iou": [0.198, 0.415],
+   "centre_distance": [0.443, 0.7]
+  },
+  "right_only_a_foot_seen_the_rest_guessed": {
+   "pose_on": "performer",
+   "expected": "undecided",
+   "found": {
+    "undecided": 8
+   },
+   "joints": 12,
+   "inside": [0.083, 0.091],
+   "well_inside": [0.0, 0.091],
+   "extent": [2.138, 3.741],
+   "iou": [0.011, 0.043],
+   "centre_distance": [1.468, 1.805]
+  },
+  "right_only_the_head_seen_the_rest_guessed": {
+   "pose_on": "performer",
+   "expected": "undecided",
+   "found": {
+    "undecided": 4
+   },
+   "joints": 12,
+   "inside": [0.333, 0.333],
+   "well_inside": [0.273, 0.333],
+   "extent": [1.432, 1.661],
+   "iou": [0.024, 0.032],
+   "centre_distance": [3.233, 3.75]
+  },
+  "right_few_landmarks": {
+   "pose_on": "performer",
+   "expected": "undecided",
+   "found": {
+    "undecided": 10
+   },
+   "joints": 4,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.5, 1.0],
+   "extent": [0.268, 0.417],
+   "iou": [0.012, 0.047],
+   "centre_distance": [0.146, 0.302]
+  },
+  "right_only_a_face": {
+   "pose_on": "performer",
+   "expected": "undecided",
+   "found": {
+    "undecided": 4
+   },
+   "joints": 0,
+   "inside": [1.0, 1.0],
+   "well_inside": [1.0, 1.0],
+   "extent": [0.023, 0.027],
+   "iou": [0.003, 0.003],
+   "centre_distance": [0.353, 0.409]
+  },
+  "other_few_landmarks": {
+   "pose_on": "other",
+   "expected": "undecided",
+   "found": {
+    "undecided": 10
+   },
+   "joints": 4,
+   "inside": [0.0, 0.0],
+   "well_inside": [0.0, 0.0],
+   "extent": [0.268, 0.417],
+   "iou": [0.0, 0.0],
+   "centre_distance": [0.488, 0.809]
+  },
+  "other_close_and_an_unsure_box": {
+   "pose_on": "other",
+   "expected": "undecided",
+   "found": {
+    "undecided": 5
+   },
+   "joints": 12,
+   "inside": [1.0, 1.0],
+   "well_inside": [0.0, 0.0],
+   "extent": [0.641, 1.001],
+   "iou": [0.0, 0.0],
+   "centre_distance": [0.403, 0.632]
+  }
+ }
+}
