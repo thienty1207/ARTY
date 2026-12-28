@@ -1,9 +1,11 @@
-"""P16B-QA-1: the performer block of ``evaluate`` against a second counter written from the contract
-page (``tests/support/performer_check.py``), and attacks on the refusals of the dataset contract.
-Everything here is made up; no number says anything about real video."""
+"""P16B-QA-1, P16C-QA-1: the performer block of ``evaluate`` against a second counter written from
+the contract pages (``tests/support/performer_check.py``, evaluation method 2), and attacks on the
+refusals of the dataset contract. Everything here is made up; no number says anything about real
+video."""
 
 import json
 import random
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -48,9 +50,10 @@ def _one(rng: random.Random, name: str, sha: str) -> tuple[dict[str, Any], Any, 
     """An item, its prediction, and the same two as the second counter takes them."""
     part = rng.choice(list(KINDS))
     source_type, status, method = rng.choice(KINDS[part])
+    dense = rng.random() < 0.5  # frames and labels a millisecond or two apart
     times = [0]
     for _ in range(rng.randint(1, 8)):
-        times.append(times[-1] + rng.choice((1, 2, 3, 17, 33, 100)))
+        times.append(times[-1] + rng.choice((1, 2, 3) if dense else (1, 2, 3, 17, 33, 100)))
     people = {t: rng.choice((0, 2)) for t in times if rng.random() < 0.25}
     angles = {t: rng.random() < 0.7 for t in times}
     if rng.random() < 0.2:
@@ -63,8 +66,12 @@ def _one(rng: random.Random, name: str, sha: str) -> tuple[dict[str, Any], Any, 
     }
     found = _clip(times, series, people=people, withheld=[t for t in one if not angles[t]])
 
-    moments = set(rng.sample(times, rng.randint(1, len(times))))
-    moments = {min(times[-1], max(0, t + rng.choice((0, 0, 0, 0, 1, -1, 2, -5)))) for t in moments}
+    if dense:
+        moments = set(rng.sample(range(times[-1] + 1), rng.randint(1, min(12, times[-1] + 1))))
+    else:
+        near = (0, 0, 0, 0, 1, -1, 2, -5)
+        moments = set(rng.sample(times, rng.randint(1, len(times))))
+        moments = {min(times[-1], max(0, t + rng.choice(near))) for t in moments}
     marks: list[dict[str, Any]] = []
     said: list[check.Mark] = []
     for t in sorted(moments):
@@ -91,79 +98,121 @@ def _one(rng: random.Random, name: str, sha: str) -> tuple[dict[str, Any], Any, 
     return item, Prediction(sha, found), clip
 
 
-def _compare(part: str, got: dict[str, Any], want: dict[str, Any]) -> None:
-    def same(found: dict[str, Any], name: str) -> None:
-        numerator, denominator, value = want[name]
-        rounded = None if value is None else round(value, 4)
+def _compare(where: str, got: dict[str, Any], want: dict[str, Any]) -> None:
+    def same(found: dict[str, Any], value: check.Ratio, name: str) -> None:
+        numerator, denominator, rate = value
+        rounded = None if rate is None else round(rate, 4)
         assert (found["numerator"], found["denominator"], found["rate"]) == (
             numerator,
             denominator,
             rounded,
-        ), (part, name, found, want[name])
+        ), (where, name, found, value)
+        sources = want["of"][name]
+        assert (found.get("sources"), found.get("few_sources")) == (
+            sources,
+            sources < check.FEW_SOURCES,
+        ), (where, name, found, sources)
 
-    frames = dict(want["frames"])
-    frames["unknown"] = frames.pop("not_scored")
-    assert got["outcomes"] == frames, part
-    if got["status"] == "NOT EVALUATED":
-        assert want["correct_subject_tracking"][1] == want["subject_coverage"][1] == 0, part
-        assert want["clips_any_wrong"][1] == want["wrong_while_absent"][1] == 0, part
+    assert got["outcomes"] == want["outcomes"], where
+    assert "coverage" in got, (where, "no coverage block")
+    for name, value in want["coverage"].items():
+        same(got["coverage"][name], value, name)
+        if value[1] == 0:
+            assert got["coverage"][name].get("reason"), (where, name, "null without a reason")
+    assert got.get("sample") == want["sample"], (where, "sample")
+    assert (got["status"] != "NOT EVALUATED") == want["evaluated"], (where, got["status"])
+    if not want["evaluated"]:
+        if want["reason"]:
+            assert got["reason"] == want["reason"], where
         return
-    for name, found in got["frames"].items():
-        same(found, name)
+    assert set(got["frames"]) == set(want["frames"]), where
+    for name, value in want["frames"].items():
+        same(got["frames"][name], value, name)
     clips = got["clips"]
-    for name in (
-        "clips_all_correct",
-        "clips_any_wrong",
-        "clips_all_wrong",
-        "wrong_clips_accepted",
-        "correct_clips_rejected",
-        "tracking_consistency",
-        "reacquisition",
-    ):
-        same(clips[name], name)
-    pairs = want["tracking_consistency"][1]
-    assert clips["subject_switches"]["count"] == (want["subject_switches"] if pairs else None)
+    for name, value in want["clips"].items():
+        same(clips[name], value, name)
+    pairs = want["clips"]["tracking_consistency"][1]
+    switches = clips["subject_switches"]
+    assert switches["count"] == (want["subject_switches"] if pairs else None), where
+    assert switches.get("sources") == want["of"]["subject_switches"], (where, "switches")
+    assert switches.get("few_sources") == (want["of"]["subject_switches"] < check.FEW_SOURCES)
     left = clips["reacquisition"]["losses_without_a_later_judgement"]
-    assert left == want["losses_without_later_label"], part
-    same(got["sources"]["sources_any_wrong"], "sources_any_wrong")
+    assert left == want["losses_without_later_label"], where
+    same(got["sources"]["sources_any_wrong"], want["sources_any_wrong"], "sources_any_wrong")
 
 
 def compare_random(seed: int, rounds: int) -> dict[str, int]:
     """``rounds`` seeded datasets, each through ``evaluate`` and the second counter."""
     rng = random.Random(seed)  # noqa: S311 - a seeded test, not a secret
-    tried: dict[str, int] = dict.fromkeys(("datasets", "clips", "marks", "parts"), 0)
+    names = ("datasets", "clips", "marks", "parts", "unpredicted", "ambiguous", "without_frame")
+    tried: dict[str, int] = dict.fromkeys(names, 0)
     for round_ in range(rounds):
         built = [
             _one(rng, f"clip-{i}", f"{round_ * 8 + i + 1:064x}") for i in range(rng.randint(1, 5))
         ]
-        unpredicted = {b[0]["fixture_id"] for b in built if rng.random() < 0.1}
-        dataset = _dataset(*(item for item, _, _ in built))
-        report = evaluate(
-            dataset,
-            {i["fixture_id"]: p for i, p, _ in built if i["fixture_id"] not in unpredicted},
-        )
-        scored = [c for i, _, c in built if i["fixture_id"] not in unpredicted]
-        want = check.count(scored, [c for _, _, c in built])
+        unpredicted = {b[0]["fixture_id"] for b in built if rng.random() < 0.2}
+        items = [item for item, _, _ in built]
+        given = {i["fixture_id"]: p for i, p, _ in built if i["fixture_id"] not in unpredicted}
+        report = evaluate(_dataset(*items), given)
+        backwards = evaluate(_dataset(*items[::-1]), given)
+        clips = [replace(c, predicted=i["fixture_id"] not in unpredicted) for i, _, c in built]
+        want = check.count(clips, clips)
         for part in check.PARTS:
             found = report[part]
             if part not in want:
                 assert "all" not in found, (seed, round_, part)
-            elif "all" not in found:  # no label of this part met an answer of the engine
-                assert found["status"] == "NOT EVALUATED"
-                assert want[part]["subject_coverage"][1] == 0, (seed, round_, part)
-                assert want[part]["wrong_while_absent"][1] == 0, (seed, round_, part)
-            else:
-                _compare(f"{seed}/{round_}/{part}", found["all"]["subject"], want[part])
-                tried["parts"] += 1
+                continue
+            # a part with performer labels always says how far they were covered
+            assert "all" in found, (seed, round_, part, found)
+            block = found["all"]["subject"]
+            _compare(f"{seed}/{round_}/{part}", block, want[part])
+            assert found["all"]["samples"]["subject"] == block["sample"], (seed, round_, part)
+            assert backwards[part]["all"]["subject"] == block, (seed, round_, part, "clip order")
+            tried["parts"] += 1
+            tried["ambiguous"] += want[part]["outcomes"]["ambiguous_frame"]
+            tried["without_frame"] += want[part]["outcomes"]["without_frame"]
         tried["datasets"] += 1
-        tried["clips"] += len(scored)
-        tried["marks"] += sum(len(c.marks) for c in scored)
+        tried["clips"] += len(clips)
+        tried["unpredicted"] += len(unpredicted)
+        tried["marks"] += sum(len(c.marks) for c in clips)
     return tried
 
 
 def test_evaluate_counts_like_a_counter_written_from_the_page() -> None:
     tried = compare_random(seed=1601, rounds=150)
     assert tried["datasets"] == 150 and tried["parts"] > 150 and tried["marks"] > 1000
+    # the generator really reaches the cases of method 2
+    assert min(tried["unpredicted"], tried["ambiguous"], tried["without_frame"]) > 50, tried
+
+
+def _counted(frames: list[int], marks: list[tuple[int, str, str]]) -> dict[str, Any]:
+    said = tuple(check.Mark(*mark) for mark in marks)
+    drawn = tuple(check.Frame(time, 1, True) for time in frames)
+    one = check.Clip("human", "g", (), True, said, drawn)
+    return check.count([one], [one])["human"]
+
+
+def test_the_second_counter_on_the_reported_cases_and_hand_made_ones() -> None:
+    """The counter itself, against numbers worked out by hand from the page."""
+    on, beside = ("visible", "correct"), ("visible", "wrong")
+    w30 = _counted([0, 100, 200], [(99, *on), (100, *beside), (101, *on)])
+    assert (w30["outcomes"]["wrong"], w30["outcomes"]["ambiguous_frame"]) == (1, 2)
+    assert w30["outcomes"]["correct"] == w30["subject_switches"] == 0
+
+    w31 = _counted([0, 100, 805], [(t, *on) for t in range(100, 900, 100)])["coverage"]
+    assert w31["conditional_subject_coverage"][:2] == (1, 1)
+    assert w31["end_to_end_subject_coverage"][:2] == (1, 8)
+    assert w31["missing_frame"][:2] == (7, 8)
+
+    # 99 takes the free frame next to it: the frame at 101 is nobody else's
+    got = _counted([0, 100], [(99, *on)])["outcomes"]
+    assert got["correct"] == 1
+    # one frame taken exactly, the other one free: the near label gets the free one
+    got = _counted([0, 99, 101], [(99, *on), (100, *on)])["outcomes"]
+    assert got["correct"] == 2
+    # 98 reaches only 99, which 100 reaches too; 100 reaches two free frames
+    got = _counted([0, 99, 101], [(98, *on), (100, *on)])["outcomes"]
+    assert got["ambiguous_frame"] == 2
 
 
 def test_a_source_is_joined_through_scenes_that_are_no_item() -> None:

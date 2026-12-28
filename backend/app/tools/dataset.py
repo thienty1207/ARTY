@@ -27,14 +27,22 @@ import json
 import re
 import sys
 import unicodedata
+from collections import Counter
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
-from typing import Annotated, Any, Literal, Self
+from typing import Annotated, Any, Literal, Self, cast
 from urllib.parse import urlsplit
 
-from pydantic import BeforeValidator, Field, Strict, model_validator
+from pydantic import (
+    BeforeValidator,
+    Field,
+    Strict,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.motion.domain import METRICS, PHASE_ORDER, PhaseId, Side
@@ -42,7 +50,6 @@ from app.modules.pose.domain import (
     Contract,
     Float,
     Int,
-    PoseFrame,
     PoseSequence,
     Rotation,
     SchemaVersion,
@@ -59,6 +66,9 @@ from app.tools.annotation.labels import (
 from app.tools.private_data import keep_private, keep_recordings_private, refuse_agent
 
 SCHEMA = "arty.evaluation_dataset"
+# How ``evaluate`` counts: tests/evidence/SPEC-003/subject/prompt16c-evaluation.md. A report that
+# does not name it is of version 1.
+EVALUATION_METHOD = {"method": "arty.dataset_evaluation", "version": 2}
 PREDICTIONS_FILE = "predictions.json"
 AnnotationStatus = Literal[
     "synthetic", "human", "coach_reviewed", "model_prediction", "unlabeled", "disputed"
@@ -106,7 +116,6 @@ BLOCKED_HOSTS = ("youtube.com", "youtu.be", "tiktok.com", "instagram.com", "face
 ANGLE_TOLERANCE = 10.0  # degrees: a given value further than this from the truth counts as wrong
 FRAME_MATCH_MS = 1  # a label belongs to a frame; its time may only differ by rounding
 USUAL_RATES = (24, 25, 30, 50, 60, 100, 120, 240)
-MIN_SOURCES = 20  # fewer independent sources than this describe themselves, not a population
 
 Sha256 = Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
 Name = Annotated[str, Field(min_length=1)]
@@ -356,6 +365,8 @@ class Item(Contract):
             raise ValueError(f"social video is not a source: {host}")
         if self.source.type in ("licensed_download", "composed_footage") and not self.license.url:
             raise ValueError("downloaded and composed footage needs its licence URL")
+        if self.source.type == "composed_footage" and "made_from" not in self.model_fields_set:
+            raise ValueError("made_from_missing: composed footage names its other scenes, or []")
         if self.made_from and self.source.type != "composed_footage":
             raise ValueError("made_from: only composed footage is made from other recordings")
         if self.shot_group in self.made_from or _repeats(self.made_from):
@@ -449,13 +460,16 @@ def independent_sources(items: Iterable[Item]) -> dict[str, str]:
 
 
 def _only_in_version_3(item: Item) -> str | None:
-    """``made_from`` needs no line of its own: only composed footage has it."""
+    """Version 2 refused every field it did not know, so a field that is there is of version 3 even
+    when it is empty."""
     reference = item.annotation.reference
     if item.source.type == "composed_footage":
         return "composed_footage"
     if item.annotation.method == "manual_boxes":
         return "manual_boxes"
-    return "performer" if reference and reference.performer else None
+    if reference and "performer" in reference.model_fields_set:
+        return "performer"
+    return "made_from" if "made_from" in item.model_fields_set else None
 
 
 def _whole_version(value: object) -> object:
@@ -477,10 +491,35 @@ def _spelling(name: str) -> str:
     return unicodedata.normalize("NFKC", " ".join(seen.split()).casefold())
 
 
+# Unicode counts these as letters or symbols, and they are blank: the Hangul fillers (NFKC writes
+# U+3164 and U+FFA0 as U+1160), the empty braille cell, two hieroglyph blanks, the null notehead.
+_BLANK = "\u115f\u1160\u2800\U00013441\U00013442\U0001d159"
+
+
+def _can_be_seen(name: str) -> bool:
+    """A letter, digit, punctuation mark or symbol. A combining mark alone has nothing to stand on,
+    and the variation selectors are such marks."""
+    return any(
+        unicodedata.category(char)[0] in "LNPS" and char not in _BLANK
+        for char in unicodedata.normalize("NFKC", name)
+    )
+
+
 class Dataset(Contract):
     schema_name: Literal["arty.evaluation_dataset"]
     schema_version: Annotated[Literal[2, 3], BeforeValidator(_whole_version)]
     items: list[Item]
+
+    @field_validator("items", mode="before")
+    @classmethod
+    def _names_the_version_first(cls, items: object, info: ValidationInfo) -> object:
+        """``made_from: null`` has the wrong type in every version. In a file of version 2 the
+        field itself is what is wrong, and an item does not know the version of its file."""
+        if info.data.get("schema_version") == 2 and isinstance(items, list):
+            for item in cast("list[object]", items):
+                if isinstance(item, dict) and item.get("made_from", []) is None:  # pyright: ignore[reportUnknownMemberType]
+                    raise ValueError("version_mismatch: made_from is of version 3")
+        return items  # pyright: ignore[reportUnknownVariableType]
 
     @model_validator(mode="after")
     def _items_are_apart(self) -> Self:
@@ -491,6 +530,8 @@ class Dataset(Contract):
             raise ValueError("fixture ids must be unique")
         spelled: dict[str, str] = {}
         for group in (g for item in self.items for g in (item.shot_group, *item.made_from)):
+            if not _can_be_seen(group):
+                raise ValueError(f"shot_group_name: {group!r} has nothing to see")
             if (first := spelled.setdefault(_spelling(group), group)) != group:
                 raise ValueError(f"shot_group_name: {first!r} and {group!r} are one name")
         sources = independent_sources(self.items)
@@ -732,10 +773,13 @@ def inventory(dataset: Dataset) -> dict[str, Any]:
     }
 
 
-def _spread(values: Sequence[float]) -> dict[str, float | int | None]:
+def _spread(values: Sequence[tuple[str, float]]) -> dict[str, Any]:
+    """Of the values, each with the independent source it is from."""
+    counted = performer.count_sources(source for source, _ in values)
     if not values:
-        return {"count": 0, "mae": None, "median": None, "p90": None, "p95": None, "max": None}
-    ordered = sorted(values)
+        nothing = dict.fromkeys(("mae", "median", "p90", "p95", "max"))
+        return {"count": 0, **nothing, **counted}
+    ordered = sorted(value for _, value in values)
 
     def at(share: float) -> float:
         position = share * (len(ordered) - 1)
@@ -750,12 +794,8 @@ def _spread(values: Sequence[float]) -> dict[str, float | int | None]:
         "p90": round(at(0.9), 3),
         "p95": round(at(0.95), 3),
         "max": round(ordered[-1], 3),
+        **counted,
     }
-
-
-def _rate(numerator: int, denominator: int) -> dict[str, float | int | None]:
-    share = round(numerator / denominator, 4) if denominator else None
-    return {"numerator": numerator, "denominator": denominator, "rate": share}
 
 
 SideAnswer = Literal["correct", "wrong", "unknown", "given_by_user"]
@@ -763,34 +803,52 @@ SideAnswer = Literal["correct", "wrong", "unknown", "given_by_user"]
 
 @dataclass(frozen=True)
 class _Score:
-    """The counts of one clip; every number of the report is a sum over these."""
+    """The counts of one clip; every number of the report is a sum over these. Without a result of
+    the engine they are 0, and only the labels of the clip are counted."""
 
     item: Item
     source: str
     """The independent source of the item, in the whole dataset."""
-    clip: ClipAnalysis
-    angle_errors: list[float]
-    angles_wrong: int
-    angles_unknown: int
-    angles_without_frame: int
-    boundary_errors_ms: list[float]
-    boundaries_from_user_mark: int
-    phases_labelled: int
-    phases_missed: int
-    phases_judged: int
-    phases_absent: int
-    phases_extra: int
-    phases_not_judged: int
-    side: SideAnswer | None
+    predicted_by: str | None
     subject: performer.Clip | None
     """None when the label does not say where the performer is."""
+    angle_errors: tuple[float, ...] = ()
+    angles_wrong: int = 0
+    angles_unknown: int = 0
+    angles_without_frame: int = 0
+    angles_ambiguous: int = 0
+    boundary_errors_ms: tuple[float, ...] = ()
+    boundaries_from_user_mark: int = 0
+    phases_labelled: int = 0
+    phases_missed: int = 0
+    phases_judged: int = 0
+    phases_absent: int = 0
+    phases_extra: int = 0
+    phases_not_judged: int = 0
+    side: SideAnswer | None = None
+    contact_marked: bool = False
+    frames_decoded: int = 0
+    frames_with_one_pose: int = 0
+    observations: int = 0
+    observations_measured: int = 0
 
-    def compared(self) -> bool:
-        """Whether an answer of the engine met a label at all."""
-        side = self.side is not None and self.side != "given_by_user"
-        subject = self.subject is not None and self.subject.met()
-        numbers = self.angle_errors or self.angles_unknown or self.phases_judged
-        return bool(numbers) or side or subject
+    def groups(self) -> dict[str, tuple[bool, bool]]:
+        """For each group of metrics: whether the clip has a label of it, and whether an answer of
+        the engine met one."""
+        said, subject = self.item.annotation.reference, self.subject
+        assert said is not None  # noqa: S101 - label_problem has refused it
+        return {
+            "angles": (bool(said.angles), bool(self.angle_errors or self.angles_unknown)),
+            "phases": (said.phases is not None, self.phases_judged > 0),
+            "kicking_side": (
+                said.kicking_side is not None,
+                self.side is not None and self.side != "given_by_user",
+            ),
+            "subject": (
+                subject is not None and subject.says_something(),
+                subject is not None and subject.met(),
+            ),
+        }
 
 
 def _side(expected: Side | None, clip: ClipAnalysis) -> SideAnswer | None:
@@ -804,46 +862,78 @@ def _side(expected: Side | None, clip: ClipAnalysis) -> SideAnswer | None:
     return "correct" if found.side == expected else "wrong"
 
 
-def _frame_at(clip: ClipAnalysis, time_ms: int) -> PoseFrame | None:
-    """The frame a label was made on: the nearest one, if it is not more than a millisecond off."""
-    timed = [(abs(f.pts_ms - time_ms), f.index) for f in clip.pose.frames if f.pts_ms is not None]
-    off, index = min(timed, default=(FRAME_MATCH_MS + 1, 0))
-    return clip.pose.frames[index] if off <= FRAME_MATCH_MS else None
+def pair(
+    label_times: Iterable[int], frame_times: Iterable[int | None]
+) -> dict[int, int | performer.Unpaired]:
+    """The labels of one question (the performer of a clip, or one of its angles) and the frames
+    they were made on, as time -> index. One frame answers one label at most: the label at its very
+    time, or else the only one within a millisecond, if that label has no second frame to choose.
+    ``frame_times`` differ from each other; a frame without a time is null."""
+    frames = {time: index for index, time in enumerate(frame_times) if time is not None}
+    labels = set(label_times)
+    exact = labels & frames.keys()
+    near = {
+        label: [t for t in (label - FRAME_MATCH_MS, label + FRAME_MATCH_MS) if t in frames]
+        for label in labels - exact
+    }
+    wanted = Counter(time for times in near.values() for time in times)
+    found: dict[int, int | performer.Unpaired] = {label: frames[label] for label in exact}
+    for label, times in near.items():
+        free = [time for time in times if time not in exact]
+        if not times:
+            found[label] = "without_frame"
+        elif len(free) == 1 and wanted[free[0]] == 1:
+            found[label] = frames[free[0]]
+        else:
+            found[label] = "ambiguous_frame"
+    return found
 
 
-def _subject(item: Item, source: str, clip: ClipAnalysis) -> performer.Clip | None:
+def _subject(item: Item, source: str, clip: ClipAnalysis | None) -> performer.Clip | None:
     reference = item.annotation.reference
     if reference is None or reference.performer is None:
         return None
+    said, size = reference.performer.marks, (item.width, item.height)
+    frames, series = (clip.pose.frames, clip.motion.series) if clip else ([], [])
+    paired: dict[int, int | performer.Unpaired]
+    if clip is None:
+        paired = {mark.time_ms: "without_prediction" for mark in said}
+    else:
+        paired = pair((m.time_ms for m in said), (f.pts_ms for f in frames))
     marks: list[performer.Judged] = []
-    for mark in reference.performer.marks:
-        frame = _frame_at(clip, mark.time_ms)
-        marks.append(
-            performer.Judged(
-                mark.time_ms,
-                mark.state,
-                performer.outcome(mark, frame, (item.width, item.height)),
-                has_angle=frame is not None
-                and any(s.values[frame.index] is not None for s in clip.motion.series),
-            )
-        )
-    measured = any(o.validity == "measured" for o in clip.motion.observations)
+    for mark in said:
+        at = paired[mark.time_ms]
+        if isinstance(at, str):
+            outcome, has_angle = performer.outcome(mark, None, size, unpaired=at), False
+        else:
+            outcome = performer.outcome(mark, frames[at], size)
+            has_angle = any(s.values[at] is not None for s in series)
+        marks.append(performer.Judged(mark.time_ms, mark.state, outcome, has_angle=has_angle))
+    measured = clip is not None and any(o.validity == "measured" for o in clip.motion.observations)
     return performer.Clip(source, measured=measured, marks=tuple(marks))
 
 
-def _score(item: Item, source: str, clip: ClipAnalysis) -> _Score:
+def _score(item: Item, source: str, clip: ClipAnalysis | None) -> _Score:
+    if clip is None:
+        return _Score(item, source, None, _subject(item, source, None))
     reference = item.annotation.reference
     assert reference is not None  # noqa: S101 - label_problem has refused it
     series = {s.metric_id: s.values for s in clip.motion.series}
     errors: list[float] = []
-    wrong = unknown = without_frame = 0
+    wrong = unknown = 0
+    unpaired: Counter[performer.Unpaired] = Counter()
+    times = [frame.pts_ms for frame in clip.pose.frames]
+    paired = {
+        metric: pair((a.time_ms for a in reference.angles if a.metric_id == metric), times)
+        for metric in {a.metric_id for a in reference.angles}
+    }
     for angle in reference.angles:
-        frame = _frame_at(clip, angle.time_ms)
-        if frame is None:
-            without_frame += 1
+        at = paired[angle.metric_id][angle.time_ms]
+        if isinstance(at, str):
+            unpaired[at] += 1
             continue
         values = series.get(angle.metric_id)
-        value = None if values is None else values[frame.index]
+        value = None if values is None else values[at]
         if value is None:
             unknown += 1
             continue
@@ -873,15 +963,18 @@ def _score(item: Item, source: str, clip: ClipAnalysis) -> _Score:
                 from_mark += 1
             else:
                 boundary.append(abs(got - truth))
+    coverage, observations = clip.pose.coverage, clip.motion.observations
     return _Score(
         item=item,
         source=source,
-        clip=clip,
-        angle_errors=errors,
+        predicted_by=_producer(clip),
+        subject=_subject(item, source, clip),
+        angle_errors=tuple(errors),
         angles_wrong=wrong,
         angles_unknown=unknown,
-        angles_without_frame=without_frame,
-        boundary_errors_ms=boundary,
+        angles_without_frame=unpaired["without_frame"],
+        angles_ambiguous=unpaired["ambiguous_frame"],
+        boundary_errors_ms=tuple(boundary),
         boundaries_from_user_mark=from_mark,
         phases_labelled=len(intervals),
         phases_missed=missed,
@@ -890,76 +983,129 @@ def _score(item: Item, source: str, clip: ClipAnalysis) -> _Score:
         phases_extra=len(absent & set(observed)),
         phases_not_judged=len(set(observed) - judged),
         side=_side(reference.kicking_side, clip),
-        subject=_subject(item, source, clip),
+        contact_marked=clip.motion.contact.status == "user_marked",
+        frames_decoded=coverage.frames_decoded,
+        frames_with_one_pose=coverage.frames_with_one_pose,
+        observations=len(observations),
+        observations_measured=sum(o.validity == "measured" for o in observations),
     )
 
 
-def _combine(scores: Sequence[_Score]) -> dict[str, Any]:
+def _samples(scores: Sequence[_Score], in_dataset: int) -> dict[str, dict[str, int]]:
+    """On how many independent sources each group of metrics rests."""
+    found = [(score, score.groups()) for score in scores]
+
+    def block(group: str) -> dict[str, int]:
+        labelled = [(score, said[group][1]) for score, said in found if said[group][0]]
+        return {
+            "sources_in_dataset": in_dataset,
+            "sources_labelled": len({s.source for s, _ in labelled}),
+            "sources_predicted": len({s.source for s, _ in labelled if s.predicted_by}),
+            "sources_eligible": len({s.source for s, met in labelled if met}),
+        }
+
+    return {group: block(group) for group in ("angles", "phases", "kicking_side", "subject")}
+
+
+def _note(samples: Mapping[str, Mapping[str, int]]) -> str | None:
+    few = [
+        group
+        for group, sample in samples.items()
+        if sample["sources_labelled"] and sample["sources_eligible"] < performer.MIN_SOURCES
+    ]
+    if not few:
+        return None
+    return (
+        f"fewer than {performer.MIN_SOURCES} independent sources met an answer for "
+        f"{', '.join(few)}: these numbers describe these clips only"
+    )
+
+
+def _combine(scores: Sequence[_Score], in_dataset: int) -> dict[str, Any]:
+    """``scores`` are all the labelled clips of this part or slice. One without a result of the
+    engine only counts where labels are: in ``samples`` and in the coverage of ``subject``."""
+
     def total(count: Callable[[_Score], int]) -> int:
         return sum(count(s) for s in scores)
 
-    errors = [e for s in scores for e in s.angle_errors]
+    def rate(
+        above: Callable[[_Score], int], below: Callable[[_Score], int], reason: str
+    ) -> dict[str, Any]:
+        return performer.rate(((s.source, above(s), below(s)) for s in scores), reason)
+
+    predicted = [s for s in scores if s.predicted_by]
     per_clip = [s for s in scores if s.angle_errors]
-    groups = len({s.item.shot_group for s in scores})
-    sources = len({s.source for s in scores})
-    counted = "shot groups" if sources == groups else "independent sources"
+    measured = total(lambda s: len(s.angle_errors))
     unknown = total(lambda s: s.angles_unknown)
     without_frame = total(lambda s: s.angles_without_frame)
-    judged = total(lambda s: s.phases_judged)
-    observations = [o for s in scores for o in s.clip.motion.observations]
-    measured = sum(o.validity == "measured" for o in observations)
+    ambiguous = total(lambda s: s.angles_ambiguous)
     sides = [s.side for s in scores if s.side is not None]
     contacts = [
-        s for s in scores if (r := s.item.annotation.reference) and r.contact_ms is not None
+        s for s in predicted if (r := s.item.annotation.reference) and r.contact_ms is not None
     ]
     answers: tuple[SideAnswer, ...] = ("correct", "wrong", "unknown", "given_by_user")
+    samples = _samples(scores, in_dataset)
     return {
-        "items": len(scores),
-        "shot_groups": groups,
-        "independent_sources": sources,
-        "note": f"fewer than {MIN_SOURCES} {counted}: these numbers describe these clips only"
-        if sources < MIN_SOURCES
-        else None,
+        "items": len(predicted),
+        "shot_groups": len({s.item.shot_group for s in predicted}),
+        "independent_sources": len({s.source for s in predicted}),
+        "note": _note(samples),
+        "samples": samples,
         "angle_labels": {
-            "total": len(errors) + unknown + without_frame,
-            "measured": len(errors),
+            "total": measured + unknown + without_frame + ambiguous,
+            "measured": measured,
             "unknown": unknown,
             "without_frame": without_frame,
+            "ambiguous_frame": ambiguous,
         },
-        "angle_error_degrees": _spread(errors),
+        "angle_error_degrees": _spread([(s.source, e) for s in scores for e in s.angle_errors]),
         # The spread of one mean error per clip, so that a long clip does not outweigh a short one.
         "angle_error_degrees_per_clip": {
-            **_spread([sum(s.angle_errors) / len(s.angle_errors) for s in per_clip]),
+            **_spread([(s.source, sum(s.angle_errors) / len(s.angle_errors)) for s in per_clip]),
             "shot_groups": len({s.item.shot_group for s in per_clip}),
         },
-        "false_acceptance": _rate(total(lambda s: s.angles_wrong), len(errors)),
-        "false_rejection": _rate(unknown, len(errors) + unknown),
-        "phase_boundary_error_ms": _spread([e for s in scores for e in s.boundary_errors_ms]),
+        "false_acceptance": rate(
+            lambda s: s.angles_wrong, lambda s: len(s.angle_errors), "no_measured_angle"
+        ),
+        "false_rejection": rate(
+            lambda s: s.angles_unknown,
+            lambda s: len(s.angle_errors) + s.angles_unknown,
+            "no_angle_label_met_a_frame",
+        ),
+        "phase_boundary_error_ms": _spread(
+            [(s.source, e) for s in scores for e in s.boundary_errors_ms]
+        ),
         "phase_boundaries_from_user_mark": total(lambda s: s.boundaries_from_user_mark),
-        "phases_missed": _rate(
-            total(lambda s: s.phases_missed), total(lambda s: s.phases_labelled)
+        "phases_missed": rate(
+            lambda s: s.phases_missed, lambda s: s.phases_labelled, "no_labelled_phase"
         ),
         # Of the phases confirmed absent, those the engine observed.
-        "phases_that_should_not_exist": _rate(
-            total(lambda s: s.phases_extra), total(lambda s: s.phases_absent)
+        "phases_that_should_not_exist": rate(
+            lambda s: s.phases_extra, lambda s: s.phases_absent, "no_phase_confirmed_absent"
         )
-        if judged
+        if total(lambda s: s.phases_judged)
         else "not judged",
         "phases_observed_without_label": total(lambda s: s.phases_not_judged),
         "kicking_side": {"labels": len(sides), **{a: sides.count(a) for a in answers}},
         "contact": {
             "labels": len(contacts),
-            "marked_by_user": sum(s.clip.motion.contact.status == "user_marked" for s in contacts),
+            "marked_by_user": sum(s.contact_marked for s in contacts),
             "score": None,
             "reason": "the engine does not predict contact; a user's mark is an input",
         },
-        "subject": performer.report([s.subject for s in scores if s.subject is not None]),
-        "pose_coverage": _rate(
-            total(lambda s: s.clip.pose.coverage.frames_with_one_pose),
-            total(lambda s: s.clip.pose.coverage.frames_decoded),
+        "subject": performer.report([s.subject for s in scores if s.subject is not None])
+        | {"sample": samples["subject"]},
+        "pose_coverage": rate(
+            lambda s: s.frames_with_one_pose, lambda s: s.frames_decoded, "no_decoded_frame"
         ),
-        "observations_measured": _rate(measured, len(observations)),
-        "observations_unknown": _rate(len(observations) - measured, len(observations)),
+        "observations_measured": rate(
+            lambda s: s.observations_measured, lambda s: s.observations, "no_observation"
+        ),
+        "observations_unknown": rate(
+            lambda s: s.observations - s.observations_measured,
+            lambda s: s.observations,
+            "no_observation",
+        ),
     }
 
 
@@ -979,11 +1125,6 @@ def _frame_rate(item: Item) -> str:
     return str(usual if abs(usual - fps) <= usual * 0.02 else round(fps))
 
 
-def _by(scores: Sequence[_Score], kind: Callable[[Item], str]) -> dict[str, Any]:
-    kinds = sorted({kind(s.item) for s in scores})
-    return {k: _combine([s for s in scores if kind(s.item) == k]) for k in kinds}
-
-
 def _producer(clip: ClipAnalysis) -> str:
     model = clip.pose.model
     return f"{clip.pose.source}: {model.model_id} {model.variant} {model.version}"
@@ -992,35 +1133,39 @@ def _producer(clip: ClipAnalysis) -> str:
 def _report(
     items: Sequence[Item], sources: Mapping[str, str], predictions: Mapping[str, Prediction]
 ) -> dict[str, Any]:
-    """One kind of label. NOT EVALUATED, with the reason, when no label met an answer."""
-    scores = [
-        _score(i, sources[i.fixture_id], predictions[i.fixture_id].clip)
-        for i in items
-        if i.fixture_id in predictions
-    ]
+    """One kind of label. NOT EVALUATED, with the reason, when no label met an answer; ``all`` then
+    still says what the labels cover and on how many sources they rest."""
+    results = {fixture_id: prediction.clip for fixture_id, prediction in predictions.items()}
+    scores = [_score(i, sources[i.fixture_id], results.get(i.fixture_id)) for i in items]
+    producers = sorted({s.predicted_by for s in scores if s.predicted_by})
+    in_dataset = len(set(sources.values()))
+
+    def by(kinds: Callable[[Item], Iterable[str]]) -> dict[str, Any]:
+        """One block for each kind of clip; a clip may be of several."""
+        found = [(score, set(kinds(score.item))) for score in scores]
+        return {
+            kind: _combine([s for s, its in found if kind in its], in_dataset)
+            for kind in sorted({kind for _, its in found for kind in its})
+        }
+
+    compared = any(met for s in scores for _, met in s.groups().values())
+    why_not = "no_label_compared" if producers else "no_prediction"
     report: dict[str, Any] = {
-        "status": "EVALUATED",
-        "reason": None,
+        "status": "EVALUATED" if compared else "NOT EVALUATED",
+        "reason": None if compared else why_not if items else "no_labelled_item",
         "labelled_items": len(items),
         "without_prediction": [i.fixture_id for i in items if i.fixture_id not in predictions],
     }
-    if not any(s.compared() for s in scores):
-        report["status"] = "NOT EVALUATED"
-        report["reason"] = (
-            "no_labelled_item" if not items else "no_label_compared" if scores else "no_prediction"
-        )
-        return report
-    conditions = sorted({c for s in scores for c in s.item.conditions})
-    return report | {
-        "predicted_by": sorted({_producer(s.clip) for s in scores}),
-        "all": _combine(scores),
-        "by_condition": {
-            c: _combine([s for s in scores if c in s.item.conditions]) for c in conditions
-        },
-        "by_split": _by(scores, lambda item: item.split),
-        "by_fps": _by(scores, _frame_rate),
-        "by_orientation": _by(scores, lambda item: orientation(item.width, item.height)),
-    }
+    if items:
+        report |= {"predicted_by": producers, "all": _combine(scores, in_dataset)}
+    if compared:
+        report |= {
+            "by_condition": by(lambda item: item.conditions),
+            "by_split": by(lambda item: [item.split]),
+            "by_fps": by(lambda item: [_frame_rate(item)]),
+            "by_orientation": by(lambda item: [orientation(item.width, item.height)]),
+        }
+    return report
 
 
 def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[str, Any]:
@@ -1044,6 +1189,7 @@ def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[st
     sources = independent_sources(dataset.items)
     return {
         "dataset": f"{dataset.schema_name} {dataset.schema_version}",
+        "evaluation_method": EVALUATION_METHOD,
         "angle_tolerance_degrees": ANGLE_TOLERANCE,
         "frame_match_ms": FRAME_MATCH_MS,
         **{part: _report(members, sources, predictions) for part, members in scored.items()},

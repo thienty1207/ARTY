@@ -161,7 +161,7 @@ def test_how_small_another_person_passes_depends_on_the_box_and_on_the_posture()
     assert _outcome(_person(210, arms_up=True), standing) == "correct"  # 1.08 x 210 = 227 px
     assert _outcome(_person(180), standing) == "undecided"
     assert _outcome(_person(180), crouched) == "correct"  # 0.78 x 180 = 140 of 300 px
-    limits = {d["metric"]: d["limit"] for d in performer.DEFINITIONS[1:]}
+    limits = {d["metric"]: d["limit"] for d in performer.DEFINITIONS[2:]}
     said = limits["correct_subject_tracking"]
     assert "longer side of the box" in said and "posture" in said
 
@@ -270,6 +270,9 @@ LETTERS = {
     "l": ("visible", "lost"),
     "s": ("visible", "several"),
     "x": ("visible", "without_frame"),
+    "z": ("visible", "ambiguous_frame"),
+    "n": ("visible", "without_prediction"),
+    "g": ("hidden", "without_prediction"),
     "h": ("hidden", "rightly_empty"),
     "a": ("outside", "wrong_while_absent"),
     "m": ("hidden", "several"),
@@ -283,13 +286,15 @@ def _clip(marks: str, source: str = "one", *, measured: bool = True) -> Clip:
     return Clip(source, measured=measured, marks=judged)
 
 
-def _share(numerator: int, denominator: int) -> dict[str, Any]:
+def _share(numerator: int, denominator: int, sources: int = 1) -> dict[str, Any]:
     rate = round(numerator / denominator, 4)
-    return {"numerator": numerator, "denominator": denominator, "rate": rate}
+    found = {"numerator": numerator, "denominator": denominator, "rate": rate}
+    return found | {"sources": sources, "few_sources": True}
 
 
 def _nothing(reason: str) -> dict[str, Any]:
-    return {"numerator": 0, "denominator": 0, "rate": None, "reason": reason}
+    found = {"numerator": 0, "denominator": 0, "rate": None, "reason": reason}
+    return found | {"sources": 0, "few_sources": True}
 
 
 def test_the_metrics_of_the_frames() -> None:
@@ -306,6 +311,8 @@ def test_the_metrics_of_the_frames() -> None:
         "wrong_while_absent": 1,
         "rightly_empty": 1,
         "without_frame": 1,
+        "ambiguous_frame": 0,
+        "without_prediction": 0,
         "unknown": 1,
     }
     assert found["frames"] == {
@@ -318,8 +325,36 @@ def test_the_metrics_of_the_frames() -> None:
         "lost_tracking": _share(1, 8),
         "abstention": _share(1, 8),
         "undecided": _share(1, 8),
-        "subject_coverage": _share(3, 8),
     }
+
+
+def test_the_coverage_also_counts_what_met_no_frame() -> None:
+    """Source one: c, w, u, h met a frame, x and z did not, ? says nothing. Source two has no
+    result of the engine: n, n, g. Labels that say something: 6 + 3 = 9, of which in sight 5 + 2."""
+    found = report([_clip("cwuhxz?"), _clip("nng", "two", measured=False)])
+    assert found["coverage"] == {
+        "frame_match_coverage": _share(4, 9, 2),
+        "missing_frame": _share(1, 9, 2),
+        "ambiguous_frame": _share(1, 9, 2),
+        "missing_prediction": _share(3, 9, 2),
+        "judgement_coverage": _share(2, 7, 2),
+        "conditional_subject_coverage": _share(1, 3),
+        "end_to_end_subject_coverage": _share(1, 7, 2),
+    }
+    # The clip without a result changes no other number.
+    alone = report([_clip("cwuhxz?")])
+    assert all(found[part] == alone[part] for part in ("frames", "clips", "sources"))
+
+
+def test_twenty_sources_are_not_few() -> None:
+    def tracked(count: int) -> dict[str, Any]:
+        clips = [_clip("c", str(n)) for n in range(count)]
+        return report([*clips, _clip("l", "lost")])["frames"]["correct_subject_tracking"]
+
+    assert [(f["sources"], f["few_sources"]) for f in map(tracked, (19, 20))] == [
+        (19, True),
+        (20, False),
+    ]
 
 
 def test_the_metrics_of_the_clips_and_the_sources() -> None:
@@ -334,22 +369,25 @@ def test_the_metrics_of_the_clips_and_the_sources() -> None:
     found = report(clips)
     assert found["labelled_clips"] == 6
     clip = found["clips"]
-    assert clip["clips_all_correct"] == _share(2, 5)
-    assert clip["clips_any_wrong"] == _share(3, 5)
-    assert clip["clips_all_wrong"] == _share(2, 5)
-    assert clip["wrong_clips_accepted"] == _share(2, 3)
-    assert clip["correct_clips_rejected"] == _share(1, 2)
-    # Pairs of judged frames in one clip: cc, cc, cw, ww.
-    assert clip["tracking_consistency"] == _share(2, 4)
-    assert clip["subject_switches"] == {"count": 1, "lower_bound": True}
+    # Five clips were judged, of the sources one (twice), two, three and five.
+    assert clip["clips_all_correct"] == _share(2, 5, 4)
+    assert clip["clips_any_wrong"] == _share(3, 5, 4)
+    assert clip["clips_all_wrong"] == _share(2, 5, 4)
+    assert clip["wrong_clips_accepted"] == _share(2, 3, 3)
+    assert clip["correct_clips_rejected"] == _share(1, 2, 2)
+    # Pairs of judged frames in one clip: cc, cc, cw, ww; of one, one, one and two.
+    assert clip["tracking_consistency"] == _share(2, 4, 2)
+    assert clip["subject_switches"] == {
+        "count": 1, "lower_bound": True, "sources": 2, "few_sources": True,
+    }  # fmt: skip
     # Two cuts of one shot are one source, and it has a wrong clip.
-    assert found["sources"] == {"sources_any_wrong": _share(3, 4)}
+    assert found["sources"] == {"sources_any_wrong": _share(3, 4, 4)}
     assert all(report(mixed) == found for mixed in permutations(clips))
 
 
 def test_a_clip_that_switches_twice() -> None:
     clip = report([_clip("ccwwc")])["clips"]
-    assert clip["subject_switches"] == {"count": 2, "lower_bound": True}
+    assert clip["subject_switches"]["count"] == 2
     assert clip["tracking_consistency"] == _share(1, 4)
     # What was not judged lies between two judged frames without being one.
     clip = report([_clip("cu?w")])["clips"]
@@ -409,7 +447,6 @@ def test_a_zero_below_the_line_is_not_a_rate() -> None:
         "lost_tracking": _share(1, 1),
         "abstention": _share(0, 1),
         "undecided": _share(0, 1),
-        "subject_coverage": _share(0, 1),
     }
     clip = found["clips"]
     for name in ("clips_all_correct", "clips_any_wrong", "clips_all_wrong"):
@@ -418,7 +455,7 @@ def test_a_zero_below_the_line_is_not_a_rate() -> None:
     assert clip["correct_clips_rejected"] == _nothing("no_correct_clip")
     assert clip["tracking_consistency"] == _nothing("no_judged_pair")
     switches = {"count": None, "lower_bound": True, "reason": "no_judged_pair"}
-    assert clip["subject_switches"] == switches
+    assert clip["subject_switches"] == switches | {"sources": 0, "few_sources": True}
     assert found["sources"] == {"sources_any_wrong": _nothing("no_judged_source")}
     hidden = report([_clip("h")])["frames"]
     assert hidden["lost_tracking"] == _nothing("no_visible_frame")
@@ -429,7 +466,9 @@ def test_a_zero_below_the_line_is_not_a_rate() -> None:
     ("clips", "labels", "reason"),
     [
         ([], 0, "no_performer_label"),
-        ([_clip("??")], 2, "no_label_met_a_frame"),
+        ([_clip("??")], 2, "only_unknown_labels"),
+        ([_clip("n?g")], 3, "no_prediction"),
+        ([_clip("ng"), _clip("x")], 3, "no_label_met_a_frame"),
         ([_clip("x?"), _clip("x")], 3, "no_label_met_a_frame"),
     ],
 )
@@ -442,10 +481,14 @@ def test_without_a_label_that_meets_a_frame_nothing_is_evaluated(
     assert not {"frames", "clips", "sources"} & set(found)
 
 
+PARTS = ("coverage", "frames", "clips", "sources")
+
+
 def test_every_metric_is_defined_once_and_nothing_is_called_approved() -> None:
     found = report([_clip("c")])
-    metrics = [name for part in ("frames", "clips", "sources") for name in found[part]]
-    [method, *definitions] = performer.DEFINITIONS
+    metrics = [name for part in PARTS for name in found[part]]
+    [method, counting, *definitions] = performer.DEFINITIONS
+    assert counting["fields"] == ["sources", "few_sources", "samples"]
     assert [d["metric"] for d in definitions] == metrics
     parts = {"metric", "unit", "numerator", "denominator", "applies", "left_out", "limit"}
     for definition in definitions:

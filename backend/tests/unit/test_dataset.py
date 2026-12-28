@@ -131,6 +131,11 @@ def _video(name: str = "clip-a", sha: str = A, **changes: Any) -> dict[str, Any]
     return item | changes | {"annotation": note | changes.get("annotation", {})}
 
 
+def _of_version_2(item: dict[str, Any]) -> dict[str, Any]:
+    """Without the field that version 2 does not have, not even as an empty list."""
+    return {name: value for name, value in item.items() if name != "made_from"}
+
+
 def _body(knees: Mapping[str, float], lean: float | None) -> list[list[float | None]]:
     """The 33 rows of a body that shows these angles; the joints they do not need are missing.
 
@@ -253,6 +258,11 @@ def _knee(*values: float | None) -> dict[str, list[float | None]]:
     return {"left_knee_angle": [*values, *[None] * (len(TIMES) - len(values))]}
 
 
+def _from(sources: int) -> dict[str, Any]:
+    """What stands beside every rate and every spread of errors."""
+    return {"sources": sources, "few_sources": sources < 20}
+
+
 def _human(item: dict[str, Any], found: ClipAnalysis) -> dict[str, Any]:
     prediction = Prediction(item["sha256"], found)
     return evaluate(_dataset(item), {item["fixture_id"]: prediction})["human"]
@@ -357,17 +367,20 @@ def test_a_file_of_version_2_is_read_and_scored_as_before() -> None:
     assert report["dataset"] == "arty.evaluation_dataset 2"
     assert [e["fixture_id"] for e in report["excluded"]] == names[2:]
     overall = report["synthetic"]["all"]
-    assert overall["note"].startswith("fewer than 20 shot groups")
+    assert overall["note"].startswith("fewer than 20 independent sources")
     assert overall["angle_labels"] == {
         "total": 91,
         "measured": 91,
         "unknown": 0,
         "without_frame": 0,
+        "ambiguous_frame": 0,
     }
     assert overall["angle_error_degrees"]["max"] == 0.009
     assert overall["phase_boundary_error_ms"]["mae"] == 19.0
     assert overall["phases_that_should_not_exist"]["denominator"] == 4
-    assert overall["pose_coverage"] == {"numerator": 78, "denominator": 156, "rate": 0.5}
+    assert overall["pose_coverage"] == {
+        "numerator": 78, "denominator": 156, "rate": 0.5, **_from(2),
+    }  # fmt: skip
 
 
 def test_the_inventory_names_the_gaps() -> None:
@@ -419,12 +432,14 @@ def test_the_engine_matches_the_independent_synthetic_angles() -> None:
     outcomes = overall["subject"]["outcomes"]
     assert {k: v for k, v in outcomes.items() if v} == {"correct": 60, "several": 1}
     assert (overall["items"], overall["shot_groups"]) == (13, 4)
-    assert "fewer than 20 shot groups" in overall["note"]
+    assert "fewer than 20 independent sources" in overall["note"]
     assert overall["angle_error_degrees"]["max"] <= 0.1
     assert overall["angle_error_degrees"]["count"] > 500
     assert overall["angle_labels"]["without_frame"] == 0
     # Nobody, walking and standing: no phase of the four exists in any of them.
-    assert overall["phases_that_should_not_exist"] == {"numerator": 0, "denominator": 12, "rate": 0}
+    assert overall["phases_that_should_not_exist"] == {
+        "numerator": 0, "denominator": 12, "rate": 0, **_from(3),
+    }  # fmt: skip
 
 
 def test_the_checksum_of_a_pose_survives_a_file() -> None:
@@ -514,7 +529,7 @@ def test_a_made_video_takes_a_label_of_its_generator_or_of_a_person(source: dict
 
 def test_version_2_takes_a_person_s_label_on_a_drawn_video() -> None:
     """The labelling tool already wrote such files."""
-    _dataset(_video(source=DRAWN), version=2)
+    _dataset(_of_version_2(_video(source=DRAWN)), version=2)
 
 
 @pytest.mark.parametrize(
@@ -587,7 +602,8 @@ def test_version_1_is_no_longer_read() -> None:
 
 def test_only_versions_2_and_3_are_read() -> None:
     for version in (2, 3):
-        assert _dataset(_video(), version=version).schema_version == version
+        item = _of_version_2(_video())
+        assert _dataset(item, version=version).schema_version == version
     for version in (1, 4, "3", None, 2.0, 3.0, True):
         with pytest.raises(ValidationError, match="schema_version"):
             _dataset(_video(), version=version)  # pyright: ignore[reportArgumentType]
@@ -1155,18 +1171,26 @@ def test_a_new_result_replaces_what_its_file_said_and_nothing_else() -> None:
 
 
 def test_a_label_belongs_to_a_frame_and_not_to_the_nearest_one() -> None:
-    labels = [_angle(t, 90.0) for t in (99, 101, 102, 150, 200, 300)]
+    right = "right_knee_angle"
+    labels = [_angle(t, 90.0) for t in (99, 102, 150, 200, 300)] + [_angle(101, 90.0, right)]
     item = _video(annotation={"reference": _reference(angles=labels)})
-    overall = _human(item, _clip(series=_knee(None, 95.0, None, 110.0)))["all"]
-    # 99 and 101 are the frame at 100 (rounding); 102 and 150 no frame; 200 a frame without a value.
+    knees = _knee(None, 95.0, None, 110.0)
+    overall = _human(item, _clip(series=knees | {right: knees["left_knee_angle"]}))["all"]
+    # 99 and 101 are the frame at 100 (rounding), each for another knee; 102 and 150 no frame; 200 a
+    # frame without a value.
     assert overall["angle_labels"] == {
-        "total": 6, "measured": 3, "unknown": 1, "without_frame": 2,
+        "total": 6, "measured": 3, "unknown": 1, "without_frame": 2, "ambiguous_frame": 0,
     }  # fmt: skip
     assert overall["angle_error_degrees"] == {
         "count": 3, "mae": 10.0, "median": 5.0, "p90": 17.0, "p95": 18.5, "max": 20.0,
+        **_from(1),
     }  # fmt: skip
-    assert overall["false_rejection"] == {"numerator": 1, "denominator": 4, "rate": 0.25}
-    assert overall["false_acceptance"] == {"numerator": 1, "denominator": 3, "rate": 0.3333}
+    assert overall["false_rejection"] == {"numerator": 1, "denominator": 4, "rate": 0.25} | _from(1)
+    assert overall["false_acceptance"] == {
+        "numerator": 1,
+        "denominator": 3,
+        "rate": 0.3333,
+    } | _from(1)
 
 
 def test_a_dropped_frame_of_a_variable_rate_clip_is_counted_apart() -> None:
@@ -1177,7 +1201,7 @@ def test_a_dropped_frame_of_a_variable_rate_clip_is_counted_apart() -> None:
     found = _clip(times, {"left_knee_angle": [90.0] * 6})
     overall = _human(item, found)["all"]
     assert overall["angle_labels"] == {
-        "total": 5, "measured": 3, "unknown": 0, "without_frame": 2,
+        "total": 5, "measured": 3, "unknown": 0, "without_frame": 2, "ambiguous_frame": 0,
     }  # fmt: skip
 
 
@@ -1220,7 +1244,7 @@ def test_a_long_clip_does_not_outweigh_a_short_one() -> None:
     assert overall["angle_error_degrees"]["mae"] == 3.6  # (4 * 2 + 10) / 5
     assert overall["angle_error_degrees_per_clip"] == {
         "count": 2, "mae": 6.0, "median": 6.0, "p90": 9.2, "p95": 9.6, "max": 10.0,
-        "shot_groups": 1,
+        "shot_groups": 1, **_from(1),
     }  # fmt: skip
 
 
@@ -1235,8 +1259,9 @@ def test_an_extra_phase_beside_a_labelled_one_is_counted() -> None:
         "numerator": 2,
         "denominator": 3,
         "rate": 0.6667,
+        **_from(1),
     }
-    assert overall["phases_missed"] == {"numerator": 0, "denominator": 1, "rate": 0}
+    assert overall["phases_missed"] == {"numerator": 0, "denominator": 1, "rate": 0} | _from(1)
     assert overall["phase_boundary_error_ms"]["count"] == 2
     assert overall["phase_boundary_error_ms"]["mae"] == 10.0
 
@@ -1248,8 +1273,11 @@ def test_a_confirmed_empty_clip_expects_no_phase() -> None:
         "numerator": 3,
         "denominator": 4,
         "rate": 0.75,
+        **_from(1),
     }
-    assert overall["phases_missed"]["rate"] is None
+    assert overall["phases_missed"] == {
+        "numerator": 0, "denominator": 0, "rate": None, "reason": "no_labelled_phase", **_from(0),
+    }  # fmt: skip
 
 
 def test_a_partial_list_only_judges_what_it_names() -> None:
@@ -1261,9 +1289,10 @@ def test_a_partial_list_only_judges_what_it_names() -> None:
         "numerator": 1,
         "denominator": 1,
         "rate": 1.0,
+        **_from(1),
     }
     assert overall["phases_observed_without_label"] == 2
-    assert overall["phases_missed"] == {"numerator": 1, "denominator": 1, "rate": 1.0}
+    assert overall["phases_missed"] == {"numerator": 1, "denominator": 1, "rate": 1.0} | _from(1)
 
 
 def test_unlabelled_phases_are_not_judged_and_not_zero() -> None:
@@ -1381,7 +1410,8 @@ def test_each_label_is_scored_in_the_part_its_footage_and_its_maker_allow() -> N
         overall = report[part]["all"]
         assert overall["items"] == overall["independent_sources"] == len(off), part
         assert overall["angle_error_degrees"]["mae"] == sum(off) / len(off), part
-    assert {k for k, v in report.items() if isinstance(v, dict)} == set(errors)
+    blocks = {k for k, v in report.items() if isinstance(v, dict)}
+    assert blocks == {*errors, "evaluation_method"}
     assert [part_of(item) for item in dataset.items] == [part for part, _ in clips.values()]
 
 
@@ -1542,7 +1572,7 @@ def test_without_a_performer_label_the_subject_is_not_evaluated() -> None:
         angles=[_angle(100, 90.0)], performer=_performer(_mark(0, "unknown"), _mark(100, "unknown"))
     )
     report = _human(_video(annotation={"reference": silent}), _clip(series=_knee(None, 91)))["all"]
-    assert report["subject"]["reason"] == "no_label_met_a_frame"
+    assert report["subject"]["reason"] == "only_unknown_labels"
     assert report["subject"]["outcomes"]["unknown"] == 2
     assert {k: v for k, v in report.items() if k != "subject"} == {
         k: v for k, v in plain.items() if k != "subject"
@@ -1645,7 +1675,7 @@ def test_the_subject_is_counted_per_clip_and_per_source_in_any_order() -> None:
     report = evaluate(_dataset(*items), given)
     assert report["human"]["without_prediction"] == ["absent", "away"]
     found = report["human"]["all"]["subject"]
-    assert (found["labelled_clips"], found["labels"]) == (3, 5)
+    assert (found["labelled_clips"], found["labels"]) == (5, 7)
     assert _shares(found["frames"], "wrong_subject_tracking") == [(2, 5)]
     assert _shares(found["clips"], "clips_any_wrong", "clips_all_wrong") == [(2, 3), (1, 3)]
     assert _shares(found["sources"], "sources_any_wrong") == [(2, 2)]
@@ -1657,9 +1687,9 @@ def test_the_definitions_are_in_the_report_once() -> None:
     video = _video(annotation=_boxes(_on(100)))
     report = evaluate(_dataset(video), {"clip-a": Prediction(A, _followed())})
     assert report["definitions"][0]["status"] == "experimental_not_approved"
-    metrics = {d["metric"] for d in report["definitions"][1:]}
+    metrics = {d["metric"] for d in report["definitions"][2:]}
     found = report["human"]["all"]["subject"]
-    assert metrics == {*found["frames"], *found["clips"], *found["sources"]}
+    assert metrics == {*found["coverage"], *found["frames"], *found["clips"], *found["sources"]}
     text = json.dumps(report)
     assert text.count('"definitions"') == 1 and text.count('"left_out"') == len(metrics)
     assert "approved" not in text.replace("experimental_not_approved", "")
@@ -1671,8 +1701,10 @@ def test_items_of_several_files_become_one_dataset(
     parts: list[str] = []
     for name, sha in (("clip-b", B), ("clip-a", A)):
         path = tmp_path / f"{name}.dataset.json"
-        dataset = _dataset(_video(name, sha), version=2 if name == "clip-b" else 3)
-        path.write_text(dataset.model_dump_json(), encoding="utf-8")
+        old = name == "clip-b"
+        item = _video(name, sha)
+        dataset = _dataset(_of_version_2(item) if old else item, version=2 if old else 3)
+        path.write_text(dataset.model_dump_json(exclude_unset=True), encoding="utf-8")
         parts.append(str(path))
     out = tmp_path / "pilot.json"
     assert main(["combine", *parts, "--out", str(out)]) == 0

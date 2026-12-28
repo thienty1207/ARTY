@@ -92,4 +92,18 @@ Lời nhắc chung `note` nêu tên từng nhóm có nhãn mà `sources_eligible
 
 ## Thay đổi sau khi viết
 
-Chưa có.
+28/12/2026, sau khi QA viết test từ trang này, trước khi sửa mã. Làm rõ chỗ trang còn bỏ ngỏ:
+
+- `evaluation_method` là `{"method": "arty.dataset_evaluation", "version": 2}`.
+- Khối `sample` của mọi nhóm nằm chung trong `all.samples`, đủ bốn nhóm, kể cả nhóm không có nhãn (mọi số là 0). `subject.sample` là cùng khối với `samples.subject`.
+- Nhãn góc có thêm `angle_labels.ambiguous_frame`.
+- Phần có nhãn mà chưa nhãn nào được chấm vẫn là `NOT EVALUATED`, nhưng vẫn có khối `all` để thấy độ bao phủ và số nguồn.
+- Nhãn `unknown` của clip không có kết quả vẫn là `unknown`.
+- Chân sút: engine trả lời "không biết" vẫn là một câu trả lời, nên nguồn đó đủ điều kiện.
+- Ký tự lấp chỗ như U+3164 không nhìn thấy được, dù Unicode xếp nó là chữ cái.
+
+Sau khi sửa mã, trước lượt kiểm chứng độc lập:
+
+- `subject.labels`, `labelled_clips` và `outcomes` tính cả clip không có kết quả của engine, để ba số khớp nhau. `items`, `angle_labels` và `kicking_side.labels` vẫn chỉ tính clip có kết quả; phần thiếu đọc ở `samples` và `without_prediction`.
+- Chỉ có nhãn `unknown` và cũng không có kết quả: lý do là `only_unknown_labels`.
+- Mọi tỷ lệ có mẫu số 0, kể cả của góc và pha, nay kèm `reason`.

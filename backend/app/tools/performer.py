@@ -1,11 +1,14 @@
 """Whether the engine followed the person who performs the action, against the marks of a label.
 
 Definitions: tests/evidence/SPEC-003/subject/prompt16-performer-contract.md, sections 4 and 5. They
-were written before this file. Only the moments that are labelled are judged, and nothing is filled
-in between them. The limits below belong to this test; nobody approved them for the product.
+were written before this file. Which frame a mark belongs to is decided by the caller, after section
+1 of prompt16c-evaluation.md; sections 2 and 3 of that page say what is reported beside a rate: how
+much it leaves out, and how many independent sources it rests on. Only the moments that are labelled
+are judged, and nothing is filled in between them. The limits below belong to this test; nobody
+approved them for the product.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 from statistics import median
@@ -50,6 +53,9 @@ LIMITS = {
     "min_well_inside": MIN_WELL_INSIDE,
 }
 
+MIN_SOURCES = 20
+"""Fewer independent sources than this describe themselves, not a population."""
+
 Match = Literal["correct", "wrong", "undecided"]
 Outcome = Literal[
     "correct",
@@ -60,8 +66,13 @@ Outcome = Literal[
     "wrong_while_absent",
     "rightly_empty",
     "without_frame",
+    "ambiguous_frame",
+    "without_prediction",
     "unknown",
 ]
+Unpaired = Literal["without_frame", "ambiguous_frame", "without_prediction"]
+"""Why a label met no frame: none at its time, one that may be another label's, or no result of the
+engine for the whole clip."""
 OUTCOMES: tuple[Outcome, ...] = get_args(Outcome)
 
 Size = tuple[int, int]
@@ -187,13 +198,15 @@ def match(found: Measures, *, overlapped: bool) -> Match:
     return "undecided"
 
 
-def outcome(mark: Mark, frame: PoseFrame | None, size: Size) -> Outcome:
-    """The table of section 4. ``frame`` is the one at the time of the mark, None if there is
-    none."""
+def outcome(
+    mark: Mark, frame: PoseFrame | None, size: Size, *, unpaired: Unpaired = "without_frame"
+) -> Outcome:
+    """The table of section 4. ``frame`` is the one that was paired with the mark; if there is
+    none, ``unpaired`` says why."""
     if mark.state == "unknown":
         return "unknown"
     if frame is None:
-        return "without_frame"
+        return unpaired
     if frame.status == "multiple_people":
         return "several"
     if mark.box is None or mark.uncertainty_px is None:
@@ -218,8 +231,12 @@ class Judged:
     has_angle: bool
     """The engine gave at least one angle for this frame."""
 
+    def says_something(self) -> bool:
+        return self.state != "unknown"
+
     def met(self) -> bool:
-        return self.outcome not in ("unknown", "without_frame")
+        """It says something, and about a frame of the engine."""
+        return self.says_something() and self.outcome not in get_args(Unpaired)
 
     def is_judged(self) -> bool:
         return self.outcome in ("correct", "wrong")
@@ -240,45 +257,111 @@ class Clip:
     marks: tuple[Judged, ...]
     """In order of time."""
 
+    def says_something(self) -> bool:
+        return any(mark.says_something() for mark in self.marks)
+
     def met(self) -> bool:
         return any(mark.met() for mark in self.marks)
 
 
-def _rate(numerator: int, denominator: int, reason: str) -> dict[str, Any]:
+Part = tuple[str, int, int]
+"""What one frame, clip or event adds to a rate: its independent source, how much above the line and
+how much below it. All three numbers of a rate come from these, so they are about one set."""
+
+
+def count_sources(sources: Iterable[str]) -> dict[str, Any]:
+    count = len(set(sources))
+    return {"sources": count, "few_sources": count < MIN_SOURCES}
+
+
+def rate(parts: Iterable[Part], reason: str) -> dict[str, Any]:
     """``reason`` says why there is no rate when nothing is below the line."""
-    found: dict[str, Any] = {"numerator": numerator, "denominator": denominator}
-    if not denominator:
-        return found | {"rate": None, "reason": reason}
-    return found | {"rate": round(numerator / denominator, 4)}
+    listed = list(parts)
+    above, below = sum(part[1] for part in listed), sum(part[2] for part in listed)
+    found: dict[str, Any] = {"numerator": above, "denominator": below}
+    found |= {"rate": round(above / below, 4)} if below else {"rate": None, "reason": reason}
+    return found | count_sources(source for source, _, share in listed if share)
 
 
-def _frames(marks: Sequence[Judged]) -> dict[str, Any]:
-    met = [mark for mark in marks if mark.met()]
-    seen = [mark.outcome for mark in met if mark.state == "visible"]
-    absent = len(met) - len(seen)
-    wrong = [mark.has_angle for mark in met if mark.is_wrong()]
-    correct = [mark.has_angle for mark in met if mark.outcome == "correct"]
-    judged = seen.count("correct") + seen.count("wrong")
+Test = Callable[[Judged], bool]
 
-    def of_seen(name: Outcome) -> dict[str, Any]:
-        return _rate(seen.count(name), len(seen), "no_visible_frame")
+
+def _share(clips: Sequence[Clip], of: Test, hit: Test, reason: str) -> dict[str, Any]:
+    """Of the marks that pass ``of``, those that pass ``hit``."""
+    return rate(
+        ((clip.source, hit(mark), 1) for clip in clips for mark in clip.marks if of(mark)), reason
+    )
+
+
+def _is(*outcomes: Outcome) -> Test:
+    return lambda mark: mark.outcome in outcomes
+
+
+def _is_visible(mark: Judged) -> bool:
+    return mark.state == "visible"
+
+
+def _is_seen(mark: Judged) -> bool:
+    """The performer is in sight on a frame of the engine."""
+    return mark.state == "visible" and mark.met()
+
+
+def _is_absent(mark: Judged) -> bool:
+    return mark.state in ("hidden", "outside") and mark.met()
+
+
+def _coverage(clips: Sequence[Clip]) -> dict[str, Any]:
+    """Also of the marks that met no frame and of the clips without a result of the engine."""
+
+    def of_labels(hit: Test) -> dict[str, Any]:
+        return _share(clips, Judged.says_something, hit, "only_unknown_labels")
+
+    def of_visible(hit: Test) -> dict[str, Any]:
+        return _share(clips, _is_visible, hit, "no_visible_label")
 
     return {
-        "correct_subject_tracking": _rate(len(correct), judged, "no_judged_frame"),
-        "wrong_subject_tracking": _rate(seen.count("wrong"), judged, "no_judged_frame"),
-        "wrong_while_absent": _rate(len(wrong) - seen.count("wrong"), absent, "no_absent_frame"),
-        "wrong_subject_accepted": _rate(wrong.count(True), len(wrong), "no_wrong_frame"),
-        "wrong_subject_withheld": _rate(wrong.count(False), len(wrong), "no_wrong_frame"),
-        "correct_subject_rejected": _rate(correct.count(False), len(correct), "no_correct_frame"),
+        "frame_match_coverage": of_labels(Judged.met),
+        "missing_frame": of_labels(_is("without_frame")),
+        "ambiguous_frame": of_labels(_is("ambiguous_frame")),
+        "missing_prediction": of_labels(_is("without_prediction")),
+        "judgement_coverage": of_visible(Judged.is_judged),
+        "conditional_subject_coverage": _share(clips, _is_seen, _is("correct"), "no_visible_frame"),
+        "end_to_end_subject_coverage": of_visible(_is("correct")),
+    }
+
+
+def _frames(clips: Sequence[Clip]) -> dict[str, Any]:
+    def of_judged(name: Outcome) -> dict[str, Any]:
+        return _share(clips, Judged.is_judged, _is(name), "no_judged_frame")
+
+    def of_wrong(has_angle: bool) -> dict[str, Any]:
+        return _share(
+            clips, Judged.is_wrong, lambda mark: mark.has_angle is has_angle, "no_wrong_frame"
+        )
+
+    def of_seen(name: Outcome) -> dict[str, Any]:
+        return _share(clips, _is_seen, _is(name), "no_visible_frame")
+
+    return {
+        "correct_subject_tracking": of_judged("correct"),
+        "wrong_subject_tracking": of_judged("wrong"),
+        "wrong_while_absent": _share(
+            clips, _is_absent, _is("wrong_while_absent"), "no_absent_frame"
+        ),
+        "wrong_subject_accepted": of_wrong(has_angle=True),
+        "wrong_subject_withheld": of_wrong(has_angle=False),
+        "correct_subject_rejected": _share(
+            clips, _is("correct"), lambda mark: not mark.has_angle, "no_correct_frame"
+        ),
         "lost_tracking": of_seen("lost"),
         "abstention": of_seen("several"),
         "undecided": of_seen("undecided"),
-        "subject_coverage": of_seen("correct"),
     }
 
 
 def _reacquisition(clips: Sequence[Clip]) -> dict[str, Any]:
-    events = regained = open_ended = 0
+    losses: list[Part] = []
+    open_ended = 0
     delays: list[int] = []
     for clip in clips:
         last: Judged | None = None
@@ -291,14 +374,13 @@ def _reacquisition(clips: Sequence[Clip]) -> dict[str, Any]:
                 absent = mark.time_ms if mark.state in ("hidden", "outside") else absent
                 continue
             if last and last.outcome == "correct" and lost:
-                events += 1
+                losses.append((clip.source, mark.outcome == "correct", 1))
                 if mark.outcome == "correct":
-                    regained += 1
                     delays.append(mark.time_ms - (last.time_ms if absent is None else absent))
             last, lost, absent = mark, False, None
         open_ended += bool(last and last.outcome == "correct" and lost)
     delay = {"count": len(delays), "median": median(delays), "max": max(delays)} if delays else None
-    return _rate(regained, events, "no_loss_with_a_later_judgement") | {
+    return rate(losses, "no_loss_with_a_later_judgement") | {
         "losses_without_a_later_judgement": open_ended,
         "delay_ms_upper_bound": delay,
     }
@@ -311,57 +393,78 @@ def _clips(clips: Sequence[Clip]) -> tuple[dict[str, Any], dict[str, Any]]:
         for clip in clips
         if (wrong := [m.is_wrong() for m in clip.marks if m.is_judged() or m.is_wrong()])
     ]
-    right = [clip.measured for clip, wrong in answers if not any(wrong)]
-    bad = [clip.measured for clip, wrong in answers if any(wrong)]
+    right = [clip for clip, wrong in answers if not any(wrong)]
+    bad = [clip for clip, wrong in answers if any(wrong)]
     pairs = [
-        (a.outcome, b.outcome)
+        (clip.source, a.outcome, b.outcome)
         for clip in clips
         for a, b in pairwise(mark for mark in clip.marks if mark.is_judged())
     ]
-    switches: dict[str, Any] = {"count": sum(a != b for a, b in pairs), "lower_bound": True}
+    switches: dict[str, Any] = {"count": sum(a != b for _, a, b in pairs), "lower_bound": True}
     if not pairs:
         switches |= {"count": None, "reason": "no_judged_pair"}
 
-    def of_all(count: int) -> dict[str, Any]:
-        return _rate(count, len(answers), "no_judged_clip")
+    def of_all(hit: Callable[[list[bool]], bool]) -> dict[str, Any]:
+        return rate(((clip.source, hit(wrong), 1) for clip, wrong in answers), "no_judged_clip")
 
     by_clip = {
-        "clips_all_correct": of_all(len(right)),
-        "clips_any_wrong": of_all(len(bad)),
-        "clips_all_wrong": of_all(sum(all(wrong) for _, wrong in answers)),
-        "wrong_clips_accepted": _rate(bad.count(True), len(bad), "no_wrong_clip"),
-        "correct_clips_rejected": _rate(right.count(False), len(right), "no_correct_clip"),
-        "subject_switches": switches,
-        "tracking_consistency": _rate(
-            pairs.count(("correct", "correct")), len(pairs), "no_judged_pair"
+        "clips_all_correct": of_all(lambda wrong: not any(wrong)),
+        "clips_any_wrong": of_all(any),
+        "clips_all_wrong": of_all(all),
+        "wrong_clips_accepted": rate(((c.source, c.measured, 1) for c in bad), "no_wrong_clip"),
+        "correct_clips_rejected": rate(
+            ((c.source, not c.measured, 1) for c in right), "no_correct_clip"
+        ),
+        "subject_switches": switches | count_sources(source for source, _, _ in pairs),
+        "tracking_consistency": rate(
+            ((source, a == b == "correct", 1) for source, a, b in pairs), "no_judged_pair"
         ),
         "reacquisition": _reacquisition(clips),
     }
-    sources = {clip.source for clip, _ in answers}
-    wrong_sources = {clip.source for clip, wrong in answers if any(wrong)}
-    share = _rate(len(wrong_sources), len(sources), "no_judged_source")
+    wrong_sources = {clip.source for clip in bad}
+    share = rate(
+        ((source, source in wrong_sources, 1) for source in {clip.source for clip, _ in answers}),
+        "no_judged_source",
+    )
     return by_clip, {"sources_any_wrong": share}
 
 
+def _why_not(clips: Sequence[Clip]) -> str | None:
+    """Why there is nothing to evaluate; None when there is."""
+    if any(clip.met() for clip in clips):
+        return None
+    if not any(clip.marks for clip in clips):
+        return "no_performer_label"
+    said = [mark.outcome for clip in clips for mark in clip.marks if mark.says_something()]
+    if not said:
+        return "only_unknown_labels"
+    return "no_prediction" if set(said) == {"without_prediction"} else "no_label_met_a_frame"
+
+
 def report(clips: Sequence[Clip]) -> dict[str, Any]:
-    """The block ``subject``: section 5 for the clips whose label says where the performer is."""
-    marks = [mark for clip in clips for mark in clip.marks]
-    outcomes = [mark.outcome for mark in marks]
-    evaluated = any(clip.met() for clip in clips)
+    """The block ``subject``: section 5 for the clips whose label says where the performer is, with
+    or without a result of the engine. What the labels cover is said whenever there is one."""
+    outcomes = [mark.outcome for clip in clips for mark in clip.marks]
+    reason = _why_not(clips)
     block: dict[str, Any] = {
-        "status": "EVALUATED" if evaluated else "NOT EVALUATED",
-        "reason": None if evaluated else "no_label_met_a_frame" if marks else "no_performer_label",
+        "status": "NOT EVALUATED" if reason else "EVALUATED",
+        "reason": reason,
         "method": METHOD,
         "version": VERSION,
         "method_status": METHOD_STATUS,
-        "labels": len(marks),
+        "labels": len(outcomes),
         "labelled_clips": len(clips),
         "outcomes": {name: outcomes.count(name) for name in OUTCOMES},
     }
-    if not evaluated:
+    if outcomes:
+        block["coverage"] = _coverage(clips)
+    if reason:
         return block
     by_clip, by_source = _clips(clips)
-    return block | {"frames": _frames(marks), "clips": by_clip, "sources": by_source}
+    return block | {"frames": _frames(clips), "clips": by_clip, "sources": by_source}
+
+
+_NO_FRAME = "unknown, without_frame, ambiguous_frame and without_prediction"
 
 
 def _defined(
@@ -372,7 +475,7 @@ def _defined(
     *,
     limit: str,
     applies: str = "the denominator is not 0",
-    left_out: str = "unknown and without_frame",
+    left_out: str = _NO_FRAME,
 ) -> dict[str, Any]:
     return {
         "metric": metric,
@@ -392,6 +495,10 @@ _FEW = "only the labelled moments; nothing is known between them"
 _ENGINE = "depends on what the engine measures at all, not only on whom it followed"
 _VISIBLE = "visible marks that met a frame"
 _WRONG = "wrong + wrong_while_absent"
+_LABEL = "label"
+_SAID = "visible, hidden and outside marks, also of clips without a prediction"
+_IN_SIGHT = "visible marks, also of clips without a prediction"
+_NOT_IN_SIGHT = "unknown, hidden and outside marks"
 
 DEFINITIONS: list[dict[str, Any]] = [
     {
@@ -404,16 +511,89 @@ DEFINITIONS: list[dict[str, Any]] = [
         "box widened by its uncertainty, well_inside in the box narrowed by it, extent what the "
         "landmarks span of the longer side of the box. The limits were chosen on drawn bodies.",
     },
+    {
+        "fields": ["sources", "few_sources", "samples"],
+        "about": "how many independent sources a number rests on; cuts of one shot, and clips made "
+        "from one scene, are one source. sources, beside every rate and every spread of errors: "
+        "the sources that add to its own denominator or count. few_sources: they are fewer than "
+        f"{MIN_SOURCES}, so the number describes these clips only. samples, for each group of "
+        "metrics (subject.sample is the one of subject): sources_in_dataset, all of the file; "
+        "sources_labelled, with a label of the group in this part of the report; "
+        "sources_predicted, those of them with a result of the engine for such a clip; "
+        "sources_eligible, those of them where a label met an answer. note names the groups with "
+        f"labels and fewer than {MIN_SOURCES} eligible sources. {MIN_SOURCES} is a convention of "
+        "this project: more sources do not prove that a number is right.",
+    },
+    _defined(
+        "frame_match_coverage",
+        _LABEL,
+        "marks paired with a frame of the engine",
+        _SAID,
+        left_out="unknown",
+        limit="says that there was a frame, not that the engine saw anybody on it",
+    ),
+    _defined(
+        "missing_frame",
+        _LABEL,
+        "without_frame: the engine has no frame at that time",
+        _SAID,
+        left_out="unknown",
+        limit="a label at a wrong time looks the same",
+    ),
+    _defined(
+        "ambiguous_frame",
+        _LABEL,
+        "ambiguous_frame: a frame is near, but it cannot be said whose it is",
+        _SAID,
+        left_out="unknown",
+        limit="a limit of the labels and their times, not of the engine",
+    ),
+    _defined(
+        "missing_prediction",
+        _LABEL,
+        "without_prediction: the clip has no result of the engine",
+        _SAID,
+        left_out="unknown",
+        limit="does not say why there is none: a run that failed, or one nobody made",
+    ),
+    _defined(
+        "judgement_coverage",
+        _LABEL,
+        "correct + wrong",
+        _IN_SIGHT,
+        left_out=_NOT_IN_SIGHT,
+        limit="how much could be judged, not how much of it was right",
+    ),
+    _defined(
+        "conditional_subject_coverage",
+        _FRAME,
+        "correct",
+        _VISIBLE,
+        left_out=_NOT_IN_SIGHT + "; without_frame, ambiguous_frame and without_prediction",
+        limit="never read it alone, only beside end_to_end_subject_coverage: labels without a "
+        "frame are not in it, so one frame of eight labels can give 1 of 1. It was called "
+        "subject_coverage in version 1 of arty.dataset_evaluation. Undecided frames lower it, "
+        "though the engine may have been right there",
+    ),
+    _defined(
+        "end_to_end_subject_coverage",
+        _LABEL,
+        "correct",
+        _IN_SIGHT,
+        left_out=_NOT_IN_SIGHT,
+        limit="a low share does not say what was missing: read the other rows of coverage and the "
+        "outcomes. Undecided frames lower it, though the engine may have been right there",
+    ),
     _defined(
         "correct_subject_tracking",
         _FRAME,
         "correct",
         "correct + wrong",
         left_out=_NOT_JUDGED,
-        limit="read it with undecided and subject_coverage: what is hard to judge is left out. "
-        "Somebody else in the box whom nobody marked as overlapped counts as correct when his "
-        f"landmarks span {MIN_EXTENT} of the longer side of the box; how small he may be depends "
-        "on his posture and the performer's, so it may be too high",
+        limit="read it with undecided and end_to_end_subject_coverage: what is hard to judge is "
+        "left out. Somebody else in the box whom nobody marked as overlapped counts as correct "
+        f"when his landmarks span {MIN_EXTENT} of the longer side of the box; how small he may be "
+        "depends on his posture and the performer's, so it may be too high",
     ),
     _defined(
         "wrong_subject_tracking",
@@ -458,7 +638,7 @@ DEFINITIONS: list[dict[str, Any]] = [
         _FRAME,
         "several: the engine saw more than one person and gave no pose",
         _VISIBLE,
-        left_out="unknown and without_frame; several on a hidden or outside mark",
+        left_out=_NO_FRAME + "; several on a hidden or outside mark",
         limit=_FEW,
     ),
     _defined(
@@ -467,13 +647,6 @@ DEFINITIONS: list[dict[str, Any]] = [
         "undecided",
         _VISIBLE,
         limit="a limit of this test, not of the engine; neither right nor wrong",
-    ),
-    _defined(
-        "subject_coverage",
-        _FRAME,
-        "correct",
-        _VISIBLE,
-        limit="undecided frames lower it, though the engine may have been right there",
     ),
     _defined(
         "clips_all_correct",
