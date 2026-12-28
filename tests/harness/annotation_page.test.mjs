@@ -34,4 +34,5 @@ test("the redo keys of other programs never take a second step back", () => {
   assert.deepEqual(sentBy({ key: "Z", ctrlKey: true, shiftKey: true }), []);
   assert.deepEqual(sentBy({ key: "z", metaKey: true, shiftKey: true }), []);
   assert.deepEqual(sentBy({ key: "y", ctrlKey: true }), []);
+  assert.deepEqual(sentBy({ key: "z", ctrlKey: true, altKey: true }), []); // AltGr on Windows
 });

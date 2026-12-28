@@ -466,9 +466,9 @@ def _whole_version(value: object) -> object:
 
 
 def _spelling(name: str) -> str:
-    """What two names have in common that a reader takes for one: letter case, spaces, characters
-    nobody sees and other ways to write the same letter do not count. Letters of another alphabet
-    and punctuation do."""
+    """What two names have in common that a reader takes for one: letter case, spaces, control and
+    format characters and other ways to write the same letter do not count. Letters of another
+    alphabet, punctuation and the rarer unseen characters (variation selectors, fillers) do."""
     seen = "".join(
         char
         for char in unicodedata.normalize("NFKC", name)
