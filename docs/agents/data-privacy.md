@@ -95,7 +95,7 @@ Cột cuối là phần không lớp nào trong repo chặn.
 | Nháp, bản xuất, điểm khớp | `arty-private\labels\<mã>\<người gán>` | hai người gán dùng chung một tài khoản thì mở được file của nhau |
 | So sánh, bản `disputed`, bộ dữ liệu, kết quả engine | `arty-private` | |
 | Báo cáo | `arty-private\report.json`; cũng in ra màn hình | báo cáo đã điền rồi đưa vào Git: Owner đọc lại trước |
-| Giấy đồng ý, bảng nối mã | Owner giữ, ngoài `arty-private` | mọi lớp ở trên: chỉ dựa vào chỗ Owner để |
+| Giấy đồng ý, bảng nối mã | `arty-private-consent`, ngoài repo: quy tắc và hook che theo phần đầu của tên, công cụ không nhận làm nơi ghi kết quả | bản để ở thư mục tên khác, bản giấy |
 | Bản sao tạm | `%TEMP%\arty-annotate-*`, `arty-predict-*`, trong hồ sơ của tài khoản chạy công cụ | |
 | Bản sao lưu, đồng bộ | không được có trong pilot (Owner, 28/12/2026) | công cụ không kiểm được: OneDrive, Google Drive, iCloud, File History |
 | Lịch sử lệnh, trình duyệt | có đường dẫn và mã clip, không có hình | |

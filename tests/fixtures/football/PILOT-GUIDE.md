@@ -28,16 +28,17 @@ Mở PowerShell từ menu Start, không từ cửa sổ của Claude Code hay Co
 - Máy đứng yên (chân máy hoặc kê chắc). Người cao ít nhất khoảng một phần ba cạnh dài của hình.
 - Nên có cả sút chân trái và chân phải, và khác nhau một chút về góc máy, khoảng cách.
 - Bản cắt, xoay, nén lại hay đổi fps của cùng một cú sút **vẫn là một cú sút**. Dùng file gốc.
+- **Trước khi quay, tắt sao lưu và đồng bộ ảnh trên điện thoại** (iCloud, Google Photos…): nếu không, video tự lên mạng ngay khi quay.
 
 ### 2. Quyền sử dụng
 
-Mọi người nhận ra được trong hình ký [mẫu đồng ý](CONSENT-FORM.md) trước khi video được dùng. HLV chỉ được xem video của người đã đánh dấu ô cho phép HLV; không đánh dấu nghĩa là không. Giữ bản ký ngoài repo và ngoài `arty-private`. Không dùng video có trẻ em, video tải từ mạng xã hội hay video người nổi tiếng.
+Mọi người nhận ra được trong hình ký [mẫu đồng ý](CONSENT-FORM.md) trước khi video được dùng. HLV chỉ được xem video của người đã đánh dấu ô cho phép HLV; không đánh dấu nghĩa là không. HLV xem tại máy của người giữ video và không nhận bản sao. Bản ký dạng file để trong thư mục riêng tên `arty-private-consent`, ngoài repo và ngoài `arty-private`: tên này cũng được các lớp bảo vệ che. Không dùng video có trẻ em, video tải từ mạng xã hội hay video người nổi tiếng.
 
 ### 3. Đặt mã cho clip
 
-Dùng mã trung tính: `pilot-01`, `pilot-02`… Chỉ có chữ thường, số và dấu gạch ngang. Không ghi tên người vào mã, tên người gán nhãn hay ghi chú. Bảng nối mã với người thật giữ cùng chỗ với bản ký.
+Dùng mã trung tính: `pilot-01`, `pilot-02`… Chỉ có chữ thường, số và dấu gạch ngang. Không ghi tên người vào mã, tên người gán nhãn hay ghi chú. Bảng nối mã với người thật giữ cùng chỗ với bản ký, có cột **ngày quay**, **phải xóa trước ngày** (chậm nhất 6 tháng sau) và **đã xóa ngày**. Đặt lời nhắc cho ngày phải xóa: không công cụ nào tự nhắc.
 
-Chép video bằng cáp vào `arty-private\clips\`. Tắt đồng bộ đám mây cho thư mục này.
+Chép video bằng cáp vào `arty-private\clips\`. Tắt đồng bộ đám mây cho thư mục này. Mở thử bản đã chép, rồi xóa video trên điện thoại và thẻ nhớ, cả trong mục "Đã xóa gần đây".
 
 ## Gán nhãn
 
@@ -59,6 +60,12 @@ Lệnh hỏi người trong clip đã ký mẫu đồng ý chưa: gõ `signed` �
 Nút **← Khung trước**, **Khung sau →**, **Phát**, và tốc độ 0,5× hoặc 0,25×. Lăn chuột để phóng to. Dòng chữ dưới hình cho biết số khung và thời điểm.
 
 Mục **Hành động**: chọn "Một cú sút" và **Chân sút**. Không chắc thì chọn "Không xác định", không đoán.
+
+**Người thực hiện.** Bấm **Người thực hiện** (hoặc phím P). Làm hết danh sách **Khung gợi ý**; phím G tới khung chưa xong. Hai người được gợi ý cùng khung.
+
+- Kéo trên hình để vẽ khung quanh **phần nhìn thấy** của người sút. Không đoán phần bị che. Kéo cạnh, góc hoặc bên trong khung để sửa.
+- Trả lời ba câu: có phần cơ thể bị che, có phần cơ thể ngoài hình, có **người khác** trong khung. Câu cuối quan trọng nhất: bỏ sót nó thì engine bám nhầm người vẫn có thể được chấm đúng.
+- Không vẽ được: chọn **Bị che hết**, **Ra khỏi hình** hoặc **Không xác định được**. Đừng vẽ khung đoán chừng.
 
 ### 6. Đánh dấu các giai đoạn
 
@@ -94,6 +101,7 @@ Trái và phải là của người trong hình, không phải của người xe
 
 - Mốc thời gian: **Sai số của mốc sắp đặt (ms)**. Không chắc giữa hai khung cách nhau thì ghi khoảng cách đó. Ít nhất là một khung hình.
 - Điểm khớp: **Sai số (px)**, tức là điểm thật có thể lệch bao xa.
+- Khung người: **Mỗi cạnh có thể lệch (px)**.
 
 Ghi đúng mức mình không chắc. Sai số nhỏ hơn sự thật làm engine bị chấm oan.
 
@@ -121,15 +129,15 @@ Cùng các lệnh, chỉ đổi `--annotator annotator-b`. Trang của B không 
 Chạy trong `backend\`, mỗi clip một lần:
 
 ```powershell
-uv run python -m app.tools.annotation.compare "$P\labels\pilot-01\annotator-a\exports\pilot-01.annotator-a.v1.annotation.json" "$P\labels\pilot-01\annotator-b\exports\pilot-01.annotator-b.v1.annotation.json" --max-mark-ms 80 --max-angle-degrees 10 --out "$P\compare"
+uv run python -m app.tools.annotation.compare "$P\labels\pilot-01\annotator-a\exports\pilot-01.annotator-a.v1.annotation.json" "$P\labels\pilot-01\annotator-b\exports\pilot-01.annotator-b.v1.annotation.json" --max-mark-ms 80 --max-angle-degrees 10 --min-performer-overlap 0.5 --out "$P\compare"
 ```
 
-**Chốt hai ngưỡng trước khi so**, dùng chung cho mọi clip và ghi vào báo cáo. 80 ms và 10° chỉ là ví dụ, chưa ai duyệt.
+**Chốt ba ngưỡng trước khi so**, dùng chung cho mọi clip và ghi vào báo cáo. 80 ms, 10° và 0,5 (phần chung của hai khung người) chỉ là ví dụ, chưa ai duyệt.
 
 ### 14. Khi hai người lệch nhau
 
 - Mã thoát 0: hai người khớp trong ngưỡng.
-- Mã thoát 1: lệch quá ngưỡng, hoặc không có gì chung để so. Lệch thì công cụ ghi hai file `….disputed.dataset.json` vào `arty-private\compare\`.
+- Mã thoát 1: lệch quá ngưỡng, hoặc không đủ để so (`insufficient_data`: ví dụ chỉ một người đánh dấu người thực hiện, hoặc không có khung hình chung). Lệch thì công cụ ghi hai file `….disputed.dataset.json` vào `arty-private\compare\`.
 
 Hai người có thể xem lại clip cùng nhau và mỗi người tự xuất bản mới nếu thấy mình đánh dấu nhầm. Không sửa để cho khớp. Vẫn không thống nhất thì giữ `disputed`: clip được đếm nhưng không được chấm. HLV là người duy nhất có thể nâng nhãn lên `coach_reviewed`; công cụ chưa có lệnh làm việc này.
 
@@ -170,13 +178,13 @@ uv run python -m app.tools.dataset evaluate "$P\pilot.json" --predictions "$P\pr
 | Trong báo cáo | Nghĩa |
 |---|---|
 | `human` → `status` | `NOT EVALUATED` là chưa có gì được chấm, kèm lý do; không phải 0 lỗi |
-| `shot_groups` | Số cú sút khác nhau. Dưới 20 thì các số chỉ nói về những clip này |
+| `shot_groups` | Số cú sút khác nhau. Dưới 20 nguồn độc lập thì các số chỉ nói về những clip này |
 | `angle_error_degrees` | Engine lệch người gán bao nhiêu độ |
 | `false_acceptance` | Engine đưa ra số nhưng sai quá mức |
 | `false_rejection` | Engine nói "không biết" ở chỗ người thấy được |
 | `phases_missed` | Giai đoạn có thật mà engine không thấy |
 | `kicking_side` | Đúng, sai, và "không biết" được đếm riêng |
-| `subject` | Chưa đo được engine có bám đúng người không ([ADR-031](../../../docs/DECISIONS.md#adr-031)) |
+| `subject` | Engine có theo đúng người sút không: `correct_subject_tracking`, `wrong_subject_tracking`, và `wrong_subject_accepted` (bám nhầm mà vẫn đưa số). Phép so này là thử nghiệm; đọc kèm `undecided` |
 
 So sai số của engine với mức lệch giữa hai người ở bước 13. Engine lệch ít hơn hai người lệch nhau thì chưa phân biệt được ai đúng.
 
@@ -192,5 +200,7 @@ Owner là người xóa. Làm như dưới đây khi có người rút lại đ�
 6. Thư mục đồng bộ đám mây và bản sao lưu, nếu lỡ có: trong pilot không được tạo bản sao lưu nào.
 7. Bộ nhớ ảnh thu nhỏ của Explorer (Cài đặt → Hệ thống → Lưu trữ → Tệp tạm thời → Hình thu nhỏ) và ảnh chụp màn hình đã lưu.
 8. Sau cùng, làm trống Thùng rác của Windows: xóa trong Explorer mới chỉ chuyển file vào đó.
+
+Đã công bố số gộp có clip này thì **không công bố bản tính lại** sau khi rút: so hai bản sẽ lộ kết quả của đúng người đó.
 
 Xóa clip khác thì thay mã. Chưa có lệnh nào làm việc này tự động. Trên ổ SSD, xóa file không bảo đảm xóa sạch dữ liệu bên dưới; đó là lý do nên bật mã hóa ổ đĩa.

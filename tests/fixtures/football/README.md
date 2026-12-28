@@ -1,6 +1,6 @@
 # Bộ dữ liệu đánh giá bóng đá (SPEC-003)
 
-`dataset.json` liệt kê từng mục đánh giá theo `dataset.schema.json` (hợp đồng `arty.evaluation_dataset`, `schema_version` 2; bản 1 không còn đọc được). Cả hai file do bộ sinh ghi ra, không sửa tay:
+`dataset.json` liệt kê từng mục đánh giá theo `dataset.schema.json` (hợp đồng `arty.evaluation_dataset`; công cụ ghi `schema_version` 3, đọc 2 và 3; bản 1 không còn đọc được). `dataset-v2-sample.json` là một file phiên bản 2 thật, giữ để thử việc đọc file cũ. Cả hai file do bộ sinh ghi ra, không sửa tay:
 
 ```bash
 cd backend
@@ -14,9 +14,9 @@ uv run python -m app.tools.dataset check ../tests/fixtures/football/dataset.json
 
 | `status` | Nghĩa | `method` | Chỉ trên | Được chấm |
 |---|---|---|---|---|
-| `synthetic` | Góc và mốc lấy từ công thức của bộ sinh khung xương, không qua engine hay model | `generator_formula` | `pose_document` | Có, nhưng không phải độ chính xác trên video |
-| `human` | Người gán nhãn theo quy trình dưới đây | `manual_points`, `manual_times` | `video` | Có |
-| `coach_reviewed` | Nhãn người, HLV đã duyệt | `manual_points`, `manual_times` | `video` | Có |
+| `synthetic` | Góc, mốc và vị trí người lấy từ bộ sinh, không qua engine hay model | `generator_formula` | tư thế hoặc video do chương trình vẽ, clip ghép | Có, nhưng không phải độ chính xác trên video |
+| `human` | Người gán nhãn theo quy trình dưới đây | `manual_points`, `manual_times`, `manual_boxes` (chỉ có khung người) | `video` | Có; trên video vẽ hay clip ghép chỉ là bài tập (`practice`) |
+| `coach_reviewed` | Nhãn người, HLV đã duyệt | như trên | `video` | như trên |
 | `model_prediction` | Kết quả của một model (kể cả bản Python tham chiếu) | `model`, `ai_generated` | `video` | Không: không bao giờ là đáp án, không có `reference` |
 | `unlabeled` | Chưa gán | `null` | `video` | Không |
 | `disputed` | Hai người gán không thống nhất | bất kỳ, trừ `generator_formula` | `video` | Giữ lại, không chấm |
@@ -26,12 +26,14 @@ Validator từ chối tổ hợp khác bảng này và bộ chấm kiểm tra l�
 ## Quy tắc của một mục
 
 - `media` cho biết `sha256` là checksum của cái gì: file video, hoặc tài liệu pose (`pose_checksum`, số thực làm tròn 6 chữ số). Một checksum là một mục: hai mục cùng `sha256` bị từ chối (`media_duplicate`), vì chúng đếm một mẫu hai lần.
-- `shot_group` là một động tác đã quay. Bản cắt, nén lại, lật gương, xoay, làm chậm hay lặp của cùng động tác có cùng nhóm. Một nhóm không được nằm ở cả `tuning` và `holdout` (`split`); chưa chia thì ghi `unassigned`.
+- `shot_group` là một động tác đã quay. Bản cắt, nén lại, lật gương, xoay, làm chậm hay lặp của cùng động tác có cùng nhóm. Một nhóm không được nằm ở cả `tuning` và `holdout` (`split`); chưa chia thì ghi `unassigned`. Hai tên chỉ khác nhau ở chữ hoa, dấu cách, ký tự ẩn hay cách gõ dấu bị từ chối (`shot_group_name`); khác dấu câu hoặc dùng chữ cái của bảng chữ khác thì công cụ không nhận ra.
+- `source.type` `composed_footage` là clip do chương trình dựng từ cảnh có giấy phép; `made_from` liệt kê `shot_group` của các cảnh đó. Hai mục nối với nhau qua `shot_group` hoặc `made_from` là **một nguồn độc lập**, và cũng không được nằm ở hai phía. Clip ghép lấy giấy phép chặt nhất trong các cảnh của nó: công cụ không tự so.
 - `width` và `height` là cỡ ảnh đã xoay đứng. Tọa độ `display_normalized`; mọi thời điểm tính bằng ms từ khung đầu (`first_frame`); `duration_ms` là thời điểm của khung cuối.
 - `annotation.subject` ghi mục và checksum mà nhãn được gán trên đó; phải trùng với mục chứa nhãn, `coordinate_space` và `time_origin` cũng vậy.
 - `phases`: `null` là chưa gán. `scope: "complete"` là đã xem cả bốn pha; `intervals` rỗng nghĩa là xác nhận không có cú sút. `scope: "partial"` phải ghi `labelled_phase_ids`; pha có tên ở đó mà không có khoảng nghĩa là xác nhận không có.
 - Các khoảng theo thứ tự `approach`, `preparation`, `swing`, `follow_through`, không trùng, không chồng nhau. Một đầu chưa gán thì để `null`, không đoán. Video có nhiều cú sút: để `phases: null` và ghi lý do trong `limits`.
 - `contact_ms` đi cùng độ bất định và không được trước lúc bắt đầu `swing`. Chạm bóng nằm hẳn sau `swing` (cả khoảng thời điểm ± độ bất định ở sau khoảng của mốc hết `swing`; thiếu mốc đó thì xét lần lượt mốc bắt đầu rồi mốc hết `follow_through`, thiếu cả ba thì không xét) là dấu hiệu cần xem lại, không phải lỗi: `check` và `evaluate` liệt kê mục trong `review` với mã `contact_after_swing` (theo số của mục, hoặc theo câu công cụ gán nhãn đã ghi trong `limits`), điểm số và mã thoát giữ nguyên. `kicking_side` là `left`, `right` hoặc `null`.
+- `reference.performer` (phiên bản 3) nói ai là người thực hiện: ở từng thời điểm là `visible` kèm khung và ba câu trả lời, `hidden`, `outside` hoặc `unknown` ([từng trường](../../evidence/SPEC-003/subject/prompt16-performer-contract.md#2-trường-mới)). Khung bao phần nhìn thấy, tọa độ 0–1 trên hình đã dựng thẳng. Không ghi tên hay đặc điểm khuôn mặt.
 - Góc chỉ dùng mã chỉ số của engine, trong khoảng của chỉ số đó (0 đến 180°; `trunk_lean_image_plane` từ -180 đến 180°), mỗi chỉ số một nhãn tại một thời điểm.
 
 ## Chấm một thư mục dự đoán
@@ -64,7 +66,7 @@ cd backend
 uv run python -m app.tools.dataset evaluate ../tests/fixtures/football/dataset.json --predictions ../.annotations/licensed
 ```
 
-`dataset combine` ghép các file `*.dataset.json` thành một bộ, không ghi đè file nào, và từ chối bản xuất đã có bản mới hơn. Bộ có clip riêng (`redistribution: not_allowed`) chỉ được ghi vào `arty-private` ngoài repo.
+`dataset combine` ghép các file `*.dataset.json` thành một bộ, không ghi đè file nào, và từ chối bản xuất đã có bản mới hơn. Bộ có clip riêng chỉ được ghi vào `arty-private` ngoài repo, và phiên của agent không dùng được. Clip riêng là clip có `redistribution` là `not_allowed` hoặc không rõ, hoặc `source.type` là `owner_recording` dù giấy phép ghi gì.
 
 Hai dự đoán cho một mục, thiếu file, thừa file, sai checksum, hoặc khác cỡ ảnh, góc xoay, thời lượng (quá một khoảng khung ở cuối clip) hay loại nguồn đều là lỗi, mã thoát 2, kèm lý do trên stderr. Báo cáo cũ ở `--out` bị xóa trước khi chạm vào dữ liệu, nên lần chạy bị từ chối không để lại số của lần trước; `--out` không được là file đầu vào hay nằm trong thư mục dự đoán (`report_path`).
 
@@ -72,7 +74,7 @@ Nhãn góc thuộc về một khung: chỉ khớp với khung đã phân tích c
 
 ## Hiện có (26/12/2026)
 
-13 mục tổng hợp và 5 clip có giấy phép (chưa gán nhãn), trong đó 2 clip bóng đá (cảnh sút của Army All-Star Soccer Tour, phạm vi công cộng) và 3 bản của cú punt bóng bầu dục Úc (CC BY 2.5 AU, chỉ dùng số; nền có người có thể là trẻ em, đã ghi trong `limits`). **Chưa có nhãn người hay HLV nào**, nên chưa đo được độ chính xác trên video. Các mục video chỉ là 3 động tác khác nhau (3 bản punt là một nhóm); 13 mục tổng hợp là 4 nhóm. Thiếu: ánh sáng yếu, nhòe chuyển động, góc chéo trước/sau đã gán nhãn, sút bằng cả hai chân, nhiều cú sút trong một video.
+13 mục tổng hợp và 5 clip có giấy phép (chưa gán nhãn), trong đó 2 clip bóng đá (cảnh sút của Army All-Star Soccer Tour, phạm vi công cộng) và 3 bản của cú punt bóng bầu dục Úc (CC BY 2.5 AU, chỉ dùng số; nền có người có thể là trẻ em, đã ghi trong `limits`). **Chưa có nhãn người hay HLV nào**, nên chưa đo được độ chính xác trên video. Các mục video chỉ là 3 động tác khác nhau (3 bản punt là một nhóm); 13 mục tổng hợp là 4 nhóm. 12 mục tổng hợp có nhãn người thực hiện do bộ sinh ghi. **Chưa có tập giữ riêng nào:** cả ba cảnh có giấy phép đã được dùng khi làm engine và bản kiểm tra, nên không cảnh nào còn dùng làm `holdout` độc lập được. Thiếu: ánh sáng yếu, nhòe chuyển động, góc chéo trước/sau đã gán nhãn, sút bằng cả hai chân, nhiều cú sút trong một video.
 
 ## Nguồn được phép
 
@@ -105,6 +107,7 @@ Mở địa chỉ được in ra, `Ctrl+C` để dừng. Clip riêng phải nằ
 - Video được đọc trong container không mạng, không quyền root, chỉ ghi được vào thư mục kết quả và bị xóa khi xong hoặc quá 10 phút. Clip bị từ chối khi quá 1.200 khung, một ảnh quá 16 MB hoặc tổng ảnh quá 1 GB.
 - Mốc thời gian là PTS của khung đang xem, không tính từ fps. Độ bất định tối thiểu một khoảng khung.
 - Điểm khớp lưu theo pixel của ảnh đã xoay đứng. Góc gối, hông, khuỷu và nghiêng thân tính từ các điểm đó, cùng định nghĩa với engine, là góc 2D trong mặt phẳng ảnh. Thiếu điểm, điểm bị che hay hai điểm trùng nhau: không có góc, kèm lý do.
+- **Người thực hiện** (nút "Người thực hiện" hoặc phím P): kéo để vẽ khung quanh phần nhìn thấy, kéo cạnh, góc hoặc bên trong để sửa; hoặc bấm "Bị che hết", "Ra khỏi hình", "Không xác định được". Mỗi khung phải trả lời ba câu hỏi thì mới xuất được. Trang gợi ý 5–12 khung hình, cách nhau khoảng 500 ms, tính chỉ từ thời gian của clip, nên hai người được gợi ý cùng khung. Trang gửi điểm trên màn hình, server tính tọa độ lưu.
 - Trang không hiện kết quả của model hay nhãn của người khác. Người B chạy lệnh trên với `--annotator annotator-b` và không xem file của người A. Mở lại một bản nháp đã có nhãn cần `--resume`.
 - Mốc chạm bóng nằm hẳn sau lúc vung chân: sửa mốc, hoặc ghi lý do ở Ghi chú thì mới xuất được. Nhãn giữ nguyên như đã nhập và `limits` có thêm một câu nói rõ điều này. Quy tắc chỉ dùng độ bất định của người gán, chưa được HLV duyệt.
 - "Kiểm tra và xuất nhãn" liệt kê mọi lỗi trước khi ghi. Mỗi lần xuất với nhãn đã đổi là một phiên bản mới, không ghi đè. `*.annotation.json` là đủ mọi thứ đã gán (kể cả điểm gốc, đoạn bị che, gập gối sâu nhất); `*.dataset.json` là phần mà `app.tools.dataset` đọc được.
@@ -112,20 +115,22 @@ Mở địa chỉ được in ra, `Ctrl+C` để dừng. Clip riêng phải nằ
 So hai người, chạy trong `backend/`:
 
 ```bash
-uv run python -m app.tools.annotation.compare A.annotation.json B.annotation.json --max-mark-ms 80 --max-angle-degrees 10 --out ../.annotations/compare
+uv run python -m app.tools.annotation.compare A.annotation.json B.annotation.json --max-mark-ms 80 --max-angle-degrees 10 --min-performer-overlap 0.5 --out ../.annotations/compare
 ```
 
-Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Vượt ngưỡng thì cả hai bản được ghi lại với `disputed` và mã thoát là 1. Bản đã có bản xuất mới hơn bên cạnh bị từ chối (`newer_export_exists`). Hai ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt. Với clip riêng, `--out` phải ở trong `arty-private`; lệnh từ chối nơi khác. Lệnh không trộn nhãn và không ghi `coach_reviewed`.
+Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Vượt ngưỡng thì cả hai bản được ghi lại với `disputed` và mã thoát là 1. Bản đã có bản xuất mới hơn bên cạnh bị từ chối (`newer_export_exists`). Ba ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt.
+
+`--min-performer-overlap` là phần chung tối thiểu của hai khung người (IoU, trên 0 tới 1), bắt buộc khi một trong hai bản có đánh dấu người thực hiện. Chỉ so ở cùng khung hình. `unknown` hoặc khung chỉ một người đánh dấu là `not_compared`; không có khung nào cả hai cùng thấy người đó thì kết quả là `insufficient_data`, mã thoát 1. Đổi chỗ A và B không đổi kết quả. Với clip riêng, `--out` phải ở trong `arty-private`; lệnh từ chối nơi khác. Lệnh không trộn nhãn và không ghi `coach_reviewed`.
 
 ## Chỉ số
 
-Báo cáo tách ba phần `synthetic`, `human`, `coach`, không bao giờ gộp. Phần không có gì để chấm là `NOT EVALUATED` kèm lý do, không phải 0. Mục bị loại được liệt kê với lý do ở `excluded`. Mỗi tỷ lệ có tử số và mẫu số; mẫu số bằng 0 thì tỷ lệ là `null`.
+Báo cáo tách năm phần `synthetic`, `composed`, `practice`, `human`, `coach`, không bao giờ gộp; chỉ hai phần cuối nói về video thật ([nghĩa từng phần](../../evidence/SPEC-003/subject/prompt16-performer-contract.md#3-loại-nguồn-và-phần-của-báo-cáo)). Phần không có gì để chấm là `NOT EVALUATED` kèm lý do, không phải 0. Mục bị loại được liệt kê với lý do ở `excluded`. Mỗi tỷ lệ có tử số và mẫu số; mẫu số bằng 0 thì tỷ lệ là `null`.
 
-- Sai số góc (độ): MAE, trung vị, p90, p95, lớn nhất trên mọi phép đo, và cùng các số đó trên trung bình của từng clip, kèm số clip và số `shot_group`. Dưới 20 nhóm thì có ghi chú: các số chỉ mô tả những clip này.
+- Sai số góc (độ): MAE, trung vị, p90, p95, lớn nhất trên mọi phép đo, và cùng các số đó trên trung bình của từng clip, kèm số clip, số `shot_group` và số nguồn độc lập. Dưới 20 nguồn độc lập thì có ghi chú: các số chỉ mô tả những clip này.
 - `false_acceptance`: giá trị đưa ra nhưng sai quá mức lớn hơn giữa 10° và độ bất định của nhãn. `false_rejection`: trả `unknown` tại khung có nhãn.
 - Pha: sai số mốc (ms), pha bỏ lỡ, pha không nên có. Pha không nên có chỉ xét khi nhãn đầy đủ hoặc pha có trong `labelled_phase_ids`; còn lại là `not judged`.
 - Chân sút: đúng, sai, `unknown`. Chân do người dùng khai (`given_by_user`), lần chạm bóng và mốc pha do người dùng đánh dấu là dữ liệu vào, không được chấm.
 - Coverage, tỷ lệ đo được và `unknown`; tất cả chia thêm theo điều kiện, `split`, fps (gộp về mức thông dụng trong khoảng 2%) và chiều hình.
-- `subject`: bộ dữ liệu chưa có nhãn nào nói ai là người thực hiện, nên tỷ lệ bám nhầm người luôn là `null` kèm lý do ([ADR-031](../../../docs/DECISIONS.md#adr-031)).
+- `subject`: engine có theo đúng người thực hiện không, theo khung hình có nhãn, theo clip và theo nguồn độc lập ([định nghĩa](../../evidence/SPEC-003/subject/prompt16-performer-contract.md#5-chỉ-số); cũng nằm trong `definitions` của mỗi báo cáo). Không nội suy giữa hai nhãn. Thiếu nhãn thì `NOT EVALUATED` kèm lý do, các chỉ số khác vẫn tính. Phép so `arty.performer_match` là thử nghiệm: người khác nằm trong khung mà không ai đánh dấu có thể bị tính là đúng.
 
 Ngưỡng đạt do HLV đặt trước khi đo; chưa có ngưỡng nào.

@@ -16,10 +16,19 @@ Chép file này vào `arty-private` rồi điền; bản đã điền chỉ vào
 |---|---|---|
 | Video | | `check`: `licensed_or_owned_video` |
 | Cú sút khác nhau | | `check`: `video_shot_groups` |
+| Nguồn độc lập | | `check`: `independent_sources` |
+| Số người thực hiện khác nhau | | bảng ngoài repo; công cụ **không đếm được người** |
 | Có quyền sử dụng (đã ký) | | bảng ngoài repo |
 | Do người gán nhãn | | `check`: `video_labelled_by_people` |
+| Có nhãn người thực hiện | | `check`: `items_with_performer_marks` → `real` |
 | HLV đã duyệt | | `check`: `video_coach_reviewed` |
 | Không thống nhất | | `check`: `by_status` → `disputed` |
+
+**Trước khi đưa số nào ra ngoài `arty-private`:**
+
+- Đếm số người khác nhau đứng sau số đó. Dưới mức tối thiểu trong [mẫu đồng ý](CONSENT-FORM.md) (Owner chưa chốt) thì không công bố: nhiều cú sút của một người vẫn là kết quả của riêng người đó.
+- Bỏ các dòng "lớn nhất": số lớn nhất luôn là của một người.
+- Không công bố hai bản khác nhau một clip.
 
 ## Hai người gán nhãn lệch nhau
 
@@ -27,20 +36,20 @@ Chép file này vào `arty-private` rồi điền; bản đã điền chỉ vào
 
 Ghi lại từng cặp đã so, để biết đúng bản nào đã vào bộ dữ liệu. Độ lệch là số lớn nhất ở `difference` trong `*.comparison.json`.
 
-| Clip | Bản của A, bản của B | Kết quả | Mốc lệch nhất (ms) | Góc lệch nhất (độ) |
-|---|---|---|---|---|
-| | v…, v… | | | |
+| Clip | Bản của A, bản của B | Kết quả | Mốc lệch nhất (ms) | Góc lệch nhất (độ) | Người thực hiện: kết quả, phần chung nhỏ nhất |
+|---|---|---|---|---|---|
+| | v…, v… | | | | |
 
 ## Engine so với nhãn
 
-Lấy từ phần `human` (và `coach` nếu có), mục `all`. Không cộng hai phần. Không đưa phần `synthetic` vào đây.
+Lấy từ phần `human` (và `coach` nếu có), mục `all`. Không cộng hai phần. Không đưa phần `synthetic`, `composed` hay `practice` vào đây.
 
 | | Giá trị | Tử / mẫu |
 |---|---|---|
 | Góc: MAE | | |
 | Góc: trung vị | | |
 | Góc: P90 / P95 | | |
-| Góc: lớn nhất | | |
+| Góc: lớn nhất (chỉ xem trong `arty-private`) | | |
 | Đưa ra số nhưng sai quá mức | | |
 | Thiếu số ở khung có nhãn | | |
 | Mốc giai đoạn: MAE (ms) | | |
@@ -58,7 +67,24 @@ P90 và P95 cần nhiều mẫu: dưới 20 phép đo thì ghi số phép đo th
 
 - Chạm bóng: engine không tự đoán; mốc của người dùng là dữ liệu vào.
 - Chân do người dùng khai (`given_by_user`) và mốc pha lấy từ chạm bóng (`phase_boundaries_from_user_mark`).
-- Bám đúng người: chưa có nhãn nào nói ai là người thực hiện ([ADR-031](../../../docs/DECISIONS.md#adr-031)).
+
+## Engine có theo đúng người không
+
+Từ `subject` của phần `human` (hoặc `coach`). `NOT EVALUATED` thì chép lý do. Phép so là thử nghiệm (`arty.performer_match`), chưa ai duyệt; [định nghĩa](../../evidence/SPEC-003/subject/prompt16-performer-contract.md#5-chỉ-số).
+
+| | Giá trị | Tử / mẫu |
+|---|---|---|
+| Đúng người, theo khung hình đã chấm | | |
+| Nhầm người, theo khung hình đã chấm | | |
+| Nhầm người mà vẫn đưa số đo | | |
+| Đúng người mà không đưa số đo | | |
+| Mất dấu; nhiều người | | |
+| Không phân xử được (`undecided`) | | |
+| Clip có ít nhất một khung nhầm | | |
+| Nguồn độc lập có ít nhất một clip nhầm | | |
+| Số lần đổi người (mức tối thiểu) | | |
+
+Luôn ghi `undecided` cạnh hai dòng đầu: hai dòng đó chỉ tính trên khung hình phân xử được.
 
 ## Chia theo điều kiện
 
@@ -70,6 +96,6 @@ Từ `by_fps`, `by_orientation`, `by_condition`. Ghi số clip bên cạnh mỗi
 
 ## Kết luận được phép
 
-- Dưới 20 cú sút khác nhau: các số chỉ mô tả những clip này. Không viết "ARTY chính xác X%".
+- Dưới 20 nguồn độc lập: các số chỉ mô tả những clip này. Không viết "ARTY chính xác X%".
 - Bộ 3–5 cú sút chỉ trả lời: quy trình có chạy được không, và lỗi lớn nhất nằm ở đâu.
 - Ngưỡng đạt do HLV đặt **trước** khi đo. Chưa có ngưỡng thì không ghi đạt hay không đạt.

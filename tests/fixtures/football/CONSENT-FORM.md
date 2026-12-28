@@ -20,6 +20,11 @@ Còn thiếu trước khi dùng được:
 - Người có chuyên môn pháp lý xem mẫu, rồi Owner duyệt.
 - [Tài khoản Windows riêng](../../../docs/agents/data-privacy.md#cách-ly-ở-mức-hệ-điều-hành) được tạo và thử. Chưa có nó thì câu "không gửi lên dịch vụ bên ngoài" bên dưới chưa giữ được chắc.
 - Điền tên người giữ video và cách liên hệ.
+- Owner quyết ba điểm mà lần soát bảo mật ngày 28/12/2026 nêu ra:
+  - **Ô dùng hình ảnh** ở phần "Cho phép riêng" trái với "không công bố hình ảnh" và với việc xóa sau 6 tháng, vì hình đã công bố thì không thu lại được. Đề xuất: bỏ ô này trong pilot.
+  - **"Số gộp của nhiều người"** cần một mức tối thiểu. 3–5 cú sút của một người vẫn là kết quả của riêng người đó. Đề xuất: không công bố số nào có dưới 5 người khác nhau.
+  - **Bản ký và bảng nối mã** được giữ bao lâu. Mẫu chưa nói.
+- Người có chuyên môn pháp lý cần xem thêm: hiệu lực của sự đồng ý và cách xác nhận tuổi, người đi ngang qua hình, việc giữ số gộp sau khi rút lại, trách nhiệm của HLV.
 
 ---
 

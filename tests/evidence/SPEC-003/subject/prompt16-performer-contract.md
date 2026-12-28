@@ -128,3 +128,11 @@ Sau khi cài chỉ số (gói B). Làm rõ câu chữ, không đổi định ngh
 - Chỉ số theo nguồn độc lập tên là `sources_any_wrong`.
 - Lần mất mà sau đó không còn nhãn đã chấm được đếm riêng, không nằm trong mẫu số của `reacquisition`. Thời gian bám lại là mức **tối đa**.
 - Giới hạn của phép chấm và lý do nằm trong `backend/app/tools/performer.py`; tình huống vẽ và đáp án viết trước ở [`prompt16-match-criteria.json`](prompt16-match-criteria.json), số đo ở [`prompt16-match.json`](prompt16-match.json).
+
+Sau khi cài công cụ, so sánh và sau hai lượt kiểm chứng độc lập (gói C–F). Làm rõ chỗ trang này còn bỏ ngỏ:
+
+- So sánh có bốn kết quả cho phần người thực hiện. `agreed` cần ít nhất một khung cả hai cùng thấy người đó và không có bất đồng. Hai người chỉ cùng nói `hidden` hoặc `outside`: `insufficient_data` (`never_seen_by_both`), vì chưa khung nào cho biết họ nói về cùng một người. Không ai đánh dấu: `not_labelled`, không ảnh hưởng tới các phần khác.
+- Hai khung không chung phần nào luôn là `disputed`, dù giới hạn đặt thấp tới đâu.
+- Khi một bản có đánh dấu mà người chạy không nêu giới hạn: từ chối với `performer_limit_missing`.
+- Giới hạn cỡ người của phép chấm (mục 4) là tỷ lệ so với cạnh dài của khung, không phải so với chiều cao của người thực hiện. Người khác giơ tay, hoặc người thực hiện đang cúi, làm một người nhỏ hơn 0,58 lần vẫn lọt: trên hình vẽ là từ khoảng 0,28 lần (P16-17). Chỉ xảy ra khi câu `overlapped` bị trả lời sai; trả lời đúng thì 0 trên 120.000 tư thế vẽ của người khác được chấm đúng.
+- Tên `shot_group` được so sau khi bỏ khác biệt về chữ hoa, khoảng trắng, ký tự ẩn và cách gõ dấu (P16-18, P16-19).

@@ -396,7 +396,15 @@ Không phương án nào dùng nhận dạng khuôn mặt hay xác định danh 
 - **b. Đo.** Dùng nhãn (a) trên video thật quay xa, có người khác, để biết (2) và (3) giảm được bao nhiêu. Tiêu chí viết trước.
 - **c. Giao diện và hợp đồng.** Chỉ làm khi (b) cho thấy đáng làm. Bước chọn người là thay đổi giao diện, cần SPEC và duyệt UI.
 
-**Consequences.** (a) là thay đổi hợp đồng `arty.evaluation_dataset`: lên phiên bản 3 hoặc thêm trường tùy chọn, các file cũ vẫn đọc được. Người gán nhãn thêm một việc cho mỗi clip. Trước khi có (c), sản phẩm không được nói đã chọn đúng người. Chưa có gì của ADR này được áp dụng.
+**Consequences.** (a) là thay đổi hợp đồng `arty.evaluation_dataset`: lên phiên bản 3 hoặc thêm trường tùy chọn, các file cũ vẫn đọc được. Người gán nhãn thêm một việc cho mỗi clip. Trước khi có (c), sản phẩm không được nói đã chọn đúng người. App và pipeline mặc định chưa dùng gì của ADR này.
+
+**Cập nhật 28/12/2026, Prompt 16B (phần a).** ADR vẫn là `Proposed`: phần (c) và phần (b) trên người thật chưa được duyệt.
+
+- **Hợp đồng lên phiên bản 3**, không phải thêm trường vào phiên bản 2. Hợp đồng từ chối mọi trường lạ, nên thêm trường vào phiên bản 2 sẽ làm bản đọc cũ báo lỗi ở một file vẫn tự nhận là phiên bản 2. Công cụ ghi 3, đọc 2 và 3; file cũ không bị sửa hay thêm nhãn; phiên bản 1 vẫn bị từ chối.
+- Người thực hiện trong mã là `performer`, vì `annotation.subject` đã có nghĩa khác. Không lưu tên hay danh tính.
+- Phép so tư thế với khung người (`arty.performer_match` v1) là **thử nghiệm**; các giới hạn của nó chọn trên hình vẽ, không phải ngưỡng sản phẩm.
+- [Hợp đồng và định nghĩa chỉ số](../tests/evidence/SPEC-003/subject/prompt16-performer-contract.md), viết trước khi có mã. Chưa có nhãn nào trên người thật: bám đúng người vẫn `NOT EVALUATED`.
+- **Ghi chú cho Context ở trên:** số liệu viết lúc `arty.subject_check` còn v0. Bản hiện hành là v1; đếm lại trên cùng các tư thế đã lưu thì các tỷ lệ và kết luận giữ nguyên ([đếm lại](../tests/evidence/SPEC-003/subject/prompt16-baseline.md)).
 
 **Trigger to revisit.** Có video thật được gán nhãn người thực hiện; đổi model tư thế; thêm nhận dạng bóng (S020); mở S004 hoặc S010.
 
