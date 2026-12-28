@@ -323,6 +323,7 @@ class SelectedSubject:
         return self._start_model.num_poses
 
     def close(self) -> None:
+        self._torso = None  # and with it the colours of his shirt
         try:
             self._start_model.close()
         finally:
@@ -373,6 +374,7 @@ class SelectedSubject:
         last = self._last.measured
         if ts - last.pts_ms > LIMITS.max_gap_ms:
             self._ended = ("lost", LOST)
+            self._torso = None  # nobody is looked for any more: his shirt is forgotten
             return self._say(ts, *self._ended)
         margin = min(MAX_MARGIN, _reach(ts - last.pts_ms)[0] + CONTEXT)
         region = Region.around(self._last.edges, margin * last.height, size)

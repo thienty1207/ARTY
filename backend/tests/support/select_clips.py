@@ -37,7 +37,7 @@ from typing import Any
 
 from app.tools.private_data import is_protected
 
-from tests.support import subject_clips
+from tests.support import select_work, subject_clips
 from tests.support.subject_clips import TRUNK, Clip, Placed, Rect, Reference, Size, ping_pong
 
 CRITERIA_FILE = "prompt16c-criteria.json"
@@ -626,12 +626,13 @@ def draw_jobs(jobs: Sequence[Job], work: Path, salt: str, limit: int | None) -> 
     names.update({job.name: opaque(salt, job.name) for job in jobs})
     subject_clips._write(closed / "names.json", names)
     failed = _read_json(closed / "could_not_draw.json")
+    listed = _read_json(closed / select_work.DRAWN)
     drawn = 0
     ordered = sorted(jobs, key=lambda job: opaque(salt, job.name))
     for number, job in enumerate(ordered, 1):
         unseen = opaque(salt, job.name)
         video, its_truth = videos / f"{unseen}.mp4", closed / "truth" / f"{job.name}.json"
-        if video.is_file() and its_truth.is_file() and unseen in selections:
+        if video.is_file() and its_truth.is_file() and unseen in selections and unseen in listed:
             continue
         if limit is not None and drawn >= limit:
             break
@@ -645,6 +646,8 @@ def draw_jobs(jobs: Sequence[Job], work: Path, salt: str, limit: int | None) -> 
             print(f"{number}/{len(ordered)} {unseen} left out", flush=True)
             continue
         subject_clips._write(its_truth, rows)
+        listed[unseen] = select_work.sha256_of(part)
+        subject_clips._write(closed / select_work.DRAWN, listed)
         selections[unseen] = chosen
         subject_clips._write(
             work / "open" / "selections.json", {k: selections[k] for k in sorted(selections)}
@@ -755,9 +758,7 @@ def container_command(args: argparse.Namespace) -> list[str]:
 def prepare(work: Path) -> None:
     """Copy what the container needs into ``work``: Docker cannot mount every drive."""
     root = subject_clips.ROOT
-    code = work / "in"
-    if code.exists():
-        shutil.rmtree(code)
+    code = select_work.clear(work, "in")
     ignore = shutil.ignore_patterns("__pycache__")
     shutil.copytree(root / "backend/app", code / "app", ignore=ignore)
     shutil.copytree(root / "backend/tests/support", code / "tests/support", ignore=ignore)
@@ -791,6 +792,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("this is for clips that the repository draws, not for a protected folder")
     if args.inside:
         return _inside(args)
+    try:
+        select_work.start(args.work)
+    except select_work.WorkError as error:
+        parser.error(str(error))
     args.work = args.work.resolve()
     prepare(args.work)
     command = container_command(args)

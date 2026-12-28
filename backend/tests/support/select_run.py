@@ -1,7 +1,7 @@
 """Runs variants A, C and D of the selection experiment over a folder of neutral clips.
 
-On the host, from backend/ (WORK holds ``open`` and ``models``; Docker cannot mount every drive,
-so the code is copied beside them):
+On the host, from backend/ (WORK was made by ``select_clips`` and only clips that it drew are run;
+Docker cannot mount every drive, so the code is copied beside them):
 
     uv run --offline python -m tests.support.select_run --work WORK [--models lite,full]
         [--variants A,C,D] [--memory 2g]
@@ -29,6 +29,8 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from tests.support import select_work
 
 IMAGE = "arty-p3-dev:local"
 VARIANTS = ("A", "C", "D", "D0")
@@ -143,14 +145,13 @@ def run(clips: Path, models: Path, results: Path, names: Sequence[str], kinds: s
 
 
 def run_container(work: Path, variants: str, models: str, results: str, memory: str) -> int:
-    code = work / "run"
-    if code.exists():
-        shutil.rmtree(code)
+    code = select_work.clear(work, "run")
     backend = Path(__file__).resolve().parents[2]
     shutil.copytree(backend / "app", code / "app", ignore=shutil.ignore_patterns("__pycache__"))
     here = code / "tests" / "support"
     here.mkdir(parents=True)
-    shutil.copy2(__file__, here / Path(__file__).name)
+    for file in (__file__, select_work.__file__):
+        shutil.copy2(file, here / Path(file).name)
     (work / results).mkdir(exist_ok=True)
     mounts = [("run", "src", ":ro"), ("open", "open", ":ro"), ("models", "models", ":ro")]
     mounts.append((results, "results", ""))
@@ -178,15 +179,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     names = args.variants.split(",")
     if not names or not set(names) <= set(VARIANTS):
         parser.error(f"--variants are of {', '.join(VARIANTS)}")
-    if Path(args.results).name != args.results:
-        parser.error("--results is the name of a folder in WORK")
     if args.inside:
         return run(Path("/open"), Path("/models"), Path("/results"), names, args.models)
-    from app.tools.private_data import is_protected
-
-    if is_protected(args.work / args.results):
-        parser.error("this is for clips that the repository draws, not for a protected folder")
-    return run_container(args.work.resolve(), args.variants, args.models, args.results, args.memory)
+    try:
+        folder = select_work.result_folder(args.results)
+        select_work.check(args.work, ("run", "open", "models", folder))
+    except (ValueError, OSError) as error:
+        parser.error(
+            str(error) if isinstance(error, select_work.WorkError) else select_work.NOT_WORK
+        )
+    return run_container(args.work.resolve(), args.variants, args.models, folder, args.memory)
 
 
 if __name__ == "__main__":

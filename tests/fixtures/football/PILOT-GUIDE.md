@@ -137,7 +137,7 @@ uv run python -m app.tools.annotation.compare "$P\labels\pilot-01\annotator-a\ex
 
 ### 14. Khi hai người lệch nhau
 
-- Mã thoát 0: hai người khớp trong ngưỡng.
+- Mã thoát 0: những gì **cả hai** cùng xét thì khớp trong ngưỡng. Nó không có nghĩa là mọi nhãn đã được hai người xem: đọc thêm số `not_compared` ở dòng kết quả. Nhãn chỉ một người đánh dấu vẫn được chấm. Có nên bắt buộc đủ hai người cho từng nhãn hay không thì chờ Owner và HLV chốt cùng quy trình gán nhãn (P16-28).
 - Mã thoát 1: lệch quá ngưỡng, hoặc không đủ để so (`insufficient_data`: ví dụ chỉ một người đánh dấu người thực hiện, hoặc không có khung hình chung). Cả hai trường hợp công cụ đều ghi hai file `….disputed.dataset.json` vào `arty-private\compare\`: chưa so được thì cũng chưa phải là thống nhất. Còn thiếu đánh dấu thì người đó đánh dấu cho đủ, xuất bản mới rồi so lại; lần so mới xóa file `disputed` của lần so trước.
 
 Hai người có thể xem lại clip cùng nhau và mỗi người tự xuất bản mới nếu thấy mình đánh dấu nhầm. Không sửa để cho khớp. Vẫn không thống nhất thì giữ `disputed`: clip được đếm nhưng không được chấm. HLV là người duy nhất có thể nâng nhãn lên `coach_reviewed`; công cụ chưa có lệnh làm việc này.

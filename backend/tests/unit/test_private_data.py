@@ -480,6 +480,8 @@ def test_the_tools_that_stop_with_a_sentence_do_so_here(
         ("select_run", ["--work", "{private}"]),
         ("select_run", ["--work", "{open}", "--results", "{private}"]),
         ("select_run", ["--work", "{open}", "--results", "../elsewhere"]),
+        ("select_run", ["--work", "{open}"]),
+        ("select_perf", ["--work", "{open}", "--out", "x.json"]),
         ("select_judge", ["--work", "{private}"]),
         ("select_judge", ["--work", "{open}", "--work", "{private}"]),
         ("select_judge", ["--work", "{open}", "--out", "{private}"]),
@@ -508,6 +510,31 @@ def test_the_selection_experiment_takes_no_private_folder_from_anybody(
     assert stopped.value.code == 2
     assert "error: " in capsys.readouterr().err
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize(
+    ("tool", "before"),
+    [
+        ("dataset", ["check"]),
+        ("subject_check", []),
+        ("pose_parity", ["--reference", "{missing}", "--other"]),
+    ],
+)
+def test_a_file_that_cannot_be_read_does_not_tell_its_path(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tool: str,
+    before: list[str],
+) -> None:
+    for variable in AGENTS:
+        monkeypatch.delenv(variable, raising=False)
+    missing = tmp_path / "somebody" / "his-clip.json"
+    given = [part.replace("{missing}", str(missing)) for part in before]
+    assert importlib.import_module(f"app.tools.{tool}").main([*given, str(missing)]) == 2
+    said = capsys.readouterr().err
+    assert "FileNotFoundError" in said
+    assert "somebody" not in said and "his-clip" not in said and tmp_path.name not in said
 
 
 def test_the_module_needs_the_standard_library_only() -> None:

@@ -28,6 +28,7 @@ from typing import Any
 
 from app.tools.private_data import is_protected
 
+from tests.support import select_work
 from tests.support.select_run import IMAGE
 
 VARIANTS = ("A", "C", "D", "D0")
@@ -255,17 +256,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         return inside(variant, model, args.clips, args.repeats)
     if not args.work or not args.out:
         parser.error("--work and --out are needed")
-    if is_protected(args.work) or is_protected(args.out):
-        parser.error("this is for clips that the repository draws, not for a protected folder")
+    try:
+        if is_protected(args.out):
+            raise select_work.WorkError("--out lies in a protected folder")
+        select_work.check(args.work, ("run", "open", "models", "perf"))
+    except (ValueError, OSError) as error:
+        parser.error(
+            str(error) if isinstance(error, select_work.WorkError) else select_work.NOT_WORK
+        )
     work = args.work.resolve()
-    shutil.copy2(__file__, work / "run/tests/support" / Path(__file__).name)
+    for file in (__file__, select_work.__file__):
+        shutil.copy2(file, work / "run/tests/support" / Path(file).name)
     folder = work / "perf"
     plan = [(model, variant) for model in ("lite", "full") for variant in VARIANTS]
     rounds: list[list[dict[str, Any]]] = []
     for order in (plan, plan[::-1]):
-        if folder.exists():
-            shutil.rmtree(folder)
-        folder.mkdir()
+        select_work.clear(work, "perf").mkdir()
         for model, variant in order:
             mounts = [("run", "src", ":ro"), ("open", "open", ":ro"), ("models", "models", ":ro")]
             mounts.append(("perf", "results", ""))

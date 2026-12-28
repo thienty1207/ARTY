@@ -668,14 +668,16 @@ def test_the_shared_limits_are_the_ones_of_the_engine() -> None:
     assert LIMITS.min_seen_ratio == LIMITS.min_leg_ratio == engine.min_phase_coverage
 
 
-def test_no_module_of_the_app_uses_it_and_it_needs_no_worker_library() -> None:
+def test_only_the_selection_experiment_uses_it_and_it_needs_no_worker_library() -> None:
     app = Path(__file__).resolve().parents[2] / "app"
     users = [
         path.relative_to(app).as_posix()
         for path in app.rglob("*.py")
         if path.name != "subject_check.py" and "subject_check" in path.read_text(encoding="utf-8")
     ]
-    assert users == []
+    # Only the stand-alone experiment of ADR-031, for its limits; nothing outside app/tools uses
+    # that one either (test_subject_select_independent.py).
+    assert users == ["tools/subject_select.py"]
     imported: set[str] = set()
     for node in ast.walk(ast.parse((app / "tools/subject_check.py").read_text(encoding="utf-8"))):
         if isinstance(node, ast.Import):

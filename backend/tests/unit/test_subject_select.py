@@ -2,7 +2,9 @@
 person is a list of points in pixels, and the fake model answers for whatever part of the picture it
 is given, as MediaPipe does. Nothing here says how well a real model sees anybody."""
 
+import gc
 import math
+import weakref
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -394,6 +396,37 @@ def test_lost_for_longer_than_500_ms_stays_lost() -> None:
     _, subject = follow([[ME], [], [ME], [ME]], touch(ME), pts=[0, 400, 501, 600])
     assert [s.state for s in subject.trace] == ["following", "unsure", "lost", "lost"]
     assert reasons(subject)[2:] == ["not_seen_for_500_ms"] * 2
+
+
+def test_his_shirt_is_forgotten_when_he_is_lost_and_when_the_clip_ends() -> None:
+    class Shirt:
+        def same(self, image: Any, body: Readable) -> bool:
+            return True
+
+        def remember(self, image: Any, body: Readable) -> None:
+            pass
+
+    def kept(times: Sequence[int], close: bool) -> bool:
+        shirt = Shirt()
+        there = weakref.ref(shirt)
+        subject = SelectedSubject(touch(ME), Model(), torso=shirt)
+        del shirt
+        frames = [[ME], *([[]] * (len(times) - 1))]
+        extract_pose(
+            clip_id="single",
+            role="single",
+            source_kind="python_reference",
+            source=Film(frames, PORTRAIT, times),
+            estimator=subject,
+        )
+        if close:
+            subject.close()
+        gc.collect()
+        return there() is not None
+
+    assert kept([0, 100, 500], close=False)
+    assert not kept([0, 100, 501], close=False)
+    assert not kept([0, 100, 500], close=True)
 
 
 def test_somebody_beside_him_does_not_keep_him_out_after_one_missed_frame() -> None:

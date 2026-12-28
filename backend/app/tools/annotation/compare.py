@@ -14,9 +14,11 @@ for this clip and either of these two people, of any version, are removed. Nothi
 label ``coach_reviewed``; only a coach can. Before anything is compared, ``reader`` holds each
 export against its own labels, and its dataset item has to be one the dataset can hold. Exit code 0
 agreed, 1 disputed or not enough to compare, 2 refused: one code on stderr, the same whoever is A,
-no file written and none removed. What is made of a private clip goes into an ``arty-private``
-folder (``private_data``), and ``license`` and ``source`` of the report are the stricter ones of the
-two exports.
+no file written and none removed. Only a disk that fails in the middle (``file_error``) can leave
+some of the files: run it again. ``agreed`` says that nothing both people judged differs, not that
+both judged everything: see ``counts.not_compared``. What is made of a private clip goes into an
+``arty-private`` folder (``private_data``), and ``license`` and ``source`` of the report are the
+stricter ones of the two exports.
 """
 
 import argparse

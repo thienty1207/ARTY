@@ -343,7 +343,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.out:
             args.out.write_text(text + "\n", encoding="utf-8", newline="\n")
     except (ValueError, OSError, RecursionError, InputError) as error:
-        print(f"refused: {error}", file=sys.stderr)
+        # What the system says of a file names its whole path, and with it whose clip it is.
+        said = f"file_error ({type(error).__name__})" if isinstance(error, OSError) else error
+        print(f"refused: {said}", file=sys.stderr)
         return 2
     print(text)
     return 0 if report["valid"] else 1
