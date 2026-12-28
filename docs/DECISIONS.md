@@ -34,7 +34,7 @@
 | ADR-028 | Accepted for the experiment only | [libyuv in the Android pose spike for YUV→ARGB](#adr-028) | Owner authorisation 24/12/2026 (Prompt 12). Not approved for the app. |
 | ADR-029 | Accepted (development only) | [Standalone Dart motion engine before real-device results](#adr-029) | Owner approval 24/12/2026 (Prompt 13). Not connected to UI, pipeline or release; ADR-010 release conditions unchanged. |
 | ADR-030 | Proposed | [Evidence rules before a number is shown (`arty.reliability` v0)](#adr-030) | Per-phase values differ by tens of degrees between converters and models; needs coach/owner approval. |
-| ADR-031 | Proposed; steps (a) and (b) approved in part | [The user points out who performs the action](#adr-031) | Owner approval 28/12/2026 (Prompt 16): labels, measuring tools and a stand-alone prototype. Step (c), the app's interface and contract, is not approved. |
+| ADR-031 | Proposed; steps (a) and (b) approved in part | [The user points out who performs the action](#adr-031) | Owner approval 28/12/2026 (Prompt 16): labels, measuring tools and a stand-alone prototype. Step (c), the app's interface and contract, is not approved. The prototype is promising on drawn clips (29/12/2026); on real people it is not evaluated. |
 | ADR-032 | Option B chosen; not implemented, not verified | [Operating-system isolation for real people's data](#adr-032) | What the repository can do stops mistakes, not a program that runs as the same Windows user. Owner chose a separate Windows account on 28/12/2026, to be set up when the pilot starts. |
 
 ## ADR-004 — MVP backend review
@@ -366,7 +366,7 @@ Supersedes:
 
 ## ADR-031
 
-**Proposed, được duyệt từng phần · 27/12/2026, cập nhật 28/12/2026 · Prompt 15C (P14-22) và Prompt 16. Related: S003, S004, S010, [ADR-010](#adr-010), [ADR-030](#adr-030), [ADR-032](#adr-032).**
+**Proposed, được duyệt từng phần · 27/12/2026, cập nhật 29/12/2026 · Prompt 15C (P14-22) và Prompt 16. Related: S003, S004, S010, [ADR-010](#adr-010), [ADR-030](#adr-030), [ADR-032](#adr-032).**
 
 **Owner duyệt ngày 28/12/2026 (Prompt 16, mục 0.2).** Đồng ý với định hướng phương án 3. ADR này **chưa** thành Accepted vì bước (c) chưa được duyệt.
 
@@ -405,6 +405,15 @@ Không phương án nào dùng nhận dạng khuôn mặt hay xác định danh 
 - Phép so tư thế với khung người (`arty.performer_match` v1) là **thử nghiệm**; các giới hạn của nó chọn trên hình vẽ, không phải ngưỡng sản phẩm.
 - [Hợp đồng và định nghĩa chỉ số](../tests/evidence/SPEC-003/subject/prompt16-performer-contract.md), viết trước khi có mã. Chưa có nhãn nào trên người thật: bám đúng người vẫn `NOT EVALUATED`.
 - **Ghi chú cho Context ở trên:** số liệu viết lúc `arty.subject_check` còn v0. Bản hiện hành là v1; đếm lại trên cùng các tư thế đã lưu thì các tỷ lệ và kết luận giữ nguyên ([đếm lại](../tests/evidence/SPEC-003/subject/prompt16-baseline.md)).
+
+**Cập nhật 29/12/2026, Prompt 16C (prototype của phần b).** ADR vẫn là `Proposed`; phần (c) chưa được duyệt.
+
+- **Prototype phương án 3** (`backend/app/tools/subject_select.py`) là thư viện đứng riêng, không có dòng lệnh, không gắn vào app hay pipeline mặc định. Người dùng chỉ một điểm hoặc một khung; vẫn dùng model MediaPipe hiện có.
+- **Kết quả trên clip vẽ và clip ghép từ ba cảnh có giấy phép:** nhầm người mà vẫn đưa số giảm từ 49 xuống 0 trên 152 clip Prompt 15, và từ 23 xuống 0 trên 64 clip mới; clip đúng người được đưa số tăng từ 4 lên 129 và từ 10 lên 43. Bản đầu tiên ra `INCONCLUSIVE` theo tiêu chí viết trước; bản thứ hai, sửa một luật sau khi thấy kết quả đó, ra **PROMISING — NEEDS REAL-WORLD VALIDATION** ([số liệu và giới hạn](../tests/evidence/SPEC-003/subject/prompt16c-selection.md)).
+- **Con số 0 đó dựa vào màu áo.** Mọi clip đều có hai người mặc áo khác nhau. Bỏ phép so áo thì nhầm người trở lại 26/152 và 19/64, theo cùng luật sẽ bị loại. Đồng đội mặc cùng màu là trường hợp thường gặp và chưa được thử.
+- **Chưa sửa P14-22 trong sản phẩm.** Trên người thật vẫn `NOT EVALUATED`. Người dùng chỉ nhầm người thì prototype bám đúng người bị chỉ nhầm và không thể biết.
+- **Trước khi xét phần (c):** đo trên video người thật có nhãn và có sự đồng ý; sửa P16-23 (áo trơn trắng, xám, đen) và P16-24 (chỉ thấy phần thân); thử được trường hợp hai người mặc áo giống nhau; đo trên điện thoại. Phép so màu áo chỉ được dùng trong giới hạn của [data-privacy](agents/data-privacy.md), giữ lâu hơn hoặc so giữa các clip cần Owner quyết.
+- **Rust:** không có lý do theo [ADR-022](#adr-022). Phần tự viết tốn khoảng 2 ms trong 28 ms mỗi khung trên laptop.
 
 **Trigger to revisit.** Có video thật được gán nhãn người thực hiện; đổi model tư thế; thêm nhận dạng bóng (S020); mở S004 hoặc S010.
 
