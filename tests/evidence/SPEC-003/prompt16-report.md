@@ -148,7 +148,7 @@ CI của `0d2e22d` (ba commit trên): **xanh**, run [`52205061144`](https://gith
 
 ## Kết quả của 16B
 
-ARTY nay ghi được **ai là người thực hiện** trong từng clip và tính được engine có theo đúng người đó không. Công cụ chạy trọn quy trình trên clip vẽ: gán nhãn trong trình duyệt, xuất, kiểm tra, so hai người, chấm.
+ARTY nay ghi được **ai là người thực hiện** trong từng clip và tính được engine có theo đúng người đó không. Trên một clip vẽ, quy trình đã chạy trọn: giải mã thật, gán nhãn trong trình duyệt, xuất, kiểm tra, chấm. Phần so hai người được thử bằng 1.500 cặp bản xuất do chương trình tạo, chưa có hai người thật nào gán.
 
 **Trên người thật vẫn là `NOT EVALUATED`.** Chưa có nhãn nào trên cảnh quay thật, nên chưa có tỷ lệ bám đúng người nào để nói. P14-22 chưa được sửa: 16B làm ra thước đo, chưa làm engine bám đúng người hơn.
 
@@ -288,12 +288,12 @@ Không mục nào khác chặn 16C.
 | `70bc7cd` | sửa P16-14 tới P16-18 |
 | `46c8fc7` | kiểm chứng độc lập công cụ và so sánh |
 | `30bcb6e` | sửa P16-19, P16-20 |
-| commit ngay sau | sửa AltGr+Z |
-| commit tài liệu | báo cáo, tài liệu, STATUS |
+| `380e07d` | sửa AltGr+Z |
+| `94a4a4b` | báo cáo, tài liệu, STATUS |
 
 Các commit từ `dde77a5` tới `e923abd` đứng riêng thì `test_private_files` báo lỗi (file mẫu tự nhận là bản quay của Owner); `70bc7cd` đã sửa trước khi push.
 
-CI: ghi ở commit tài liệu ngay sau khi chạy xong.
+CI của `94a4a4b` (mười một commit trên): **xanh**, run [`52244670157`](https://github.com/thienty1207/ARTY/actions/runs/52244670157), cả ba job. Backend 2.166 PASS + 125 SKIP (không NumPy) và 3.212 PASS + 112 SKIP (stack Linux); harness Python 272, Node 68 PASS + 1 SKIP (ca chỉ có trên Windows); Flutter 1.722 PASS. Commit ghi phần này nằm ngay sau.
 
 ## Bàn giao cho 16C
 
