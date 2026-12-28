@@ -512,6 +512,8 @@ def judge_clip(
         if pose is not None and failed is None:
             try:
                 engine = engine_of(pose, foot)
+            except ImportError:  # this machine, not the clip: no table at all
+                raise
             except Exception as error:  # listed with the clip, never hidden
                 failed = f"the engine failed: {type(error).__name__}"
         if failed is not None:

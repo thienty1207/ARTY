@@ -531,7 +531,9 @@ def test_a_file_that_cannot_be_read_does_not_tell_its_path(
         monkeypatch.delenv(variable, raising=False)
     missing = tmp_path / "somebody" / "his-clip.json"
     given = [part.replace("{missing}", str(missing)) for part in before]
-    assert importlib.import_module(f"app.tools.{tool}").main([*given, str(missing)]) == 2
+    module = f"app.tools.{tool}"
+    used = _with_numpy(module) if tool == "pose_parity" else importlib.import_module(module)
+    assert used.main([*given, str(missing)]) == 2
     said = capsys.readouterr().err
     assert "FileNotFoundError" in said
     assert "somebody" not in said and "his-clip" not in said and tmp_path.name not in said

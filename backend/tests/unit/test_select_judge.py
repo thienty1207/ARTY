@@ -319,6 +319,7 @@ def result(made: PoseSequence | None, error: str | None = None, **timings: float
 def test_b_is_a_with_everything_withheld_and_a_missing_or_failed_result_stays_counted(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    pytest.importorskip("numpy")  # the engine measures the angles
     rows = [row(0), row(1)]
     write_work(
         tmp_path,
