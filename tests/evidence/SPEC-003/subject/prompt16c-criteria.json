@@ -168,7 +168,15 @@
   "INCONCLUSIVE - INSUFFICIENT DATA": "Anything else."
  },
  "failure_is": "Also when D looks good by refusing: a set in which D accepts fewer than half of the right clips that C accepts is named as such.",
- "changes": [],
+ "changes": [
+  {
+   "when": "28/12/2026, after the drawing program and before a line of the prototype; no result of any variant on these clips was seen.",
+   "cut_bottom": "Was not defined: the performer's picture is moved down until that share of its box lies below the canvas.",
+   "p15_selection": "Was not defined: point and box in turn, in the order of plan(), so that both kinds meet every size and motion.",
+   "overlapped": "Kept as written. While the performer's picture is on top nothing of the other person can be seen inside his box, so the answer is no; it is yes in the scenarios where the other picture is on top.",
+   "variant_foot": "The dominant foot given to the engine is the one of prompt15-criteria-video.json (sources.foot), for every variant."
+  }
+ ],
  "scenarios": [
   {"id": "s01", "name": "one_centre", "group": "one_person", "size": "near", "performer": [[0, 0.5, 0.95, 1]]},
   {"id": "s02", "name": "one_far", "group": "one_person", "size": "far", "performer": [[0, 0.5, 0.75, 1]]},
