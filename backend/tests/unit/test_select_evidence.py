@@ -14,13 +14,21 @@ clip.
 """
 
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-SUBJECT = Path(__file__).resolve().parents[3] / "tests" / "evidence" / "SPEC-003" / "subject"
+SUBJECT = (
+    Path(
+        os.environ.get(
+            "ARTY_EVIDENCE", Path(__file__).resolve().parents[3] / "tests/evidence/SPEC-003"
+        )
+    )
+    / "subject"
+)
 VERSIONS = {
     "v1": ("prompt16c-select-v1.json", "new"),
     "v2": ("prompt16c-select-v2.json", "confirm"),
