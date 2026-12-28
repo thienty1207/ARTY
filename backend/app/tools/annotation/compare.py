@@ -1,21 +1,25 @@
 """Compares two people's exports of one video and says where they disagree.
 
     python -m app.tools.annotation.compare A.annotation.json B.annotation.json \
-        --max-mark-ms 80 --max-angle-degrees 10 --out FOLDER
+        --max-mark-ms 80 --max-angle-degrees 10 [--min-performer-overlap SHARE] --out FOLDER
 
-The two limits are an experiment the caller states; nobody has approved a value. Nothing is merged,
+The limits are an experiment the caller states; nobody has approved a value. The last one is needed
+when either person marked who performs the action. Those marks are compared on the same frame only,
+never on a near one, and without a frame on which both saw the performer, or at least one dispute,
+they are ``insufficient_data``: then nothing else can make the whole ``agreed``. Nothing is merged,
 averaged or chosen: each person's labels stay their own, and where they disagree beyond a limit both
 are written again as ``disputed``, which the evaluator keeps and never scores. Nothing here makes a
 label ``coach_reviewed``; only a coach can. Before anything is compared, ``reader`` holds each
 export against its own labels, and its dataset item has to be one the dataset can hold. Exit code 0
-agreed, 1 disputed or nothing to compare, 2 refused: one code on stderr, the same whoever is A, and
-no file. What is made of a private clip goes into an ``arty-private`` folder (``private_data``).
+agreed, 1 disputed or not enough to compare, 2 refused: one code on stderr, the same whoever is A,
+and no file. What is made of a private clip goes into an ``arty-private`` folder (``private_data``).
 """
 
 import argparse
 import copy
 import sys
 from collections.abc import Callable, Iterable
+from fractions import Fraction
 from functools import partial
 from itertools import pairwise
 from pathlib import Path
@@ -27,6 +31,7 @@ from app.tools.annotation.labels import (
     EXPORT_SCHEMA,
     FIXTURE_ID,
     PHASES,
+    QUESTIONS,
     READABLE,
     Json,
     LabelError,
@@ -140,7 +145,83 @@ def _measured(
     }
 
 
-def compare(one: Json, two: Json, max_mark_ms: int, max_angle_degrees: float) -> Json:
+def _overlap(a: Json, b: Json) -> Fraction:
+    """What two boxes share of all they cover: 1 the same box, 0 nothing in common. The same
+    number in pixels and in shares of the picture, whose sides cancel out. Exact for the edges as
+    they are written, so that rounding never decides which side of the limit it is on."""
+    one, two = ({edge: Fraction(str(value)) for edge, value in box.items()} for box in (a, b))
+    wide = min(one["right"], two["right"]) - max(one["left"], two["left"])
+    high = min(one["bottom"], two["bottom"]) - max(one["top"], two["top"])
+    common = max(wide, Fraction(0)) * max(high, Fraction(0))
+    first, second = ((c["right"] - c["left"]) * (c["bottom"] - c["top"]) for c in (one, two))
+    return common / (first + second - common)
+
+
+def _performer(
+    ours: list[Json], theirs: list[Json], limit: float | None
+) -> tuple[list[Json], Json]:
+    """The rows of every frame either person marked, and what they come to."""
+    a, b = ({mark["time_ms"]: mark for mark in marks} for marks in (ours, theirs))
+    if (a or b) and limit is None:
+        raise LabelError("performer_limit_missing")
+    least = Fraction(str(limit or 0))
+    rows: list[Json] = []
+    compared = seen = 0
+    for time in sorted(a.keys() | b.keys()):
+        left, right, what = a.get(time), b.get(time), f"performer@{time}ms"
+        state = _choice(f"{what}.state", left and left["state"], right and right["state"])
+        rows.append(state)
+        compared += state["result"] != "not_compared"
+        if left is None or right is None or not left["state"] == right["state"] == "visible":
+            continue
+        seen += 1
+        overlap = _overlap(left["box"], right["box"])
+        rows.append(
+            {
+                "what": f"{what}.overlap",
+                "unit": "iou",
+                "limit": limit,
+                "a": left["box"],
+                "a_uncertainty": left["uncertainty_px"],
+                "b": right["box"],
+                "b_uncertainty": right["uncertainty_px"],
+                "uncertainty_unit": "px",
+                "overlap": float(overlap),
+                "result": "agreed" if overlap and overlap >= least else "disputed",
+            }
+        )
+        rows.extend(_choice(f"{what}.{asked}", left[asked], right[asked]) for asked in QUESTIONS)
+    result, reason = "insufficient_data", None
+    if not a and not b:
+        result, reason = "not_labelled", "nobody_marked"
+    elif any(row["result"] == "disputed" for row in rows):
+        result = "disputed"
+    elif seen:
+        result = "agreed"
+    elif not a or not b:
+        reason = "only_one_person"
+    elif not a.keys() & b.keys():
+        reason = "no_common_frame"
+    else:
+        # Of the same frames: somebody could not tell, or both say the performer is not in sight.
+        reason = "never_seen_by_both" if compared else "cannot_tell"
+    frames = {
+        "a": len(a),
+        "b": len(b),
+        "both": len(a.keys() & b.keys()),
+        "compared": compared,
+        "not_compared": len(a.keys() | b.keys()) - compared,
+    }
+    return rows, {"result": result, "reason": reason, "frames": frames}
+
+
+def compare(
+    one: Json,
+    two: Json,
+    max_mark_ms: int,
+    max_angle_degrees: float,
+    min_performer_overlap: float | None = None,
+) -> Json:
     """Every label of either person, side by side, each ``agreed``, ``disputed`` or
     ``not_compared`` (only one of them judged it)."""
     _check(one, two)
@@ -173,12 +254,19 @@ def compare(one: Json, two: Json, max_mark_ms: int, max_angle_degrees: float) ->
         left, right, turn = ours.get(spot), theirs.get(spot), partial(_turn, metric)
         rows.append(_measured(what, left, right, unit, error, unit, max_angle_degrees, turn))
 
-    found = [row for row in rows if row is not None]
+    # An export of version 1 has no word about the performer.
+    who, performer = _performer(
+        a.get("performer", []), b.get("performer", []), min_performer_overlap
+    )
+    found = [row for row in rows if row is not None] + who
     results = [row["result"] for row in found]
     order = ("disputed", "agreed", "not_compared")
+    result = next(kind for kind in order if kind in results)
+    if performer["result"] == "insufficient_data" and result != "disputed":
+        result = "insufficient_data"
     return {
         "schema_name": "arty.annotation_comparison",
-        "schema_version": 1,
+        "schema_version": 2,
         "fixture_id": one["fixture_id"],
         "video_sha256": one["video_sha256"],
         "a": {"annotator": one["annotator"], "annotation_version": one["annotation_version"]},
@@ -186,10 +274,12 @@ def compare(one: Json, two: Json, max_mark_ms: int, max_angle_degrees: float) ->
         "limits": {
             "max_mark_ms": max_mark_ms,
             "max_angle_degrees": max_angle_degrees,
+            "min_performer_overlap": min_performer_overlap,
             "status": "experimental, not approved by a person",
         },
-        "result": next(kind for kind in order if kind in results),
+        "result": result,
         "counts": {kind: results.count(kind) for kind in order},
+        "performer": performer,
         "rows": found,
     }
 
@@ -217,6 +307,11 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument("two", type=Path)
     parser.add_argument("--max-mark-ms", type=int, required=True)
     parser.add_argument("--max-angle-degrees", type=float, required=True)
+    parser.add_argument(
+        "--min-performer-overlap",
+        type=float,
+        help="more than 0, at most 1: what two boxes of one frame share of all they cover (IoU)",
+    )
     parser.add_argument("--out", type=Path, required=True, help="a folder")
     options = parser.parse_args(arguments)
     try:
@@ -224,10 +319,13 @@ def main(arguments: list[str] | None = None) -> int:
         # Written this way, NaN is refused too.
         if not (options.max_mark_ms >= 0 and 0 <= options.max_angle_degrees <= 180):
             raise LabelError("invalid_limit")
+        overlap = options.min_performer_overlap
+        if overlap is not None and not 0 < overlap <= 1:
+            raise LabelError("invalid_limit")
         if any(newer_export(path) is not None for path in (options.one, options.two)):
             raise LabelError("newer_export_exists")
         exports: tuple[Json, Json] = _each(read_file, (options.one, options.two))
-        report = compare(*exports, options.max_mark_ms, options.max_angle_degrees)
+        report = compare(*exports, options.max_mark_ms, options.max_angle_degrees, overlap)
         names = [f"{e['fixture_id']}.{e['annotator']}.v{e['annotation_version']}" for e in exports]
         stem = f"{names[0]}.with.{exports[1]['annotator']}.v{exports[1]['annotation_version']}"
         targets: dict[Path, Json] = {options.out / f"{stem}.comparison.json": report}
@@ -251,7 +349,12 @@ def main(arguments: list[str] | None = None) -> int:
         print(error.code if isinstance(error, LabelError) else code, file=sys.stderr)
         return 2
     counts = ", ".join(f"{n} {kind}" for kind, n in report["counts"].items())
-    print(f"{report['result']}: {counts} (experimental limits)")
+    who = report["performer"]
+    said = f"{who['result']} ({who['reason']})" if who["reason"] else who["result"]
+    marked = who["frames"]["compared"] + who["frames"]["not_compared"]
+    if marked:
+        said += f", {who['frames']['compared']} of {marked} marked frames compared"
+    print(f"{report['result']}: {counts} (experimental limits); performer: {said}")
     return 0 if report["result"] == "agreed" else 1
 
 

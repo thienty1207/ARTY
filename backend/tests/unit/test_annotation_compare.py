@@ -33,9 +33,11 @@ from tests.support.annotation import (
     PERFORMER,
     VERSION_1,
     Json,
+    answers,
     boundary,
     clip,
     item,
+    performer_box,
     point,
 )
 
@@ -1107,3 +1109,423 @@ def test_what_a_clip_was_made_from_is_passed_on() -> None:
     assert _code(said) is None
     (kept,) = Dataset.model_validate(dataset_file(said["dataset_item"])).items
     assert kept.made_from == ["shot-1", "shot-2"]
+
+
+# Two people's performer marks (P16B-E). The picture is 200 x 100 px; ``performer_box`` without
+# edges is 60 x 80 = 4800 px, from 40 to 100 and from 10 to 90.
+
+EXCHANGED = {"a": "b", "b": "a", "a_uncertainty": "b_uncertainty", "b_uncertainty": "a_uncertainty"}
+
+
+def _turned(report: Json) -> Json:
+    """The report as it has to be with the two people exchanged."""
+
+    def turn(part: Json) -> Json:
+        return {EXCHANGED.get(key, key): value for key, value in part.items()}
+
+    who = report["performer"]
+    return turn(report) | {
+        "rows": [turn(row) for row in report["rows"]],
+        "performer": who | {"frames": turn(who["frames"])},
+    }
+
+
+def _both_ways(a: Json, b: Json, limit: float | None = 0.5) -> Json:
+    here, there = compare(a, b, 40, 10, limit), compare(b, a, 40, 10, limit)
+    assert here == _turned(there)
+    return here
+
+
+def _seen(frame: int, error: float = 2, *, said: Json | None = None, **edges: float) -> list[Json]:
+    return [performer_box(frame, error, **edges), *answers(frame, **(said or {}))]
+
+
+def _not_seen(frame: int, state: str) -> Json:
+    return {"type": "set_performer", "frame": frame, "state": state}
+
+
+def _marked(name: str, *edits: Json | list[Json], facts: Json = CLIP) -> Json:
+    """A person who also said the action and the contact, so that something else always agrees."""
+    listed = [edit for given in edits for edit in (given if isinstance(given, list) else [given])]
+    contact: Json = {"type": "set_contact", "state": "marked", "frame": 17}
+    return _export(name, ACTION, contact, *listed, facts=facts)
+
+
+def test_the_same_box_agrees_with_every_number_beside_it() -> None:
+    a, b = _marked("annotator-a", _seen(3)), _marked("annotator-b", _seen(3, 7.5))
+    report = _both_ways(a, b, 1)
+    assert report["schema_version"] == 2
+    assert report["limits"]["min_performer_overlap"] == 1
+    box = {"left": 0.2, "top": 0.1, "right": 0.5, "bottom": 0.9}
+    assert _row(report, "performer@120ms.overlap") == {
+        "what": "performer@120ms.overlap",
+        "unit": "iou",
+        "limit": 1,
+        "a": box,
+        "a_uncertainty": 2,
+        "b": box,
+        "b_uncertainty": 7.5,
+        "uncertainty_unit": "px",
+        "overlap": 1.0,
+        "result": "agreed",
+    }
+    for part, value in (("state", "visible"), ("occluded", False), ("truncated", False)):
+        row = _row(report, f"performer@120ms.{part}")
+        assert (row["a"], row["b"], row["result"]) == (value, value, "agreed")
+    assert _row(report, "performer@120ms.overlapped")["result"] == "agreed"
+    frames = {"a": 1, "b": 1, "both": 1, "compared": 1, "not_compared": 0}
+    assert report["performer"] == {"result": "agreed", "reason": None, "frames": frames}
+    assert report["result"] == "agreed"
+
+
+@pytest.mark.parametrize(
+    ("edges", "overlap", "result"),
+    [
+        # Moved by 19 px: 41 x 80 in common of 2 x 4800 - 3280.
+        ({"left": 0.295, "right": 0.595}, 3280 / 6320, "agreed"),
+        # Moved by 21 px: 39 x 80 of 2 x 4800 - 3120.
+        ({"left": 0.305, "right": 0.605}, 3120 / 6480, "disputed"),
+        # Another person beside, 10 px further on; one who begins where the first one ends.
+        ({"left": 0.55, "right": 0.85}, 0, "disputed"),
+        ({"left": 0.5, "right": 0.8}, 0, "disputed"),
+        # Another person above: the sides are the same and nothing is shared.
+        ({"top": 0, "bottom": 0.05}, 0, "disputed"),
+        # The upper half of the same person: 60 x 40 of 60 x 80; and less than that.
+        ({"bottom": 0.52}, 0.525, "agreed"),
+        ({"bottom": 0.48}, 0.475, "disputed"),
+    ],
+)
+def test_two_boxes_are_held_against_the_stated_overlap(
+    edges: Json, overlap: float, result: str
+) -> None:
+    a, b = _marked("annotator-a", _seen(3)), _marked("annotator-b", _seen(3, **edges))
+    report = _both_ways(a, b)
+    row = _row(report, "performer@120ms.overlap")
+    assert row["overlap"] == pytest.approx(overlap, abs=1e-12) and row["result"] == result
+    assert report["performer"]["result"] == report["result"] == result
+    if overlap == 0:
+        assert _both_ways(a, b, 1e-300)["performer"]["result"] == "disputed"
+
+
+def test_an_overlap_of_exactly_the_limit_agrees() -> None:
+    # Half of the width in common, all of it covered by one or the other. With the heights 0.1
+    # to 0.9, floating point makes it 0.49999999999999994.
+    a = _marked("annotator-a", _seen(3, left=0, right=0.75))
+    b = _marked("annotator-b", _seen(3, left=0.25, right=1))
+    assert _row(_both_ways(a, b, 0.5), "performer@120ms.overlap")["result"] == "agreed"
+    assert _row(_both_ways(a, b, 0.500001), "performer@120ms.overlap")["result"] == "disputed"
+
+
+def test_a_portrait_picture_gives_the_same_overlap_in_pixels_and_in_shares() -> None:
+    tall = clip(width=100, height=200, rotation_degrees=90)
+    # In pixels: 20 to 60 by 20 to 180, and 30 to 70 by 20 to 180. 30 x 160 of 2 x 6400 - 4800.
+    first, second = {"left": 0.2, "right": 0.6}, {"left": 0.3, "right": 0.7}
+    a = _marked("annotator-a", _seen(3, **first), facts=tall)
+    b = _marked("annotator-b", _seen(3, **second), facts=tall)
+    assert (a["display_width"], a["display_height"]) == (100, 200)
+    assert _row(_both_ways(a, b), "performer@120ms.overlap")["overlap"] == 4800 / 8000
+    # The same shares of a wide picture: 60 to 140 by 10 to 90 of 40 to 120 by 10 to 90.
+    a, b = _marked("annotator-a", _seen(3, **first)), _marked("annotator-b", _seen(3, **second))
+    assert _row(_both_ways(a, b), "performer@120ms.overlap")["overlap"] == 4800 / 8000
+
+
+@pytest.mark.parametrize(
+    ("ours", "theirs", "result", "reason", "frames"),
+    [  # frames: marked by A, by B, by both, compared, not compared
+        ([_seen(3)], [], "insufficient_data", "only_one_person", (1, 0, 0, 0, 1)),
+        ([_not_seen(3, "unknown")], [], "insufficient_data", "only_one_person", (1, 0, 0, 0, 1)),
+        # The next frame, 40 ms on, is another moment even with the same box.
+        ([_seen(3)], [_seen(4)], "insufficient_data", "no_common_frame", (1, 1, 0, 0, 2)),
+        (
+            [_seen(3)], [_not_seen(3, "unknown")],
+            "insufficient_data", "cannot_tell", (1, 1, 1, 0, 1),
+        ),
+        (
+            [_not_seen(3, "unknown")], [_not_seen(3, "unknown")],
+            "insufficient_data", "cannot_tell", (1, 1, 1, 0, 1),
+        ),
+        (
+            [_not_seen(3, "hidden")], [_not_seen(3, "hidden")],
+            "insufficient_data", "never_seen_by_both", (1, 1, 1, 1, 0),
+        ),
+        (
+            [_not_seen(3, "outside"), _seen(5)], [_not_seen(3, "outside"), _seen(6)],
+            "insufficient_data", "never_seen_by_both", (2, 2, 1, 1, 2),
+        ),
+        ([_seen(3)], [_not_seen(3, "hidden")], "disputed", None, (1, 1, 1, 1, 0)),
+        ([_seen(3)], [_not_seen(3, "outside")], "disputed", None, (1, 1, 1, 1, 0)),
+        (
+            [_not_seen(3, "hidden")], [_not_seen(3, "outside")],
+            "disputed", None, (1, 1, 1, 1, 0),
+        ),
+        # One frame both saw is enough to agree; the rest is counted beside it, not hidden.
+        (
+            [_seen(3), _seen(5), _not_seen(9, "unknown"), _not_seen(11, "hidden")],
+            [_seen(3), _seen(6), _seen(9), _not_seen(11, "hidden")],
+            "agreed", None, (4, 4, 3, 2, 3),
+        ),
+        # Agreeing on one frame does not make up for another one.
+        (
+            [_seen(3), _seen(5)], [_seen(3), _not_seen(5, "outside")],
+            "disputed", None, (2, 2, 2, 2, 0),
+        ),
+        ([], [], "not_labelled", "nobody_marked", (0, 0, 0, 0, 0)),
+    ],
+)  # fmt: skip
+def test_what_can_be_said_about_the_performer(
+    ours: list[Any], theirs: list[Any], result: str, reason: str | None, frames: tuple[int, ...]
+) -> None:
+    """Both said the same action and contact, so without the performer the whole would be agreed."""
+    report = _both_ways(_marked("annotator-a", *ours), _marked("annotator-b", *theirs))
+    names = ("a", "b", "both", "compared", "not_compared")
+    counted = dict(zip(names, frames, strict=True))
+    assert report["performer"] == {"result": result, "reason": reason, "frames": counted}
+    assert report["result"] == ("agreed" if result == "not_labelled" else result)
+    states = [r for r in report["rows"] if r["what"].endswith("ms.state")]
+    assert len(states) == frames[3] + frames[4]
+    assert sum(r["result"] == "not_compared" for r in states) == frames[4]
+    overlaps = [r["what"] for r in report["rows"] if r["what"].endswith(".overlap")]
+    assert len(overlaps) <= frames[2]
+
+
+def test_the_rows_of_two_neighbouring_frames_stay_apart() -> None:
+    report = _both_ways(_marked("annotator-a", _seen(3)), _marked("annotator-b", _seen(4)))
+    who = [row for row in report["rows"] if row["what"].startswith("performer@")]
+    assert who == [
+        {"what": "performer@120ms.state", "a": "visible", "b": None, "result": "not_compared"},
+        {"what": "performer@160ms.state", "a": None, "b": "visible", "result": "not_compared"},
+    ]
+
+
+@pytest.mark.parametrize("question", ["occluded", "overlapped"])
+def test_another_answer_about_the_same_box_is_disputed(question: str) -> None:
+    a = _marked("annotator-a", _seen(3, said={question: True}))
+    report = _both_ways(a, _marked("annotator-b", _seen(3)), 1)
+    row = _row(report, f"performer@120ms.{question}")
+    assert (row["a"], row["b"], row["result"]) == (True, False, "disputed")
+    assert _row(report, "performer@120ms.overlap")["result"] == "agreed"
+    assert report["counts"]["disputed"] == 1
+    assert report["performer"]["result"] == report["result"] == "disputed"
+
+
+def test_a_dispute_elsewhere_stays_one_when_the_performer_cannot_be_compared() -> None:
+    a = _marked("annotator-a", _seen(3))
+    b = _marked("annotator-b", {"type": "set_contact", "state": "marked", "frame": 19})
+    report = _both_ways(a, b)
+    assert (report["result"], report["performer"]["result"]) == ("disputed", "insufficient_data")
+
+
+def test_nothing_else_judged_and_no_common_frame_is_insufficient_data() -> None:
+    unsure: Json = {"type": "set_action", "value": "unknown"}
+    a = _export("annotator-a", unsure, *_seen(3))
+    b = _export("annotator-b", unsure, *_seen(4))
+    assert _both_ways(a, b)["result"] == "insufficient_data"
+
+
+OVERLAP = ("--max-mark-ms", "40", "--max-angle-degrees", "10", "--min-performer-overlap")
+
+
+def test_the_overlap_is_needed_as_soon_as_somebody_marked_the_performer(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    a, b = _marked("annotator-a", _seen(3)), _marked("annotator-b", _seen(3))
+    silent = _marked("annotator-b")
+    unsure = _marked("annotator-b", _not_seen(3, "unknown"))
+    for other in (b, silent, unsure):
+        assert _refusal(tmp_path, a, other, capsys) == "performer_limit_missing"
+    assert _refusal(tmp_path, _version_1(), unsure, capsys) == "performer_limit_missing"
+    for bad in ("nan", "0", "-0.5", "1.0001", "inf"):
+        for other in (b, silent):
+            assert _run(tmp_path, a, other, *OVERLAP, bad) == 2
+            assert capsys.readouterr().err.strip() == "invalid_limit"
+    assert _run(tmp_path, _marked("annotator-a"), silent, *OVERLAP, "nan") == 2
+    assert not (tmp_path / "out").exists()
+    assert _run(tmp_path, a, b, *OVERLAP, "1") == 0
+
+
+@pytest.mark.parametrize(
+    ("theirs", "code", "line"),
+    [  # Both said the action and the contact; nobody the kicking side and the four phases.
+        ([_seen(3)], 0, "agreed: 0 disputed, 7 agreed, 5 not_compared (experimental limits); "
+            "performer: agreed, 1 of 1 marked frames compared"),
+        ([_seen(3, left=0.6, right=0.9)], 1, "disputed: 1 disputed, 6 agreed, 5 not_compared "
+            "(experimental limits); performer: disputed, 1 of 1 marked frames compared"),
+        ([_seen(4)], 1, "insufficient_data: 0 disputed, 2 agreed, 7 not_compared "
+            "(experimental limits); performer: insufficient_data (no_common_frame), "
+            "0 of 2 marked frames compared"),
+    ],
+)  # fmt: skip
+def test_the_printed_line_and_the_exit_code_name_the_performer(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], theirs: list[Any], code: int, line: str
+) -> None:
+    a, b = _marked("annotator-a", _seen(3)), _marked("annotator-b", *theirs)
+    assert _run(tmp_path, a, b, *OVERLAP, "0.5") == code
+    out, err = capsys.readouterr()
+    assert (out.strip(), err) == (line, "")
+    disputed = list((tmp_path / "out").glob("*.disputed.dataset.json"))
+    assert len(disputed) == (2 if line.startswith("disputed") else 0)
+
+
+def test_nobody_marked_the_performer_and_the_command_is_the_old_one(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert _run(tmp_path, _marked("annotator-a"), _marked("annotator-b")) == 0
+    assert capsys.readouterr().out.endswith("performer: not_labelled (nobody_marked)\n")
+    (only,) = (tmp_path / "out").iterdir()
+    report = json.loads(only.read_bytes())
+    assert report["limits"]["min_performer_overlap"] is None
+    assert not [row for row in report["rows"] if row["what"].startswith("performer")]
+
+
+def test_disputed_marks_stay_their_own_and_no_folder_of_a_person_is_written(tmp_path: Path) -> None:
+    people = {
+        "annotator-a": _marked("annotator-a", _seen(3), _seen(12)),
+        "annotator-b": _marked("annotator-b", _seen(3, left=0.6, right=0.9), _seen(12)),
+    }
+    paths: list[Path] = []
+    for name, said in people.items():
+        path = tmp_path / name / "exports" / f"syn-clip.{name}.v1.annotation.json"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(encoded(said))
+        paths.append(path)
+    before = {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
+    out = tmp_path / "compare"
+    assert main([*map(str, paths), *OVERLAP, "0.5", "--out", str(out)]) == 1
+    after = {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
+    assert {path: after[path] for path in before} == before
+    assert {path.parent for path in after.keys() - before.keys()} == {out}
+    for name, said in people.items():
+        written = out / f"syn-clip.{name}.v1.disputed.dataset.json"
+        (own,) = json.loads(written.read_bytes())["items"]
+        kept = said["dataset_item"]
+        assert own == kept | {"annotation": kept["annotation"] | {"status": "disputed"}}
+        report = evaluate(Dataset.model_validate_json(written.read_bytes()), {})
+        assert [entry["reason"] for entry in report["excluded"]] == ["disputed"]
+
+
+def test_old_exports_have_nothing_to_say_about_the_performer(tmp_path: Path) -> None:
+    old = _version_1()
+    other = json.loads(json.dumps(old).replace(old["annotator"], "annotator-c"))
+    report = _both_ways(old, other, None)
+    assert report["performer"]["result"] == "not_labelled"
+    assert report["result"] == "agreed" and report["counts"]["disputed"] == 0
+    second = _version_1("export_without_item")
+    assert _both_ways(old, second, None)["performer"]["result"] == "not_labelled"
+    new = _export("annotator-b", *ONE_KICK, *LEG)
+    marked = _export("annotator-b", *ONE_KICK, *LEG, *PERFORMER)
+    assert _both_ways(old, new, None)["performer"]["result"] == "not_labelled"
+    report = _both_ways(old, marked)
+    assert report["performer"] == {
+        "result": "insufficient_data",
+        "reason": "only_one_person",
+        "frames": {"a": 0, "b": 4, "both": 0, "compared": 0, "not_compared": 4},
+    }
+    assert report["result"] == "insufficient_data"
+    assert _run(tmp_path, old, marked, *OVERLAP, "0.5") == 1
+
+
+def test_performer_marks_that_cannot_be_compared_are_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    a, b = _marked("annotator-a", *PERFORMER), _marked("annotator-b", *PERFORMER)
+    for facts in (
+        clip(width=100, height=200),
+        clip(width=400, height=200),
+        clip(fixture_id="syn-other"),
+        clip(video_sha256="cd" * 32),
+        _late_clock({"pts_ms": 281, "source_pts_ms": 781}, 7),  # only the performer is marked on it
+    ):
+        other = _marked("annotator-b", *PERFORMER, facts=facts)
+        assert _refusal(tmp_path, a, other, capsys) == "different_video"
+    for version in (0, 3, None):
+        assert _refusal(tmp_path, a, b | {"schema_version": version}, capsys) == NO_EXPORT
+    # The same frame twice, with the same box or with another one, in both places alike.
+    for edges in ({}, {"left": 0.3}):
+        twice = copy.deepcopy(b)
+        for where in ("labels.performer", f"{WHO}.marks"):
+            marks = _place(twice, _path(where))
+            marks.insert(1, marks[0] | {"box": marks[0]["box"] | edges})
+        assert _refusal(tmp_path, a, twice, capsys) in (NO_EXPORT, CONTRADICTION)
+    moved = _with(b, _path("labels.performer.0.box.left"), 0.25)
+    assert _refusal(tmp_path, a, moved, capsys) == CONTRADICTION
+
+
+def _boxes(rng: random.Random, count: int) -> dict[int, Json]:
+    """A person's marks on whole pixels of the 200 x 100 picture, by frame."""
+    said: dict[int, Json] = {}
+    for frame in rng.sample(range(count), rng.randrange(5)):
+        state = rng.choice(("visible", "visible", "visible", "hidden", "outside", "unknown"))
+        across, down = sorted(rng.sample(range(201), 2)), sorted(rng.sample(range(101), 2))
+        said[frame] = {
+            "state": state,
+            "pixels": (*across, *down),
+            "error": rng.choice((0.5, 2, 7.25)),
+            "occluded": rng.random() < 0.2,
+            "overlapped": rng.random() < 0.2,
+        }
+    return said
+
+
+def _by_hand(said: dict[int, Json]) -> Iterator[Json]:
+    for frame, mark in said.items():
+        if mark["state"] != "visible":
+            yield _not_seen(frame, mark["state"])
+            continue
+        left, right, top, bottom = mark["pixels"]
+        edges = {"left": left / 200, "right": right / 200, "top": top / 100, "bottom": bottom / 100}
+        questions = {q: mark[q] for q in ("occluded", "overlapped")}
+        yield from _seen(frame, mark["error"], said=questions, **edges)
+
+
+def _covered(mark: Json) -> set[tuple[int, int]]:
+    left, right, top, bottom = mark["pixels"]
+    return {(x, y) for x in range(left, right) for y in range(top, bottom)}
+
+
+def test_any_two_people_can_change_places_and_the_overlap_is_the_counted_pixels() -> None:
+    rng = random.Random(1605)  # noqa: S311 - repeatable test data
+    results: set[tuple[str, str]] = set()
+    counted = 0
+    for _ in range(250):
+        ours = _boxes(rng, 8)
+        # Half of the time the second one marks nearly what the first one did.
+        near = {frame: mark | {"error": 1} for frame, mark in ours.items() if rng.random() < 0.9}
+        theirs = near if rng.random() < 0.5 else _boxes(rng, 8)
+        a = _marked("annotator-a", *_by_hand(ours))
+        b = _marked("annotator-b", *_by_hand(theirs))
+        report = _both_ways(a, b, 0.3)
+        overlaps = {r["what"]: r for r in report["rows"] if r["what"].endswith(".overlap")}
+        expected = {
+            f"performer@{frame * 40}ms.overlap": (_covered(ours[frame]), _covered(theirs[frame]))
+            for frame in ours.keys() & theirs.keys()
+            if ours[frame]["state"] == theirs[frame]["state"] == "visible"
+        }
+        assert overlaps.keys() == expected.keys()
+        for what, (first, second) in expected.items():
+            counted += 1
+            common, whole = len(first & second), len(first | second)
+            assert overlaps[what]["overlap"] == common / whole
+            assert (overlaps[what]["result"] == "agreed") == (10 * common >= 3 * whole)
+        assert report["performer"]["frames"]["a"] == len(ours)
+        results.add((report["result"], report["performer"]["result"]))
+    assert counted > 100
+    assert results == {
+        (result, result) for result in ("agreed", "disputed", "insufficient_data")
+    } | {("agreed", "not_labelled")}
+
+
+def test_a_person_agrees_fully_with_a_copy_of_themselves() -> None:
+    rng = random.Random(1606)  # noqa: S311 - repeatable test data
+    results: set[str] = set()
+    for _ in range(150):
+        said = _boxes(rng, 25)
+        a, b = (_marked(name, *_by_hand(said)) for name in ("annotator-a", "annotator-b"))
+        report = _both_ways(a, b, 1)
+        states = [mark["state"] for mark in said.values()]
+        assert report["counts"]["disputed"] == 0
+        assert all(row.get("overlap", 1) == 1 for row in report["rows"])
+        assert report["performer"]["frames"]["not_compared"] == states.count("unknown")
+        expected = "agreed" if "visible" in states else "insufficient_data"
+        assert report["performer"]["result"] == (expected if said else "not_labelled")
+        results.add(report["performer"]["result"])
+    assert results == {"agreed", "insufficient_data", "not_labelled"}
