@@ -106,3 +106,11 @@ Viết trước khi sửa mã. **Chỉ đổi luật chọn bằng khung**: khun
 Sau khi đóng băng, chạy một lần trên bộ **`confirm`**: 148 clip vẽ mới, cỡ người, vị trí, nhịp thời gian và độ lệch tay khác, điểm và khung đổi chéo. K1–K8 giữ nguyên từng chữ, `confirm` thay chỗ `new`. Bộ `p15` chạy lại với phiên bản 2.
 
 Kết quả phiên bản 1 vẫn là kết quả của lần thử theo đúng tiêu chí ban đầu. Phiên bản 2 được sửa **sau khi thấy** kết quả đó, và ba cảnh gốc vẫn là ba cảnh ấy, nên nó chỉ trả lời: lỗi vừa tìm thấy có phải là lý do chính không.
+
+**Mức nới đã chọn: 15 % mỗi cạnh**, mức nhỏ nhất trong các mức đã thử giúp cả 16 clip `development_box` bắt đầu được, như nhau với Lite và Full:
+
+| Nới | 0 (phiên bản 1) | 10 % | 15 % | 20 % |
+|---|---:|---:|---:|---:|
+| Clip bắt đầu được | 3/16 | 14/16 | 16/16 | 16/16 |
+
+Phiên bản 2 cũng **không còn dòng lệnh**: soát bảo mật cho thấy trong container công cụ không biết đang mở clip của ai. Muốn dùng với video người thật thì phải có lớp ngoài hỏi trước, như `scripts/predict_clips.py`, rồi soát lại.

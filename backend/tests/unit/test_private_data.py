@@ -303,8 +303,6 @@ LIMITS = ("--max-mark-ms", "1", "--max-angle-degrees", "1")
         ("frame_parity", ["--dumps", "{in}", "--clips", "none", "--out", "{out}"]),
         ("frame_parity", ["--dumps", "none", "--clips", "{in}", "--out", "{out}"]),
         ("subject_check", ["{in}", "--out", "{out}"]),
-        ("subject_select", ["{in}", "none", "--variant", "lite", "--out", "{out}"]),
-        ("subject_select", ["none", "{in}", "--variant", "lite", "--out", "{out}"]),
         ("pose_parity", ["--reference", "{in}", "--other", "none", "--out", "{out}"]),
         ("pose_parity", ["--reference", "none", "--other", "{in}", "--out", "{out}"]),
         ("pose_spike", ["--single", "{in}", "--variant", "lite", "--out", "{out}"]),
@@ -391,21 +389,6 @@ def _subject_out(place: str) -> int:
     return importlib.import_module("app.tools.subject_check").main(["none", "--out", place])
 
 
-def _select(place: str) -> int:
-    argv = [place, "none", "--variant", "lite"]
-    return importlib.import_module("app.tools.subject_select").main(argv)
-
-
-def _select_choice(place: str) -> int:
-    argv = ["none", place, "--variant", "lite"]
-    return importlib.import_module("app.tools.subject_select").main(argv)
-
-
-def _select_out(place: str) -> int:
-    argv = ["none", "none", "--variant", "lite", "--out", place]
-    return importlib.import_module("app.tools.subject_select").main(argv)
-
-
 def _parity(place: str) -> int:
     argv = ["--reference", "none", "--other", place]
     return _with_numpy("app.tools.pose_parity").main(argv)
@@ -443,9 +426,6 @@ def _spike_overlay(place: str) -> int:
         _prepare_out,
         _subject,
         _subject_out,
-        _select,
-        _select_choice,
-        _select_out,
         _parity,
         _parity_out,
         _spike,

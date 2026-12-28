@@ -1,11 +1,10 @@
-"""Follow the one person that the user chose, or say nothing (ADR-031, option 3). An experiment:
+"""Follow the one person that the user chose, or say nothing (ADR-031, option 3). An experiment.
 
-    python -m app.tools.subject_select VIDEO SELECTION.json --variant lite --models DIR \\
-        [--out REPORT.json] [--fixed-region] [--without-torso-test]
-
-SELECTION.json is an ``arty.subject_selection``: the time of a frame and one point or one box in it.
 Nothing in the app uses this, and its limits are not approved. The design was written first:
-tests/evidence/SPEC-003/subject/prompt16c-selection.md.
+tests/evidence/SPEC-003/subject/prompt16c-selection.md. It has no command line on purpose: the
+batch runner ``tests/support/select_run.py`` gives it clips that the repository draws. In a
+container nothing can tell whose clip it has, so a recording of a real person needs an outer tool
+that asks first, as ``scripts/predict_clips.py`` does, and a security review before that.
 
 ``SelectedSubject`` stands around a pose model behind the engine's ``PoseEstimator``: it gives the
 model a region of the picture, and gives the engine one pose of the chosen person, or none. Reading
@@ -14,48 +13,33 @@ and the frames before it, nothing else; a frame that it is not sure about has no
 earlier pose never fills in.
 
 What it can never say: that the chosen person is the right one. A wrong choice is followed too.
-
-MediaPipe reports usage to Google, so the tool refuses to run while the machine has a default
-network route; use ``docker run --network none``.
 """
 
-import argparse
-import hashlib
 import importlib
 import importlib.metadata as metadata
-import json
 import math
-import sys
 import time
-from collections.abc import Callable, Generator, Sequence
+from collections.abc import Generator, Sequence
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal, NamedTuple, Protocol, Self
 
 from pydantic import Field, model_validator
 
 from app.modules.pose.adapters.mediapipe_pose import NUM_POSES, MediaPipePoseEstimator
-from app.modules.pose.domain import Contract, Int, ModelRef, PoseSequence
-from app.modules.pose.extract import DEFAULT_THRESHOLDS, extract_pose, unusable_reason
-from app.modules.pose.model_files import ModelError, ModelSpec, check_model_file, resolve_model
-from app.modules.pose.ports import InputError, PoseEstimator, RawLandmark
-from app.tools.dataset import clear_report
+from app.modules.pose.domain import Contract, Int, ModelRef
+from app.modules.pose.extract import DEFAULT_THRESHOLDS, unusable_reason
+from app.modules.pose.model_files import ModelError, ModelSpec, check_model_file
+from app.modules.pose.ports import PoseEstimator, RawLandmark
 from app.tools.performer import MIN_EXTENT, MIN_INSIDE_CORRECT
-from app.tools.private_data import keep_private, keep_recordings_private, refuse_agent
 from app.tools.subject_check import (
     BODY,
     LIMITS,
-    NOT_CHECKED,
     Readable,
     _move,  # pyright: ignore[reportPrivateUsage]  # one way to measure a body, not two
     _readable,  # pyright: ignore[reportPrivateUsage]
 )
-
-SHARED_LIMITS = ("jump_floor", "max_speed", "size_floor", "max_size_rate", "max_gap_ms")
-SCHEMA = "arty.subject_select_report"
-VERSION = 1
-STATUS = "experimental_not_approved"
 
 START_SCALES = (0.25, 0.5, 1.0)
 """Sides of the squares looked at around a point, as shares of the longer side of the picture; the
@@ -63,6 +47,9 @@ last one is the whole picture."""
 BOX_MARGIN = 0.5
 """Added on every side of a box, as a share of its longer side: the model wants to see the person
 with something around him."""
+BOX_SLACK = 0.15
+"""Added on every side of a box, as a share of that side, before the landmarks in it are counted:
+nobody draws around hands and feet exactly. Version 1 had none, and refused most boxes."""
 MAX_MARGIN = 1.0
 """Body lengths in sight around the person at most: always for the region that stays. A moving one
 that grew on while he is unseen would show a small body too small for the model."""
@@ -210,8 +197,10 @@ def _is_chosen(body: Body, selection: Selection, size: Size) -> bool:
         return left <= x <= right and top <= y <= bottom
     assert selection.box is not None  # noqa: S101 - Selection holds one of the two
     left, top, right, bottom = _box_edges(selection.box, size)
+    x_slack, y_slack = BOX_SLACK * (right - left), BOX_SLACK * (bottom - top)
     inside = sum(
-        left <= p.x * size[0] <= right and top <= p.y * size[1] <= bottom
+        left - x_slack <= p.x * size[0] <= right + x_slack
+        and top - y_slack <= p.y * size[1] <= bottom + y_slack
         for p in body.pose
         if unusable_reason(p, DEFAULT_THRESHOLDS) is None
     )
@@ -502,104 +491,3 @@ def open_subject(
     except BaseException:
         model.close()
         raise
-
-
-# ---- by hand -------------------------------------------------------------------------------------
-
-
-def network_reachable() -> bool:
-    check: Callable[[], bool] = importlib.import_module("app.tools.pose_spike").network_reachable
-    return check()
-
-
-def report(
-    subject: SelectedSubject, pose: PoseSequence, timings_ms: dict[str, float]
-) -> dict[str, Any]:
-    return {
-        "schema": SCHEMA,
-        "version": VERSION,
-        "status": STATUS,
-        "identity": "not_checked",
-        "not_checked": {"identity": NOT_CHECKED["identity"]},
-        "limits": {
-            **{key: LIMITS.as_dict()[key] for key in SHARED_LIMITS},
-            "start_scales": START_SCALES,
-            "box_margin": BOX_MARGIN,
-            "max_margin": MAX_MARGIN,
-            "context": CONTEXT,
-            "min_torso_match": MIN_TORSO_MATCH,
-        },
-        "trace": [step._asdict() for step in subject.trace],
-        "timings_ms": {key: round(value, 2) for key, value in timings_ms.items()},
-        "pose": pose.model_dump(mode="json"),
-    }
-
-
-def _run(args: argparse.Namespace) -> dict[str, Any]:
-    from app.modules.pose.adapters.pyav_source import PyAVFrameSource
-
-    if network_reachable():
-        raise ValueError("network: MediaPipe reports usage; run this with --network none")
-    content = args.selection.read_bytes()
-    selection = Selection.model_validate_json(content)
-    spec, path = resolve_model(args.variant, args.models)
-    source = PyAVFrameSource(args.video)
-    try:
-        subject = open_subject(
-            selection, spec, path, fixed=args.fixed_region, torso=not args.without_torso_test
-        )
-        try:
-            pose, times = extract_pose(
-                clip_id="single",
-                role="single",
-                source_kind="python_reference",
-                source=source,
-                estimator=subject,
-            )
-        finally:
-            subject.close()
-    finally:
-        source.close()
-    spent = {k: v for k, v in asdict(times).items() if isinstance(v, float)}
-    made = report(subject, pose, {**spent, **subject.stage_ms})
-    made["selection"] = selection.model_dump(mode="json", by_alias=True)
-    made["fixed_region"] = args.fixed_region
-    made["input_sha256"] = {
-        "video": hashlib.sha256(args.video.read_bytes()).hexdigest(),
-        "selection": hashlib.sha256(content).hexdigest(),
-    }
-    return made
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawTextHelpFormatter
-    )
-    parser.add_argument("video", type=Path)
-    parser.add_argument("selection", type=Path)
-    parser.add_argument("--variant", choices=["lite", "full"], required=True)
-    parser.add_argument("--models", type=Path)
-    parser.add_argument("--out", type=Path)
-    parser.add_argument("--fixed-region", action="store_true")
-    parser.add_argument("--without-torso-test", action="store_true")
-    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    given = [args.video, args.selection]
-    made = [args.out] if args.out else []
-    try:
-        refuse_agent([*given, *made])
-        keep_private(given, made)
-        keep_recordings_private([args.selection], args.out, "report_path: --out")
-        clear_report(args.out, given, {"identity", "not_checked", "trace", "pose"})
-        text = json.dumps(_run(args), indent=1)
-        if args.out:
-            args.out.write_text(text + "\n", encoding="utf-8", newline="\n")
-    except (ValueError, OSError, InputError, ModelError) as error:
-        print(f"refused: {error}", file=sys.stderr)
-        return 2
-    if not args.out:
-        print(text)
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

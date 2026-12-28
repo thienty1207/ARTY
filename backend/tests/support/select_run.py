@@ -178,8 +178,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     names = args.variants.split(",")
     if not names or not set(names) <= set(VARIANTS):
         parser.error(f"--variants are of {', '.join(VARIANTS)}")
+    if Path(args.results).name != args.results:
+        parser.error("--results is the name of a folder in WORK")
     if args.inside:
         return run(Path("/open"), Path("/models"), Path("/results"), names, args.models)
+    from app.tools.private_data import is_protected
+
+    if is_protected(args.work / args.results):
+        parser.error("this is for clips that the repository draws, not for a protected folder")
     return run_container(args.work.resolve(), args.variants, args.models, args.results, args.memory)
 
 

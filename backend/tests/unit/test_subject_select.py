@@ -2,7 +2,6 @@
 person is a list of points in pixels, and the fake model answers for whatever part of the picture it
 is given, as MediaPipe does. Nothing here says how well a real model sees anybody."""
 
-import json
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
@@ -289,6 +288,20 @@ def test_it_starts_with_exactly_one_person_or_not_at_all(
         )
 
 
+@pytest.mark.parametrize(
+    ("short", "starts"), [(-0.1, True), (0.0, True), (0.1, True), (0.3, False)]
+)
+def test_a_box_need_not_be_drawn_exactly(short: float, starts: bool) -> None:
+    """``short`` of its size is missing on every side: hands and feet then lie outside. Version 1
+    refused such a box, and with it most boxes of its benchmark."""
+    xs, ys = zip(*ME.points().values(), strict=True)
+    dx, dy = short * (max(xs) - min(xs)), short * (max(ys) - min(ys))
+    edges = (min(xs) + dx, min(ys) + dy, max(xs) - dx, max(ys) - dy)
+    drawn = box(*(v / full for v, full in zip(edges, PORTRAIT * 2, strict=True)))
+    _, subject = follow([[ME]] * 2, drawn)
+    assert (subject.trace[0].state == "following") is starts
+
+
 def test_nothing_is_said_about_the_time_before_the_selection() -> None:
     pose, subject = follow([[ME]] * 4, touch(ME, time_ms=66))
     assert [f.status for f in pose.frames] == ["no_pose", "no_pose", "pose", "pose"]
@@ -437,13 +450,13 @@ def test_the_same_input_twice_gives_the_same_output() -> None:
     assert first[0] == second[0] and first[1].trace == second[1].trace
 
 
-def test_a_wrong_choice_is_followed_and_nobody_says_it_is_right() -> None:
+def test_a_wrong_choice_is_followed_like_a_right_one() -> None:
+    """The prototype cannot know it: whoever shows a result has to say so."""
     performer, bystander = ME, Person(120, 640, 300, "blue")
     pose, subject = follow([[performer, bystander]] * 5, touch(bystander), torso=Shirts())
     assert pose.coverage.frames_with_one_pose == 5
     assert pixels(pose, 4, "left_hip")[0] == pytest.approx(105, abs=0.02)
-    said = json.dumps(subject_select.report(subject, pose, {}))
-    assert '"identity": "not_checked"' in said and "experimental_not_approved" in said
+    assert {step.state for step in subject.trace} == {"following"}
 
 
 # ---- the torso of real pixels --------------------------------------------------------------------
@@ -513,16 +526,7 @@ def test_nothing_in_the_app_uses_it() -> None:
     assert users == []
 
 
-def test_a_report_needs_a_closed_network_and_replaces_only_a_report(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    video, chosen, out = (tmp_path / name for name in ("a.mp4", "chosen.json", "out.json"))
-    video.write_bytes(b"x")
-    chosen.write_text(touch(ME).model_dump_json(by_alias=True), encoding="utf-8")
-    argv = [str(video), str(chosen), "--variant", "lite", "--out", str(out)]
-    monkeypatch.setattr(subject_select, "network_reachable", lambda: True)
-    assert subject_select.main(argv) == 2
-    assert "network" in capsys.readouterr().err
-    out.write_text('{"kept": 1}', encoding="utf-8")
-    assert subject_select.main(argv) == 2
-    assert out.read_text(encoding="utf-8") == '{"kept": 1}'
+def test_it_cannot_be_started_from_the_command_line() -> None:
+    """In a container it cannot tell whose clip it has (security review of Prompt 16C)."""
+    source = Path(subject_select.__file__).read_text(encoding="utf-8")
+    assert not [word for word in ("argparse", "__main__", "open(") if word in source]
