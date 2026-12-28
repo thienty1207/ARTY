@@ -58,12 +58,57 @@
       "mcp__plugin_graphify_graphify__run_repository_starter_task",
       "Read(.env)",
       "Read(.env.*)",
-      "Read(!.env.example)"
+      "Read(!.env.example)",
+      "mcp__claude-in-chrome__*",
+      "mcp__computer-use__*",
+      "Read(//**/.annotations*)",
+      "Read(//**/.annotations*/**)",
+      "Edit(//**/.annotations*)",
+      "Edit(//**/.annotations*/**)",
+      "Read(//**/arty-private*)",
+      "Read(//**/arty-private*/**)",
+      "Edit(//**/arty-private*)",
+      "Edit(//**/arty-private*/**)",
+      "Read(//**/arty-annotate-*)",
+      "Read(//**/arty-annotate-*/**)",
+      "Edit(//**/arty-annotate-*)",
+      "Edit(//**/arty-annotate-*/**)",
+      "Read(//**/arty-predict-*)",
+      "Read(//**/arty-predict-*/**)",
+      "Edit(//**/arty-predict-*)",
+      "Edit(//**/arty-predict-*/**)"
     ],
     "disableBypassPermissionsMode": "disable"
   },
   "hooks": {
     "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Glob|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/arty-privacy.mjs"
+            ],
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "^(?!(?:Read|Grep|Glob|Edit|Write|NotebookEdit|Agent|Task\\w*|SendMessage|SubagentHandback|ListAgents|ToolSearch|Skill|AskUserQuestion|EnterPlanMode|ExitPlanMode|ReportFindings|PushNotification|ScheduleWakeup|Cron\\w+|mcp__.*raphify__.*)$)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/arty-privacy.mjs"
+            ],
+            "timeout": 15,
+            "onFailure": "block"
+          }
+        ]
+      },
       {
         "matcher": "^(Agent$|mcp__(.*raphify|postgres-arty-dev)__)",
         "hooks": [

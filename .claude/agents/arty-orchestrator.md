@@ -31,6 +31,7 @@ You are `arty-orchestrator` (claude-opus-5-6, xhigh effort): the main Claude Cod
 1. For work that changes the repository, follow `START-HERE.md`: the head of `docs/STATUS.md`, new Handoff rows, the active SPEC with its dependencies and ADRs, DESIGN and UI-REVIEW for UI. AGENTS §1 binds you so that specialists can read narrowly; it says what you read in full and what by section.
 2. Check Git: branch, HEAD against `origin/main`, staged, unstaged and untracked files, `git stash list`. Preserve what you did not make.
 3. Before a large task and before the first packet that may write, call Graphify `graph_stats` with `repository_id: "guard/check"`. The guard hook must refuse it with "ARTY guard: the guard works" and the model and effort this session really runs on.
+   - In the same step call Grep with the path `arty-private/guard-check`: the refusal must start with "ARTY privacy" ([data-privacy]).
    - No such refusal: the hook is not running. Tell the owner and repair it before any packet that may write.
    - The check shows the shared hook only. Claude Code may keep running the old text and hooks of an agent file that changed during the session ([multi-agent] has the measurement). After such a change, let the first packet be read-only and have it quote the changed line; delegate writing once it does, or from a new session.
    - Another model or effort than configured: tell the owner once, with the command the message gives, and go on. The owner may have chosen it; you cannot change it yourself.
@@ -134,3 +135,4 @@ Deploying, publishing to a store, paid services, billing and quota; production d
 
 [ADR-010]: ../../docs/DECISIONS.md#adr-010
 [multi-agent]: ../../docs/agents/multi-agent.md#nạp-lại-cấu-hình
+[data-privacy]: ../../docs/agents/data-privacy.md

@@ -149,7 +149,7 @@ test('project settings: no bypass, no nesting, only the six specialists', () => 
   for (const rule of permissions.allow) assert.match(rule, /^mcp__(claude_ai_Graphify|plugin_context7_context7)__\w[\w-]*$/);
   for (const rule of permissions.allow) assert.ok(!permissions.deny.includes(rule), rule);
   // "!" carves out of the rules listed before it, so the order counts.
-  assert.deepEqual(permissions.deny.filter((rule) => rule.startsWith('Read(')), ['Read(.env)', 'Read(.env.*)', 'Read(!.env.example)']);
+  assert.deepEqual(permissions.deny.filter((rule) => rule.startsWith('Read(') && rule.includes('.env')), ['Read(.env)', 'Read(.env.*)', 'Read(!.env.example)']);
   // Skills that start agents of their own. The bundled ones are hidden from the agents and stay in the owner's "/" menu.
   for (const skill of ['mattpocock-skills:code-review', 'mattpocock-skills:research', 'anthropic-skills:deep-research']) {
     assert.ok(permissions.deny.includes(`Skill(${skill})`), skill);
@@ -165,8 +165,10 @@ test('the team page shows the same models and efforts', () => {
 
 // A hook that cannot start, crashes or times out lets the call through unless its registration says onFailure: "block"
 // (measured on Claude Code 2.1.358). Whoever may go on without the guard is therefore decided in the registrations.
+// The privacy hook sits beside the guard and has its own rules and tests: claude_privacy.test.mjs
+const ofGuard = ({ args }) => args[0].endsWith('/arty-guard.mjs');
 const matching = (groups, tool) => groups.filter(({ matcher }) => (/^[\w|-]+$/.test(matcher) ? matcher.split('|').includes(tool)
-  : new RegExp(matcher).test(tool))).flatMap(({ hooks }) => hooks);
+  : new RegExp(matcher).test(tool))).flatMap(({ hooks }) => hooks).filter(ofGuard);
 const SHARED = ['Agent', 'mcp__claude_ai_Graphify__query_graph', 'mcp__plugin_graphify_graphify__query_graph', 'mcp__postgres-arty-dev__execute_sql'];
 
 test('the guard is registered for every tool it judges, and a broken guard stops what it protects', () => {
@@ -184,7 +186,7 @@ test('the guard is registered for every tool it judges, and a broken guard stops
   const guard = '${CLAUDE_PROJECT_DIR}/.claude/hooks/arty-guard.mjs';
   const registered = [[session, [guard]], ...SPECIALISTS.map((name) => [agents[name].hooks?.PreToolUse ?? [], [guard, 'specialist']])];
   for (const [groups, args] of registered) {
-    for (const hook of groups.flatMap(({ hooks }) => hooks)) {
+    for (const hook of groups.flatMap(({ hooks }) => hooks).filter((one) => groups !== session || !one.args[0].endsWith('/arty-privacy.mjs'))) {
       assert.deepEqual([hook.type, hook.command, hook.args], ['command', 'node', args]);
       assert.ok(hook.timeout >= 5 && hook.timeout <= 30);
     }
