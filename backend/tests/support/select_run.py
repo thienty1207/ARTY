@@ -1,0 +1,187 @@
+"""Runs variants A, C and D of the selection experiment over a folder of neutral clips.
+
+On the host, from backend/ (WORK holds ``open`` and ``models``; Docker cannot mount every drive,
+so the code is copied beside them):
+
+    uv run --offline python -m tests.support.select_run --work WORK [--models lite,full]
+        [--variants A,C,D] [--memory 2g]
+
+The container has no network and sees four folders: the clips with their selections, the models,
+``backend/app`` with this file, and the results. What a clip shows, who is the right person and
+where he is stay in ``WORK/closed``, which is not mounted; nothing here knows it exists. ``D0`` is
+D without the torso test.
+
+One result a clip: WORK/results/<lite|full>/<variant>/<name>.json. A result that is there is not
+made again. The variants of one clip follow each other, each clip starting with the next one, so
+that a machine that slows down does not favour one. Before the first clip every model is loaded and
+used once, and that is not timed. ``total`` is the time from the first frame to the last, without
+loading; ``follow`` is what the prototype does besides cutting, asking the model and comparing the
+torso.
+"""
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import time
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+IMAGE = "arty-p3-dev:local"
+VARIANTS = ("A", "C", "D", "D0")
+
+
+# ---- in the container ----------------------------------------------------------------------------
+
+
+def _write(path: Path, content: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    part.write_text(json.dumps(content), encoding="utf-8", newline="\n")
+    part.replace(path)
+
+
+def _open(variant: str, selection: Any, spec: Any, model: Path) -> Any:
+    from app.modules.pose.adapters.mediapipe_pose import MediaPipePoseEstimator
+    from app.tools.subject_select import open_subject
+
+    if variant == "A":
+        return MediaPipePoseEstimator(spec, model)
+    return open_subject(selection, spec, model, fixed=variant == "C", torso=variant == "D")
+
+
+def run_clip(video: Path, chosen: dict[str, Any], variant: str, spec: Any, model: Path) -> Any:
+    from app.modules.pose.adapters.pyav_source import PyAVFrameSource
+    from app.modules.pose.extract import extract_pose
+    from app.modules.pose.model_files import ModelError
+    from app.modules.pose.ports import InputError
+    from app.tools.subject_select import Selection
+
+    given: dict[str, Any] = {"time_ms": chosen["time_ms"]}
+    if "point" in chosen:
+        given["point"] = dict(zip(("x", "y"), chosen["point"], strict=True))
+    if "box" in chosen:
+        given["box"] = dict(zip(("left", "top", "right", "bottom"), chosen["box"], strict=True))
+    selection = Selection.model_validate(given)
+    source = estimator = None
+    started = time.perf_counter()
+    try:
+        source = PyAVFrameSource(video)
+        estimator = _open(variant, selection, spec, model)
+        loaded = time.perf_counter()
+        pose, times = extract_pose(
+            clip_id="single",
+            role="single",
+            source_kind="python_reference",
+            source=source,
+            estimator=estimator,
+        )
+        total = (time.perf_counter() - loaded) * 1000
+    except (InputError, ModelError) as error:
+        return {"pose": None, "trace": None, "timings_ms": None, "error": error.code}
+    finally:
+        for opened in (estimator, source):
+            if opened is not None:
+                opened.close()
+    spent = {
+        "load": (loaded - started) * 1000,
+        "decode": times.decode_ms,
+        "inference": times.inference_ms,
+        "conversion": times.conversion_ms,
+    }
+    trace = None
+    if variant != "A":
+        spent |= estimator.stage_ms
+        spent["follow"] = times.inference_ms - sum(estimator.stage_ms.values())
+        trace = [step._asdict() for step in estimator.trace]
+    return {
+        "pose": pose.model_dump(mode="json"),
+        "trace": trace,
+        "timings_ms": {k: round(v, 3) for k, v in {**spent, "total": total}.items()},
+        "error": None,
+    }
+
+
+def run(clips: Path, models: Path, results: Path, names: Sequence[str], kinds: str) -> int:
+    from app.modules.pose.model_files import resolve_model
+    from app.tools.pose_spike import memory_kb, network_reachable
+
+    if network_reachable():
+        raise SystemExit("MediaPipe reports usage: run this with --network none")
+
+    def log(**what: Any) -> None:
+        with (results / "log.jsonl").open("a", encoding="utf-8", newline="\n") as file:
+            now = datetime.now(UTC).isoformat(timespec="seconds")
+            file.write(json.dumps({"utc": now, **what}) + "\n")
+
+    selections = json.loads((clips / "selections.json").read_text(encoding="utf-8"))
+    files = {kind: resolve_model(kind, models) for kind in kinds.split(",")}
+    log(event="start", clips=len(selections), models=kinds, variants=names)
+    warm = False
+    for number, name in enumerate(sorted(selections)):
+        first = number % len(names)
+        for kind, (spec, model) in files.items():
+            for variant in (*names[first:], *names[:first]):
+                out = results / kind / variant / f"{name}.json"
+                if out.is_file():
+                    continue
+                video = clips / "videos" / f"{name}.mp4"
+                if not warm:
+                    for each in files.values():
+                        run_clip(video, selections[name], "C", *each)  # loads both ways of asking
+                    warm = True
+                _write(out, run_clip(video, selections[name], variant, spec, model))
+        print(f"{number + 1}/{len(selections)}", flush=True)
+    log(event="end", peak_rss_kb=memory_kb("VmHWM"))
+    return 0
+
+
+# ---- on the host ---------------------------------------------------------------------------------
+
+
+def run_container(work: Path, variants: str, models: str, results: str, memory: str) -> int:
+    code = work / "run"
+    if code.exists():
+        shutil.rmtree(code)
+    backend = Path(__file__).resolve().parents[2]
+    shutil.copytree(backend / "app", code / "app", ignore=shutil.ignore_patterns("__pycache__"))
+    here = code / "tests" / "support"
+    here.mkdir(parents=True)
+    shutil.copy2(__file__, here / Path(__file__).name)
+    (work / results).mkdir(exist_ok=True)
+    mounts = [("run", "src", ":ro"), ("open", "open", ":ro"), ("models", "models", ":ro")]
+    mounts.append((results, "results", ""))
+    command = [
+        "docker", "run", "--rm", "--name", "arty-p16c-select", "--pull", "never",
+        "--network", "none", "--memory", memory, "--memory-swap", memory,
+        "-e", "PYTHONDONTWRITEBYTECODE=1",
+        *[a for there, inside, mode in mounts for a in ("-v", f"{work / there}:/{inside}{mode}")],
+        "-w", "/src", "--entrypoint", "python", IMAGE, "-m", "tests.support.select_run",
+        "--inside", "--variants", variants, "--models", models,
+    ]  # fmt: skip
+    return subprocess.run(command, check=False).returncode  # noqa: S603 - fixed arguments
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    place = parser.add_mutually_exclusive_group(required=True)
+    place.add_argument("--work", type=Path)
+    place.add_argument("--inside", action="store_true", help="only the container uses this")
+    parser.add_argument("--variants", default="A,C,D")
+    parser.add_argument("--models", default="lite,full")
+    parser.add_argument("--results", default="results")
+    parser.add_argument("--memory", default="2g")
+    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    names = args.variants.split(",")
+    if not names or not set(names) <= set(VARIANTS):
+        parser.error(f"--variants are of {', '.join(VARIANTS)}")
+    if args.inside:
+        return run(Path("/open"), Path("/models"), Path("/results"), names, args.models)
+    return run_container(args.work.resolve(), args.variants, args.models, args.results, args.memory)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

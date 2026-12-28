@@ -52,3 +52,20 @@ Không đủ thì khung đó không có tư thế, kèm lý do. Tư thế cũ kh
 Bộ dựng clip và phần chấm do QA viết, tracker do AI & CV viết. Lúc chạy benchmark, container của tracker chỉ có video mang tên vô nghĩa, lựa chọn, model và `backend/app`. Một test chứng minh: đổi các khung hình phía sau không làm đổi kết quả của các khung phía trước.
 
 Clip `development` là những clip duy nhất được xem khi viết tracker. Trước khi chạy phần còn lại, mã được commit; sửa sau đó phải ghi lý do và chạy lại tất cả.
+
+## 6. Đã làm khác thiết kế, trước khi chạy benchmark
+
+28/12/2026. Mã: `backend/app/tools/subject_select.py`, phiên bản 1; bộ chạy: `backend/tests/support/select_run.py`. Các giới hạn dưới đây được chọn trên 16 clip `development`, nên kết quả trên 16 clip đó không nói gì về clip mới.
+
+| | Giá trị | Vì sao |
+|---|---|---|
+| Lề của vùng đang theo | tầm đi tới + 0,25 cơ thể, tối đa 1,0 | Không có mức tối đa thì sau vài khung bị che, vùng to ra và người nhỏ biến mất khỏi mắt model |
+| Lề của vùng cố định (C) | 1,0 cơ thể | như trên |
+| Cỡ vùng quanh điểm chạm | 0,25; 0,5; 1 cạnh dài của hình | chọn lần đầu, chưa thử giá trị khác |
+| Lề quanh khung người dùng | 0,5 cạnh dài của khung | chọn lần đầu, chưa thử giá trị khác |
+| So phần thân | tương quan màu đã chuẩn hóa ≥ 0,6 | bị từ chối cao nhất 0,553; được nhận thấp nhất 0,615. **Khoảng hở hẹp** |
+
+- **So phần thân trước, rồi mới đếm "hai người đều hợp".** Làm ngược lại thì người đứng cạnh khóa mất người được chọn sau một khung bị lỡ.
+- **C dùng hai lượt nạp model:** một lượt ở chế độ ảnh để tìm người, một lượt ở chế độ video như app cho vùng cố định.
+- **D0** là D bỏ phép so phần thân. Trên clip `development` có hai người, D0 bám nhầm 49 khung và nhận 4 clip sai; D bám nhầm 0. Vì vậy phép so được giữ, dù làm mất vài khung đúng.
+- Phép so phần thân chỉ nhìn màu áo quần ở vùng vai–hông của khung gần nhất. Hai người mặc giống nhau thì nó không phân biệt được. Nó không nhận dạng ai và không lưu gì sau khi clip kết thúc.
