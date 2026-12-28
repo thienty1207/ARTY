@@ -8,6 +8,7 @@ Chép file này vào `arty-private` rồi điền; bản đã điền chỉ vào
 |---|---|
 | Ngày, commit | |
 | Model và bản engine (`predicted_by`) | |
+| Cách chấm (`evaluation_method`) | |
 | Ngưỡng so hai người, chốt ngày | |
 
 ## Dữ liệu
@@ -19,6 +20,7 @@ Chép file này vào `arty-private` rồi điền; bản đã điền chỉ vào
 | Nguồn độc lập | | `check`: `independent_sources` |
 | Số người thực hiện khác nhau | | bảng ngoài repo; công cụ **không đếm được người** |
 | Có quyền sử dụng (đã ký) | | bảng ngoài repo |
+| Nguồn chấm được: góc; pha; chân sút; người thực hiện | | `evaluate`: `samples` → `sources_eligible` của từng nhóm |
 | Do người gán nhãn | | `check`: `video_labelled_by_people` |
 | Có nhãn người thực hiện | | `check`: `items_with_performer_marks` → `real` |
 | HLV đã duyệt | | `check`: `video_coach_reviewed` |
@@ -74,6 +76,10 @@ Từ `subject` của phần `human` (hoặc `coach`). `NOT EVALUATED` thì chép
 
 | | Giá trị | Tử / mẫu |
 |---|---|---|
+| **Đúng người, trên mọi nhãn thấy người** (`end_to_end_subject_coverage`) | | |
+| Nhãn gặp được khung hình (`frame_match_coverage`) | | |
+| Nhãn được phân xử (`judgement_coverage`) | | |
+| Nhãn không có kết quả của engine (`missing_prediction`) | | |
 | Đúng người, theo khung hình đã chấm | | |
 | Nhầm người, theo khung hình đã chấm | | |
 | Nhầm người mà vẫn đưa số đo | | |
@@ -84,7 +90,7 @@ Từ `subject` của phần `human` (hoặc `coach`). `NOT EVALUATED` thì chép
 | Nguồn độc lập có ít nhất một clip nhầm | | |
 | Số lần đổi người (mức tối thiểu) | | |
 
-Luôn ghi `undecided` cạnh hai dòng đầu: hai dòng đó chỉ tính trên khung hình phân xử được.
+Luôn ghi bốn dòng đầu và `undecided` cạnh hai dòng "theo khung hình đã chấm": hai dòng đó chỉ tính trên khung hình phân xử được. `conditional_subject_coverage` cũng vậy, đừng ghi nó một mình.
 
 ## Chia theo điều kiện
 
@@ -96,6 +102,6 @@ Từ `by_fps`, `by_orientation`, `by_condition`. Ghi số clip bên cạnh mỗi
 
 ## Kết luận được phép
 
-- Dưới 20 nguồn độc lập: các số chỉ mô tả những clip này. Không viết "ARTY chính xác X%".
+- Dưới 20 nguồn chấm được **của chính chỉ số đó** (`few_sources`): số chỉ mô tả những clip này. Không viết "ARTY chính xác X%".
 - Bộ 3–5 cú sút chỉ trả lời: quy trình có chạy được không, và lỗi lớn nhất nằm ở đâu.
 - Ngưỡng đạt do HLV đặt **trước** khi đo. Chưa có ngưỡng thì không ghi đạt hay không đạt.

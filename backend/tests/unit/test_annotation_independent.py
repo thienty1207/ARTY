@@ -179,7 +179,7 @@ def check_pairs(root: Path, seeds: range) -> dict[str, int]:
         assert report["result"] == overall, seed
         assert main(arguments) == (0 if overall == "agreed" else 1), seed
         names = sorted(path.name for path in out.iterdir())
-        assert len(names) == (3 if overall == "disputed" else 1), (seed, names)
+        assert len(names) == (1 if overall == "agreed" else 3), (seed, names)
         for path in out.glob("*.disputed.dataset.json"):
             items = Dataset.model_validate(json.loads(path.read_bytes())).items
             assert [i.annotation and i.annotation.status for i in items] == ["disputed"], seed

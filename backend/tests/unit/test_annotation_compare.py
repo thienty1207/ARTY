@@ -4,6 +4,7 @@ Both "people" here are test data on a drawn clip.
 """
 
 import copy
+import importlib
 import json
 import os
 import random
@@ -51,11 +52,11 @@ LEG = (
 )
 
 
-def _export(annotator: str, *edits: Json, facts: Json = CLIP) -> Json:
+def _export(annotator: str, *edits: Json, facts: Json = CLIP, version: int = 1) -> Json:
     draft = new_draft(facts, annotator)
     for edit in edits:
         draft = apply(draft, facts, edit)
-    return json.loads(encoded(export(draft, facts, item(facts), 1)))
+    return json.loads(encoded(export(draft, facts, item(facts), version)))
 
 
 def _row(report: Json, what: str) -> Json:
@@ -294,6 +295,141 @@ def test_both_answers_stay_and_the_evaluator_scores_neither(tmp_path: Path) -> N
         assert report["human"]["labelled_items"] == report["coach"]["labelled_items"] == 0
         assert [entry["reason"] for entry in report["excluded"]] == ["disputed"]
     assert json.loads((tmp_path / "a.json").read_bytes()) == _export("annotator-a", *ONE_KICK)
+
+
+@pytest.mark.parametrize("result", ["insufficient_data", "not_compared"])
+def test_two_people_who_could_not_be_compared_are_not_scored_as_agreed(
+    tmp_path: Path, result: str
+) -> None:
+    """Only A's ordinary export would be left to combine, and it counts as an agreed label."""
+    a = _export("annotator-a", *ONE_KICK)
+    b = _export("annotator-b", *ONE_KICK, *PERFORMER)  # only this one says who kicks
+    if result == "not_compared":  # nothing that both of them judged
+        b = _export("annotator-b", {"type": "set_action", "value": "unknown"})
+    assert compare(a, b, 40, 10, 0.5)["result"] == result
+    assert _run(tmp_path, a, b, *OVERLAP, "0.5") == 1
+    said = [one["dataset_item"] for one in (a, b) if one["dataset_item"]]
+    assert len(said) == (1 if result == "not_compared" else 2)
+    paths = sorted((tmp_path / "out").glob("*.disputed.dataset.json"))
+    for path, own in zip(paths, said, strict=True):
+        whole = json.loads(path.read_bytes())
+        assert whole["items"] == [own | {"annotation": own["annotation"] | {"status": "disputed"}}]
+        report = evaluate(Dataset.model_validate(whole), {})
+        assert report["human"]["labelled_items"] == 0
+        assert [entry["reason"] for entry in report["excluded"]] == ["disputed"]
+
+
+LEFT: Json = {"type": "set_kicking_side", "value": "left"}
+
+
+def _disputed(annotator: str, version: int, fixture_id: str = "syn-clip") -> str:
+    return f"{fixture_id}.{annotator}.v{version}.disputed.dataset.json"
+
+
+def _dispute(folder: Path) -> tuple[Json, set[str]]:
+    """Two people disagree and it is written down: what A said, and the names of the files."""
+    a, b = _export("annotator-a", *ONE_KICK), _export("annotator-b", *ONE_KICK, LEFT)
+    assert _run(folder, a, b) == 1
+    names = {path.name for path in (folder / "out").iterdir()}
+    assert {_disputed("annotator-a", 1), _disputed("annotator-b", 1)} < names
+    return a, names
+
+
+@pytest.mark.parametrize("b_first", [False, True])
+def test_a_new_comparison_takes_away_the_disputed_items_of_the_earlier_one(
+    tmp_path: Path, b_first: bool
+) -> None:
+    a, before = _dispute(tmp_path)
+    out = tmp_path / "out"
+    v2 = _export("annotator-b", *ONE_KICK, LEFT, boundary("swing", "start", 16), version=2)
+    assert _run(tmp_path, *((v2, a) if b_first else (a, v2))) == 1  # still not agreed
+    left = {path.name for path in out.glob("*.disputed.dataset.json")}
+    assert left == {_disputed("annotator-a", 1), _disputed("annotator-b", 2)}
+    v10 = _export("annotator-b", *ONE_KICK, version=10)
+    assert _run(tmp_path, *((v10, a) if b_first else (a, v10))) == 0
+    after = {path.name for path in out.iterdir()}
+    assert not [name for name in after if "disputed" in name]
+    # What each comparison found is kept.
+    assert len(after) == 3 and {name for name in before if "comparison" in name} < after
+
+
+def test_only_the_disputed_items_of_this_clip_and_these_two_are_taken_away(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+    gone = {_disputed("annotator-a", 1), _disputed("annotator-a", 12), _disputed("annotator-b", 3)}
+    kept = {
+        _disputed("annotator-c", 1),
+        _disputed("annotator-ab", 1),
+        _disputed("annotator-a.v1", 1),
+        _disputed("annotator-a", 1, "syn-clip-1"),
+        _disputed("annotator-a", 1, "syn-clip0"),
+        _disputed("annotator-a", 1, "my-syn-clip"),
+        _disputed("annotator-a", 1, "x.syn-clip"),
+        "syn-clip.annotator-a.v0.disputed.dataset.json",
+        "syn-clip.annotator-a.v01.disputed.dataset.json",
+        "syn-clip.annotator-a.vx.disputed.dataset.json",
+        "syn-clip.annotator-a.disputed.dataset.json",
+        "syn-clip-annotator-a.v1.disputed.dataset.json",
+        "syn-clip.annotator-a.v1.dataset.json",
+        "syn-clip.annotator-a.v1.annotation.json",
+        "syn-clip.annotator-a.v1.disputed.dataset.json.bak",
+        "syn-clip.annotator-a.v1.with.annotator-c.v1.comparison.json",
+    }
+    for name in gone | kept:
+        (out / name).write_text(name, encoding="utf-8")
+    (out / "earlier").mkdir()
+    (out / "earlier" / _disputed("annotator-a", 1)).write_text("mine", encoding="utf-8")
+    a, b = (_export(name, *ONE_KICK, version=2) for name in ("annotator-a", "annotator-b"))
+    assert _run(tmp_path, a, b) == 0
+    made = "syn-clip.annotator-a.v2.with.annotator-b.v2.comparison.json"
+    assert {path.name for path in out.iterdir()} == kept | {"earlier", made}
+    assert all((out / name).read_text(encoding="utf-8") == name for name in kept)
+    assert (out / "earlier" / _disputed("annotator-a", 1)).is_file()
+
+
+def test_a_refused_comparison_takes_nothing_away(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    a, before = _dispute(tmp_path)
+    out = tmp_path / "out"
+    b = _export("annotator-b", *ONE_KICK, version=2)
+    capsys.readouterr()
+    nan = ("--max-mark-ms", "40", "--max-angle-degrees", "nan")
+    assert _run(tmp_path, a, b, *nan) == 2
+    assert _run(tmp_path, a, _export("annotator-b", *ONE_KICK, *PERFORMER, version=2)) == 2
+    assert _run(tmp_path, a, b | {"video_sha256": "cd" * 32}) == 2
+    assert _run(tmp_path, a, b | {"labels": None}) == 2
+    assert _run(tmp_path, a, a) == 2
+    assert {path.name for path in out.iterdir()} == before
+    # The comparison is made, but what it found cannot be written.
+    (out / "syn-clip.annotator-a.v1.with.annotator-b.v2.comparison.json").mkdir()
+    assert _run(tmp_path, a, b) == 2
+    assert capsys.readouterr().err.splitlines()[-1] == "file_error"
+    assert before <= {path.name for path in out.iterdir()}
+
+
+@pytest.mark.parametrize("kind", ["folder", "link to a folder", "link to a file"])
+def test_a_folder_or_a_link_with_such_a_name_is_left_alone(tmp_path: Path, kind: str) -> None:
+    """The tool writes files, so it did not make these."""
+    out, other = tmp_path / "out", tmp_path / "other"
+    out.mkdir()
+    other.mkdir()
+    mine = other / _disputed("annotator-a", 1)
+    mine.write_text("mine", encoding="utf-8")
+    named = out / _disputed("annotator-a", 1)
+    if kind == "folder":
+        named.mkdir()
+    else:
+        target = other if kind == "link to a folder" else mine
+        try:
+            named.symlink_to(target, target_is_directory=target.is_dir())
+        except OSError:  # Windows lets anyone make a junction, but not a link to a file
+            if not target.is_dir():
+                pytest.skip("this account may not make links to files")
+            importlib.import_module("_winapi").CreateJunction(str(target), str(named))
+    a, b = (_export(name, *ONE_KICK, version=2) for name in ("annotator-a", "annotator-b"))
+    assert _run(tmp_path, a, b) == 0
+    assert os.path.lexists(named) and mine.read_text(encoding="utf-8") == "mine"
 
 
 def test_agreement_writes_no_label_and_promotes_nothing(tmp_path: Path) -> None:
@@ -1440,7 +1576,7 @@ def test_the_printed_line_and_the_exit_code_name_the_performer(
     out, err = capsys.readouterr()
     assert (out.strip(), err) == (line, "")
     disputed = list((tmp_path / "out").glob("*.disputed.dataset.json"))
-    assert len(disputed) == (2 if line.startswith("disputed") else 0)
+    assert len(disputed) == (0 if line.startswith("agreed") else 2)
 
 
 def test_nobody_marked_the_performer_and_the_command_is_the_old_one(

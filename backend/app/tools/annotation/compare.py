@@ -7,17 +7,21 @@ The limits are an experiment the caller states; nobody has approved a value. The
 when either person marked who performs the action. Those marks are compared on the same frame only,
 never on a near one, and without a frame on which both saw the performer, or at least one dispute,
 they are ``insufficient_data``: then nothing else can make the whole ``agreed``. Nothing is merged,
-averaged or chosen: each person's labels stay their own, and where they disagree beyond a limit both
-are written again as ``disputed``, which the evaluator keeps and never scores. Nothing here makes a
+averaged or chosen: each person's labels stay their own. Unless the whole is ``agreed``, both are
+written again as ``disputed``, which the evaluator keeps and never scores: people who could not be
+compared have not agreed either. After that, the ``disputed`` files that earlier runs left in FOLDER
+for this clip and either of these two people, of any version, are removed. Nothing here makes a
 label ``coach_reviewed``; only a coach can. Before anything is compared, ``reader`` holds each
 export against its own labels, and its dataset item has to be one the dataset can hold. Exit code 0
 agreed, 1 disputed or not enough to compare, 2 refused: one code on stderr, the same whoever is A,
-and no file. What is made of a private clip goes into an ``arty-private`` folder (``private_data``),
-and ``license`` and ``source`` of the report are the stricter ones of the two exports.
+no file written and none removed. What is made of a private clip goes into an ``arty-private``
+folder (``private_data``), and ``license`` and ``source`` of the report are the stricter ones of the
+two exports.
 """
 
 import argparse
 import copy
+import re
 import sys
 from collections.abc import Callable, Iterable
 from fractions import Fraction
@@ -59,6 +63,7 @@ SAME_VIDEO = (
     "rotation_degrees",
     "duration_ms",
 )
+DISPUTED_NAME = re.compile(r"(.+)\.v[1-9][0-9]*\.disputed\.dataset\.json")
 NOT_JUDGED = (None, "unlabelled", "unknown", "not_stated", "not_visible")
 
 
@@ -301,6 +306,19 @@ def disputed_item(export: Json) -> Json | None:
     return item
 
 
+def _earlier(out: Path, exports: Iterable[Json]) -> list[Path]:
+    """The disputed items that comparisons of this clip left in ``out`` for these people, of any
+    version. The whole name counts (pilot-1 is not pilot-10), and a link or a folder is not ours."""
+    ours = {f"{export['fixture_id']}.{export['annotator']}" for export in exports}
+    return [
+        path
+        for path in out.iterdir()
+        if (named := DISPUTED_NAME.fullmatch(path.name))
+        and named[1] in ours
+        and path.is_file(follow_symlinks=False)
+    ]
+
+
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compare two annotation exports of one video")
     parser.add_argument("one", type=Path)
@@ -332,7 +350,7 @@ def main(arguments: list[str] | None = None) -> int:
         names = [f"{e['fixture_id']}.{e['annotator']}.v{e['annotation_version']}" for e in exports]
         stem = f"{names[0]}.with.{exports[1]['annotator']}.v{exports[1]['annotation_version']}"
         targets: dict[Path, Json] = {options.out / f"{stem}.comparison.json": report}
-        if report["result"] == "disputed":
+        if report["result"] != "agreed":
             for name, export in zip(names, exports, strict=True):
                 item = disputed_item(export)
                 if item is not None:
@@ -342,6 +360,10 @@ def main(arguments: list[str] | None = None) -> int:
         options.out.mkdir(parents=True, exist_ok=True)
         for path, whole in contents.items():
             write_whole(path, whole)
+        # Last, so that a run that could not write its files takes nothing away.
+        for path in _earlier(options.out, exports):
+            if path not in contents:
+                path.unlink()
     except (ValueError, OSError, RecursionError) as error:
         code = "file_error" if isinstance(error, OSError) else NO_EXPORT
         if isinstance(error, PrivateDataError):

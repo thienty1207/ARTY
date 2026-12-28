@@ -53,6 +53,7 @@ uv run --no-project python scripts/prepare_annotation.py "$P\clips\one.mp4" --an
 Lệnh hỏi người trong clip đã ký mẫu đồng ý chưa: gõ `signed` để đi tiếp. Mở địa chỉ được in ra bằng trình duyệt trên chính máy này. `Ctrl+C` trong PowerShell để đóng; bản nháp đã tự lưu.
 
 - Làm tiếp bản nháp của chính mình: thêm `--resume`. Thiếu cờ này thì lệnh dừng, để người B không mở nhầm bản của người A.
+- Một lần chạy bị tắt ngang (tắt máy, đóng hẳn cửa sổ) có thể để lại container còn chạy và một bản sao video. Trong Docker Desktop, dừng container có tên bắt đầu bằng `arty-local-`; rồi xóa các thư mục nêu ở [mục 5 của phần rút lại](#khi-có-người-rút-lại-đồng-ý). Công cụ chỉ tự xóa bản sao cũ hơn 24 giờ. Nhãn đã lưu không mất.
 - File là clip có sẵn của repo: lệnh báo mã của nó. Bỏ `--fixture-id` và dùng mã đó ở các bước sau.
 
 ### 5. Chọn khung hình
@@ -80,7 +81,7 @@ Tới đúng khung rồi bấm **Đặt ở đây** ở dòng tương ứng.
 
 Bảng này là đề xuất, HLV chưa duyệt. Hai người phải dùng cùng một bảng. Không thấy một mốc thì để trống. Cột **Trạng thái**: chọn "Không có" chỉ khi đã xem cả clip và chắc giai đoạn đó không xảy ra. Mục **Gập gối sâu nhất** đặt ở cùng khung với lúc bắt đầu vung chân.
 
-**Một chỗ khác định nghĩa:** engine không thấy bóng, nên nó coi lúc cổ chân nhanh nhất là hết vung chân. Người gán thì dùng lúc chạm bóng. Sai số của hai mốc này gồm cả khoảng cách giữa hai cách định nghĩa.
+**Một chỗ khác định nghĩa:** engine không thấy bóng, nên nó coi lúc cổ chân nhanh nhất là hết vung chân. Người gán thì dùng lúc chạm bóng. Sai số của hai mốc này gồm cả khoảng cách giữa hai cách định nghĩa. Trong kết quả của engine, `end_event` của pha vung chân ghi rõ mốc nào đã dùng: `peak_ankle_speed` là cổ chân nhanh nhất, `user_contact_mark` là mốc chạm bóng do người dùng đánh dấu. Khi chạy thử, engine không nhận mốc của người dùng nên luôn là `peak_ankle_speed`.
 
 ### 7. Đánh dấu chạm bóng
 
@@ -137,13 +138,13 @@ uv run python -m app.tools.annotation.compare "$P\labels\pilot-01\annotator-a\ex
 ### 14. Khi hai người lệch nhau
 
 - Mã thoát 0: hai người khớp trong ngưỡng.
-- Mã thoát 1: lệch quá ngưỡng, hoặc không đủ để so (`insufficient_data`: ví dụ chỉ một người đánh dấu người thực hiện, hoặc không có khung hình chung). Lệch thì công cụ ghi hai file `….disputed.dataset.json` vào `arty-private\compare\`.
+- Mã thoát 1: lệch quá ngưỡng, hoặc không đủ để so (`insufficient_data`: ví dụ chỉ một người đánh dấu người thực hiện, hoặc không có khung hình chung). Cả hai trường hợp công cụ đều ghi hai file `….disputed.dataset.json` vào `arty-private\compare\`: chưa so được thì cũng chưa phải là thống nhất. Còn thiếu đánh dấu thì người đó đánh dấu cho đủ, xuất bản mới rồi so lại; lần so mới xóa file `disputed` của lần so trước.
 
 Hai người có thể xem lại clip cùng nhau và mỗi người tự xuất bản mới nếu thấy mình đánh dấu nhầm. Không sửa để cho khớp. Vẫn không thống nhất thì giữ `disputed`: clip được đếm nhưng không được chấm. HLV là người duy nhất có thể nâng nhãn lên `coach_reviewed`; công cụ chưa có lệnh làm việc này.
 
 ### 15. Ghép thành một bộ
 
-Chọn trước: **luôn lấy file của người A**; người B dùng để đo hai người lệch nhau bao nhiêu. Không chọn bản nào hợp với engine hơn. Clip không thống nhất thì lấy file `disputed` của A. Chạy trong `backend\`:
+Chọn trước: **luôn lấy file của người A**; người B dùng để đo hai người lệch nhau bao nhiêu. Không chọn bản nào hợp với engine hơn. Clip nào ở bước 14 có mã thoát 1 thì lấy file `disputed` của A, không lấy file thường. Chạy trong `backend\`:
 
 ```powershell
 uv run python -m app.tools.dataset combine "$P\labels\pilot-01\annotator-a\exports\pilot-01.annotator-a.v1.dataset.json" "$P\labels\pilot-02\annotator-a\exports\pilot-02.annotator-a.v1.dataset.json" --out "$P\pilot.json"
@@ -178,7 +179,9 @@ uv run python -m app.tools.dataset evaluate "$P\pilot.json" --predictions "$P\pr
 | Trong báo cáo | Nghĩa |
 |---|---|
 | `human` → `status` | `NOT EVALUATED` là chưa có gì được chấm, kèm lý do; không phải 0 lỗi |
-| `shot_groups` | Số cú sút khác nhau. Dưới 20 nguồn độc lập thì các số chỉ nói về những clip này |
+| `shot_groups` | Số cú sút khác nhau |
+| `samples` | Với từng loại (góc, pha, chân sút, người thực hiện): bao nhiêu nguồn độc lập có nhãn, bao nhiêu chấm được. Dưới 20 nguồn chấm được thì các số chỉ nói về những clip này |
+| `coverage` | Trong **mọi** nhãn người thực hiện, bao nhiêu gặp được khung hình của engine và bao nhiêu là đúng người. Đọc `end_to_end_subject_coverage` trước: 1 nhãn đúng trên 8 nhãn là 1/8, dù engine chỉ trả lời đúng một khung |
 | `angle_error_degrees` | Engine lệch người gán bao nhiêu độ |
 | `false_acceptance` | Engine đưa ra số nhưng sai quá mức |
 | `false_rejection` | Engine nói "không biết" ở chỗ người thấy được |

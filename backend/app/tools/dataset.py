@@ -1283,9 +1283,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         keep_recordings_private(args.manifest, args.out, "report_path: --out")
         if args.command == "combine":
             return _write_combined(args.manifest, args.out)
+        clear_report(args.out, inputs, REPORT_KEYS[args.command])
         if len(args.manifest) != 1:
             raise ValueError(f"{args.command} takes one manifest")
-        clear_report(args.out, inputs, REPORT_KEYS[args.command])
         if args.command == "evaluate" and args.predictions is None:
             raise ValueError("evaluate needs --predictions")
         dataset = load(args.manifest[0])

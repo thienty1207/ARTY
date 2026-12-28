@@ -2015,6 +2015,35 @@ def test_a_refused_run_leaves_no_old_report(
     assert not out.exists()
 
 
+def test_a_command_that_is_not_complete_leaves_no_old_report_either(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    manifest, folder, out = _ready(tmp_path)
+    one, found, to = [str(manifest)], ["--predictions", str(folder)], ["--out", str(out)]
+    for command, good, bad, code in (
+        ("evaluate", one + found, one + one + found, "one manifest"),
+        ("evaluate", one + found, one, "--predictions"),
+        ("evaluate", one + found, one + one, "one manifest"),
+        ("check", one, one + one, "one manifest"),
+    ):
+        out.unlink(missing_ok=True)
+        assert main([command, *good, *to]) == 0
+        capsys.readouterr()
+        assert code in _refusal_of(capsys, [command, *bad, *to])
+        assert not out.exists(), (command, bad)
+
+
+def test_a_second_manifest_is_never_taken_for_the_report(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    manifest, folder, out = _ready(tmp_path)
+    capsys.readouterr()
+    before = out.read_bytes()
+    argv = ["evaluate", str(manifest), str(out), "--predictions", str(folder), "--out", str(out)]
+    assert "one of the inputs" in _refusal_of(capsys, argv)
+    assert out.read_bytes() == before
+
+
 def test_a_report_never_replaces_what_it_is_made_from(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

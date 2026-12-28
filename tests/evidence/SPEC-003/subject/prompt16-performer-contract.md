@@ -87,7 +87,7 @@ Gọi V là số nhãn `visible` có khung hình tương ứng; "đã chấm" l�
 | `lost_tracking` | `lost` | V |
 | `abstention` | `several` ở nhãn `visible` | V |
 | `undecided` | `undecided` (giới hạn của phép chấm, không phải của engine) | V |
-| `subject_coverage` | `correct` | V |
+| `subject_coverage` (từ cách chấm phiên bản 2: `conditional_subject_coverage`) | `correct` | V |
 
 **Theo clip** (đơn vị: clip có ít nhất một khung đã chấm hoặc `wrong_while_absent`)
 
@@ -136,3 +136,6 @@ Sau khi cài công cụ, so sánh và sau hai lượt kiểm chứng độc lậ
 - Khi một bản có đánh dấu mà người chạy không nêu giới hạn: từ chối với `performer_limit_missing`.
 - Giới hạn cỡ người của phép chấm (mục 4) là tỷ lệ so với cạnh dài của khung, không phải so với chiều cao của người thực hiện. Người khác giơ tay, hoặc người thực hiện đang cúi, làm một người nhỏ hơn 0,58 lần vẫn lọt: trên hình vẽ là từ khoảng 0,28 lần (P16-17). Chỉ xảy ra khi câu `overlapped` bị trả lời sai; trả lời đúng thì 0 trên 120.000 tư thế vẽ của người khác được chấm đúng.
 - Tên `shot_group` được so sau khi bỏ khác biệt về chữ hoa, khoảng trắng, ký tự ẩn và cách gõ dấu (P16-18, P16-19).
+- Mọi kết quả so sánh khác `agreed`, kể cả `insufficient_data` và `not_compared`, đều ghi nhãn của cả hai người thành `disputed`. Trước đây chỉ `disputed` mới ghi, nên clip chưa so được vẫn có thể được chấm như đã đồng thuận.
+- So sánh xong thì các file `*.disputed.dataset.json` của lần trước trong thư mục `--out` bị xóa, chỉ với đúng clip đó và đúng hai người đó, ở mọi phiên bản. Lần chạy bị từ chối không xóa gì.
+- `check` và `evaluate` xóa báo cáo cũ ở `--out` trước khi đếm số bộ dữ liệu được đưa vào, nên lệnh gõ thừa một bộ dữ liệu cũng không để lại báo cáo cũ.

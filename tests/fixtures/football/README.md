@@ -19,7 +19,7 @@ uv run python -m app.tools.dataset check ../tests/fixtures/football/dataset.json
 | `coach_reviewed` | Nhãn người, HLV đã duyệt | như trên | `video` | như trên |
 | `model_prediction` | Kết quả của một model (kể cả bản Python tham chiếu) | `model`, `ai_generated` | `video` | Không: không bao giờ là đáp án, không có `reference` |
 | `unlabeled` | Chưa gán | `null` | `video` | Không |
-| `disputed` | Hai người gán không thống nhất | bất kỳ, trừ `generator_formula` | `video` | Giữ lại, không chấm |
+| `disputed` | Hai người gán không thống nhất, hoặc chưa so được với nhau | bất kỳ, trừ `generator_formula` | `video` | Giữ lại, không chấm |
 
 Validator từ chối tổ hợp khác bảng này và bộ chấm kiểm tra lại lần nữa. Công cụ không phát hiện được người khai `manual_points` cho số chép từ model; quy trình gán nhãn phải ngăn việc đó.
 
@@ -27,7 +27,7 @@ Validator từ chối tổ hợp khác bảng này và bộ chấm kiểm tra l�
 
 - `media` cho biết `sha256` là checksum của cái gì: file video, hoặc tài liệu pose (`pose_checksum`, số thực làm tròn 6 chữ số). Một checksum là một mục: hai mục cùng `sha256` bị từ chối (`media_duplicate`), vì chúng đếm một mẫu hai lần.
 - `shot_group` là một động tác đã quay. Bản cắt, nén lại, lật gương, xoay, làm chậm hay lặp của cùng động tác có cùng nhóm. Một nhóm không được nằm ở cả `tuning` và `holdout` (`split`); chưa chia thì ghi `unassigned`. Hai tên chỉ khác nhau ở chữ hoa, dấu cách, ký tự ẩn hay cách gõ dấu bị từ chối (`shot_group_name`); khác dấu câu hoặc dùng chữ cái của bảng chữ khác thì công cụ không nhận ra.
-- `source.type` `composed_footage` là clip do chương trình dựng từ cảnh có giấy phép; `made_from` liệt kê `shot_group` của các cảnh đó. Hai mục nối với nhau qua `shot_group` hoặc `made_from` là **một nguồn độc lập**, và cũng không được nằm ở hai phía. Clip ghép lấy giấy phép chặt nhất trong các cảnh của nó: công cụ không tự so.
+- `source.type` `composed_footage` là clip do chương trình dựng từ cảnh có giấy phép; `made_from` liệt kê `shot_group` của các cảnh đó. Clip ghép phải có trường này: `[]` là lời khai không dùng cảnh nào khác, thiếu trường thì bị từ chối (`made_from_missing`). Hai mục nối với nhau qua `shot_group` hoặc `made_from` là **một nguồn độc lập**, và cũng không được nằm ở hai phía. Clip ghép lấy giấy phép chặt nhất trong các cảnh của nó: công cụ không tự so.
 - `width` và `height` là cỡ ảnh đã xoay đứng. Tọa độ `display_normalized`; mọi thời điểm tính bằng ms từ khung đầu (`first_frame`); `duration_ms` là thời điểm của khung cuối.
 - `annotation.subject` ghi mục và checksum mà nhãn được gán trên đó; phải trùng với mục chứa nhãn, `coordinate_space` và `time_origin` cũng vậy.
 - `phases`: `null` là chưa gán. `scope: "complete"` là đã xem cả bốn pha; `intervals` rỗng nghĩa là xác nhận không có cú sút. `scope: "partial"` phải ghi `labelled_phase_ids`; pha có tên ở đó mà không có khoảng nghĩa là xác nhận không có.
@@ -70,7 +70,7 @@ uv run python -m app.tools.dataset evaluate ../tests/fixtures/football/dataset.j
 
 Hai dự đoán cho một mục, thiếu file, thừa file, sai checksum, hoặc khác cỡ ảnh, góc xoay, thời lượng (quá một khoảng khung ở cuối clip) hay loại nguồn đều là lỗi, mã thoát 2, kèm lý do trên stderr. Báo cáo cũ ở `--out` bị xóa trước khi chạm vào dữ liệu, nên lần chạy bị từ chối không để lại số của lần trước; `--out` không được là file đầu vào hay nằm trong thư mục dự đoán (`report_path`).
 
-Nhãn góc thuộc về một khung: chỉ khớp với khung đã phân tích cách tối đa 1 ms (làm tròn). Không có khung như vậy thì đếm riêng là `without_frame`, không lấy khung gần nhất.
+Nhãn thuộc về một khung: chỉ khớp với khung đã phân tích cách tối đa 1 ms (làm tròn), và trong một câu hỏi một khung trả lời nhiều nhất một nhãn. Không có khung như vậy thì đếm riêng là `without_frame`; có khung mà không nói được là của nhãn nào thì là `ambiguous_frame`. Không lấy khung gần nhất. [Cách ghép](../../evidence/SPEC-003/subject/prompt16c-evaluation.md#1-ghép-nhãn-với-khung-hình-w30).
 
 ## Hiện có (26/12/2026)
 
@@ -118,19 +118,20 @@ So hai người, chạy trong `backend/`:
 uv run python -m app.tools.annotation.compare A.annotation.json B.annotation.json --max-mark-ms 80 --max-angle-degrees 10 --min-performer-overlap 0.5 --out ../.annotations/compare
 ```
 
-Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Vượt ngưỡng thì cả hai bản được ghi lại với `disputed` và mã thoát là 1. Bản đã có bản xuất mới hơn bên cạnh bị từ chối (`newer_export_exists`). Ba ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt.
+Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Kết quả khác `agreed` (vượt ngưỡng, hoặc chưa đủ để so) thì cả hai bản được ghi lại với `disputed` và mã thoát là 1; file `disputed` mà lần so trước để lại cho clip này và một trong hai người bị xóa. Vì vậy nếu có người gán thứ ba, dùng `--out` riêng cho từng cặp. Bản đã có bản xuất mới hơn bên cạnh bị từ chối (`newer_export_exists`). Ba ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt.
 
 `--min-performer-overlap` là phần chung tối thiểu của hai khung người (IoU, trên 0 tới 1), bắt buộc khi một trong hai bản có đánh dấu người thực hiện. Chỉ so ở cùng khung hình. `unknown` hoặc khung chỉ một người đánh dấu là `not_compared`; không có khung nào cả hai cùng thấy người đó thì kết quả là `insufficient_data`, mã thoát 1. Đổi chỗ A và B không đổi kết quả. Với clip riêng, `--out` phải ở trong `arty-private`; lệnh từ chối nơi khác. Lệnh không trộn nhãn và không ghi `coach_reviewed`.
 
 ## Chỉ số
 
-Báo cáo tách năm phần `synthetic`, `composed`, `practice`, `human`, `coach`, không bao giờ gộp; chỉ hai phần cuối nói về video thật ([nghĩa từng phần](../../evidence/SPEC-003/subject/prompt16-performer-contract.md#3-loại-nguồn-và-phần-của-báo-cáo)). Phần không có gì để chấm là `NOT EVALUATED` kèm lý do, không phải 0. Mục bị loại được liệt kê với lý do ở `excluded`. Mỗi tỷ lệ có tử số và mẫu số; mẫu số bằng 0 thì tỷ lệ là `null`.
+Báo cáo tách năm phần `synthetic`, `composed`, `practice`, `human`, `coach`, không bao giờ gộp; chỉ hai phần cuối nói về video thật ([nghĩa từng phần](../../evidence/SPEC-003/subject/prompt16-performer-contract.md#3-loại-nguồn-và-phần-của-báo-cáo)). Phần không có gì để chấm là `NOT EVALUATED` kèm lý do, không phải 0. Mục bị loại được liệt kê với lý do ở `excluded`. Mỗi tỷ lệ có tử số, mẫu số, số nguồn độc lập góp vào (`sources`) và `few_sources` khi dưới 20 nguồn; mẫu số bằng 0 thì tỷ lệ là `null`. `evaluation_method` ghi cách chấm: báo cáo không có trường này là phiên bản 1, đừng so thẳng với phiên bản 2.
 
-- Sai số góc (độ): MAE, trung vị, p90, p95, lớn nhất trên mọi phép đo, và cùng các số đó trên trung bình của từng clip, kèm số clip, số `shot_group` và số nguồn độc lập. Dưới 20 nguồn độc lập thì có ghi chú: các số chỉ mô tả những clip này.
+- Sai số góc (độ): MAE, trung vị, p90, p95, lớn nhất trên mọi phép đo, và cùng các số đó trên trung bình của từng clip, kèm số clip, số `shot_group` và số nguồn độc lập.
+- `samples`: mỗi nhóm (góc, pha, chân sút, người thực hiện) có bao nhiêu nguồn trong bộ, có nhãn, có kết quả, và chấm được. Nhóm nào chấm được dưới 20 nguồn thì `note` nêu tên nhóm đó: các số chỉ mô tả những clip này.
 - `false_acceptance`: giá trị đưa ra nhưng sai quá mức lớn hơn giữa 10° và độ bất định của nhãn. `false_rejection`: trả `unknown` tại khung có nhãn.
 - Pha: sai số mốc (ms), pha bỏ lỡ, pha không nên có. Pha không nên có chỉ xét khi nhãn đầy đủ hoặc pha có trong `labelled_phase_ids`; còn lại là `not judged`.
 - Chân sút: đúng, sai, `unknown`. Chân do người dùng khai (`given_by_user`), lần chạm bóng và mốc pha do người dùng đánh dấu là dữ liệu vào, không được chấm.
 - Coverage, tỷ lệ đo được và `unknown`; tất cả chia thêm theo điều kiện, `split`, fps (gộp về mức thông dụng trong khoảng 2%) và chiều hình.
-- `subject`: engine có theo đúng người thực hiện không, theo khung hình có nhãn, theo clip và theo nguồn độc lập ([định nghĩa](../../evidence/SPEC-003/subject/prompt16-performer-contract.md#5-chỉ-số); cũng nằm trong `definitions` của mỗi báo cáo). Không nội suy giữa hai nhãn. Thiếu nhãn thì `NOT EVALUATED` kèm lý do, các chỉ số khác vẫn tính. Phép so `arty.performer_match` là thử nghiệm: người khác nằm trong khung mà không ai đánh dấu có thể bị tính là đúng.
+- `subject`: engine có theo đúng người thực hiện không, theo khung hình có nhãn, theo clip và theo nguồn độc lập ([định nghĩa](../../evidence/SPEC-003/subject/prompt16-performer-contract.md#5-chỉ-số); cũng nằm trong `definitions` của mỗi báo cáo). Đọc cùng khối `coverage`: trong mọi nhãn, bao nhiêu gặp được khung hình, bao nhiêu được phân xử, và bao nhiêu là đúng người (`end_to_end_subject_coverage`). Không nội suy giữa hai nhãn. Thiếu nhãn thì `NOT EVALUATED` kèm lý do, các chỉ số khác vẫn tính. Phép so `arty.performer_match` là thử nghiệm: người khác nằm trong khung mà không ai đánh dấu có thể bị tính là đúng.
 
 Ngưỡng đạt do HLV đặt trước khi đo; chưa có ngưỡng nào.

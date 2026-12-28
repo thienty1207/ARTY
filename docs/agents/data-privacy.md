@@ -100,6 +100,9 @@ Cột cuối là phần không lớp nào trong repo chặn.
 | Bản sao lưu, đồng bộ | không được có trong pilot (Owner, 28/12/2026) | công cụ không kiểm được: OneDrive, Google Drive, iCloud, File History |
 | Lịch sử lệnh, trình duyệt | có đường dẫn và mã clip, không có hình | |
 | Bản ghi phiên của agent | `~/.claude`; chỉ có thứ agent đã đọc | đã đọc một lần thì không thu hồi được |
+| Người được chọn và đường bám theo người đó ([thử nghiệm 16C](../../tests/evidence/SPEC-003/subject/prompt16c-selection.md)) | chưa có: thử nghiệm không có lệnh nào nhận video từ ngoài, chỉ chạy trên clip do repo dựng | muốn dùng với người thật thì phải có lớp ngoài như `scripts/predict_clips.py` trước, rồi soát bảo mật lại |
+
+**So màu áo không phải nhận dạng người, trong đúng giới hạn này.** Thử nghiệm 16C so mảng màu ở phần thân với khung hình gần nhất đã xác nhận, cách không quá 500 ms, chỉ trong bộ nhớ và trong một clip. Nhớ lâu hơn, lưu mảng màu lại hay so giữa hai clip là nhận dạng lại một người: cần Owner quyết trước.
 
 ## Owner đã quyết
 
