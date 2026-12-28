@@ -35,7 +35,7 @@
 | ADR-029 | Accepted (development only) | [Standalone Dart motion engine before real-device results](#adr-029) | Owner approval 24/12/2026 (Prompt 13). Not connected to UI, pipeline or release; ADR-010 release conditions unchanged. |
 | ADR-030 | Proposed | [Evidence rules before a number is shown (`arty.reliability` v0)](#adr-030) | Per-phase values differ by tens of degrees between converters and models; needs coach/owner approval. |
 | ADR-031 | Proposed; steps (a) and (b) approved in part | [The user points out who performs the action](#adr-031) | Owner approval 28/12/2026 (Prompt 16): labels, measuring tools and a stand-alone prototype. Step (c), the app's interface and contract, is not approved. |
-| ADR-032 | Proposed | [Operating-system isolation for real people's data](#adr-032) | What the repository can do stops mistakes, not a program that runs as the same Windows user. Owner chooses before the first real clip. |
+| ADR-032 | Option B chosen; not implemented, not verified | [Operating-system isolation for real people's data](#adr-032) | What the repository can do stops mistakes, not a program that runs as the same Windows user. Owner chose a separate Windows account on 28/12/2026, to be set up when the pilot starts. |
 
 ## ADR-004 — MVP backend review
 
@@ -404,7 +404,14 @@ Không phương án nào dùng nhận dạng khuôn mặt hay xác định danh 
 
 ## ADR-032
 
-**Proposed · 28/12/2026 · Prompt 16A. Related: S003, [ADR-010](#adr-010), [ADR-031](#adr-031), [data-privacy](agents/data-privacy.md). Chờ Owner chọn.**
+**Owner chọn phương án B · chưa triển khai · chưa kiểm chứng · 28/12/2026 · Prompt 16A, 16B. Related: S003, [ADR-010](#adr-010), [ADR-031](#adr-031), [data-privacy](agents/data-privacy.md).**
+
+**Owner quyết định ngày 28/12/2026 (sau báo cáo 16A).**
+
+- Đồng ý định hướng phương án B: dùng một tài khoản Windows riêng cho dữ liệu người thật **khi bắt đầu pilot**.
+- Hiện tại chưa tạo tài khoản và chưa đổi quyền nào của Windows. Việc B có chặn được agent và có chạy được Docker trên máy này hay không **chưa được thử**, nên chưa được tính là một lớp bảo vệ.
+- Không đổi cấu hình Claude Code ở mức máy (`~/.claude/settings.json`). Các biện pháp giữ trong phạm vi dự án ARTY; khoảng hở của phiên mở ở thư mục khác vì vậy còn nguyên và được ghi trong [data-privacy](agents/data-privacy.md#đường-còn-hở).
+- Hoãn toàn bộ pilot với người thật và các việc cần Owner chuẩn bị dữ liệu. SPEC-003 tiếp tục bằng dữ liệu tổng hợp và fixture có quyền đã duyệt.
 
 **Context.** Owner quyết định không agent AI nào đọc dữ liệu người thật, và mẫu đồng ý hứa video không rời máy của người giữ. Prompt 16A chặn được trong phạm vi repo: quy tắc quyền, hook, công cụ tự từ chối, dữ liệu nằm ngoài repo. Đo bằng phiên thật với dữ liệu giả thì một lệnh không nhắc tên thư mục (quét đệ quy từ thư mục cha, script tự ghép tên) vẫn đọc được, vì agent chạy bằng chính tài khoản Windows của Owner. Claude Code chưa có sandbox cho Windows. Chỉ hệ điều hành mới chặn được phần này.
 

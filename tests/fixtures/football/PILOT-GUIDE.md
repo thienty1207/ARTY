@@ -2,14 +2,14 @@
 
 Dành cho Owner và người gán nhãn. Đây là bài thử quy trình: 3–5 cú sút chưa đủ để nói engine chính xác bao nhiêu. Quy tắc của dữ liệu nằm ở [README](README.md).
 
-**Chưa bắt đầu được:** [mẫu đồng ý](CONSENT-FORM.md) còn là bản nháp và Owner chưa chọn cách tách dữ liệu khỏi agent AI ([việc còn thiếu](../../../docs/agents/data-privacy.md#trước-clip-người-thật-đầu-tiên)). Trong lúc chờ, có thể tập với clip có sẵn: thay phần từ `"$P\clips\one.mp4"` trở đi ở bước 4 bằng `lic-single-kick --annotator annotator-a`; khi đó nhãn nằm trong `.annotations\` của repo.
+**Đang hoãn (Owner, 28/12/2026).** [Mẫu đồng ý](CONSENT-FORM.md) còn là bản nháp; tài khoản Windows riêng cho dữ liệu đã được chọn nhưng chưa tạo, chưa thử ([việc còn thiếu](../../../docs/agents/data-privacy.md#trước-clip-người-thật-đầu-tiên)). Trong lúc chờ, có thể tập với clip có sẵn: thay phần từ `"$P\clips\one.mp4"` trở đi ở bước 4 bằng `lic-single-kick --annotator annotator-a`; khi đó nhãn nằm trong `.annotations\` của repo.
 
 **Cần có:** `uv`, Docker Desktop đang chạy, image `arty-p3-dev:local`, model ở `models/pose/`, hai người gán nhãn. Thiếu image: `docker build --target dev -t arty-p3-dev:local backend`. Thiếu model: `uv run --no-project python scripts/prepare_pose_models.py --variant lite`. Các lệnh chạy trong PowerShell, ở thư mục gốc của repo, trừ khi ghi khác.
 
-**Thư mục `arty-private`.** Tạo một lần, ngoài repo, đúng tên này. Mọi thứ về người thật nằm trong đó; công cụ từ chối clip riêng đặt ở nơi khác. Đặt ở đâu tùy [cách tách dữ liệu Owner chọn](../../../docs/agents/data-privacy.md#cách-ly-thật-sự-cần-owner-chọn): với tài khoản Windows thứ hai thì **trong hồ sơ của tài khoản đó** (`$env:USERPROFILE\arty-private`), không để ở gốc ổ D, vì thư mục ở đó thường cho mọi tài khoản đọc. Mỗi lần mở cửa sổ PowerShell, gõ trước dòng này (đổi ổ đĩa cho đúng):
+**Thư mục `arty-private`.** Tạo một lần, ngoài repo, đúng tên này. Mọi thứ về người thật nằm trong đó; công cụ từ chối clip riêng đặt ở nơi khác. Làm mọi bước với video thật trong [tài khoản Windows riêng](../../../docs/agents/data-privacy.md#cách-ly-ở-mức-hệ-điều-hành) và đặt thư mục **trong hồ sơ của tài khoản đó** (`$env:USERPROFILE\arty-private`), không để ở gốc ổ D, vì thư mục ở đó thường cho mọi tài khoản đọc. Mỗi lần mở cửa sổ PowerShell, gõ trước dòng này:
 
 ```powershell
-$P = "D:\arty-private"
+$P = "$env:USERPROFILE\arty-private"
 ```
 
 Mở PowerShell từ menu Start, không từ cửa sổ của Claude Code hay Codex: công cụ nhận ra phiên của agent và từ chối.
@@ -31,7 +31,7 @@ Mở PowerShell từ menu Start, không từ cửa sổ của Claude Code hay Co
 
 ### 2. Quyền sử dụng
 
-Người trong hình ký [mẫu đồng ý](CONSENT-FORM.md) trước khi video được dùng. Giữ bản ký ngoài repo và ngoài `arty-private`. Không dùng video có trẻ em, video tải từ mạng xã hội hay video người nổi tiếng.
+Mọi người nhận ra được trong hình ký [mẫu đồng ý](CONSENT-FORM.md) trước khi video được dùng. HLV chỉ được xem video của người đã đánh dấu ô cho phép HLV; không đánh dấu nghĩa là không. Giữ bản ký ngoài repo và ngoài `arty-private`. Không dùng video có trẻ em, video tải từ mạng xã hội hay video người nổi tiếng.
 
 ### 3. Đặt mã cho clip
 
@@ -182,14 +182,14 @@ So sai số của engine với mức lệch giữa hai người ở bước 13. 
 
 ## Khi có người rút lại đồng ý
 
-Làm như dưới đây khi có người rút lại đồng ý, và cả khi hết thời hạn giữ đã ghi trong mẫu đồng ý. Xóa đủ các chỗ sau cho clip đó (ví dụ `pilot-01`), rồi ghi ngày xóa vào bảng ngoài repo:
+Owner là người xóa. Làm như dưới đây khi có người rút lại đồng ý, và cả khi hết thời hạn giữ ghi trong mẫu đồng ý (chậm nhất 6 tháng từ ngày quay). Xóa đủ các chỗ sau cho clip đó (ví dụ `pilot-01`), rồi ghi ngày xóa vào bảng ngoài repo:
 
 1. Video gốc, và bản còn trên điện thoại, thẻ nhớ hay ứng dụng dùng để chuyển file. Cả bản đã cắt, bản có khung xương chồng hình, và mọi bản chép hay file nén của `arty-private`.
 2. Trong `arty-private\labels\`: thư mục `pilot-01`, gồm ảnh từng khung, bản nháp và bản xuất của cả hai người.
 3. Trong `arty-private\compare\`: mọi file có `pilot-01` trong tên.
 4. Trong `arty-private\`: `pilot.json`, thư mục `predictions`, `report.json` và bản báo cáo đã điền. Làm lại từ bước 15 với các clip còn lại.
 5. Trong `%TEMP%`: thư mục `arty-annotate-…` và `arty-predict-…`, chỉ còn khi một lần chạy bị tắt ngang.
-6. Bản sao lưu và thư mục đồng bộ đám mây có chứa các chỗ trên.
+6. Thư mục đồng bộ đám mây và bản sao lưu, nếu lỡ có: trong pilot không được tạo bản sao lưu nào.
 7. Bộ nhớ ảnh thu nhỏ của Explorer (Cài đặt → Hệ thống → Lưu trữ → Tệp tạm thời → Hình thu nhỏ) và ảnh chụp màn hình đã lưu.
 8. Sau cùng, làm trống Thùng rác của Windows: xóa trong Explorer mới chỉ chuyển file vào đó.
 

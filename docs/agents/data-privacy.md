@@ -2,11 +2,11 @@
 
 Mọi thứ một agent AI đọc đều được gửi tới nhà cung cấp model. [Mẫu đồng ý](../../tests/fixtures/football/CONSENT-FORM.md) hứa rằng video chỉ xử lý trên máy của người giữ. Vì vậy Owner quyết định (28/12/2026): **không agent AI nào được đọc dữ liệu của người thật**, kể cả phiên chính, chuyên gia, skill, MCP và Codex.
 
-**Hiện nay: CHƯA đủ điều kiện nhận clip người thật.** Các lớp trong repo chặn được nhầm lẫn, không phải ranh giới bảo mật. Còn thiếu [cách ly ở mức hệ điều hành](#cách-ly-thật-sự-cần-owner-chọn) và [mẫu đồng ý được duyệt](#trước-clip-người-thật-đầu-tiên).
+**Hiện nay: CHƯA đủ điều kiện nhận clip người thật.** Các lớp trong repo chặn được nhầm lẫn, không phải ranh giới bảo mật. Còn thiếu [cách ly ở mức hệ điều hành](#cách-ly-ở-mức-hệ-điều-hành) (đã chọn cách, chưa làm) và [mẫu đồng ý được duyệt](#trước-clip-người-thật-đầu-tiên). Owner đã hoãn pilot với người thật (28/12/2026).
 
 ## Quy ước
 
-Owner tạo một thư mục tên đúng là **`arty-private`**, **ngoài repo**. Chỗ đặt tùy [cách ly được chọn](#cách-ly-thật-sự-cần-owner-chọn): với tài khoản Windows thứ hai thì trong hồ sơ của tài khoản đó, không ở gốc ổ D. Mọi thứ về người thật nằm trong đó:
+Owner tạo một thư mục tên đúng là **`arty-private`**, **ngoài repo**. Khi pilot bắt đầu, nó nằm trong hồ sơ của [tài khoản Windows riêng](#cách-ly-ở-mức-hệ-điều-hành), không ở gốc ổ D. Mọi thứ về người thật nằm trong đó:
 
 ```text
 arty-private\
@@ -52,7 +52,7 @@ Hook hỏng thì shell, MCP và công cụ lạ bị dừng; công cụ sửa fi
 ## Đường còn hở
 
 1. **Lệnh không nhắc tên thư mục**: quét cả ổ đĩa (`grep -r ... D:\`), ký tự đại diện như `D:\*private*`, hoặc script tự ghép tên. Đã đo: đọc được.
-2. **Phiên không mở ở gốc repo.** Claude Code chỉ đọc cấu hình của thư mục nó được mở. `backend\` và `frontend\` đã có bản sao quy tắc; mở ở `docs\`, `scripts\` hoặc dự án khác thì không có lớp nào. Đóng được bằng quy tắc ở mức máy, xem [chờ Owner](#chờ-owner).
+2. **Phiên không mở ở gốc repo.** Claude Code chỉ đọc cấu hình của thư mục nó được mở. `backend\` và `frontend\` đã có bản sao quy tắc; mở ở `docs\`, `scripts\` hoặc dự án khác thì không có lớp nào. Quy tắc ở mức máy sẽ đóng được, nhưng Owner quyết định không đổi cấu hình của máy (28/12/2026), nên khoảng hở này còn nguyên: luôn mở phiên ở gốc repo, `backend\` hoặc `frontend\`.
 3. **Codex và công cụ AI khác** không đọc cấu hình này. Chúng chỉ gặp lời dặn và phần từ chối trong công cụ ARTY; tên biến của Codex chưa kiểm được.
 4. **Máy chủ MCP và script đã chạy sẵn** có cùng quyền với tài khoản Windows. Hook chỉ thấy tham số của lời gọi.
 5. **Clip riêng đặt sai chỗ.** Ở thư mục tên khác, chỉ `prepare_annotation` và `predict_clips` nhận ra clip lạ; agent vẫn mở được file, và các công cụ nền như `cut_clip` vẫn chạy. Ảnh, video và pose không có dấu hiệu nào cho biết là của người thật, nên test cũng không bắt được khi chúng bị đổi tên rồi đưa vào Git.
@@ -61,21 +61,23 @@ Hook hỏng thì shell, MCP và công cụ lạ bị dừng; công cụ sửa fi
 
 Graphify chỉ thấy những gì đã push lên GitHub. CI chỉ có file trong Git.
 
-## Cách ly thật sự: cần Owner chọn
+## Cách ly ở mức hệ điều hành
 
-Đề xuất đầy đủ: [ADR-032](../DECISIONS.md#adr-032). Chưa làm gì ở mức máy.
+**Owner chọn B ngày 28/12/2026 ([ADR-032](../DECISIONS.md#adr-032)). Chưa triển khai, chưa kiểm chứng:** chưa có tài khoản nào được tạo, chưa đổi quyền Windows. Cho tới khi làm và thử xong, coi như lớp này chưa có.
 
 | | Cách làm | Chặn được | Không chặn |
 |---|---|---|---|
-| **B. Tài khoản Windows thứ hai** (nên chọn) | Video, công cụ gán nhãn và trình duyệt chạy ở tài khoản riêng, không cài AI. Dữ liệu trong hồ sơ của tài khoản đó; thư mục ở ổ D thường cho mọi tài khoản đọc, để ở đó thì cách này không có tác dụng | Agent ở tài khoản chính, kể cả khi quên đóng | Agent chạy bằng quyền quản trị; người cầm máy đang mở khóa |
+| **B. Tài khoản Windows thứ hai** (đã chọn, chưa làm) | Video, công cụ gán nhãn và trình duyệt chạy ở tài khoản riêng, không cài AI. Dữ liệu trong hồ sơ của tài khoản đó; thư mục ở ổ D thường cho mọi tài khoản đọc, để ở đó thì cách này không có tác dụng | Agent ở tài khoản chính, kể cả khi quên đóng | Agent chạy bằng quyền quản trị; người cầm máy đang mở khóa |
 | A. Ổ mã hóa BitLocker | File ổ ảo, chỉ mở khi mọi AI đã đóng | Mọi tiến trình khi ổ khóa | Mọi thứ khi ổ mở; bản tạm ở ổ C |
 | C. Máy khác không có AI | Máy cũ, không mạng | Mạnh nhất | Mất máy, chép nhầm |
 
 ## Trước clip người thật đầu tiên
 
-- [ ] Owner duyệt [mẫu đồng ý](../../tests/fixtures/football/CONSENT-FORM.md): HLV có được xem không, giữ tới khi nào, ai xóa, bản sao lưu, kết quả tính trên ít người, và clip có người khác trong hình.
-- [ ] Owner chọn A, B hoặc C, rồi tập trọn quy trình bằng clip có giấy phép, kể cả một lần chạy bị tắt ngang.
-- [ ] Với B: từ tài khoản chính, Owner thử mở một **file giả** đặt trong thư mục dữ liệu, bằng PowerShell và bằng một container Docker. Cả hai phải bị Windows từ chối.
+- [x] Owner chốt định hướng của [mẫu đồng ý](../../tests/fixtures/football/CONSENT-FORM.md) (28/12/2026): giữ tối đa 6 tháng, Owner xóa, không sao lưu, không công bố kết quả cá nhân, HLV chỉ được xem khi người tham gia chọn.
+- [ ] Owner duyệt chính mẫu đó, sau khi người có chuyên môn pháp lý xem. Hiện vẫn là bản nháp, chưa được dùng.
+- [x] Owner chọn cách ly: B (28/12/2026).
+- [ ] Owner tạo tài khoản riêng, rồi tập trọn quy trình ở đó bằng clip có giấy phép, gồm cả Docker và một lần chạy bị tắt ngang.
+- [ ] Từ tài khoản chính, Owner thử mở một **file giả** đặt trong thư mục dữ liệu, bằng PowerShell và bằng một container Docker. Cả hai phải bị Windows từ chối.
 - [ ] Tắt đồng bộ ảnh và thư mục đám mây ở những chỗ có video; chép bằng cáp.
 - [ ] Đóng Claude Code, Codex, trợ lý trong trình soạn thảo và tiện ích AI của trình duyệt trước khi mở dữ liệu. Owner tự gõ lệnh trong một cửa sổ PowerShell mở mới.
 - [ ] Thử xóa một clip ở [mọi chỗ trong hướng dẫn](../../tests/fixtures/football/PILOT-GUIDE.md#khi-có-người-rút-lại-đồng-ý).
@@ -94,15 +96,20 @@ Cột cuối là phần không lớp nào trong repo chặn.
 | So sánh, bản `disputed`, bộ dữ liệu, kết quả engine | `arty-private` | |
 | Báo cáo | `arty-private\report.json`; cũng in ra màn hình | báo cáo đã điền rồi đưa vào Git: Owner đọc lại trước |
 | Giấy đồng ý, bảng nối mã | Owner giữ, ngoài `arty-private` | mọi lớp ở trên: chỉ dựa vào chỗ Owner để |
-| Bản sao tạm | `%TEMP%\arty-annotate-*`, `arty-predict-*` | nằm ngoài ổ mã hóa nếu chọn A |
-| Bản sao lưu, đồng bộ | không kiểm soát | OneDrive, Google Drive, iCloud, File History |
+| Bản sao tạm | `%TEMP%\arty-annotate-*`, `arty-predict-*`, trong hồ sơ của tài khoản chạy công cụ | |
+| Bản sao lưu, đồng bộ | không được có trong pilot (Owner, 28/12/2026) | công cụ không kiểm được: OneDrive, Google Drive, iCloud, File History |
 | Lịch sử lệnh, trình duyệt | có đường dẫn và mã clip, không có hình | |
 | Bản ghi phiên của agent | `~/.claude`; chỉ có thứ agent đã đọc | đã đọc một lần thì không thu hồi được |
 
-## Chờ Owner
+## Owner đã quyết
 
-1. Chọn cách ly A, B hoặc C ([ADR-032](../DECISIONS.md#adr-032)).
-2. Có chép cùng các quy tắc chặn vào cấu hình Claude Code của máy (`~/.claude/settings.json`) không. Việc này đóng khoảng hở số 2 cho mọi thư mục và mọi dự án; đó là cấu hình ngoài repo nên agent không tự làm.
+Ngày 28/12/2026, sau báo cáo 16A:
+
+1. Cách ly: phương án B, làm khi bắt đầu pilot. Agent không tự tạo tài khoản hay đổi quyền.
+2. Không đổi cấu hình Claude Code của máy (`~/.claude/settings.json`); các biện pháp ở trong phạm vi dự án.
+3. Hoãn pilot với người thật, và mọi việc cần Owner chuẩn bị dữ liệu.
+
+Còn lại trước clip đầu tiên: [các mục chưa đánh dấu ở trên](#trước-clip-người-thật-đầu-tiên).
 
 ## Kiểm thử lại
 
