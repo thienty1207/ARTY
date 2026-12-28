@@ -25,10 +25,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal, NamedTuple, Protocol, Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, Strict, model_validator
 
 from app.modules.pose.adapters.mediapipe_pose import NUM_POSES, MediaPipePoseEstimator
-from app.modules.pose.domain import Contract, Int, ModelRef
+from app.modules.pose.domain import Contract, Int, ModelRef, SchemaVersion
 from app.modules.pose.extract import DEFAULT_THRESHOLDS, unusable_reason
 from app.modules.pose.model_files import ModelError, ModelSpec, check_model_file
 from app.modules.pose.ports import PoseEstimator, RawLandmark
@@ -64,7 +64,7 @@ people wear different shirts there; in the same shirt they would look alike to t
 
 # ---- what the user says --------------------------------------------------------------------------
 
-type Share = Annotated[float, Field(ge=0, le=1)]
+type Share = Annotated[float, Strict(), Field(ge=0, le=1)]
 
 
 class PointChoice(Contract):
@@ -90,7 +90,7 @@ class Selection(Contract):
     counted from the first frame of the clip."""
 
     schema_name: Literal["arty.subject_selection"] = Field("arty.subject_selection", alias="schema")
-    version: Literal[1] = 1
+    version: SchemaVersion = 1
     time_ms: Annotated[Int, Field(ge=0)]
     point: PointChoice | None = None
     box: BoxChoice | None = None
