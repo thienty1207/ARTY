@@ -123,9 +123,9 @@ Không mục nào chặn 16B và 16C: hai phiên này dùng dữ liệu tổng h
 |---|---|
 | `11bd47e` | quy tắc quyền, hook, test và phép đo runtime |
 | `fb41ba8` | `private_data.py`, công cụ và script, danh sách bỏ qua, test |
-| commit tài liệu ngay sau | tài liệu, bằng chứng, STATUS |
+| `0d2e22d` | tài liệu, bằng chứng, STATUS |
 
-CI: ghi ở đây sau khi lượt chạy của commit tài liệu xong.
+CI của `0d2e22d` (ba commit trên): **xanh**, run [`52205061144`](https://github.com/thienty1207/ARTY/actions/runs/52205061144). Backend 1.478 PASS + 124 SKIP (không NumPy) và 2.524 PASS + 111 SKIP (stack Linux); harness Python 272, Node 66 PASS + 1 SKIP (ca chỉ có trên Windows). Commit ghi phần này nằm ngay sau.
 
 ## Bàn giao cho 16B
 
