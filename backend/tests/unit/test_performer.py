@@ -140,6 +140,32 @@ def test_a_small_person_in_the_box_is_not_taken_for_the_performer() -> None:
     assert _outcome(flat, lying) == "correct"
 
 
+def _person(stature: float, *, arms_up: bool = False) -> dict[str, tuple[float, float]]:
+    """A standing body, ``stature`` px of the 1000 x 1000 picture, soles at y 780. Ankles are 0.04
+    and shoulders 0.82 of it above the soles, raised wrists 1.12."""
+    high = {"ankle": 0.04, "knee": 0.285, "hip": 0.53, "shoulder": 0.82}
+    high |= {"elbow": 1.0, "wrist": 1.12} if arms_up else {"elbow": 0.63, "wrist": 0.485}
+    return {
+        f"{side}_{joint}": (0.5 + way * stature / 20_000, (780 - share * stature) / 1000)
+        for joint, share in high.items()
+        for side, way in (("left", 1), ("right", -1))
+    }
+
+
+def test_how_small_another_person_passes_depends_on_the_box_and_on_the_posture() -> None:
+    """A known limit and no wish: the span is held against the box, whoever fills it."""
+    standing = Mark(box=Box(0.4, 0.3, 0.6, 0.8), uncertainty_px=2)  # 500 px high
+    crouched = Mark(box=Box(0.4, 0.5, 0.6, 0.8), uncertainty_px=2)  # 300 px high
+    assert _outcome(_person(250), standing) == "undecided"  # 0.78 x 250 = 195 of 500 px
+    assert _outcome(_person(210), standing) == "undecided"
+    assert _outcome(_person(210, arms_up=True), standing) == "correct"  # 1.08 x 210 = 227 px
+    assert _outcome(_person(180), standing) == "undecided"
+    assert _outcome(_person(180), crouched) == "correct"  # 0.78 x 180 = 140 of 300 px
+    limits = {d["metric"]: d["limit"] for d in performer.DEFINITIONS[1:]}
+    said = limits["correct_subject_tracking"]
+    assert "longer side of the box" in said and "posture" in said
+
+
 def test_too_few_joints_decide_nothing() -> None:
     six, five = (_column(SIDES[:n], 0.4, 0.3, 0.7) for n in (6, 5))
     assert _outcome(six) == "correct"

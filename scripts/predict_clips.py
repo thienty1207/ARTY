@@ -121,6 +121,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     container.remove_leftovers(WORK_COPY)
     given = [Path(pair.partition("=")[2]) for pair in options.clip]
     container.person_only([options.manifest, options.out, *given])
+    container.keep_dataset_private(options.manifest, options.out)
     out = container.work_folder(options.out)
     if not options.i_have_rights:
         raise SystemExit("Add --i-have-rights: the people in these clips agreed to this use.")

@@ -45,6 +45,7 @@ from app.tools.annotation.session import Session, check_clip, encoded, take_clip
 from app.tools.private_data import (  # noqa: E402
     PrivateDataError,
     agent_session,
+    keep_recordings_private,
     private_root,
     refuse_agent,
     require_private,
@@ -85,6 +86,15 @@ def keep_private(path: Path, what: str) -> None:
     """Stops the script unless ``path`` is in the owner's private folder."""
     try:
         require_private(path, what)
+    except PrivateDataError as error:
+        raise SystemExit(f"Refused: {error}.") from None
+
+
+def keep_dataset_private(manifest: Path, out: Path) -> None:
+    """Stops the script when the dataset says that one of its recordings is private, and an agent
+    asks or ``--out`` is not in the owner's private folder."""
+    try:
+        keep_recordings_private([manifest], out, "--out")
     except PrivateDataError as error:
         raise SystemExit(f"Refused: {error}.") from None
 

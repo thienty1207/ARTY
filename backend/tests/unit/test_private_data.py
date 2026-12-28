@@ -4,21 +4,27 @@ Every path here is in ``tmp_path``. The environment is always given or set, neve
 tests run inside an agent's session on the owner's machine and outside one in CI."""
 
 import importlib
+import itertools
+import json
 import os
 from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import pytest
 from app.tools import private_data
 from app.tools.private_data import (
     PrivateDataError,
     agent_session,
+    is_private_recording,
     is_protected,
     keep_private,
+    keep_recordings_private,
     private_root,
     refuse_agent,
     require_private,
+    strictest_terms,
 )
 
 AGENTS = [
@@ -174,9 +180,125 @@ def test_what_a_tool_makes_from_the_private_folder_does_not_leave_it(tmp_path: P
             keep_private(given, [inside, outside])
 
 
+def _recording(licence: Any, source: Any) -> dict[str, Any]:
+    said = {"license": {"redistribution": licence}, "source": {"type": source}}
+    return {"fixture_id": "someone"} | said
+
+
+DRAWN, OWNER = "synthetic_generator", "owner_recording"
+LICENCES = ("allowed", "numbers_only", "not_allowed", None, "Allowed", "", 1, ["allowed"])
+SOURCES = (DRAWN, "composed_footage", "licensed_download", OWNER, None, "Owner_Recording", 1)
+OPEN = [
+    ["allowed", DRAWN],
+    ["allowed", "composed_footage"],
+    ["allowed", "licensed_download"],
+    ["numbers_only", DRAWN],
+    ["numbers_only", "composed_footage"],
+    ["numbers_only", "licensed_download"],
+]
+
+
+@pytest.mark.parametrize("source", SOURCES)
+@pytest.mark.parametrize("licence", LICENCES, ids=str)
+def test_a_recording_is_private_unless_licence_and_source_both_say_otherwise(
+    licence: Any, source: Any
+) -> None:
+    assert is_private_recording(_recording(licence, source)) is ([licence, source] not in OPEN)
+
+
+@pytest.mark.parametrize("missing", ["license", "source"])
+def test_a_recording_that_does_not_say_what_it_is_is_private(missing: str) -> None:
+    whole = _recording("allowed", DRAWN)
+    assert not is_private_recording(whole)
+    assert is_private_recording({k: v for k, v in whole.items() if k != missing})
+    for wrong in (None, {}, [], "allowed"):
+        assert is_private_recording(whole | {missing: wrong})
+    for nothing in (None, "x", 1, []):
+        assert is_private_recording(nothing)
+
+
+def test_two_recordings_are_as_private_as_the_stricter_one() -> None:
+    assert strictest_terms([_recording("numbers_only", DRAWN), _recording("allowed", OWNER)]) == {
+        "license": {"redistribution": "numbers_only"},
+        "source": {"type": "owner_recording"},
+    }
+    # A source that is not known gets no name, and the licence says the rest.
+    assert strictest_terms([_recording("allowed", DRAWN), _recording("allowed", "x")]) == {
+        "license": {"redistribution": "not_allowed"},
+        "source": {"type": None},
+    }
+    every = [_recording(*said) for said in itertools.product(LICENCES, SOURCES)]
+    for one, two in itertools.product(every, repeat=2):
+        both = strictest_terms([one, two])
+        assert both == strictest_terms([two, one])
+        private = is_private_recording(one) or is_private_recording(two)
+        assert is_private_recording(both) is private
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        {"items": [_recording("allowed", OWNER)]},
+        {"items": [_recording("allowed", DRAWN), _recording("allowed", OWNER)]},
+        {"items": [{"fixture_id": "someone"}]},
+        {"items": ["someone"]},
+        {"items": _recording("allowed", OWNER)},
+        {"items": [_recording("allowed", OWNER)], "huge": 0},
+        [_recording("allowed", OWNER)],
+        _recording("allowed", OWNER),
+        {"fixture_id": "someone"},
+        _recording("allowed", DRAWN) | {"dataset_item": _recording("allowed", OWNER)},
+    ],
+    ids=lambda document: json.dumps(document)[:40],
+)
+def test_a_document_says_itself_that_it_is_private(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, document: Any
+) -> None:
+    """A dataset, an export or an item by mistake, whatever else is wrong with it."""
+    monkeypatch.setenv("CLAUDECODE", "1")
+    path, none = tmp_path / "a.json", tmp_path / "none"
+    # More digits than Python reads as a number.
+    text = json.dumps(document).replace('"huge": 0', '"huge": ' + "9" * 5000)
+    path.write_text(text, encoding="utf-8")
+    for order in ([path, none], [none, path]):
+        with pytest.raises(PrivateDataError, match="no agent opened") as refused:
+            keep_recordings_private(order, None, "--out")
+        assert "someone" not in str(refused.value)
+    for name in list(os.environ):
+        if agent_session({name: "1"}):
+            monkeypatch.delenv(name)
+    keep_recordings_private([path], None, "--out")
+    keep_recordings_private([path], tmp_path / "arty-private" / "b.json", "--out")
+    with pytest.raises(PrivateDataError, match=r"^--out .*arty-private"):
+        keep_recordings_private([path], tmp_path / "b.json", "--out")
+
+
+def test_an_open_document_and_one_that_cannot_be_read_are_left_to_their_reader(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CLAUDECODE", "1")
+    path, out = tmp_path / "a.json", tmp_path / "out.json"
+    drawn = _recording("allowed", DRAWN)
+    for document in (drawn, {"items": [drawn]}, {"items": []}, {}, [], "x", 1, {"entries": [1]}):
+        path.write_text(json.dumps(document), encoding="utf-8")
+        keep_recordings_private([path], out, "--out")
+    for unreadable in (b"\xff[", b"", b"[" * 100_000):
+        path.write_bytes(unreadable)
+        keep_recordings_private([path, tmp_path, tmp_path / "none"], out, "--out")
+
+
+LIMITS = ("--max-mark-ms", "1", "--max-angle-degrees", "1")
+
+
 @pytest.mark.parametrize(
     ("tool", "argv"),
     [
+        ("dataset", ["check", "{in}", "--out", "{out}"]),
+        ("dataset", ["combine", "none", "{in}", "--out", "{out}"]),
+        ("dataset", ["evaluate", "{in}", "--predictions", "none", "--out", "{out}"]),
+        ("dataset", ["evaluate", "none", "--predictions", "{in}", "--out", "{out}"]),
+        ("annotation.compare", ["{in}", "none", *LIMITS, "--out", "{out}"]),
+        ("annotation.compare", ["none", "{in}", *LIMITS, "--out", "{out}"]),
         ("cut_clip", ["{in}", "{out}", "--end", "1"]),
         ("frame_parity", ["--dumps", "{in}", "--clips", "none", "--out", "{out}"]),
         ("frame_parity", ["--dumps", "none", "--clips", "{in}", "--out", "{out}"]),
@@ -354,4 +476,5 @@ def test_the_tools_that_stop_with_a_sentence_do_so_here(
 def test_the_module_needs_the_standard_library_only() -> None:
     source = Path(private_data.__file__).read_text(encoding="utf-8")
     lines = [line for line in source.splitlines() if line.startswith(("import ", "from "))]
-    assert {line.split()[1].split(".")[0] for line in lines} <= {"os", "collections", "pathlib"}
+    allowed = {"os", "collections", "pathlib", "json", "typing"}
+    assert {line.split()[1].split(".")[0] for line in lines} <= allowed

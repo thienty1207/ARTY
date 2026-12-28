@@ -166,6 +166,17 @@ def _run(folder: Path, a: Any, b: Any, *limits: str) -> int:
     return main([str(folder / "a.json"), str(folder / "b.json"), *limits, "--out", out])
 
 
+def _as_the_owner(monkeypatch: pytest.MonkeyPatch, folder: Path) -> Path:
+    """His folder, in his own session. The stored files of version 1 call their drawn clip his
+    recording, so ``main`` takes them nowhere else."""
+    for name in list(os.environ):
+        if agent_session({name: "1"}):
+            monkeypatch.delenv(name)
+    kept = folder / "arty-private"
+    kept.mkdir()
+    return kept
+
+
 @pytest.mark.parametrize(
     ("with_item", "redistribution"), [(True, "not_allowed"), (False, "not_allowed"), (False, None)]
 )
@@ -197,6 +208,68 @@ def test_what_is_made_of_a_private_clip_stays_in_the_private_folder(
     capsys.readouterr()
     assert _run(tmp_path, a, b) == 2  # an agent, from a folder with an ordinary name
     assert "no agent opened" in capsys.readouterr().err
+
+
+def _from(export: Json, redistribution: str | None, source: str) -> Json:
+    """The export of a clip with another licence and source, in both places that say it."""
+    for part in filter(None, (export, export["dataset_item"])):
+        part["license"] = part["license"] | {"redistribution": redistribution}
+        part["source"] = part["source"] | {"type": source}
+    return export
+
+
+@pytest.mark.parametrize("redistribution", ["allowed", "numbers_only", "not_allowed", None])
+def test_a_recording_of_the_owner_is_private_whatever_its_licence_says(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    redistribution: str | None,
+) -> None:
+    said = (redistribution, "owner_recording")
+    drawn = _export("annotator-a", *ONE_KICK)
+    own = _from(_export("annotator-b", *ONE_KICK), *said)
+    # These two are refused anyway, with a code that tells something about the labels.
+    marked = _from(_export("annotator-b", *ONE_KICK, *PERFORMER), *said)
+    broken = own | {"labels": None}
+    pairs = [pair for one in (own, marked, broken) for pair in ((drawn, one), (one, drawn))]
+    monkeypatch.setenv("CLAUDECODE", "1")
+    for a, b in pairs:
+        assert _run(tmp_path, a, b) == 2
+        seen = capsys.readouterr()
+        assert "no agent opened" in seen.err and not seen.out
+        assert "syn-clip" not in seen.err and tmp_path.name not in seen.err
+        assert not (tmp_path / "out").exists()
+    for name in list(os.environ):
+        if agent_session({name: "1"}):
+            monkeypatch.delenv(name)
+    for a, b in pairs:
+        assert _run(tmp_path, a, b) == 2
+        assert "arty-private" in capsys.readouterr().err
+        assert not (tmp_path / "out").exists()
+    if redistribution is not None:  # the dataset has no word for a licence that is not known
+        (tmp_path / "arty-private").mkdir()
+        assert _run(tmp_path / "arty-private", drawn, own) == 0
+
+
+def test_the_report_says_how_private_it_is(tmp_path: Path) -> None:
+    """A renamed copy is known by these two keys (tests/harness/test_private_files.py)."""
+    drawn, licensed, owner = "synthetic_generator", "licensed_download", "owner_recording"
+    several = {"type": "set_action", "value": "multiple_actions"}  # so there is no dataset item
+    a, b = (_export(name, several) for name in ("annotator-a", "annotator-b"))
+    for ours, theirs, licence, source in (
+        (("allowed", drawn), ("allowed", drawn), "allowed", drawn),
+        (("allowed", drawn), ("numbers_only", licensed), "numbers_only", licensed),
+        (("allowed", owner), ("numbers_only", drawn), "numbers_only", owner),
+        (("not_allowed", drawn), ("allowed", licensed), "not_allowed", licensed),
+        ((None, drawn), ("allowed", drawn), "not_allowed", drawn),
+    ):
+        one, two = _from(a, *ours), _from(b, *theirs)
+        for report in (compare(one, two, 0, 0), compare(two, one, 0, 0)):
+            assert report["license"] == {"redistribution": licence}
+            assert report["source"] == {"type": source}
+    assert _run(tmp_path, *(_export(name, several) for name in ("annotator-a", "annotator-b"))) == 0
+    (only,) = (tmp_path / "out").iterdir()
+    assert '"redistribution": "allowed"' in only.read_text(encoding="utf-8")
 
 
 def test_both_answers_stay_and_the_evaluator_scores_neither(tmp_path: Path) -> None:
@@ -1087,14 +1160,17 @@ def test_an_export_of_another_version_is_refused(version: Any) -> None:
     assert _code(_export("annotator-a", *FULL) | {"schema_version": 1}) is not None
 
 
-def test_an_old_and_a_new_export_of_one_clip_are_compared(tmp_path: Path) -> None:
+def test_an_old_and_a_new_export_of_one_clip_are_compared(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kept = _as_the_owner(monkeypatch, tmp_path)
     old, new = _version_1(), _export("annotator-b", *ONE_KICK, *LEG)
     here, there = compare(old, new, 40, 10), compare(new, old, 40, 10)
     assert here["result"] == there["result"] == "agreed"
     late = _export("annotator-b", *ONE_KICK, boundary("approach", "start", 5))
-    assert _run(tmp_path, old, late) == 1
+    assert _run(kept, old, late) == 1
     for name in ("a", "b"):
-        written = tmp_path / "out" / f"syn-clip.annotator-{name}.v1.disputed.dataset.json"
+        written = kept / "out" / f"syn-clip.annotator-{name}.v1.disputed.dataset.json"
         assert Dataset.model_validate_json(written.read_bytes()).schema_version == 3
 
 
@@ -1326,14 +1402,13 @@ OVERLAP = ("--max-mark-ms", "40", "--max-angle-degrees", "10", "--min-performer-
 
 
 def test_the_overlap_is_needed_as_soon_as_somebody_marked_the_performer(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     a, b = _marked("annotator-a", _seen(3)), _marked("annotator-b", _seen(3))
     silent = _marked("annotator-b")
     unsure = _marked("annotator-b", _not_seen(3, "unknown"))
     for other in (b, silent, unsure):
         assert _refusal(tmp_path, a, other, capsys) == "performer_limit_missing"
-    assert _refusal(tmp_path, _version_1(), unsure, capsys) == "performer_limit_missing"
     for bad in ("nan", "0", "-0.5", "1.0001", "inf"):
         for other in (b, silent):
             assert _run(tmp_path, a, other, *OVERLAP, bad) == 2
@@ -1341,6 +1416,8 @@ def test_the_overlap_is_needed_as_soon_as_somebody_marked_the_performer(
     assert _run(tmp_path, _marked("annotator-a"), silent, *OVERLAP, "nan") == 2
     assert not (tmp_path / "out").exists()
     assert _run(tmp_path, a, b, *OVERLAP, "1") == 0
+    kept = _as_the_owner(monkeypatch, tmp_path)
+    assert _refusal(kept, _version_1(), unsure, capsys) == "performer_limit_missing"
 
 
 @pytest.mark.parametrize(
@@ -1403,7 +1480,9 @@ def test_disputed_marks_stay_their_own_and_no_folder_of_a_person_is_written(tmp_
         assert [entry["reason"] for entry in report["excluded"]] == ["disputed"]
 
 
-def test_old_exports_have_nothing_to_say_about_the_performer(tmp_path: Path) -> None:
+def test_old_exports_have_nothing_to_say_about_the_performer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     old = _version_1()
     other = json.loads(json.dumps(old).replace(old["annotator"], "annotator-c"))
     report = _both_ways(old, other, None)
@@ -1421,7 +1500,8 @@ def test_old_exports_have_nothing_to_say_about_the_performer(tmp_path: Path) -> 
         "frames": {"a": 0, "b": 4, "both": 0, "compared": 0, "not_compared": 4},
     }
     assert report["result"] == "insufficient_data"
-    assert _run(tmp_path, old, marked, *OVERLAP, "0.5") == 1
+    kept = _as_the_owner(monkeypatch, tmp_path)
+    assert _run(kept, old, marked, *OVERLAP, "0.5") == 1
 
 
 def test_performer_marks_that_cannot_be_compared_are_refused(

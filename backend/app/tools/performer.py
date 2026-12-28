@@ -31,9 +31,14 @@ MAX_INSIDE_WRONG = 0.05
 performer with only a foot in sight and the rest guessed had 0.08, and that is not somebody else."""
 MIN_EXTENT = 0.45
 """Shoulder to ankle is 0.78 of the stature. Half way between a person 0.4 times as large in the
-box (up to 0.40 of it) and the performer with covered legs (0.51). In a box from head to soles a
-person of more than 0.45 / 0.78 = 0.58 of the performer's size passes: then only ``overlapped``
-tells them apart."""
+box (up to 0.40 of it) and the performer with covered legs (0.51).
+
+It is a share of the longer side of the box, not of the performer's stature, so how small another
+person in the box still passes depends on the posture of both. Standing with the arms down he
+passes from 0.45 / 0.78 = 0.58 of that side on; with raised arms his landmarks span 1.08 of his
+stature, and he passes from 0.42 on. A crouched performer has a shorter box: in drawn trials half
+of the others with raised arms passed there from 0.28 of the performer's size on. Then only
+``overlapped`` tells them apart."""
 MIN_WELL_INSIDE = 0.2
 """Two landmarks of six. Half way between a neighbour within the uncertainty of the box (0.00) and
 the performer in a tight box with 14 px of uncertainty (0.38)."""
@@ -405,7 +410,10 @@ DEFINITIONS: list[dict[str, Any]] = [
         "correct",
         "correct + wrong",
         left_out=_NOT_JUDGED,
-        limit="read it with undecided and subject_coverage: what is hard to judge is left out",
+        limit="read it with undecided and subject_coverage: what is hard to judge is left out. "
+        "Somebody else in the box whom nobody marked as overlapped counts as correct when his "
+        f"landmarks span {MIN_EXTENT} of the longer side of the box; how small he may be depends "
+        "on his posture and the performer's, so it may be too high",
     ),
     _defined(
         "wrong_subject_tracking",

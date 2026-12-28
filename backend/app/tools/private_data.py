@@ -8,9 +8,11 @@ This stops the tools of this repository, not a program that is told to open the 
 Standard library only: the scripts of a host without the project's packages import it.
 """
 
+import json
 import os
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
+from typing import Any, cast
 
 PRIVATE = "arty-private"
 # A name that only begins like one counts too: "arty-private - Copy" and "arty-private.zip" hold the
@@ -28,6 +30,10 @@ AGENT_VARIABLES = (
     *("CODEX_THREAD_ID", "CODEX_CI", "GEMINI_CLI", "CURSOR_AGENT"),
 )
 AGENT_PREFIXES = ("CODEX_SANDBOX",)
+
+# The words of a dataset item, from the least to the most strict. The last of each is private.
+REDISTRIBUTION = ("allowed", "numbers_only", "not_allowed")
+SOURCES = ("synthetic_generator", "composed_footage", "licensed_download", "owner_recording")
 
 
 class PrivateDataError(ValueError):
@@ -72,6 +78,74 @@ def keep_private(inputs: Iterable[Path], outputs: Iterable[Path]) -> None:
     if any(_name(part).startswith(PRIVATE) for part in parts):
         for path in outputs:
             require_private(path, "the output")
+
+
+def _word(recording: object, part: str, key: str, known: tuple[str, ...]) -> str | None:
+    """What the recording says there, if that is a word we know."""
+    held = recording
+    for name in (part, key):
+        held = cast(dict[str, object], held).get(name) if isinstance(held, dict) else None
+    return next((word for word in known if word == held), None)
+
+
+def strictest_terms(recordings: Iterable[object]) -> dict[str, Any]:
+    """The strictest licence and source among them, under the keys of a dataset item. A licence
+    that is not known allows nothing. A source that is not known stays null and allows nothing."""
+    listed = list(recordings)
+    sources = [_word(one, "source", "type", SOURCES) for one in listed]
+    named = [word for word in sources if word is not None]
+    if len(named) < len(listed):
+        licence, source = REDISTRIBUTION[-1], None
+    else:
+        says = (_word(one, "license", "redistribution", REDISTRIBUTION) for one in listed)
+        licence = max((word or REDISTRIBUTION[-1] for word in says), key=REDISTRIBUTION.index)
+        source = max(named, key=SOURCES.index)
+    return {"license": {"redistribution": licence}, "source": {"type": source}}
+
+
+def is_private_recording(recording: object) -> bool:
+    """The one rule for all tools: private when the licence does not say that the recording, or
+    numbers about it, may be passed on, or when the source is not known, or when it is the owner's
+    own recording, whatever its licence says."""
+    said = strictest_terms([recording])
+    licence, source = said["license"]["redistribution"], said["source"]["type"]
+    return licence == REDISTRIBUTION[-1] or source == SOURCES[-1]
+
+
+def _recordings(document: object) -> Sequence[object]:
+    """What a dataset, an export of the labelling page or an item on its own speaks about."""
+    if isinstance(document, list):
+        listed = cast(list[object], document)
+        return list(filter(lambda part: isinstance(part, dict), listed))
+    if not isinstance(document, dict):
+        return []
+    said = cast(dict[str, object], document)
+    if "items" in said:
+        items = said["items"]
+        return cast(list[object], items) if isinstance(items, list) else [items]
+    own = [said] if said.keys() & {"fixture_id", "license", "source"} else []
+    return own if said.get("dataset_item") is None else [*own, said["dataset_item"]]
+
+
+def _is_about_a_private_recording(path: Path) -> bool:
+    try:
+        # As text: Python refuses to read a number of very many digits, and other readers do not.
+        document = json.loads(path.read_bytes(), parse_int=str)
+    except OSError, ValueError, RecursionError:
+        return False
+    return any(is_private_recording(one) for one in _recordings(document))
+
+
+def keep_recordings_private(documents: Iterable[Path], out: Path | None, what: str) -> None:
+    """The same for a dataset or an export that says itself that it is about a private recording,
+    wherever it lies: no agent uses it, and what is made of it goes into the owner's folder.
+
+    Call it before anything checks what the documents say, because a refusal there names what is
+    in them. A file that is no JSON is left to that check."""
+    if any(_is_about_a_private_recording(path) for path in documents):
+        refuse_agent(None)
+        if out is not None:
+            require_private(out, what)
 
 
 def agent_session(env: Mapping[str, str] | None = None) -> str | None:

@@ -48,7 +48,7 @@ def item(facts: Json, **changes: Any) -> Json:
         "shot_group": "syn-clip",
         "split": "unassigned",
         "source": {
-            "type": "owner_recording",
+            "type": "synthetic_generator",
             "description": "drawn by a test",
             "url": None,
             "author": "ARTY",
@@ -71,13 +71,29 @@ def item(facts: Json, **changes: Any) -> Json:
     } | changes
 
 
+LICENSED: Json = {
+    "source": {
+        "type": "licensed_download",
+        "description": "made up by a test",
+        "url": "https://example.org/clip",
+        "author": "nobody",
+    },
+    "license": {
+        "name": "made up",
+        "url": "https://example.org/licence",
+        "redistribution": "allowed",
+    },
+}
+
+
 def prepared(folder: Path, facts: Json | None = None) -> Path:
-    """The ``clip`` folder that ``prepare`` would have written."""
+    """The ``clip`` folder that ``prepare`` would have written for a registered, licensed clip: a
+    drawn one would not count as video that people labelled."""
     facts = facts or clip()
     target = folder / facts["fixture_id"] / "clip"
     (target / "frames").mkdir(parents=True)
     (target / "facts.json").write_bytes(encoded(facts))
-    (target / "item.json").write_bytes(encoded(item(facts)))
+    (target / "item.json").write_bytes(encoded(item(facts, **LICENSED)))
     for frame in facts["frames"]:
         picture = target / "frames" / f"{frame['index']:06d}.jpg"
         picture.write_bytes(JPEG + str(frame["index"]).encode())

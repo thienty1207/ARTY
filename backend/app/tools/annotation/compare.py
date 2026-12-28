@@ -12,7 +12,8 @@ are written again as ``disputed``, which the evaluator keeps and never scores. N
 label ``coach_reviewed``; only a coach can. Before anything is compared, ``reader`` holds each
 export against its own labels, and its dataset item has to be one the dataset can hold. Exit code 0
 agreed, 1 disputed or not enough to compare, 2 refused: one code on stderr, the same whoever is A,
-and no file. What is made of a private clip goes into an ``arty-private`` folder (``private_data``).
+and no file. What is made of a private clip goes into an ``arty-private`` folder (``private_data``),
+and ``license`` and ``source`` of the report are the stricter ones of the two exports.
 """
 
 import argparse
@@ -40,7 +41,13 @@ from app.tools.annotation.labels import dataset_file as as_dataset
 from app.tools.annotation.reader import NO_EXPORT, check_export, read_file, stated_frames
 from app.tools.annotation.session import encoded, write_whole
 from app.tools.dataset import Dataset, newer_export
-from app.tools.private_data import PrivateDataError, refuse_agent, require_private
+from app.tools.private_data import (
+    PrivateDataError,
+    keep_private,
+    keep_recordings_private,
+    refuse_agent,
+    strictest_terms,
+)
 
 SAME_VIDEO = (
     "fixture_id",
@@ -269,6 +276,7 @@ def compare(
         "schema_version": 2,
         "fixture_id": one["fixture_id"],
         "video_sha256": one["video_sha256"],
+        **strictest_terms((one, two)),
         "a": {"annotator": one["annotator"], "annotation_version": one["annotation_version"]},
         "b": {"annotator": two["annotator"], "annotation_version": two["annotation_version"]},
         "limits": {
@@ -293,14 +301,6 @@ def disputed_item(export: Json) -> Json | None:
     return item
 
 
-def _may_be_passed_on(export: Json) -> bool:
-    """Private unless its licence says otherwise."""
-    try:
-        return export["license"]["redistribution"] in ("allowed", "numbers_only")
-    except KeyError, TypeError:
-        return False
-
-
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compare two annotation exports of one video")
     parser.add_argument("one", type=Path)
@@ -315,16 +315,19 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True, help="a folder")
     options = parser.parse_args(arguments)
     try:
-        refuse_agent([options.one, options.two, options.out])
+        given = (options.one, options.two)
+        refuse_agent([*given, options.out])
+        keep_private(given, [options.out])
+        keep_recordings_private(given, options.out, "--out")
         # Written this way, NaN is refused too.
         if not (options.max_mark_ms >= 0 and 0 <= options.max_angle_degrees <= 180):
             raise LabelError("invalid_limit")
         overlap = options.min_performer_overlap
         if overlap is not None and not 0 < overlap <= 1:
             raise LabelError("invalid_limit")
-        if any(newer_export(path) is not None for path in (options.one, options.two)):
+        if any(newer_export(path) is not None for path in given):
             raise LabelError("newer_export_exists")
-        exports: tuple[Json, Json] = _each(read_file, (options.one, options.two))
+        exports: tuple[Json, Json] = _each(read_file, given)
         report = compare(*exports, options.max_mark_ms, options.max_angle_degrees, overlap)
         names = [f"{e['fixture_id']}.{e['annotator']}.v{e['annotation_version']}" for e in exports]
         stem = f"{names[0]}.with.{exports[1]['annotator']}.v{exports[1]['annotation_version']}"
@@ -335,9 +338,6 @@ def main(arguments: list[str] | None = None) -> int:
                 if item is not None:
                     targets[options.out / f"{name}.disputed.dataset.json"] = as_dataset(item)
         # All of it can be written, or nothing is: a number that is no number stops here.
-        if not all(map(_may_be_passed_on, exports)):
-            refuse_agent(None)
-            require_private(options.out, "--out")
         contents = {path: encoded(content) for path, content in targets.items()}
         options.out.mkdir(parents=True, exist_ok=True)
         for path, whole in contents.items():

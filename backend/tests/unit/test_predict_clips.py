@@ -20,6 +20,7 @@ from tests.support.annotation import clip, item
 
 SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "predict_clips.py"
 CONTENT = {"own-1": b"first clip", "own-2": b"second clip"}
+OWNER = {"type": "owner_recording", "description": "made up", "url": None, "author": None}
 LABEL = {"status": "human", "annotator": "annotator-a", "secret": "what the person said"}
 
 
@@ -106,7 +107,7 @@ def _run(
         video = folder / f"{name}.mp4"
         video.write_bytes(content)
         facts = clip(video_sha256=hashlib.sha256(content).hexdigest(), fixture_id=name)
-        items.append(item(facts, annotation=LABEL))
+        items.append(item(facts, annotation=LABEL, source=OWNER))
         argv += ["--clip", f"{name}={video}"]
     items.append({"fixture_id": "drawn", "media": "pose_document", "sha256": "cd" * 32})
     manifest = folder / "pilot.json"
@@ -303,6 +304,28 @@ def test_an_agent_gets_no_answer_about_a_person(
         with pytest.raises(SystemExit, match="no agent opened"):
             _run(script, folder, docker)
         assert not docker.calls and not (folder / "predictions").exists()
+
+
+def test_a_dataset_of_the_owner_is_private_before_its_clips_are_looked_for(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """What is refused next would name the clip."""
+    manifest, facts = tmp_path.parent / "m.json", clip(fixture_id="own-1")
+    argv = [str(manifest), "--out", str(tmp_path.parent / "p"), "--i-have-rights"]
+    for licence in ("allowed", "numbers_only", "not_allowed"):
+        own = item(facts, source=OWNER, license={"redistribution": licence})
+        manifest.write_text(json.dumps({"items": [own]}), encoding="utf-8")
+        with pytest.raises(SystemExit, match=r"--out .*arty-private"):
+            script.main(argv)
+        with monkeypatch.context() as agent:
+            agent.setenv("CLAUDECODE", "1")
+            with pytest.raises(SystemExit, match="no agent opened") as refused:
+                script.main(argv)
+        assert "own-1" not in str(refused.value)
+    manifest.write_text(json.dumps({"items": [item(facts)]}), encoding="utf-8")
+    monkeypatch.setenv("CLAUDECODE", "1")
+    with pytest.raises(SystemExit, match="own-1: say where its video is"):
+        script.main(argv)  # a drawn clip, as before
 
 
 def test_answers_about_a_person_stay_in_the_private_folder(

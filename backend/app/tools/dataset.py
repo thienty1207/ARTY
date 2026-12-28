@@ -17,7 +17,8 @@ DIR holds ``predictions.json`` (``arty.prediction_set`` v1, written by ``app.too
 an item by the checksum of the input it was made from, never by a file name. Without NumPy.
 
 A refusal exits with 2 and says why. The report at ``--out`` is removed first, so the file is there
-only when this run wrote it. ``combine`` replaces nothing: its ``--out`` must be a new file.
+only when this run wrote it. ``combine`` replaces nothing: its ``--out`` must be a new file. A run
+that private data stops (``private_data``) is refused before that and touches no file.
 """
 
 import argparse
@@ -54,7 +55,7 @@ from app.tools.annotation.labels import (
     MIN_POINT_ERROR,
     is_clearly_after,
 )
-from app.tools.private_data import refuse_agent, require_private
+from app.tools.private_data import keep_private, keep_recordings_private, refuse_agent
 
 SCHEMA = "arty.evaluation_dataset"
 PREDICTIONS_FILE = "predictions.json"
@@ -475,6 +476,10 @@ class Dataset(Contract):
                 raise ValueError(f"version_mismatch: {item.fixture_id} has {name}, of version 3")
         if _repeats(item.fixture_id for item in self.items):
             raise ValueError("fixture ids must be unique")
+        spelled: dict[str, str] = {}
+        for group in (g for item in self.items for g in (item.shot_group, *item.made_from)):
+            if (first := spelled.setdefault(group.strip().casefold(), group)) != group:
+                raise ValueError(f"shot_group_name: {first!r} and {group!r} are one name")
         sources = independent_sources(self.items)
         splits: dict[str, set[str]] = {}
         files: dict[str, str] = {}
@@ -1049,15 +1054,6 @@ def newer_export(path: Path) -> int | None:
     return latest if latest > int(version) else None
 
 
-def _check_private(dataset: Dataset, out: Path | None) -> None:
-    """What is made of a clip that may not be passed on stays in the owner's private folder, and
-    no agent sees it, wherever the dataset lay."""
-    if any(i.license.redistribution == "not_allowed" for i in dataset.items):
-        refuse_agent(None)
-        if out:
-            require_private(out, "report_path: --out")
-
-
 def combine(parts: Iterable[Dataset]) -> Dataset:
     """One dataset of several, such as the one-item files the labelling page exports. The rules of
     a dataset hold for the whole: two labels of one clip are refused, agree on one first. The parts
@@ -1102,7 +1098,6 @@ def _write_combined(parts: Sequence[Path], out: Path | None) -> int:
         if (latest := newer_export(path)) is not None:
             raise ValueError(f"newer_export_exists: {path.name} was replaced by v{latest}")
     dataset = combine(load(path) for path in parts)
-    _check_private(dataset, out)
     try:
         with out.open("x", encoding="utf-8", newline="\n") as file:
             file.write(dataset.model_dump_json(indent=2) + "\n")
@@ -1122,18 +1117,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
-        named = [*args.manifest, args.predictions, args.out]
-        refuse_agent(path for path in named if path)
+        inputs = [*args.manifest, *([args.predictions] if args.predictions else [])]
+        made = [args.out] if args.out else []
+        refuse_agent([*inputs, *made])
+        keep_private(inputs, made)
+        keep_recordings_private(args.manifest, args.out, "report_path: --out")
         if args.command == "combine":
             return _write_combined(args.manifest, args.out)
         if len(args.manifest) != 1:
             raise ValueError(f"{args.command} takes one manifest")
-        inputs = [*args.manifest, *([args.predictions] if args.predictions else [])]
         clear_report(args.out, inputs, REPORT_KEYS[args.command])
         if args.command == "evaluate" and args.predictions is None:
             raise ValueError("evaluate needs --predictions")
         dataset = load(args.manifest[0])
-        _check_private(dataset, args.out)
         report = (
             inventory(dataset)
             if args.command == "check"

@@ -612,6 +612,24 @@ def test_one_recorded_action_stays_on_one_side_of_the_split() -> None:
     _refused("unique", tuning, tuning)
 
 
+@pytest.mark.parametrize("other", ["Scene-X", "scene-x ", "\tSCENE-X"])
+def test_one_shot_group_has_one_spelling(other: str) -> None:
+    """Two spellings would count as two recorded actions and hide a leak between the splits."""
+    tuning = _video("clip-a", A, shot_group="scene-x", split="tuning")
+    holdout = _video("clip-b", B, shot_group=other, split="holdout")
+    composed = {"source": COMPOSED, "shot_group": "composed"}
+    for items in (
+        (tuning, holdout),
+        (holdout, tuning),
+        (tuning, holdout | {"split": "tuning"}),
+        (tuning, holdout | composed | {"made_from": [other]}),
+        (holdout | composed | {"made_from": ["scene-x", other]},),
+    ):
+        _refused("shot_group_name", *items)
+    _dataset(tuning, holdout | {"shot_group": "scene-y"})
+    _dataset(tuning, holdout | {"shot_group": "scene x"})
+
+
 def test_an_independent_source_is_what_shares_no_recorded_action() -> None:
     def made(name: str, group: str, *of: str) -> dict[str, Any]:
         sha = hashlib.sha256(name.encode()).hexdigest()
@@ -1742,6 +1760,84 @@ def test_an_agent_gets_no_report_of_a_private_clip_wherever_it_lies(
     more = {"combine": ["--out", "none.json"], "evaluate": ["--predictions", "none"]}
     argv = [command, str(path), *more.get(command, [])]
     assert "no agent opened" in _refusal_of(capsys, argv)
+
+
+OWNER = _video()["source"] | {"type": "owner_recording"}
+
+
+def _licence(redistribution: str | None) -> dict[str, Any]:
+    return {"license": {"name": "x", "url": None, "redistribution": redistribution}}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        _licence("allowed"),
+        _licence("numbers_only"),
+        _licence("not_allowed"),
+        _licence(None),
+        {"license": None},
+        # Refused by the dataset too, in words that name the item, its label or its split.
+        {"duration_ms": 90},
+        {"width": 0},
+        {"split": "somewhere"},
+        {"annotation": {"annotator": "somebody"}},
+    ],
+    ids=str,
+)
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["check", "{own}"],
+        ["combine", "{own}", "{open}"],
+        ["combine", "{open}", "{own}"],
+        ["evaluate", "{own}", "--predictions", "none"],
+    ],
+    ids=" ".join,
+)
+def test_an_agent_learns_nothing_from_a_recording_of_the_owner(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    argv: list[str],
+    change: dict[str, Any],
+) -> None:
+    monkeypatch.setenv("CLAUDECODE", "1")
+    monkeypatch.chdir(tmp_path)
+    head = {"schema_name": "arty.evaluation_dataset", "schema_version": 3}
+    item = json.loads(_dataset(_video("someone")).model_dump_json())["items"][0]
+    own, public = tmp_path / "someone.v1.dataset.json", tmp_path / "public.json"
+    own.write_text(json.dumps(head | {"items": [item | {"source": OWNER} | change]}), "utf-8")
+    (tmp_path / "someone.v2.dataset.json").write_text("{}", encoding="utf-8")
+    public.write_text(_dataset(_video("clip-b", B)).model_dump_json(), encoding="utf-8")
+    before = sorted(tmp_path.iterdir())
+    given = [part.format(own=own, open=public) for part in argv]
+    said = _refusal_of(capsys, [*given, "--out", "made.json"])
+    assert "no agent opened" in said
+    for word in ("someone", "somebody", "somewhere", "label", tmp_path.name):
+        assert word not in said
+    assert sorted(tmp_path.iterdir()) == before
+
+
+def test_a_run_that_may_not_see_the_data_leaves_the_owner_s_report_alone(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest, folder, out = _ready(tmp_path)
+    before = out.read_bytes()
+    manifest.write_text(_dataset(_video(source=OWNER)).model_dump_json(), encoding="utf-8")
+    argv = ["evaluate", str(manifest), "--predictions", str(folder), "--out"]
+    monkeypatch.setenv("CLAUDECODE", "1")
+    assert "no agent opened" in _refusal_of(capsys, [*argv, str(out)])
+    assert out.read_bytes() == before
+    for name in list(os.environ):
+        if agent_session({name: "1"}):
+            monkeypatch.delenv(name)
+    assert "arty-private" in _refusal_of(capsys, [*argv, str(out)])
+    assert out.read_bytes() == before
+    private = tmp_path / "arty-private" / "report.json"
+    private.parent.mkdir()
+    assert main([*argv, str(private)]) == 0
+    assert private.is_file()
 
 
 def test_two_people_s_labels_of_one_clip_are_not_combined(

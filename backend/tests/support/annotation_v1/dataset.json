@@ -9,14 +9,14 @@
    "shot_group": "syn-clip",
    "split": "unassigned",
    "source": {
-    "type": "owner_recording",
+    "type": "licensed_download",
     "description": "drawn by a test",
     "url": null,
     "author": "ARTY"
    },
    "license": {
     "name": "ARTY project",
-    "url": null,
+    "url": "https://example.org/licence",
     "redistribution": "allowed"
    },
    "width": 200,

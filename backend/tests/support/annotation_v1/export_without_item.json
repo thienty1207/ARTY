@@ -14,14 +14,14 @@
  "rotation_degrees": 0,
  "duration_ms": 960,
  "source": {
-  "type": "owner_recording",
+  "type": "licensed_download",
   "description": "drawn by a test",
   "url": null,
   "author": "ARTY"
  },
  "license": {
   "name": "ARTY project",
-  "url": null,
+  "url": "https://example.org/licence",
   "redistribution": "allowed"
  },
  "limits": "Labelled by one annotator; not compared with a second one, not reviewed by a coach. Drawn. The annotator could not tell the action.",
