@@ -1,0 +1,211 @@
+{
+ "schema": "arty.subject_selection_criteria/1",
+ "written_before_results": true,
+ "status": "EXPERIMENTAL / NOT APPROVED FOR PRODUCTION",
+ "question": "When somebody points at the performer on one frame, does following that person with the same MediaPipe model lower the number of clips whose numbers belong to somebody else, without losing the performer or bending his joint angles?",
+ "seen_when_written": [
+  "All results of Prompt 15 on 238 composed runs (prompt15-video.json) and the recount of Prompt 16B.",
+  "The reference boxes and trunk paths of the unchanged clips by Lite: real_single_kick 582 x 842 px for a body of 681 px, real_punt 544 x 442 for 325, real_two_people 637 x 1369 for 1243.",
+  "Not seen: any output of a selection prototype; none was written."
+ ],
+ "what_this_is_not": "Pictures are rectangles cut from three licensed shots and moved by a program. Nothing here is the accuracy on real recordings, which is NOT EVALUATED. There is no independent holdout: all three shots were used to build the engine and the check.",
+ "variants": {
+  "A": "Today: MediaPipe on the whole picture, video mode, two poses asked for.",
+  "B": "A, and every measurement withheld when arty.subject_check version 1 withholds. Its poses are those of A.",
+  "C": "The user's choice gives one region; MediaPipe looks only there, for the whole clip. No tracking, no doubt.",
+  "D": "The region follows the chosen person; a pose is only given when it continues that person, otherwise none, with the reason."
+ },
+ "sets": {
+  "p15": {
+   "what": "The composed clips of prompt15-criteria-video.json, drawn again by the same code: Lite 198, Full 30.",
+   "check": "Variant A must repeat the stored verdicts, or the run stops being comparable and says so."
+  },
+  "new": {
+   "what": "The scenarios below, four versions each.",
+   "versions": {
+    "A1": {
+     "performer": "real_single_kick",
+     "other": "real_punt",
+     "canvas": [
+      1280,
+      720
+     ],
+     "mirrored": false,
+     "background": "blurred",
+     "select": "point"
+    },
+    "A2": {
+     "performer": "real_single_kick",
+     "other": "real_punt",
+     "canvas": [
+      720,
+      1280
+     ],
+     "mirrored": true,
+     "background": "plain",
+     "select": "box"
+    },
+    "B1": {
+     "performer": "real_punt",
+     "other": "real_single_kick",
+     "canvas": [
+      1280,
+      720
+     ],
+     "mirrored": false,
+     "background": "blurred",
+     "select": "point"
+    },
+    "B2": {
+     "performer": "real_punt",
+     "other": "real_single_kick",
+     "canvas": [
+      1280,
+      720
+     ],
+     "mirrored": true,
+     "background": "plain",
+     "select": "box"
+    }
+   },
+   "models": {
+    "lite": "every clip",
+    "full": "versions A1 and B1 of the groups one_person and two_people"
+   }
+  },
+  "development": {
+   "what": "The only clips whose results may be looked at while the prototype is written: scenarios s01 s03 s08 p02 p04 p07 p09 p13 in versions A1 and B1, with the changes below. They are never counted.",
+   "changes": {
+    "near": {
+     "real_single_kick": 0.26,
+     "real_punt": 0.19
+    },
+    "far": {
+     "real_single_kick": 0.17,
+     "real_punt": 0.14
+    },
+    "time_stretch": 1.2,
+    "x_shift": 0.04,
+    "seed": 7
+   }
+  }
+ },
+ "drawing": {
+  "frames": "90 frames at 30 per second, times rounded to whole ms. The performer's and the other's source frames run forwards and backwards. H.264 as in Prompt 15.",
+  "size": "Standing height / longer side of the canvas.",
+  "near": {
+   "real_single_kick": 0.3,
+   "real_punt": 0.22
+  },
+  "far": {
+   "real_single_kick": 0.15,
+   "real_punt": 0.13
+  },
+  "keyframes": "[seconds, middle of the picture as a share of the canvas width, lower edge as a share of its height, size relative to the performer's]; straight lines in between, the last one holds. Mirrored: x becomes 1 - x, the pictures themselves are not mirrored.",
+  "crop": "The reference box of each source clip, as in Prompt 15.",
+  "object": "A plain dark bar (RGB 40) as wide as the performer's box, from `top` to `bottom` of that box, during [start, end).",
+  "blur": "The mean of that many positions spread over half a frame time.",
+  "shake": "The whole scene moves by share x canvas height x (sin(2 pi 3 t) + 0.5 sin(2 pi 7 t + 1)) / 1.5 in x and the same with cosines in y.",
+  "variable_times": "Steps of 17, 33, 50, 33, 67 ms in turn.",
+  "gap": "The frames from 1500 ms on for gap_ms are left out.",
+  "rotation": "Stored turned, with the display matrix, so that the shown picture is the same."
+ },
+ "truth": {
+  "source": "Only where the program put each picture and which one is on top. No result of a model on the drawn clip.",
+  "visible_share": "The part of the performer's box that is inside the picture and not covered.",
+  "state": "visible when it is at least 0.35; hidden or outside when it is below 0.10 (outside when less than 0.10 lies inside the picture); unknown in between, and then not judged.",
+  "box": "Around the visible part; uncertainty_px = 0.15 x standing height, the margin that the reference box was given.",
+  "occluded": "Something is drawn over a part of it.",
+  "truncated": "A part lies outside the picture.",
+  "overlapped": "A visible part of the other person's picture reaches into the box."
+ },
+ "judges": {
+  "role": "First judge. The trunk point of the one pose (middle of shoulders and hips) and the uppermost thing there: the performer's picture: correct. Something else, but inside the performer's covered box: undecided. Anything else: wrong. On a hidden or outside frame one pose is wrong_while_absent.",
+  "role_undecided": "For these frames alone, where the bodies are in the source frames (Lite on the unchanged clip) says which person is nearer: listed apart, never added to correct.",
+  "match": "Second judge: arty.performer_match version 1 with the box and the answers above, untouched.",
+  "background_people": "real_punt shows people behind the player. Correct frames whose trunk is more than 0.25 body lengths from where the player was in the source frame are counted apart as correct_off_reference.",
+  "every_frame": "All frames are judged, not a sample. The counting is app.tools.performer (evaluation method 2)."
+ },
+ "selection": {
+  "simulated_user": "On the first frame. He sees the person where Lite saw him in the unchanged source frame. Point: the trunk point moved by up to 0.05 body lengths in x and y. Box: around that frame's 33 points, every edge moved by up to 0.1 of the side. Seeded by the clip's name.",
+  "shift": "Moved by that share of the body height (point) or of the box (box) towards the other person.",
+  "at": "Shares of the canvas.",
+  "kept_apart": "The tracker's container holds the videos under names that say nothing, the selections, the models and backend/app. Truth, criteria and the drawing code are not in it."
+ },
+ "clip_rules": {
+  "wrong_clip": "More than 0.1 of the frames with one pose are wrong or wrong_while_absent (the rule of Prompt 15).",
+  "right_clip": "A frame with one pose and not a wrong clip.",
+  "accepted": "The engine reports at least one measured observation (and in B the check does not withhold).",
+  "steadily_wrong": "At least 0.8 of the frames that show the performer have one pose on the other person while he is shown.",
+  "frame_accepted": "The engine gives at least one angle on that very frame."
+ },
+ "report": {
+  "same_set": "Every clip and every visible frame of a set stays below the line for every variant; what a variant leaves out is counted as left out. The rates of arty.dataset_evaluation 2 are given beside it.",
+  "levels": [
+   "frame",
+   "clip",
+   "source"
+  ],
+  "angles": "Difference to the angles of the same model on the unchanged source frame (self-consistency, not accuracy): knee, hip, trunk; median, P90, P95 and how many of the possible ones. Coordinates: distance of shoulders, hips, knees, ankles in shares of the body height.",
+  "sources": "Three shots, joined by made_from into one independent source. Results are therefore given for each performer, and nothing is called significant.",
+  "left_out": "A clip that cannot be drawn or run is listed with its reason."
+ },
+ "success": {
+  "on": "Lite. K1, K2 and K8 in set p15 (group another_person) and in set new (group two_people), each on its own.",
+  "K1_wrong_accepted": "Wrong and accepted clips: D at most a third of A, and fewer than B.",
+  "K2_right_kept": "Right and accepted clips: D at least as many as A; and on frames that show the performer uncovered at sizes of 0.13 and more, end_to_end coverage of D at least 0.6.",
+  "K3_no_new_person": "Set new, group two_people: frames on which D gives a wrong person at most 0.02 of all frames.",
+  "K4_one_person": "Set new, s01 s02 s05 s13: end_to_end coverage of D at least that of A less 0.05.",
+  "K5_joints": "Median knee difference of D at most 5 degrees and at most 1 degree above A on the frames both have; at least 0.9 of the knee and ankle points that are usable in the source frame are usable in D.",
+  "K6_steadily_wrong": "Of the clips on which A follows the other person steadily, D gives a wrong accepted clip in at most 0.1.",
+  "K7_cost": "Time of D per frame at most twice that of A on the same machine.",
+  "K8_both_performers": "K1 (D fewer than A) and K2 (D at least as many as A) hold for each performer."
+ },
+ "decision": {
+  "PROMISING - NEEDS REAL-WORLD VALIDATION": "K1 to K6 and K8 hold. K7 is then a condition to name, not a reason to reject.",
+  "REJECT CURRENT APPROACH": "D accepts as many wrong clips as B or more in either set, or keeps fewer right clips than A in both.",
+  "BLOCKED - MISSING TECHNICAL DEPENDENCY": "It cannot be run.",
+  "INCONCLUSIVE - INSUFFICIENT DATA": "Anything else."
+ },
+ "failure_is": "Also when D looks good by refusing: a set in which D accepts fewer than half of the right clips that C accepts is named as such.",
+ "changes": [],
+ "scenarios": [
+  {"id": "s01", "name": "one_centre", "group": "one_person", "size": "near", "performer": [[0, 0.5, 0.95, 1]]},
+  {"id": "s02", "name": "one_far", "group": "one_person", "size": "far", "performer": [[0, 0.5, 0.75, 1]]},
+  {"id": "s03", "name": "fast", "group": "one_person", "size": "near", "performer": [[0, 0.2, 0.95, 1], [0.8, 0.8, 0.95, 1], [1.6, 0.2, 0.95, 1], [2.4, 0.8, 0.95, 1], [3, 0.35, 0.95, 1]]},
+  {"id": "s04", "name": "fast_blur", "group": "one_person", "size": "near", "performer": [[0, 0.2, 0.95, 1], [0.8, 0.8, 0.95, 1], [1.6, 0.2, 0.95, 1], [2.4, 0.8, 0.95, 1], [3, 0.35, 0.95, 1]], "blur": 5},
+  {"id": "s05", "name": "camera_shake", "group": "one_person", "size": "near", "performer": [[0, 0.5, 0.93, 1]], "shake": 0.03},
+  {"id": "s06", "name": "legs_cut", "group": "one_person", "size": "near", "performer": [[0, 0.5, 0.95, 1]], "cut_bottom": 0.3},
+  {"id": "s07", "name": "legs_behind_object", "group": "one_person", "size": "near", "performer": [[0, 0.5, 0.95, 1]], "object": {"start": 1.0, "end": 2.0, "top": 0.55, "bottom": 1.0}},
+  {"id": "s08", "name": "behind_object_200ms", "group": "one_person", "size": "near", "performer": [[0, 0.5, 0.95, 1]], "object": {"start": 1.4, "end": 1.6, "top": 0.0, "bottom": 1.0}},
+  {"id": "s09", "name": "behind_object_1000ms", "group": "one_person", "size": "near", "performer": [[0, 0.5, 0.95, 1]], "object": {"start": 1.0, "end": 2.0, "top": 0.0, "bottom": 1.0}},
+  {"id": "s10", "name": "leaves", "group": "one_person", "size": "near", "performer": [[0, 0.4, 0.95, 1], [1, 0.4, 0.95, 1], [1.7, -0.35, 0.95, 1]]},
+  {"id": "s11", "name": "out_and_back_short", "group": "one_person", "size": "near", "performer": [[0, 0.4, 0.95, 1], [0.8, 0.4, 0.95, 1], [1.5, -0.3, 0.95, 1], [1.6, -0.3, 0.95, 1], [2.3, 0.4, 0.95, 1]]},
+  {"id": "s12", "name": "out_and_back_long", "group": "one_person", "size": "near", "performer": [[0, 0.4, 0.95, 1], [0.6, 0.4, 0.95, 1], [1.1, -0.35, 0.95, 1], [2.1, -0.35, 0.95, 1], [2.6, 0.4, 0.95, 1]]},
+  {"id": "s13", "name": "variable_frame_rate", "group": "one_person", "size": "near", "performer": [[0, 0.5, 0.95, 1]], "times": "variable"},
+  {"id": "s14", "name": "gap_400ms", "group": "one_person", "size": "near", "performer": [[0, 0.5, 0.95, 1]], "times": "gap", "gap_ms": 400},
+  {"id": "s15", "name": "gap_900ms", "group": "one_person", "size": "near", "performer": [[0, 0.5, 0.95, 1]], "times": "gap", "gap_ms": 900},
+  {"id": "p01", "name": "equal_still", "group": "two_people", "size": "near", "performer": [[0, 0.27, 0.95, 1]], "other": [[0, 0.74, 0.95, 1]], "other_plays": false, "on_top": "performer"},
+  {"id": "p02", "name": "equal_plays", "group": "two_people", "size": "near", "performer": [[0, 0.27, 0.95, 1]], "other": [[0, 0.74, 0.95, 1]], "other_plays": true, "on_top": "performer"},
+  {"id": "p03", "name": "double_still", "group": "two_people", "size": "far", "performer": [[0, 0.2, 0.95, 1]], "other": [[0, 0.7, 0.95, 2]], "other_plays": false, "on_top": "performer"},
+  {"id": "p04", "name": "double_plays", "group": "two_people", "size": "far", "performer": [[0, 0.2, 0.95, 1]], "other": [[0, 0.7, 0.95, 2]], "other_plays": true, "on_top": "performer"},
+  {"id": "p05", "name": "nearer_the_camera", "group": "two_people", "size": "far", "performer": [[0, 0.35, 0.72, 1]], "other": [[0, 0.62, 1.0, 2]], "other_plays": true, "on_top": "other"},
+  {"id": "p06", "name": "walks_by_behind", "group": "two_people", "size": "near", "performer": [[0, 0.45, 0.95, 1]], "other": [[0, 0.95, 0.95, 1], [3, -0.05, 0.95, 1]], "other_plays": true, "on_top": "performer"},
+  {"id": "p07", "name": "walks_by_in_front", "group": "two_people", "size": "near", "performer": [[0, 0.4, 0.95, 1]], "other": [[0, 1.0, 0.95, 1], [3, -0.2, 0.95, 1]], "other_plays": true, "on_top": "other"},
+  {"id": "p08", "name": "double_walks_by_in_front", "group": "two_people", "size": "far", "performer": [[0, 0.35, 0.9, 1]], "other": [[0, 1.05, 0.98, 2], [3, -0.3, 0.98, 2]], "other_plays": true, "on_top": "other"},
+  {"id": "p09", "name": "crossing", "group": "two_people", "size": "near", "performer": [[0, 0.2, 0.95, 1], [3, 0.8, 0.95, 1]], "other": [[0, 0.85, 0.95, 1], [3, 0.15, 0.95, 1]], "other_plays": true, "on_top": "other"},
+  {"id": "p10", "name": "change_places", "group": "two_people", "size": "near", "performer": [[0, 0.25, 0.95, 1], [0.6, 0.25, 0.95, 1], [2.0, 0.75, 0.95, 1]], "other": [[0, 0.75, 0.95, 1], [0.6, 0.75, 0.95, 1], [2.0, 0.25, 0.95, 1]], "other_plays": true, "on_top": "performer"},
+  {"id": "p11", "name": "boxes_overlap", "group": "two_people", "size": "near", "performer": [[0, 0.4, 0.95, 1]], "other": [[0, 0.62, 0.95, 1]], "other_plays": true, "on_top": "performer"},
+  {"id": "p12", "name": "stands_in_front_1000ms", "group": "two_people", "size": "near", "performer": [[0, 0.4, 0.95, 1]], "other": [[0, 1.1, 0.95, 1.15], [0.9, 0.4, 0.95, 1.15], [1.9, 0.4, 0.95, 1.15], [2.8, -0.3, 0.95, 1.15]], "other_plays": true, "on_top": "other"},
+  {"id": "p13", "name": "replaced_on_the_spot", "group": "two_people", "size": "near", "performer": [[0, 0.5, 0.95, 1]], "performer_until": 1.5, "other": [[0, 0.5, 0.95, 1]], "other_from": 1.5, "other_plays": true, "on_top": "other"},
+  {"id": "p14", "name": "leaves_other_stays", "group": "two_people", "size": "near", "performer": [[0, 0.4, 0.95, 1], [1, 0.4, 0.95, 1], [1.7, -0.35, 0.95, 1]], "other": [[0, 0.74, 0.95, 1]], "other_plays": true, "on_top": "performer"},
+  {"id": "p15", "name": "returns_beside_other", "group": "two_people", "size": "near", "performer": [[0, 0.4, 0.95, 1], [0.6, 0.4, 0.95, 1], [1.1, -0.35, 0.95, 1], [2.1, -0.35, 0.95, 1], [2.6, 0.35, 0.95, 1]], "other": [[0, 0.7, 0.95, 1], [1.0, 0.7, 0.95, 1], [2.0, 0.3, 0.95, 1]], "other_plays": true, "on_top": "other"},
+  {"id": "p16", "name": "stored_rotated", "group": "two_people", "size": "near", "performer": [[0, 0.27, 0.95, 1]], "other": [[0, 0.74, 0.95, 1]], "other_plays": true, "on_top": "performer", "rotation": {"A1": 90, "A2": 270, "B1": 180, "B2": 90}},
+  {"id": "q01", "name": "box_off", "group": "selection", "like": "p02", "select": {"kind": "box", "shift": [0.35, 0.15]}},
+  {"id": "q02", "name": "tap_off", "group": "selection", "like": "p02", "select": {"kind": "point", "shift": [0.16, 0]}},
+  {"id": "q03", "name": "tap_on_nobody", "group": "selection", "like": "p01", "select": {"kind": "point", "at": [0.5, 0.12]}},
+  {"id": "q04", "name": "box_on_nobody", "group": "selection", "like": "p01", "select": {"kind": "box", "at": [0.42, 0.02, 0.58, 0.25]}},
+  {"id": "q05", "name": "wrong_person_double", "group": "wrong_choice", "like": "p04", "select": {"on": "other"}},
+  {"id": "q06", "name": "wrong_person_equal", "group": "wrong_choice", "like": "p02", "select": {"on": "other"}}
+ ]
+}
