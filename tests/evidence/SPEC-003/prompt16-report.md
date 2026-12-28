@@ -6,9 +6,9 @@ Prompt 16 chia ba phiên theo mục 12 của yêu cầu. Yêu cầu còn phải 
 |---|---|---|
 | **16A** | Bảo vệ dữ liệu người thật, quyền của agent | xong 28/12/2026 ([chi tiết](#phiên-16a)); **chưa đủ điều kiện nhận clip người thật**, chờ Owner |
 | **16B** | Nhãn người thực hiện, bộ đánh giá (P14-22, ADR-031 a) | xong 28/12/2026 ([chi tiết](#phiên-16b)); trên người thật `NOT EVALUATED`, chờ Owner xem |
-| **16C** | Prototype chọn người, benchmark, chuẩn bị pilot, kiểm thử cuối | chưa bắt đầu |
+| **16C** | Phép chấm, prototype chọn người, benchmark, chuẩn bị pilot, kiểm thử cuối | xong 29/12/2026 ([chi tiết](#phiên-16c)); **PROMISING — NEEDS REAL-WORLD VALIDATION**, chỉ khi hai người mặc áo khác nhau; trên người thật `NOT EVALUATED`, chờ Owner và Codex kiểm |
 
-SPEC-003 giữ `IN_PROGRESS`. 16A và 16B không đổi engine, ngưỡng, model, pipeline mặc định hay giao diện app; 16B đổi hợp đồng của **bộ dữ liệu đánh giá**, không đổi hợp đồng của app.
+SPEC-003 giữ `IN_PROGRESS`. Cả ba phiên không đổi engine, ngưỡng, model, pipeline mặc định hay giao diện app; 16B đổi hợp đồng của **bộ dữ liệu đánh giá**, không đổi hợp đồng của app.
 
 # Phiên 16A
 
@@ -302,3 +302,237 @@ CI của `94a4a4b` (mười một commit trên): **xanh**, run [`52244670157`](h
 - Phép so mới là thử nghiệm và có điểm yếu ở người khác nằm trong khung. Với clip ghép, đặt `overlapped` theo vị trí thật.
 - Không có tập giữ riêng: mọi kết quả của 16C trên ba cảnh này là kết quả lúc phát triển.
 - Công cụ hoặc lệnh mới mở video, nhãn hay kết quả: gọi `refuse_agent`, `keep_private`, `keep_recordings_private` trước khi đọc, thêm vào `test_private_data.py`.
+
+# Phiên 16C
+
+| Mục | Nội dung |
+|---|---|
+| Ngày | 28–29/12/2026 (UTC+7) |
+| Nền | `8a64c00`, cây sạch, trùng `origin/main`; stash của Owner còn nguyên |
+| Môi trường | Windows 11 Pro, AMD Ryzen 5 5500U (6 nhân, 12 luồng), RAM 15,3 GB, Docker 29.10.2, image `arty-p3-dev:local` |
+| Kiểm hook | `guard/check` từ chối đúng; phiên chính `claude-opus-5-6` · `xhigh` |
+| Graphify | index ở `8a64c00`, trùng HEAD lúc bắt đầu |
+| Dữ liệu | chỉ clip repo tự vẽ và ba cảnh có giấy phép đã đăng ký; không mở dữ liệu người thật |
+
+## Kết quả
+
+**Kết luận: PROMISING — NEEDS REAL-WORLD VALIDATION**, cho phiên bản 2 của prototype, với một điều kiện phải nói ngay: **chỉ khi hai người mặc áo khác nhau**.
+
+- Cho người dùng chỉ ra người thực hiện thì engine theo đúng người đó. Clip nhầm người mà vẫn đưa số: 49 → 0 trên 152 clip của Prompt 15, 23 → 0 trên 64 clip mới. Clip đúng người được đưa số: 4 → 129 và 10 → 43.
+- **Con số 0 dựa vào màu áo.** Bỏ phép so áo thì nhầm người trở lại 26/152 và 19/64. Đồng đội mặc cùng màu chưa được thử.
+- Phiên bản 1 ra **INCONCLUSIVE** theo tiêu chí viết trước. Phiên bản 2 sửa đúng một luật sau khi thấy kết quả đó, rồi chạy một lần trên bộ clip vẽ mới.
+- Mọi clip đều ghép từ **ba cảnh** có giấy phép. Không có tập giữ riêng độc lập; trên người thật vẫn `NOT EVALUATED`. P14-22 chưa sửa trong sản phẩm.
+- Rust: **KEEP CURRENT STACK**.
+
+Không đổi engine, model, ngưỡng, hợp đồng của app, giao diện hay pipeline mặc định. SPEC-003 giữ `IN_PROGRESS`.
+
+### Mười câu hỏi của mục 19
+
+Số của Lite, A là cách hiện nay, D là prototype phiên bản 2.
+
+| Câu hỏi | Trả lời |
+|---|---|
+| Giảm bao nhiêu clip nhầm người mà vẫn được nhận? | 49 → 0 (152 clip), 23 → 0 (64 clip); Full 7 → 0 (20), 11 → 0 (32) |
+| Giữ được bao nhiêu clip đúng người? | 129/152 và 43/64; A 4/152 và 10/64. Clip một người: D 46/60, A 43/60 |
+| Từ chối oan bao nhiêu? | 18/61 clip đúng người ở bộ mới, 19/148 ở `p15`, 14/60 clip một người. A: 10/20, 2/6, 13/56 |
+| Mất dấu bao nhiêu? | 692/4.680 khung (15 %) hai người, 991/5.626 (18 %) `p15`, 409/4.624 (9 %) một người |
+| Phát hiện được bám ổn định nhầm người không? | 37 clip mà A bám nhầm suốt: D nhận 0. Nhưng nếu chính người dùng chọn nhầm người thì D nhận **8/8** |
+| Có làm hại góc và điểm khớp không? | Không, trên cùng các khung: lệch góc gối trung vị 3,3° (A) và 2,6° (D) so với video gốc |
+| Quay xa thì sao? | Khung bám đúng 850 → 2.081/2.408, clip được nhận 6 → 41/46; P95 góc gối vẫn lệch 19° |
+| Còn hỏng ở đâu? | Bị che hoặc ra ngoài quá 500 ms, người đi ngang sát trước mặt, áo trơn trắng/xám/đen (P16-23), chỉ thấy phần thân (P16-24), hai người cùng áo |
+| Tốn thêm bao nhiêu? | Khoảng 2 ms mỗi khung (7–8 %) trên laptop, RAM như A, không file tạm |
+| Có đáng tích hợp sau này không? | Đáng thử tiếp, **chưa đáng tích hợp**. Cần trước: clip hai người cùng áo, sửa P16-23 và P16-24, video người thật có nhãn, đo trên điện thoại |
+
+## Phép chấm: W30, W31, W32
+
+Cả ba được QA tái hiện trên bản cũ trước khi sửa. [Hợp đồng](subject/prompt16c-evaluation.md) viết trước khi có mã; báo cáo có thêm `evaluation_method` phiên bản 2, báo cáo cũ không bị sửa.
+
+| | Trước | Sau |
+|---|---|---|
+| **W30** một khung hình trả lời nhiều nhãn | hai nhãn cách nhau 1 ms cùng lấy một khung: 3 kết quả và 2 lần "đổi người" từ một khung | mỗi khung trả lời nhiều nhất một nhãn trong một câu hỏi; không phân định được thì `ambiguous_frame`, đếm riêng |
+| **W31** độ bao phủ | 1/1 = 100 % dù 7/8 nhãn không có khung | khối `coverage` bảy chỉ số; ví dụ trên thành 1/8 đầu cuối, 1/1 "có điều kiện" |
+| **W32** số nguồn | lời nhắc "dưới 20 nguồn" biến mất khi bộ có 20 nguồn góc nhưng 1 nguồn người thực hiện | mỗi tỷ lệ mang số nguồn của chính nó; bốn nhóm chỉ số có khối `samples` riêng |
+
+**Tương thích.** Đọc bộ phiên bản 2 và 3 như cũ. Bộ có sẵn trong repo chấm lại: 441/441 số bằng nhau; chỉ khác số phiên bản, câu nhắc và thứ tự mục bị loại. Ba điểm nhỏ của 16B cũng đã sửa: file phiên bản 2 có `made_from: []` hay `performer: null` bị từ chối, tên nhóm toàn ký tự không nhìn thấy bị từ chối, clip ghép phải khai nguồn.
+
+**Kiểm chứng độc lập (QA, bộ đếm thứ hai viết từ hợp đồng):** 6.000 bộ dữ liệu ngẫu nhiên có và không có lát cắt, 0 số khác; 22/22 lỗi cố ý bị bắt.
+
+## Prototype chọn người
+
+[Thiết kế](subject/prompt16c-selection.md) và [tiêu chí](subject/prompt16c-criteria.json) viết trước khi có mã. Người dùng chạm vào một điểm hoặc kéo một khung ở khung hình đầu; prototype bọc quanh đúng model MediaPipe đang dùng.
+
+| Biến thể | Cách làm |
+|---|---|
+| A | model nhìn cả hình, như app hiện nay |
+| B | A, rồi `subject_check` v1 chặn clip đáng ngờ |
+| C | model chỉ nhìn một vùng cố định quanh người được chọn |
+| D | vùng đi theo người; mỗi khung phải qua giới hạn di chuyển, giới hạn cỡ người và phép so màu thân áo; không chắc thì không có tư thế; mất quá 500 ms thì dừng hẳn |
+
+| Lite | A | B | C | D |
+|---|---:|---:|---:|---:|
+| Nhầm người mà vẫn đưa số, `p15` (152) | 49 | 34 | 15 | **0** |
+| Nhầm người mà vẫn đưa số, `confirm` hai người (64) | 23 | 16 | 16 | **0** |
+| Đúng người và được đưa số, `p15` | 4 | 2 | 113 | **129** |
+| Đúng người và được đưa số, `confirm` hai người | 10 | 9 | 24 | **43** |
+| Khung bám đúng, `confirm` hai người | 1.626/4.680 | như A | 3.478 | **3.985** |
+| Đổi người, `confirm` hai người | 29 | 29 | 32 | **0** |
+
+Bảng đủ mọi chỉ số, Full, clip một người, quay xa và từng loại cảnh: [kết quả phiên bản 2](subject/prompt16c-selection.md#9-kết-quả-phiên-bản-2). Số nền của Prompt 15 được chạy lại và trùng kết luận đã lưu.
+
+**Lỗi tìm thấy trong 16C** (W30–W32 ở trên không lặp lại):
+
+| Mã | Lỗi | Trạng thái |
+|---|---|---|
+| P16-22 | Lựa chọn nhận tọa độ dạng chữ và số phiên bản sai kiểu | đã sửa |
+| P16-23 | Áo một màu trắng, xám, đen: D mất dấu ngay sau khung đầu | còn mở, trong prototype |
+| P16-24 | Chỉ thấy phần thân thì không có giới hạn cỡ người | còn mở, trong prototype |
+| P16-25 | `compare` không viết file `disputed` khi chưa so được, để lại file cũ; `evaluate` bị từ chối vẫn để báo cáo cũ | đã sửa |
+| P16-26 | Dòng lệnh của prototype và công cụ benchmark nhận clip bất kỳ | đã sửa: bỏ dòng lệnh, benchmark chỉ nhận clip có trong danh sách đã vẽ |
+| P16-27 | `dataset` và `subject_check` in cả đường dẫn khi không đọc được file | đã sửa, gồm cả `pose_parity` |
+| P16-28 | `compare` báo `agreed` khi những gì cả hai cùng xét đều khớp, dù nhiều nhãn chỉ một người đánh dấu | quy tắc có từ 16B, chưa đổi; hướng dẫn nay nói rõ, chờ Owner và HLV chốt cùng quy trình gán nhãn |
+
+## Hiệu năng
+
+[Bảng từng giai đoạn](subject/prompt16c-selection.md#11-hiệu-năng), laptop AMD Ryzen 5 5500U trong Docker, không phải điện thoại.
+
+| Trung vị | A Lite | D Lite | A Full | D Full |
+|---|---:|---:|---:|---:|
+| Model, mỗi khung | 25,1 ms | 25,5 ms | 32,9 ms | 31,0 ms |
+| Phần thêm của D (cắt, so áo, luật) | không có | 1,9 ms | không có | 1,9 ms |
+| Cả clip 90 khung | 2,7 s | 2,8 s | 3,6 s | 3,4 s |
+| RAM cao nhất | 390 MB | 372 MB | 421 MB | 416 MB |
+
+**Rust: KEEP CURRENT STACK** ([ADR-022](../../../docs/DECISIONS.md#adr-022)). Khoảng 9/10 thời gian nằm trong MediaPipe, đã là mã native. Phần tự viết chiếm khoảng 7 %. Chưa đo trên ARM.
+
+## Pilot và bảo mật
+
+- **Diễn tập trọn pilot** bằng clip vẽ, đúng các bước 4–17 của [hướng dẫn](../../fixtures/football/PILOT-GUIDE.md), rút lại một clip và tắt ngang bốn kiểu: **16/16 bước đạt** sau khi sửa ba lỗi. Chạy lại được: `uv run --offline python -m tests.support.pilot_rehearsal` trong `backend/`.
+- Ba lỗi tìm ra khi diễn tập: hai người **chưa so được** thì nhãn của một người vẫn có thể được chấm như đã thống nhất; file `disputed` của lần so cũ còn nằm lại; `evaluate` bị từ chối vẫn để lại báo cáo cũ.
+- **Soát bảo mật** (Security, chỉ đọc): không có rò rỉ. Bản dòng lệnh của prototype không biết clip của ai khi chạy trong container, nên **đã bỏ**. Bốn công cụ benchmark từ chối thư mục được bảo vệ, với mọi người dùng. Lần soát thứ hai thấy chúng vẫn nhận clip lạ ở thư mục tên thường; nay chỉ chạy clip có checksum trong danh sách do chính công cụ vẽ.
+- Chưa làm được bằng diễn tập: bước hỏi `signed`, phần xóa ngoài repo (điện thoại, đám mây, ảnh thu nhỏ, Thùng rác), tài khoản Windows riêng.
+- Mốc chạm bóng và mốc cổ chân nhanh nhất: engine đã ghi hai tên khác nhau (`user_contact_mark`, `peak_ankle_speed`); hướng dẫn và mẫu báo cáo nay nói rõ. Không đổi pha hay hợp đồng của app.
+- [Mẫu đồng ý](../../fixtures/football/CONSENT-FORM.md) vẫn là bản nháp; ba điểm P16-21 vẫn chờ Owner.
+
+## Kiểm chứng độc lập của 16C
+
+Người viết không tự xác nhận bản của mình. QA viết cách tính thứ hai, không đọc bộ chấm.
+
+| Việc | Kết quả |
+|---|---|
+| Phép chấm W30–W32 | 6.000 bộ ngẫu nhiên: 0 số khác; 22/22 lỗi cố ý bị bắt |
+| Đếm lại phiên bản 1 và 2 từ file gốc | 1.752 dòng mỗi phiên bản, từng khung trùng; hai kết luận trùng |
+| Prototype: tọa độ, nhân quả, mất dấu, hợp đồng, lỗi | hơn 1.000 ca; tìm ra P16-22, P16-23, P16-24; 52/53 lỗi cố ý bị bắt, lỗi còn lại không đổi hành vi |
+| Không dùng khung hình tương lai, model thật | 8/8 lượt: khung 0–45 giống từng bit dù mọi khung sau bị đổi |
+| Nhãn lệch 2, 5, 10 % | kết luận không đổi |
+| Bảo mật, ba lượt chỉ đọc | không rò rỉ bí mật hay dữ liệu người; các lỗi đã báo đều đóng |
+
+Chi tiết: [bảng kiểm chứng](subject/prompt16c-selection.md#10-kiểm-chứng-độc-lập).
+
+## Kiểm thử của 16C
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Ruff, định dạng, Pyright (phạm vi của dự án: `app`, `migrations`) | PASS |
+| Backend trong stack Linux như CI, có PostgreSQL và Redis | PASS: 4.588 PASS, 112 SKIP (CI). Trên máy: 4.580 PASS và 8 lỗi do test không thấy thư mục bằng chứng; đã sửa, chạy lại các file liên quan: PASS |
+| Backend không NumPy, bỏ test tích hợp | PASS: 3.473 PASS, 197 SKIP (CI). Trên máy: hai lỗi do test không khai cần NumPy; đã sửa |
+| Backend trên Windows, có NumPy, bỏ test tích hợp | PASS: 4.403 PASS, 40 SKIP |
+| Harness Python, Node | PASS: 272, 69 |
+| Cách ly test, smoke stack, image, inference thật, Flutter (analyze, test, bản web release) | PASS trên CI: cách ly 17/17, smoke, image, inference Lite; Flutter 1.722 PASS và kiểm bản web release |
+| Bảo vệ dữ liệu (hook, công cụ, thư mục) | PASS, nằm trong các bộ trên |
+| Diễn tập pilot bằng clip vẽ | PASS: 16/16 bước |
+| Benchmark chọn người, hai phiên bản | chạy đủ: mỗi phiên bản 1.314 kết quả, không thiếu |
+| Tài liệu, `git diff --check` | PASS: 22/22 |
+| Hai điểm yếu của prototype (P16-23, P16-24) | **FAIL đã biết**: bốn ca đánh dấu `xfail(strict)`, không tính là PASS |
+| Trình duyệt thật cho trang gán nhãn | NOT RUN: trang không đổi trong 16C |
+| Đo runtime của hook bằng phiên `claude -p` | NOT RUN: `.claude/` không đổi trong 16C |
+| Bám đúng người, độ chính xác trên người thật | NOT EVALUATED: chưa có nhãn |
+| Hai người mặc áo giống nhau | NOT EVALUATED trực tiếp; ước lượng xấu nhất ở phần kết quả |
+| Android, iPhone, thiết bị thật | DEFERRED BY OWNER / NOT RUN |
+
+**Các cổng cuối tìm ra bốn lỗi của chính 16C**, đều đã sửa trước khi push: một test của Prompt 15 đỏ từ lúc có prototype, một test không thấy thư mục bằng chứng trong container, hai test cần NumPy mà không khai. Test của Prompt 15 đổi kỳ vọng: `subject_check` nay có đúng một nơi dùng là prototype.
+
+Con số "1.424 kết quả" từng ghi cho phiên bản 1 là sai; đếm lại là 1.314.
+
+## Mức dùng của 16C
+
+Đo bằng `scripts/agent_usage.py` từ sau 16B tới lúc viết phần này; nghìn token.
+
+| Lượt chạy | Lượt gọi model | Token mới | Trong đó nạp lại | Đỉnh ngữ cảnh | Tóm tắt | Phút |
+|---|---:|---:|---:|---:|---:|---:|
+| Orchestrator (Opus 5.6 `xhigh`) | 183 | 1.012 | 279 (28 %) | 366 | 3 | |
+| QA: tái hiện W30–W32 (Sonnet 5.6 `high`) | 30 | 159 | 0 | 159 | 0 | 8 |
+| AI & CV: W30 (Opus 5.6 `high`) | 18 | 156 | 0 | 156 | 0 | 6 |
+| AI & CV: W31, W32 | 13 | 145 | 0 | 160 | 0 | 8 |
+| QA: kiểm W30–W32 | 35 | 149 | 0 | 149 | 0 | 21 |
+| QA: bộ vẽ clip và bộ chấm | 82 | 431 | 112 (26 %) | 166 | 2 | 31 |
+| AI & CV: prototype | 32 | 236 | 49 (21 %) | 164 | 1 | 25 |
+| Security: soát lần đầu (Opus 5.6 `high`) | 8 | 132 | 0 | 132 | 0 | 2 |
+| QA: diễn tập pilot | 23 | 247 | 62 (25 %) | 167 | 1 | 11 |
+| AI & CV: sửa ba lỗi diễn tập | 13 | 114 | 0 | 114 | 0 | 8 |
+| QA: đếm lại phiên bản 1 | 27 | 147 | 0 | 147 | 0 | 7 |
+| QA: tấn công prototype | 22 | 126 | 0 | 141 | 0 | 16 |
+| QA: đếm lại phiên bản 2 | 37 | 154 | 0 | 154 | 0 | 17 |
+| Security: soát lại hai lần | 10 | 245 | 115 (47 %) | 134 | 0 | 24 |
+| **Tổng** | **533** | **3.454** | **617 (18 %)** | | **7** | |
+
+- Đọc từ cache khoảng 82 triệu token. Phút của Security gồm cả lúc chờ giữa hai lần soát.
+- **Mục tiêu dưới 100 nghìn token mỗi gói: không gói nào đạt** (đỉnh 114–167 nghìn). Riêng phần mở đầu của mỗi chuyên gia đã 24–44 nghìn. Gói vẽ clip gộp hai việc (bộ vẽ và bộ chấm) nên tốn nhất và bị tóm tắt hai lần; lẽ ra phải tách.
+- Lần soát thứ ba của Security nạp lại 115 nghìn token để trả lời vài dòng. Mở phiên mới với gói ngắn sẽ rẻ hơn.
+- Tỷ lệ nạp lại 18 %, 16B là 29 %. Không so trực tiếp được vì khối lượng khác nhau.
+
+## Giới hạn của 16C
+
+- Mọi clip ghép từ ba cảnh quay có giấy phép. Kết quả là của lúc phát triển, không phải tập giữ riêng.
+- Phiên bản 2 được sửa sau khi thấy kết quả phiên bản 1.
+- Trong mọi clip hai người mặc áo khác nhau. Ngưỡng so áo 0,6 có khoảng hở hẹp (0,553 bị từ chối, 0,615 được nhận) và chọn trên 16 clip.
+- Các giới hạn của prototype, `arty.performer_match` và ba ngưỡng của `compare` là thử nghiệm, chưa ai duyệt.
+- Prototype chỉ chọn người ở một khung và không cho chọn lại giữa clip.
+- Hiệu năng chỉ đo trên laptop.
+- Danh sách checksum của benchmark chặn nhầm lẫn, không chặn người cố tình sửa.
+
+## Ổ đĩa của 16C
+
+| | Đầu 16C | Sau khi dọn |
+|---|---:|---:|
+| Ổ C trống | 94,6 GB | 94,0 GB |
+| Ổ D trống | 74,2 GB | 74,2 GB |
+| `docker_data.vhdx` | 23,0 GB | 23,0 GB |
+
+Đã chạy `cleanup_disk.ps1 -ReportOnly` rồi `cleanup_disk.ps1`: không có gì phải xóa. Đã xóa clip vẽ, kết quả thô, bản sao cây mã trong thư mục tạm; vẽ lại được bằng `select_clips`. Nén `docker_data.vhdx`: `BLOCKED`, cần Owner bấm UAC; chưa gấp. Volume có tên, database phát triển, fixture và stash không đụng tới.
+
+## Git và CI của 16C
+
+| Commit | Nội dung |
+|---|---|
+| `978372b` | hợp đồng của phép chấm phiên bản 2, viết trước khi có mã |
+| `bfa2b1d` | sửa W30, W31, W32 |
+| `e97d949` | bộ đếm thứ hai của QA |
+| `5b8f478` | tiêu chí và thiết kế thử nghiệm chọn người, viết trước khi có mã |
+| `b0a7b74`, `e66aebd` | bộ vẽ clip, bộ chấm |
+| `b0528e6` | prototype phiên bản 1, đóng băng |
+| `2f233c0` | sửa ba lỗi của diễn tập pilot, bộ diễn tập |
+| `4aeb96f` | kết quả phiên bản 1; kế hoạch thử lại, viết trước khi sửa |
+| `ece8fb9` | prototype phiên bản 2, đóng băng; bỏ dòng lệnh |
+| `c59b4f5`, `bd2b272` | test độc lập của QA; sửa P16-22 |
+| `6a5d8b6`, `36c2ab7` | sửa sau hai lần soát bảo mật |
+| `277f0c3` | kết quả phiên bản 2, hiệu năng, ADR-031 |
+| `57f5364`, `1fe7639` | sửa lỗi do các cổng cuối tìm ra |
+
+CI của `1fe7639` (các commit trên): **xanh**, run [`52360481248`](https://github.com/thienty1207/ARTY/actions/runs/52360481248), cả ba job. Harness Node trên CI: 68 PASS + 1 SKIP (ca chỉ có trên Windows). Commit ghi báo cáo này nằm ngay sau và có lượt CI riêng.
+
+## Chờ Owner sau 16C
+
+1. **Bước tiếp theo của việc chọn người.** Đề xuất: một đợt ngắn, vẫn bằng clip vẽ, thử hai người **cùng áo** và sửa P16-23, P16-24, rồi mới tính tới người thật. Phần (c) của [ADR-031](../../../docs/DECISIONS.md#adr-031) (giao diện, hợp đồng của app) vẫn chưa được duyệt.
+2. Ba điểm của [mẫu đồng ý](../../fixtures/football/CONSENT-FORM.md), chỉ cần trước khi thu thập dữ liệu: bỏ ô dùng hình ảnh trong pilot (đề xuất: bỏ); số người tối thiểu để công bố số gộp (đề xuất: 5); giữ bản ký và bảng nối mã bao lâu.
+3. Mỗi nhãn có cần đủ hai người xem không (P16-28), chốt cùng HLV trước pilot.
+
+Không tự bắt đầu Prompt 17, SPEC-004 hay pilot.
+
+## Bàn giao sau 16C
+
+- Đọc: [kết quả và giới hạn của thử nghiệm](subject/prompt16c-selection.md), [phép chấm phiên bản 2](subject/prompt16c-evaluation.md), rồi mới tới mã.
+- Chạy lại, trong `backend/`, với `WORK` là một thư mục mới trên ổ C (Docker không gắn được ổ D):
+  `uv run --offline python -m tests.support.select_clips --set confirm --work WORK`, rồi `select_run --work WORK`, rồi `select_judge` (cần NumPy). Mất khoảng 40 phút trên laptop này.
+- Bộ `confirm` nay đã được nhìn thấy. Lần thử sau phải vẽ bộ mới và viết tiêu chí trước.
+- Sửa P16-23 hoặc P16-24 xong thì test `xfail(strict)` báo đỏ: bỏ dấu đó, rồi chạy lại cả benchmark.
+- Trước khi prototype được chạm vào video người thật: đủ sáu điều kiện mà Security nêu, gồm mẫu đồng ý được duyệt, tài khoản Windows riêng, Owner duyệt phần (b) trên người thật, lớp ngoài như `scripts/predict_clips.py`, lựa chọn và đường bám được đánh dấu riêng tư và có trong danh sách rút lại, container bị giới hạn quyền, và soát bảo mật lại.

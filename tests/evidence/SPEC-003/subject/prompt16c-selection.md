@@ -195,7 +195,7 @@ A bám đúng 850/2.408 khung và đưa số ở 6 clip; D 2.081/2.408 và 41 cl
 
 ### Con số 0 của D dựa vào màu áo
 
-Phép đo **thăm dò**, chạy sau khi có kết quả trên, không nằm trong tiêu chí viết trước. D0 là D bỏ phép so áo, chạy trên đúng các clip đó với Lite. Nó cho biết trường hợp xấu nhất khi áo không giúp phân biệt được, ví dụ đồng đội mặc cùng màu.
+Phép đo **thăm dò**, chạy sau khi có kết quả trên, không nằm trong tiêu chí viết trước. D0 là D bỏ phép so áo, chạy trên đúng các clip đó với Lite. Từng clip: [`prompt16c-select-no-shirt.json`](prompt16c-select-no-shirt.json). Nó cho biết trường hợp xấu nhất khi áo không giúp phân biệt được, ví dụ đồng đội mặc cùng màu.
 
 | Lite | A | D | D0, không so áo |
 |---|---:|---:|---:|
@@ -217,7 +217,9 @@ Theo luật đã viết, D0 sẽ bị **REJECT** (nhầm nhiều hơn B ở `con
 | Lời hứa của phiên bản 2 (tọa độ, nhân quả, mất dấu, hợp đồng, lỗi) | QA | hơn 1.000 ca, tìm ra bốn lỗi, gộp thành ba mã bên dưới |
 | 53 lỗi cố ý trong mã | QA | 52 bị bắt; 1 lỗi không làm đổi hành vi |
 | Không dùng tương lai, model thật | QA viết, Orchestrator chạy | 8/8 lượt: đổi mọi khung sau khung 45 thành nhiễu, đen hoặc clip khác thì khung 0–45 vẫn giống từng bit |
-@@QA8@@
+| Đếm lại phiên bản 2 từ file gốc, Lite và Full | QA | 1.752 dòng, 121.636 khung: 0 chữ khác, 0 clip khác về chấp nhận; kết luận trùng |
+| Góc gối tính lại bằng công thức riêng (K5) | QA | A 3,7°, D 2,9° (Lite); 3,0° và 2,2° (Full): cùng kết luận. Lệch bản chấm vì phạm vi khung khác nhau |
+| Bảo mật, ba lượt chỉ đọc | Security | các lỗi đã báo đều đóng; còn lại là giới hạn đã ghi ở [data-privacy](../../../../docs/agents/data-privacy.md) |
 
 Lần chạy đầu của phép kiểm tương lai báo FAIL vì script chỉ tự tìm được 3 trong 4 clip; 6/6 lượt của nó đều độc lập. Lần thứ hai dùng bốn clip được chỉ tên trước.
 
