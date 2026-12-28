@@ -51,6 +51,7 @@ from app.modules.pose.adapters.pyav_source import PyAVFrameSource
 from app.modules.pose.model_files import ModelError, ModelSpec, resolve_model
 from app.modules.pose.ports import AnalysisCancelled, InputError
 from app.tools.dataset import PREDICTIONS_FILE, read_prediction_set, with_result
+from app.tools.private_data import PrivateDataError, keep_private, refuse_agent
 
 ROUTES = Path("/proc/net/route")
 STATUS = Path("/proc/self/status")
@@ -187,6 +188,14 @@ class _Outputs:
 
 def run(argv: Sequence[str]) -> int:
     args = _parse(argv)
+    named = (args.manifest, args.single, args.models, args.out, args.timings, args.overlay)
+    clips = [Path(pair.partition("=")[2]) for pair in args.clip]
+    refuse_agent([*(path for path in named if path), *clips])
+    made = (args.out, args.timings, args.overlay)
+    keep_private(
+        [*(path for path in (args.manifest, args.single) if path), *clips],
+        (path for path in made if path),
+    )
     if network_reachable() and not args.allow_network:
         raise InputError("network_open", "use scripts/predict_clips.py, which has no network")
     with _cancellable() as cancelled:
@@ -336,7 +345,7 @@ def _write(
 def main(argv: Sequence[str] | None = None) -> int:
     try:
         return run(sys.argv[1:] if argv is None else argv)
-    except (InputError, ModelError) as error:
+    except (InputError, ModelError, PrivateDataError) as error:
         print(f"refused: {error}", file=sys.stderr)
         return 2
     except AnalysisCancelled:

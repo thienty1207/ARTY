@@ -34,6 +34,7 @@ from app.tools.dataset import (
     schema,
     with_result,
 )
+from app.tools.private_data import agent_session
 from pydantic import ValidationError
 
 from tests.support import dataset_build
@@ -981,26 +982,49 @@ def test_a_disputed_copy_and_another_spelling_are_versions_too(
 
 
 @pytest.mark.parametrize("command", ["combine", "evaluate"])
-def test_labels_of_private_clips_stay_out_of_a_checkout(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], command: str
+def test_labels_of_private_clips_stay_in_the_private_folder(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    command: str,
 ) -> None:
-    (tmp_path / ".git").mkdir()
-    (tmp_path / "backend").mkdir()
-    (tmp_path / ".annotations").mkdir()
+    for name in list(os.environ):
+        if agent_session({name: "1"}):
+            monkeypatch.delenv(name)
+    for folder in ("repo/.git", "repo/.annotations", "repo/arty-private", "open", "arty-private"):
+        (tmp_path / folder).mkdir(parents=True)
     private = {"name": "x", "url": "https://example.org/l", "redistribution": "not_allowed"}
-    part = tmp_path / ".annotations" / "one.json"
+    part = tmp_path / "arty-private" / "one.json"
     part.write_text(_dataset(_video(license=private)).model_dump_json(), encoding="utf-8")
     given = [command, str(part)]
     if command == "evaluate":
         given += ["--predictions", str(tmp_path / "none")]
-    wrong = tmp_path / "backend" / "pilot.json"
-    assert "belongs in .annotations" in _refusal_of(capsys, [*given, "--out", str(wrong)])
-    assert not wrong.exists()
+    for place in ("repo", "repo/.annotations", "repo/arty-private", "open"):
+        wrong = tmp_path / place / "pilot.json"
+        assert "arty-private" in _refusal_of(capsys, [*given, "--out", str(wrong)])
+        assert not wrong.exists()
     if command == "combine":
-        assert main([*given, "--out", str(tmp_path / ".annotations" / "pilot.json")]) == 0
+        assert main([*given, "--out", str(tmp_path / "arty-private" / "pilot.json")]) == 0
+        wrong = tmp_path / "repo" / "pilot.json"
         public = tmp_path / "public.json"
         public.write_text(_dataset(_video()).model_dump_json(), encoding="utf-8")
         assert main([command, str(public), "--out", str(wrong)]) == 0
+
+
+@pytest.mark.parametrize("command", ["check", "combine", "evaluate"])
+def test_an_agent_gets_no_report_of_a_private_clip_wherever_it_lies(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    command: str,
+) -> None:
+    monkeypatch.setenv("CLAUDECODE", "1")
+    private = {"name": "x", "url": "https://example.org/l", "redistribution": "not_allowed"}
+    path = tmp_path / "open.json"
+    path.write_text(_dataset(_video(license=private)).model_dump_json(), encoding="utf-8")
+    more = {"combine": ["--out", "none.json"], "evaluate": ["--predictions", "none"]}
+    argv = [command, str(path), *more.get(command, [])]
+    assert "no agent opened" in _refusal_of(capsys, argv)
 
 
 def test_two_people_s_labels_of_one_clip_are_not_combined(

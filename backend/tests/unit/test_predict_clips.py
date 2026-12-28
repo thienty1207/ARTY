@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from collections.abc import Callable
@@ -13,6 +14,7 @@ from typing import Any
 
 import pytest
 from app.tools.dataset import PredictionSet
+from app.tools.private_data import agent_session
 
 from tests.support.annotation import clip, item
 
@@ -22,7 +24,20 @@ LABEL = {"status": "human", "annotator": "annotator-a", "secret": "what the pers
 
 
 @pytest.fixture
-def script(tmp_path: Path) -> ModuleType:
+def tmp_path(tmp_path: Path) -> Path:
+    """The clips here are nobody's fixtures, so they and their answers lie in a private folder."""
+    private = tmp_path / "arty-private"
+    private.mkdir()
+    return private
+
+
+def _confirmed() -> None:
+    """A person typed the word."""
+
+
+@pytest.fixture
+def script(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """The script as a person starts it, who confirms the consent."""
     if not SCRIPT.exists():
         pytest.skip("scripts/ is not part of this image; the host and CI run this test")
     spec = importlib.util.spec_from_file_location("predict_clips_under_test", SCRIPT)
@@ -30,6 +45,10 @@ def script(tmp_path: Path) -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
+    for name in list(os.environ):
+        if agent_session({name: "1"}):
+            monkeypatch.delenv(name)
+    monkeypatch.setattr(module.container, "confirm_consent", _confirmed)
     module.MODELS = tmp_path / "models"  # the real ones are not in Git
     module.MODELS.mkdir()
     for variant in ("lite", "full"):
@@ -273,3 +292,38 @@ def test_rights_are_stated_by_a_person(script: ModuleType, tmp_path: Path) -> No
     manifest.write_text(json.dumps({"items": [item(facts)]}), encoding="utf-8")
     with pytest.raises(SystemExit, match="rights"):
         script.main([str(manifest), "--out", str(tmp_path / "p")])
+
+
+def test_an_agent_gets_no_answer_about_a_person(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CLAUDECODE", "1")
+    for folder in (tmp_path, tmp_path.parent):  # a protected folder, and a clip that is anywhere
+        docker = Docker()
+        with pytest.raises(SystemExit, match="no agent opened"):
+            _run(script, folder, docker)
+        assert not docker.calls and not (folder / "predictions").exists()
+
+
+def test_answers_about_a_person_stay_in_the_private_folder(
+    script: ModuleType, tmp_path: Path
+) -> None:
+    docker, outside = Docker(), tmp_path.parent
+    with pytest.raises(SystemExit, match=r"--out .*arty-private"):
+        _run(script, tmp_path, docker, "--out", str(outside / "predictions"))
+    with pytest.raises(SystemExit, match=r"The dataset .*arty-private"):
+        _run(script, outside, docker, "--out", str(tmp_path / "predictions"))
+    assert not docker.calls
+
+
+def test_a_person_confirms_the_consent_before_the_engine_runs(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse() -> None:
+        raise SystemExit("nobody confirmed")
+
+    monkeypatch.setattr(script.container, "confirm_consent", refuse)
+    docker = Docker()
+    with pytest.raises(SystemExit, match="nobody confirmed"):
+        _run(script, tmp_path, docker)
+    assert not docker.calls and not (tmp_path / "predictions").exists()

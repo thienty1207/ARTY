@@ -37,6 +37,7 @@ from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
 from app.modules.pose.ports import InputError
 from app.tools.dataset import clear_report
+from app.tools.private_data import keep_private, refuse_agent
 
 BODY = tuple(
     f"{side}_{joint}"
@@ -331,6 +332,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     foot = None if args.dominant_foot == "unknown" else args.dominant_foot
     try:
+        made = [args.out] if args.out else []
+        refuse_agent([args.reference, args.other, *made])
+        keep_private([args.reference, args.other], made)
         clear_report(
             args.out, (args.reference, args.other), {"valid", "invalid_reason", "observations"}
         )

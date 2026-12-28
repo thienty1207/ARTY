@@ -4,8 +4,13 @@
 
 The clip is a fixture id of tests/fixtures/football/dataset.json, or a video file. Add --resume to
 go on with a draft. Decoding runs in the worker image without a network; the page is served on
-127.0.0.1 only, to whoever has the printed address. Work is kept in .annotations/ (git-ignored).
-Standard library only on the host.
+127.0.0.1 only, to whoever has the printed address. Standard library only on the host.
+
+A clip that is neither registered nor drawn by tests/fixtures/video/generate_fixtures.py is taken
+for a private recording of a person. It lies in a folder of the owner's named arty-private, outside
+the repository, and so does all that is made from it (arty-private/labels by default). Only a person
+at the console can open one, never an AI agent. Work on the other clips is kept in .annotations/
+(git-ignored).
 """
 
 import argparse
@@ -17,12 +22,16 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "tests" / "fixtures" / "football" / "dataset.json"
 VIDEOS = ROOT / "tests" / "fixtures" / "pose" / "generated"
+DRAWN = ROOT / "tests" / "fixtures" / "video" / "generated"
+LABELS = ROOT / ".annotations"
 sys.path.insert(0, str(ROOT / "backend"))
 
 from app.tools.annotation.labels import (  # noqa: E402
@@ -33,9 +42,20 @@ from app.tools.annotation.labels import (  # noqa: E402
 )
 from app.tools.annotation.server import AnnotationServer  # noqa: E402
 from app.tools.annotation.session import Session, check_clip, encoded, take_clip  # noqa: E402
+from app.tools.private_data import (  # noqa: E402
+    PrivateDataError,
+    agent_session,
+    private_root,
+    refuse_agent,
+    require_private,
+)
 
 CONTAINER_SECONDS = 600
+WORK_COPY = "arty-annotate-"
+LEFT_BEHIND_SECONDS = 24 * 60 * 60
+CONSENT_WORD = "signed"
 OWN_LICENCE = {"name": "owner", "url": None, "redistribution": "not_allowed"}
+ARTY_LICENCE = {"name": "ARTY project", "url": None, "redistribution": "allowed"}
 
 
 def sha256(path: Path) -> str:
@@ -52,8 +72,57 @@ def registered() -> dict[str, dict[str, Any]]:
     }
 
 
+def person_only(paths: Iterable[Path] | None) -> None:
+    """Stops the script when an AI agent asks for protected paths, or, with None, for data that is
+    private wherever it lies."""
+    try:
+        refuse_agent(paths)
+    except PrivateDataError as error:
+        raise SystemExit(f"Refused: {error}.") from None
+
+
+def keep_private(path: Path, what: str) -> None:
+    """Stops the script unless ``path`` is in the owner's private folder."""
+    try:
+        require_private(path, what)
+    except PrivateDataError as error:
+        raise SystemExit(f"Refused: {error}.") from None
+
+
+def confirm_consent() -> None:
+    """Asks the person at the console for one word. A flag in a copied command is no answer, and
+    Windows calls NUL a terminal, so the end of the input is a refusal too."""
+    said = ""
+    try:
+        if sys.stdin is not None and sys.stdin.isatty():
+            print("Has every person in these clips signed the consent form for this use?")
+            said = input(f"Type {CONSENT_WORD} to go on: ")
+    except EOFError, OSError, RuntimeError, ValueError, KeyboardInterrupt:
+        said = ""
+    if said.strip().casefold() != CONSENT_WORD:
+        raise SystemExit("Refused: nobody confirmed the signed consent at the console.")
+
+
+def is_drawn(video: Path) -> bool:
+    """Whether generate_fixtures.py wrote this file: a test pattern without a person."""
+    real = video.resolve()
+    if real.parent != DRAWN:
+        return False
+    try:
+        listed = json.loads((DRAWN / "fixtures.json").read_bytes())
+        return listed[real.name]["bytes"] == real.stat().st_size
+    except OSError, ValueError, KeyError, TypeError:
+        return False
+
+
+def is_private(video: Path) -> bool:
+    """A recording of a person, for all that this repository knows."""
+    registered_here = sha256(video) in {item["sha256"] for item in registered().values()}
+    return not registered_here and not is_drawn(video)
+
+
 def find(options: argparse.Namespace) -> tuple[Path, str, dict[str, Any] | None]:
-    """(video, fixture id, dataset item or None for a clip of the owner's)."""
+    """(video, fixture id, dataset item or None for a clip that is not registered)."""
     items = registered()
 
     def known_as(name: str) -> None:
@@ -74,7 +143,19 @@ def find(options: argparse.Namespace) -> tuple[Path, str, dict[str, Any] | None]
     if name := known.get(sha256(video)):
         known_as(name)
         return video, name, items[name]
-    if not options.i_have_rights:
+    if video.resolve().is_relative_to(VIDEOS):
+        raise SystemExit(
+            "This file of tests/fixtures/pose/generated is not in the dataset, so its licence is "
+            "not known here. Use a registered clip."
+        )
+    drawn = is_drawn(video)
+    if not drawn and video.resolve().is_relative_to(DRAWN):
+        raise SystemExit(
+            "generate_fixtures.py did not write this file. A recording is not kept here."
+        )
+    if not drawn:
+        person_only(None)
+    if not (drawn or options.i_have_rights):
         raise SystemExit(
             "This clip is not registered. Add --i-have-rights only when its people are adults who "
             "agreed to this use, with --fixture-id and --sport."
@@ -86,8 +167,9 @@ def find(options: argparse.Namespace) -> tuple[Path, str, dict[str, Any] | None]
     return video, options.fixture_id, None
 
 
-def owner_item(facts: dict[str, Any], options: argparse.Namespace) -> dict[str, Any]:
-    """A dataset item for a clip the owner holds the rights to; what is not known says so."""
+def new_item(facts: dict[str, Any], options: argparse.Namespace, drawn: bool) -> dict[str, Any]:
+    """A dataset item for a clip that is not registered: one the owner holds the rights to, or one
+    that this repository draws. What is not known says so."""
     seconds = facts["duration_ms"] / 1000
     varies = facts["variable_frame_rate"]
     fps = (len(facts["frames"]) - 1) / seconds if seconds and not varies else None
@@ -98,12 +180,14 @@ def owner_item(facts: dict[str, Any], options: argparse.Namespace) -> dict[str, 
         "shot_group": facts["fixture_id"],
         "split": "unassigned",
         "source": {
-            "type": "owner_recording",
-            "description": "Recording the owner states to have the rights to",
+            "type": "synthetic_generator" if drawn else "owner_recording",
+            "description": "Drawn by tests/fixtures/video/generate_fixtures.py"
+            if drawn
+            else "Recording the owner states to have the rights to",
             "url": None,
             "author": None,
         },
-        "license": OWN_LICENCE,
+        "license": ARTY_LICENCE if drawn else OWN_LICENCE,
         "width": facts["width"],
         "height": facts["height"],
         "coordinate_space": "display_normalized",
@@ -117,7 +201,12 @@ def owner_item(facts: dict[str, Any], options: argparse.Namespace) -> dict[str, 
         "dominant_foot": "unknown",
         "camera_view": "unknown",
         "conditions": [],
-        "limits": f"{NOT_LABELLED} Private recording, not for redistribution.",
+        "limits": f"{NOT_LABELLED} "
+        + (
+            "Test pattern without a person."
+            if drawn
+            else "Private recording, not for redistribution."
+        ),
     }
 
 
@@ -173,7 +262,7 @@ def hand_over(work: Path, video: Path, out: Path) -> list[str]:
 def decode(video: Path, fixture_id: str, image: str, out: Path) -> None:
     """Pictures and facts of the clip, made in the container. The clip is not trusted, so neither
     is what the container leaves behind: ``take_clip`` checks it."""
-    with tempfile.TemporaryDirectory(prefix="arty-annotate-") as folder:
+    with tempfile.TemporaryDirectory(prefix=WORK_COPY) as folder:
         work = Path(folder)
         mounts = hand_over(work, video, work / "out")
         prepare = ["-m", "app.tools.annotation.prepare", "/in/clip.mp4", "/out/clip"]
@@ -186,18 +275,60 @@ def decode(video: Path, fixture_id: str, image: str, out: Path) -> None:
         print(f"{len(facts['frames'])} frames, {facts['duration_ms']} ms")
 
 
+def remove_leftovers(prefix: str) -> None:
+    """A run that was killed leaves a copy of the video in the temporary folder. Those of the last
+    day may belong to a run that is still going. Links are neither followed nor removed, and an
+    agent's session touches none of them."""
+    if agent_session():
+        return
+    try:
+        for left in Path(tempfile.gettempdir()).glob(f"{prefix}*"):
+            if left.is_symlink() or left.is_junction() or not left.is_dir():
+                continue
+            if time.time() - left.stat().st_mtime > LEFT_BEHIND_SECONDS:
+                shutil.rmtree(left, ignore_errors=True)
+    except OSError:
+        return  # tidying up is no reason to stop the work
+
+
 def work_folder(path: Path) -> Path:
-    """Labels are about real people: inside the repository only the ignored folder may hold them."""
+    """For clips that may be passed on: labels stay out of Git, inside the repository only the
+    ignored folder may hold them."""
     folder = path.resolve()
-    if folder.is_relative_to(ROOT) and not folder.is_relative_to(ROOT / ".annotations"):
+    if folder.is_relative_to(ROOT) and not folder.is_relative_to(LABELS):
         raise SystemExit("This folder must be in .annotations or outside the repository.")
+    return folder
+
+
+def private_folder(video: Path, fixture_id: str, given: Path | None) -> Path:
+    """Where the work on a private clip is kept, once a person has confirmed the consent."""
+    if (LABELS / fixture_id).exists():
+        raise SystemExit(
+            f"Refused: an earlier folder of this clip is in .annotations; move {fixture_id} from "
+            "there to arty-private\\labels yourself, then start again."
+        )
+    keep_private(video, "The clip")
+    folder = (given or (private_root(video) or video) / "labels").resolve()
+    keep_private(folder, "--work-dir")
+    confirm_consent()
     return folder
 
 
 def prepared(options: argparse.Namespace) -> Path:
     """The clip folder, made on the first run and only checked on the next ones."""
-    folder = work_folder(options.work_dir)
+    given: Path | None = options.work_dir
+    person_only([Path(options.clip), *([given] if given else [])])
     video, fixture_id, item = find(options)
+    drawn = is_drawn(video)
+    if item is None and not drawn:
+        folder = private_folder(video, fixture_id, given)
+    elif given is None and agent_session():
+        raise SystemExit(
+            "Refused: .annotations may hold a real person's labels, so an AI agent's session "
+            "passes --work-dir with a temporary folder."
+        )
+    else:
+        folder = work_folder(given or LABELS)
     clip = folder / fixture_id / "clip"
     if clip.is_dir():
         facts = json.loads((clip / "facts.json").read_bytes())
@@ -212,7 +343,7 @@ def prepared(options: argparse.Namespace) -> Path:
     decode(video, fixture_id, options.image, clip)
     partial = clip.with_name("clip.partial")
     facts = json.loads((partial / "facts.json").read_bytes())
-    item = item or owner_item(facts, options)
+    item = item or new_item(facts, options, drawn)
     check_clip(facts, item)
     (partial / "item.json").write_bytes(encoded(item))
     partial.rename(clip)
@@ -238,7 +369,7 @@ def main() -> int:
     parser.add_argument("--resume", action="store_true", help="go on with this person's draft")
     parser.add_argument("--image", default="arty-p3-dev:local", help="has av, cv2 and numpy")
     parser.add_argument(
-        "--work-dir", type=Path, default=ROOT / ".annotations", help="ignored by Git"
+        "--work-dir", type=Path, help=".annotations; for a private clip, arty-private/labels"
     )
     parser.add_argument("--port", type=int, default=0, help="0 takes a free one")
     parser.add_argument("--prepare-only", action="store_true")
@@ -247,6 +378,7 @@ def main() -> int:
     parser.add_argument("--sport", choices=("football", "australian_rules", "none"))
     parser.add_argument("--skill", choices=("shooting_basic", "punt_kick", "none"), default="none")
     options = parser.parse_args()
+    remove_leftovers(WORK_COPY)
     try:
         clip = prepared(options)
         if options.prepare_only:

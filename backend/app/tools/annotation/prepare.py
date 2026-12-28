@@ -25,6 +25,7 @@ from app.tools.annotation.session import (
     MAX_PICTURE_BYTES,
     MAX_PICTURES_BYTES,
 )
+from app.tools.private_data import PrivateDataError, keep_private, refuse_agent
 
 JPEG_QUALITY = 92
 
@@ -99,9 +100,14 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument("--fixture-id", required=True)
     options = parser.parse_args(arguments)
     try:
+        refuse_agent([options.video, options.out])
+        keep_private([options.video], [options.out])
         facts = prepare(options.video, options.out, options.fixture_id)
     except InputError as error:
         print(error.code, file=sys.stderr)
+        return 2
+    except PrivateDataError as error:
+        print(f"refused: {error}", file=sys.stderr)
         return 2
     print(f"{len(facts['frames'])} frames, {facts['duration_ms']} ms")
     return 0

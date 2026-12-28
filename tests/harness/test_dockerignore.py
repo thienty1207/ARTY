@@ -38,6 +38,21 @@ NOISE = (
     "htmlcov/index.html",
     "debug.log",
 )
+# Real people's data (AGENTS §9): a mistyped path or a run started in backend/ may put it there.
+PRIVATE = (
+    ".annotations/pilot-01/clip/frames/000001.jpg",
+    "arty-private/pilot.json",
+    "arty-annotate-1/clip.mp4",
+    "arty-predict-1/kept/pilot-01.json",
+    "predictions/pilot-01.json",
+    "pilot-01.annotator-a.v1.annotation.json",
+    "pilot-01.annotator-a.v1.dataset.json",
+    "pilot-01.comparison.json",
+    "one.mp4",
+    "IMG_0001.MOV",
+    "clip.m4v",
+    "clip.3gp",
+)
 # Source names close to the noise names: a rule that is too wide drops one of these.
 LOOKALIKES = (
     "app/core/env.py",
@@ -46,6 +61,9 @@ LOOKALIKES = (
     "app/core/cache/store.py",
     "app/modules/motion/coverage.py",
     "app/modules/motion/coverage/report.py",
+    "app/tools/annotation/session.py",
+    "app/tools/private_data.py",
+    "app/tools/dataset.py",
 )
 
 
@@ -134,7 +152,7 @@ class DockerignoreTest(unittest.TestCase):
         self.assertFalse(excluded(".env.example", ["**/.env.*", "!.env.example"]))
 
     def test_noise_stays_out_at_every_depth(self) -> None:
-        paths = [level + item for level in LEVELS for item in NOISE]
+        paths = [level + item for level in LEVELS for item in NOISE + PRIVATE]
         self.assertEqual([path for path in paths if not excluded(path, self.patterns)], [])
 
     def test_everything_the_images_copy_stays_in(self) -> None:

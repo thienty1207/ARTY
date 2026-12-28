@@ -25,6 +25,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from app.tools.private_data import PrivateDataError, keep_private, refuse_agent
+
 
 def refuse_non_square_pixels(stream: Any) -> None:
     """Call after every decoded frame: only then is the stream's own declaration known, and it may
@@ -177,6 +179,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     depth.add_argument("--hevc-8bit", action="store_true")
     depth.add_argument("--hevc-10bit", action="store_true")
     args = parser.parse_args(argv)
+    try:
+        refuse_agent([args.input, args.output])
+        keep_private([args.input], [args.output])
+    except PrivateDataError as error:
+        raise SystemExit(f"refused: {error}") from None
     av: Any = importlib.import_module("av")
     frames = read_segment(av, args.input, args.start, args.end)
     if args.drop_every:

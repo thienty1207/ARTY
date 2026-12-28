@@ -26,6 +26,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from app.tools.private_data import PrivateDataError, keep_private, refuse_agent
+
 _WEIGHTS = {"BT601": (0.299, 0.114), "BT709": (0.2126, 0.0722)}  # (Kr, Kb)
 
 
@@ -141,6 +143,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--expect", default="", help="comma separated dump names, e.g. clip_0")
     parser.add_argument("--apk", type=Path, help="the test APK that must have written the dumps")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    try:
+        refuse_agent(p for p in (args.dumps, args.clips, args.out, args.apk) if p)
+        keep_private([args.dumps, args.clips], [args.out] if args.out else [])
+    except PrivateDataError as error:
+        raise SystemExit(f"refused: {error}") from None
     av: Any = importlib.import_module("av")
     numpy: Any = importlib.import_module("numpy")
     dumps = sorted(args.dumps.glob("*.json"))

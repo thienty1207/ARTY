@@ -20,6 +20,23 @@
 **/htmlcov
 **/*.log
 
+# Videos, labels and results of real people never enter an image (AGENTS §9).
+**/.annotations*
+**/arty-private*
+**/arty-annotate-*
+**/arty-predict-*
+**/predictions
+**/*.annotation.json
+**/*.comparison.json
+**/*.dataset.json
+**/*.[mM][pP]4
+**/*.[mM]4[vV]
+**/*.[mM][oO][vV]
+**/*.3[gG][pP]
+**/*.[wW][eE][bB][mM]
+**/*.[mM][kK][vV]
+**/*.[aA][vV][iI]
+
 # Env files never enter an image.
 **/.env
 **/.env.*

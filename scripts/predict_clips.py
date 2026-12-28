@@ -1,15 +1,19 @@
 """Run ARTY's engine on the videos of a dataset, so that the labels can be compared with it.
 
-    uv run --no-project python scripts/predict_clips.py .annotations/pilot.json \\
-        --clip pilot-01=C:/clips/one.mp4 --clip pilot-02=C:/clips/two.mp4 \\
-        --out .annotations/predictions --i-have-rights
+    uv run --no-project python scripts/predict_clips.py D:/arty-private/pilot.json \\
+        --clip pilot-01=D:/arty-private/clips/one.mp4 \\
+        --clip pilot-02=D:/arty-private/clips/two.mp4 \\
+        --out D:/arty-private/predictions --i-have-rights
 
 Every video item of the dataset gets one answer. The engine is given the video alone: no label, no
 marked contact, no dominant foot. It runs in the worker image without a network. A clip of
 tests/fixtures/pose/generated is found by itself. Then, in backend/:
 
-    uv run python -m app.tools.dataset evaluate ../.annotations/pilot.json \\
-        --predictions ../.annotations/predictions
+    uv run python -m app.tools.dataset evaluate D:/arty-private/pilot.json \\
+        --predictions D:/arty-private/predictions --out D:/arty-private/report.json
+
+Private clips, their dataset and the answers lie in the owner's arty-private folder outside the
+repository, and only a person at the console can start this for them, never an AI agent.
 
 Label first, predict afterwards: whoever labels does not look at these files. Standard library only.
 """
@@ -33,6 +37,7 @@ LIST = "predictions.json"
 CHECKSUM = re.compile(r"[0-9a-f]{64}")
 MAX_ANSWER_BYTES = 256 * 1024 * 1024
 MAX_LIST_BYTES = 64 * 1024
+WORK_COPY = "arty-predict-"
 
 
 def wanted(manifest: Path) -> dict[str, str]:
@@ -113,6 +118,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--image", default="arty-p3-dev:local", help="has the worker extra")
     parser.add_argument("--i-have-rights", action="store_true")
     options = parser.parse_args(argv)
+    container.remove_leftovers(WORK_COPY)
+    given = [Path(pair.partition("=")[2]) for pair in options.clip]
+    container.person_only([options.manifest, options.out, *given])
     out = container.work_folder(options.out)
     if not options.i_have_rights:
         raise SystemExit("Add --i-have-rights: the people in these clips agreed to this use.")
@@ -124,11 +132,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     files = located(videos, options.clip)
     if not (MODELS / f"pose_landmarker_{options.variant}.task").is_file():
         raise SystemExit("The model is not here. Run scripts/prepare_pose_models.py first.")
+    private = [video for video in files.values() if container.is_private(video)]
+    if private:
+        container.person_only(None)
+        container.keep_private(options.manifest, "The dataset")
+        container.keep_private(out, "--out")
+        for video in private:
+            container.keep_private(video, "A clip")
+        container.confirm_consent()
     try:
         out.parent.mkdir(parents=True, exist_ok=True)
     except OSError as error:
         raise SystemExit(f"--out cannot be made: {error.strerror}") from None
-    with tempfile.TemporaryDirectory(prefix="arty-predict-") as folder:
+    with tempfile.TemporaryDirectory(prefix=WORK_COPY) as folder:
         work = Path(folder)
         shutil.copytree(MODELS, work / "models")
         kept = work / "kept"

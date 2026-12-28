@@ -39,10 +39,10 @@ from app.tools.annotation.labels import (
     CONTACT_AFTER_SWING,
     is_clearly_after,
 )
+from app.tools.private_data import refuse_agent, require_private
 
 SCHEMA = "arty.evaluation_dataset"
 PREDICTIONS_FILE = "predictions.json"
-ANNOTATIONS = ".annotations"  # ignored by Git, wherever it is
 AnnotationStatus = Literal[
     "synthetic", "human", "coach_reviewed", "model_prediction", "unlabeled", "disputed"
 ]
@@ -823,13 +823,12 @@ def newer_export(path: Path) -> int | None:
 
 
 def _check_private(dataset: Dataset, out: Path | None) -> None:
-    """Labels of a clip that may not be passed on stay out of a checkout, where one ``git add``
-    would publish them."""
-    if out is None or all(i.license.redistribution != "not_allowed" for i in dataset.items):
-        return
-    folders = out.resolve().parents
-    if any((f / ".git").exists() for f in folders) and all(f.name != ANNOTATIONS for f in folders):
-        raise ValueError(f"report_path: this is about private clips and belongs in {ANNOTATIONS}")
+    """What is made of a clip that may not be passed on stays in the owner's private folder, and
+    no agent sees it, wherever the dataset lay."""
+    if any(i.license.redistribution == "not_allowed" for i in dataset.items):
+        refuse_agent(None)
+        if out:
+            require_private(out, "report_path: --out")
 
 
 def combine(parts: Iterable[Dataset]) -> Dataset:
@@ -895,6 +894,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
+        named = [*args.manifest, args.predictions, args.out]
+        refuse_agent(path for path in named if path)
         if args.command == "combine":
             return _write_combined(args.manifest, args.out)
         if len(args.manifest) != 1:

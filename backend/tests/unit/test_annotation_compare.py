@@ -5,6 +5,7 @@ Both "people" here are test data on a drawn clip.
 
 import copy
 import json
+import os
 import random
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -23,6 +24,7 @@ from app.tools.annotation.labels import (
 )
 from app.tools.annotation.session import encoded
 from app.tools.dataset import Dataset, evaluate
+from app.tools.private_data import agent_session
 
 from tests.support.annotation import ONE_KICK, Json, boundary, clip, item, point
 
@@ -149,6 +151,39 @@ def _run(folder: Path, a: Any, b: Any, *limits: str) -> int:
     limits = limits or ("--max-mark-ms", "40", "--max-angle-degrees", "10")
     out = str(folder / "out")
     return main([str(folder / "a.json"), str(folder / "b.json"), *limits, "--out", out])
+
+
+@pytest.mark.parametrize(
+    ("with_item", "redistribution"), [(True, "not_allowed"), (False, "not_allowed"), (False, None)]
+)
+def test_what_is_made_of_a_private_clip_stays_in_the_private_folder(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    with_item: bool,
+    redistribution: str | None,
+) -> None:
+    for name in list(os.environ):
+        if agent_session({name: "1"}):
+            monkeypatch.delenv(name)
+    a, b = (_export(name, *ONE_KICK) for name in ("annotator-a", "annotator-b"))
+    for one in (a, b):
+        if not with_item:  # several actions: the dataset has no field for what was said
+            several = {"type": "set_action", "value": "multiple_actions"}
+            one.update(_export(one["annotator"], several))
+            assert one["dataset_item"] is None
+        for part in filter(None, (one, one["dataset_item"])):
+            part["license"] = part["license"] | {"redistribution": redistribution}
+    assert _run(tmp_path, a, b) == 2
+    assert "arty-private" in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()
+    (tmp_path / "arty-private").mkdir()
+    assert _run(tmp_path / "arty-private", a, b) == 0
+    assert any((tmp_path / "arty-private" / "out").iterdir())
+    monkeypatch.setenv("CLAUDECODE", "1")
+    capsys.readouterr()
+    assert _run(tmp_path, a, b) == 2  # an agent, from a folder with an ordinary name
+    assert "no agent opened" in capsys.readouterr().err
 
 
 def test_both_answers_stay_and_the_evaluator_scores_neither(tmp_path: Path) -> None:

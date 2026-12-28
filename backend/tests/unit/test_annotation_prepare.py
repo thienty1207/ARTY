@@ -1,9 +1,14 @@
-"""P14-ANNOTATE: from a video to pictures and facts, and the script a person starts."""
+"""P14-ANNOTATE: from a video to pictures and facts, and the script a person starts.
+
+P16A-AI-1: which clips it takes for a person's, where those may lie, and who may start it. Every
+folder here is in ``tmp_path``; the real ``.annotations`` is never looked at."""
 
 import argparse
 import hashlib
 import importlib.util
+import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -17,6 +22,7 @@ from app.modules.pose.ports import InputError
 from app.tools.annotation.labels import LabelError, apply, dataset_file, export, new_draft
 from app.tools.annotation.session import Session, encoded
 from app.tools.dataset import Dataset
+from app.tools.private_data import agent_session
 
 from tests.support.annotation import ONE_KICK, clip, item, prepared
 
@@ -100,8 +106,13 @@ def test_what_the_pipeline_refuses_is_refused_here(
 # The script, without Docker
 
 
+def _confirmed() -> None:
+    """A person typed the word."""
+
+
 @pytest.fixture
-def script() -> ModuleType:
+def script(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """The script as a person starts it, who confirms the consent."""
     if not SCRIPT.exists():
         pytest.skip("scripts/ is not part of this image; the host and CI run this test")
     spec = importlib.util.spec_from_file_location("prepare_annotation_under_test", SCRIPT)
@@ -109,10 +120,21 @@ def script() -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
+    for name in list(os.environ):
+        if agent_session({name: "1"}):
+            monkeypatch.delenv(name)
+    module.LABELS = tmp_path / "repo" / ".annotations"
+    module.confirm_consent = _confirmed
     return module
 
 
-def _options(folder: Path, target: str, **changes: Any) -> argparse.Namespace:
+def _private(folder: Path) -> Path:
+    private = folder / "arty-private"
+    private.mkdir(exist_ok=True)
+    return private
+
+
+def _options(folder: Path | None, target: str, **changes: Any) -> argparse.Namespace:
     given = {
         "clip": target,
         "work_dir": folder,
@@ -159,7 +181,7 @@ def test_a_clip_nobody_has_the_rights_to_is_refused(script: ModuleType, tmp_path
 def test_an_owners_clip_exports_to_a_valid_dataset(
     script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    video = tmp_path / "clip.mp4"
+    video = _private(tmp_path) / "clip.mp4"
     video.write_bytes(b"some clip")
     digest = hashlib.sha256(b"some clip").hexdigest()
 
@@ -171,7 +193,7 @@ def test_an_owners_clip_exports_to_a_valid_dataset(
 
     monkeypatch.setattr(script, "decode", decode)
     named = {"i_have_rights": True, "fixture_id": "own-1", "sport": "football"}
-    folder = script.prepared(_options(tmp_path / "work", str(video), **named))
+    folder = script.prepared(_options(tmp_path / "arty-private" / "work", str(video), **named))
     work = Session(folder, "annotator-a")
     for edit in ONE_KICK:
         work.edit(edit)
@@ -184,11 +206,11 @@ def test_an_owners_clip_exports_to_a_valid_dataset(
 
     # A second run keeps the work; another file under the same id is refused.
     monkeypatch.setattr(script, "decode", None)
-    again = script.prepared(_options(tmp_path / "work", str(video), **named))
+    again = script.prepared(_options(tmp_path / "arty-private" / "work", str(video), **named))
     assert Session(again, "annotator-a").draft == work.draft
     video.write_bytes(b"another clip")
     with pytest.raises(SystemExit, match="another file"):
-        script.prepared(_options(tmp_path / "work", str(video), **named))
+        script.prepared(_options(tmp_path / "arty-private" / "work", str(video), **named))
 
 
 # What the container wrote is checked before it is kept. ``docker`` is played by a function here.
@@ -229,10 +251,10 @@ def _honest(out: Path) -> None:
 
 
 def _prepare(script: ModuleType, folder: Path, docker: Docker) -> Path:
-    video = folder / "clip.mp4"
+    video = _private(folder) / "clip.mp4"
     video.write_bytes(CONTENT)
     script.subprocess = argparse.Namespace(run=docker, TimeoutExpired=subprocess.TimeoutExpired)
-    return script.prepared(_options(folder / "work", str(video), **OWN))
+    return script.prepared(_options(video.parent / "work", str(video), **OWN))
 
 
 def test_only_the_facts_and_the_pictures_are_kept(script: ModuleType, tmp_path: Path) -> None:
@@ -268,7 +290,7 @@ def test_pictures_of_something_else_are_refused(
 
     with pytest.raises(LabelError, match=code):
         _prepare(script, tmp_path, Docker(wrote))
-    assert not (tmp_path / "work" / "own-1" / "clip").exists()
+    assert not (tmp_path / "arty-private" / "work" / "own-1" / "clip").exists()
 
 
 def _link(link: Path, target: Path) -> None:
@@ -291,7 +313,7 @@ def test_a_link_is_never_followed(script: ModuleType, tmp_path: Path, name: str)
 
     with pytest.raises(LabelError, match="clip_not_plain_files"):
         _prepare(script, tmp_path, Docker(wrote))
-    assert not (tmp_path / "work" / "own-1" / "clip").exists()
+    assert not (tmp_path / "arty-private" / "work" / "own-1" / "clip").exists()
 
 
 @pytest.mark.parametrize(
@@ -346,7 +368,7 @@ def test_the_container_never_outlives_the_run(
     if too_slow:
         with pytest.raises(SystemExit, match="too long"):
             _prepare(script, tmp_path, docker)
-        assert not (tmp_path / "work" / "own-1" / "clip").exists()
+        assert not (tmp_path / "arty-private" / "work" / "own-1" / "clip").exists()
     else:
         _prepare(script, tmp_path, docker)
     run, *after = docker.calls
@@ -406,24 +428,283 @@ def test_pictures_over_the_limit_stop_the_preparation(
         module.prepare(path, tmp_path / "over", "x")
 
 
-@pytest.mark.parametrize("place", [".", "tests", "docs/new", ".annotations/../tests", ".ANNOT"])
+PLACES = [".", "tests", "docs/new", ".annotations/../tests", ".ANNOT"]
+
+
+@pytest.mark.parametrize("place", PLACES)
 def test_labels_are_not_kept_where_git_would_see_them(
     script: ModuleType, tmp_path: Path, place: str
 ) -> None:
-    video = tmp_path / "clip.mp4"
+    video = _private(tmp_path) / "clip.mp4"
     video.write_bytes(CONTENT)
     inside = script.ROOT / place
-    with pytest.raises(SystemExit, match=re.escape(".annotations")):
+    with pytest.raises(SystemExit, match=r"--work-dir .*arty-private"):
         script.prepared(_options(inside, str(video), **OWN))
     assert not (inside / "own-1").exists()
+    with pytest.raises(SystemExit, match=re.escape(".annotations")):  # clips that may be passed on
+        script.work_folder(inside)
 
 
-def test_labels_may_be_kept_in_the_ignored_folder_or_outside(
+def test_labels_of_registered_clips_may_be_in_the_ignored_folder_or_outside(
     script: ModuleType, tmp_path: Path
 ) -> None:
-    ignored = script.ROOT / ".annotations"
+    ignored = script.LABELS = script.ROOT / ".annotations"
     for folder in (ignored, ignored / "round-2", tmp_path):
         assert script.work_folder(folder) == folder.resolve()
+
+
+# A clip of a person
+
+
+@pytest.mark.parametrize("place", ["", "repo/arty-private", "arty-private-2", "repo/.annotations"])
+def test_a_private_clip_lies_in_the_private_folder(
+    script: ModuleType, tmp_path: Path, place: str
+) -> None:
+    (tmp_path / "repo" / ".git").mkdir(parents=True)
+    video = tmp_path / place / "clip.mp4"
+    video.parent.mkdir(parents=True, exist_ok=True)
+    video.write_bytes(CONTENT)
+    with pytest.raises(SystemExit, match=r"The clip .*arty-private.*outside the repository"):
+        script.prepared(_options(None, str(video), **OWN))
+
+
+@pytest.mark.parametrize("place", ["elsewhere", "repo/.annotations"])
+def test_labels_of_a_private_clip_stay_in_the_private_folder(
+    script: ModuleType, tmp_path: Path, place: str
+) -> None:
+    video = _private(tmp_path) / "clip.mp4"
+    video.write_bytes(CONTENT)
+    with pytest.raises(SystemExit, match=r"--work-dir .*arty-private"):
+        script.prepared(_options(tmp_path / place, str(video), **OWN))
+    assert not (tmp_path / place).exists()
+
+
+def test_the_labels_of_a_private_clip_are_beside_it_by_default(
+    script: ModuleType, tmp_path: Path
+) -> None:
+    folder = _private(tmp_path) / "videos"
+    folder.mkdir()
+    (folder / "clip.mp4").write_bytes(CONTENT)
+    docker = Docker(_honest)
+    script.subprocess = argparse.Namespace(run=docker, TimeoutExpired=subprocess.TimeoutExpired)
+    kept = script.prepared(_options(None, str(folder / "clip.mp4"), **OWN))
+    assert kept == (tmp_path / "arty-private" / "labels" / "own-1" / "clip").resolve()
+
+
+def test_an_old_private_folder_is_moved_by_its_owner(script: ModuleType, tmp_path: Path) -> None:
+    old = script.LABELS / "own-1"
+    old.mkdir(parents=True)
+    (old / "draft.json").write_text("{}")
+    with pytest.raises(SystemExit) as refused:
+        _prepare(script, tmp_path, Docker(_honest))
+    assert "move own-1" in str(refused.value) and "arty-private\\labels" in str(refused.value)
+    assert [p.name for p in old.iterdir()] == ["draft.json"]
+    assert [p.name for p in _private(tmp_path).iterdir()] == ["clip.mp4"]
+
+
+@pytest.mark.parametrize("place", ["arty-private", "elsewhere"])
+def test_an_agent_never_opens_a_clip_of_a_person(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, place: str
+) -> None:
+    monkeypatch.setenv("CLAUDECODE", "1")
+    video = tmp_path / place / "someone.mp4"
+    video.parent.mkdir()
+    video.write_bytes(CONTENT)
+    if place == "arty-private":  # refused before its content is looked at
+        monkeypatch.setattr(script, "sha256", None)
+    for changes in (OWN, OWN | {"resume": True}):
+        with pytest.raises(SystemExit, match="no agent opened") as refused:
+            script.prepared(_options(tmp_path / "work", str(video), **changes))
+        assert "someone" not in str(refused.value) and tmp_path.name not in str(refused.value)
+    assert not (tmp_path / "work").exists()
+
+
+# The word that a person types
+
+
+class Console(io.StringIO):
+    """What is typed at a console; at the end of the input there is nothing more."""
+
+    def isatty(self) -> bool:
+        return True
+
+
+@pytest.fixture
+def asking(script: ModuleType, tmp_path: Path) -> ModuleType:
+    """The script that asks for itself, with a container that must not be started."""
+    spec = importlib.util.spec_from_file_location("prepare_annotation_asking", SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.LABELS = tmp_path / "repo" / ".annotations"
+    return module
+
+
+@pytest.mark.parametrize(
+    "stdin",
+    [
+        Console("yes\n"),
+        Console("\n"),
+        Console(""),  # NUL: a terminal for Windows, and at its end at once
+        io.StringIO("signed\n"),  # not typed
+        None,
+    ],
+)
+def test_without_the_word_nothing_is_copied(
+    asking: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stdin: Any
+) -> None:
+    monkeypatch.setattr(sys, "stdin", stdin)
+    docker = Docker(_honest)
+    with pytest.raises(SystemExit, match="consent"):
+        _prepare(asking, tmp_path, docker)
+    assert not docker.calls
+    assert [p.name for p in _private(tmp_path).iterdir()] == ["clip.mp4"]
+
+
+def test_a_closed_input_is_no_answer(asking: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+    closed = Console("signed\n")
+    closed.close()
+    monkeypatch.setattr(sys, "stdin", closed)
+    with pytest.raises(SystemExit, match="consent"):
+        asking.confirm_consent()
+
+
+def test_the_word_is_asked_for_every_time(
+    asking: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sys, "stdin", Console(" Signed \n"))
+    kept = _prepare(asking, tmp_path, Docker(_honest))
+    again = _options(kept.parents[1], str(_private(tmp_path) / "clip.mp4"), **OWN, resume=True)
+    with pytest.raises(SystemExit, match="consent"):
+        asking.prepared(again)
+    monkeypatch.setattr(sys, "stdin", Console("signed\n"))
+    assert asking.prepared(again) == kept
+
+
+def test_the_null_device_does_not_confirm(script: ModuleType) -> None:
+    code = "import runpy, sys; runpy.run_path(sys.argv[1])['confirm_consent']()"
+    ran = subprocess.run(  # noqa: S603 - this very script
+        [sys.executable, "-c", code, str(SCRIPT)],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert ran.returncode == 1 and "nobody confirmed" in ran.stderr
+
+
+# A clip that this repository makes
+
+
+@pytest.fixture
+def drawn(script: ModuleType, tmp_path: Path) -> Path:
+    script.DRAWN = (tmp_path / "drawn").resolve()
+    script.DRAWN.mkdir()
+    video: Path = script.DRAWN / "block.mp4"
+    video.write_bytes(CONTENT)
+    (script.DRAWN / "fixtures.json").write_text(json.dumps({"block.mp4": {"bytes": len(CONTENT)}}))
+    return video
+
+
+DRAWN = {"fixture_id": "own-1", "sport": "none"}
+
+
+def test_an_agent_may_label_a_drawn_clip(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, drawn: Path
+) -> None:
+    monkeypatch.setenv("CLAUDECODE", "1")
+    monkeypatch.setattr(script, "confirm_consent", None)  # there is nobody to ask about
+    script.subprocess = argparse.Namespace(
+        run=Docker(_honest), TimeoutExpired=subprocess.TimeoutExpired
+    )
+    kept = script.prepared(_options(tmp_path / "work", str(drawn), **DRAWN))
+    made = json.loads((kept / "item.json").read_bytes())
+    assert made["source"]["type"] == "synthetic_generator"
+    assert made["license"] == {"name": "ARTY project", "url": None, "redistribution": "allowed"}
+    assert "test pattern without a person" in made["limits"].lower()
+    assert "private" not in json.dumps(made).lower()
+    assert Session(kept, "annotator-a").draft["annotator"] == "annotator-a"
+
+
+def test_a_drawn_clip_needs_a_name_and_a_sport(
+    script: ModuleType, tmp_path: Path, drawn: Path
+) -> None:
+    for left_out in DRAWN:
+        with pytest.raises(SystemExit, match="--fixture-id"):
+            script.find(_options(tmp_path, str(drawn), **(DRAWN | {left_out: None})))
+
+
+def test_a_file_that_was_put_among_the_drawn_ones_is_refused(
+    script: ModuleType, tmp_path: Path, drawn: Path
+) -> None:
+    drawn.write_bytes(b"a recording under the name of a drawn clip")
+    other = drawn.with_name("other.mp4")
+    other.write_bytes(CONTENT + b".")
+    for video in (drawn, other):
+        assert script.is_private(video)
+        with pytest.raises(SystemExit, match="did not write"):
+            script.find(_options(tmp_path, str(video), **OWN))
+
+
+def test_a_licensed_copy_without_an_entry_is_refused(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(script, "VIDEOS", tmp_path.resolve())
+    video = tmp_path / "cut.mp4"
+    video.write_bytes(CONTENT)
+    with pytest.raises(SystemExit, match="not in the dataset"):
+        script.find(_options(tmp_path, str(video), **OWN))
+
+
+def test_an_agent_is_told_to_name_a_folder_for_a_registered_clip(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    video = tmp_path / "copy.mp4"
+    video.write_bytes(CONTENT)
+    known = {"own-1": item(clip(video_sha256=hashlib.sha256(CONTENT).hexdigest()))}
+    monkeypatch.setattr(script, "registered", lambda: known)
+    monkeypatch.setattr(script, "decode", None)
+    monkeypatch.setenv("CLAUDECODE", "1")
+    with pytest.raises(SystemExit, match=r"--work-dir with a temporary folder"):
+        script.prepared(_options(None, str(video)))
+    with pytest.raises(SystemExit, match="no agent opened"):
+        script.prepared(_options(script.LABELS, str(video)))
+    assert not script.is_private(video)
+
+
+def test_what_a_killed_run_left_is_removed_after_a_day(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    temporary, outside = tmp_path / "temporary", tmp_path / "outside"
+    monkeypatch.setattr(script.tempfile, "tempdir", str(temporary))
+    for folder in ("arty-annotate-old", "arty-annotate-new", "arty-other-old"):
+        (temporary / folder).mkdir(parents=True)
+        (temporary / folder / "clip.mp4").write_bytes(CONTENT)
+    outside.mkdir()
+    (outside / "keep.mp4").write_bytes(CONTENT)
+    _link(temporary / "arty-annotate-old" / "link", outside)
+    _link(temporary / "arty-annotate-link", outside)
+    now = script.time.time()
+    for path in (*temporary.iterdir(), outside):
+        age = 23 if path.name.endswith("new") else 25
+        os.utime(path, (now - age * 3600,) * 2)
+    before = sorted(temporary.iterdir())
+    with monkeypatch.context() as agent:  # an agent's session touches no copy of a recording
+        agent.setenv("CLAUDECODE", "1")
+        script.remove_leftovers("arty-annotate-")
+    assert sorted(temporary.iterdir()) == before
+    monkeypatch.setattr(sys, "argv", ["prepare", "no-such-clip", "--annotator", "annotator-a"])
+    with pytest.raises(SystemExit, match="Neither"):  # it comes first, whatever follows
+        script.main()
+    assert sorted(p.name for p in temporary.iterdir()) == [
+        "arty-annotate-link",
+        "arty-annotate-new",
+        "arty-other-old",
+    ]
+    assert (outside / "keep.mp4").read_bytes() == CONTENT
+    monkeypatch.setattr(script.tempfile, "tempdir", str(tmp_path / "none"))
+    script.remove_leftovers("arty-annotate-")
 
 
 def test_another_person_s_draft_is_not_opened_by_mistake(
@@ -431,7 +712,7 @@ def test_another_person_s_draft_is_not_opened_by_mistake(
 ) -> None:
     """Annotator B who types annotator-a would see and change A's labels."""
     folder = _prepare(script, tmp_path, Docker(_honest))
-    options = _options(tmp_path / "work", "x")
+    options = _options(tmp_path / "arty-private" / "work", "x")
     assert script.opened(folder, options).draft == Session(folder, "annotator-a").draft
     script.opened(folder, options)  # nothing was labelled yet
     Session(folder, "annotator-a").edit(ONE_KICK[0])

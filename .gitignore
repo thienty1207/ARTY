@@ -52,9 +52,12 @@ tests/fixtures/pose/generated/
 # Third-party sources fetched at a pinned revision (scripts/prepare_libyuv.py), never committed
 /third_party/
 
-# Football annotation drafts and exports with real people (backend/app/tools/annotation), wherever a
-# mistyped path puts them. tests/harness/test_private_files.py holds this list.
-.annotations/
+# Videos, labels and results of real people (AGENTS §9), wherever a mistyped path puts them. The folder names are the
+# ones no AI agent opens; tests/harness/test_private_files.py and claude_privacy.test.mjs hold this list.
+.annotations*
+arty-private*
+arty-annotate-*
+arty-predict-*
 predictions/
 *.annotation.json
 *.comparison.json
@@ -64,3 +67,7 @@ predictions/
 *.[mM][pP]4
 *.[mM]4[vV]
 *.[mM][oO][vV]
+*.3[gG][pP]
+*.[wW][eE][bB][mM]
+*.[mM][kK][vV]
+*.[aA][vV][iI]

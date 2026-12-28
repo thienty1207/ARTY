@@ -33,6 +33,7 @@ from app.modules.motion.domain import DEGENERATE_PX
 from app.modules.pose.domain import PoseFrame, PoseSequence
 from app.modules.pose.landmarks import INDEX
 from app.tools.dataset import clear_report
+from app.tools.private_data import keep_private, refuse_agent
 
 SCHEMA = "arty.subject_check"
 VERSION = 1
@@ -456,6 +457,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
+        made = [args.out] if args.out else []
+        refuse_agent([args.result, *made])
+        keep_private([args.result], made)
         clear_report(args.out, [args.result], {"identity", "not_checked", "clips"})
         content = args.result.read_bytes()
         report = check(PoseMotionResult.model_validate_json(content))
