@@ -49,6 +49,15 @@ class Box(NamedTuple):
     height: float
 
 
+class Edges(NamedTuple):
+    """A box around a person, in normalised picture coordinates."""
+
+    left: float
+    top: float
+    right: float
+    bottom: float
+
+
 def method_of(metric_id: str) -> str:
     return LEAN_METHOD if metric_id == LEAN_METHOD else ANGLE_METHOD
 
@@ -122,3 +131,114 @@ def picture_to_stage(
         left + (point[0] * size[0] - view.x) * scale,
         top + (point[1] * size[1] - view.y) * scale,
     )
+
+
+# The performer's box. The page sends where a drag began and ended on the stage. A drag that ends
+# beside the picture or beyond its visible part stops at that edge: somebody cut by the edge of the
+# picture has to be markable, and the page shows the box as it is stored. All of it is the inverse
+# of ``picture_to_stage`` up to the rounding of floating point numbers.
+
+
+def _spot(
+    at: tuple[float, float], stage: tuple[float, float], view: Box, size: tuple[int, int]
+) -> tuple[float, float]:
+    """As ``click_to_picture``, but also beside the picture, where it is below 0 or above 1."""
+    scale, left, top = _fit(stage, view)
+    return (
+        (view.x + (at[0] - left) / scale) / size[0],
+        (view.y + (at[1] - top) / scale) / size[1],
+    )
+
+
+def _visible(view: Box, size: tuple[int, int]) -> Edges:
+    """The part of the picture that ``view`` shows; left > right or top > bottom: nothing."""
+    return Edges(
+        max(0.0, view.x) / size[0],
+        max(0.0, view.y) / size[1],
+        min(size[0], view.x + view.width) / size[0],
+        min(size[1], view.y + view.height) / size[1],
+    )
+
+
+def _within(value: float, low: float, high: float) -> float:
+    return max(low, min(high, value))
+
+
+def new_box(
+    start: tuple[float, float],
+    end: tuple[float, float],
+    stage: tuple[float, float],
+    view: Box,
+    size: tuple[int, int],
+) -> Edges | None:
+    """The box between two corners, cut to the visible part of the picture.
+
+    None when it has nothing in common with that part.
+    """
+    seen = _visible(view, size)
+    spots = zip(_spot(start, stage, view, size), _spot(end, stage, view, size), strict=True)
+    (left, right), (top, bottom) = (sorted(ends) for ends in spots)
+    if max(left, seen.left) > min(right, seen.right):
+        return None
+    if max(top, seen.top) > min(bottom, seen.bottom):
+        return None
+    return Edges(
+        max(left, seen.left),
+        max(top, seen.top),
+        min(right, seen.right),
+        min(bottom, seen.bottom),
+    )
+
+
+def resized_box(
+    box: Edges,
+    handle: str,
+    start: tuple[float, float],
+    end: tuple[float, float],
+    stage: tuple[float, float],
+    view: Box,
+    size: tuple[int, int],
+) -> Edges:
+    """``box`` after the edges named by ``handle`` (``n``, ``se``, ...) went from start to end.
+
+    They move by the way of the pointer, so taking a handle a little beside the line does not make
+    it jump. Each stops at the visible edge; one that is beyond it already is not pulled in. An
+    edge that is dragged over the opposite one becomes that one.
+    """
+    scale, _, _ = _fit(stage, view)
+    dx, dy = (end[0] - start[0]) / scale / size[0], (end[1] - start[1]) / scale / size[1]
+    seen = _visible(view, size)
+
+    def pulled(name: str, edge: float, way: float, low: float, high: float) -> float:
+        return _within(edge + way, min(low, edge), max(high, edge)) if name in handle else edge
+
+    left, right = sorted(
+        pulled(name, edge, dx, seen.left, seen.right)
+        for name, edge in (("w", box.left), ("e", box.right))
+    )
+    top, bottom = sorted(
+        pulled(name, edge, dy, seen.top, seen.bottom)
+        for name, edge in (("n", box.top), ("s", box.bottom))
+    )
+    return Edges(left, top, right, bottom)
+
+
+def moved_box(
+    box: Edges,
+    start: tuple[float, float],
+    end: tuple[float, float],
+    stage: tuple[float, float],
+    view: Box,
+    size: tuple[int, int],
+) -> Edges:
+    """``box`` taken at start and put down at end, with its size kept.
+
+    The spot that is held stays in the visible part, and the box stops at the edge of the picture.
+    """
+    seen = _visible(view, size)
+    held, put = _spot(start, stage, view, size), _spot(end, stage, view, size)
+    dx = _within(put[0], seen.left, seen.right) - held[0]
+    dy = _within(put[1], seen.top, seen.bottom) - held[1]
+    dx = _within(dx, -box.left, 1 - box.right)
+    dy = _within(dy, -box.top, 1 - box.bottom)
+    return Edges(box.left + dx, box.top + dy, box.right + dx, box.bottom + dy)

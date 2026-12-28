@@ -1,0 +1,65 @@
+{
+ "schema_name": "arty.annotation_export",
+ "schema_version": 1,
+ "fixture_id": "syn-clip",
+ "video_sha256": "abababababababababababababababababababababababababababababababab",
+ "annotator": "annotator-b",
+ "annotation_version": 1,
+ "status": "human",
+ "method": "manual_times",
+ "coordinate_space": "display_normalized",
+ "time_origin": "first_frame",
+ "display_width": 200,
+ "display_height": 100,
+ "rotation_degrees": 0,
+ "duration_ms": 960,
+ "source": {
+  "type": "owner_recording",
+  "description": "drawn by a test",
+  "url": null,
+  "author": "ARTY"
+ },
+ "license": {
+  "name": "ARTY project",
+  "url": null,
+  "redistribution": "allowed"
+ },
+ "limits": "Labelled by one annotator; not compared with a second one, not reviewed by a coach. Drawn. The annotator could not tell the action.",
+ "labels": {
+  "action": "unknown",
+  "scope": null,
+  "phases": {
+   "approach": {
+    "state": "unlabelled",
+    "start": null,
+    "end": null
+   },
+   "preparation": {
+    "state": "unlabelled",
+    "start": null,
+    "end": null
+   },
+   "swing": {
+    "state": "unlabelled",
+    "start": null,
+    "end": null
+   },
+   "follow_through": {
+    "state": "unlabelled",
+    "start": null,
+    "end": null
+   }
+  },
+  "contact": {
+   "state": "unlabelled",
+   "mark": null
+  },
+  "deepest_knee_bend": null,
+  "kicking_side": null,
+  "occlusions": [],
+  "points": [],
+  "angles": [],
+  "note": ""
+ },
+ "dataset_item": null
+}

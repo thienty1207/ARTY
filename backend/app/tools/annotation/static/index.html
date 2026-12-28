@@ -11,9 +11,14 @@
 <body>
 <main>
   <section class="viewer" aria-label="Khung hình">
+    <div class="row" role="group" aria-label="Đánh dấu gì trên ảnh">
+      <span>Đánh dấu trên ảnh:</span>
+      <button id="mode-points" title="Phím P đổi qua lại">Điểm khớp</button>
+      <button id="mode-performer" title="Phím P đổi qua lại">Người thực hiện</button>
+    </div>
     <div id="stage">
       <canvas id="picture"></canvas>
-      <svg id="overlay" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Điểm khớp trên khung hình"></svg>
+      <svg id="overlay" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Điểm khớp và khung người thực hiện trên khung hình"></svg>
     </div>
     <input id="seek" type="range" min="0" value="0" aria-label="Khung hình">
     <div class="row">
@@ -27,7 +32,9 @@
     </div>
     <p id="where" class="numbers"></p>
     <p id="about" class="quiet"></p>
-    <p class="quiet">Lăn chuột: phóng to. Shift + kéo: di chuyển ảnh. Bấm lên ảnh: đặt điểm đang chọn. Kéo một điểm: sửa vị trí. Delete: xóa điểm. N: không thấy điểm. Ctrl + Z: hoàn tác.</p>
+    <p class="quiet">Lăn chuột: phóng to. Shift + kéo: di chuyển ảnh. P: đổi giữa điểm khớp và người thực hiện. Ctrl + Z: hoàn tác.</p>
+    <p id="help-points" class="quiet">Bấm lên ảnh: đặt điểm đang chọn. Kéo một điểm: sửa vị trí. Delete: xóa điểm. N: không thấy điểm.</p>
+    <p id="help-performer" class="quiet" hidden>Kéo trên ảnh: vẽ khung. Kéo cạnh hoặc góc: đổi cỡ. Kéo bên trong: di chuyển. Esc: bỏ lần kéo. Delete: xóa. C: bị che hết. R: ra khỏi hình. K: không xác định được. 1, 2, 3: đổi câu trả lời. T: cả ba là không. G: tới khung gợi ý chưa xong.</p>
   </section>
 
   <section class="panel" aria-label="Nhãn">
@@ -37,6 +44,28 @@
       <button id="undo">Hoàn tác</button>
       <button id="export" class="main">Kiểm tra và xuất nhãn</button>
       <span id="saved" class="quiet"></span>
+    </div>
+
+    <div id="performer-part" hidden>
+      <h2>Người thực hiện ở khung này</h2>
+      <p class="quiet">Bao phần nhìn thấy của người thực hiện, không đoán phần bị che.</p>
+      <p id="performer-said" class="numbers"></p>
+      <div class="row">
+        <span>Không vẽ được khung vì:</span>
+        <span id="performer-states" class="row"></span>
+      </div>
+      <div class="row">
+        <label>Mỗi cạnh có thể lệch (px)
+          <input id="performer-error" type="number" min="0.5" step="0.5" value="4">
+        </label>
+        <button id="performer-remove" title="Phím Delete">Xóa đánh dấu</button>
+      </div>
+      <div id="performer-questions"></div>
+      <button id="performer-none" title="Phím T">Cả ba câu: không</button>
+      <h3 id="suggested-title"></h3>
+      <ul id="suggested"></ul>
+      <h3>Khung khác đã đánh dấu</h3>
+      <ul id="marked"></ul>
     </div>
 
     <h2>Hành động</h2>
@@ -60,6 +89,7 @@
     </table>
     <div id="moments"></div>
 
+    <div id="points-part">
     <h2>Điểm khớp ở khung này</h2>
     <div class="row">
       <label>Điểm <select id="landmark"></select></label>
@@ -73,6 +103,7 @@
     <h3>Góc 2D trong mặt phẳng ảnh</h3>
     <ul id="angles"></ul>
     <p class="quiet">Tính từ điểm đã đặt, theo pixel hiển thị. Đây không phải góc 3D của cơ thể.</p>
+    </div>
 
     <h2>Đoạn bị che</h2>
     <div class="row">

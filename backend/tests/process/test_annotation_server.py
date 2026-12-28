@@ -10,10 +10,11 @@ from typing import Any
 
 import pytest
 from app.tools.annotation import labels
-from app.tools.annotation.server import MAX_BODY, STATIC, AnnotationServer
+from app.tools.annotation.labels import LabelError
+from app.tools.annotation.server import MAX_BODY, STATIC, AnnotationServer, place_drag
 from app.tools.annotation.session import Session
 
-from tests.support.annotation import JPEG, ONE_KICK, Json, prepared
+from tests.support.annotation import JPEG, ONE_KICK, Json, answers, clip, performer_box, prepared
 
 pytestmark = pytest.mark.process
 
@@ -209,6 +210,125 @@ def test_a_click_becomes_a_point_of_the_picture(server: AnnotationServer) -> Non
     assert _post(server, "undo", {}) == (422, {"error": "nothing_to_undo"})
 
 
+# The 200x100 picture in a 400x400 stage: scale 2, 100 px of bar above and below, so the stage point
+# (x, y) is (x / 400, (y - 100) / 200) of the picture.
+def _drag(handle: str, start: tuple[float, float], end: tuple[float, float], **more: Any) -> Json:
+    return {
+        "type": "drag_performer",
+        "frame": 2,
+        "handle": handle,
+        "from": {"x": start[0], "y": start[1]},
+        "to": {"x": end[0], "y": end[1]},
+        "stage": {"width": 400, "height": 400},
+        "view": {"x": 0, "y": 0, "width": 200, "height": 100},
+        "uncertainty_px": 4,
+    } | more
+
+
+def _box(answer: Json, frame: int = 2) -> list[float]:
+    mark = answer["state"]["draft"]["performer"][str(frame)]
+    assert mark["state"] == "visible"
+    return [mark["box"][edge] for edge in ("left", "top", "right", "bottom")]
+
+
+def test_a_box_is_drawn_pulled_and_moved(server: AnnotationServer) -> None:
+    status, answer = _post(server, "edit", _drag("new", (100, 150), (200, 250)))
+    assert status == 200 and _box(answer) == [0.25, 0.25, 0.5, 0.75]
+    mark = answer["state"]["draft"]["performer"]["2"]
+    assert mark["uncertainty_px"] == 4 and mark["occluded"] is None
+    for said in answers(2, occluded=True):
+        assert _post(server, "edit", said)[0] == 200
+    _, answer = _post(server, "edit", _drag("se", (203, 247), (243, 267), uncertainty_px=2))
+    assert _box(answer) == pytest.approx([0.25, 0.25, 0.6, 0.85])
+    _, answer = _post(server, "edit", _drag("n", (150, 150), (390, 130)))
+    assert _box(answer) == pytest.approx([0.25, 0.15, 0.6, 0.85])
+    _, answer = _post(server, "edit", _drag("move", (150, 200), (190, 200)))
+    assert _box(answer) == pytest.approx([0.35, 0.15, 0.7, 0.85])
+    mark = answer["state"]["draft"]["performer"]["2"]
+    assert (mark["occluded"], mark["truncated"], mark["uncertainty_px"]) == (True, False, 4)
+    _, answer = _post(server, "undo", {})  # one drag is one step
+    assert _box(answer) == pytest.approx([0.25, 0.15, 0.6, 0.85])
+
+
+def test_a_drag_beyond_the_edge_ends_at_the_edge(server: AnnotationServer) -> None:
+    _, answer = _post(server, "edit", _drag("new", (300, 150), (4000, 390)))
+    assert _box(answer) == [0.75, 0.25, 1, 1]
+    _, answer = _post(server, "edit", _drag("move", (350, 200), (-4000, 200)))
+    assert _box(answer) == [0, 0.25, 0.25, 1]
+    _, answer = _post(server, "edit", _drag("e", (100, 200), (4000, 200)))
+    assert _box(answer) == [0, 0.25, 1, 1]
+    # Zoomed to the upper left quarter (scale 4), a new box ends where the visible part does.
+    part = {"x": 0, "y": 0, "width": 100, "height": 50}
+    _, answer = _post(server, "edit", _drag("new", (200, 200), (4000, 4000), view=part))
+    assert _box(answer) == [0.25, 0.25, 0.5, 0.5]
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ({"from": {"x": 10, "y": 10}, "to": {"x": 390, "y": 90}}, "outside_picture"),
+        ({"to": {"x": 101, "y": 250}}, "box_too_small"),  # half a pixel of the picture wide
+        ({"handle": "x"}, "invalid_value"),
+        ({"handle": "ns"}, "invalid_value"),
+        ({"handle": None}, "invalid_value"),
+        ({"handle": ["e"]}, "invalid_value"),
+        ({"handle": "move"}, "nothing_there"),
+        ({"handle": "se"}, "nothing_there"),
+        ({"frame": 7, "handle": "move"}, "nothing_there"),  # hidden: a mark without a box
+        ({"frame": "3", "handle": "move"}, "invalid_frame"),
+        ({"frame": 25}, "invalid_frame"),
+        ({"frame": True}, "invalid_frame"),
+        ({"frame": 24}, "frame_without_time"),
+        ({"uncertainty_px": 0}, "invalid_uncertainty"),
+        ({"uncertainty_px": None}, "invalid_uncertainty"),
+        ({"uncertainty_px": 201}, "invalid_uncertainty"),
+        ({"from": None}, "invalid_value"),
+        ({"from": {"x": 1}}, "invalid_value"),
+        ({"to": {"x": "1", "y": 1}}, "invalid_value"),
+        ({"to": {"x": True, "y": 1}}, "invalid_value"),
+        ({"to": {"x": 1e7, "y": 1}}, "invalid_value"),
+        ({"stage": None}, "invalid_value"),
+        ({"stage": {"width": 0, "height": 400}}, "invalid_value"),
+        ({"stage": {"width": 1e-320, "height": 400}}, "invalid_value"),
+        ({"view": {"x": 0, "y": 0, "width": -200, "height": 100}}, "invalid_value"),
+        ({"view": {"x": 0, "y": 0, "width": 200}}, "invalid_value"),
+    ],
+)
+def test_a_drag_that_cannot_be_taken(tmp_path: Path, change: Json, code: str) -> None:
+    times = [*range(0, 960, 40), None]
+    session = Session(prepared(tmp_path, clip(times)), "annotator-a")
+    for edit in (performer_box(3), {"type": "set_performer", "frame": 7, "state": "hidden"}):
+        session.edit(edit)
+    before = session.draft
+    with pytest.raises(LabelError) as refused:
+        session.edit(place_drag(session, _drag("new", (100, 150), (200, 250)) | change))
+    assert refused.value.code == code and session.draft == before
+
+
+def test_a_refused_drag_is_an_answer(server: AnnotationServer) -> None:
+    assert _post(server, "edit", _drag("e", (1, 1), (9, 9))) == (422, {"error": "nothing_there"})
+    big = json.dumps(_drag("new", (100, 150), (200, 250))).replace("250", "1e999").encode()
+    status, _, content = _ask(server, "edit", big)
+    assert (status, json.loads(content)) == (422, {"error": "invalid_value"})
+    assert _ask(server, "edit", big.replace(b"1e999", b"NaN"))[0] == 400
+    drag = _drag("new", (100, 150), (200, 250))
+    assert _ask(server, "edit", drag, headers={"Origin": "http://evil.example"})[0] == 403
+    assert server.session.draft["performer"] == {}
+
+
+def test_a_drag_on_a_draft_that_changed_elsewhere_is_refused(
+    server: AnnotationServer, tmp_path: Path
+) -> None:
+    second = Session(tmp_path / "syn-clip" / "clip", "annotator-a")
+    assert _post(server, "edit", _drag("new", (100, 150), (200, 250)))[0] == 200
+    with pytest.raises(LabelError, match="draft_changed_elsewhere"):
+        second.edit(place_drag(second, _drag("new", (0, 100), (400, 300))))
+    second = Session(tmp_path / "syn-clip" / "clip", "annotator-a")
+    second.edit({"type": "remove_performer", "frame": 2})
+    stale = (422, {"error": "draft_changed_elsewhere"})
+    assert _post(server, "edit", _drag("move", (150, 200), (190, 200))) == stale
+
+
 def test_a_person_labels_and_exports_over_http(server: AnnotationServer) -> None:
     assert _post(server, "export", {}) == (422, {"error": "not_valid"})
     for edit in ONE_KICK:
@@ -244,12 +364,15 @@ def test_the_page_has_words_for_every_code_and_choice() -> None:
         *labels.ACTIONS,
         *labels.LANDMARKS,
         *labels.METRIC_POINTS,
+        *labels.NOT_SEEN,
+        *labels.QUESTIONS,
         *others,
     }
     missing = {code for code in wanted if not re.search(rf"^\s*{code}: \"", script, re.MULTILINE)}
     assert not missing
-    # Each edit the rules know can be made from the page (a click places the point).
-    for edit in set(labels.EDITS) - {"place_point"} | {"click"}:
+    # Each edit the rules know can be made from the page (a click places the point,
+    # a drag the box).
+    for edit in set(labels.EDITS) - {"place_point"} | {"click", "drag_performer"}:
         assert f'"{edit}"' in script, edit
 
 

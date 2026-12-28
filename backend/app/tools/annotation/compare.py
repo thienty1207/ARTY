@@ -27,7 +27,7 @@ from app.tools.annotation.labels import (
     EXPORT_SCHEMA,
     FIXTURE_ID,
     PHASES,
-    VERSION,
+    READABLE,
     Json,
     LabelError,
 )
@@ -71,7 +71,7 @@ def _each[T](take: Callable[[Any], T], pair: Iterable[Any]) -> tuple[T, T]:
 
 def _head(export: Json) -> Json:
     """Who and which video it says it is; what it says about them is not looked at yet."""
-    if (export["schema_name"], export["schema_version"]) != (EXPORT_SCHEMA, VERSION):
+    if export["schema_name"] != EXPORT_SCHEMA or export["schema_version"] not in READABLE:
         raise LabelError(NO_EXPORT)
     if export["status"] != "human" or not ANNOTATOR.fullmatch(export["annotator"]):
         raise LabelError("not_a_person")

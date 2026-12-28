@@ -4,12 +4,24 @@ body { margin: 0; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 16px; padding: 12px; min-height: 100vh; }
 .viewer { position: sticky; top: 12px; align-self: start; }
 .panel { min-width: 0; }
-#stage { position: relative; height: calc(100vh - 230px); min-height: 280px; background: #111; touch-action: none; cursor: crosshair; }
+#stage { position: relative; height: calc(100vh - 310px); min-height: 280px; background: #111; touch-action: none; cursor: crosshair; }
 #picture, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #overlay circle { fill: transparent; stroke: #ffd400; stroke-width: 2; vector-effect: non-scaling-stroke; }
 #overlay circle.chosen { stroke: #00e5ff; stroke-width: 3; }
 #overlay .dot { fill: #ffd400; stroke: none; }
 #overlay .grab { stroke: none; pointer-events: all; }
+#overlay .box { fill: none; stroke: #ff6ad5; stroke-width: 2; vector-effect: non-scaling-stroke; }
+#overlay .box.moving { stroke-dasharray: 6 4; }
+#overlay .handle { fill: #ff6ad5; stroke: #111; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+#overlay .hold { fill: transparent; pointer-events: all; }
+#overlay line.hold { stroke: transparent; stroke-width: 12; vector-effect: non-scaling-stroke; pointer-events: stroke; }
+#overlay .move { cursor: move; }
+#overlay .n, #overlay .s { cursor: ns-resize; }
+#overlay .e, #overlay .w { cursor: ew-resize; }
+#overlay .nw, #overlay .se { cursor: nwse-resize; }
+#overlay .ne, #overlay .sw { cursor: nesw-resize; }
+#overlay.performer circle { opacity: .45; pointer-events: none; }
+#overlay:not(.performer) .box { opacity: .45; pointer-events: none; }
 #seek { width: 100%; }
 .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 6px 0; }
 .numbers { font-variant-numeric: tabular-nums; font-weight: 600; margin: 6px 0; }
@@ -19,6 +31,10 @@ h3 { font-size: 13px; margin: 8px 0 2px; }
 button, select, input, textarea { font: inherit; }
 button { padding: 5px 10px; min-height: 32px; }
 button.main { font-weight: 700; }
+button[aria-pressed="true"] { font-weight: 700; outline: 2px solid #1e88e5; outline-offset: -2px; }
+button:focus-visible { outline: 3px solid #1e88e5; outline-offset: 1px; }
+.question { flex: 1 1 200px; }
+li[aria-current] { font-weight: 700; }
 input[type="number"] { width: 9em; }
 textarea { width: 100%; }
 table { width: 100%; border-collapse: collapse; margin: 6px 0; }

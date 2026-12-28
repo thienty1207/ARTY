@@ -18,15 +18,26 @@ from app.tools.annotation.labels import (
     PHASES,
     LabelError,
     apply,
+    dataset_file,
     export,
     new_draft,
     problems,
 )
+from app.tools.annotation.reader import check_export
 from app.tools.annotation.session import encoded
 from app.tools.dataset import Dataset, evaluate
 from app.tools.private_data import agent_session
 
-from tests.support.annotation import ONE_KICK, Json, boundary, clip, item, point
+from tests.support.annotation import (
+    ONE_KICK,
+    PERFORMER,
+    VERSION_1,
+    Json,
+    boundary,
+    clip,
+    item,
+    point,
+)
 
 CLIP = clip()
 ACTION: Json = {"type": "set_action", "value": "one_kick"}
@@ -134,7 +145,7 @@ def test_one_kick_against_none_is_disputed() -> None:
         ({"video_sha256": "cd" * 32}, "different_video"),
         ({"rotation_degrees": 90}, "different_video"),
         ({"duration_ms": 1}, "different_video"),
-        ({"schema_version": 2}, "not_an_annotation_export"),
+        ({"schema_version": 3}, "not_an_annotation_export"),
         ({"status": "coach_reviewed"}, "not_a_person"),
         ({"annotator": "model"}, "not_a_person"),
     ],
@@ -582,7 +593,7 @@ def test_two_bad_files_give_one_code_in_either_order(
     a, b = (_export(name, *FULL) for name in ("annotator-a", "annotator-b"))
     bad: list[Json] = [
         {},
-        a | {"schema_version": 2},
+        a | {"schema_version": 3},
         a | {"status": "coach_reviewed"},
         a | {"annotator": None},
         a | {"labels": None},
@@ -914,3 +925,185 @@ def test_a_frame_only_one_of_them_states_is_no_other_video() -> None:
     a = _export("annotator-a", *ONE_KICK)
     b = _export("annotator-b", *ONE_KICK, contact, facts=facts)
     assert compare(a, b, 100, 0)["result"] == compare(b, a, 100, 0)["result"] == "agreed"
+
+
+# Where the performer is, and exports of version 1 (P16B)
+
+WHO = f"{REFERENCE}.performer"
+
+
+def _code(given: Any) -> str | None:
+    try:
+        check_export(given)
+    except LabelError as error:
+        return error.code
+    return None
+
+
+def _version_1(name: str = "export") -> Json:
+    return json.loads((VERSION_1 / f"{name}.json").read_bytes())
+
+
+def _in_both(whole: Json, mark: int, field: str, value: Any) -> Json:
+    """The same lie in the labels and in the item, so that the two agree with each other."""
+    changed = _with(whole, _path(f"labels.performer.{mark}.{field}"), value)
+    return _with(changed, _path(f"{WHO}.marks.{mark}.{field}"), value)
+
+
+@pytest.mark.parametrize("action", ACTIONS[1:])
+def test_an_export_with_the_performer_is_taken(action: str) -> None:
+    said = _export("annotator-a", {"type": "set_action", "value": action}, *PERFORMER)
+    assert _code(said) is None
+    lost: Json = {"type": "set_performer", "frame": 3, "state": "unknown"}
+    several = _export("annotator-a", {"type": "set_action", "value": "multiple_actions"}, lost)
+    assert several["dataset_item"] is None and _code(several) is None
+    assert _code(_export("annotator-a", *FULL, *PERFORMER)) is None
+
+
+@pytest.mark.parametrize(
+    ("where", "value"),
+    [
+        *((f"labels.performer.0.box.{edge}", 0.3) for edge in ("left", "top", "right", "bottom")),
+        *((f"{WHO}.marks.0.box.{edge}", 0.3) for edge in ("left", "top", "right", "bottom")),
+        *((f"{place}.0.uncertainty_px", 3) for place in ("labels.performer", f"{WHO}.marks")),
+        *((f"{place}.0.time_ms", 121) for place in ("labels.performer", f"{WHO}.marks")),
+        ("labels.performer.0.source_pts_ms", 621),
+        ("labels.performer.0.frame_index", 7),
+        ("labels.performer.0.frame_index", 1200),
+        *((f"{place}.0.occluded", False) for place in ("labels.performer", f"{WHO}.marks")),
+        *((f"{place}.0.truncated", True) for place in ("labels.performer", f"{WHO}.marks")),
+        *((f"{place}.0.overlapped", None) for place in ("labels.performer", f"{WHO}.marks")),
+        *((f"{place}.0.occluded", 1) for place in ("labels.performer", f"{WHO}.marks")),
+        *((f"{place}.1.state", "outside") for place in ("labels.performer", f"{WHO}.marks")),
+        *((f"{place}.0.state", "hidden") for place in ("labels.performer", f"{WHO}.marks")),
+        (f"{WHO}.marks", []),
+        (f"{WHO}.method_version", 2),
+        (WHO, None),
+        ("labels.performer", []),
+        ("labels.performer", None),
+        ("labels.performer", {}),
+        ("method", "manual_boxes"),
+        ("dataset_item.annotation.method", "manual_boxes"),
+    ],
+)
+def test_a_performer_mark_that_was_changed_afterwards_is_refused(where: str, value: Any) -> None:
+    said = _export("annotator-a", *ONE_KICK, *PERFORMER)
+    path = _path(where)
+    assert _place(said, path) != value or type(_place(said, path)) is not type(value)
+    assert _code(_with(said, path, value)) in (CONTRADICTION, NO_EXPORT)
+
+
+@pytest.mark.parametrize("place", ["labels.performer", f"{WHO}.marks"])
+def test_the_marks_of_the_item_are_the_marks_of_the_labels(place: str) -> None:
+    said = _export("annotator-a", *ONE_KICK, *PERFORMER)
+    marks = _place(said, _path(place))
+    for other in (
+        marks[1:],
+        marks[:-1],
+        [*marks, marks[-1]],
+        [marks[0], *marks],
+        marks[::-1],
+        [*marks, marks[-1] | {"time_ms": 840, "source_pts_ms": 1340, "frame_index": 21}],
+    ):
+        assert _code(_with(said, _path(place), other)) in (CONTRADICTION, NO_EXPORT)
+
+
+@pytest.mark.parametrize(
+    ("mark", "field", "value"),
+    [
+        (0, "box", None),
+        (0, "box", {"left": 0.2, "top": 0.1, "right": 1.2, "bottom": 0.9}),
+        (0, "box", {"left": 0.5, "top": 0.1, "right": 0.2, "bottom": 0.9}),
+        (0, "box", {"left": 0.2, "top": 0.1, "right": 0.201, "bottom": 0.9}),
+        (0, "uncertainty_px", 0.1),
+        (0, "uncertainty_px", 201),
+        (0, "overlapped", None),
+        (0, "truncated", True),  # 10 px from the nearest edge, and at most 2 px off
+        (0, "state", "hidden"),
+        (1, "state", "gone"),
+        (1, "box", {"left": 0.2, "top": 0.1, "right": 0.5, "bottom": 0.9}),
+        (1, "occluded", True),
+    ],
+)
+def test_a_mark_no_edit_could_make_is_refused_although_both_places_agree(
+    mark: int, field: str, value: Any
+) -> None:
+    said = _export("annotator-a", *ONE_KICK, *PERFORMER)
+    assert _code(_in_both(said, mark, field, value)) in (CONTRADICTION, NO_EXPORT)
+
+
+def test_what_a_performer_mark_cannot_prove_is_its_frame_number_and_no_more() -> None:
+    said = _export("annotator-a", {"type": "set_action", "value": "unknown"}, *PERFORMER)
+    changed = {
+        ".".join(map(str, path)): _with(said, path, _other(value))
+        for path, value in _leaves(said)
+        if "performer" in path
+    }
+    assert len(changed) > 50
+    assert {where for where, export in changed.items() if _code(export) is None} == {
+        f"labels.performer.{mark}.frame_index" for mark in range(4)
+    }
+    for path in _objects(said):
+        if "performer" not in path:
+            continue
+        for key in _place(said, path):
+            less = copy.deepcopy(said)
+            del _place(less, path)[key]
+            assert _code(less) is not None, (*path, key)
+        assert _code(_with(said, (*path, "extra"), None)) is not None, path
+
+
+def test_an_export_of_version_1_is_held_to_the_rules_of_version_1() -> None:
+    old, plain = _version_1(), _version_1("export_without_item")
+    assert (old["schema_version"], plain["schema_version"]) == (1, 1)
+    before = copy.deepcopy(old)
+    assert _code(old) is None and _code(plain) is None
+    assert old == before
+    # Everything that contradicts itself is still found.
+    assert _code(_with(old, _path(f"{REFERENCE}.angles.0.degrees"), 5)) == CONTRADICTION
+    assert _code(_with(old, _path("labels.contact.mark.time_ms"), 640)) == CONTRADICTION
+    # It had no word about the performer, so it cannot hold one, not even an empty one.
+    marked = _export("annotator-a", *ONE_KICK, *PERFORMER)
+    who, truth = marked["labels"]["performer"], _place(marked, _path(WHO))
+    for said, reference in ((who, truth), (who, None), ([], None)):
+        with_who = _with(old, _path("labels.performer"), said)
+        assert _code(with_who) == NO_EXPORT
+        assert _code(_with(with_who, _path(WHO), reference)) == NO_EXPORT
+        assert _code(_with(old, _path(WHO), reference)) == NO_EXPORT
+    assert _code(marked | {"schema_version": 1}) == NO_EXPORT
+    boxes = _export("annotator-a", ACTION, *PERFORMER)
+    assert _code(boxes | {"schema_version": 1}) == NO_EXPORT
+
+
+@pytest.mark.parametrize("version", [0, 3, True, 1.0, 2.0, "1", "2", None])
+def test_an_export_of_another_version_is_refused(version: Any) -> None:
+    for said in (_version_1(), _export("annotator-a", *FULL)):
+        assert _code(said | {"schema_version": version}) is not None
+        assert _code({k: v for k, v in said.items() if k != "schema_version"}) is not None
+    # An old file does not become a new one by its number, nor the other way round.
+    assert _code(_version_1() | {"schema_version": 2}) is not None
+    assert _code(_export("annotator-a", *FULL) | {"schema_version": 1}) is not None
+
+
+def test_an_old_and_a_new_export_of_one_clip_are_compared(tmp_path: Path) -> None:
+    old, new = _version_1(), _export("annotator-b", *ONE_KICK, *LEG)
+    here, there = compare(old, new, 40, 10), compare(new, old, 40, 10)
+    assert here["result"] == there["result"] == "agreed"
+    late = _export("annotator-b", *ONE_KICK, boundary("approach", "start", 5))
+    assert _run(tmp_path, old, late) == 1
+    for name in ("a", "b"):
+        written = tmp_path / "out" / f"syn-clip.annotator-{name}.v1.disputed.dataset.json"
+        assert Dataset.model_validate_json(written.read_bytes()).schema_version == 3
+
+
+def test_what_a_clip_was_made_from_is_passed_on() -> None:
+    source: Json = item(CLIP)["source"] | {"type": "composed_footage"}
+    licence: Json = item(CLIP)["license"] | {"url": "https://example.org/licence"}
+    own = item(CLIP, made_from=["shot-1", "shot-2"], source=source, license=licence)
+    draft = new_draft(CLIP, "annotator-a")
+    for edit in (ACTION, *PERFORMER):
+        draft = apply(draft, CLIP, edit)
+    said = json.loads(encoded(export(draft, CLIP, own, 1)))
+    assert _code(said) is None
+    (kept,) = Dataset.model_validate(dataset_file(said["dataset_item"])).items
+    assert kept.made_from == ["shot-1", "shot-2"]

@@ -1,0 +1,94 @@
+{
+ "schema_name": "arty.annotation_draft",
+ "schema_version": 1,
+ "fixture_id": "syn-clip",
+ "video_sha256": "abababababababababababababababababababababababababababababababab",
+ "annotator": "annotator-a",
+ "action": "one_kick",
+ "phases": {
+  "approach": {
+   "state": "marked",
+   "start": {
+    "frame": 0,
+    "uncertainty_ms": 40
+   },
+   "end": {
+    "frame": 10,
+    "uncertainty_ms": 40
+   }
+  },
+  "preparation": {
+   "state": "marked",
+   "start": {
+    "frame": 10,
+    "uncertainty_ms": 40
+   },
+   "end": {
+    "frame": 14,
+    "uncertainty_ms": 40
+   }
+  },
+  "swing": {
+   "state": "marked",
+   "start": {
+    "frame": 14,
+    "uncertainty_ms": 40
+   },
+   "end": {
+    "frame": 18,
+    "uncertainty_ms": 80
+   }
+  },
+  "follow_through": {
+   "state": "marked",
+   "start": {
+    "frame": 18,
+    "uncertainty_ms": 40
+   },
+   "end": null
+  }
+ },
+ "contact": {
+  "state": "marked",
+  "mark": {
+   "frame": 17,
+   "uncertainty_ms": 40
+  }
+ },
+ "deepest_knee_bend": {
+  "frame": 12,
+  "uncertainty_ms": 40
+ },
+ "kicking_side": "right",
+ "occlusions": [
+  [
+   4,
+   6
+  ]
+ ],
+ "points": {
+  "3": {
+   "left_hip": {
+    "x": 0.25,
+    "y": 0.1,
+    "uncertainty_px": 1.0
+   },
+   "left_knee": {
+    "x": 0.25,
+    "y": 0.5,
+    "uncertainty_px": 1.0
+   },
+   "left_ankle": {
+    "x": 0.45,
+    "y": 0.5,
+    "uncertainty_px": 1.0
+   }
+  },
+  "9": {
+   "right_knee": {
+    "not_visible": true
+   }
+  }
+ },
+ "note": "the ball is hidden"
+}

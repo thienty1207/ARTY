@@ -14,12 +14,21 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from app.tools.annotation.geometry import Box, click_to_picture
+from app.tools.annotation.geometry import (
+    Box,
+    Edges,
+    click_to_picture,
+    moved_box,
+    new_box,
+    resized_box,
+)
 from app.tools.annotation.labels import Json, LabelError
 from app.tools.annotation.session import Session
 
 ADDRESS = "127.0.0.1"
 MAX_BODY = 16 * 1024
+LEAST_LENGTH = 1e-3  # px of a stage or a view: no screen has less, and dividing by it is safe
+HANDLES = ("new", "move", "n", "s", "e", "w", "ne", "nw", "se", "sw")  # what a drag holds
 STATIC = Path(__file__).parent / "static"
 PAGE = {
     "": ("index.html", "text/html; charset=utf-8"),
@@ -56,21 +65,66 @@ def _numbers(value: Any, names: tuple[str, ...]) -> list[float]:
     return given
 
 
+def _seen(edit: Json) -> tuple[tuple[float, float], Box]:
+    """The stage and the visible part of the picture, as the page had them."""
+    stage = _numbers(edit["stage"], ("width", "height"))
+    view = Box(*_numbers(edit["view"], ("x", "y", "width", "height")))
+    if min(*stage, view.width, view.height) < LEAST_LENGTH:
+        raise ValueError("no area")
+    return (stage[0], stage[1]), view
+
+
+def _spot(value: Any) -> tuple[float, float]:
+    x, y = _numbers(value, ("x", "y"))
+    return x, y
+
+
+def _size(session: Session) -> tuple[int, int]:
+    return session.clip["width"], session.clip["height"]
+
+
 def place_click(session: Session, edit: Json) -> Json:
     """A click as the page saw it -> the point it means. The page never works out a coordinate."""
     try:
-        x, y, *stage = _numbers(edit["stage"], ("x", "y", "width", "height"))
-        view = Box(*_numbers(edit["view"], ("x", "y", "width", "height")))
-        if min(*stage, view.width, view.height) <= 0:
-            raise ValueError("no area")
+        click, (stage, view) = _spot(edit["stage"]), _seen(edit)
     except (KeyError, TypeError, ValueError) as error:
         raise LabelError("invalid_value") from error
-    size = (session.clip["width"], session.clip["height"])
-    spot = click_to_picture((x, y), (stage[0], stage[1]), view, size)
+    spot = click_to_picture(click, stage, view, _size(session))
     if spot is None:
         raise LabelError("outside_picture")
     kept = {k: v for k, v in edit.items() if k not in ("stage", "view")}
     return kept | {"type": "place_point", "x": spot[0], "y": spot[1]}
+
+
+def place_drag(session: Session, edit: Json) -> Json:
+    """A drag as the page saw it -> the performer's box it means.
+
+    ``new`` draws one. ``move`` and the handles change the one in the draft, not one the page sends.
+    """
+    handle = edit.get("handle")
+    if not isinstance(handle, str) or handle not in HANDLES:
+        raise LabelError("invalid_value")
+    try:
+        start, end, (stage, view) = _spot(edit["from"]), _spot(edit["to"]), _seen(edit)
+    except (KeyError, TypeError, ValueError) as error:
+        raise LabelError("invalid_value") from error
+    seen = (start, end, stage, view, _size(session))
+    if handle == "new":
+        box = new_box(*seen)
+        if box is None:
+            raise LabelError("outside_picture")
+    else:
+        mark = session.draft["performer"].get(str(edit.get("frame")), {})
+        if "box" not in mark:
+            raise LabelError("nothing_there")
+        box = Edges(**mark["box"])
+        box = moved_box(box, *seen) if handle == "move" else resized_box(box, handle, *seen)
+    kept = {k: edit.get(k) for k in ("frame", "uncertainty_px")}
+    return kept | {"type": "set_performer_box"} | box._asdict()
+
+
+# What the page sends about the screen -> the edit it means.
+FROM_THE_SCREEN = {"click": place_click, "drag_performer": place_drag}
 
 
 class AnnotationServer(ThreadingHTTPServer):
@@ -189,7 +243,8 @@ class Handler(BaseHTTPRequestHandler):
         session = self.server.session
         exported = None
         if what == "edit":
-            session.edit(place_click(session, body) if body.get("type") == "click" else body)
+            place = FROM_THE_SCREEN.get(str(body.get("type")))
+            session.edit(place(session, body) if place else body)
         elif what == "undo":
             session.undo()
         elif what == "export":

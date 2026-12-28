@@ -7,16 +7,21 @@ draft has to give the same export. Standard library only.
 Equal meaning is equal: the order of keys, angles, points and occlusions, and 90 for 90.0. Whole
 numbers of the contract (times, frames, sizes, versions) are whole here too.
 
+An export of version 1 has no word about the performer. Without that part the rules of both versions
+are the same, so it is read as a version 2 that says nothing there, and refused when it does say
+something. The file itself stays as it is.
+
 What one export cannot prove, and what is therefore not checked:
 
-- That the person marked the right frame or point: a mark, its uncertainty or a note that nothing
-  else in the export repeats is their word.
+- That the person marked the right frame, point or box: a mark, its uncertainty or a note that
+  nothing else in the export repeats is their word.
 - The frames it does not mention. A mark is held against the frame next to it only when the export
   states that frame too, and a frame's time only against the clock of the other stated frames.
-- What only the real dataset knows about the clip: its shot group, split, rate, sport, skill, foot,
-  view, given conditions, and the text of its source, licence and limits. With an item these three
-  texts have to be the same in both places; without one they stand alone. Whether a dataset could
-  hold such values at all is known to ``dataset.py``, and ``compare`` asks it.
+- What only the real dataset knows about the clip: its shot group, what it was made from, split,
+  rate, sport, skill, foot, view, given conditions, and the text of its source, licence and limits.
+  With an item these three texts have to be the same in both places; without one they stand alone.
+  Whether a dataset could hold such values at all is known to ``dataset.py``, and ``compare`` asks
+  it.
 
 A dataset item on its own (``dataset.py``) holds no labels, so it cannot be checked this way: an
 item changed after it left the export is not noticed there.
@@ -31,6 +36,8 @@ from typing import Any, cast
 from app.tools.annotation.labels import (
     EDITS,
     ONE_PERSON,
+    READABLE,
+    VERSION,
     Json,
     LabelError,
     closing_limit,
@@ -52,6 +59,8 @@ FROM_THE_DATASET = (
     *("shot_group", "split", "fps", "timing", "sport", "skill"),
     *("dominant_foot", "camera_view", "conditions"),
 )
+SINCE_VERSION_3 = ("made_from",)  # a clip prepared before that dataset version does not have it
+PLACE = ("frame_index", "time_ms", "source_pts_ms")
 
 
 def _once(pairs: list[tuple[str, Any]]) -> Json:
@@ -69,6 +78,24 @@ def read_file(path: Path) -> Any:
         raise LabelError(f"unreadable:{path.name}") from error
 
 
+def _as_version_2(given: Json) -> Json:
+    version = given["schema_version"]
+    if type(version) is not int or version not in READABLE:
+        raise LabelError(NO_EXPORT)
+    if version == VERSION:
+        return given
+    said, own = given["labels"], given["dataset_item"]
+    if own is not None:
+        note = own["annotation"]
+        if "performer" in note["reference"]:
+            raise LabelError(NO_EXPORT)
+        own = own | {"annotation": note | {"reference": note["reference"] | {"performer": None}}}
+    if "performer" in said:
+        raise LabelError(NO_EXPORT)
+    now = {"schema_version": VERSION, "labels": said | {"performer": []}, "dataset_item": own}
+    return given | now
+
+
 def _marks(said: Json) -> list[Json]:
     ends = [phase[end] for phase in said["phases"].values() for end in ("start", "end")]
     marks = [*ends, said["contact"]["mark"], said["deepest_knee_bend"]]
@@ -80,7 +107,8 @@ def stated_frames(given: Json) -> dict[int, Json]:
     said = given["labels"]
     hidden = [span[end] for span in said["occlusions"] for end in ("first", "last")]
     stated: dict[int, Json] = {}
-    for place in (*_marks(said), *hidden, *said["points"]):
+    who = said.get("performer", [])  # version 1 has none
+    for place in (*_marks(said), *hidden, *said["points"], *who):
         index = place["frame_index"]
         if type(index) is not int or not 0 <= index < MAX_FRAMES:
             raise LabelError(NO_EXPORT)
@@ -132,6 +160,7 @@ def _item_of(given: Json, clip: Json) -> Json:
     known: Json = {"conditions": []}
     if own is not None:
         known = {key: own[key] for key in FROM_THE_DATASET}
+        known |= {key: own[key] for key in SINCE_VERSION_3 if key in own}
     return known | {
         "fixture_id": clip["fixture_id"],
         "media": "video",
@@ -167,6 +196,10 @@ def _draft_of(given: Json, clip: Json) -> Json:
         "kicking_side": said["kicking_side"],
         "occlusions": sorted(spans),
         "points": {str(p["frame_index"]): p["landmarks"] for p in said["points"]},
+        "performer": {
+            str(mark["frame_index"]): {key: mark[key] for key in mark if key not in PLACE}
+            for mark in said["performer"]
+        },
         "note": said["note"],
     }
     for edit in edits_of(stated):
@@ -215,6 +248,7 @@ def check_export(given: Any) -> None:
     """Refuses what no ``labels.export`` could have written; changes nothing."""
     try:
         json.dumps(given, allow_nan=False)
+        given = _as_version_2(given)
         clip = _clip_of(given)
         item = _item_of(given, clip)
         check_clip(clip, item)

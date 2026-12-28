@@ -38,6 +38,12 @@ const WORDS = {
   landmark_not_visible: "có điểm không nhìn thấy",
   point_missing: "còn thiếu điểm",
   points_coincide: "các điểm trùng nhau",
+  // the performer: why there is no box, and what is asked about a box
+  hidden: "Bị che hết",
+  outside: "Ra khỏi hình",
+  occluded: "Có phần cơ thể bị che?",
+  truncated: "Có phần cơ thể ngoài hình?",
+  overlapped: "Có người khác trong khung này?",
   // problems
   action_not_stated: "Chọn clip có hành động gì.",
   marks_without_one_kick: "Mốc chỉ dùng khi clip có đúng một cú sút.",
@@ -46,16 +52,19 @@ const WORDS = {
   contact_before_swing: "Chạm bóng đang nằm trước lúc vung chân.",
   contact_without_swing: "Đã chọn không có vung chân nên mục này phải để trống.",
   contact_after_swing: "Chạm bóng nằm hẳn sau lúc vung chân. Sửa mốc, hoặc ghi lý do ở Ghi chú.",
+  performer_question_open: "Còn câu hỏi chưa trả lời.",
+  performer_truncated_inside: "Đã chọn có phần cơ thể ngoài hình, nhưng khung cách mọi mép ảnh hơn sai số. Sửa khung, sai số hoặc câu trả lời.",
   nothing_labelled: "Chưa có nhãn nào để xuất.",
   // refused edits
   unknown_edit: "Thao tác không hợp lệ.",
   invalid_frame: "Khung hình không hợp lệ.",
   frame_without_time: "Khung này không có thời gian nên không đặt được mốc. Chọn khung bên cạnh.",
-  invalid_uncertainty: "Sai số phải ít nhất bằng một khung hình, hoặc 0,5 px với điểm khớp.",
+  invalid_uncertainty: "Sai số phải ít nhất bằng một khung hình, hoặc 0,5 px với điểm khớp và khung người.",
   unknown_landmark: "Điểm khớp không hợp lệ.",
-  outside_picture: "Bấm vào bên trong khung hình.",
+  outside_picture: "Bấm hoặc kéo bên trong khung hình.",
+  box_too_small: "Khung người hẹp hơn một điểm ảnh. Vẽ lại, phóng to nếu người ở xa.",
   invalid_value: "Giá trị không hợp lệ, hoặc hai đoạn bị che chồng nhau.",
-  nothing_there: "Không có gì để xóa.",
+  nothing_there: "Ở đây chưa có gì để sửa hoặc xóa.",
   nothing_to_undo: "Không còn bước nào để hoàn tác.",
   not_valid: "Chưa xuất được. Sửa các mục ở cuối trang.",
   draft_changed_elsewhere: "Bản nháp đang mở ở cửa sổ khác. Tải lại trang rồi làm tiếp.",
@@ -67,6 +76,7 @@ const WORDS = {
   deepest_knee_bend: "Gập gối sâu nhất",
 };
 const STATES = { unlabelled: "Chưa đánh giá", unknown: "Không xác định", absent: "Không có" };
+const NOT_SEEN = { hidden: WORDS.hidden, outside: WORDS.outside, unknown: "Không xác định được" };
 const SVG = "http://www.w3.org/2000/svg";
 const $ = (id) => document.getElementById(id);
 
@@ -78,6 +88,8 @@ let playing = null;
 let coverFrom = null;
 let drag = null;
 let queue = Promise.resolve();
+let boxes = false; // what a press on the picture is for: the performer's box, or a landmark
+let boxError = 4; // px, of the next new box
 
 const word = (code) => WORDS[code] || code;
 const number = (value, digits) => value.toLocaleString("vi-VN", { maximumFractionDigits: digits });
@@ -128,7 +140,9 @@ const edit = (type, more = {}) => send("edit", { type, ...more });
 
 function exportedText({ version, new: isNew, files }) {
   const start = isNew ? `Đã xuất bản ${version}: ` : `Nhãn không đổi, vẫn là bản ${version}: `;
-  const end = files.dataset ? "" : " Chưa có file cho bộ đánh giá vì nhãn này không có mốc hay góc.";
+  const end = files.dataset
+    ? ""
+    : " Chưa có file cho bộ đánh giá vì nhãn này không có mốc, góc hay người thực hiện.";
   return start + files.annotation + end;
 }
 
@@ -172,7 +186,7 @@ function stepTo(index) {
   show(index);
 }
 
-// Picture and points: the visible part is centred and as large as it fits, on both layers
+// Picture, points and box: the visible part is centred and as large as it fits, on both layers
 
 function draw() {
   const { width, height } = state.clip;
@@ -216,10 +230,14 @@ function draw() {
     title.textContent = word(name);
     overlay.lastChild.append(title);
   }
+  drawBox(overlay, dots / scale);
 }
 
 const pointsHere = () => state.draft.points[String(frame)] || {};
 
+// CSS pixels on both sides: the pointer and the stage are measured in them and only their ratio
+// counts, so devicePixelRatio does not enter. It only sets how finely draw() paints; the canvas is a
+// whole number of device pixels, so the picture may be painted up to half of one aside.
 function inStage(event) {
   const box = $("overlay").getBoundingClientRect();
   return { x: event.clientX - box.left, y: event.clientY - box.top, width: box.width, height: box.height };
@@ -263,8 +281,200 @@ function moveView(x, y, width) {
   draw();
 }
 
+// The performer's box
+
+const performerAt = (index) => state.draft.performer[String(index)];
+
+function svg(tag, attributes, ...classes) {
+  const node = document.createElementNS(SVG, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  node.classList.add(...classes);
+  return node;
+}
+
+// What a drag looks like until the server has worked out the box. The rules are those of
+// geometry.py; nothing of this is sent.
+function draggedBox(box) {
+  const { handle, from, to, stage } = drag;
+  const { width, height } = state.clip;
+  const scale = Math.min(stage.width / view.width, stage.height / view.height);
+  const limit = (value, low, high) => Math.max(low, Math.min(high, value));
+  const [right, bottom] = [view.x + view.width, view.y + view.height];
+  const x = (at) => view.x + (at.x - (stage.width - view.width * scale) / 2) / scale;
+  const y = (at) => view.y + (at.y - (stage.height - view.height * scale) / 2) / scale;
+  let sides;
+  if (handle === "new") {
+    sides = [limit(x(from), view.x, right), limit(y(from), view.y, bottom)];
+    sides.push(limit(x(to), view.x, right), limit(y(to), view.y, bottom));
+  } else if (handle === "move") {
+    const across = limit(limit(x(to), view.x, right) - x(from), -box.left, width - box.right);
+    const down = limit(limit(y(to), view.y, bottom) - y(from), -box.top, height - box.bottom);
+    sides = [box.left + across, box.top + down, box.right + across, box.bottom + down];
+  } else {
+    const pull = (letter, edge, way, low, high) =>
+      handle.includes(letter) ? limit(edge + way, Math.min(low, edge), Math.max(high, edge)) : edge;
+    const [dx, dy] = [(to.x - from.x) / scale, (to.y - from.y) / scale];
+    sides = [pull("w", box.left, dx, view.x, right), pull("n", box.top, dy, view.y, bottom)];
+    sides.push(pull("e", box.right, dx, view.x, right), pull("s", box.bottom, dy, view.y, bottom));
+  }
+  const [a, b, c, d] = sides;
+  return { left: Math.min(a, c), top: Math.min(b, d), right: Math.max(a, c), bottom: Math.max(b, d) };
+}
+
+function drawBox(overlay, pixel) {
+  overlay.classList.toggle("performer", boxes);
+  const { width, height } = state.clip;
+  const stored = (performerAt(frame) || {}).box;
+  const moving = drag !== null && Boolean(drag.to);
+  let box = stored && {
+    left: stored.left * width,
+    top: stored.top * height,
+    right: stored.right * width,
+    bottom: stored.bottom * height,
+  };
+  if (moving) box = draggedBox(box);
+  if (!box) return;
+  const { left, top, right, bottom } = box;
+  // Cut at the visible part, as the picture is, so that nothing of it lies on the bars.
+  const part = svg("svg", { ...view, viewBox: `${view.x} ${view.y} ${view.width} ${view.height}` }, "part");
+  const area = { x: left, y: top, width: right - left, height: bottom - top };
+  part.append(svg("rect", area, "box"));
+  part.lastChild.classList.toggle("moving", moving);
+  overlay.append(part);
+  if (!boxes || moving) return;
+  const hold = (parent, tag, attributes, handle) => {
+    const node = svg(tag, attributes, "hold", handle);
+    node.dataset.handle = handle;
+    parent.append(node);
+  };
+  hold(part, "rect", area, "move");
+  hold(part, "line", { x1: left, x2: right, y1: top, y2: top }, "n");
+  hold(part, "line", { x1: left, x2: right, y1: bottom, y2: bottom }, "s");
+  hold(part, "line", { x1: left, x2: left, y1: top, y2: bottom }, "w");
+  hold(part, "line", { x1: right, x2: right, y1: top, y2: bottom }, "e");
+  const [middle, centre] = [(left + right) / 2, (top + bottom) / 2];
+  const spots = { n: [middle, top], s: [middle, bottom], w: [left, centre], e: [right, centre] };
+  Object.assign(spots, { nw: [left, top], ne: [right, top], sw: [left, bottom], se: [right, bottom] });
+  const slack = pixel / 100; // the edge of the picture is still in sight after rounding
+  for (const [handle, [x, y]] of Object.entries(spots)) {
+    if (x < view.x - slack || x > view.x + view.width + slack) continue;
+    if (y < view.y - slack || y > view.y + view.height + slack) continue;
+    const side = "ns".includes(handle) ? right - left : bottom - top;
+    if (handle.length === 1 && side < 40 * pixel) continue; // no room; the line can be held
+    const square = (size) => ({ x: x - size / 2, y: y - size / 2, width: size, height: size });
+    overlay.append(svg("rect", square(8 * pixel), "handle"));
+    hold(overlay, "rect", square(16 * pixel), handle);
+  }
+}
+
+function endDrag() {
+  drag = null;
+  draw();
+}
+
+function setMode(performer) {
+  boxes = performer;
+  drag = null;
+  render();
+}
+
+function isDone(mark) {
+  if (!mark) return false;
+  return mark.state !== "visible" || state.vocabulary.performer_questions.every((name) => mark[name] !== null);
+}
+
+function performerText(mark) {
+  if (!mark) return "chưa đánh dấu";
+  if (mark.state !== "visible") return `xong, ${NOT_SEEN[mark.state].toLowerCase()}`;
+  return isDone(mark) ? "xong, có khung người" : "có khung người, còn câu hỏi";
+}
+
+function answerNo() {
+  for (const question of state.vocabulary.performer_questions) {
+    edit("answer_performer", { frame, question, value: false });
+  }
+}
+
+function nextOpen() {
+  const open = state.suggested_frames.filter((index) => !isDone(performerAt(index)));
+  if (open.length) stepTo(open.find((index) => index > frame) ?? open[0]);
+  else say("Các khung gợi ý đã xong.");
+}
+
+// Made once, so that the keyboard keeps its place on a button while the answers change
+function makePerformerButtons() {
+  const keys = { hidden: "C", outside: "R", unknown: "K" };
+  for (const value of state.vocabulary.performer_states) {
+    const button = make("button", NOT_SEEN[value], () => edit("set_performer", { frame, state: value }));
+    button.title = `Phím ${keys[value]}`;
+    button.dataset.state = value;
+    $("performer-states").append(button);
+  }
+  state.vocabulary.performer_questions.forEach((question, index) => {
+    const line = make("div", "");
+    line.className = "row";
+    line.setAttribute("role", "group");
+    line.setAttribute("aria-label", word(question));
+    line.append(make("span", word(question)));
+    line.firstChild.className = "question";
+    for (const [text, value] of [["Có", true], ["Không", false]]) {
+      const button = make("button", text, () => edit("answer_performer", { frame, question, value }));
+      button.title = `Phím ${index + 1} đổi câu trả lời`;
+      button.dataset.question = question;
+      button.dataset.value = value;
+      line.append(button);
+    }
+    $("performer-questions").append(line);
+  });
+}
+
+function renderPerformer() {
+  const mark = performerAt(frame);
+  const seen = Boolean(mark) && mark.state === "visible";
+  const pressed = (button, on) => button.setAttribute("aria-pressed", on);
+  pressed($("mode-points"), !boxes);
+  pressed($("mode-performer"), boxes);
+  for (const id of ["help-performer", "performer-part"]) document.getElementById(id).hidden = !boxes;
+  for (const id of ["help-points", "points-part"]) document.getElementById(id).hidden = boxes;
+  $("performer-said").textContent = `Khung ${frame}: ${performerText(mark)}.`;
+  for (const button of $("performer-states").children) {
+    pressed(button, Boolean(mark) && mark.state === button.dataset.state);
+  }
+  for (const button of $("performer-questions").querySelectorAll("button")) {
+    button.disabled = !seen;
+    pressed(button, seen && String(mark[button.dataset.question]) === button.dataset.value);
+  }
+  $("performer-none").disabled = !seen;
+  $("performer-remove").disabled = !mark;
+  const error = $("performer-error");
+  if (document.activeElement !== error) error.value = seen ? mark.uncertainty_px : boxError;
+
+  const suggested = state.suggested_frames;
+  const line = (index) => {
+    const item = make("li", `${at(index)}: ${performerText(performerAt(index))} `);
+    if (index === frame) item.setAttribute("aria-current", "true");
+    else item.append(make("button", "Tới khung đó", () => stepTo(index)));
+    return item;
+  };
+  const done = suggested.filter((index) => isDone(performerAt(index)));
+  $("suggested-title").textContent = `Khung gợi ý: xong ${done.length} / ${suggested.length}`;
+  fill("suggested", suggested.map(line), "Clip không có khung nào có thời gian.");
+  const marked = Object.keys(state.draft.performer).map(Number);
+  const others = marked.filter((index) => !suggested.includes(index)).sort((a, b) => a - b);
+  fill("marked", others.map(line), "Không có.");
+}
+
+function problemLine({ code, where }) {
+  const [part, index] = where.split(":");
+  if (part !== "performer") return make("li", `${word(where.replace("phase:", ""))}: ${word(code)}`);
+  const line = make("li", `Người thực hiện, ${at(Number(index))}: ${word(code)} `);
+  line.append(make("button", "Tới khung đó", () => (stepTo(Number(index)), setMode(true))));
+  return line;
+}
+
 function zoom(event) {
   event.preventDefault();
+  if (drag && drag.handle) return; // the drag is about the part that was visible when it began
   const at = inStage(event);
   const scale = Math.min(at.width / view.width, at.height / view.height);
   const dx = (at.x - (at.width - view.width * scale) / 2) / scale;
@@ -278,7 +488,13 @@ function zoom(event) {
 function press(event) {
   if (event.button !== 0) return;
   if (playing !== null) play();
+  if (drag && drag.sent) return;
   $("overlay").setPointerCapture(event.pointerId);
+  if (boxes && !event.shiftKey) {
+    const { x, y, width, height } = inStage(event);
+    drag = { handle: event.target.dataset.handle || "new", from: { x, y }, stage: { width, height } };
+    return;
+  }
   const name = event.target.dataset && event.target.dataset.name;
   if (!event.shiftKey && name) $("landmark").value = name;
   drag = { x: event.clientX, y: event.clientY, view, pan: event.shiftKey, name };
@@ -286,6 +502,14 @@ function press(event) {
 }
 
 function move(event) {
+  if (drag && drag.handle) {
+    const { x, y } = inStage(event);
+    // After 3 px it is a drag, not a click, and stays one on its way back.
+    if (drag.sent || (!drag.to && Math.hypot(x - drag.from.x, y - drag.from.y) <= 3)) return;
+    drag.to = { x, y };
+    draw();
+    return;
+  }
   if (!drag || !drag.pan) return;
   const at = inStage(event);
   const scale = Math.min(at.width / view.width, at.height / view.height);
@@ -293,8 +517,18 @@ function move(event) {
   moveView(x - (event.clientX - drag.x) / scale, y - (event.clientY - drag.y) / scale, width);
 }
 
-function release(event) {
-  if (!drag) return;
+async function release(event) {
+  if (!drag || drag.sent) return;
+  if (drag.handle) {
+    move(event);
+    if (drag.to) {
+      drag.sent = true; // stays on the screen until the answer takes its place
+      const { handle, from, to, stage } = drag;
+      const uncertainty_px = Number($("performer-error").value);
+      await edit("drag_performer", { frame, handle, from, to, stage, view, uncertainty_px });
+    }
+    return endDrag();
+  }
   const { pan, name, x, y } = drag;
   const moved = Math.hypot(event.clientX - x, event.clientY - y) > 3;
   drag = null;
@@ -413,23 +647,49 @@ function render() {
   if (document.activeElement !== $("note")) $("note").value = state.draft.note;
   renderPhases();
   renderPoints();
+  renderPerformer();
   renderCovers();
-  const lines = state.problems.map(({ code, where }) =>
-    make("li", `${word(where.replace("phase:", ""))}: ${word(code)}`),
-  );
-  fill("problems", lines, "Không có lỗi.");
+  fill("problems", state.problems.map(problemLine), "Không có lỗi.");
+}
+
+function performerKeys() {
+  const set = (value) => () => edit("set_performer", { frame, state: value });
+  const turn = (index) => () => {
+    const question = state.vocabulary.performer_questions[index];
+    edit("answer_performer", { frame, question, value: !(performerAt(frame) || {})[question] });
+  };
+  return {
+    c: set("hidden"),
+    r: set("outside"),
+    k: set("unknown"),
+    1: turn(0),
+    2: turn(1),
+    3: turn(2),
+    t: answerNo,
+    g: nextOpen,
+    Delete: () => edit("remove_performer", { frame }),
+  };
 }
 
 function key(event) {
   if (event.target.closest("textarea, select, input:not([type=range])")) return;
+  if (drag && drag.handle) {
+    event.preventDefault(); // the frame stays the one the drag is about
+    if (event.key === "Escape" && !drag.sent) endDrag();
+    return;
+  }
   const landmark = $("landmark").value;
+  const pointKeys = {
+    n: () => edit("mark_not_visible", { frame, landmark }),
+    Delete: () => edit("remove_point", { frame, landmark }),
+  };
   const actions = {
     ArrowLeft: () => stepTo(frame - (event.shiftKey ? 10 : 1)),
     ArrowRight: () => stepTo(frame + (event.shiftKey ? 10 : 1)),
     " ": play,
     0: () => (wholeView(), draw()),
-    n: () => edit("mark_not_visible", { frame, landmark }),
-    Delete: () => edit("remove_point", { frame, landmark }),
+    p: () => setMode(!boxes),
+    ...(boxes ? performerKeys() : pointKeys),
   };
   const undo = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z";
   const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
@@ -455,6 +715,15 @@ function listen() {
     if (await edit("add_occlusion", { first: coverFrom, last: frame })) coverFrom = null;
     renderCovers();
   });
+  click("mode-points", () => setMode(false));
+  click("mode-performer", () => setMode(true));
+  click("performer-none", answerNo);
+  click("performer-remove", () => edit("remove_performer", { frame }));
+  $("performer-error").addEventListener("change", (event) => {
+    boxError = Number(event.target.value);
+    const { box } = performerAt(frame) || {};
+    if (box) edit("set_performer_box", { frame, ...box, uncertainty_px: boxError });
+  });
   $("seek").addEventListener("input", (event) => stepTo(Number(event.target.value)));
   $("landmark").addEventListener("change", render);
   $("action").addEventListener("change", (event) => edit("set_action", { value: event.target.value }));
@@ -463,10 +732,10 @@ function listen() {
   $("overlay").addEventListener("pointerdown", press);
   $("overlay").addEventListener("pointermove", move);
   $("overlay").addEventListener("pointerup", release);
-  $("overlay").addEventListener("pointercancel", () => (drag = null));
+  $("overlay").addEventListener("pointercancel", endDrag);
   $("stage").addEventListener("wheel", zoom, { passive: false });
   document.addEventListener("keydown", key);
-  new ResizeObserver(draw).observe($("stage"));
+  new ResizeObserver(endDrag).observe($("stage")); // a drag is about one size of the stage
 }
 
 async function start() {
@@ -487,6 +756,7 @@ async function start() {
   $("about").textContent =
     `${clip.fixture_id} · ${clip.width}×${clip.height} · xoay ${clip.rotation_degrees}° · ` +
     `${clip.variable_frame_rate ? "tốc độ khung thay đổi" : "tốc độ khung đều"} · ${item.license.name}`;
+  makePerformerButtons();
   listen();
   render();
 }

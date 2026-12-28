@@ -20,7 +20,9 @@ from app.tools.annotation.geometry import LANDMARKS, METRIC_POINTS
 from app.tools.annotation.labels import (
     ACTIONS,
     FIXTURE_ID,
+    NOT_SEEN,
     PHASES,
+    QUESTIONS,
     Json,
     LabelError,
     angles,
@@ -31,6 +33,7 @@ from app.tools.annotation.labels import (
     new_draft,
     problems,
     read_draft,
+    suggested_frames,
 )
 
 CLIP_SCHEMA = "arty.annotation_clip"
@@ -204,11 +207,14 @@ class Session:
                     None if f["pts_ms"] is None else frame_interval(self.clip, f["index"])
                     for f in self.clip["frames"]
                 ],
+                "suggested_frames": suggested_frames(self.clip),
                 "vocabulary": {
                     "phases": PHASES,
                     "actions": ACTIONS,
                     "landmarks": LANDMARKS,
                     "metrics": list(METRIC_POINTS),
+                    "performer_states": NOT_SEEN,
+                    "performer_questions": QUESTIONS,
                 },
             }
 

@@ -6,6 +6,10 @@ cannot be computed from their points is null with a reason.
 
 ``clip`` is the ``facts.json`` of the prepared clip; a mark names a frame of it, and its time is
 that frame's own timestamp, counted from the first frame.
+
+Version 2 also holds who performs the action (``performer``): on a frame, a box around the part of
+that person that is seen, or why there is none. It never says who they are. Its definition is in
+``tests/evidence/SPEC-003/subject/prompt16-performer-contract.md``.
 """
 
 import copy
@@ -28,14 +32,22 @@ Moment = tuple[int, int]  # a time and its uncertainty, both in ms
 
 DRAFT_SCHEMA = "arty.annotation_draft"
 EXPORT_SCHEMA = "arty.annotation_export"
-VERSION = 1
+VERSION = 2
+READABLE = (1, VERSION)  # version 1 has no word about the performer
 ANNOTATOR = re.compile(r"annotator-[a-z0-9]{1,3}")  # a role, never a name
 FIXTURE_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 PHASES = ("approach", "preparation", "swing", "follow_through")
 ACTIONS = ("not_stated", "one_kick", "no_action", "multiple_actions", "unknown")
 SIDES = ("left", "right", "unknown")
+NOT_SEEN = ("hidden", "outside", "unknown")  # covered completely, out of the picture, cannot tell
+QUESTIONS = ("occluded", "truncated", "overlapped")  # of a performer who is seen
+EDGES = ("left", "top", "right", "bottom")
 MIN_POINT_ERROR = 0.5  # display pixels: a click cannot say more than its own pixel
+ROUNDING_PX = 1e-6  # a share of the picture times its size may miss a whole pixel by a last bit
 MAX_NOTE = 1000
+PERFORMER_METHOD_VERSION = 1  # of the marks: what a box is around and what the questions ask
+SUGGEST_EVERY_MS = 500
+SUGGEST_AT_LEAST, SUGGEST_AT_MOST = 5, 12
 NOT_LABELLED = "No human annotation yet; model outputs on it are never ground truth."
 ONE_PERSON = "Labelled by one annotator; not compared with a second one, not reviewed by a coach."
 ACTION_LIMITS = {
@@ -57,6 +69,7 @@ EDIT_ERRORS = (
     "outside_picture",
     "invalid_value",
     "nothing_there",
+    "box_too_small",
 )
 PROBLEMS = (
     "action_not_stated",
@@ -66,6 +79,8 @@ PROBLEMS = (
     "contact_before_swing",
     "contact_without_swing",
     CONTACT_AFTER_SWING,
+    "performer_question_open",
+    "performer_truncated_inside",
     "nothing_labelled",
 )
 NO_ANGLE = ("landmark_not_visible", "point_missing", "points_coincide")
@@ -95,6 +110,7 @@ def new_draft(clip: Json, annotator: str) -> Json:
         "kicking_side": None,
         "occlusions": [],
         "points": {},
+        "performer": {},
         "note": "",
     }
 
@@ -108,6 +124,26 @@ def frame_interval(clip: Json, frame: int) -> int:
     times = [f["pts_ms"] for f in clip["frames"] if f["pts_ms"] is not None]
     here = time_of(clip, frame)
     return max((b - a for a, b in pairwise(times) if here in (a, b)), default=1)
+
+
+def suggested_frames(clip: Json) -> list[int]:
+    """The frames every annotator is asked to mark the performer on, from the times of the clip
+    alone: evenly spaced from its first to its last timed frame, one per ``SUGGEST_EVERY_MS``
+    within the two limits, for each the nearest timed frame (the earlier of two). A gap in the
+    times can make them fewer; a clip with no more timed frames than that suggests them all."""
+    timed = [(f["pts_ms"], f["index"]) for f in clip["frames"] if f["pts_ms"] is not None]
+    if not timed:
+        return []
+    first, length = timed[0][0], timed[-1][0] - timed[0][0]
+    count = min(max(length // SUGGEST_EVERY_MS + 1, SUGGEST_AT_LEAST), SUGGEST_AT_MOST)
+    if len(timed) <= count:
+        return [index for _, index in timed]
+    steps = count - 1  # whole numbers only, so that every machine finds the same frames
+    nearest = (
+        min(timed, key=lambda frame: abs((frame[0] - first) * steps - step * length))
+        for step in range(count)
+    )
+    return sorted({index for _, index in nearest})
 
 
 def _frame(clip: Json, value: Any) -> int:
@@ -224,6 +260,49 @@ def _remove_occlusion(draft: Json, _clip: Json, edit: Json) -> None:
     draft["occlusions"].remove(spans)
 
 
+def _set_performer(draft: Json, clip: Json, edit: Json) -> None:
+    key = str(_frame(clip, edit.get("frame")))
+    draft["performer"][key] = {"state": _one_of(edit.get("state"), NOT_SEEN)}
+
+
+def _set_performer_box(draft: Json, clip: Json, edit: Json) -> None:
+    """Around what is seen of them. Drawn again, it keeps the answers given about this frame."""
+    key = str(_frame(clip, edit.get("frame")))
+    box = {edge: _number(edit.get(edge), 0, 1, "outside_picture") for edge in EDGES}
+    if box["left"] > box["right"] or box["top"] > box["bottom"]:
+        raise LabelError("invalid_value")
+    size = (
+        (box["right"] - box["left"]) * clip["width"],
+        (box["bottom"] - box["top"]) * clip["height"],
+    )
+    if min(size) < 1 - ROUNDING_PX:
+        raise LabelError("box_too_small")
+    longest = max(clip["width"], clip["height"])
+    error = _number(edit.get("uncertainty_px"), MIN_POINT_ERROR, longest, "invalid_uncertainty")
+    before = draft["performer"].get(key, {})
+    draft["performer"][key] = {
+        "state": "visible",
+        "box": box,
+        "uncertainty_px": error,
+        **{question: before.get(question) for question in QUESTIONS},
+    }
+
+
+def _answer_performer(draft: Json, clip: Json, edit: Json) -> None:
+    mark = draft["performer"].get(str(_frame(clip, edit.get("frame"))))
+    question, value = _one_of(edit.get("question"), QUESTIONS), edit.get("value")
+    if type(value) is not bool:
+        raise LabelError("invalid_value")
+    if mark is None or mark["state"] != "visible":
+        raise LabelError("nothing_there")
+    mark[question] = value
+
+
+def _remove_performer(draft: Json, clip: Json, edit: Json) -> None:
+    if draft["performer"].pop(str(_frame(clip, edit.get("frame"))), None) is None:
+        raise LabelError("nothing_there")
+
+
 def _set_note(draft: Json, _clip: Json, edit: Json) -> None:
     text = edit.get("text")
     if not isinstance(text, str) or len(text) > MAX_NOTE:
@@ -244,6 +323,10 @@ EDITS: dict[str, Callable[[Json, Json, Json], None]] = {
     "set_kicking_side": _set_side,
     "add_occlusion": _add_occlusion,
     "remove_occlusion": _remove_occlusion,
+    "set_performer": _set_performer,
+    "set_performer_box": _set_performer_box,
+    "answer_performer": _answer_performer,
+    "remove_performer": _remove_performer,
     "set_note": _set_note,
 }
 
@@ -278,16 +361,37 @@ def edits_of(draft: Json) -> Iterable[Json]:
         for name, spot in landmarks.items():
             what = "mark_not_visible" if "not_visible" in spot else "place_point"
             yield {"type": what, "frame": int(frame), "landmark": name, **spot}
+    for frame, mark in draft["performer"].items():
+        here = {"frame": int(frame)}
+        if mark["state"] != "visible":
+            yield {"type": "set_performer", **here, "state": mark["state"]}
+            continue
+        error = {"uncertainty_px": mark["uncertainty_px"]}
+        yield {"type": "set_performer_box", **here, **mark["box"], **error}
+        for question in QUESTIONS:
+            if mark[question] is not None:
+                value = mark[question]
+                yield {"type": "answer_performer", **here, "question": question, "value": value}
+
+
+def _as_version_2(draft: Json) -> Json:
+    """A draft of version 1 says nothing about the performer; the rest is the same."""
+    if type(draft["schema_version"]) is not int or draft["schema_version"] != 1:
+        return draft
+    if "performer" in draft:
+        raise LabelError("draft_invalid")
+    return draft | {"schema_version": VERSION, "performer": {}}
 
 
 def read_draft(value: Any, clip: Json, annotator: str) -> Json:
     """A saved draft, taken only if it is of this clip and person and could have been made by
-    edits: replaying its content has to give the same draft."""
+    edits: replaying its content has to give the same draft. Version 1 comes back as version 2."""
     fresh = new_draft(clip, annotator)
     try:
         for key in ("fixture_id", "video_sha256", "annotator"):
             if value[key] != fresh[key]:
                 raise LabelError("draft_of_another_clip")
+        value = _as_version_2(value)
         for edit in edits_of(value):
             fresh = apply(fresh, clip, edit)
     except (KeyError, TypeError, ValueError, AttributeError) as error:
@@ -341,7 +445,13 @@ def _says_something(draft: Json, clip: Json) -> bool:
     measured = any(a["degrees"] is not None for a in angles(draft, clip))
     # "Several kicks" and "cannot tell" are answers too, although the dataset has no field for them.
     stated = draft["action"] in ("no_action", "multiple_actions", "unknown")
-    return judged or side or measured or stated or draft["contact"]["state"] == "marked"
+    touched = draft["contact"]["state"] == "marked"
+    return judged or side or measured or stated or touched or _says_who(draft)
+
+
+def _says_who(draft: Json) -> bool:
+    """``unknown`` answers nothing: marks that all say so are not a label on their own."""
+    return any(mark["state"] != "unknown" for mark in draft["performer"].values())
 
 
 # The marks by which the swing is over, the nearest to its end first: the phases have one order.
@@ -368,6 +478,18 @@ def _contact_is_late(draft: Json, clip: Json) -> bool:
         return False
     closing = (moment(phases[phase][end]) for phase, end in CLOSES_THE_SWING)
     return is_clearly_after(moment(draft["contact"]["mark"]), closing)
+
+
+def _performer_marks(draft: Json) -> Iterable[tuple[int, Json]]:
+    return sorted((int(frame), mark) for frame, mark in draft["performer"].items())
+
+
+def _is_away_from_every_edge(clip: Json, mark: Json) -> bool:
+    """Further than the box may be off, so the picture cannot have cut the person."""
+    box, width, height = mark["box"], clip["width"], clip["height"]
+    gaps = (box["left"] * width, box["top"] * height)
+    gaps += ((1 - box["right"]) * width, (1 - box["bottom"]) * height)
+    return min(gaps) > mark["uncertainty_px"] + ROUNDING_PX
 
 
 def problems(draft: Json, clip: Json) -> list[Json]:
@@ -415,6 +537,13 @@ def problems(draft: Json, clip: Json) -> list[Json]:
     in_order = all(problem["code"] != "phase_overlap" for problem in found)
     if in_order and _contact_is_late(draft, clip) and not draft["note"].strip():
         add(CONTACT_AFTER_SWING, "contact")
+    for frame, mark in _performer_marks(draft):  # whatever the action is
+        if mark["state"] != "visible":
+            continue
+        if any(mark[question] is None for question in QUESTIONS):
+            add("performer_question_open", f"performer:{frame}")
+        if mark["truncated"] and _is_away_from_every_edge(clip, mark):
+            add("performer_truncated_inside", f"performer:{frame}")
     if not _says_something(draft, clip):
         add("nothing_labelled", "action")
     return found
@@ -446,6 +575,21 @@ def _phase_reference(draft: Json, clip: Json) -> Json | None:
     }
 
 
+def _performer_reference(draft: Json, clip: Json) -> Json | None:
+    if not draft["performer"]:
+        return None
+    not_seen = dict.fromkeys(("box", "uncertainty_px", *QUESTIONS))
+    marks = [
+        {"time_ms": time_of(clip, frame), **not_seen, **mark}
+        for frame, mark in _performer_marks(draft)
+    ]
+    return {"method_version": PERFORMER_METHOD_VERSION, "marks": marks}
+
+
+def _is_said(value: Any) -> bool:
+    return value is not None and value != []
+
+
 def reference(draft: Json, clip: Json) -> Json | None:
     """The labels as ``arty.evaluation_dataset`` holds them; None when it has no field for them."""
     contact = draft["contact"]["mark"]
@@ -460,7 +604,15 @@ def reference(draft: Json, clip: Json) -> Json | None:
         "contact_uncertainty_ms": contact["uncertainty_ms"] if contact else None,
         "kicking_side": None if draft["kicking_side"] == "unknown" else draft["kicking_side"],
     }
-    return said if any(v is not None and v != [] for v in said.values()) else None
+    if not any(map(_is_said, said.values())) and not _says_who(draft):
+        return None
+    return said | {"performer": _performer_reference(draft, clip)}
+
+
+def _method(draft: Json, truth: Json | None) -> str:
+    if truth and not any(_is_said(said) for part, said in truth.items() if part != "performer"):
+        return "manual_boxes"
+    return "manual_points" if draft["points"] else "manual_times"
 
 
 def _where(clip: Json, frame: int) -> Json:
@@ -516,12 +668,13 @@ def labels(draft: Json, clip: Json) -> Json:
             for key in sorted(draft["points"], key=int)
         ],
         "angles": angles(draft, clip),
+        "performer": [{**_where(clip, frame), **mark} for frame, mark in _performer_marks(draft)],
         "note": draft["note"],
     }
 
 
 def dataset_file(item: Json) -> Json:
-    return {"schema_name": "arty.evaluation_dataset", "schema_version": 2, "items": [item]}
+    return {"schema_name": "arty.evaluation_dataset", "schema_version": 3, "items": [item]}
 
 
 def export(draft: Json, clip: Json, item: Json, version: int) -> Json:
@@ -530,7 +683,7 @@ def export(draft: Json, clip: Json, item: Json, version: int) -> Json:
     if problems(draft, clip):
         raise LabelError("not_valid")
     said, truth = labels(draft, clip), reference(draft, clip)
-    method = "manual_points" if draft["points"] else "manual_times"
+    method = _method(draft, truth)
     labelled = None
     if truth is not None:
         extra = [

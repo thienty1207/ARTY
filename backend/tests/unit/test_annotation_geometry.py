@@ -5,6 +5,7 @@ Expected values are worked out by hand from the drawing in each test.
 
 import math
 import random
+from typing import NamedTuple
 
 import pytest
 from app.modules.motion.domain import METRICS
@@ -15,12 +16,16 @@ from app.tools.annotation.geometry import (
     METHOD_VERSION,
     METRIC_POINTS,
     Box,
+    Edges,
     Point,
     click_to_picture,
     joint_angle,
     measure,
     method_of,
+    moved_box,
+    new_box,
     picture_to_stage,
+    resized_box,
 )
 
 
@@ -174,3 +179,209 @@ def test_there_and_back_is_the_same_point() -> None:
         )
         back = click_to_picture(picture_to_stage(point, stage, view, size), stage, view, size)
         assert back == pytest.approx(point, abs=1e-9)
+
+
+# The performer's box. By hand: a 200x100 picture in a 400x400 stage has scale 2 and bars of 100 px
+# above and below, so the stage point (x, y) is (x / 400, (y - 100) / 200) of the picture.
+SMALL, SQUARE = (200, 100), (400.0, 400.0)
+WHOLE = Box(0, 0, 200, 100)
+DRAWN = Edges(0.25, 0.25, 0.5, 0.75)  # on the stage: x 100 to 200, y 150 to 250
+Spot = tuple[float, float]
+
+
+def _drawn(start: Spot, end: Spot, view: Box = WHOLE) -> Edges | None:
+    return new_box(start, end, SQUARE, view, SMALL)
+
+
+@pytest.mark.parametrize("start", [(100, 150), (100, 250), (200, 150), (200, 250)])
+def test_a_box_is_drawn_from_any_corner_to_the_opposite_one(start: Spot) -> None:
+    assert _drawn(start, (300 - start[0], 400 - start[1])) == DRAWN
+
+
+def test_a_drawn_box_stops_at_the_edge_of_the_picture() -> None:
+    assert _drawn((100, 150), (900, 390)) == (0.25, 0.25, 1, 1)
+    assert _drawn((200, 200), (-50, 20)) == (0, 0, 0.5, 0.5)
+    # From one bar to the other: the person fills the height of the picture.
+    assert _drawn((100, 10), (200, 390)) == (0.25, 0, 0.5, 1)
+
+
+def test_a_drawn_box_stops_at_the_edge_of_the_visible_part() -> None:
+    # The part from (50, 25), 100x50 px, at scale 4: 200 px high, bars of 100 px again.
+    part = Box(50, 25, 100, 50)
+    assert _drawn((100, 150), (200, 250), part) == (0.375, 0.375, 0.5, 0.625)
+    assert _drawn((100, 150), (900, 390), part) == (0.375, 0.375, 0.75, 0.75)
+    # A view that hangs over the edge shows the picture up to its edge only.
+    assert _drawn((0, 100), (400, 300), Box(150, 25, 100, 50)) == (0.75, 0.25, 1, 0.75)
+
+
+def test_a_drag_that_never_touches_the_picture_is_no_box() -> None:
+    assert _drawn((10, 10), (390, 90)) is None  # all of it in the bar above
+    assert _drawn((10, 310), (390, 390)) is None
+    assert _drawn((-90, 110), (-10, 290)) is None
+    assert _drawn((410, 110), (490, 290)) is None
+    assert _drawn((0, 100), (400, 300), Box(300, 0, 200, 100)) is None  # nothing of it is visible
+
+
+@pytest.mark.parametrize(
+    ("handle", "expected"),
+    [  # 40 px to the right and 20 px down on the stage: a tenth of the picture each
+        ("n", (0.25, 0.35, 0.5, 0.75)),
+        ("s", (0.25, 0.25, 0.5, 0.85)),
+        ("w", (0.35, 0.25, 0.5, 0.75)),
+        ("e", (0.25, 0.25, 0.6, 0.75)),
+        ("nw", (0.35, 0.35, 0.5, 0.75)),
+        ("ne", (0.25, 0.35, 0.6, 0.75)),
+        ("sw", (0.35, 0.25, 0.5, 0.85)),
+        ("se", (0.25, 0.25, 0.6, 0.85)),
+    ],
+)
+def test_a_handle_moves_its_own_edges(handle: str, expected: tuple[float, ...]) -> None:
+    # Where the handle was taken makes no difference, so the box does not jump under the pointer.
+    for start in ((0, 0), (203, 247)):
+        end = (start[0] + 40, start[1] + 20)
+        found = resized_box(DRAWN, handle, start, end, SQUARE, WHOLE, SMALL)
+        assert found == pytest.approx(expected, abs=1e-12)
+        still = [i for i, edge in enumerate("wnes") if edge not in handle]
+        assert [found[i] for i in still] == [DRAWN[i] for i in still]  # to the last bit
+
+
+def test_a_dragged_edge_stops_at_the_edge_and_may_cross_the_other_one() -> None:
+    def pulled(handle: str, end: Spot, view: Box = WHOLE) -> Edges:
+        return resized_box(DRAWN, handle, (200, 250), end, SQUARE, view, SMALL)
+
+    assert pulled("se", (9000, 9000)) == (0.25, 0.25, 1, 1)
+    assert pulled("nw", (-9000, -9000)) == (0, 0, 0.5, 0.75)
+    # Taken in the bar beside the picture and pulled further out: still at the edge.
+    at_the_edge = Edges(0.25, 0.25, 1, 0.75)
+    assert (
+        resized_box(at_the_edge, "e", (405, 200), (409, 200), SQUARE, WHOLE, SMALL) == at_the_edge
+    )
+    # 80 px to the left of the left edge: that one is on the right now.
+    assert pulled("e", (20, 250)) == pytest.approx((0.05, 0.25, 0.25, 0.75), abs=1e-12)
+    # Seen from x 25 to 125 px and y 25 to 75 px, at scale 4: it stops at x 125, y 75.
+    part = Box(25, 25, 100, 50)
+    assert pulled("se", (9000, 9000), part) == (0.25, 0.25, 0.625, 0.75)
+
+
+def test_an_edge_beyond_the_visible_part_is_not_pulled_into_it() -> None:
+    part = Box(60, 30, 80, 40)  # scale 5; the box goes from 50 to 100 px
+    assert resized_box(DRAWN, "w", (0, 200), (-5, 200), SQUARE, part, SMALL) == DRAWN
+    inwards = resized_box(DRAWN, "w", (0, 200), (5, 200), SQUARE, part, SMALL)
+    assert inwards == pytest.approx((0.255, 0.25, 0.5, 0.75), abs=1e-12)
+
+
+def test_a_moved_box_keeps_its_size_and_stops_at_the_edge() -> None:
+    def moved(end: Spot, view: Box = WHOLE) -> Edges:
+        return moved_box(DRAWN, (150, 200), end, SQUARE, view, SMALL)
+
+    assert moved((190, 220)) == pytest.approx((0.35, 0.35, 0.6, 0.85), abs=1e-12)
+    assert moved((9000, 9000)) == (0.75, 0.5, 1, 1)
+    assert moved((-9000, -9000)) == (0, 0, 0.25, 0.5)
+    assert moved((9000, 200)) == (0.75, 0.25, 1, 0.75)
+    # Zoomed in (scale 4), the spot that is held stays in sight: from (62.5, 50) to (125, 75) px.
+    part = Box(25, 25, 100, 50)
+    assert moved((9000, 9000), part) == pytest.approx((0.5625, 0.5, 0.8125, 1), abs=1e-12)
+
+
+class _Scene(NamedTuple):
+    stage: Spot
+    view: Box
+    size: tuple[int, int]
+
+    def on_stage(self, x: float, y: float) -> Spot:
+        return picture_to_stage((x, y), self.stage, self.view, self.size)
+
+    def seen(self, rng: random.Random) -> Edges:
+        """A box within the visible part, at least a hundredth of it wide and high."""
+        spans: list[tuple[float, float]] = []
+        for start, length, full in zip(self.view[:2], self.view[2:], self.size, strict=True):
+            low = rng.uniform(0, 0.9)
+            high = rng.uniform(low + 0.01, 1)
+            spans.append(((start + low * length) / full, (start + high * length) / full))
+        return Edges(spans[0][0], spans[1][0], spans[0][1], spans[1][1])
+
+
+def _scenes() -> list[_Scene]:
+    """Lying, upright and square pictures; stages of 2 to 100000 px with fractions, wider and
+    narrower than the picture, so the bars are on both kinds of side; the whole and zoomed 40x."""
+    rng = random.Random(16)  # noqa: S311 - a repeatable test, not a secret
+    scenes: list[_Scene] = []
+    for size in ((1920, 1080), (1080, 1920), (720, 720), (333, 777)):
+        for span in ((2, 9), (300, 3000), (30_000, 100_000)):
+            for zoom in (1, 1, rng.uniform(1, 40), 40):
+                width, height = size[0] / zoom, size[1] / zoom
+                left, top = rng.uniform(0, size[0] - width), rng.uniform(0, size[1] - height)
+                for shape in (0.4, 1, 2.5):
+                    stage = (rng.uniform(*span) * shape, rng.uniform(*span))
+                    scenes.append(_Scene(stage, Box(left, top, width, height), size))
+    return scenes
+
+
+# Only the rounding of floating point numbers may differ between the two directions: a part in 1e9
+# of the picture, two millionths of a pixel in full HD. How well a person hits the edge (one pixel
+# of the stage may be several of the picture) is not in it; that is what uncertainty_px says.
+ROUNDING = 1e-9
+
+
+def test_a_box_goes_to_the_screen_and_back_unchanged() -> None:
+    rng = random.Random(17)  # noqa: S311
+    bars: set[str] = set()
+    for scene in _scenes():
+        first, wanted = scene.seen(rng), scene.seen(rng)
+        corner, opposite = scene.on_stage(*wanted[:2]), scene.on_stage(*wanted[2:])
+        assert new_box(corner, opposite, *scene) == pytest.approx(wanted, abs=ROUNDING)
+        # Each corner of the first box is taken to the same corner of the wanted one, in two steps.
+        half = resized_box(first, "nw", scene.on_stage(*first[:2]), corner, *scene)
+        if half[2:] == first[2:]:  # it did not cross to the other side
+            found = resized_box(half, "se", scene.on_stage(*first[2:]), opposite, *scene)
+            assert found == pytest.approx(wanted, abs=ROUNDING)
+        left, top = scene.on_stage(scene.view.x / scene.size[0], scene.view.y / scene.size[1])
+        bars.add("sides" if left > top else "above")
+    assert bars == {"sides", "above"}
+
+
+def test_a_pointer_goes_to_the_picture_and_back_unchanged() -> None:
+    """The box that is drawn has its corner where the pointer let go: within a millionth of the
+    longer side of the stage."""
+    rng = random.Random(18)  # noqa: S311
+    for scene in _scenes():
+        box = scene.seen(rng)
+        start, end = scene.on_stage(*box[:2]), scene.on_stage(*box[2:])
+        near = max(scene.stage) * 1e-6
+        drawn = new_box(start, end, *scene)
+        assert drawn is not None
+        assert scene.on_stage(*drawn[:2]) == pytest.approx(start, abs=near)
+        assert scene.on_stage(*drawn[2:]) == pytest.approx(end, abs=near)
+        pulled = resized_box(drawn, "se", end, start, *scene)  # onto its other corner
+        assert scene.on_stage(*pulled[2:]) == pytest.approx(start, abs=near)
+
+
+def test_a_box_moved_there_and_back_is_where_it_was() -> None:
+    rng = random.Random(19)  # noqa: S311
+    for scene in _scenes():
+        box = scene.seen(rng)
+        held = ((box.left + box.right) / 2, (box.top + box.bottom) / 2)
+        start = scene.on_stage(*held)
+        # Not so far that an edge of the picture stops it.
+        across = rng.uniform(-box.left, 1 - box.right) * scene.view.width / scene.size[0] / 3
+        end_x = min(max(held[0] + across, scene.view.x / scene.size[0]), 1)
+        end = scene.on_stage(end_x, held[1])
+        moved = moved_box(box, start, end, *scene)
+        assert moved.right - moved.left == pytest.approx(box.right - box.left, abs=ROUNDING)
+        assert (moved.top, moved.bottom) == pytest.approx((box.top, box.bottom), abs=ROUNDING)
+        assert moved_box(moved, end, start, *scene) == pytest.approx(box, abs=ROUNDING)
+
+
+def test_no_drag_leaves_the_picture_or_turns_a_box_over() -> None:
+    rng = random.Random(20)  # noqa: S311
+    for scene in _scenes():
+        box = scene.seen(rng)
+        reach = 3 * max(scene.stage)
+        start, end = ((rng.uniform(-reach, reach), rng.uniform(-reach, reach)) for _ in "ab")
+        for found in (
+            new_box(start, end, *scene) or box,
+            moved_box(box, start, end, *scene),
+            *(resized_box(box, h, start, end, *scene) for h in ("n", "se", "w", "ne")),
+        ):
+            assert 0 <= found.left <= found.right <= 1
+            assert 0 <= found.top <= found.bottom <= 1

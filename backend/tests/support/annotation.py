@@ -105,3 +105,31 @@ ONE_KICK: tuple[Json, ...] = (
     {"type": "set_contact", "state": "marked", "frame": 17},
     {"type": "set_kicking_side", "value": "right"},
 )
+
+# Written by the tool at commit 13206f5, before version 2, and stored as they were written: the work
+# of two people on ``clip()``. The second one could not tell the action, so has no dataset item.
+VERSION_1 = Path(__file__).parent / "annotation_v1"
+
+
+def performer_box(frame: int, error: float = 2, **edges: float) -> Json:
+    box = {"left": 0.2, "top": 0.1, "right": 0.5, "bottom": 0.9} | edges
+    return {"type": "set_performer_box", "frame": frame, "uncertainty_px": error} | box
+
+
+def answers(frame: int, **said: bool) -> tuple[Json, ...]:
+    """All three questions of one frame; what is not named is answered with no."""
+    asked = {"occluded": False, "truncated": False, "overlapped": False} | said
+    return tuple(
+        {"type": "answer_performer", "frame": frame, "question": question, "value": value}
+        for question, value in asked.items()
+    )
+
+
+PERFORMER: tuple[Json, ...] = (
+    performer_box(12, 1.5, left=0, right=0.25),
+    *answers(12, truncated=True, overlapped=True),
+    performer_box(3),
+    *answers(3, occluded=True),
+    {"type": "set_performer", "frame": 7, "state": "hidden"},
+    {"type": "set_performer", "frame": 20, "state": "unknown"},
+)
