@@ -630,6 +630,20 @@ def test_one_shot_group_has_one_spelling(other: str) -> None:
     _dataset(tuning, holdout | {"shot_group": "scene x"})
 
 
+@pytest.mark.parametrize(
+    "other",
+    [
+        *("s\u00fat  1", "s\u00fat\t1", "s\u00fat\u00a01", "S\u00daT 1"),  # how it is spaced
+        *("su\u0301t 1", "\uff53\u00fat 1"),  # the same letters, written as other characters
+        *("s\u00fat\u200b 1", "\ufeffs\u00fat 1", "s\u00ad\u00fat 1", "s\u00fat 1\x00"),  # unseen
+    ],
+)
+def test_two_shot_group_names_that_look_alike_are_one(other: str) -> None:
+    """P16-19: a keyboard may write one Vietnamese letter as one character or as two."""
+    tuning = _video("clip-a", A, shot_group="s\u00fat 1", split="tuning")
+    _refused("shot_group_name", tuning, _video("clip-b", B, shot_group=other, split="holdout"))
+
+
 def test_an_independent_source_is_what_shares_no_recorded_action() -> None:
     def made(name: str, group: str, *of: str) -> dict[str, Any]:
         sha = hashlib.sha256(name.encode()).hexdigest()

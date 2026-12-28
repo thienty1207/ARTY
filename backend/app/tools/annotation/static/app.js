@@ -691,7 +691,7 @@ function key(event) {
     p: () => setMode(!boxes),
     ...(boxes ? performerKeys() : pointKeys),
   };
-  const undo = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z";
+  const undo = (event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "z";
   const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
   const action = undo ? () => send("undo") : plain && actions[event.key.length === 1 ? event.key.toLowerCase() : event.key];
   if (!action) return;

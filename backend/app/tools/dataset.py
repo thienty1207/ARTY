@@ -26,6 +26,7 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
@@ -464,6 +465,18 @@ def _whole_version(value: object) -> object:
     return value
 
 
+def _spelling(name: str) -> str:
+    """What two names have in common that a reader takes for one: letter case, spaces, characters
+    nobody sees and other ways to write the same letter do not count. Letters of another alphabet
+    and punctuation do."""
+    seen = "".join(
+        char
+        for char in unicodedata.normalize("NFKC", name)
+        if char.isspace() or unicodedata.category(char) not in ("Cc", "Cf")
+    )
+    return unicodedata.normalize("NFKC", " ".join(seen.split()).casefold())
+
+
 class Dataset(Contract):
     schema_name: Literal["arty.evaluation_dataset"]
     schema_version: Annotated[Literal[2, 3], BeforeValidator(_whole_version)]
@@ -478,7 +491,7 @@ class Dataset(Contract):
             raise ValueError("fixture ids must be unique")
         spelled: dict[str, str] = {}
         for group in (g for item in self.items for g in (item.shot_group, *item.made_from)):
-            if (first := spelled.setdefault(group.strip().casefold(), group)) != group:
+            if (first := spelled.setdefault(_spelling(group), group)) != group:
                 raise ValueError(f"shot_group_name: {first!r} and {group!r} are one name")
         sources = independent_sources(self.items)
         splits: dict[str, set[str]] = {}
