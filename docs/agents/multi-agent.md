@@ -123,6 +123,8 @@ Deploy, phát hành, chi phí, duyệt giao diện, đánh dấu SPEC `DONE`, ch
 | Chuyên gia không commit, push hoặc xóa volume | Hook đọc lệnh | PARTIALLY ENFORCED |
 | Không đổi schema qua MCP | Hook đọc SQL | PARTIALLY ENFORCED |
 | Không đọc `.env` và credential | Quy tắc chặn với công cụ đọc file; lệnh shell thì theo hướng dẫn | PARTIALLY ENFORCED |
+| Không agent nào, kể cả phiên chính, mở [dữ liệu người thật](data-privacy.md) | Quy tắc chặn theo tên thư mục, hook riêng `arty-privacy`, công cụ ARTY tự từ chối | PARTIALLY ENFORCED: [các khoảng hở](data-privacy.md#đường-còn-hở) |
+| Không điều khiển trình duyệt hay màn hình của Owner (`claude-in-chrome`, `computer-use`) | Quy tắc chặn; kiểm giao diện bằng `playwright-cli` | ENFORCED |
 | Một người ghi mỗi lúc; QA không sửa code sản phẩm qua shell; không deploy; không gửi dữ liệu ra ngoài | Hướng dẫn cho agent, Orchestrator kiểm tra | POLICY ONLY |
 
 Hook [`arty-guard.mjs`](../../.claude/hooks/arty-guard.mjs) nhỏ, có test, chỉ cho qua hoặc từ chối kèm lý do. Nó chống nhầm lẫn, **không phải ranh giới bảo mật**: bước đối chiếu Git và diff của Orchestrator mới là chốt cuối.
@@ -160,6 +162,7 @@ Claude Code mặc định **cho thao tác đi tiếp** nếu hook thiếu file, 
 | Gọi chuyên gia, PostgreSQL MCP, Graphify (mọi phiên) | Dừng |
 | Shell và sửa file của chuyên gia | Dừng, nhờ hook khai báo trong file agent |
 | Shell và sửa file của phiên chính `arty-orchestrator` hoặc phiên ngoài đội | Vẫn chạy, để còn sửa được hook |
+| Khi hỏng là hook [`arty-privacy`](../../.claude/hooks/arty-privacy.mjs) | Shell, MCP và công cụ lạ của **mọi** phiên dừng; Read, Grep, Glob, Edit, Write vẫn chạy và vẫn bị quy tắc quyền chặn riêng |
 
 - "Hỏng" ở đây là không khởi động được, thoát với mã khác 0 và 2, hoặc quá giờ. File `arty-guard.mjs` rỗng hoặc sai nội dung vẫn thoát mã 0 nên **mọi thứ đi qua**; chỉ `guard/check` phát hiện được.
 - Sửa: nhờ phiên chính sửa hoặc khôi phục `.claude/hooks/`, rồi thử lại `guard/check`.
@@ -201,6 +204,8 @@ Lệnh đọc bản ghi phiên trên máy này và in token, ngữ cảnh lớn 
 
 Vì vậy sau khi đổi file agent, coi thay đổi là **chưa có hiệu lực** cho tới khi một gói chỉ đọc trích đúng dòng mới; không được thì mở phiên mới.
 
+**`/clear` không nạp lại lời dẫn của phiên chính.** Phiên Prompt 16A mở từ trước 15A, sau `/clear` vẫn chạy lời dẫn `arty-orchestrator` cũ (28/12/2026). Hook và quy tắc quyền trong `settings.json` thì vào phiên đang mở sau vài phút. Đổi file agent xong thì thoát hẳn rồi mở lại `claude`.
+
 ## Cài trên máy mới
 
 | Loại | Gồm | Có sẵn khi clone |
@@ -232,7 +237,7 @@ Vì vậy sau khi đổi file agent, coi thay đổi là **chưa có hiệu lự
 Chạy được ở mọi nơi, không cần tài khoản, CI cũng chạy:
 
 ```powershell
-node --test tests/harness/claude_agents.test.mjs
+node --test tests/harness/claude_agents.test.mjs tests/harness/claude_privacy.test.mjs
 uv run --no-project python -m unittest discover -s tests/harness -p "test_agent_usage.py"
 ```
 
@@ -245,7 +250,7 @@ claude -p "Tên agent của em và danh sách chuyên gia em gọi được?" --
 
 Dòng `init` của lệnh sau liệt kê agent, plugin và máy chủ MCP. Model và effort thật nằm trong bản ghi phiên của Claude Code trên máy (trường `model` và `effort`), không lấy lời agent tự nhận. Test ở trên chạy tiến trình hook thật và mô phỏng cách Claude Code xử lý khi hook hỏng; hành vi của chính Claude Code được đo riêng. Lần kiểm thử đầy đủ: [báo cáo Prompt 13.5](../../tests/evidence/SPEC-001/tooling/prompt13-5-multi-agent.md) và [báo cáo Prompt 14](../../tests/evidence/SPEC-003/prompt14-report.md).
 
-Chạy lại sau khi đổi agent, hook, plugin hoặc nâng cấp Claude Code.
+Chạy lại sau khi đổi agent, hook, plugin hoặc nâng cấp Claude Code. Phần dữ liệu người thật có [phép đo riêng](data-privacy.md#kiểm-thử-lại).
 
 ## Đổi, cập nhật và gỡ
 

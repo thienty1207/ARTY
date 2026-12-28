@@ -30,6 +30,7 @@
 - Khóa SDK, thư viện và công cụ thực sự sử dụng. Với model, ghi nguồn, phiên bản, checksum và license khi đưa vào SPEC sử dụng nó. Theo [backend README](../backend/README.md) khi đổi dependency hoặc migration.
 - Dùng `.env.example` mô tả tên biến, mục đích, giá trị mẫu an toàn và môi trường cần dùng. Giá trị thật ở cấu hình local hoặc kho secret của môi trường. S001 tạo quy tắc bỏ qua file cục bộ trước khi sinh file môi trường.
 - Dữ liệu mẫu mặc định là tổng hợp. Với clip được phép sử dụng, lưu thông tin quyền và phạm vi xử lý ở nơi phù hợp. Không đưa video cá nhân, khóa ký, file môi trường thật hoặc log thô vào Git, ảnh hay báo cáo.
+- Dữ liệu của người thật nằm trong một thư mục tên `arty-private` ngoài repo; agent AI không mở. Xem [dữ liệu người thật](agents/data-privacy.md).
 - Preview, gallery và điều khiển mô phỏng chỉ có trong debug. Xem [UI-REVIEW](UI-REVIEW.md) trước khi thay giao diện.
 
 ## Git và bàn giao

@@ -12,6 +12,15 @@ Hướng dẫn chọn công cụ cho agent và contributor. **Không công cụ 
 | Kiểu Python | Pyright (LSP hoặc CLI) | Theo cấu hình strict của backend. | `uv run pyright` |
 | Quy trình theo skill | Matt Pocock Skills; skill Flutter và Dart chính chủ; `docker-skills` và `property-based-testing` (cài riêng cho ARTY) | Chỉ gọi skill phù hợp (`tdd`, `diagnosing-bugs`, ...) và ghi đã dùng skill nào. Trong Claude Code, skill tự tạo agent như `code-review` bị chặn; QA và Security thay phần này. Quy ước theo [AGENTS](../../AGENTS.md#agent-skills). | Làm tay theo SPEC |
 
+## Dữ liệu người thật
+
+Không công cụ nào ở trên được trỏ vào dữ liệu người thật: [quy tắc và các lớp bảo vệ](data-privacy.md). Riêng từng loại:
+
+- **Trình duyệt:** `playwright-cli` với hồ sơ tạm và clip tổng hợp hoặc có giấy phép. Không nối vào trình duyệt Owner đang mở trang gán nhãn.
+- **Docker:** không gắn thư mục cha chứa `arty-private`; image `backend` loại sẵn các thư mục và video này.
+- **Máy chủ MCP:** chạy bằng quyền của tài khoản Windows, ngoài tầm quy tắc đọc file. Hook chỉ xem được tham số của lời gọi.
+- **Graphify:** chỉ thấy file đã push.
+
 ## Bảo vệ credential và tách biệt database
 
 - Không ghi URI, mật khẩu hay nội dung `.env` vào Git, STATUS, evidence hay báo cáo. Kết nối của PostgreSQL MCP nằm ngoài repo, đăng ký ở phạm vi local của máy từng người dùng, không ở `.mcp.json` dùng chung.

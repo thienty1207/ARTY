@@ -34,6 +34,8 @@
 | ADR-028 | Accepted for the experiment only | [libyuv in the Android pose spike for YUV→ARGB](#adr-028) | Owner authorisation 24/12/2026 (Prompt 12). Not approved for the app. |
 | ADR-029 | Accepted (development only) | [Standalone Dart motion engine before real-device results](#adr-029) | Owner approval 24/12/2026 (Prompt 13). Not connected to UI, pipeline or release; ADR-010 release conditions unchanged. |
 | ADR-030 | Proposed | [Evidence rules before a number is shown (`arty.reliability` v0)](#adr-030) | Per-phase values differ by tens of degrees between converters and models; needs coach/owner approval. |
+| ADR-031 | Proposed; steps (a) and (b) approved in part | [The user points out who performs the action](#adr-031) | Owner approval 28/12/2026 (Prompt 16): labels, measuring tools and a stand-alone prototype. Step (c), the app's interface and contract, is not approved. |
+| ADR-032 | Proposed | [Operating-system isolation for real people's data](#adr-032) | What the repository can do stops mistakes, not a program that runs as the same Windows user. Owner chooses before the first real clip. |
 
 ## ADR-004 — MVP backend review
 
@@ -364,7 +366,18 @@ Supersedes:
 
 ## ADR-031
 
-**Proposed · 27/12/2026 · Prompt 15C (P14-22). Related: S003, S004, S010, [ADR-010](#adr-010), [ADR-030](#adr-030). Chờ Owner.**
+**Proposed, được duyệt từng phần · 27/12/2026, cập nhật 28/12/2026 · Prompt 15C (P14-22) và Prompt 16. Related: S003, S004, S010, [ADR-010](#adr-010), [ADR-030](#adr-030), [ADR-032](#adr-032).**
+
+**Owner duyệt ngày 28/12/2026 (Prompt 16, mục 0.2).** Đồng ý với định hướng phương án 3. ADR này **chưa** thành Accepted vì bước (c) chưa được duyệt.
+
+| Phần | Trạng thái |
+|---|---|
+| (a) Nhãn người thực hiện và bộ đánh giá | **Được duyệt** |
+| (b) Công cụ đo, quy trình, thử nghiệm độc lập | **Được duyệt** với dữ liệu tổng hợp hoặc dữ liệu có quyền mà dự án đã cho phép |
+| (b) trên video người thật | Chưa: cần dữ liệu hợp lệ, sự đồng ý phù hợp và [quy trình bảo vệ dữ liệu](agents/data-privacy.md) được xác nhận |
+| Prototype phương án 3, đứng riêng, ngoài app và pipeline | **Được duyệt** |
+| Phương án 2 làm lớp kiểm tra hỗ trợ; hướng dẫn quay theo phương án 1 | **Được duyệt** |
+| (c) Giao diện chọn người trong app và hợp đồng của app | **Chưa duyệt** |
 
 **Context.** Khi có người khác to hơn trong hình, MediaPipe thường chỉ trả về một người, và đó có thể không phải người sút. Engine hiện chỉ biết "một người" hay "nhiều người", nên vẫn đưa ra số đo của người kia. Trên clip ghép (dữ liệu mô phỏng, từ ba cảnh có giấy phép), Lite bám người khác gần như suốt clip ở 11/56 clip; engine đưa ra số đo ở cả 11. Bản kiểm tra thử nghiệm `arty.subject_check` v0 chỉ chặn được 1: một dãy tư thế liền mạch không cho biết đó là ai ([số liệu](../tests/evidence/SPEC-003/subject/prompt15-subject.md)). Bộ dữ liệu cũng chưa có nhãn nào nói ai là người sút, nên chưa đo được tỷ lệ bám nhầm trên video thật.
 
@@ -386,5 +399,26 @@ Không phương án nào dùng nhận dạng khuôn mặt hay xác định danh 
 **Consequences.** (a) là thay đổi hợp đồng `arty.evaluation_dataset`: lên phiên bản 3 hoặc thêm trường tùy chọn, các file cũ vẫn đọc được. Người gán nhãn thêm một việc cho mỗi clip. Trước khi có (c), sản phẩm không được nói đã chọn đúng người. Chưa có gì của ADR này được áp dụng.
 
 **Trigger to revisit.** Có video thật được gán nhãn người thực hiện; đổi model tư thế; thêm nhận dạng bóng (S020); mở S004 hoặc S010.
+
+**Supersedes.** Nothing.
+
+## ADR-032
+
+**Proposed · 28/12/2026 · Prompt 16A. Related: S003, [ADR-010](#adr-010), [ADR-031](#adr-031), [data-privacy](agents/data-privacy.md). Chờ Owner chọn.**
+
+**Context.** Owner quyết định không agent AI nào đọc dữ liệu người thật, và mẫu đồng ý hứa video không rời máy của người giữ. Prompt 16A chặn được trong phạm vi repo: quy tắc quyền, hook, công cụ tự từ chối, dữ liệu nằm ngoài repo. Đo bằng phiên thật với dữ liệu giả thì một lệnh không nhắc tên thư mục (quét đệ quy từ thư mục cha, script tự ghép tên) vẫn đọc được, vì agent chạy bằng chính tài khoản Windows của Owner. Claude Code chưa có sandbox cho Windows. Chỉ hệ điều hành mới chặn được phần này.
+
+**Options.**
+
+- **A. File ổ ảo mã hóa bằng BitLocker**, chỉ mở khi mọi công cụ AI đã đóng. Một file, dễ xóa trọn. Khi ổ đang mở thì mọi tiến trình của Owner đọc được, nên vẫn dựa vào việc nhớ đóng agent. Bản sao tạm ở `%TEMP%`, ảnh thu nhỏ và lịch sử nằm ngoài ổ.
+- **B. Tài khoản Windows thứ hai**, không có công cụ AI và không đồng bộ đám mây. Video, bản sao tạm, lịch sử và trình duyệt đều nằm trong hồ sơ mà agent ở tài khoản chính không mở được, kể cả khi quên đóng. Không chặn agent chạy bằng quyền quản trị. Cần bản sao repo và Docker dùng được ở tài khoản đó.
+- **C. Máy khác không cài AI**, không nối mạng khi làm việc. Mạnh nhất, thêm một máy phải giữ.
+- **D. Giữ như Prompt 16A.** Đủ cho dữ liệu tổng hợp và clip có giấy phép, không đủ cho lời hứa trong mẫu đồng ý.
+
+**Đề xuất.** B, tập trước bằng một clip có giấy phép, gồm cả Docker và một lần chạy bị tắt ngang. Docker không chạy được ở tài khoản thứ hai thì dùng C, rồi mới tới A. Điểm về Windows và Docker là hiểu biết chung, chưa thử trên máy này.
+
+**Consequences.** Có một trong ba cách và [các điều kiện còn lại](agents/data-privacy.md#trước-clip-người-thật-đầu-tiên) thì mới chạy pilot với người thật. Trước đó SPEC-003 tiếp tục bằng dữ liệu tổng hợp và clip có giấy phép. Agent không tự tạo tài khoản, đổi quyền file hay tạo ổ mã hóa.
+
+**Trigger to revisit.** Claude Code có sandbox cho Windows; chuyển sang WSL2 hoặc Linux; pilot có người gán nhãn làm trên máy riêng.
 
 **Supersedes.** Nothing.

@@ -70,6 +70,17 @@ Owner đã cho phép dọn mọi cache và rác tạo lại được (18/12/2026
 - Chỉ dừng tiến trình do mình khởi động (daemon Gradle, emulator, preview). Script bỏ qua bước nếu thấy tiến trình đang chạy.
 - Không đủ quyền hoặc không dọn được thì ghi `BLOCKED` kèm dung lượng ổ C còn lại, không im lặng bỏ qua.
 
+## 9. Dữ liệu người thật
+
+Owner quyết định ngày 28/12/2026, áp dụng cho mọi agent AI (Claude Code, Codex, công cụ khác), skill và MCP.
+
+- **Owner tự mở dữ liệu người thật; agent làm việc với dữ liệu tổng hợp và clip có giấy phép đã đăng ký.** Không đọc, liệt kê, chép, tóm tắt hay sửa video, ảnh khung, pose, nhãn, kết quả và báo cáo từng clip của người thật. Pose và số đo không có tên người vẫn là dữ liệu về một người.
+- Các thư mục đó mang tên `arty-private`, `.annotations`, `arty-annotate-*`, `arty-predict-*`, ở bất kỳ đâu. Gặp chúng thì dừng lại, kể cả khi hook không chặn. Lệnh quét cả ổ đĩa phải loại chúng ra.
+- Cần kết quả trên dữ liệu người thật: viết lệnh cho Owner tự chạy trong PowerShell mở riêng, rồi nhận số tổng hợp mà Owner đã đọc.
+- Bị từ chối vì quy tắc này thì đổi cách làm hoặc báo Owner; không ghép tên, không dùng script hay công cụ khác để tới cùng một chỗ.
+
+Các lớp bảo vệ, khoảng hở và điều kiện trước clip thật đầu tiên: [docs/agents/data-privacy.md](docs/agents/data-privacy.md).
+
 ## Agent skills
 
 ### Đội agent Claude Code

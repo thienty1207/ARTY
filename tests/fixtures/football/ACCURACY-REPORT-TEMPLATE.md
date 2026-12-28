@@ -1,6 +1,6 @@
 # Mẫu báo cáo độ chính xác trên video thật
 
-Chép file này vào `.annotations/` rồi điền; bản đã điền chỉ vào Git khi mọi số là số tổng hợp. Số lấy từ `dataset check` và `dataset evaluate` ([bước 15–16](PILOT-GUIDE.md#15-ghép-thành-một-bộ)). Chưa đo thì ghi `NOT EVALUATED` kèm lý do, không ghi 0.
+Chép file này vào `arty-private` rồi điền; bản đã điền chỉ vào Git khi mọi số là số tổng hợp và Owner đã đọc lại từng dòng. Số lấy từ `dataset check` và `dataset evaluate` ([bước 15–16](PILOT-GUIDE.md#15-ghép-thành-một-bộ)). Chưa đo thì ghi `NOT EVALUATED` kèm lý do, không ghi 0.
 
 **Trạng thái hiện nay: NOT EVALUATED.** Chưa có clip nào do người gán nhãn.
 
@@ -23,7 +23,7 @@ Chép file này vào `.annotations/` rồi điền; bản đã điền chỉ và
 
 ## Hai người gán nhãn lệch nhau
 
-**Bảng này chỉ ở trong `.annotations/`: xóa nó trước khi đưa báo cáo vào Git**, vì mỗi dòng nói về một người. Bảng chia theo điều kiện ở dưới cũng vậy khi một nhóm chỉ có một clip.
+**Bảng này chỉ ở trong `arty-private`: xóa nó trước khi đưa báo cáo vào Git**, vì mỗi dòng nói về một người. Bảng chia theo điều kiện ở dưới cũng vậy khi một nhóm chỉ có một clip.
 
 Ghi lại từng cặp đã so, để biết đúng bản nào đã vào bộ dữ liệu. Độ lệch là số lớn nhất ở `difference` trong `*.comparison.json`.
 

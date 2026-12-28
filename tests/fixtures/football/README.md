@@ -54,6 +54,8 @@ Thư mục dự đoán chỉ chứa `predictions.json` (`arty.prediction_set` v1
 }
 ```
 
+Dữ liệu về người thật không nằm trong repo: clip riêng, nhãn, bộ dữ liệu và kết quả ở thư mục `arty-private` của Owner, và chỉ Owner chạy lệnh trên chúng ([quy tắc](../../../docs/agents/data-privacy.md)). Agent AI chạy các lệnh dưới đây với clip có giấy phép thì thay `.annotations` bằng một thư mục tạm.
+
 `scripts/predict_clips.py` tạo cả thư mục này: chạy engine cho mọi video của một bộ trong container không mạng, không đưa nhãn nào cho engine. Không chạy `pose_spike` thẳng trên máy: thư viện MediaPipe có phần gửi thống kê sử dụng, nên nó từ chối chạy khi có mạng. Ở thư mục gốc, với các clip có giấy phép:
 
 ```bash
@@ -62,7 +64,7 @@ cd backend
 uv run python -m app.tools.dataset evaluate ../tests/fixtures/football/dataset.json --predictions ../.annotations/licensed
 ```
 
-`dataset combine` ghép các file `*.dataset.json` thành một bộ, không ghi đè file nào, và từ chối bản xuất đã có bản mới hơn. Bộ có clip riêng (`redistribution: not_allowed`) chỉ được ghi vào `.annotations/` hoặc ra ngoài repo.
+`dataset combine` ghép các file `*.dataset.json` thành một bộ, không ghi đè file nào, và từ chối bản xuất đã có bản mới hơn. Bộ có clip riêng (`redistribution: not_allowed`) chỉ được ghi vào `arty-private` ngoài repo.
 
 Hai dự đoán cho một mục, thiếu file, thừa file, sai checksum, hoặc khác cỡ ảnh, góc xoay, thời lượng (quá một khoảng khung ở cuối clip) hay loại nguồn đều là lỗi, mã thoát 2, kèm lý do trên stderr. Báo cáo cũ ở `--out` bị xóa trước khi chạm vào dữ liệu, nên lần chạy bị từ chối không để lại số của lần trước; `--out` không được là file đầu vào hay nằm trong thư mục dự đoán (`report_path`).
 
@@ -97,9 +99,9 @@ Công cụ nội bộ, chạy trên máy này: không phải app, không gửi g
 uv run --no-project python scripts/prepare_annotation.py lic-single-kick --annotator annotator-a
 ```
 
-Mở địa chỉ được in ra, `Ctrl+C` để dừng. Clip riêng: thay `lic-single-kick` bằng đường dẫn, thêm `--i-have-rights --fixture-id <id>`, và `--sport football --skill shooting_basic` nếu đúng. `<id>` là mã trung tính, không phải tên người. Không dùng cho video có trẻ em.
+Mở địa chỉ được in ra, `Ctrl+C` để dừng. Clip riêng phải nằm trong thư mục `arty-private` ngoài repo: thay `lic-single-kick` bằng đường dẫn, thêm `--i-have-rights --fixture-id <id>`, và `--sport football --skill shooting_basic` nếu đúng; lệnh hỏi một từ xác nhận tại bàn phím. `<id>` là mã trung tính, không phải tên người. Không dùng cho video có trẻ em. Video do repo tự vẽ (`tests/fixtures/video/generated`) dùng được như clip có giấy phép, không cần xác nhận.
 
-- Bản nháp tự lưu sau mỗi thao tác, mở lại được, hoàn tác tới 200 bước. Mọi thứ nằm trong `.annotations/<fixture_id>/<annotator>/` (Git bỏ qua). `--work-dir` khác chỉ được ở ngoài repo.
+- Bản nháp tự lưu sau mỗi thao tác, mở lại được, hoàn tác tới 200 bước. Mọi thứ nằm trong `.annotations/<fixture_id>/<annotator>/` (Git bỏ qua), hoặc `arty-private/labels/<fixture_id>/<annotator>/` với clip riêng. `--work-dir` khác chỉ được ở ngoài repo, và với clip riêng thì phải ở trong `arty-private`.
 - Video được đọc trong container không mạng, không quyền root, chỉ ghi được vào thư mục kết quả và bị xóa khi xong hoặc quá 10 phút. Clip bị từ chối khi quá 1.200 khung, một ảnh quá 16 MB hoặc tổng ảnh quá 1 GB.
 - Mốc thời gian là PTS của khung đang xem, không tính từ fps. Độ bất định tối thiểu một khoảng khung.
 - Điểm khớp lưu theo pixel của ảnh đã xoay đứng. Góc gối, hông, khuỷu và nghiêng thân tính từ các điểm đó, cùng định nghĩa với engine, là góc 2D trong mặt phẳng ảnh. Thiếu điểm, điểm bị che hay hai điểm trùng nhau: không có góc, kèm lý do.
@@ -113,7 +115,7 @@ So hai người, chạy trong `backend/`:
 uv run python -m app.tools.annotation.compare A.annotation.json B.annotation.json --max-mark-ms 80 --max-angle-degrees 10 --out ../.annotations/compare
 ```
 
-Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Vượt ngưỡng thì cả hai bản được ghi lại với `disputed` và mã thoát là 1. Bản đã có bản xuất mới hơn bên cạnh bị từ chối (`newer_export_exists`). Hai ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt. Giữ `--out` trong `.annotations/`: file ra là nhãn trên người thật, không commit. Lệnh không trộn nhãn và không ghi `coach_reviewed`.
+Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Vượt ngưỡng thì cả hai bản được ghi lại với `disputed` và mã thoát là 1. Bản đã có bản xuất mới hơn bên cạnh bị từ chối (`newer_export_exists`). Hai ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt. Với clip riêng, `--out` phải ở trong `arty-private`; lệnh từ chối nơi khác. Lệnh không trộn nhãn và không ghi `coach_reviewed`.
 
 ## Chỉ số
 

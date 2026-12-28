@@ -2,15 +2,23 @@
 
 Dành cho Owner và người gán nhãn. Đây là bài thử quy trình: 3–5 cú sút chưa đủ để nói engine chính xác bao nhiêu. Quy tắc của dữ liệu nằm ở [README](README.md).
 
-**Chưa bắt đầu được:** [mẫu đồng ý](CONSENT-FORM.md) còn là bản nháp. Owner duyệt mẫu rồi mới quay người thật. Trong lúc chờ, có thể tập với clip có sẵn: thay phần từ `"C:\clips\one.mp4"` trở đi ở bước 4 bằng `lic-single-kick --annotator annotator-a`.
+**Chưa bắt đầu được:** [mẫu đồng ý](CONSENT-FORM.md) còn là bản nháp và Owner chưa chọn cách tách dữ liệu khỏi agent AI ([việc còn thiếu](../../../docs/agents/data-privacy.md#trước-clip-người-thật-đầu-tiên)). Trong lúc chờ, có thể tập với clip có sẵn: thay phần từ `"$P\clips\one.mp4"` trở đi ở bước 4 bằng `lic-single-kick --annotator annotator-a`; khi đó nhãn nằm trong `.annotations\` của repo.
 
 **Cần có:** `uv`, Docker Desktop đang chạy, image `arty-p3-dev:local`, model ở `models/pose/`, hai người gán nhãn. Thiếu image: `docker build --target dev -t arty-p3-dev:local backend`. Thiếu model: `uv run --no-project python scripts/prepare_pose_models.py --variant lite`. Các lệnh chạy trong PowerShell, ở thư mục gốc của repo, trừ khi ghi khác.
+
+**Thư mục `arty-private`.** Tạo một lần, ngoài repo, đúng tên này. Mọi thứ về người thật nằm trong đó; công cụ từ chối clip riêng đặt ở nơi khác. Đặt ở đâu tùy [cách tách dữ liệu Owner chọn](../../../docs/agents/data-privacy.md#cách-ly-thật-sự-cần-owner-chọn): với tài khoản Windows thứ hai thì **trong hồ sơ của tài khoản đó** (`$env:USERPROFILE\arty-private`), không để ở gốc ổ D, vì thư mục ở đó thường cho mọi tài khoản đọc. Mỗi lần mở cửa sổ PowerShell, gõ trước dòng này (đổi ổ đĩa cho đúng):
+
+```powershell
+$P = "D:\arty-private"
+```
+
+Mở PowerShell từ menu Start, không từ cửa sổ của Claude Code hay Codex: công cụ nhận ra phiên của agent và từ chối.
 
 **Ba điều không được làm:**
 
 - Người B không xem nhãn của người A.
 - Không ai xem kết quả của engine trước khi cả hai đã xuất nhãn.
-- Không nhờ agent AI mở, đọc hay kiểm tra các file trong `.annotations\` hoặc video. Nội dung agent đọc được gửi tới nhà cung cấp model, trái với lời hứa trong mẫu đồng ý. Owner tự chạy các lệnh dưới đây trong PowerShell.
+- Không nhờ agent AI mở, đọc hay kiểm tra video và các file trong `arty-private`, cũng không dán ảnh chụp hay đoạn nhãn vào chat. Nội dung agent đọc được gửi tới nhà cung cấp model, trái với lời hứa trong mẫu đồng ý. Đóng Claude Code, Codex và tiện ích AI của trình duyệt trước khi bắt đầu.
 
 ## Chuẩn bị
 
@@ -23,11 +31,13 @@ Dành cho Owner và người gán nhãn. Đây là bài thử quy trình: 3–5 
 
 ### 2. Quyền sử dụng
 
-Người trong hình ký [mẫu đồng ý](CONSENT-FORM.md) trước khi video được dùng. Giữ bản ký ngoài repo. Không dùng video có trẻ em, video tải từ mạng xã hội hay video người nổi tiếng.
+Người trong hình ký [mẫu đồng ý](CONSENT-FORM.md) trước khi video được dùng. Giữ bản ký ngoài repo và ngoài `arty-private`. Không dùng video có trẻ em, video tải từ mạng xã hội hay video người nổi tiếng.
 
 ### 3. Đặt mã cho clip
 
-Dùng mã trung tính: `pilot-01`, `pilot-02`… Chỉ có chữ thường, số và dấu gạch ngang. Không ghi tên người vào mã, tên người gán nhãn hay ghi chú. Bảng nối mã với người thật giữ ngoài repo.
+Dùng mã trung tính: `pilot-01`, `pilot-02`… Chỉ có chữ thường, số và dấu gạch ngang. Không ghi tên người vào mã, tên người gán nhãn hay ghi chú. Bảng nối mã với người thật giữ cùng chỗ với bản ký.
+
+Chép video bằng cáp vào `arty-private\clips\`. Tắt đồng bộ đám mây cho thư mục này.
 
 ## Gán nhãn
 
@@ -36,10 +46,10 @@ Dùng mã trung tính: `pilot-01`, `pilot-02`… Chỉ có chữ thường, số
 Người A, clip đầu tiên (thay đường dẫn cho đúng):
 
 ```powershell
-uv run --no-project python scripts/prepare_annotation.py "C:\clips\one.mp4" --annotator annotator-a --i-have-rights --fixture-id pilot-01 --sport football --skill shooting_basic
+uv run --no-project python scripts/prepare_annotation.py "$P\clips\one.mp4" --annotator annotator-a --i-have-rights --fixture-id pilot-01 --sport football --skill shooting_basic
 ```
 
-Mở địa chỉ được in ra bằng trình duyệt trên chính máy này. `Ctrl+C` trong PowerShell để đóng; bản nháp đã tự lưu.
+Lệnh hỏi người trong clip đã ký mẫu đồng ý chưa: gõ `signed` để đi tiếp. Mở địa chỉ được in ra bằng trình duyệt trên chính máy này. `Ctrl+C` trong PowerShell để đóng; bản nháp đã tự lưu.
 
 - Làm tiếp bản nháp của chính mình: thêm `--resume`. Thiếu cờ này thì lệnh dừng, để người B không mở nhầm bản của người A.
 - File là clip có sẵn của repo: lệnh báo mã của nó. Bỏ `--fixture-id` và dùng mã đó ở các bước sau.
@@ -89,7 +99,7 @@ Ghi đúng mức mình không chắc. Sai số nhỏ hơn sự thật làm engin
 
 ### 10. Xuất kết quả
 
-**Kiểm tra và xuất nhãn**. Còn lỗi thì trang liệt kê ở cuối. Hai file được ghi vào `.annotations\pilot-01\annotator-a\exports\`:
+**Kiểm tra và xuất nhãn**. Còn lỗi thì trang liệt kê ở cuối. Hai file được ghi vào `arty-private\labels\pilot-01\annotator-a\exports\`:
 
 - `pilot-01.annotator-a.v1.annotation.json`: đủ mọi thứ đã gán, dùng để so hai người.
 - `pilot-01.annotator-a.v1.dataset.json`: phần dùng để chấm.
@@ -111,7 +121,7 @@ Cùng các lệnh, chỉ đổi `--annotator annotator-b`. Trang của B không 
 Chạy trong `backend\`, mỗi clip một lần:
 
 ```powershell
-uv run python -m app.tools.annotation.compare ..\.annotations\pilot-01\annotator-a\exports\pilot-01.annotator-a.v1.annotation.json ..\.annotations\pilot-01\annotator-b\exports\pilot-01.annotator-b.v1.annotation.json --max-mark-ms 80 --max-angle-degrees 10 --out ..\.annotations\compare
+uv run python -m app.tools.annotation.compare "$P\labels\pilot-01\annotator-a\exports\pilot-01.annotator-a.v1.annotation.json" "$P\labels\pilot-01\annotator-b\exports\pilot-01.annotator-b.v1.annotation.json" --max-mark-ms 80 --max-angle-degrees 10 --out "$P\compare"
 ```
 
 **Chốt hai ngưỡng trước khi so**, dùng chung cho mọi clip và ghi vào báo cáo. 80 ms và 10° chỉ là ví dụ, chưa ai duyệt.
@@ -119,7 +129,7 @@ uv run python -m app.tools.annotation.compare ..\.annotations\pilot-01\annotator
 ### 14. Khi hai người lệch nhau
 
 - Mã thoát 0: hai người khớp trong ngưỡng.
-- Mã thoát 1: lệch quá ngưỡng, hoặc không có gì chung để so. Lệch thì công cụ ghi hai file `….disputed.dataset.json` vào `.annotations\compare\`.
+- Mã thoát 1: lệch quá ngưỡng, hoặc không có gì chung để so. Lệch thì công cụ ghi hai file `….disputed.dataset.json` vào `arty-private\compare\`.
 
 Hai người có thể xem lại clip cùng nhau và mỗi người tự xuất bản mới nếu thấy mình đánh dấu nhầm. Không sửa để cho khớp. Vẫn không thống nhất thì giữ `disputed`: clip được đếm nhưng không được chấm. HLV là người duy nhất có thể nâng nhãn lên `coach_reviewed`; công cụ chưa có lệnh làm việc này.
 
@@ -128,8 +138,8 @@ Hai người có thể xem lại clip cùng nhau và mỗi người tự xuất 
 Chọn trước: **luôn lấy file của người A**; người B dùng để đo hai người lệch nhau bao nhiêu. Không chọn bản nào hợp với engine hơn. Clip không thống nhất thì lấy file `disputed` của A. Chạy trong `backend\`:
 
 ```powershell
-uv run python -m app.tools.dataset combine ..\.annotations\pilot-01\annotator-a\exports\pilot-01.annotator-a.v1.dataset.json ..\.annotations\pilot-02\annotator-a\exports\pilot-02.annotator-a.v1.dataset.json --out ..\.annotations\pilot.json
-uv run python -m app.tools.dataset check ..\.annotations\pilot.json
+uv run python -m app.tools.dataset combine "$P\labels\pilot-01\annotator-a\exports\pilot-01.annotator-a.v1.dataset.json" "$P\labels\pilot-02\annotator-a\exports\pilot-02.annotator-a.v1.dataset.json" --out "$P\pilot.json"
+uv run python -m app.tools.dataset check "$P\pilot.json"
 ```
 
 Đối chiếu trước khi đi tiếp:
@@ -137,20 +147,20 @@ uv run python -m app.tools.dataset check ..\.annotations\pilot.json
 - `items` bằng số clip đã gán. Thiếu một clip thì lệnh không biết để báo.
 - `by_status` → `disputed` bằng số clip không thống nhất ở bước 14. Công cụ không tự biết điều này.
 
-`combine` không ghi đè file nào. Hai nhãn của cùng một clip, hoặc nhãn đã có bản mới hơn, bị từ chối. Bộ này là dữ liệu về người thật: để trong `.annotations\`, không đưa vào Git và không chép vào `dataset.json` của repo.
+`combine` không ghi đè file nào. Hai nhãn của cùng một clip, hoặc nhãn đã có bản mới hơn, bị từ chối. Bộ này là dữ liệu về người thật: để trong `arty-private`, không đưa vào Git và không chép vào `dataset.json` của repo.
 
 ### 16. Chạy engine và chấm
 
 Ở thư mục gốc:
 
 ```powershell
-uv run --no-project python scripts/predict_clips.py .annotations/pilot.json --clip pilot-01="C:\clips\one.mp4" --clip pilot-02="C:\clips\two.mp4" --out .annotations/predictions --i-have-rights
+uv run --no-project python scripts/predict_clips.py "$P\pilot.json" --clip "pilot-01=$P\clips\one.mp4" --clip "pilot-02=$P\clips\two.mp4" --out "$P\predictions" --i-have-rights
 ```
 
-Engine chỉ nhận video: không nhận nhãn, mốc chạm bóng hay chân thuận. Nó chạy trong container không có mạng. Rồi trong `backend\`:
+Lệnh hỏi lại từ `signed`. Engine chỉ nhận video: không nhận nhãn, mốc chạm bóng hay chân thuận. Nó chạy trong container không có mạng. Rồi trong `backend\`:
 
 ```powershell
-uv run python -m app.tools.dataset evaluate ..\.annotations\pilot.json --predictions ..\.annotations\predictions --out ..\.annotations\report.json
+uv run python -m app.tools.dataset evaluate "$P\pilot.json" --predictions "$P\predictions" --out "$P\report.json"
 ```
 
 ### 17. Đọc kết quả
@@ -174,12 +184,13 @@ So sai số của engine với mức lệch giữa hai người ở bước 13. 
 
 Làm như dưới đây khi có người rút lại đồng ý, và cả khi hết thời hạn giữ đã ghi trong mẫu đồng ý. Xóa đủ các chỗ sau cho clip đó (ví dụ `pilot-01`), rồi ghi ngày xóa vào bảng ngoài repo:
 
-1. Video gốc, và bản còn trên điện thoại, thẻ nhớ hay ứng dụng dùng để chuyển file.
-2. Thư mục `.annotations\pilot-01\`: ảnh từng khung, bản nháp và bản xuất của cả hai người.
-3. Trong `.annotations\compare\`: mọi file có `pilot-01` trong tên.
-4. `.annotations\pilot.json`, thư mục `.annotations\predictions\`, `.annotations\report.json` và bản báo cáo đã điền. Làm lại từ bước 15 với các clip còn lại.
+1. Video gốc, và bản còn trên điện thoại, thẻ nhớ hay ứng dụng dùng để chuyển file. Cả bản đã cắt, bản có khung xương chồng hình, và mọi bản chép hay file nén của `arty-private`.
+2. Trong `arty-private\labels\`: thư mục `pilot-01`, gồm ảnh từng khung, bản nháp và bản xuất của cả hai người.
+3. Trong `arty-private\compare\`: mọi file có `pilot-01` trong tên.
+4. Trong `arty-private\`: `pilot.json`, thư mục `predictions`, `report.json` và bản báo cáo đã điền. Làm lại từ bước 15 với các clip còn lại.
 5. Trong `%TEMP%`: thư mục `arty-annotate-…` và `arty-predict-…`, chỉ còn khi một lần chạy bị tắt ngang.
 6. Bản sao lưu và thư mục đồng bộ đám mây có chứa các chỗ trên.
-7. Sau cùng, làm trống Thùng rác của Windows: xóa trong Explorer mới chỉ chuyển file vào đó.
+7. Bộ nhớ ảnh thu nhỏ của Explorer (Cài đặt → Hệ thống → Lưu trữ → Tệp tạm thời → Hình thu nhỏ) và ảnh chụp màn hình đã lưu.
+8. Sau cùng, làm trống Thùng rác của Windows: xóa trong Explorer mới chỉ chuyển file vào đó.
 
-Xóa clip khác thì thay mã. Chưa có lệnh nào làm việc này tự động.
+Xóa clip khác thì thay mã. Chưa có lệnh nào làm việc này tự động. Trên ổ SSD, xóa file không bảo đảm xóa sạch dữ liệu bên dưới; đó là lý do nên bật mã hóa ổ đĩa.
