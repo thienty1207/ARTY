@@ -141,6 +141,31 @@ def _compare(where: str, got: dict[str, Any], want: dict[str, Any]) -> None:
     same(got["sources"]["sources_any_wrong"], want["sources_any_wrong"], "sources_any_wrong")
 
 
+def _slices(
+    where: str,
+    found: dict[str, Any],
+    items: list[dict[str, Any]],
+    clips: list[check.Clip],
+    part: str,
+) -> None:
+    """The subject block of each split and condition; a NOT EVALUATED part has only "all"."""
+    if found["status"] == "NOT EVALUATED":
+        return
+    mine = [(i, c) for i, c in zip(items, clips, strict=True) if c.part == part]
+    for by, of in (
+        ("by_split", lambda i: [i["split"]]),
+        ("by_condition", lambda i: i["conditions"]),
+    ):
+        names = {name for item, _ in mine for name in of(item)}
+        assert set(found.get(by, {})) == names, (where, by)
+        for name in names:
+            inside = [clip for item, clip in mine if name in of(item)]
+            want = check.count(inside, clips)[part]
+            block = found[by][name]["subject"]
+            _compare(f"{where}/{by}/{name}", block, want)
+            assert found[by][name]["samples"]["subject"] == block["sample"], (where, by, name)
+
+
 def compare_random(seed: int, rounds: int) -> dict[str, int]:
     """``rounds`` seeded datasets, each through ``evaluate`` and the second counter."""
     rng = random.Random(seed)  # noqa: S311 - a seeded test, not a secret
@@ -152,6 +177,11 @@ def compare_random(seed: int, rounds: int) -> dict[str, int]:
         ]
         unpredicted = {b[0]["fixture_id"] for b in built if rng.random() < 0.2}
         items = [item for item, _, _ in built]
+        roots = check.sources([clip for _, _, clip in built])
+        side = {root: rng.choice(("tuning", "holdout")) for root in sorted(set(roots.values()))}
+        for item in items:  # one source never stands on both sides of the split
+            item["split"] = rng.choice((side[roots[item["shot_group"]]], "unassigned"))
+            item["conditions"] = rng.sample(("good_light", "low_light"), rng.randint(0, 2))
         given = {i["fixture_id"]: p for i, p, _ in built if i["fixture_id"] not in unpredicted}
         report = evaluate(_dataset(*items), given)
         backwards = evaluate(_dataset(*items[::-1]), given)
@@ -168,6 +198,7 @@ def compare_random(seed: int, rounds: int) -> dict[str, int]:
             _compare(f"{seed}/{round_}/{part}", block, want[part])
             assert found["all"]["samples"]["subject"] == block["sample"], (seed, round_, part)
             assert backwards[part]["all"]["subject"] == block, (seed, round_, part, "clip order")
+            _slices(f"{seed}/{round_}/{part}", found, items, clips, part)
             tried["parts"] += 1
             tried["ambiguous"] += want[part]["outcomes"]["ambiguous_frame"]
             tried["without_frame"] += want[part]["outcomes"]["without_frame"]

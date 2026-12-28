@@ -107,3 +107,9 @@ Sau khi sửa mã, trước lượt kiểm chứng độc lập:
 - `subject.labels`, `labelled_clips` và `outcomes` tính cả clip không có kết quả của engine, để ba số khớp nhau. `items`, `angle_labels` và `kicking_side.labels` vẫn chỉ tính clip có kết quả; phần thiếu đọc ở `samples` và `without_prediction`.
 - Chỉ có nhãn `unknown` và cũng không có kết quả: lý do là `only_unknown_labels`.
 - Mọi tỷ lệ có mẫu số 0, kể cả của góc và pha, nay kèm `reason`.
+
+Sau lượt kiểm chứng độc lập của QA (không đổi mã):
+
+- File phiên bản 2 có `made_from` với tên cảnh, trên một clip không phải clip ghép, cũng bị từ chối, nhưng với lời báo của quy tắc `made_from` thay vì `version_mismatch`: quy tắc của từng mục chạy trước.
+- Phần `NOT EVALUATED` có `all` nhưng không có các lát cắt `by_*`.
+- `phases_that_should_not_exist` vẫn là chữ `not judged` khi không pha nào được xét, như phiên bản 1.
