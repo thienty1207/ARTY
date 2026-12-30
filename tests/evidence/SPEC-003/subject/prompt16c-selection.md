@@ -131,11 +131,15 @@ Phiên bản 2 cũng **không còn dòng lệnh**: soát bảo mật cho thấy 
 | Clip đúng người và được đưa số | A | B | C | D |
 |---|---:|---:|---:|---:|
 | Lite, `p15` (152) | 4 | 2 | 113 | **129** |
-| Lite, `confirm` hai người (64) | 10 | 9 | 24 | **43** |
+| Lite, `confirm` hai người (64) | 9 ¹ | 8 ¹ | 24 | **43** |
 | Lite, `confirm` một người (60) | 43 | 23 | **49** | 46 |
 | Full, `p15` (20) | 0 | 0 | 12 | **17** |
 | Full, `confirm` hai người (32) | 2 | 1 | 14 | **23** |
 | Full, `confirm` một người (30) | **24** | 14 | 22 | 23 |
+
+¹ **Đính chính 30/12/2026** (rà soát độc lập P17-AUDIT-1). Bản đầu ghi 10 và 9. Clip `confirm-p05-A2` có người được chọn bị che gần hết ở mọi khung, nên không khung nào chấm được, nhưng luật đếm vẫn coi là "đúng người". Bỏ clip đó thì A còn 9/19, B còn 8/19. C, D và mọi kết luận K1–K8 không đổi. File JSON giữ nguyên như lúc chấm.
+
+**Clip không vẽ được.** Bộ `p15` có kế hoạch 184 clip có người khác và 60 clip quay xa; 32 và 14 clip không vẽ được vì phải phóng to cảnh gốc hoặc không vừa hình, nên các bảng ở đây chấm 152 và 46. Cả 32 clip đều có người thực hiện là `real_punt`. Bản đầu của trang này không nói điều đó. Bộ `confirm` vẽ đủ 148/148.
 
 **Nguyên nhân chính của phiên bản 1 đúng là cách đọc khung.** Khung bám đúng của D, Lite:
 
@@ -157,8 +161,8 @@ Cùng một bộ clip cho cả bốn biến thể; B dùng tư thế của A nê
 | Bám người khác lúc người được chọn vắng mặt | 790/846 | như A | 613/846 | 0/846 |
 | Khung nhầm người vẫn nằm trong clip được nhận | 1.573/2.134 | 1.181/2.134 | 600/849 | không có khung nhầm |
 | Khung nhầm người đã bị chặn | 561/2.134 | 953/2.134 | 249/849 | không có khung nhầm |
-| Clip đúng người được nhận | 10/20 | 9/20 | 24/38 | 43/61 |
-| Clip đúng người bị từ chối | 10/20 | 11/20 | 14/38 | 18/61 |
+| Clip đúng người được nhận | 9/19 ¹ | 8/19 ¹ | 24/38 | 43/61 |
+| Clip đúng người bị từ chối | 10/19 ¹ | 11/19 ¹ | 14/38 | 18/61 |
 | Đổi người (mức tối thiểu) | 29 | 29 | 32 | 0 |
 | Mất dấu (không có tư thế dù thấy người) | 84/4.680 | như A | 179/4.680 | 692/4.680 |
 | Thấy nhiều người nên không chọn ai | 1.473/4.680 | như A | 612/4.680 | 0/4.680 |
@@ -201,7 +205,7 @@ Phép đo **thăm dò**, chạy sau khi có kết quả trên, không nằm tron
 |---|---:|---:|---:|
 | Nhầm người mà vẫn đưa số, `p15` (152 clip) | 49 | 0 | **26** |
 | Nhầm người mà vẫn đưa số, `confirm` hai người (64) | 23 | 0 | **19** |
-| Đúng người và được đưa số, `p15` / `confirm` | 4 / 10 | 129 / 43 | 119 / 36 |
+| Đúng người và được đưa số, `p15` / `confirm` | 4 / 9 ¹ | 129 / 43 | 119 / 36 |
 | Mọi khung nằm trên người khác, `confirm` | 2.134/5.760 | 0/5.760 | 698/5.760 |
 
 Theo luật đã viết, D0 sẽ bị **REJECT** (nhầm nhiều hơn B ở `confirm`: 19 so với 16). Vậy chọn người và bám vùng giúp **giữ** người đúng, còn phép so áo mới là thứ **chặn** người sai. Hai người mặc áo giống hệt nhau chưa được thử trực tiếp. Phải thử trước khi nghĩ tới việc đưa vào app.

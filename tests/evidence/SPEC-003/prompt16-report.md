@@ -318,7 +318,7 @@ CI của `94a4a4b` (mười một commit trên): **xanh**, run [`52244670157`](h
 
 **Kết luận: PROMISING — NEEDS REAL-WORLD VALIDATION**, cho phiên bản 2 của prototype, với một điều kiện phải nói ngay: **chỉ khi hai người mặc áo khác nhau**.
 
-- Cho người dùng chỉ ra người thực hiện thì engine theo đúng người đó. Clip nhầm người mà vẫn đưa số: 49 → 0 trên 152 clip của Prompt 15, 23 → 0 trên 64 clip mới. Clip đúng người được đưa số: 4 → 129 và 10 → 43.
+- Cho người dùng chỉ ra người thực hiện thì engine theo đúng người đó. Clip nhầm người mà vẫn đưa số: 49 → 0 trên 152 clip của Prompt 15, 23 → 0 trên 64 clip mới. Clip đúng người được đưa số: 4 → 129 và 9 → 43 (bản đầu ghi 10, [đính chính 30/12/2026](subject/prompt16c-selection.md#9-kết-quả-phiên-bản-2)).
 - **Con số 0 dựa vào màu áo.** Bỏ phép so áo thì nhầm người trở lại 26/152 và 19/64. Đồng đội mặc cùng màu chưa được thử.
 - Phiên bản 1 ra **INCONCLUSIVE** theo tiêu chí viết trước. Phiên bản 2 sửa đúng một luật sau khi thấy kết quả đó, rồi chạy một lần trên bộ clip vẽ mới.
 - Mọi clip đều ghép từ **ba cảnh** có giấy phép. Không có tập giữ riêng độc lập; trên người thật vẫn `NOT EVALUATED`. P14-22 chưa sửa trong sản phẩm.
@@ -333,8 +333,8 @@ Số của Lite, A là cách hiện nay, D là prototype phiên bản 2.
 | Câu hỏi | Trả lời |
 |---|---|
 | Giảm bao nhiêu clip nhầm người mà vẫn được nhận? | 49 → 0 (152 clip), 23 → 0 (64 clip); Full 7 → 0 (20), 11 → 0 (32) |
-| Giữ được bao nhiêu clip đúng người? | 129/152 và 43/64; A 4/152 và 10/64. Clip một người: D 46/60, A 43/60 |
-| Từ chối oan bao nhiêu? | 18/61 clip đúng người ở bộ mới, 19/148 ở `p15`, 14/60 clip một người. A: 10/20, 2/6, 13/56 |
+| Giữ được bao nhiêu clip đúng người? | 129/152 và 43/64; A 4/152 và 9/64. Clip một người: D 46/60, A 43/60 |
+| Từ chối oan bao nhiêu? | 18/61 clip đúng người ở bộ mới, 19/148 ở `p15`, 14/60 clip một người. A: 10/19, 2/6, 13/56 |
 | Mất dấu bao nhiêu? | 692/4.680 khung (15 %) hai người, 991/5.626 (18 %) `p15`, 409/4.624 (9 %) một người |
 | Phát hiện được bám ổn định nhầm người không? | 37 clip mà A bám nhầm suốt: D nhận 0. Nhưng nếu chính người dùng chọn nhầm người thì D nhận **8/8** |
 | Có làm hại góc và điểm khớp không? | Không, trên cùng các khung: lệch góc gối trung vị 3,3° (A) và 2,6° (D) so với video gốc |
@@ -373,7 +373,7 @@ Cả ba được QA tái hiện trên bản cũ trước khi sửa. [Hợp đồ
 | Nhầm người mà vẫn đưa số, `p15` (152) | 49 | 34 | 15 | **0** |
 | Nhầm người mà vẫn đưa số, `confirm` hai người (64) | 23 | 16 | 16 | **0** |
 | Đúng người và được đưa số, `p15` | 4 | 2 | 113 | **129** |
-| Đúng người và được đưa số, `confirm` hai người | 10 | 9 | 24 | **43** |
+| Đúng người và được đưa số, `confirm` hai người | 9 | 8 | 24 | **43** |
 | Khung bám đúng, `confirm` hai người | 1.626/4.680 | như A | 3.478 | **3.985** |
 | Đổi người, `confirm` hai người | 29 | 29 | 32 | **0** |
 
