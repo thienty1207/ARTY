@@ -60,6 +60,37 @@ Không có model, trọng số hay thư viện mới, không nhận dạng danh 
 - Góc và vị trí là hình chiếu 2D. Số đúng/sai ở đây nói về **chọn đúng người**, không nói góc khớp chính xác tới đâu.
 - Clip phát triển là clip ghép từ ít người biểu diễn, 90 khung mỗi clip. Kết quả trên chúng không phải bằng chứng cho clip mới, vì các giới hạn được chọn ở đó.
 
-## 5. Kết quả
+## 5. Kết quả (Lite, chấm một lần sau khi khóa mã)
 
-Orchestrator điền sau khi rút `final17`.
+Mã khóa ở `7c30d2d`, luật chấm ở `c06dcd2`; sau đó mới rút 104 clip `final17`. Hai bộ cũ (`p15`, `confirm` của Prompt 15–16) chạy lại để chắc không mất gì. Số từng clip: [`prompt17-select-v3.json`](prompt17-select-v3.json).
+
+A = app hôm nay (cả khung hình). D = chọn một lần. R = được hỏi lại khi mất dấu, nhiều nhất ba lần chọn. "Sai mà vẫn ra số" là clip lấy số đo của người khác mà không báo.
+
+| Bộ, nhóm | Clip | Sai mà vẫn ra số: A / D / R | Khung đúng người: A / D / R |
+|---|---:|---:|---:|
+| Mới: mặc giống nhau | 48 | 13 / **0** / **0** | 35 % / 71 % / 86 % |
+| Mới: áo trơn trắng, xám, đen | 40 | 0 / 0 / 0 | 91 % / 92 % / 98 % |
+| Mới: chỉ thấy thân trên | 16 | 7 / **0** / **0** | 13 % / 48 % / 78 % |
+| Cũ: có người khác (p15) | 152 | 49 / **0** / **0** | 5 % / 82 % / 93 % |
+| Cũ: đứng xa (p15) | 46 | 0 / 0 / 0 | 35 % / 81 % / 94 % |
+| Cũ: hai người (confirm) | 64 | 26 / **0** / **0** | 35 % / 85 % / 90 % |
+| Cũ: một người (confirm) | 60 | 0 / 0 / 0 | 85 % / 89 % / 96 % |
+| Cũ: chọn muộn, chọn lại (confirm) | 16 | 0 / 0 / 0 | 51 % / 25 % / 99 % |
+| Cũ: người dùng chọn nhầm người | 8 | 4 / 8 / 8 | không tính |
+
+Khi người dùng chọn nhầm, D và R theo đúng người đã được chọn. Không phép đo nào phát hiện được điều đó; màn hình chọn phải cho thấy rõ đang chọn ai.
+
+| Tiêu chí | Kết quả |
+|---|---|
+| S1 không lấy số của người khác | đạt, 0 clip ở mọi nhóm |
+| S2 khung sai | đạt, 0 trên mọi khung của ba nhóm mới |
+| S3 áo trơn không kém áo thật | đạt |
+| S4 vẫn hữu ích khi có người mặc giống | đạt, 12/12 (cần 9) |
+| S5 không mất kết quả cũ | đạt, 130 (cần 122) và 43 (cần 41) |
+| S6 chọn lại có ích và không thêm sai | đạt, 43 → 48 và 45 → 53, thêm 0 sai |
+| S7 vị trí khớp không kém | đạt, góc gối lệch 2,4° so với 2,9° của A (5.743 cặp) |
+| S8 chi phí | đạt, 1,32 lần A |
+
+**Quyết định theo luật đã viết: đủ điều kiện để đề xuất đưa vào app.** Đưa vào hay không và giao diện nào là việc Owner duyệt (ADR-031).
+
+Giới hạn khi đọc bảng này: clip được ghép từ vài người biểu diễn có giấy phép, 90 khung mỗi clip, chạy trên laptop trong container. 14 clip `distance` và 32 clip `another_person` không dựng được, có tên trong file kết quả. Một phần clip `final17` rút khi file tiêu chí còn chưa có ghi chú làm rõ cuối cùng; không ngưỡng nào đổi sau khi rút.
