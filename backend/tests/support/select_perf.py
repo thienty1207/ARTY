@@ -1,9 +1,9 @@
 """Times every stage of the selection experiment, frame by frame (Prompt 16C, phase C).
 
-On the host, from backend/, after ``select_run`` has prepared WORK (it copies the code there):
+On the host, from backend/, on a WORK that ``select_clips`` made. FILE.json is a new file:
 
-    uv run --offline python -m tests.support.select_perf --work WORK --out FILE.json
-        [--clips 4] [--repeats 5]
+    uv run --offline --with "numpy==2.5.5" python -m tests.support.select_perf --work WORK
+        --out FILE.json [--clips 4] [--repeats 5]
 
 One container a variant and model, one after another, so that the peak of memory belongs to that
 variant alone. In each: one clip as a warm-up, not counted, then every clip ``repeats`` times. The
@@ -16,7 +16,6 @@ These are numbers of this laptop's CPU in Docker. They say nothing about a phone
 import argparse
 import json
 import platform
-import shutil
 import statistics
 import subprocess
 import sys
@@ -26,10 +25,8 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
-from app.tools.private_data import is_protected
-
 from tests.support import select_work
-from tests.support.select_run import IMAGE
+from tests.support.select_run import IMAGE, prepare_code
 
 VARIANTS = ("A", "C", "D", "D0")
 SHARES = (("median", 0.5), ("p90", 0.9), ("p95", 0.95))
@@ -243,6 +240,49 @@ def labels_ms(repeats: int) -> dict[str, Any]:
     }
 
 
+def timed(work: Path, out: Path, clips: int, repeats: int) -> int:
+    """Both rounds of containers, and FILE.json from what they wrote."""
+    labels = labels_ms(50)  # first: it needs NumPy here, and the containers take ten minutes
+    prepare_code(work)
+    folder = work / "perf"
+    plan = [(model, variant) for model in ("lite", "full") for variant in VARIANTS]
+    rounds: list[list[dict[str, Any]]] = []
+    for order in (plan, plan[::-1]):
+        select_work.clear(work, "perf").mkdir()
+        for model, variant in order:
+            mounts = [("run", "src", ":ro"), ("run/open", "open", ":ro")]
+            mounts += [("models", "models", ":ro"), ("perf", "results", "")]
+            command = [
+                "docker", "run", "--rm", "--pull", "never", "--network", "none",
+                "--memory", "2g", "--memory-swap", "2g", "-e", "PYTHONDONTWRITEBYTECODE=1",
+                *[a for at, to, mode in mounts for a in ("-v", f"{work / at}:/{to}{mode}")],
+                "-w", "/src", "--entrypoint", "python", IMAGE, "-m", "tests.support.select_perf",
+                "--inside", variant, model,
+                "--clips", str(clips), "--repeats", str(repeats),
+            ]  # fmt: skip
+            ran = subprocess.run(  # noqa: S603 - fixed arguments
+                command, check=False, stderr=subprocess.PIPE, encoding="utf-8", errors="replace"
+            )
+            if ran.returncode != 0:  # what the model writes there is shown only now
+                print(f"{model} {variant} failed:\n{ran.stderr[-4000:]}", file=sys.stderr)
+                return ran.returncode
+        rounds.append(
+            [json.loads((folder / f"{m}-{v}.json").read_text(encoding="utf-8")) for m, v in plan]
+        )
+    files = list((work / "run/open/videos").iterdir())
+    made = {
+        "about": "One laptop CPU in Docker, no GPU. Not a phone, not an emulator.",
+        "warm_up": "one clip a container, not counted",
+        "input_bytes": sum(path.stat().st_size for path in files),
+        "temporary_disk_bytes_of_the_prototype": 0,
+        "machine": rounds[0][0]["machine"],
+        "rounds": [[{k: v for k, v in r.items() if k != "machine"} for r in one] for one in rounds],
+        "labels": labels,
+    }
+    select_work.write_new(out, json.dumps(made, indent=1) + "\n")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path)
@@ -257,48 +297,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args.work or not args.out:
         parser.error("--work and --out are needed")
     try:
-        if is_protected(args.out):
-            raise select_work.WorkError("--out lies in a protected folder")
+        select_work.new_outputs([args.out])
         select_work.check(args.work, ("run", "open", "models", "perf"))
     except (ValueError, OSError) as error:
         parser.error(
             str(error) if isinstance(error, select_work.WorkError) else select_work.NOT_WORK
         )
-    work = args.work.resolve()
-    for file in (__file__, select_work.__file__):
-        shutil.copy2(file, work / "run/tests/support" / Path(file).name)
-    folder = work / "perf"
-    plan = [(model, variant) for model in ("lite", "full") for variant in VARIANTS]
-    rounds: list[list[dict[str, Any]]] = []
-    for order in (plan, plan[::-1]):
-        select_work.clear(work, "perf").mkdir()
-        for model, variant in order:
-            mounts = [("run", "src", ":ro"), ("open", "open", ":ro"), ("models", "models", ":ro")]
-            mounts.append(("perf", "results", ""))
-            command = [
-                "docker", "run", "--rm", "--pull", "never", "--network", "none",
-                "--memory", "2g", "--memory-swap", "2g", "-e", "PYTHONDONTWRITEBYTECODE=1",
-                *[a for at, to, mode in mounts for a in ("-v", f"{work / at}:/{to}{mode}")],
-                "-w", "/src", "--entrypoint", "python", IMAGE, "-m", "tests.support.select_perf",
-                "--inside", variant, model,
-                "--clips", str(args.clips), "--repeats", str(args.repeats),
-            ]  # fmt: skip
-            subprocess.run(command, check=True, stderr=subprocess.DEVNULL)  # noqa: S603
-        rounds.append(
-            [json.loads((folder / f"{m}-{v}.json").read_text(encoding="utf-8")) for m, v in plan]
-        )
-    files = list((work / "open/videos").iterdir())
-    made = {
-        "about": "One laptop CPU in Docker, no GPU. Not a phone, not an emulator.",
-        "warm_up": "one clip a container, not counted",
-        "input_bytes": sum(path.stat().st_size for path in files),
-        "temporary_disk_bytes_of_the_prototype": 0,
-        "machine": rounds[0][0]["machine"],
-        "rounds": [[{k: v for k, v in r.items() if k != "machine"} for r in one] for one in rounds],
-        "labels": labels_ms(50),
-    }
-    args.out.write_text(json.dumps(made, indent=1) + "\n", encoding="utf-8", newline="\n")
-    return 0
+    try:
+        with select_work.claim(args.work.resolve()):
+            return timed(args.work.resolve(), args.out, args.clips, args.repeats)
+    except select_work.WorkError as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":

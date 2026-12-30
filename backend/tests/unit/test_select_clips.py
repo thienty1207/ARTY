@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from tests.support import select_clips
+from tests.support import select_clips, select_work
 from tests.support.select_clips import (
     CRITERIA,
     PREFIX,
@@ -38,6 +38,15 @@ from tests.support.select_clips import (
 )
 from tests.support.subject_clips import CRITERIA as P15_CRITERIA
 from tests.support.subject_clips import Placed, Rect, Reference, plan
+from tests.unit.test_select_work import (
+    SOURCE_CLIPS,
+    Docker,
+    clip_name,
+    fake_repository,
+    files_of,
+    link,
+    refused,
+)
 from tests.unit.test_subject_clips import BLUE, RED, near, source_file
 
 RULES: dict[str, Any] = json.loads(CRITERIA.read_text(encoding="utf-8"))
@@ -536,6 +545,74 @@ def test_the_container_has_no_network_and_both_folders_apart(tmp_path: Path) -> 
     assert f"{tmp_path / 'open'}:/out/open" in mounts
     assert f"{tmp_path / 'closed'}:/out/closed" in mounts
     assert not any(m.startswith(f"{tmp_path}:") for m in mounts)
+
+
+# ---- what is copied for the container ------------------------------------------------------------
+
+
+def draw_into(work: Path) -> int:
+    return select_clips.main(["--set", "new", "--work", str(work)])
+
+
+def test_the_recorded_clips_are_copied_and_drawn(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_repository(tmp_path, monkeypatch)
+    docker = Docker(monkeypatch)
+    work = tmp_path / "work"
+
+    assert draw_into(work) == 0
+    assert draw_into(work) == 0  # its own copies are there the second time
+
+    assert len(docker.commands) == 2
+    assert files_of(work / "clips") == {clip_name(s): s.encode() for s in SOURCE_CLIPS}
+
+
+def test_a_source_clip_that_is_not_the_recorded_one_is_not_drawn(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = fake_repository(tmp_path, monkeypatch)
+    other = root / "tests/fixtures/pose/generated" / clip_name("punt")
+    other.write_bytes(b"somebody filmed this")
+    docker = Docker(monkeypatch)
+    work = tmp_path / "work"
+
+    refused(lambda: draw_into(work))
+
+    assert docker.commands == []
+    assert not (work / "clips" / other.name).exists()
+
+
+def test_another_file_under_the_name_of_a_clip_in_work_is_not_replaced(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_repository(tmp_path, monkeypatch)
+    docker = Docker(monkeypatch)
+    work = tmp_path / "work"
+    draw_into(work)
+    (work / "clips" / clip_name("punt")).write_bytes(b"somebody filmed this")
+
+    refused(lambda: draw_into(work))
+
+    assert len(docker.commands) == 1
+    assert (work / "clips" / clip_name("punt")).read_bytes() == b"somebody filmed this"
+
+
+@pytest.mark.parametrize("folder", ["clips", "models", "open", "closed"])
+def test_a_folder_of_work_that_is_a_link_gets_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, folder: str
+) -> None:
+    fake_repository(tmp_path, monkeypatch)
+    docker = Docker(monkeypatch)
+    work, away = tmp_path / "work", tmp_path / "away"
+    select_work.start(work)
+    away.mkdir()
+    link(work / folder, away)
+
+    refused(lambda: draw_into(work))
+
+    assert docker.commands == []
+    assert files_of(away) == {}
 
 
 def test_the_old_clips_get_point_and_box_in_turn_in_the_order_of_the_plan(

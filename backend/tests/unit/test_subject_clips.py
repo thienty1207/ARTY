@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 from app.tools.subject_check import VERSION
 
-from tests.support import subject_eval
+from tests.support import select_work, subject_clips, subject_eval
 from tests.support.pose_synthetic import landmarks, sequence
 from tests.support.subject_clips import (
     CRITERIA,
@@ -30,6 +30,15 @@ from tests.support.subject_clips import (
     sha256_of_text,
     trunk,
     who_is_at,
+)
+from tests.unit.test_select_work import (
+    SOURCE_CLIPS,
+    Docker,
+    clip_name,
+    fake_repository,
+    files_of,
+    link,
+    refused,
 )
 
 EVIDENCE = CRITERIA.parent
@@ -548,3 +557,144 @@ def test_only_the_place_is_drawn_not_the_rest_of_a_cut_source(tmp_path: Path) ->
     assert near(image[540, 950], RED)
     assert near(image[540, 850], GREEN) and near(image[330, 950], GREEN)
     assert near(image[540, 815], (118,) * 3)
+
+
+# ---- what the container of the licensed clips gets, and what it may write over -------------------
+
+
+@pytest.fixture
+def docker(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Docker:
+    fake_repository(tmp_path, monkeypatch)
+    return Docker(monkeypatch)
+
+
+def test_the_recorded_clips_are_copied_and_the_run_can_be_resumed(
+    tmp_path: Path, docker: Docker
+) -> None:
+    work = tmp_path / "work"
+
+    subject_clips.run_container(work)
+    (work / "out/kept.json").write_text("{}", encoding="utf-8")
+    subject_clips.run_container(work)
+
+    assert len(docker.commands) == 2
+    assert files_of(work / "clips") == {clip_name(s): s.encode() for s in SOURCE_CLIPS}
+    assert (work / "out/kept.json").is_file()
+
+
+def test_a_folder_that_holds_other_files_loses_nothing(tmp_path: Path, docker: Docker) -> None:
+    kept = tmp_path / "home/in/thesis.txt"
+    kept.parent.mkdir(parents=True)
+    kept.write_text("mine", encoding="utf-8")
+
+    with pytest.raises(select_work.WorkError, match="did not make"):
+        subject_clips.run_container(tmp_path / "home")
+
+    assert kept.read_text(encoding="utf-8") == "mine"
+    assert docker.commands == []
+
+
+def test_a_protected_folder_is_not_taken(tmp_path: Path, docker: Docker) -> None:
+    with pytest.raises(select_work.WorkError, match="protected"):
+        subject_clips.run_container(tmp_path / "arty-private" / "work")
+
+    assert not (tmp_path / "arty-private").exists()
+    assert docker.commands == []
+
+
+def test_a_source_clip_that_is_not_the_recorded_one_is_not_run(
+    tmp_path: Path, docker: Docker
+) -> None:
+    other = subject_clips.ROOT / "tests/fixtures/pose/generated" / clip_name("two-people")
+    other.write_bytes(b"somebody filmed this")
+
+    with pytest.raises(select_work.WorkError, match=r"dataset\.json"):
+        subject_clips.run_container(tmp_path / "work")
+
+    assert docker.commands == []
+
+
+def test_a_clip_that_lies_in_work_and_is_another_one_is_not_run(
+    tmp_path: Path, docker: Docker
+) -> None:
+    work = tmp_path / "work"
+    subject_clips.run_container(work)
+    other = work / "clips" / clip_name("punt")
+    other.write_bytes(b"somebody filmed this")
+
+    with pytest.raises(select_work.WorkError, match="another file"):
+        subject_clips.run_container(work)
+
+    assert len(docker.commands) == 1
+    assert other.read_bytes() == b"somebody filmed this"
+
+
+@pytest.mark.parametrize("folder", ["in", "clips", "models", "out"])
+def test_a_folder_of_work_that_is_a_link_gets_nothing(
+    tmp_path: Path, docker: Docker, folder: str
+) -> None:
+    work, away = tmp_path / "work", tmp_path / "away"
+    select_work.start(work)
+    away.mkdir()
+    link(work / folder, away)
+
+    with pytest.raises(select_work.WorkError, match="link"):
+        subject_clips.run_container(work)
+
+    assert docker.commands == []
+    assert files_of(away) == {}
+
+
+def test_the_command_says_why_it_takes_no_folder(
+    tmp_path: Path, docker: Docker, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "home").mkdir()
+    (tmp_path / "home/thesis.txt").write_text("mine", encoding="utf-8")
+    argv = ["--work", str(tmp_path / "home"), "--out", str(tmp_path / "report.json")]
+
+    refused(lambda: subject_eval.main(argv))
+
+    assert "did not make" in capsys.readouterr().err
+    assert docker.commands == []
+
+
+@pytest.mark.parametrize("given", ["--work", "--recount", "--out", "--criteria"])
+def test_the_report_takes_no_protected_folder(tmp_path: Path, docker: Docker, given: str) -> None:
+    private = tmp_path / "arty-private"
+    out = private / "report.json" if given == "--out" else tmp_path / "report.json"
+    work = private / "work" if given in ("--work", "--recount") else tmp_path / "work"
+    argv = ["--work", str(work), "--out", str(out)]
+    if given == "--recount":
+        argv.append("--recount")
+    if given == "--criteria":
+        argv = ["--criteria", str(private / "criteria.json"), "--out", str(out)]
+
+    refused(lambda: subject_eval.main(argv))
+
+    assert docker.commands == []
+    assert not private.exists()
+
+
+@pytest.mark.parametrize("kind", ["--criteria", "--work"])
+@pytest.mark.parametrize("name", ["report.json", "no-such-folder/report.json"])
+def test_the_report_is_refused_before_the_run_when_it_cannot_be_made(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str, name: str
+) -> None:
+    (tmp_path / "report.json").write_text("the evidence", encoding="utf-8")
+    ran: list[str] = []
+    for tool in ("video_report", "evaluate"):
+        monkeypatch.setattr(subject_eval, tool, lambda *_, **__: ran.append("ran") or {})
+
+    refused(lambda: subject_eval.main([kind, str(tmp_path / "c"), "--out", str(tmp_path / name)]))
+
+    assert ran == []
+    assert (tmp_path / "report.json").read_text(encoding="utf-8") == "the evidence"
+
+
+def test_a_new_report_is_written_as_before(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(subject_eval, "video_report", lambda *_, **__: {"a": 1, "clips": [{}]})
+    out = tmp_path / "report.json"
+
+    assert subject_eval.main(["--work", str(tmp_path), "--out", str(out)]) == 0
+
+    assert out.read_bytes() == b'{\n "a": 1,\n "clips": [\n  {}\n ]\n}\n'

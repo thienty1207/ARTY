@@ -30,6 +30,8 @@ from app.modules.pose.domain import PoseFrame, PoseSequence
 from app.modules.pose.landmarks import INDEX
 from app.tools.subject_check import VERSION, check_clip
 
+from tests.support import select_work
+
 ROOT = Path(__file__).resolve().parents[3]
 CRITERIA_FILE = "prompt15-criteria-video.json"
 EVIDENCE = Path(os.environ.get("ARTY_EVIDENCE", ROOT / "tests/evidence/SPEC-003"))
@@ -520,28 +522,26 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def run_container(work: Path, memory: str = "1500m") -> None:
-    """Copy what the container needs into ``work`` (Docker cannot mount every drive) and run it."""
-    code = work / "in"
-    if code.exists():
-        shutil.rmtree(code)
+    """Copy what the container needs into ``work`` (Docker cannot mount every drive) and run it.
+
+    ``work`` is new, empty or made by one of these tools; ``select_work.WorkError`` otherwise."""
+    select_work.start(work)
+    code = select_work.clear(work, "in")
+    clips, models, _ = (select_work.own_folder(work, name) for name in ("clips", "models", "out"))
+    sources = json.loads(CRITERIA.read_text(encoding="utf-8"))["sources"]
+    select_work.copy_recorded(
+        ROOT / "tests/fixtures/pose/generated",
+        [s["file"] for s in sources.values()],
+        ROOT / "tests/fixtures/football/dataset.json",
+        clips,
+    )
+    for name in ("pose_landmarker_lite.task", "pose_landmarker_full.task"):
+        if not (models / name).is_file():
+            select_work.copy_own(ROOT / "models/pose" / name, models)
     ignore = shutil.ignore_patterns("__pycache__")
     shutil.copytree(ROOT / "backend/app", code / "app", ignore=ignore)
     shutil.copytree(ROOT / "backend/tests/support", code / "tests/support", ignore=ignore)
     shutil.copy2(CRITERIA, code / CRITERIA_FILE)
-    sources = json.loads(CRITERIA.read_text(encoding="utf-8"))["sources"]
-    for folder, names, origin in (
-        ("clips", [s["file"] for s in sources.values()], ROOT / "tests/fixtures/pose/generated"),
-        (
-            "models",
-            ["pose_landmarker_lite.task", "pose_landmarker_full.task"],
-            ROOT / "models/pose",
-        ),
-    ):
-        (work / folder).mkdir(parents=True, exist_ok=True)
-        for name in names:
-            if not (work / folder / name).is_file():
-                shutil.copy2(origin / name, work / folder / name)
-    (work / "out").mkdir(exist_ok=True)
     mounts = [("in", "src", ":ro"), ("clips", "clips", ":ro"), ("models", "models", ":ro")]
     mounts.append(("out", "out", ""))
     command = [

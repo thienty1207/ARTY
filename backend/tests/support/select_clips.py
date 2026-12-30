@@ -765,16 +765,17 @@ def prepare(work: Path) -> None:
     shutil.copy2(CRITERIA, code / CRITERIA_FILE)
     shutil.copy2(subject_clips.CRITERIA, code / subject_clips.CRITERIA_FILE)
     sources = json.loads(subject_clips.CRITERIA.read_text(encoding="utf-8"))["sources"]
-    models = ["pose_landmarker_lite.task", "pose_landmarker_full.task"]
-    for folder, names, origin in (
-        ("clips", [s["file"] for s in sources.values()], root / "tests/fixtures/pose/generated"),
-        ("models", models, root / "models/pose"),
-    ):
-        (work / folder).mkdir(parents=True, exist_ok=True)
-        for name in names:  # always: a file that lies there may be another one
-            shutil.copy2(origin / name, work / folder / name)
-    for folder in ("open", "closed"):
-        (work / folder).mkdir(exist_ok=True)
+    clips, models = (select_work.own_folder(work, name) for name in ("clips", "models"))
+    for name in ("open", "closed"):
+        select_work.own_folder(work, name)
+    select_work.copy_recorded(
+        root / "tests/fixtures/pose/generated",
+        [s["file"] for s in sources.values()],
+        root / "tests/fixtures/football/dataset.json",
+        clips,
+    )
+    for name in ("pose_landmarker_lite.task", "pose_landmarker_full.task"):
+        select_work.copy_own(root / "models/pose" / name, models)  # always: one there may be old
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -793,10 +794,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _inside(args)
     try:
         select_work.start(args.work)
+        args.work = args.work.resolve()
+        prepare(args.work)
     except select_work.WorkError as error:
         parser.error(str(error))
-    args.work = args.work.resolve()
-    prepare(args.work)
     command = container_command(args)
     return subprocess.run(command, check=False).returncode  # noqa: S603 - fixed arguments
 

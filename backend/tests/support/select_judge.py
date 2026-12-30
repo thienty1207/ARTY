@@ -9,6 +9,7 @@ From backend/ (WORK may be given once per folder that was drawn):
   uv run --offline --with "numpy==2.5.5" python -m tests.support.select_judge --work WORK
   add --fresh confirm to count the set ``confirm`` in the place of ``new``;
   add --development to count the development set only; K1-K8 are then never made.
+None of OUT's three files and no --evidence file may be there already: nothing is replaced.
 
 One letter per frame. Role judge (first): c correct, o wrong on the other, n wrong on nobody,
 u undecided, l lost, s several, e rightly empty, a wrong while absent, x not judged (truth
@@ -32,7 +33,7 @@ from app.tools import performer as method2
 from app.tools.private_data import is_protected
 from app.tools.subject_check import check_clip
 
-from tests.support import select_clips, subject_clips
+from tests.support import select_clips, select_work, subject_clips
 from tests.support.subject_clips import Placed, Rect
 
 MODELS = ("lite", "full")
@@ -1131,12 +1132,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     if any(is_protected(path) for path in (*args.work, *written)):
         parser.error("this is for clips that the repository draws, not for a protected folder")
     out: Path = args.out or args.work[0] / ("judged-development" if args.development else "judged")
+    files = [out / name for name in ("records.jsonl", "summary.json", "table.txt")]
+    try:  # before the judging: what an earlier run left is never taken for what this one says
+        extra = [args.evidence] if args.evidence else []
+        select_work.new_outputs([*files, *extra], made=[out])
+    except select_work.WorkError as error:
+        parser.error(str(error))
     new, old = (read_json(p) for p in (select_clips.CRITERIA, subject_clips.CRITERIA))
     records, never, cannot, strange = judge_folders(
         args.work, new, old, development=args.development, fresh=args.fresh
     )
     out.mkdir(parents=True, exist_ok=True)
-    with (out / "records.jsonl").open("w", encoding="utf-8", newline="\n") as file:
+    with (out / "records.jsonl").open("x", encoding="utf-8", newline="\n") as file:
         for record in records:
             file.write(json.dumps(record) + "\n")
     summary = summarize(records, never, development=args.development)
@@ -1152,12 +1159,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         f"never drawn: {len(never)}; cannot be drawn: {len(cannot)}; "
         f"result files of no clip: {len(strange)}\n"
     )
-    (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8", newline="\n")
-    (out / "table.txt").write_text(text, encoding="utf-8", newline="\n")
+    select_work.write_new(out / "summary.json", json.dumps(summary, indent=1))
+    select_work.write_new(out / "table.txt", text)
     if args.evidence:
-        args.evidence.write_text(
-            written_short(evidence(records, summary)), encoding="utf-8", newline="\n"
-        )
+        select_work.write_new(args.evidence, written_short(evidence(records, summary)))
     print(text)
     print(f"written: {out}")
     return 0

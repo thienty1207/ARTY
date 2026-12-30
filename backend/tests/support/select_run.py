@@ -6,10 +6,10 @@ Docker cannot mount every drive, so the code is copied beside them):
     uv run --offline python -m tests.support.select_run --work WORK [--models lite,full]
         [--variants A,C,D] [--memory 2g]
 
-The container has no network and sees four folders: the clips with their selections, the models,
-``backend/app`` with this file, and the results. What a clip shows, who is the right person and
-where he is stay in ``WORK/closed``, which is not mounted; nothing here knows it exists. ``D0`` is
-D without the torso test.
+The container has no network and sees four folders: a checked copy of the clips with their
+selections, the models, ``backend/app`` with this file, and the results. What a clip shows, who is
+the right person and where he is stay in ``WORK/closed``, which is not mounted; nothing here knows
+it exists. ``D0`` is D without the torso test.
 
 One result a clip: WORK/results/<lite|full>/<variant>/<name>.json. A result that is there is not
 made again. The variants of one clip follow each other, each clip starting with the next one, so
@@ -83,6 +83,8 @@ def run_clip(video: Path, chosen: dict[str, Any], variant: str, spec: Any, model
         )
         total = (time.perf_counter() - loaded) * 1000
     except (InputError, ModelError) as error:
+        if isinstance(error, ModelError) and error.code != "inference_failed":
+            raise  # no runtime, no model: that says nothing about this clip, so no result
         return {"pose": None, "trace": None, "timings_ms": None, "error": error.code}
     finally:
         for opened in (estimator, source):
@@ -144,16 +146,22 @@ def run(clips: Path, models: Path, results: Path, names: Sequence[str], kinds: s
 # ---- on the host ---------------------------------------------------------------------------------
 
 
-def run_container(work: Path, variants: str, models: str, results: str, memory: str) -> int:
+def prepare_code(work: Path) -> None:
+    """WORK/run anew: the code as it is now, and a checked copy of the clips in WORK/run/open."""
     code = select_work.clear(work, "run")
     backend = Path(__file__).resolve().parents[2]
     shutil.copytree(backend / "app", code / "app", ignore=shutil.ignore_patterns("__pycache__"))
     here = code / "tests" / "support"
     here.mkdir(parents=True)
-    for file in (__file__, select_work.__file__):
-        shutil.copy2(file, here / Path(file).name)
+    for name in ("select_run.py", "select_work.py", "select_perf.py"):
+        shutil.copy2(Path(__file__).with_name(name), here / name)
+    select_work.snapshot(work, code / "open")
+
+
+def run_container(work: Path, variants: str, models: str, results: str, memory: str) -> int:
+    prepare_code(work)
     (work / results).mkdir(exist_ok=True)
-    mounts = [("run", "src", ":ro"), ("open", "open", ":ro"), ("models", "models", ":ro")]
+    mounts = [("run", "src", ":ro"), ("run/open", "open", ":ro"), ("models", "models", ":ro")]
     mounts.append((results, "results", ""))
     command = [
         "docker", "run", "--rm", "--name", "arty-p16c-select", "--pull", "never",
@@ -188,7 +196,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error(
             str(error) if isinstance(error, select_work.WorkError) else select_work.NOT_WORK
         )
-    return run_container(args.work.resolve(), args.variants, args.models, folder, args.memory)
+    work = args.work.resolve()
+    try:
+        with select_work.claim(work):
+            return run_container(work, args.variants, args.models, folder, args.memory)
+    except select_work.WorkError as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":

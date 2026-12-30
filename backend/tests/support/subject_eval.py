@@ -7,6 +7,9 @@ Run from ``backend/`` (the engine needs NumPy):
         --criteria ../tests/evidence/SPEC-003/subject/prompt15-criteria.json \
         --out ../tests/evidence/SPEC-003/subject/prompt15-synthetic.json
 
+``--out`` is a new file: one that is there is not replaced, so to make a committed report again,
+write it under another name and compare.
+
 The expected verdicts are read from the criteria file, which was written first. The bodies are
 drawn, so this shows that the rules follow their definitions. It gives no rate for real video and
 says nothing about a model's poses.
@@ -21,6 +24,7 @@ Needs the licensed clips, the models and the image arty-p3-dev:local:
 
 ``--recount`` starts no container: it counts the poses in WORK again, for a new version of the
 check. The cost stays that of the run which made the poses and names the version it timed.
+WORK is new, empty or one that this tool or ``select_clips`` made before.
 """
 
 import argparse
@@ -40,9 +44,10 @@ from app.modules.pose.adapters.fake import FakeEstimator, FakeFrameSource
 from app.modules.pose.domain import PoseSequence, Rotation
 from app.modules.pose.extract import extract_pose
 from app.modules.pose.ports import RawLandmark
+from app.tools.private_data import is_protected
 from app.tools.subject_check import LIMITS, SCHEMA, VERSION, check_clip
 
-from tests.support import subject_clips
+from tests.support import select_work, subject_clips
 from tests.support.pose_synthetic import TORSO, Body, kick, landmarks, smooth, standing, walking
 from tests.support.subject_clips import Placed, Rect
 
@@ -775,10 +780,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--recount", action="store_true", help="with --work: only count its poses")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    if args.work:
-        text = rows_on_lines(video_report(args.work.resolve(), recount=args.recount))
-        args.out.write_text(text, encoding="utf-8", newline="\n")
-        return 0
+    if any(is_protected(path) for path in (args.work or args.criteria, args.out)):
+        parser.error("this is for licensed clips and drawn bodies, not for a protected folder")
+    try:
+        select_work.new_outputs([args.out])
+        if args.work:
+            text = rows_on_lines(video_report(args.work.resolve(), recount=args.recount))
+            select_work.write_new(args.out, text)
+            return 0
+    except select_work.WorkError as error:
+        parser.error(str(error))
     content = args.criteria.read_bytes()
     earlier = args.criteria.parent.parent / "reliability/prompt14-fps-criteria.json"
     report = {
@@ -788,7 +799,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "what_this_is": "Drawn bodies, no video and no model. Truth is how each scene was drawn.",
         **evaluate(json.loads(content), json.loads(earlier.read_text(encoding="utf-8"))),
     }
-    args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
+    select_work.write_new(args.out, json.dumps(report, indent=1) + "\n")
     print(json.dumps(report["summary"], indent=1))
     print(f"3600 frames checked in {seconds_for(3600):.3f} s (not in the file: it varies)")
     return 0

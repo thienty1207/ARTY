@@ -645,3 +645,88 @@ def test_prompt15_numbers_must_be_repeated() -> None:
     assert [d["what"] for d in off["differences"]] == ["truth"]
     gone = judge.p15_repeat([], [stored])
     assert not gone["repeats"] and gone["differences"][0]["missing"] == "not drawn"
+
+
+# ---- the judge writes new files only, and a fault of this machine is no result -------------------
+
+
+@pytest.fixture
+def judged(monkeypatch: pytest.MonkeyPatch) -> list[int]:
+    """``main`` without the judging itself: what is tested is when and what it writes."""
+    calls: list[int] = []
+
+    def nothing(*_: object, **__: object) -> tuple[list[Any], list[str], list[str], list[str]]:
+        calls.append(1)
+        return [], [], [], []
+
+    monkeypatch.setattr(judge, "judge_folders", nothing)
+    monkeypatch.setattr(judge, "summarize", lambda *_, **__: {})
+    monkeypatch.setattr(judge, "table", lambda _: "the table\n")
+    monkeypatch.setattr(judge, "evidence", lambda *_: {})
+    monkeypatch.setattr(judge, "written_short", lambda _: "the short form\n")
+    return calls
+
+
+@pytest.mark.parametrize(
+    "there", ["out/records.jsonl", "out/summary.json", "out/table.txt", "evidence.json"]
+)
+def test_the_judge_replaces_no_file(tmp_path: Path, judged: list[int], there: str) -> None:
+    (tmp_path / "out").mkdir()
+    (tmp_path / there).write_text("of an earlier run", encoding="utf-8")
+    argv = ["--work", str(tmp_path), "--out", str(tmp_path / "out")]
+
+    with pytest.raises(SystemExit) as stopped:
+        judge.main([*argv, "--evidence", str(tmp_path / "evidence.json")])
+
+    assert (stopped.value.code, judged) == (2, [])
+    assert (tmp_path / there).read_text(encoding="utf-8") == "of an earlier run"
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ["--evidence", "no-such-folder/e.json"],
+        ["--evidence", "out/summary.json"],
+        ["--out", "a-file"],
+        ["--out", "a-file/below"],
+    ],
+)
+def test_the_judge_says_before_the_run_what_it_cannot_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, judged: list[int], extra: list[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "a-file").write_text("", encoding="utf-8")
+
+    with pytest.raises(SystemExit) as stopped:
+        judge.main(["--work", "work", "--out", "out", *extra])
+
+    assert (stopped.value.code, judged) == (2, [])
+
+
+def test_new_files_of_the_judge_are_written_as_before(tmp_path: Path, judged: list[int]) -> None:
+    out = tmp_path / "out"
+    argv = ["--work", str(tmp_path), "--out", str(out), "--evidence", str(out / "short.json")]
+
+    assert judge.main(argv) == 0
+
+    assert judged == [1]
+    assert (out / "records.jsonl").read_bytes() == b""
+    assert (out / "table.txt").read_text(encoding="utf-8").startswith("the table\n")
+    assert (out / "short.json").read_bytes() == b"the short form\n"
+
+
+def test_an_engine_that_cannot_be_imported_stops_the_judge(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Not ``failed`` for each clip: the machine is at fault, so there is no table at all."""
+
+    def missing(*_: object) -> None:
+        raise ImportError("no engine here")
+
+    monkeypatch.setattr(judge, "engine_of", missing)
+    rows = [row(0), row(1)]
+    made = pose([body()], [body()])
+    write_work(tmp_path, {"A": result(made)}, rows)
+
+    with pytest.raises(ImportError, match="no engine here"):
+        judge.judge_clip(item(), "lite", tmp_path, "xy", seen(), None)
