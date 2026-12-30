@@ -6,16 +6,21 @@
    "id": "comfi",
    "title": "COMFI: A Multimodal Industrial Human Motion Dataset for Markerless Motion Capture and Collaborative Robotics",
    "page": "https://zenodo.org/records/18163808",
-   "author": "Chalabi et al., LAAS-CNRS",
+   "author": "Chalabi, Sabbah, Gouget, Adjel, Saurel, Wojciechowski, Watier, Bonnet (LAAS-CNRS)",
    "license": "CC BY 4.0",
    "license_url": "https://creativecommons.org/licenses/by/4.0/",
    "used": "StraightWalking, Jumping and Squatting of 18 adults, cameras 0, 2, 4 and 6, joint_center_positions.csv, camera calibration",
    "people": "Adult volunteers in a laboratory. The site says that the videos are anonymised while preserving facial cues. A statement on consent or ethics approval was not found on the record or the site.",
-   "committed_derivatives": "Aggregate numbers by movement and camera, and by participant number."
+   "committed_derivatives": "Aggregate numbers by movement and camera, and by participant number.",
+   "doi": "10.5281/zenodo.18163808",
+   "files": 410,
+   "size_bytes": 3641398195,
+   "sha256_of_list": "ac525c34dc5f10fc18903ebecf847fc584c429dada03d46b536666ede33e2992",
+   "list": "One line a file, sorted by path: '<sha256>  <path in the archives>', of the mp4, joint_center_positions.csv and calibration files used."
   },
   {
    "id": "treadmill",
-   "title": "Zenodo record 19720803",
+   "title": "A Synchronized Dual-System Marker-based and Markerless Motion Capture Dataset for Gait and Fundamental Fitness Activities",
    "page": "https://zenodo.org/records/19720803",
    "license": "CC BY 4.0",
    "license_url": "https://creativecommons.org/licenses/by/4.0/",
@@ -23,7 +28,9 @@
    "size_bytes": 654187990,
    "md5": "6438a2afd60c71f6ec6b07fd0a0f60e2",
    "people": "Adults on a treadmill and in four exercises, by number. The participants' list was not opened.",
-   "committed_derivatives": "Aggregate speeds."
+   "committed_derivatives": "Aggregate speeds.",
+   "author": "Capital University of Physical Education and Sports",
+   "doi": "10.5281/zenodo.19720803"
   }
  ]
 }

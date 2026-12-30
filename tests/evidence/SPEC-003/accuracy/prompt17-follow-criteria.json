@@ -1,0 +1,17 @@
+{
+ "schema": "arty.follow_criteria/1",
+ "written_before_results": true,
+ "written": "30/12/2026, before the selection prototype had run on any video of COMFI.",
+ "question": "Does version 3 of the selection prototype stay with a real person, in real clothes and a real room, and does it say so when it does not? Its limits were chosen on drawn and composed clips.",
+ "data": "COMFI (sources.json): StraightWalking and Jumping, the 17 people with camera positions, all four cameras, Lite. One person performs; whether others are in the background is not known, because no picture is looked at.",
+ "the_tap": "The simulated user taps once, on the middle of the trunk as the markers put it, on the first picture on which both shoulders and both hips are inside the picture. The prototype gets that point and that time and nothing else of the markers. No second choice.",
+ "stretch": "Judged from the tap until the middle of the trunk first leaves the picture for more than 500 ms, or to the end.",
+ "right": "On a picture with a pose, the middle of ARTY's shoulders and hips lies within 0.5 trunk lengths of the middle of the marked ones. Otherwise the picture is wrong. A clip follows somebody else when more than a tenth of its judged pictures are wrong.",
+ "levels": {
+  "F1_nobody_else": "No clip follows somebody else.",
+  "F2_stays": "The mean over the people of the share of judged pictures with a right pose is at least 0.8.",
+  "F3_angles": "The mean error of the knee angle, on pictures that both have, is at most 0.5 degrees above that of today's engine on the whole picture."
+ },
+ "beside": "Today's engine on the same pictures; how many clips end early and with which reason; the results for each camera.",
+ "changes": []
+}
