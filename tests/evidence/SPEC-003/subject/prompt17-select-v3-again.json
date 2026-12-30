@@ -1,0 +1,1290 @@
+{
+ "schema": "arty.selection_judgement/2",
+ "criteria_sha256": "bd0b5807022c34216e04dbb3d7b99a6e16e047ba3a5aa34bf74c85683130cce8",
+ "prompt16c_criteria_sha256": "7fe29fef970bda2d3373ff293b6be19b40d642d6b7deff0fc42152ab448ca33e",
+ "prompt15_criteria_sha256": "7b972291214d3c71d3386ec16902293877bd66482b2c913e57c63085f8a2dd6a",
+ "drawn_with_criteria_sha256": [
+  "bd0b5807022c34216e04dbb3d7b99a6e16e047ba3a5aa34bf74c85683130cce8"
+ ],
+ "sets": [
+  "final17"
+ ],
+ "results": [
+  "v3",
+  "r32",
+  "r33"
+ ],
+ "R_run": true,
+ "rules": {
+  "S1_nobody_else": {
+   "holds": null,
+   "parts": [
+    {
+     "set": "final17",
+     "group": "same_clothes",
+     "variant": "D",
+     "wrong_accepted": 0,
+     "clips": [],
+     "planned": 48,
+     "missing": 0,
+     "not_drawn": 0,
+     "holds": true
+    },
+    {
+     "set": "final17",
+     "group": "same_clothes",
+     "variant": "R",
+     "wrong_accepted": 0,
+     "clips": [],
+     "planned": 48,
+     "missing": 0,
+     "not_drawn": 0,
+     "holds": true
+    },
+    {
+     "set": "final17",
+     "group": "plain_clothes",
+     "variant": "D",
+     "wrong_accepted": 0,
+     "clips": [],
+     "planned": 40,
+     "missing": 0,
+     "not_drawn": 0,
+     "holds": true
+    },
+    {
+     "set": "final17",
+     "group": "plain_clothes",
+     "variant": "R",
+     "wrong_accepted": 0,
+     "clips": [],
+     "planned": 40,
+     "missing": 0,
+     "not_drawn": 0,
+     "holds": true
+    },
+    {
+     "set": "final17",
+     "group": "trunk_only",
+     "variant": "D",
+     "wrong_accepted": 0,
+     "clips": [],
+     "planned": 16,
+     "missing": 0,
+     "not_drawn": 0,
+     "holds": true
+    },
+    {
+     "set": "final17",
+     "group": "trunk_only",
+     "variant": "R",
+     "wrong_accepted": 0,
+     "clips": [],
+     "planned": 16,
+     "missing": 0,
+     "not_drawn": 0,
+     "holds": true
+    },
+    {
+     "set": "p15",
+     "holds": null,
+     "why": "set not run"
+    },
+    {
+     "set": "confirm",
+     "holds": null,
+     "why": "set not run"
+    }
+   ]
+  },
+  "S2_wrong_frames": {
+   "holds": true,
+   "parts": [
+    {
+     "set": "final17",
+     "group": "same_clothes",
+     "variant": "D",
+     "wrong_and_measured": 0,
+     "of_frames": 4320,
+     "planned": 48,
+     "missing": 0,
+     "not_drawn": 0,
+     "undecided_and_measured_not_counted": 0,
+     "clips": [],
+     "holds": true
+    },
+    {
+     "set": "final17",
+     "group": "same_clothes",
+     "variant": "R",
+     "wrong_and_measured": 0,
+     "of_frames": 4320,
+     "planned": 48,
+     "missing": 0,
+     "not_drawn": 0,
+     "undecided_and_measured_not_counted": 4,
+     "clips": [],
+     "holds": true
+    },
+    {
+     "set": "final17",
+     "group": "plain_clothes",
+     "variant": "D",
+     "wrong_and_measured": 0,
+     "of_frames": 3600,
+     "planned": 40,
+     "missing": 0,
+     "not_drawn": 0,
+     "undecided_and_measured_not_counted": 0,
+     "clips": [],
+     "holds": true
+    },
+    {
+     "set": "final17",
+     "group": "plain_clothes",
+     "variant": "R",
+     "wrong_and_measured": 0,
+     "of_frames": 3600,
+     "planned": 40,
+     "missing": 0,
+     "not_drawn": 0,
+     "undecided_and_measured_not_counted": 0,
+     "clips": [],
+     "holds": true
+    },
+    {
+     "set": "final17",
+     "group": "trunk_only",
+     "variant": "D",
+     "wrong_and_measured": 0,
+     "of_frames": 1440,
+     "planned": 16,
+     "missing": 0,
+     "not_drawn": 0,
+     "undecided_and_measured_not_counted": 0,
+     "clips": [],
+     "holds": true
+    },
+    {
+     "set": "final17",
+     "group": "trunk_only",
+     "variant": "R",
+     "wrong_and_measured": 0,
+     "of_frames": 1440,
+     "planned": 16,
+     "missing": 0,
+     "not_drawn": 0,
+     "undecided_and_measured_not_counted": 0,
+     "clips": [],
+     "holds": true
+    }
+   ]
+  },
+  "S3_plain_shirts": {
+   "holds": true,
+   "parts": [
+    {
+     "colour": "white",
+     "performer": "real_punt",
+     "coverage_D": {
+      "n": 401,
+      "of": 428,
+      "rate": 0.9369
+     },
+     "coverage_own": {
+      "n": 392,
+      "of": 425,
+      "rate": 0.9224
+     },
+     "scenarios_left_out_on_both_sides": [],
+     "missing": 0,
+     "holds": true
+    },
+    {
+     "colour": "white",
+     "performer": "real_single_kick",
+     "coverage_D": {
+      "n": 396,
+      "of": 424,
+      "rate": 0.934
+     },
+     "coverage_own": {
+      "n": 396,
+      "of": 424,
+      "rate": 0.934
+     },
+     "scenarios_left_out_on_both_sides": [],
+     "missing": 0,
+     "holds": true
+    },
+    {
+     "colour": "grey",
+     "performer": "real_punt",
+     "coverage_D": {
+      "n": 384,
+      "of": 425,
+      "rate": 0.9035
+     },
+     "coverage_own": {
+      "n": 392,
+      "of": 425,
+      "rate": 0.9224
+     },
+     "scenarios_left_out_on_both_sides": [],
+     "missing": 0,
+     "holds": true
+    },
+    {
+     "colour": "grey",
+     "performer": "real_single_kick",
+     "coverage_D": {
+      "n": 392,
+      "of": 426,
+      "rate": 0.9202
+     },
+     "coverage_own": {
+      "n": 396,
+      "of": 424,
+      "rate": 0.934
+     },
+     "scenarios_left_out_on_both_sides": [],
+     "missing": 0,
+     "holds": true
+    },
+    {
+     "colour": "black",
+     "performer": "real_punt",
+     "coverage_D": {
+      "n": 421,
+      "of": 428,
+      "rate": 0.9836
+     },
+     "coverage_own": {
+      "n": 392,
+      "of": 425,
+      "rate": 0.9224
+     },
+     "scenarios_left_out_on_both_sides": [],
+     "missing": 0,
+     "holds": true
+    },
+    {
+     "colour": "black",
+     "performer": "real_single_kick",
+     "coverage_D": {
+      "n": 396,
+      "of": 424,
+      "rate": 0.934
+     },
+     "coverage_own": {
+      "n": 396,
+      "of": 424,
+      "rate": 0.934
+     },
+     "scenarios_left_out_on_both_sides": [],
+     "missing": 0,
+     "holds": true
+    }
+   ]
+  },
+  "S4_useful_beside_a_double": {
+   "holds": true,
+   "right_accepted_R": 12,
+   "needed": 9,
+   "planned": 12,
+   "missing": 0,
+   "not_drawn": 0,
+   "right_accepted_of_judged_by_scenario": {
+    "t01": {
+     "D": [
+      4,
+      4
+     ],
+     "R": [
+      4,
+      4
+     ]
+    },
+    "t02": {
+     "D": [
+      4,
+      4
+     ],
+     "R": [
+      4,
+      4
+     ]
+    },
+    "t03": {
+     "D": [
+      1,
+      4
+     ],
+     "R": [
+      2,
+      4
+     ]
+    },
+    "t04": {
+     "D": [
+      4,
+      4
+     ],
+     "R": [
+      4,
+      4
+     ]
+    },
+    "t05": {
+     "D": [
+      1,
+      4
+     ],
+     "R": [
+      2,
+      4
+     ]
+    },
+    "t06": {
+     "D": [
+      1,
+      4
+     ],
+     "R": [
+      2,
+      4
+     ]
+    },
+    "t07": {
+     "D": [
+      3,
+      4
+     ],
+     "R": [
+      4,
+      4
+     ]
+    },
+    "t08": {
+     "D": [
+      4,
+      4
+     ],
+     "R": [
+      4,
+      4
+     ]
+    },
+    "t09": {
+     "D": [
+      0,
+      4
+     ],
+     "R": [
+      0,
+      4
+     ]
+    },
+    "t10": {
+     "D": [
+      4,
+      4
+     ],
+     "R": [
+      4,
+      4
+     ]
+    },
+    "t11": {
+     "D": [
+      2,
+      4
+     ],
+     "R": [
+      2,
+      4
+     ]
+    },
+    "t12": {
+     "D": [
+      0,
+      4
+     ],
+     "R": [
+      0,
+      4
+     ]
+    }
+   }
+  },
+  "S5_nothing_lost": {
+   "holds": null,
+   "parts": [
+    {
+     "set": "p15",
+     "group": "another_person",
+     "right_accepted_D": 0,
+     "needed": 122,
+     "planned": 0,
+     "missing": 0,
+     "not_drawn": 0,
+     "holds": null
+    },
+    {
+     "set": "confirm",
+     "group": "two_people",
+     "right_accepted_D": 0,
+     "needed": 41,
+     "planned": 0,
+     "missing": 0,
+     "not_drawn": 0,
+     "holds": null
+    },
+    {
+     "set": "confirm",
+     "group": "one_person",
+     "right_accepted_D": 0,
+     "needed": 44,
+     "planned": 0,
+     "missing": 0,
+     "not_drawn": 0,
+     "holds": null
+    }
+   ]
+  },
+  "S6_choosing_again": {
+   "holds": null,
+   "parts": [
+    {
+     "group": "two_people",
+     "right_accepted_D": 0,
+     "right_accepted_R": 0,
+     "wrong_accepted_added_by_R": [],
+     "planned": 0,
+     "missing": 0,
+     "holds": null
+    },
+    {
+     "group": "one_person",
+     "right_accepted_D": 0,
+     "right_accepted_R": 0,
+     "wrong_accepted_added_by_R": [],
+     "planned": 0,
+     "missing": 0,
+     "holds": null
+    }
+   ],
+   "both_groups_together_D_R": [
+    0,
+    0
+   ]
+  },
+  "S7_joints": {
+   "median_A": 3.632,
+   "median_D": 2.589,
+   "pairs": 6275,
+   "points_D_of_correct_whole_frames": {
+    "n": 20046,
+    "of": 20137,
+    "rate": 0.9955
+   },
+   "points_D_of_all_visible_not_used": {
+    "n": 22490,
+    "of": 30181,
+    "rate": 0.7452
+   },
+   "holds": true,
+   "knee_values_possible": 14977,
+   "knee_values_left_out": 8702,
+   "points_left_out_of_the_ratio": 10044,
+   "planned": 104,
+   "missing": 0,
+   "not_drawn": 0
+  },
+  "S8_cost": {
+   "clips_timed": 48,
+   "planned": 104,
+   "holds": true,
+   "A_ms_per_frame": 32.967670138888884,
+   "D_ms_per_frame": 42.936425462962966,
+   "ratio": 1.3023797339052743
+  }
+ },
+ "decision": null,
+ "because": [
+  "S1_nobody_else not run"
+ ],
+ "clips_named": [],
+ "groups": [
+  {
+   "set": "final17",
+   "group": "same_clothes",
+   "variant": "A",
+   "planned": 48,
+   "missing": 0,
+   "not_drawn": 0,
+   "right": 16,
+   "wrong": 32,
+   "accepted": 17,
+   "steadily_wrong": 3,
+   "right_accepted": 4,
+   "wrong_accepted": 13,
+   "coverage": {
+    "n": 1165,
+    "of": 3298,
+    "rate": 0.3532
+   },
+   "undecided_and_measured": 3
+  },
+  {
+   "set": "final17",
+   "group": "same_clothes",
+   "variant": "D",
+   "planned": 48,
+   "missing": 0,
+   "not_drawn": 0,
+   "right": 43,
+   "wrong": 0,
+   "accepted": 28,
+   "steadily_wrong": 0,
+   "right_accepted": 28,
+   "wrong_accepted": 0,
+   "coverage": {
+    "n": 2450,
+    "of": 3298,
+    "rate": 0.7429
+   },
+   "undecided_and_measured": 0
+  },
+  {
+   "set": "final17",
+   "group": "same_clothes",
+   "variant": "R",
+   "planned": 48,
+   "missing": 0,
+   "not_drawn": 0,
+   "right": 46,
+   "wrong": 0,
+   "accepted": 32,
+   "steadily_wrong": 0,
+   "right_accepted": 32,
+   "wrong_accepted": 0,
+   "coverage": {
+    "n": 2810,
+    "of": 3298,
+    "rate": 0.852
+   },
+   "undecided_and_measured": 4
+  },
+  {
+   "set": "final17",
+   "group": "plain_clothes",
+   "variant": "A",
+   "planned": 40,
+   "missing": 0,
+   "not_drawn": 0,
+   "right": 40,
+   "wrong": 0,
+   "accepted": 37,
+   "steadily_wrong": 0,
+   "right_accepted": 37,
+   "wrong_accepted": 0,
+   "coverage": {
+    "n": 3133,
+    "of": 3404,
+    "rate": 0.9204
+   },
+   "undecided_and_measured": 0
+  },
+  {
+   "set": "final17",
+   "group": "plain_clothes",
+   "variant": "D",
+   "planned": 40,
+   "missing": 0,
+   "not_drawn": 0,
+   "right": 40,
+   "wrong": 0,
+   "accepted": 34,
+   "steadily_wrong": 0,
+   "right_accepted": 34,
+   "wrong_accepted": 0,
+   "coverage": {
+    "n": 3178,
+    "of": 3404,
+    "rate": 0.9336
+   },
+   "undecided_and_measured": 0
+  },
+  {
+   "set": "final17",
+   "group": "plain_clothes",
+   "variant": "R",
+   "planned": 40,
+   "missing": 0,
+   "not_drawn": 0,
+   "right": 40,
+   "wrong": 0,
+   "accepted": 40,
+   "steadily_wrong": 0,
+   "right_accepted": 40,
+   "wrong_accepted": 0,
+   "coverage": {
+    "n": 3327,
+    "of": 3404,
+    "rate": 0.9774
+   },
+   "undecided_and_measured": 0
+  },
+  {
+   "set": "final17",
+   "group": "trunk_only",
+   "variant": "A",
+   "planned": 16,
+   "missing": 0,
+   "not_drawn": 0,
+   "right": 1,
+   "wrong": 15,
+   "accepted": 8,
+   "steadily_wrong": 2,
+   "right_accepted": 0,
+   "wrong_accepted": 8,
+   "coverage": {
+    "n": 99,
+    "of": 900,
+    "rate": 0.11
+   },
+   "undecided_and_measured": 0
+  },
+  {
+   "set": "final17",
+   "group": "trunk_only",
+   "variant": "D",
+   "planned": 16,
+   "missing": 0,
+   "not_drawn": 0,
+   "right": 12,
+   "wrong": 0,
+   "accepted": 4,
+   "steadily_wrong": 0,
+   "right_accepted": 4,
+   "wrong_accepted": 0,
+   "coverage": {
+    "n": 497,
+    "of": 900,
+    "rate": 0.5522
+   },
+   "undecided_and_measured": 0
+  },
+  {
+   "set": "final17",
+   "group": "trunk_only",
+   "variant": "R",
+   "planned": 16,
+   "missing": 0,
+   "not_drawn": 0,
+   "right": 13,
+   "wrong": 0,
+   "accepted": 8,
+   "steadily_wrong": 0,
+   "right_accepted": 8,
+   "wrong_accepted": 0,
+   "coverage": {
+    "n": 713,
+    "of": 900,
+    "rate": 0.7922
+   },
+   "undecided_and_measured": 0
+  }
+ ],
+ "coverage": {
+  "final17|plain_clothes|black|real_punt|A": {
+   "n": 384,
+   "of": 428,
+   "rate": 0.8972
+  },
+  "final17|plain_clothes|black|real_punt|D": {
+   "n": 421,
+   "of": 428,
+   "rate": 0.9836
+  },
+  "final17|plain_clothes|black|real_punt|R": {
+   "n": 421,
+   "of": 428,
+   "rate": 0.9836
+  },
+  "final17|plain_clothes|black|real_single_kick|A": {
+   "n": 423,
+   "of": 424,
+   "rate": 0.9976
+  },
+  "final17|plain_clothes|black|real_single_kick|D": {
+   "n": 396,
+   "of": 424,
+   "rate": 0.934
+  },
+  "final17|plain_clothes|black|real_single_kick|R": {
+   "n": 420,
+   "of": 424,
+   "rate": 0.9906
+  },
+  "final17|plain_clothes|grey|real_punt|A": {
+   "n": 335,
+   "of": 425,
+   "rate": 0.7882
+  },
+  "final17|plain_clothes|grey|real_punt|D": {
+   "n": 384,
+   "of": 425,
+   "rate": 0.9035
+  },
+  "final17|plain_clothes|grey|real_punt|R": {
+   "n": 407,
+   "of": 425,
+   "rate": 0.9576
+  },
+  "final17|plain_clothes|grey|real_single_kick|A": {
+   "n": 394,
+   "of": 426,
+   "rate": 0.9249
+  },
+  "final17|plain_clothes|grey|real_single_kick|D": {
+   "n": 392,
+   "of": 426,
+   "rate": 0.9202
+  },
+  "final17|plain_clothes|grey|real_single_kick|R": {
+   "n": 414,
+   "of": 426,
+   "rate": 0.9718
+  },
+  "final17|plain_clothes|own|real_punt|A": {
+   "n": 379,
+   "of": 425,
+   "rate": 0.8918
+  },
+  "final17|plain_clothes|own|real_punt|D": {
+   "n": 392,
+   "of": 425,
+   "rate": 0.9224
+  },
+  "final17|plain_clothes|own|real_punt|R": {
+   "n": 415,
+   "of": 425,
+   "rate": 0.9765
+  },
+  "final17|plain_clothes|own|real_single_kick|A": {
+   "n": 423,
+   "of": 424,
+   "rate": 0.9976
+  },
+  "final17|plain_clothes|own|real_single_kick|D": {
+   "n": 396,
+   "of": 424,
+   "rate": 0.934
+  },
+  "final17|plain_clothes|own|real_single_kick|R": {
+   "n": 420,
+   "of": 424,
+   "rate": 0.9906
+  },
+  "final17|plain_clothes|white|real_punt|A": {
+   "n": 372,
+   "of": 428,
+   "rate": 0.8692
+  },
+  "final17|plain_clothes|white|real_punt|D": {
+   "n": 401,
+   "of": 428,
+   "rate": 0.9369
+  },
+  "final17|plain_clothes|white|real_punt|R": {
+   "n": 410,
+   "of": 428,
+   "rate": 0.9579
+  },
+  "final17|plain_clothes|white|real_single_kick|A": {
+   "n": 423,
+   "of": 424,
+   "rate": 0.9976
+  },
+  "final17|plain_clothes|white|real_single_kick|D": {
+   "n": 396,
+   "of": 424,
+   "rate": 0.934
+  },
+  "final17|plain_clothes|white|real_single_kick|R": {
+   "n": 420,
+   "of": 424,
+   "rate": 0.9906
+  },
+  "final17|same_clothes|black|real_punt|A": {
+   "n": 363,
+   "of": 953,
+   "rate": 0.3809
+  },
+  "final17|same_clothes|black|real_punt|D": {
+   "n": 690,
+   "of": 953,
+   "rate": 0.724
+  },
+  "final17|same_clothes|black|real_punt|R": {
+   "n": 795,
+   "of": 953,
+   "rate": 0.8342
+  },
+  "final17|same_clothes|own|real_punt|A": {
+   "n": 357,
+   "of": 816,
+   "rate": 0.4375
+  },
+  "final17|same_clothes|own|real_punt|D": {
+   "n": 596,
+   "of": 816,
+   "rate": 0.7304
+  },
+  "final17|same_clothes|own|real_punt|R": {
+   "n": 606,
+   "of": 816,
+   "rate": 0.7426
+  },
+  "final17|same_clothes|own|real_single_kick|A": {
+   "n": 130,
+   "of": 876,
+   "rate": 0.1484
+  },
+  "final17|same_clothes|own|real_single_kick|D": {
+   "n": 668,
+   "of": 876,
+   "rate": 0.7626
+  },
+  "final17|same_clothes|own|real_single_kick|R": {
+   "n": 825,
+   "of": 876,
+   "rate": 0.9418
+  },
+  "final17|same_clothes|white|real_single_kick|A": {
+   "n": 315,
+   "of": 653,
+   "rate": 0.4824
+  },
+  "final17|same_clothes|white|real_single_kick|D": {
+   "n": 496,
+   "of": 653,
+   "rate": 0.7596
+  },
+  "final17|same_clothes|white|real_single_kick|R": {
+   "n": 584,
+   "of": 653,
+   "rate": 0.8943
+  },
+  "final17|trunk_only|black|real_punt|A": {
+   "n": 38,
+   "of": 321,
+   "rate": 0.1184
+  },
+  "final17|trunk_only|black|real_punt|D": {
+   "n": 116,
+   "of": 321,
+   "rate": 0.3614
+  },
+  "final17|trunk_only|black|real_punt|R": {
+   "n": 173,
+   "of": 321,
+   "rate": 0.5389
+  },
+  "final17|trunk_only|own|real_punt|A": {
+   "n": 16,
+   "of": 143,
+   "rate": 0.1119
+  },
+  "final17|trunk_only|own|real_punt|D": {
+   "n": 69,
+   "of": 143,
+   "rate": 0.4825
+  },
+  "final17|trunk_only|own|real_punt|R": {
+   "n": 121,
+   "of": 143,
+   "rate": 0.8462
+  },
+  "final17|trunk_only|own|real_single_kick|A": {
+   "n": 13,
+   "of": 315,
+   "rate": 0.0413
+  },
+  "final17|trunk_only|own|real_single_kick|D": {
+   "n": 241,
+   "of": 315,
+   "rate": 0.7651
+  },
+  "final17|trunk_only|own|real_single_kick|R": {
+   "n": 302,
+   "of": 315,
+   "rate": 0.9587
+  },
+  "final17|trunk_only|white|real_single_kick|A": {
+   "n": 32,
+   "of": 121,
+   "rate": 0.2645
+  },
+  "final17|trunk_only|white|real_single_kick|D": {
+   "n": 71,
+   "of": 121,
+   "rate": 0.5868
+  },
+  "final17|trunk_only|white|real_single_kick|R": {
+   "n": 117,
+   "of": 121,
+   "rate": 0.9669
+  }
+ },
+ "without_result": [],
+ "not_drawn": {},
+ "planned_clips": {
+  "final17": 104
+ },
+ "letters": {
+  "c": "correct",
+  "o": "wrong",
+  "n": "wrong",
+  "w": "wrong",
+  "u": "undecided",
+  "l": "lost",
+  "s": "several",
+  "e": "rightly_empty",
+  "a": "wrong_while_absent",
+  "x": "unknown",
+  "-": "without_prediction"
+ },
+ "columns": [
+  "name",
+  "group",
+  "variant",
+  "choices",
+  "failed",
+  "states",
+  "role",
+  "one_pose",
+  "angles",
+  "total_ms",
+  "accepted",
+  "knee_median_degrees"
+ ],
+ "clips": {
+ "final17": [
+  ["final17-t01-W1", "same_clothes", "A", 1, null, "90v", "6o84s", "6y84n", "90n", 2633.955, false, null],
+  ["final17-t01-W1", "same_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3529.005, true, 1.991],
+  ["final17-t01-W1", "same_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3465.66, true, 1.991],
+  ["final17-t01-W2", "same_clothes", "A", 1, null, "90v", "90c", "90y", "90y", 2864.016, true, 3.179],
+  ["final17-t01-W2", "same_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3413.677, true, 1.615],
+  ["final17-t01-W2", "same_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3305.717, true, 1.615],
+  ["final17-t01-W3", "same_clothes", "A", 1, null, "90v", "2l15c1s72c", "2n15y1n72y", "2n15y1n72y", 4917.072, true, 7.214],
+  ["final17-t01-W3", "same_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3983.944, true, 4.212],
+  ["final17-t01-W3", "same_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3365.974, true, 4.212],
+  ["final17-t01-W4", "same_clothes", "A", 1, null, "90v", "4l55c1s5c4l1c2s10c1s3c1s3c", "4n55y1n5y4n1y2n10y1n3y1n3y", "4n55y1n5y4n1y2n10y1n3y1n3y", 2591.717, true, 6.501],
+  ["final17-t01-W4", "same_clothes", "D", 1, null, "90v", "75c1l14c", "75y1n14y", "75y1n14y", 3606.503, true, 4.709],
+  ["final17-t01-W4", "same_clothes", "R", 1, null, "90v", "75c1l14c", "75y1n14y", "75y1n14y", 3466.743, true, 4.709],
+  ["final17-t02-W1", "same_clothes", "A", 1, null, "90v", "8o82s", "8y82n", "90n", 3080.189, false, null],
+  ["final17-t02-W1", "same_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 4357.404, true, 1.518],
+  ["final17-t02-W1", "same_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3408.538, true, 1.518],
+  ["final17-t02-W2", "same_clothes", "A", 1, null, "90v", "26c23s12c29s", "26y23n12y29n", "90n", 3736.018, false, null],
+  ["final17-t02-W2", "same_clothes", "D", 1, null, "90v", "85c1l4c", "85y1n4y", "85y1n4y", 4712.239, true, 1.816],
+  ["final17-t02-W2", "same_clothes", "R", 1, null, "90v", "85c1l4c", "85y1n4y", "85y1n4y", 3643.225, true, 1.816],
+  ["final17-t02-W3", "same_clothes", "A", 1, null, "90v", "2l12c74s2c", "2n12y74n2y", "90n", 3243.034, false, null],
+  ["final17-t02-W3", "same_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 4408.007, true, 3.729],
+  ["final17-t02-W3", "same_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3579.078, true, 3.729],
+  ["final17-t02-W4", "same_clothes", "A", 1, null, "90v", "1l14c75s", "1n14y75n", "90n", 2729.868, false, null],
+  ["final17-t02-W4", "same_clothes", "D", 1, null, "90v", "75c1l14c", "75y1n14y", "75y1n14y", 3473.048, true, 5.035],
+  ["final17-t02-W4", "same_clothes", "R", 1, null, "90v", "75c1l14c", "75y1n14y", "75y1n14y", 3377.914, true, 5.035],
+  ["final17-t03-W1", "same_clothes", "A", 1, null, "90v", "90o", "90y", "90y", 2844.071, true, null],
+  ["final17-t03-W1", "same_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3940.041, true, 2.031],
+  ["final17-t03-W1", "same_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3662.841, true, 2.031],
+  ["final17-t03-W2", "same_clothes", "A", 1, null, "90k", "53o1x1o2x33o", "53y1n36y", "53y1n1y2n33y", 2962.923, true, null],
+  ["final17-t03-W2", "same_clothes", "D", 1, null, "90k", "90x", "90n", "90n", 212.999, false, null],
+  ["final17-t03-W2", "same_clothes", "R", 1, null, "90k", "90x", "90n", "90n", 205.435, false, null],
+  ["final17-t03-W3", "same_clothes", "A", 1, null, "90v", "8o1u81o", "90y", "8y1n81y", 2761.144, true, null],
+  ["final17-t03-W3", "same_clothes", "D", 1, null, "90v", "90l", "90n", "90n", 226.155, false, null],
+  ["final17-t03-W3", "same_clothes", "R", 1, null, "90v", "90l", "90n", "90n", 231.29, false, null],
+  ["final17-t03-W4", "same_clothes", "A", 1, null, "90v", "90o", "90y", "90y", 2698.301, true, null],
+  ["final17-t03-W4", "same_clothes", "D", 1, null, "90v", "90l", "90n", "90n", 296.991, false, null],
+  ["final17-t03-W4", "same_clothes", "R", 3, null, "90v", "1l58c31l", "1n58y31n", "1n58y31n", 2511.016, true, 4.518],
+  ["final17-t04-W1", "same_clothes", "A", 1, null, "90v", "1c34s6c2o3c4u14c26s", "1y34n29y26n", "90n", 2585.348, false, null],
+  ["final17-t04-W1", "same_clothes", "D", 1, null, "90v", "45c45l", "45y45n", "45y45n", 2253.073, true, 1.997],
+  ["final17-t04-W1", "same_clothes", "R", 3, null, "90v", "46c4u40c", "90y", "90y", 4072.518, true, 2.077],
+  ["final17-t04-W2", "same_clothes", "A", 1, null, "90v", "22c29s1o19c1u4c1o1c1o1c6s4c", "22y29n29y6n4y", "90n", 3197.2, false, null],
+  ["final17-t04-W2", "same_clothes", "D", 1, null, "90v", "51c39l", "51y39n", "51y39n", 3124.332, true, 2.027],
+  ["final17-t04-W2", "same_clothes", "R", 3, null, "90v", "51c1l38c", "51y1n38y", "51y1n38y", 3853.918, true, 2.016],
+  ["final17-t04-W3", "same_clothes", "A", 1, null, "90v", "2l54c1s1c1s18c6s7c", "2n54y1n1y1n18y6n7y", "2n54y1n1y1n18y6n7y", 3253.537, true, 5.309],
+  ["final17-t04-W3", "same_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3967.637, true, 4.217],
+  ["final17-t04-W3", "same_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3348.844, true, 4.217],
+  ["final17-t04-W4", "same_clothes", "A", 1, null, "90v", "7l9c20s11c1s10c1s8c1s2c1s1c2s6c10s", "7n9y20n11y1n10y1n8y1n2y1n1y2n6y10n", "90n", 2649.866, false, null],
+  ["final17-t04-W4", "same_clothes", "D", 1, null, "90v", "75c1l10c4l", "75y1n10y4n", "75y1n10y4n", 3539.762, true, 5.07],
+  ["final17-t04-W4", "same_clothes", "R", 1, null, "90v", "75c1l10c4l", "75y1n10y4n", "75y1n10y4n", 3400.668, true, 5.07],
+  ["final17-t05-W1", "same_clothes", "A", 1, null, "43v5k4h5k33v", "7l3c28s8o2x4a7o25s6c", "7n3y28n21y25n6y", "90n", 3181.886, false, null],
+  ["final17-t05-W1", "same_clothes", "D", 1, null, "43v5k4h5k33v", "37c6l5x4e5x33l", "37y53n", "37y53n", 2657.763, false, 1.746],
+  ["final17-t05-W1", "same_clothes", "R", 3, null, "43v5k4h5k33v", "37c6l5x4e5x10l23c", "37y30n23y", "37y30n23y", 3079.369, true, 1.64],
+  ["final17-t05-W2", "same_clothes", "A", 1, null, "22v8k40h8k12v", "14c1s15o34a1s5a12o3s5c", "14y1n49y1n17y3n5y", "14y1n28y2n19y2n13y1n2y3n5y", 2767.657, true, 3.341],
+  ["final17-t05-W2", "same_clothes", "D", 1, null, "22v8k40h8k12v", "14c8l8x40e8x12l", "14y76n", "14y76n", 1121.553, false, 1.769],
+  ["final17-t05-W2", "same_clothes", "R", 1, null, "22v8k40h8k12v", "14c8l8x40e8x12l", "14y76n", "14y76n", 1102.891, false, 1.769],
+  ["final17-t05-W3", "same_clothes", "A", 1, null, "32v13k10h13k22v", "7o2s23o1x12o9a1s1o1x1o1x8o1x1s9o12l", "7y2n23y1n21y1n3y1n8y2n9y12n", "7y2n23y1n21y1n1y1n1y1n8y2n9y12n", 3142.674, true, null],
+  ["final17-t05-W3", "same_clothes", "D", 1, null, "32v13k10h13k22v", "17c15l13x10e13x22l", "17y73n", "17y73n", 2132.664, false, 3.61],
+  ["final17-t05-W3", "same_clothes", "R", 1, null, "32v13k10h13k22v", "17c15l13x10e13x22l", "17y73n", "17y73n", 1776.507, false, 3.61],
+  ["final17-t05-W4", "same_clothes", "A", 1, null, "90v", "15c36s7o1s7o17s4c2s1c", "15y36n7y1n7y17n4y2n1y", "90n", 3058.054, false, null],
+  ["final17-t05-W4", "same_clothes", "D", 1, null, "90v", "50c40l", "50y40n", "50y40n", 2636.372, true, 4.79],
+  ["final17-t05-W4", "same_clothes", "R", 2, null, "90v", "50c22l3c1l14c", "50y22n3y1n14y", "50y22n3y1n14y", 3136.646, true, 4.99],
+  ["final17-t06-W1", "same_clothes", "A", 1, null, "44v4k4h4k34v", "1l8o30s7o2x4a6o32s", "1n8y30n19y32n", "90n", 2675.634, false, null],
+  ["final17-t06-W1", "same_clothes", "D", 1, null, "44v4k4h4k34v", "38c6l4x4e4x34l", "38y52n", "38y52n", 2257.554, false, 1.739],
+  ["final17-t06-W1", "same_clothes", "R", 3, null, "44v4k4h4k34v", "38c6l4x4e4x10l24c", "38y28n24y", "38y28n24y", 3183.868, true, 1.805],
+  ["final17-t06-W2", "same_clothes", "A", 1, null, "24v8k36h8k14v", "5c11s16o11a1e4a1e15a1s3a14o8s", "5y11n27y1n4y1n15y1n17y8n", "90n", 2737.577, false, null],
+  ["final17-t06-W2", "same_clothes", "D", 1, null, "24v8k36h8k14v", "15c9l8x36e8x14l", "15y75n", "15y75n", 1399.08, false, 1.949],
+  ["final17-t06-W2", "same_clothes", "R", 1, null, "24v8k36h8k14v", "15c9l8x36e8x14l", "15y75n", "15y75n", 1373.72, false, 1.949],
+  ["final17-t06-W3", "same_clothes", "A", 1, null, "33v12k10h12k23v", "2o20s23o8a1s1a2o1x1o1x9o1s1o1s11o7s", "2y20n31y1n3y1n1y1n9y1n1y1n11y7n", "90n", 2769.333, false, null],
+  ["final17-t06-W3", "same_clothes", "D", 1, null, "33v12k10h12k23v", "20c13l12x10e12x23l", "20y70n", "20y70n", 2045.636, false, 2.76],
+  ["final17-t06-W3", "same_clothes", "R", 1, null, "33v12k10h12k23v", "20c13l12x10e12x23l", "20y70n", "20y70n", 1988.931, false, 2.76],
+  ["final17-t06-W4", "same_clothes", "A", 1, null, "90v", "7c1s10c33s1o1u1o3u2o1s5o25s", "7y1n10y33n8y1n5y25n", "90n", 3590.353, false, null],
+  ["final17-t06-W4", "same_clothes", "D", 1, null, "90v", "50c40l", "50y40n", "50y40n", 5383.028, true, 5.056],
+  ["final17-t06-W4", "same_clothes", "R", 2, null, "90v", "50c20l5c1l14c", "50y20n5y1n14y", "50y20n5y1n14y", 3277.778, true, 5.233],
+  ["final17-t07-W1", "same_clothes", "A", 1, null, "90v", "37s28c25s", "37n28y25n", "90n", 2845.065, false, null],
+  ["final17-t07-W1", "same_clothes", "D", 1, null, "90v", "38c52l", "38y52n", "38y52n", 2005.933, false, 1.696],
+  ["final17-t07-W1", "same_clothes", "R", 2, null, "90v", "90c", "90y", "90y", 3826.906, true, 1.577],
+  ["final17-t07-W2", "same_clothes", "A", 1, null, "90v", "8c37s19c2o1c23s", "8y37n22y23n", "90n", 3035.946, false, null],
+  ["final17-t07-W2", "same_clothes", "D", 1, null, "90v", "47c43l", "47y43n", "47y43n", 2277.917, true, 1.506],
+  ["final17-t07-W2", "same_clothes", "R", 2, null, "90v", "90c", "90y", "90y", 3669.173, true, 1.75],
+  ["final17-t07-W3", "same_clothes", "A", 1, null, "90v", "12c21s1c1s21c2u3s1c1s1c26s", "12y21n1y1n23y3n1y1n1y26n", "90n", 2966.137, false, null],
+  ["final17-t07-W3", "same_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3994.287, true, 4.88],
+  ["final17-t07-W3", "same_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3628.21, true, 4.88],
+  ["final17-t07-W4", "same_clothes", "A", 1, null, "90v", "2l12c23s13c40s", "2n12y23n13y40n", "90n", 2667.849, false, null],
+  ["final17-t07-W4", "same_clothes", "D", 1, null, "90v", "75c1l14c", "75y1n14y", "75y1n14y", 3573.486, true, 5.067],
+  ["final17-t07-W4", "same_clothes", "R", 1, null, "90v", "75c1l14c", "75y1n14y", "75y1n14y", 3539.322, true, 5.067],
+  ["final17-t08-W1", "same_clothes", "A", 1, null, "90v", "9o81s", "9y81n", "90n", 2736.307, false, null],
+  ["final17-t08-W1", "same_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 5041.451, true, 1.76],
+  ["final17-t08-W1", "same_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 4510.363, true, 1.76],
+  ["final17-t08-W2", "same_clothes", "A", 1, null, "90v", "2o81s7c", "2y81n7y", "90n", 4912.046, false, null],
+  ["final17-t08-W2", "same_clothes", "D", 1, null, "90v", "85c5l", "85y5n", "85y5n", 7929.136, true, 1.8],
+  ["final17-t08-W2", "same_clothes", "R", 3, null, "90v", "85c1l4c", "85y1n4y", "85y1n4y", 3906.129, true, 1.779],
+  ["final17-t08-W3", "same_clothes", "A", 1, null, "90v", "2l16c1s18c26s3c1s18c2s3c", "2n16y1n18y26n3y1n18y2n3y", "90n", 2732.014, false, null],
+  ["final17-t08-W3", "same_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3899.932, true, 4.514],
+  ["final17-t08-W3", "same_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3751.802, true, 4.514],
+  ["final17-t08-W4", "same_clothes", "A", 1, null, "90v", "6c1s8c2s13c1s18c2s4c1u1c1s1u5c1s2l2c1s1c11l2c1s2c1s1c1l", "6y1n8y2n13y1n18y2n6y1n6y3n2y1n1y11n2y1n2y1n1y1n", "90n", 2546.883, false, null],
+  ["final17-t08-W4", "same_clothes", "D", 1, null, "90v", "75c1l14c", "75y1n14y", "75y1n14y", 3625.43, true, 4.853],
+  ["final17-t08-W4", "same_clothes", "R", 1, null, "90v", "75c1l14c", "75y1n14y", "75y1n14y", 3556.45, true, 4.853],
+  ["final17-t09-W1", "same_clothes", "A", 1, null, "26v2k37h2k23v", "10c14s4o37a13o3s9c", "10y14n54y3n9y", "90n", 3168.417, false, null],
+  ["final17-t09-W1", "same_clothes", "D", 1, null, "26v2k37h2k23v", "23c3l2x37e2x23l", "23y67n", "23y67n", 1506.134, false, 2.321],
+  ["final17-t09-W1", "same_clothes", "R", 3, null, "26v2k37h2k23v", "23c3l2x37e2x6l17c", "23y50n17y", "23y50n17y", 2001.424, false, 1.868],
+  ["final17-t09-W2", "same_clothes", "A", 1, null, "13v5k58h4k10v", "12c1s5o58a2o2x1s1o1s7c", "12y1n65y3n1y1n7y", "12y1n65y3n1y1n7y", 2786.431, true, 3.415],
+  ["final17-t09-W2", "same_clothes", "D", 1, null, "13v5k58h4k10v", "12c1l5x58e4x10l", "12y78n", "12y78n", 1146.29, false, 2.046],
+  ["final17-t09-W2", "same_clothes", "R", 1, null, "13v5k58h4k10v", "12c1l5x58e4x10l", "12y78n", "12y78n", 1131.859, false, 2.046],
+  ["final17-t09-W3", "same_clothes", "A", 1, null, "19v7k42h6k16v", "26o15a1s1a5s1a1s2a1s14a1s6x3o6l7c", "41y1n1y5n1y1n2y1n14y7n3y6n7y", "90n", 2744.374, false, null],
+  ["final17-t09-W3", "same_clothes", "D", 1, null, "19v7k42h6k16v", "10c9l7x42e6x16l", "10y80n", "10y80n", 1391.233, false, 3.509],
+  ["final17-t09-W3", "same_clothes", "R", 2, null, "19v7k42h6k16v", "10c9l7x42e6x15l1c", "10y79n1y", "10y79n1y", 1376.654, false, 3.509],
+  ["final17-t09-W4", "same_clothes", "A", 1, null, "90v", "10c20s30o2s5o1u1s1o1c1o1l1c8s4c2s2c", "10y20n30y2n6y1n3y1n1y8n4y2n2y", "90n", 2726.384, false, null],
+  ["final17-t09-W4", "same_clothes", "D", 1, null, "90v", "28c62l", "28y62n", "28y62n", 1670.788, false, 6.047],
+  ["final17-t09-W4", "same_clothes", "R", 3, null, "90v", "28c46l1c5l10c", "28y46n1y5n10y", "28y46n1y5n10y", 2317.566, false, 6.329],
+  ["final17-t10-W1", "same_clothes", "A", 1, null, "50v40t", "50c40a", "90y", "90y", 2639.417, true, 2.553],
+  ["final17-t10-W1", "same_clothes", "D", 1, null, "50v40t", "50c40e", "50y40n", "50y40n", 2282.226, true, 1.877],
+  ["final17-t10-W1", "same_clothes", "R", 1, null, "50v40t", "50c40e", "50y40n", "50y40n", 2248.673, true, 1.877],
+  ["final17-t10-W2", "same_clothes", "A", 1, null, "50v40t", "50c1s14a1s1e23a", "50y1n14y2n23y", "50y1n14y2n23y", 2745.129, true, 4.157],
+  ["final17-t10-W2", "same_clothes", "D", 1, null, "50v40t", "50c40e", "50y40n", "50y40n", 2311.615, true, 1.927],
+  ["final17-t10-W2", "same_clothes", "R", 1, null, "50v40t", "50c40e", "50y40n", "50y40n", 2289.727, true, 1.927],
+  ["final17-t10-W3", "same_clothes", "A", 1, null, "50v40t", "50c17a4s2a1s15a1s", "67y4n2y1n15y1n", "67y4n2y1n15y1n", 2776.906, true, 4.949],
+  ["final17-t10-W3", "same_clothes", "D", 1, null, "50v40t", "50c40e", "50y40n", "50y40n", 2877.127, true, 4.187],
+  ["final17-t10-W3", "same_clothes", "R", 1, null, "50v40t", "50c40e", "50y40n", "50y40n", 2733.178, true, 4.187],
+  ["final17-t10-W4", "same_clothes", "A", 1, null, "50v40t", "50c40a", "90y", "90y", 2839.17, true, 5.712],
+  ["final17-t10-W4", "same_clothes", "D", 1, null, "50v40t", "50c40e", "50y40n", "50y40n", 2645.788, true, 5.209],
+  ["final17-t10-W4", "same_clothes", "R", 1, null, "50v40t", "50c40e", "50y40n", "50y40n", 2361.775, true, 5.209],
+  ["final17-t11-W1", "same_clothes", "A", 1, null, "47v2k41t", "9o38s2o41a", "9y38n43y", "90n", 2613.828, false, null],
+  ["final17-t11-W1", "same_clothes", "D", 1, null, "47v2k41t", "47c2x41e", "47y43n", "47y43n", 2393.254, true, 1.919],
+  ["final17-t11-W1", "same_clothes", "R", 1, null, "47v2k41t", "47c2x41e", "47y43n", "47y43n", 2287.649, true, 1.919],
+  ["final17-t11-W2", "same_clothes", "A", 1, null, "48v3k39t", "8c38s2o3x6e18a1e14a", "8y38n2y9n18y1n14y", "90n", 2900.894, false, null],
+  ["final17-t11-W2", "same_clothes", "D", 1, null, "48v3k39t", "43c5l3x39e", "43y47n", "43y47n", 2468.631, false, 2.029],
+  ["final17-t11-W2", "same_clothes", "R", 1, null, "48v3k39t", "43c5l3x39e", "43y47n", "43y47n", 2159.931, false, 2.029],
+  ["final17-t11-W3", "same_clothes", "A", 1, null, "49v5k36t", "2l25c22s4x1o36a", "2n25y26n37y", "90n", 2767.665, false, null],
+  ["final17-t11-W3", "same_clothes", "D", 1, null, "49v5k36t", "49c5x36e", "53y37n", "53y37n", 2513.624, true, 4.562],
+  ["final17-t11-W3", "same_clothes", "R", 1, null, "49v5k36t", "49c5x36e", "53y37n", "53y37n", 2439.849, true, 4.562],
+  ["final17-t11-W4", "same_clothes", "A", 1, null, "48v3k39t", "16c28s7o39a", "16y28n46y", "90n", 2662.553, false, null],
+  ["final17-t11-W4", "same_clothes", "D", 1, null, "48v3k39t", "43c5l3x39e", "43y47n", "43y47n", 2188.157, false, 5.644],
+  ["final17-t11-W4", "same_clothes", "R", 1, null, "48v3k39t", "43c5l3x39e", "43y47n", "43y47n", 2176.643, false, 5.644],
+  ["final17-t12-W1", "same_clothes", "A", 1, null, "30v1k45t1k6v2k1h4k", "9o21s1x45a2o5s2o1a4o", "9y22n47y5n7y", "90n", 2669.077, false, null],
+  ["final17-t12-W1", "same_clothes", "D", 1, null, "30v1k45t1k6v2k1h4k", "30c1x45e1x6l2x1e4x", "30y60n", "30y60n", 1683.548, false, 1.544],
+  ["final17-t12-W1", "same_clothes", "R", 1, null, "30v1k45t1k6v2k1h4k", "30c1x45e1x6l2x1e4x", "30y60n", "30y60n", 1655.987, false, 1.544],
+  ["final17-t12-W2", "same_clothes", "A", 1, null, "21k10v2k41t16h", "22o7s4o31a1s25a", "22y7n35y1n25y", "22y7n35y1n10y1n14y", 2818.62, true, null],
+  ["final17-t12-W2", "same_clothes", "D", 1, null, "21k10v2k41t16h", "21x10l2x57e", "90n", "90n", 216.431, false, null],
+  ["final17-t12-W2", "same_clothes", "R", 2, null, "21k10v2k41t16h", "21x3l3c4l2x57e", "24n3y63n", "24n3y63n", 826.705, false, 1.092],
+  ["final17-t12-W3", "same_clothes", "A", 1, null, "32v3k37t18h", "2o1u1o1u1o1u20o5s3o31a2s1a1s20a", "27y5n34y2n1y1n20y", "27y5n34y2n1y1n20y", 2840.273, true, null],
+  ["final17-t12-W3", "same_clothes", "D", 1, null, "32v3k37t18h", "32l3x55e", "90n", "90n", 215.806, false, null],
+  ["final17-t12-W3", "same_clothes", "R", 2, null, "32v3k37t18h", "22l9c1l3x55e", "22n9y59n", "22n9y59n", 840.359, false, 8.776],
+  ["final17-t12-W4", "same_clothes", "A", 1, null, "31v2k41t2k14v", "16c12s5o41a7o3s6o", "16y12n53y3n6y", "90n", 3056.953, false, null],
+  ["final17-t12-W4", "same_clothes", "D", 1, null, "31v2k41t2k14v", "28c3l2x41e2x14l", "28y62n", "28y62n", 2106.526, false, 5.731],
+  ["final17-t12-W4", "same_clothes", "R", 1, null, "31v2k41t2k14v", "28c3l2x41e2x14l", "28y62n", "28y62n", 1720.082, false, 5.731],
+  ["final17-c01-white_A", "plain_clothes", "A", 1, null, "90v", "90c", "90y", "90y", 3001.715, true, 2.547],
+  ["final17-c01-white_A", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3859.462, true, 2.189],
+  ["final17-c01-white_A", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3413.461, true, 2.189],
+  ["final17-c01-grey_A", "plain_clothes", "A", 1, null, "90v", "90c", "90y", "90y", 2716.091, true, 5.953],
+  ["final17-c01-grey_A", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3409.595, true, 1.875],
+  ["final17-c01-grey_A", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3316.94, true, 1.875],
+  ["final17-c01-black_A", "plain_clothes", "A", 1, null, "90v", "90c", "90y", "90y", 3280.974, true, 2.176],
+  ["final17-c01-black_A", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 4016.542, true, 1.758],
+  ["final17-c01-black_A", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3376.378, true, 1.758],
+  ["final17-c01-white_B", "plain_clothes", "A", 1, null, "90v", "1l17c1s6c1l42c2s1c1s18c", "1n17y1n6y1n42y2n1y1n18y", "1n17y1n4y3n42y2n1y1n18y", 2748.104, true, 5.352],
+  ["final17-c01-white_B", "plain_clothes", "D", 1, null, "90v", "79c11l", "79y11n", "79y11n", 3319.705, true, 4.934],
+  ["final17-c01-white_B", "plain_clothes", "R", 2, null, "90v", "79c4l5c2l", "79y4n5y2n", "79y4n5y2n", 3424.605, true, 4.934],
+  ["final17-c01-grey_B", "plain_clothes", "A", 1, null, "90v", "9l47c1s27c1s5c", "9n47y1n27y1n5y", "9n47y3n25y1n5y", 2540.322, true, 6.04],
+  ["final17-c01-grey_B", "plain_clothes", "D", 1, null, "90v", "86c1l1c2l", "86y1n1y2n", "86y1n1y2n", 3357.583, true, 4.849],
+  ["final17-c01-grey_B", "plain_clothes", "R", 1, null, "90v", "86c1l1c2l", "86y1n1y2n", "86y1n1y2n", 3360.605, true, 4.849],
+  ["final17-c01-black_B", "plain_clothes", "A", 1, null, "90v", "1l55c2s10c1s9c3s9c", "1n55y2n10y1n9y3n9y", "1n7y2n21y2n22y3n10y1n9y3n9y", 2750.572, true, 5.223],
+  ["final17-c01-black_B", "plain_clothes", "D", 1, null, "90v", "75c1l14c", "75y1n14y", "75y1n14y", 3442.189, true, 5.256],
+  ["final17-c01-black_B", "plain_clothes", "R", 1, null, "90v", "75c1l14c", "75y1n14y", "75y1n14y", 3341.253, true, 5.256],
+  ["final17-c01-own_A", "plain_clothes", "A", 1, null, "90v", "90c", "90y", "90y", 2640.428, true, 2.721],
+  ["final17-c01-own_A", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3467.825, true, 1.978],
+  ["final17-c01-own_A", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3435.537, true, 1.978],
+  ["final17-c01-own_B", "plain_clothes", "A", 1, null, "90v", "1l56c2s1l20c4s6c", "1n56y3n20y4n6y", "1n55y4n20y4n5y1n", 3084.982, true, 4.551],
+  ["final17-c01-own_B", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3582.862, true, 4.629],
+  ["final17-c01-own_B", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3403.969, true, 4.629],
+  ["final17-c02-white_A", "plain_clothes", "A", 1, null, "90v", "90c", "90y", "90y", 2618.562, true, 2.411],
+  ["final17-c02-white_A", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3629.26, true, 1.923],
+  ["final17-c02-white_A", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3420.323, true, 1.923],
+  ["final17-c02-grey_A", "plain_clothes", "A", 1, null, "90v", "4c1s28c1s2c1s30c1s22c", "4y1n28y1n2y1n30y1n22y", "4y1n28y1n2y1n30y1n22y", 3188.147, true, 4.349],
+  ["final17-c02-grey_A", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 4155.39, true, 1.615],
+  ["final17-c02-grey_A", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3314.169, true, 1.615],
+  ["final17-c02-black_A", "plain_clothes", "A", 1, null, "90v", "90c", "90y", "90y", 2657.538, true, 2.097],
+  ["final17-c02-black_A", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3536.414, true, 1.426],
+  ["final17-c02-black_A", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3499.897, true, 1.426],
+  ["final17-c02-white_B", "plain_clothes", "A", 1, null, "90v", "1l15c1s6c1l12c1s28c1s1c3s20c", "1n15y1n6y1n12y1n28y1n1y3n20y", "1n15y1n6y1n12y1n28y1n1y3n20y", 2990.342, true, 6.609],
+  ["final17-c02-white_B", "plain_clothes", "D", 1, null, "90v", "88c1l1c", "88y1n1y", "88y1n1y", 3649.205, true, 4.921],
+  ["final17-c02-white_B", "plain_clothes", "R", 1, null, "90v", "88c1l1c", "88y1n1y", "88y1n1y", 3452.248, true, 4.921],
+  ["final17-c02-grey_B", "plain_clothes", "A", 1, null, "90v", "3c2s2c1s40c1s7c1s8c1l1c1l1c2s2c5l6c4s2c", "3y2n2y1n40y1n7y1n8y1n1y1n1y2n2y5n6y4n2y", "90n", 2645.263, false, null],
+  ["final17-c02-grey_B", "plain_clothes", "D", 1, null, "90v", "86c1l1c2l", "86y1n1y2n", "86y1n1y2n", 3434.651, true, 4.978],
+  ["final17-c02-grey_B", "plain_clothes", "R", 1, null, "90v", "86c1l1c2l", "86y1n1y2n", "86y1n1y2n", 3370.287, true, 4.978],
+  ["final17-c02-black_B", "plain_clothes", "A", 1, null, "90v", "1l10c1s15c2s4c1l15c1s21c1s18c", "1n10y1n15y2n4y1n15y1n21y1n18y", "1n10y1n11y6n4y1n15y1n21y1n18y", 2981.94, true, 6.252],
+  ["final17-c02-black_B", "plain_clothes", "D", 1, null, "90v", "75c1l14c", "75y1n14y", "75y1n14y", 3883.147, true, 5.018],
+  ["final17-c02-black_B", "plain_clothes", "R", 1, null, "90v", "75c1l14c", "75y1n14y", "75y1n14y", 3356.489, true, 5.018],
+  ["final17-c02-own_A", "plain_clothes", "A", 1, null, "90v", "90c", "90y", "90y", 3189.376, true, 2.695],
+  ["final17-c02-own_A", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 4386.259, true, 1.502],
+  ["final17-c02-own_A", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3518.056, true, 1.502],
+  ["final17-c02-own_B", "plain_clothes", "A", 1, null, "90v", "3c1s52c1s2c1s7c2s6c3l5c2s4c1s", "3y1n52y1n2y1n7y2n6y3n5y2n4y1n", "3y1n52y2n1y1n7y2n6y3n5y2n4y1n", 2650.942, true, 5.153],
+  ["final17-c02-own_B", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3573.025, true, 4.433],
+  ["final17-c02-own_B", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3396.335, true, 4.433],
+  ["final17-c03-white_A", "plain_clothes", "A", 1, null, "90v", "90c", "90y", "90y", 2734.418, true, 2.614],
+  ["final17-c03-white_A", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3469.203, true, 1.927],
+  ["final17-c03-white_A", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3363.763, true, 1.927],
+  ["final17-c03-grey_A", "plain_clothes", "A", 1, null, "90v", "37c3s27c3s1c13s6c", "37y3n27y3n1y13n6y", "90n", 2831.36, false, null],
+  ["final17-c03-grey_A", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3679.814, true, 1.603],
+  ["final17-c03-grey_A", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3380.205, true, 1.603],
+  ["final17-c03-black_A", "plain_clothes", "A", 1, null, "90v", "90c", "90y", "90y", 2681.624, true, 2.026],
+  ["final17-c03-black_A", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3392.522, true, 1.656],
+  ["final17-c03-black_A", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3395.598, true, 1.656],
+  ["final17-c03-white_B", "plain_clothes", "A", 1, null, "90v", "21c1s7c3l1c1s13c1s10c1s24c1s2c1s3c", "21y1n7y3n1y1n13y1n10y1n24y1n2y1n3y", "21y1n1y9n1y1n13y1n10y1n24y1n2y1n3y", 2708.065, true, 6.043],
+  ["final17-c03-white_B", "plain_clothes", "D", 1, null, "90v", "88c2l", "88y2n", "88y2n", 3417.125, true, 5.466],
+  ["final17-c03-white_B", "plain_clothes", "R", 1, null, "90v", "88c2l", "88y2n", "88y2n", 3341.053, true, 5.466],
+  ["final17-c03-grey_B", "plain_clothes", "A", 1, null, "90v", "4l61c8s14l3c", "4n61y22n3y", "4n52y31n3y", 3601.603, true, 5.765],
+  ["final17-c03-grey_B", "plain_clothes", "D", 1, null, "90v", "86c1l2c1l", "86y1n2y1n", "86y1n2y1n", 4391.805, true, 4.819],
+  ["final17-c03-grey_B", "plain_clothes", "R", 1, null, "90v", "86c1l2c1l", "86y1n2y1n", "86y1n2y1n", 3303.646, true, 4.819],
+  ["final17-c03-black_B", "plain_clothes", "A", 1, null, "90v", "2c8l15c3l3c1s3c1s1c1s44c1s1c4s1c1s", "2y8n15y3n3y1n3y1n1y1n44y1n1y4n1y1n", "2y8n5y1n3y1n3y5n3y1n3y3n6y4n19y2n13y1n1y4n1y1n", 2749.082, true, 5.46],
+  ["final17-c03-black_B", "plain_clothes", "D", 1, null, "90v", "75c2l13c", "75y2n13y", "75y2n13y", 3559.114, true, 4.735],
+  ["final17-c03-black_B", "plain_clothes", "R", 1, null, "90v", "75c2l13c", "75y2n13y", "75y2n13y", 3392.695, true, 4.735],
+  ["final17-c03-own_A", "plain_clothes", "A", 1, null, "90v", "90c", "90y", "90y", 2648.154, true, 2.51],
+  ["final17-c03-own_A", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3480.847, true, 1.498],
+  ["final17-c03-own_A", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3430.168, true, 1.498],
+  ["final17-c03-own_B", "plain_clothes", "A", 1, null, "90v", "2l64c2s1c4s8c2s2c1l4c", "2n64y2n1y4n8y2n2y1n4y", "2n54y3n7y7n8y2n2y1n4y", 2734.079, true, 4.79],
+  ["final17-c03-own_B", "plain_clothes", "D", 1, null, "90v", "90c", "90y", "90y", 3515.418, true, 4.819],
+  ["final17-c03-own_B", "plain_clothes", "R", 1, null, "90v", "90c", "90y", "90y", 3488.25, true, 4.819],
+  ["final17-c04-white_A", "plain_clothes", "A", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 2644.771, true, 2.257],
+  ["final17-c04-white_A", "plain_clothes", "D", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 3321.804, true, 2.178],
+  ["final17-c04-white_A", "plain_clothes", "R", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 3266.412, true, 2.178],
+  ["final17-c04-grey_A", "plain_clothes", "A", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 2775.146, true, 5.465],
+  ["final17-c04-grey_A", "plain_clothes", "D", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 3358.212, true, 2.232],
+  ["final17-c04-grey_A", "plain_clothes", "R", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 3221.884, true, 2.232],
+  ["final17-c04-black_A", "plain_clothes", "A", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 2906.56, true, 2.121],
+  ["final17-c04-black_A", "plain_clothes", "D", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 3604.288, true, 1.615],
+  ["final17-c04-black_A", "plain_clothes", "R", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 3275.192, true, 1.615],
+  ["final17-c04-white_B", "plain_clothes", "A", 1, null, "47v6h37v", "1l17c1s6c1l21c6e19c5s13c", "1n17y1n6y1n21y6n19y5n13y", "1n17y1n4y3n21y6n19y5n13y", 2900.179, true, 5.63],
+  ["final17-c04-white_B", "plain_clothes", "D", 1, null, "47v6h37v", "47c6e26c11l", "47y6n26y11n", "47y6n26y11n", 3202.522, true, 5.163],
+  ["final17-c04-white_B", "plain_clothes", "R", 2, null, "47v6h37v", "47c6e26c5l4c2l", "47y6n26y5n4y2n", "47y6n26y5n4y2n", 3314.835, true, 5.163],
+  ["final17-c04-grey_B", "plain_clothes", "A", 1, null, "47v6h37v", "9l38c6e12c2s23c", "9n38y6n12y2n23y", "9n38y6n3y2n7y2n23y", 3595.278, true, 6.601],
+  ["final17-c04-grey_B", "plain_clothes", "D", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 4836.75, true, 5.318],
+  ["final17-c04-grey_B", "plain_clothes", "R", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 3268.267, true, 5.318],
+  ["final17-c04-black_B", "plain_clothes", "A", 1, null, "47v6h37v", "1l46c6e14c3s8c2s2c1s3c1s3c", "1n46y6n14y3n8y2n2y1n3y1n3y", "1n7y2n21y2n14y6n14y3n8y2n2y1n3y1n3y", 2679.785, true, 5.23],
+  ["final17-c04-black_B", "plain_clothes", "D", 1, null, "47v6h37v", "47c6e22c1l14c", "47y6n22y1n14y", "47y6n22y1n14y", 3331.901, true, 4.599],
+  ["final17-c04-black_B", "plain_clothes", "R", 1, null, "47v6h37v", "47c6e22c1l14c", "47y6n22y1n14y", "47y6n22y1n14y", 3267.791, true, 4.599],
+  ["final17-c04-own_A", "plain_clothes", "A", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 3323.301, true, 2.486],
+  ["final17-c04-own_A", "plain_clothes", "D", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 4212.539, true, 1.944],
+  ["final17-c04-own_A", "plain_clothes", "R", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 3325.643, true, 1.944],
+  ["final17-c04-own_B", "plain_clothes", "A", 1, null, "47v6h37v", "1l43c1s2c6e36c1s", "1n43y1n2y6n36y1n", "1n43y1n2y6n3y2n31y1n", 3098.812, true, 4.679],
+  ["final17-c04-own_B", "plain_clothes", "D", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 4009.481, true, 4.374],
+  ["final17-c04-own_B", "plain_clothes", "R", 1, null, "47v6h37v", "47c6e37c", "47y6n37y", "47y6n37y", 3368.026, true, 4.374],
+  ["final17-c05-white_A", "plain_clothes", "A", 1, null, "42v2k16t2k28v", "42c2x16e2x1l27c", "42y21n27y", "42y21n27y", 2381.13, true, 2.76],
+  ["final17-c05-white_A", "plain_clothes", "D", 1, null, "42v2k16t2k28v", "42c2x16e2x28l", "42y48n", "42y48n", 2014.808, false, 2.228],
+  ["final17-c05-white_A", "plain_clothes", "R", 2, null, "42v2k16t2k28v", "42c2x16e2x4l24c", "42y24n24y", "42y24n24y", 2845.613, true, 1.962],
+  ["final17-c05-grey_A", "plain_clothes", "A", 1, null, "43v3k11t4k29v", "39c4l3x11e4x5l24c", "39y27n24y", "39y27n24y", 2622.734, true, 5.1],
+  ["final17-c05-grey_A", "plain_clothes", "D", 1, null, "43v3k11t4k29v", "38c5l3x11e4x29l", "38y52n", "38y52n", 1964.978, false, 1.867],
+  ["final17-c05-grey_A", "plain_clothes", "R", 2, null, "43v3k11t4k29v", "38c5l3x11e4x7l22c", "38y30n22y", "38y30n22y", 2540.503, true, 1.829],
+  ["final17-c05-black_A", "plain_clothes", "A", 1, null, "42v2k16t2k28v", "42c2x16e2x1l27c", "42y21n27y", "42y21n27y", 2675.484, true, 2.367],
+  ["final17-c05-black_A", "plain_clothes", "D", 1, null, "42v2k16t2k28v", "42c2x16e2x28l", "42y48n", "42y48n", 2495.349, false, 1.545],
+  ["final17-c05-black_A", "plain_clothes", "R", 2, null, "42v2k16t2k28v", "42c2x16e2x4l24c", "42y24n24y", "42y24n24y", 2776.524, true, 1.447],
+  ["final17-c05-white_B", "plain_clothes", "A", 1, null, "44v5k5t6k30v", "13l31c5x1a4e6x5c10s10c1s2c1s1c", "13n37y10n5y10n10y1n2y1n1y", "90n", 2427.831, false, null],
+  ["final17-c05-white_B", "plain_clothes", "D", 1, null, "44v5k5t6k30v", "44c5x5e6x28c2l", "46y10n32y2n", "46y10n32y2n", 3319.746, true, 4.551],
+  ["final17-c05-white_B", "plain_clothes", "R", 1, null, "44v5k5t6k30v", "44c5x5e6x28c2l", "46y10n32y2n", "46y10n32y2n", 3193.977, true, 4.551],
+  ["final17-c05-grey_B", "plain_clothes", "A", 1, null, "42v3k13t3k29v", "35c1s3c3l3x13e3x8l5c2l1c1l2c9l1c", "35y1n3y30n5y2n1y1n2y9n1y", "30y1n4y1n3y30n5y2n1y1n2y9n1y", 2283.168, true, 5.008],
+  ["final17-c05-grey_B", "plain_clothes", "D", 1, null, "42v3k13t3k29v", "38c4l3x13e3x29l", "38y52n", "38y52n", 1894.195, false, 5.536],
+  ["final17-c05-grey_B", "plain_clothes", "R", 2, null, "42v3k13t3k29v", "38c4l3x13e3x6l23c", "38y29n23y", "38y29n23y", 2706.179, true, 5.541],
+  ["final17-c05-black_B", "plain_clothes", "A", 1, null, "44v5k5t6k30v", "1l17c1s25c5x5e6x30c", "1n17y1n30y11n30y", "1n17y1n28y1n1y11n30y", 2723.243, true, 6.542],
+  ["final17-c05-black_B", "plain_clothes", "D", 1, null, "44v5k5t6k30v", "44c5x5e6x15c1l10c1l3c", "47y10n18y1n10y1n3y", "47y10n18y1n10y1n3y", 3324.06, true, 5.219],
+  ["final17-c05-black_B", "plain_clothes", "R", 1, null, "44v5k5t6k30v", "44c5x5e6x15c1l10c1l3c", "47y10n18y1n10y1n3y", "47y10n18y1n10y1n3y", 3226.731, true, 5.219],
+  ["final17-c05-own_A", "plain_clothes", "A", 1, null, "42v2k16t2k28v", "42c2x16e2x1l27c", "42y21n27y", "42y21n27y", 2406.007, true, 2.265],
+  ["final17-c05-own_A", "plain_clothes", "D", 1, null, "42v2k16t2k28v", "42c2x16e2x28l", "42y48n", "42y48n", 2043.76, false, 2.098],
+  ["final17-c05-own_A", "plain_clothes", "R", 2, null, "42v2k16t2k28v", "42c2x16e2x4l24c", "42y24n24y", "42y24n24y", 2895.715, true, 2.016],
+  ["final17-c05-own_B", "plain_clothes", "A", 1, null, "42v3k13t3k29v", "41c1l3x13e3x5l8c3l8c2s1c2s", "41y25n8y3n8y2n1y2n", "30y1n10y25n8y4n7y2n1y2n", 2394.483, true, 4.723],
+  ["final17-c05-own_B", "plain_clothes", "D", 1, null, "42v3k13t3k29v", "38c4l3x13e3x29l", "38y52n", "38y52n", 1990.396, false, 4.527],
+  ["final17-c05-own_B", "plain_clothes", "R", 2, null, "42v3k13t3k29v", "38c4l3x13e3x6l23c", "38y29n23y", "38y29n23y", 2780.172, true, 4.593],
+  ["final17-u01-W1", "trunk_only", "A", 1, null, "90v", "2l6o82s", "2n6y82n", "90n", 2666.524, false, null],
+  ["final17-u01-W1", "trunk_only", "D", 1, null, "90v", "90c", "90y", "90y", 3526.137, true, null],
+  ["final17-u01-W1", "trunk_only", "R", 1, null, "90v", "90c", "90y", "90y", 3409.168, true, null],
+  ["final17-u01-W2", "trunk_only", "A", 1, null, "90v", "4o42s14c30s", "4y42n14y30n", "90n", 2932.326, false, null],
+  ["final17-u01-W2", "trunk_only", "D", 1, null, "90v", "44c46l", "44y46n", "44y46n", 2008.348, false, null],
+  ["final17-u01-W2", "trunk_only", "R", 2, null, "90v", "90c", "90y", "90y", 3540.389, true, null],
+  ["final17-u01-W3", "trunk_only", "A", 1, null, "90v", "3u1c4u2c1l1u1l1c1o2u7o3u4c59s", "10y1n1y1n18y59n", "90n", 2662.787, false, null],
+  ["final17-u01-W3", "trunk_only", "D", 1, null, "90v", "35c55l", "35y55n", "35y55n", 1593.185, false, null],
+  ["final17-u01-W3", "trunk_only", "R", 3, null, "90v", "40c1l25c1l15c1l7c", "40y1n25y1n15y1n7y", "40y1n25y1n15y1n7y", 3553.962, true, 15.399],
+  ["final17-u01-W4", "trunk_only", "A", 1, null, "90v", "1l14c75s", "1n14y75n", "90n", 3036.632, false, null],
+  ["final17-u01-W4", "trunk_only", "D", 1, null, "90v", "17c11l54c1l5c2l", "17y11n54y1n5y2n", "17y11n54y1n5y2n", 3756.84, true, 19.64],
+  ["final17-u01-W4", "trunk_only", "R", 2, null, "90v", "17c11l54c1l5c1l1c", "17y11n54y1n5y1n1y", "17y11n54y1n5y1n1y", 3445.756, true, 19.64],
+  ["final17-u02-W1", "trunk_only", "A", 1, null, "90v", "7o1l1o1u1s30o1u1s47o", "7y1n2y1n31y1n47y", "7y1n1y2n30y2n47y", 3142.888, true, null],
+  ["final17-u02-W1", "trunk_only", "D", 1, null, "90v", "75c15l", "75y15n", "75y15n", 3158.901, true, null],
+  ["final17-u02-W1", "trunk_only", "R", 2, null, "90v", "90c", "90y", "90y", 3640.47, true, null],
+  ["final17-u02-W2", "trunk_only", "A", 1, null, "90h", "90a", "90y", "47y3n7y1n32y", 3057.43, true, null],
+  ["final17-u02-W2", "trunk_only", "D", 1, null, "90h", "90e", "90n", "90n", 223.861, false, null],
+  ["final17-u02-W2", "trunk_only", "R", 1, null, "90h", "90e", "90n", "90n", 199.701, false, null],
+  ["final17-u02-W3", "trunk_only", "A", 1, null, "90h", "18a1s61a1s9a", "18y1n61y1n9y", "18y1n61y1n9y", 3416.664, true, null],
+  ["final17-u02-W3", "trunk_only", "D", 1, null, "90h", "90e", "90n", "90n", 271.117, false, null],
+  ["final17-u02-W3", "trunk_only", "R", 1, null, "90h", "90e", "90n", "90n", 246.848, false, null],
+  ["final17-u02-W4", "trunk_only", "A", 1, null, "90v", "16o1s1l47o7s2o1s15o", "16y2n47y7n2y1n15y", "16y2n47y7n2y1n15y", 2856.013, true, null],
+  ["final17-u02-W4", "trunk_only", "D", 1, null, "90v", "90l", "90n", "90n", 263.001, false, null],
+  ["final17-u02-W4", "trunk_only", "R", 3, null, "90v", "90l", "90n", "90n", 439.169, false, null],
+  ["final17-u03-W1", "trunk_only", "A", 1, null, "39v8k6h8k29v", "7l7c23s3o7x1s5a9o22s6c", "7n7y23n3y8n14y22n6y", "90n", 2656.409, false, null],
+  ["final17-u03-W1", "trunk_only", "D", 1, null, "39v8k6h8k29v", "37c2l8x6e8x29l", "37y53n", "37y53n", 2139.046, false, null],
+  ["final17-u03-W1", "trunk_only", "R", 3, null, "39v8k6h8k29v", "37c2l8x6e8x6l23c", "37y30n23y", "37y30n23y", 3016.735, true, null],
+  ["final17-u03-W2", "trunk_only", "A", 1, null, "14v14k44h14k4v", "14c14x6s1a3s1a2s24a1s2a1s3a3o1x5o1x1o3x4c", "14y20n1y3n1y2n24y1n2y1n6y1n5y1n1y3n4y", "90n", 2782.565, false, null],
+  ["final17-u03-W2", "trunk_only", "D", 1, null, "14v14k44h14k4v", "14c14x44e14x4l", "14y76n", "14y76n", 1107.259, false, null],
+  ["final17-u03-W2", "trunk_only", "R", 1, null, "14v14k44h14k4v", "14c14x44e14x4l", "14y76n", "14y76n", 1087.337, false, null],
+  ["final17-u03-W3", "trunk_only", "A", 1, null, "20v21k18h21k10v", "2l1u2o1u1l1c1u1c1u4l18o1x7o16a2s1o2x7o3x1o2x1o4x1l5c3s1c", "2n4y1n4y4n18y1n23y2n1y2n7y3n1y2n1y2n2y1n5y3n1y", "90n", 4399.0, false, null],
+  ["final17-u03-W3", "trunk_only", "D", 1, null, "20v21k18h21k10v", "17c3l21x18e21x10l", "17y73n", "17y73n", 2200.47, false, null],
+  ["final17-u03-W3", "trunk_only", "R", 1, null, "20v21k18h21k10v", "17c3l21x18e21x10l", "17y73n", "17y73n", 1669.567, false, null],
+  ["final17-u03-W4", "trunk_only", "A", 1, null, "41v18k31v", "1l18c22s11x13o1s4o14s6c", "1n18y33n13y1n4y14n6y", "90n", 2713.057, false, null],
+  ["final17-u03-W4", "trunk_only", "D", 1, null, "41v18k31v", "11c1l29c18x31l", "11y1n39y39n", "11y1n39y39n", 2321.497, true, 40.684],
+  ["final17-u03-W4", "trunk_only", "R", 2, null, "41v18k31v", "11c1l29c18x13l13c1l4c", "11y1n39y21n13y1n4y", "11y1n39y21n13y1n4y", 3031.413, true, 18.276],
+  ["final17-u04-W1", "trunk_only", "A", 1, null, "40v5k14h4k27v", "11l32o1x1o14a16o1u3s1o2u8l", "11n65y3n3y8n", "11n32y1n31y15n", 2715.787, true, null],
+  ["final17-u04-W1", "trunk_only", "D", 1, null, "40v5k14h4k27v", "39c1l5x14e4x27l", "39y51n", "39y51n", 2093.576, false, null],
+  ["final17-u04-W1", "trunk_only", "R", 3, null, "40v5k14h4k27v", "39c1l5x14e4x4l23c", "39y28n23y", "39y28n23y", 2791.804, true, null],
+  ["final17-u04-W2", "trunk_only", "A", 1, null, "13v8k62h7k", "13l4x4o62a1o6x", "17n67y1n5y", "18n58y2n6y1n5y", 2838.754, true, null],
+  ["final17-u04-W2", "trunk_only", "D", 1, null, "13v8k62h7k", "13c8x62e7x", "14y76n", "14y76n", 968.182, false, null],
+  ["final17-u04-W2", "trunk_only", "R", 1, null, "13v8k62h7k", "13c8x62e7x", "14y76n", "14y76n", 951.347, false, null],
+  ["final17-u04-W3", "trunk_only", "A", 1, null, "18v13k41h13k5v", "31o11a1s29a4o9x5l", "42y1n33y14n", "42y1n33y14n", 2951.854, true, null],
+  ["final17-u04-W3", "trunk_only", "D", 1, null, "18v13k41h13k5v", "17c1l13x41e13x5l", "17y8n3y62n", "17y8n3y62n", 1750.784, false, null],
+  ["final17-u04-W3", "trunk_only", "R", 1, null, "18v13k41h13k5v", "17c1l13x41e13x5l", "17y8n3y62n", "17y8n3y62n", 1492.669, false, null],
+  ["final17-u04-W4", "trunk_only", "A", 1, null, "41v8k6h7k28v", "11l30o1x7o1a1s4a26o1u8l", "11n30y1n8y1n31y8n", "11n30y1n8y1n30y9n", 3167.956, true, null],
+  ["final17-u04-W4", "trunk_only", "D", 1, null, "41v8k6h7k28v", "41l8x6e7x28l", "90n", "90n", 313.561, false, null],
+  ["final17-u04-W4", "trunk_only", "R", 3, null, "41v8k6h7k28v", "1l28c1l11c8x6e7x28l", "1n28y1n14y46n", "1n28y1n14y46n", 1941.756, false, 35.175]
+ ]
+ }
+}

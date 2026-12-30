@@ -55,6 +55,7 @@ Không có phần trăm tin cậy và không nói "AI nhận ra bạn": ARTY kh�
 - Vùng chạm ít nhất 48 × 48 dp. Người nhỏ trong hình vẫn chọn được: chạm gần thân là đủ, và có danh sách "Người 1, Người 2…" cho trình đọc màn hình.
 - Người được chọn khác người còn lại bằng nét, nhãn và độ tối của nền, không chỉ bằng màu.
 - Hình trong bản xem thử là hình vẽ. Không có video hay ảnh người thật.
+- Khi nối vào app, hướng dẫn quay cần thêm: "Đừng để người mặc giống bạn đứng sát. Dùng video gốc, chưa cắt ghép." Hai trường hợp đó phép theo người [vẫn có thể nhầm](../subject/prompt17-selection.md#6-bản-4-5-và-6-bớt-dừng-thì-lại-nhầm).
 
 ## Chờ Owner
 

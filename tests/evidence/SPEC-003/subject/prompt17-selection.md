@@ -125,7 +125,13 @@ Hàng 10.000 cảnh được thêm sau khi thấy mức kia trượt và ghi ra 
 
 **Bản 3 trên 104 clip vẽ lần thứ ba** (cỡ, nhịp, vị trí và người dùng giả khác; mức như mục 5):
 
-@@V3@@
+| Nhóm | Clip | Sai mà vẫn ra số: A / D / R | Khung đúng người: A / D / R |
+|---|---:|---:|---:|
+| Mặc giống nhau | 48 | 13 / **0** / **0** | 35 % / 74 % / 85 % |
+| Áo trơn trắng, xám, đen | 40 | 0 / 0 / 0 | 92 % / 93 % / 98 % |
+| Chỉ thấy thân trên | 16 | 8 / **0** / **0** | 11 % / 55 % / 79 % |
+
+S1, S2, S3, S4 (12/12), S7 (góc gối 2,6° so với 3,6° của A) và S8 (1,30 lần A) đạt trên bộ này; S5 và S6 cần hai bộ cũ, đã đạt ở mục 5 với đúng mã này. Ở 4 khung của R hai cách chấm không thống nhất; không mức nào đếm chúng. Số từng clip: [`prompt17-select-v3-again.json`](prompt17-select-v3-again.json).
 
 **Muốn bớt dừng** thì cần đo khuôn mặt bằng nhiều điểm thay vì một điểm mũi, tức là đo tốt hơn chứ không phải bỏ qua. Việc đó cần video người thật được phép dùng để kiểm (câu hỏi đang chờ Owner), nên chưa làm.
 
