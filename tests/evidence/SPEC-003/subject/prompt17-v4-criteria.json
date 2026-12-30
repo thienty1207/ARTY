@@ -1,0 +1,27 @@
+{
+ "schema": "arty.subject_selection_criteria/3",
+ "written_before_results": true,
+ "written": "30/12/2026, after version 4 was written and before it had run on any clip or video.",
+ "status": "EXPERIMENTAL / NOT APPROVED FOR PRODUCTION",
+ "why": "Version 3 held S1 to S8 on composed clips. On COMFI, 17 real people and one tap each (accuracy/prompt17-follow-criteria.json), it never followed anybody else, but it was right on only 0.6345 of the judged pictures: F2 asks for 0.8. In 49 of 136 videos it stopped with met_somebody_alike.",
+ "cause": "Looked for on 9 of the 17 people only. In 24 of their 27 such stops the 'somebody alike' was the chosen person himself: the same place within 0.03 body lengths, one or two sightings, never elsewhere. One picture was refused because the nose had moved by 0.023 to 0.040 body lengths against the ears, where 25 ms allow 0.0225; that body was then remembered as another person who looks like him, and the next picture ended the following. In most cases a second, closer look at the same body was inside the limit, but it had been thrown away as a double before it was compared.",
+ "version_4": [
+  "Of two looks at one body the one stays that goes on from his last confirmed look.",
+  "A body in his place, in his posture and his shirt, whose face alone changed too fast, is not measured and not remembered as somebody else. The next pictures are compared with the same limit as that one: the face gets no more time, so nobody passes by waiting.",
+  "No limit of version 3 changes."
+ ],
+ "decides": {
+  "second_drawing": {
+   "what": "All 104 clips of final17 of prompt17-criteria.json, drawn anew with other sizes, another pace, another place and another simulated user. In the tools the set keeps the name final17: only sets.final17.changes of a copy of that file is replaced.",
+   "changes": {"near": {"real_single_kick": 0.275, "real_punt": 0.205}, "far": {"real_single_kick": 0.163, "real_punt": 0.138}, "time_stretch": 0.92, "x_shift": 0.03, "seed": 43},
+   "levels": "S1 to S7 of prompt17-criteria.json, as they are there. S5 and S6 on p15 and confirm, which version 3 has seen: they can show a loss, not a success."
+  },
+  "people_kept_back": {
+   "what": "COMFI 1118, 1602, 2112, 2307, 4216, 4509, 4665, 4801: every second one of the 17 in the order of their numbers. Nothing of them was looked at while the cause was searched, but they are part of the totals of version 3 above.",
+   "levels": "F1, F2 and F3 of accuracy/prompt17-follow-criteria.json, with the same taps."
+  },
+  "seen_before": "development17, the first drawing of final17, and the other 9 people: reported beside, with S1 and F1 as a condition."
+ },
+ "decision": "Version 4 replaces version 3 only if S1 holds everywhere and S2 to S7 on the second drawing, and F1 and F3 on the people kept back. F2 is reported as it comes out, on them and on all 17. Otherwise version 3 stays and the reason is written down.",
+ "limits": "Clips are composed of two licensed shots; COMFI shows one performer at a time in a laboratory. There is no real recording with somebody in the same clothes beside the chosen person."
+}
