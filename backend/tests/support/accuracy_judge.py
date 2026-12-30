@@ -55,9 +55,10 @@ from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
 from app.tools.private_data import refuse_agent
 
 from tests.support.accuracy_run import KINDS, MOVEMENTS
+from tests.support.subject_clips import EVIDENCE
 
 SCHEMA = "arty.accuracy/1"
-CRITERIA = "tests/evidence/SPEC-003/accuracy/prompt17-accuracy-criteria.json"
+CRITERIA = "accuracy/prompt17-accuracy-criteria.json"
 CAMERAS = (0, 2, 4, 6)
 WIDTH, HEIGHT = 1280, 720
 STEP_MS = 25
@@ -1098,12 +1099,11 @@ def judge(data: Path, work: Path, *, partial: bool = False, workers: int | None 
     cells = [cell for part in parts for cell in part.cells]
     points = [row for part in parts for row in part.points]
     clips = [row for part in parts for row in part.clips]
-    criteria = Path(__file__).resolve().parents[3] / CRITERIA
     report: Table = {
         "schema": SCHEMA,
         "source": "https://zenodo.org/records/18163808 (CC BY 4.0)",
-        "criteria": CRITERIA,
-        "criteria_sha256": _sha256(criteria),
+        "criteria": f"tests/evidence/SPEC-003/{CRITERIA}",
+        "criteria_sha256": _sha256(EVIDENCE / CRITERIA),
         "unit": "deg unless a name says ms, share or torso lengths",
         "partial": partial,
         "methods": {
