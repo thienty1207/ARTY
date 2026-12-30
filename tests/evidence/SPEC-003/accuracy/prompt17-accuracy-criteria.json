@@ -1,0 +1,38 @@
+{
+ "schema": "arty.accuracy_criteria/1",
+ "written_before_results": true,
+ "written": "30/12/2026, before any video of the dataset had been run through a model or compared with its markers. Seen: file names and sizes, one calibration file.",
+ "question": "How far are ARTY's knee, hip and trunk angles from angles measured with markers, on videos of real people, and does ARTY know when its value is off?",
+ "data": {
+  "name": "COMFI", "record": "https://zenodo.org/records/18163808", "licence": "CC BY 4.0", "authors": "Chalabi et al., LAAS-CNRS",
+  "used": "Movements StraightWalking, Jumping and Squatting; all 18 people; all 4 cameras (webcams, 40 pictures a second); joint centres from the optical system, aligned with the pictures by the authors.",
+  "handling": "Published for reuse and anonymised by its authors. The videos stay on the machine that measures and are never in Git, CI or a report; no frame is shown. Only the numbers below are kept, by participant number of the dataset. Personal details in its metadata are not opened.",
+  "left_out": "Only what cannot be read or has no truth, listed with the reason. Nothing is left out because of its result."
+ },
+ "truth": {
+  "picture_angle": "The joint centres are put into the raw picture with the calibration of the dataset (extrinsics, intrinsics, lens distortion). On those points ARTY's own definition of each angle is computed. This is what ARTY tries to measure.",
+  "body_angle": "The same three centres in space. Not what a single camera can measure; the difference says what a picture angle means for the body.",
+  "limits": "A joint centre computed from markers is itself some millimetres to a few centimetres off, and is not the same point that MediaPipe was trained to mark. That difference counts as ARTY's error here."
+ },
+ "engine": "extract_pose and the motion engine as they are, Lite and Full, video mode, no network. No value is corrected with the truth.",
+ "time": "Pictures and truth are matched by the time stamps of the dataset. The shift that would fit best is estimated for each clip and reported; the main numbers use none.",
+ "frames": "Every picture on which the truth has the joints of an angle inside the picture. A picture without a value from ARTY counts as missing, not as an error, and coverage is reported beside every error.",
+ "counting": "The error of a participant is the mean over his pictures in one movement, all cameras together. Results are the mean of the 18 participants, with a 95 % interval from drawing participants anew (10,000 times, fixed seed). Median, 95th percentile and the signed mean are reported beside it, and every number once more for each camera.",
+ "levels": {
+  "A1_knee_and_hip": "Mean absolute error of the picture angle, upper end of the interval at most 10 degrees, for knee and for hip, in each of the three movements.",
+  "A2_trunk": "The same for the lean of the trunk.",
+  "A3_coverage": "ARTY gives a value on at least 0.8 of the pictures, for each angle and movement.",
+  "A4_time": "The moment of the deepest knee bend in each squat and before each jump: at most 100 ms from the truth in at least 0.9 of them. This is the nearest thing to a phase mark in this data; phases of a kick are NOT EVALUATED.",
+  "A5_walking": "The speed of the ankle against the hip, as phases.py measures it, on the true points in the picture while walking: its largest value in each clip is below 6 torso lengths a second in at least 0.95 of the clips. If not, the value in PhaseConfig is wrong and has to change.",
+  "A6_knows": "Each clip is cut into windows of 1.5 s and arty.reliability judges the median angle of each window. Of the values it keeps at most 0.05 are more than 10 degrees off. Reported beside it: the share it withholds, and how many of those were within 10 degrees."
+ },
+ "also_reported": [
+  "Pictures on which left and right are exchanged: the angle of the other leg fits better by more than 10 degrees, and the points lie nearer to the other leg.",
+  "Error against the size of the person in the picture and against the tilt of the leg out of the picture plane.",
+  "Lite against Full on the same pictures.",
+  "The difference between picture angle and body angle, for each camera."
+ ],
+ "decision": "Each level is said to hold or not, for Lite and for Full. A level that does not hold is not moved: the conditions under which it holds are looked for and named as found afterwards.",
+ "what_this_is_not": "Not a kick, not a football pitch, no ball, adults in a laboratory, webcams instead of phones. It says how good the angles are, not how good ARTY is at football.",
+ "changes": []
+}
