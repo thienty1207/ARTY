@@ -4,7 +4,10 @@
  "written": "30/12/2026, before any video of the dataset had been run through a model or compared with its markers. Seen: file names and sizes, one calibration file.",
  "question": "How far are ARTY's knee, hip and trunk angles from angles measured with markers, on videos of real people, and does ARTY know when its value is off?",
  "data": {
-  "name": "COMFI", "record": "https://zenodo.org/records/18163808", "licence": "CC BY 4.0", "authors": "Chalabi et al., LAAS-CNRS",
+  "name": "COMFI",
+  "record": "https://zenodo.org/records/18163808",
+  "licence": "CC BY 4.0",
+  "authors": "Chalabi et al., LAAS-CNRS",
   "used": "Movements StraightWalking, Jumping and Squatting; all 18 people; all 4 cameras (webcams, 40 pictures a second); joint centres from the optical system, aligned with the pictures by the authors.",
   "handling": "Published for reuse and anonymised by its authors. The videos stay on the machine that measures and are never in Git, CI or a report; no frame is shown. Only the numbers below are kept, by participant number of the dataset. Personal details in its metadata are not opened.",
   "left_out": "Only what cannot be read or has no truth, listed with the reason. Nothing is left out because of its result."
@@ -34,5 +37,10 @@
  ],
  "decision": "Each level is said to hold or not, for Lite and for Full. A level that does not hold is not moved: the conditions under which it holds are looked for and named as found afterwards.",
  "what_this_is_not": "Not a kick, not a football pitch, no ball, adults in a laboratory, webcams instead of phones. It says how good the angles are, not how good ARTY is at football.",
- "changes": []
+ "changes": [
+  "30/12/2026, before any pose was compared: the dataset holds one row of joint centres for each picture (equal numbers in the clips looked at), so pictures and truth are paired by their index and a clip with unequal numbers is left out and named. Times are those of the video file (40 a second); the time stamps of the dataset show steps of 24.4 ms and at most about 60 ms.",
+  "30/12/2026, before any pose was compared: A4 takes the moment from the angle of the body (three centres in space), of the knee that bends more. A bend counts when that angle goes at least 40 degrees below the median of the clip's straightest tenth and comes back by at least 20; ARTY's moment is the smallest value of its own picture angle of the same knee within 500 ms. Against the smallest true picture angle it is reported beside it.",
+  "30/12/2026, before any pose was compared: A5 was measured first, because it needs markers only. COMFI holds slow walking (0.23 m/s at the median), which proves little; a second dataset with walking at 2, 5 and 8 km/h was added for it (Zenodo 19720803, prompt17-walking-speed.json).",
+  "30/12/2026: the engine refuses a video of more than 60 s. The few that are longer are measured whole, because the limit says nothing about angles; the result file says which."
+ ]
 }

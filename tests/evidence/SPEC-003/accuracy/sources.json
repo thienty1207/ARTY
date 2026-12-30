@@ -1,0 +1,29 @@
+{
+ "schema": "arty.accuracy_sources/1",
+ "note": "Openly licensed research recordings with measured movement. Nothing of them is in Git, CI or a report except aggregate numbers. No picture was looked at. Personal details in their metadata were not opened.",
+ "sources": [
+  {
+   "id": "comfi",
+   "title": "COMFI: A Multimodal Industrial Human Motion Dataset for Markerless Motion Capture and Collaborative Robotics",
+   "page": "https://zenodo.org/records/18163808",
+   "author": "Chalabi et al., LAAS-CNRS",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "used": "StraightWalking, Jumping and Squatting of 18 adults, cameras 0, 2, 4 and 6, joint_center_positions.csv, camera calibration",
+   "people": "Adult volunteers in a laboratory. The site says that the videos are anonymised while preserving facial cues. A statement on consent or ethics approval was not found on the record or the site.",
+   "committed_derivatives": "Aggregate numbers by movement and camera, and by participant number."
+  },
+  {
+   "id": "treadmill",
+   "title": "Zenodo record 19720803",
+   "page": "https://zenodo.org/records/19720803",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "used": "02_markerbased_data.zip (marker positions, no video)",
+   "size_bytes": 654187990,
+   "md5": "6438a2afd60c71f6ec6b07fd0a0f60e2",
+   "people": "Adults on a treadmill and in four exercises, by number. The participants' list was not opened.",
+   "committed_derivatives": "Aggregate speeds."
+  }
+ ]
+}
