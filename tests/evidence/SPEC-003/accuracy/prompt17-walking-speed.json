@@ -1,0 +1,106 @@
+{
+ "schema": "arty.walking_speed/1",
+ "source": "https://zenodo.org/records/19720803 (CC BY 4.0)",
+ "file": "02_markerbased_data.zip, MD5 6438a2afd60c71f6ec6b07fd0a0f60e2 as published by Zenodo",
+ "unit": "torso lengths a second, ankle against hip of the same leg, side view",
+ "movements": {
+  "HighKnees": {
+   "30_fps": {
+    "people": 15,
+    "median_person": 5.89,
+    "people_above_6": 6,
+    "people_above_10": 0
+   },
+   "60_fps": {
+    "people": 15,
+    "median_person": 6.14,
+    "people_above_6": 9,
+    "people_above_10": 0
+   }
+  },
+  "JumpingJacks": {
+   "30_fps": {
+    "people": 19,
+    "median_person": 1.98,
+    "people_above_6": 0,
+    "people_above_10": 0
+   },
+   "60_fps": {
+    "people": 19,
+    "median_person": 2.25,
+    "people_above_6": 0,
+    "people_above_10": 0
+   }
+  },
+  "Lunges": {
+   "30_fps": {
+    "people": 15,
+    "median_person": 4.01,
+    "people_above_6": 0,
+    "people_above_10": 0
+   },
+   "60_fps": {
+    "people": 15,
+    "median_person": 4.1,
+    "people_above_6": 0,
+    "people_above_10": 0
+   }
+  },
+  "Squat": {
+   "30_fps": {
+    "people": 19,
+    "median_person": 1.9,
+    "people_above_6": 0,
+    "people_above_10": 0
+   },
+   "60_fps": {
+    "people": 19,
+    "median_person": 1.92,
+    "people_above_6": 0,
+    "people_above_10": 0
+   }
+  },
+  "Walk_2km": {
+   "30_fps": {
+    "people": 12,
+    "median_person": 3.1,
+    "people_above_6": 0,
+    "people_above_10": 0
+   },
+   "60_fps": {
+    "people": 12,
+    "median_person": 3.16,
+    "people_above_6": 0,
+    "people_above_10": 0
+   }
+  },
+  "Walk_5km": {
+   "30_fps": {
+    "people": 6,
+    "median_person": 4.78,
+    "people_above_6": 0,
+    "people_above_10": 0
+   },
+   "60_fps": {
+    "people": 6,
+    "median_person": 4.89,
+    "people_above_6": 0,
+    "people_above_10": 0
+   }
+  },
+  "Walk_8km": {
+   "30_fps": {
+    "people": 13,
+    "median_person": 5.47,
+    "people_above_6": 2,
+    "people_above_10": 0
+   },
+   "60_fps": {
+    "people": 13,
+    "median_person": 5.71,
+    "people_above_6": 4,
+    "people_above_10": 0
+   }
+  }
+ }
+}
