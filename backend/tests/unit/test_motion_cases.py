@@ -138,6 +138,7 @@ NOW_UNKNOWN = {
     "exactly_6_with_a_mark": TOP_UNKNOWN,
     "exactly_10_with_a_mark": TOP_UNKNOWN,
     "exactly_a_quarter_while_bent": TOP_UNKNOWN,
+    "strike_then_deeper_bend": {"follow_through": "unclear_kick_motion"},  # P17-QA-6
 }
 
 

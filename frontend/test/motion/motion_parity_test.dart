@@ -67,6 +67,9 @@ const _nowUnknown = {
   'exactly_6_with_a_mark': _topUnknown,
   'exactly_10_with_a_mark': _topUnknown,
   'exactly_a_quarter_while_bent': _topUnknown,
+  'strike_then_deeper_bend': {
+    'follow_through': 'unclear_kick_motion',
+  }, // P17-QA-6
 };
 
 // Without a mark the engine gives no phases. The cases run with the guess, so that the rules behind

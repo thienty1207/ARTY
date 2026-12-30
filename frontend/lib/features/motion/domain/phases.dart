@@ -25,7 +25,10 @@
 /// strike in which the other foot goes along is unclear.
 ///
 /// The top of the backswing is unknown when the knee angle is not known shortly before it and after
-/// it: the leg may have gone further back out of sight.
+/// it: the leg may have gone further back out of sight. The same holds for the start of the bend.
+///
+/// A follow-through in which the knee bends as in a backswing and the foot is as fast again runs into
+/// another movement and is unclear: a run-up step marked by mistake is followed by the kick.
 library;
 
 import 'dart:math' as math;
@@ -716,16 +719,17 @@ bool _goesBack(
   return (peak, top);
 }
 
-/// Whether a later burst could be the strike as well: after [peak] the knee bends as deep as in a
-/// backswing and then the foot is fast again. A run-up step and the kick after it look like this,
+/// Whether a later burst could be the strike as well: after [peak] (and before [until]) the knee
+/// bends as deep as in a backswing and then the foot is fast again. A run-up step and the kick after it look like this,
 /// and so do a kick and a fast step after it.
 bool _strikesAgain(
   List<int?> times,
   Float64List speed,
   Float64List knee,
   int peak,
-  PhaseConfig config,
-) {
+  PhaseConfig config, {
+  int? until,
+}) {
   final limit = config.strongRatio * peakOf(speed);
   for (final burst in _bursts(times, speed, limit, config.burstGapMs)) {
     if (burst.first <= peak) continue;
@@ -742,6 +746,7 @@ bool _strikesAgain(
     if (bend != null &&
         peak < bend &&
         bend < burst.first &&
+        (until == null || bend < until) &&
         knee[bend] <= config.maxBackswingKneeDeg) {
       return true;
     }
@@ -939,7 +944,8 @@ List<PhaseInterval> segment(
     );
     if (onset != null &&
         (kneeAngles[onset] - kneeAngles[top] < config.minFlexionChangeDeg ||
-            times[onset] == topMs)) {
+            times[onset] == topMs ||
+            !_seenToTurn(times, kneeAngles, onset, config))) {
       onset = null;
     }
   }
@@ -990,6 +996,14 @@ List<PhaseInterval> segment(
   ];
   final topMs = at(top);
   final settleMs = at(settle);
+  final runsOn = _strikesAgain(
+    times,
+    speed,
+    kneeAngles,
+    peak,
+    config,
+    until: settle,
+  );
   // A ball cannot be struck while the leg still swings back, long after that, nor after the foot
   // has slowed.
   final markConflicts =
@@ -1017,6 +1031,10 @@ List<PhaseInterval> segment(
     }
     if (start == null || end == null || start >= end) {
       result.add(_unknownPhase(clip, phase, missing));
+      continue;
+    }
+    if (phase == PhaseId.followThrough && runsOn) {
+      result.add(_unknownPhase(clip, phase, 'unclear_kick_motion'));
       continue;
     }
     final inside = _window(times, start, end);

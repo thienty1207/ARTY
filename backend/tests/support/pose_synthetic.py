@@ -388,3 +388,26 @@ def noisy(pose: PoseSequence, seed: int, pixels: float = 1.0) -> PoseSequence:
             row[0] += random.gauss(0, pixels) / document["display_width"]
             row[1] += random.gauss(0, pixels) / document["display_height"]
     return PoseSequence.model_validate(document)
+
+
+QUICK_STEPS = (  # start_s, period, leg, thigh back, thigh forward, knee
+    (0.3, 0.346, "left", 23.2, 26.9, 90),
+    (0.646, 0.346, "right", 22.9, 31.4, 75),
+)
+
+
+def quick_step_then_kick(t: float) -> Body:
+    """A left step, a right step (0.646 to 0.992 s), then the right-footed kick from 0.992 s,
+    furthest back at 1.202 s, with the ball met at about 1.352 s."""
+    legs: dict[str, list[float]] = {"right": [0.0, 175.0], "left": [0.0, 175.0]}
+    for s, p, leg, back, fwd, knee in QUICK_STEPS:
+        u = (t - s) / p
+        if 0 <= u <= 1:
+            legs[leg][0] += -back * smooth(u, 0, 0.25) + (back + fwd) * smooth(u, 0.25, 0.7)
+            legs[leg][0] -= fwd * smooth(u, 0.7, 1.0)
+            legs[leg][1] -= (175 - knee) * (smooth(u, 0.0, 0.35) - smooth(u, 0.35, 0.75))
+    legs["right"][0] += -54.5 * smooth(t, 0.992, 1.202) + 154.3 * smooth(t, 1.202, 1.477)
+    legs["right"][0] -= 59.9 * smooth(t, 1.577, 2.077)
+    legs["right"][1] += -110 * smooth(t, 0.992, 1.202) + 105 * smooth(t, 1.202, 1.395)
+    x = 220 + 233 * min(t, 0.992) + 80 * smooth(t, 0.992, 1.302)
+    return side_view(x, (legs["right"][0], legs["right"][1]), (legs["left"][0], legs["left"][1]))

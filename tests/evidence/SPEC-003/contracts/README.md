@@ -18,9 +18,10 @@ Lý do của một giai đoạn `unknown` khi clip được đo và đã biết 
 |---|---|---|
 | `landmarks_unusable`, `insufficient_coverage` | không đủ điểm khớp để đo; `insufficient_coverage` cũng dùng cho riêng một giai đoạn thiếu khung | cả bốn, hoặc một |
 | `no_kick_motion`, `unclear_kick_motion`, `multiple_actions` | không thấy cú đá, không rõ có phải cú đá không, hoặc có nhiều động tác | cả bốn |
+| `unclear_kick_motion` | sau mốc, trước khi chân dừng, gối lại gập sâu và bàn chân lại nhanh như lúc đá: phần kết thúc sẽ kéo vào một động tác khác (P17-QA-6) | chỉ kết thúc |
 | `contact_not_marked` | người dùng chưa đánh dấu chạm bóng và không có lý do nào ở trên | cả bốn |
 | `contact_mark_conflicts_with_motion` | mốc không gần động tác đá nào (cả bốn); hoặc mốc không khớp thứ tự với các biên tìm được (chỉ vung chân và kết thúc) | cả bốn, hoặc hai |
-| `no_approach_motion_observed`, `no_knee_flexion_observed`, `no_backswing_observed`, `no_motion_after_peak` | thiếu một biên của giai đoạn đó. Điểm gập gối sâu nhất cũng là thiếu khi khung thấy được góc gối gần nhất ở một trong hai phía cách nó quá 100 ms | giai đoạn đó |
+| `no_approach_motion_observed`, `no_knee_flexion_observed`, `no_backswing_observed`, `no_motion_after_peak` | thiếu một biên của giai đoạn đó. Điểm gập gối sâu nhất và điểm bắt đầu gập cũng là thiếu khi khung thấy được góc gối gần nhất ở một trong hai phía cách điểm đó quá 100 ms | giai đoạn đó |
 
 Android spike xuất đúng `PoseSequence` v1. Python đọc bằng `PoseSequence.model_validate_json` rồi chạy cùng engine tính góc và giai đoạn (`app.tools.pose_parity`). `VideoManifest` v1 của S002 không đổi: engine chỉ đọc manifest, đường dẫn file là tham số lúc chạy và không được ghi vào kết quả.
 

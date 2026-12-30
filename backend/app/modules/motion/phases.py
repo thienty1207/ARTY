@@ -44,7 +44,11 @@ both heels up) is ``unclear_kick_motion``.
 
 The top of the backswing must have been seen to be the top: when the knee angle is not known within
 ``max_top_gap_ms`` before it and after it, the leg may have gone further back out of sight, and the
-top is unknown.
+top is unknown. The same holds for the start of the knee bend.
+
+A follow-through in which the knee bends as in a backswing and the foot is as fast again runs into
+another movement: it is ``unclear_kick_motion``. Whoever marks a run-up step by mistake would
+otherwise get a follow-through that holds the kick.
 
 Speeds are of the ankle relative to the hip of the same leg, in torso lengths per second from
 real timestamps, so frame rate (also variable) does not change the meaning of the thresholds. A
@@ -553,11 +557,16 @@ def _marked_strike(
 
 
 def _strikes_again(
-    times: list[int | None], speed: Any, knee_angles: Any, peak: int, config: PhaseConfig
+    times: list[int | None],
+    speed: Any,
+    knee_angles: Any,
+    peak: int,
+    config: PhaseConfig,
+    until: int | None = None,
 ) -> bool:
-    """Whether a later burst could be the strike as well: after ``peak`` the knee bends as deep as
-    in a backswing and then the foot is fast again. A run-up step and the kick after it look like
-    this, and so do a kick and a fast step after it."""
+    """Whether a later burst could be the strike as well: after ``peak`` (and before ``until``) the
+    knee bends as deep as in a backswing and then the foot is fast again. A run-up step and the kick
+    after it look like this, and so do a kick and a fast step after it."""
     for burst in _bursts(times, speed, config.strong_ratio * _peak(speed), config.burst_gap_ms):
         if burst[0] <= peak:
             continue
@@ -566,7 +575,7 @@ def _strikes_again(
         bend = _last_turn(times, knee_angles, fastest_ms, config, highest=False)
         if (
             bend is not None
-            and peak < bend < burst[0]
+            and peak < bend < (burst[0] if until is None else min(burst[0], until))
             and knee_angles[bend] <= config.max_backswing_knee_deg
         ):
             return True
@@ -701,6 +710,7 @@ def segment(
         if onset is not None and (
             knee_angles[onset] - knee_angles[top] < config.min_flexion_change_deg
             or times[onset] == top_ms
+            or not _seen_to_turn(times, knee_angles, onset, config)
         ):
             onset = None
     settle, settle_event = _settle(times, speed, peak, config)
@@ -751,6 +761,7 @@ def segment(
     ]
     top_ms = at(top)
     settle_ms = at(settle)
+    runs_on = _strikes_again(times, speed, knee_angles, peak, config, until=settle)
     # A ball cannot be struck while the leg still swings back, long after that, nor after the foot
     # has slowed.
     mark_conflicts = contact_pts_ms is not None and (
@@ -771,6 +782,9 @@ def segment(
             continue
         if start is None or end is None or start >= end:
             result.append(_unknown(clip, phase, missing))
+            continue
+        if phase == "follow_through" and runs_on:
+            result.append(_unknown(clip, phase, "unclear_kick_motion"))
             continue
         inside = _window(times, start, end)
         usable = sum(bool(leg[i]) for i in inside)

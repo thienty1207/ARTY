@@ -53,6 +53,7 @@ from tests.support.pose_synthetic import (
     leaning,
     mirrored,
     noisy,
+    quick_step_then_kick,
     sequence,
     side_view,
     slow_kick_after_a_step,
@@ -386,6 +387,8 @@ def _as_in_the_app_specs() -> list[dict[str, Any]]:
     shot, gap = _pose(kick, _times(30)), run_pose(HIDDEN_TOP, hidden_ms=(-250, 0))
     run, early = run_pose(USELESS_MARK), HIDDEN_TOP.contact_ms - 80
     step = _pose(kick_after_a_step(70, 45), _times(30))
+    quick = _pose(quick_step_then_kick, _times(60, 2.1))
+    late = _pose(kick, _times(30), hidden=dict.fromkeys(range(29, 34), ("right_knee",)))
     specs: list[tuple[str, PoseSequence, Side | None, int | None, bool, bool]] = [
         ("app_kick_without_a_mark", shot, "right", None, True, False),
         ("app_kick_without_a_mark_or_a_foot", shot, None, None, False, False),
@@ -401,6 +404,10 @@ def _as_in_the_app_specs() -> list[dict[str, Any]]:
         ("hidden_top_without_a_mark", gap, "right", None, False, True),
         # The knee is bent most on frame 6. "exactly_600_ms_after_the_top" has 100 ms a frame.
         ("top_101_ms_from_the_next_frame", forward_and_back(1, 101), "right", 1200, False, False),
+        # P17-QA-6: the follow-through of a step would run on into the kick.
+        ("mark_on_a_run_up_step", quick, "right", 846, False, False),
+        ("mark_on_the_kick_after_it", quick, "right", 1352, False, False),
+        ("bend_starts_out_of_sight", late, "right", 1600, False, False),
     ]  # fmt: skip
     return [
         {"name": name, "pose": pose, "foot": foot, "contact": mark, "reliability": judged,
