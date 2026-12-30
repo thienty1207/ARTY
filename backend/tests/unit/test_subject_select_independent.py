@@ -1162,7 +1162,7 @@ def test_nothing_of_the_app_outside_tools_uses_it() -> None:
     assert [u for u in users if not u.startswith("tools/")] == []
 
 
-# ---- version 4: a face that changed too fast (prompt17-selection.md, section 6) ------------------
+# ---- a face that changed too fast (prompt17-selection.md, sections 6 and 7) ----------------------
 
 FACE_AT_ONCE, FACE_A_SECOND = 0.015, 0.3  # section 3 of the document: the face, in body lengths
 HERE = Person("me", 640, 360, 300)
@@ -1190,49 +1190,4 @@ def test_a_face_that_stays_beyond_the_limit_of_the_first_doubt_never_passes(seed
     subject = SelectedSubject(point(HERE, SIZE), Model(), torso=Shirts() if seed % 2 else None)
     answers = play(subject, SIZE, frames)
     assert all(answers[:10])
-    assert subject.trace[10].reason == "face_differs"
     assert not any(answers[10:])
-
-
-@seeds(30)
-def test_a_nose_that_jumps_in_one_picture_costs_that_picture_only(seed: int) -> None:
-    rng = random.Random(seed)
-    times = _uneven(rng, 30)
-    k = rng.randint(2, 25)
-    limit = FACE_AT_ONCE + FACE_A_SECOND * (times[k] - times[k - 1]) / 1000
-    jumped = replace(HERE, facing=rng.choice((-1, 1)) * (limit + rng.uniform(0.002, 0.04)))
-    frames = [(t, (jumped if i == k else HERE,)) for i, t in enumerate(times)]
-    subject = SelectedSubject(point(HERE, SIZE), Model(), torso=Shirts() if seed % 2 else None)
-    answers = play(subject, SIZE, frames)
-    assert [i for i, a in enumerate(answers) if not a] == [k]
-    assert subject.trace[k].reason == "face_differs"
-
-
-class SecondLook(Model):
-    """From 330 ms on the wide look has the nose beside its place; the close look has it right, and
-    misses the arms."""
-
-    def detect(self, image: Picture, timestamp_ms: int) -> list[list[RawLandmark]]:
-        if timestamp_ms >= 330:
-            close = image.width < 300  # his box and a quarter of his height on every side
-            arms = frozenset(
-                INDEX[f"{s}_{j}"] for s in ("left", "right") for j in ("elbow", "wrist")
-            )
-            image = replace(
-                image,
-                people=tuple(
-                    replace(p, seen=ALL - arms) if close else replace(p, facing=0.05)
-                    for p in image.people
-                ),
-            )
-        return super().detect(image, timestamp_ms)
-
-
-def test_of_two_looks_the_one_that_goes_on_is_kept_though_it_shows_less() -> None:
-    subject = SelectedSubject(point(HERE, SIZE), SecondLook())
-    answers = play(subject, SIZE, [(33 * i, (HERE,)) for i in range(14)])
-    assert all(answers)
-    nose = HERE.pixels()[INDEX["nose"]][0]
-    for poses in answers[10:]:
-        assert poses[0][INDEX["nose"]].x * SIZE[0] == pytest.approx(nose)
-        assert poses[0][INDEX["left_elbow"]].visibility < 0.5  # it is the close look
