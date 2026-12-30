@@ -4,6 +4,7 @@ is given, as MediaPipe does. Nothing here says how well a real model sees anybod
 
 import gc
 import math
+import random
 import weakref
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
@@ -32,6 +33,10 @@ class Person:
     y: float
     height: float
     shirt: str = "red"
+    facing: float = 0.0
+    """How far the nose is in front of the ears, in body lengths; to the left when negative."""
+    held: int = -1
+    """-1: the left shank is held, to the left. 1: the right one, to the right."""
 
     def points(self) -> dict[int, tuple[float, float]]:
         h, near = self.height, 0.05 * self.height
@@ -43,7 +48,9 @@ class Person:
             found[INDEX[f"{side}_hip"]] = (x, hip)
             found[INDEX[f"{side}_knee"]] = (x, knee)
             found[INDEX[f"{side}_ankle"]] = (x, ankle)
-        found[INDEX["left_ankle"]] = (self.x - near - 0.246 * h, knee)
+        held = "left_ankle" if self.held < 0 else "right_ankle"
+        found[INDEX[held]] = (self.x + self.held * (near + 0.246 * h), knee)
+        found[INDEX["nose"]] = (self.x + self.facing * h, self.y - 0.3 * h)
         return found
 
 
@@ -96,6 +103,26 @@ class Model:
         self.closed += 1
 
 
+class OneOfTwo(Model):
+    """Reports only the one in front, named last, when two are in a wide region. In a region that is
+    hardly larger than one body it finds that body."""
+
+    def detect(self, image: Picture, timestamp_ms: int) -> list[list[RawLandmark]]:
+        poses = super().detect(image, timestamp_ms)
+        return poses[-1:] if image.region[2] > 1.2 * 300 else poses
+
+
+class NearestToTheMiddle(Model):
+    """Reports two people in a picture that shows their surroundings; of a narrower region only the
+    one who fills the middle of it."""
+
+    def detect(self, image: Picture, timestamp_ms: int) -> list[list[RawLandmark]]:
+        poses = super().detect(image, timestamp_ms)
+        if image.region[2] >= 2 * 300:
+            return poses
+        return sorted(poses, key=lambda pose: abs(pose[INDEX["nose"]].x - 0.5))[:1]
+
+
 class Film(FakeFrameSource):
     def __init__(
         self, frames: Sequence[Sequence[Person]], size: tuple[int, int], pts: Sequence[int]
@@ -133,15 +160,16 @@ def touch(person: Person, size: tuple[int, int] = PORTRAIT, time_ms: int = 0) ->
 
 def follow(
     frames: Sequence[Sequence[Person]],
-    selection: Selection,
+    selection: Selection | Sequence[Selection],
     *,
     size: tuple[int, int] = PORTRAIT,
     step_ms: int = 33,
     pts: Sequence[int] | None = None,
     fixed: bool = False,
     torso: Shirts | None = None,
+    model: type[Model] = Model,
 ) -> tuple[PoseSequence, SelectedSubject]:
-    subject = SelectedSubject(selection, Model(), fixed=Model() if fixed else None, torso=torso)
+    subject = SelectedSubject(selection, model(), fixed=Model() if fixed else None, torso=torso)
     times = pts if pts is not None else [i * step_ms for i in range(len(frames))]
     pose, _ = extract_pose(
         clip_id="single",
@@ -316,6 +344,222 @@ def test_a_time_without_a_frame_starts_nothing() -> None:
     assert reasons(subject)[2:] == ["no_frame_at_that_time"] * 2
 
 
+# ---- somebody else in the same clothes -----------------------------------------------------------
+
+MET = subject_select.MET
+
+
+def apart_until(frames: Sequence[Sequence[Person]], distance: float) -> list[list[Person]]:
+    """What a model reports of two people: both while they are apart, the one in front (named last)
+    when their middles are nearer than ``distance`` body lengths."""
+    return [
+        [*people] if math.dist((a.x, a.y), (b.x, b.y)) >= distance * a.height else [b]
+        for people in frames
+        for a, b in [(people[0], people[-1])]
+    ]
+
+
+@pytest.mark.parametrize("speed", [0.8, 1.5, 2.2])
+def test_a_double_who_passes_in_front_is_never_followed(speed: float) -> None:
+    """Same clothes, size and posture; only he is reported while the two overlap."""
+    walk = [replace(ME, x=ME.x - 1.2 * 300 + speed * 300 * i * 0.033) for i in range(90)]
+    frames = apart_until([[ME, double] for double in walk], 0.3)
+    pose, subject = follow(frames, touch(ME), torso=Shirts())
+    first_alone = next(i for i, people in enumerate(frames) if len(people) == 1)
+    shown = [i for i, frame in enumerate(pose.frames) if frame.status == "pose"]
+    assert shown == list(range(first_alone))  # all of it while both are seen apart
+    for i in shown:
+        assert pixels(pose, i, "left_hip")[0] == pytest.approx(ME.x - 15, abs=0.1)
+    assert (subject.trace[-1].state, subject.trace[-1].reason) == ("lost", MET)
+
+
+def test_somebody_in_another_shirt_may_pass_and_he_is_followed_again() -> None:
+    walk = [replace(ME, x=ME.x - 360 + 15 * i, shirt="blue") for i in range(60)]
+    frames = apart_until([[ME, other] for other in walk], 0.3)
+    pose, _ = follow(frames, touch(ME), torso=Shirts())
+    assert [f.status == "pose" for f in pose.frames] == [ME in people for people in frames]
+    assert pose.frames[-1].status == "pose"
+
+
+@pytest.mark.parametrize(("apart", "seen_every"), [(0.45, 1), (0.45, 4), (0.9, 1), (1.2, 1)])
+def test_a_double_who_stands_beside_him_does_not_silence_him(apart: float, seen_every: int) -> None:
+    beside = replace(ME, x=ME.x + apart * 300)
+    frames = [[ME, beside] if i % seen_every == 0 else [ME] for i in range(90)]
+    pose, _ = follow(frames, touch(ME), torso=Shirts())
+    assert pose.coverage.frames_with_one_pose == 90
+    assert {round(pixels(pose, i, "left_hip")[0]) for i in range(90)} == {round(ME.x - 15)}
+
+
+@pytest.mark.parametrize("in_front", [True, False])
+def test_of_two_side_by_side_the_model_may_report_only_one(in_front: bool) -> None:
+    """The one who is not reported is looked for once more, in his own place alone: the chosen one
+    is found there, and the double is known to be there still."""
+    beside = replace(ME, x=ME.x + 0.45 * 300)
+    frames = [[ME]] + [[beside, ME] if in_front else [ME, beside]] * 89
+    pose, _ = follow(frames, touch(ME), torso=Shirts(), model=OneOfTwo)
+    assert pose.coverage.frames_with_one_pose == 90
+    assert {round(pixels(pose, i, "left_hip")[0]) for i in range(90)} == {round(ME.x - 15)}
+
+
+def test_a_double_who_is_reported_now_and_then_is_looked_for_in_his_own_place() -> None:
+    """Between two reports he had the time to come here, but he is still where he was."""
+    beside = replace(ME, x=ME.x + 0.45 * 300)
+    frames = [[ME, beside] if i % 8 == 1 else [beside, ME] for i in range(90)]
+    pose, _ = follow(frames, touch(ME), torso=Shirts(), model=OneOfTwo)
+    assert pose.coverage.frames_with_one_pose == 90
+    assert {round(pixels(pose, i, "left_hip")[0]) for i in range(90)} == {round(ME.x - 15)}
+
+
+def test_a_double_whom_only_a_look_around_shows_is_noticed_before_he_covers_him() -> None:
+    walk = [replace(ME, x=ME.x + 11 + 22 * i) for i in range(16)][::-1]  # 2.2 body lengths/s
+    frames = [[ME], *apart_until([[ME, he] for he in [*walk, *[walk[-1]] * 30]], 0.18)]
+    pose, subject = follow(frames, touch(ME), torso=Shirts(), model=NearestToTheMiddle)
+    shown = [i for i, frame in enumerate(pose.frames) if frame.status == "pose"]
+    assert len(shown) > 10 and all(ME in frames[i] for i in shown)
+    assert {round(pixels(pose, i, "left_hip")[0]) for i in shown} == {round(ME.x - 15)}
+    assert (subject.trace[-1].state, subject.trace[-1].reason) == ("lost", MET)
+
+
+def test_a_double_who_is_reported_twice_is_not_two_people() -> None:
+    """Two poses 0.09 body lengths apart are both his; none of them is 'the double, beside him'."""
+    near, one, two = (replace(ME, x=ME.x + 300 * away) for away in (0.3, 0.11, 0.2))
+    pose, subject = follow([[ME, near]] * 3 + [[one, two]] * 30, touch(ME), torso=Shirts())
+    assert pose.coverage.frames_with_one_pose == 3
+    assert (subject.trace[3].state, subject.trace[3].reason) == ("lost", MET)
+
+
+def test_a_double_may_start_to_move_at_once() -> None:
+    """He stood still 0.45 body lengths away, and 99 ms later he is where the chosen one could be.
+    0.4 body lengths: 0.28 for 2.8 body lengths a second (5 m/s), 0.12 for the model's mistake."""
+    still, there = replace(ME, x=ME.x + 0.45 * 300), replace(ME, x=ME.x + 0.05 * 300)
+    pose, subject = follow([[ME, still]] * 10 + [[], []] + [[there]] * 30, touch(ME))
+    assert pose.coverage.frames_with_one_pose == 10
+    assert (subject.trace[12].state, subject.trace[12].reason) == ("lost", MET)
+
+
+def test_who_was_there_a_moment_ago_in_another_shirt_is_not_him_when_the_light_changes() -> None:
+    walk = [replace(ME, x=ME.x + 300 - 20 * i, shirt="blue") for i in range(15)]
+    stays = [replace(walk[-1], shirt="red")] * 40
+    frames = [[ME, other] for other in walk[:10]] + [[other] for other in [*walk[10:], *stays]]
+    pose, subject = follow(frames, touch(ME), torso=Shirts())
+    assert pose.coverage.frames_with_one_pose == 10
+    assert subject.trace[-1].state == "lost"
+
+
+def test_a_double_whose_shirt_looks_different_three_times_is_still_a_double() -> None:
+    """Three sightings, all with an arm before the shirt, do not make him somebody else."""
+    walk = [replace(ME, x=ME.x + 240 - 50 * i, shirt="?") for i in range(3)]
+    frames = [[ME, other] for other in walk] + [[], []] + [[replace(ME, x=ME.x + 50)]] * 30
+    pose, subject = follow(frames, touch(ME), torso=Shirts())
+    assert pose.coverage.frames_with_one_pose == 3
+    assert subject.trace[5].reason == MET
+
+
+def test_a_double_who_is_only_seen_alone_first_is_remembered_too() -> None:
+    """He comes near, hides the chosen one for the model, and then stands where he was."""
+    frames = [[ME]] * 5 + [[replace(ME, x=ME.x + 270 - 20 * i)] for i in range(14)]
+    pose, subject = follow(frames, touch(ME), torso=Shirts())
+    assert pose.coverage.frames_with_one_pose == 5
+    assert subject.trace[-1].state == "lost"
+
+
+def test_somebody_in_his_very_place_who_faces_the_other_way_is_not_him() -> None:
+    """Nothing but the body itself can tell: from one frame to the next nobody turns round."""
+    me, other = replace(ME, facing=0.06), replace(ME, facing=-0.06)
+    pose, subject = follow([[me]] * 5 + [[other]] * 40, touch(ME), torso=Shirts())
+    assert pose.coverage.frames_with_one_pose == 5
+    assert subject.trace[5].reason == "another_body"
+    assert subject.trace[-1].state == "lost"
+
+
+def test_turning_the_head_and_one_wrong_frame_of_the_model_do_not_end_it() -> None:
+    turning = [replace(ME, facing=0.06 - 0.006 * i) for i in range(21)]  # round in 0.7 s
+    turning[10] = replace(ME, facing=-0.4)
+    pose, _ = follow([[who] for who in turning], touch(ME), torso=Shirts())
+    assert [i for i, f in enumerate(pose.frames) if f.status != "pose"] == [10]
+
+
+def test_the_same_person_reported_twice_is_one_person() -> None:
+    again = replace(ME, x=ME.x + 6)
+    pose, _ = follow([[ME], [ME, again], [again, ME], [ME]], touch(ME), torso=Shirts())
+    assert pose.coverage.frames_with_one_pose == 4
+
+
+@pytest.mark.parametrize("seed", range(60))
+def test_among_doubles_who_wander_it_is_him_or_nobody(seed: int) -> None:
+    """Seen both, or only the one in front. Mirrored left to right, it decides the same."""
+    rng = random.Random(seed)  # noqa: S311 - scenes, not secrets
+    x = [ME.x, ME.x + rng.choice([-1, 1]) * rng.uniform(150, 300)]
+    speed, frames = [0.0, 0.0], []
+    front = rng.random() < 0.5
+    for _ in range(90):
+        for i in (0, 1):
+            speed[i] = min(max(speed[i] + rng.uniform(-40, 40), -450), 450)
+            x[i] += speed[i] * 0.033
+        two = [replace(ME, x=x[0]), replace(ME, x=x[1])]
+        frames.append(two if abs(x[0] - x[1]) > 90 else [two[front]])
+    wide = (1440, 1280)
+    pose, subject = follow(frames, touch(frames[0][0], wide), size=wide, torso=Shirts())
+    him = [None if len(people) == 1 and front else people[0].x for people in frames]
+    for i, frame in enumerate(pose.frames):
+        if frame.status == "pose":
+            assert him[i] == pytest.approx(pixels(pose, i, "left_hip")[0] + 15, abs=0.1)
+
+    def mirrored(who: Person) -> Person:
+        return replace(who, x=1440 - who.x, held=1)
+
+    flipped = [[mirrored(who) for who in people] for people in frames]
+    _, other = follow(flipped, touch(flipped[0][0], wide), size=wide, torso=Shirts())
+    assert [s[:3] for s in other.trace] == [s[:3] for s in subject.trace]
+
+
+# ---- choosing again ------------------------------------------------------------------------------
+
+
+def test_a_later_choice_starts_anew_whatever_the_state_was() -> None:
+    """Lost, unsure or following: the shirt and the people of before do not count any more."""
+    double = replace(ME, x=ME.x + 250)
+    changed = replace(double, shirt="blue")
+    frames = [[ME, double]] * 3 + [[double]] * 22 + [[ME, changed]] * 3 + [[ME]] * 3
+    choices = [touch(ME), touch(changed, time_ms=25 * 33), touch(ME, time_ms=28 * 33)]
+    subject = SelectedSubject(choices, Model(), torso=Shirts())
+    states = [
+        "pose" if subject.detect(Picture(tuple(p), PORTRAIT, (0, 0, *PORTRAIT)), i * 33) else ""
+        for i, p in enumerate(frames)
+    ]
+    assert states == ["pose"] * 3 + [""] * 22 + ["pose"] * 6
+    assert subject.trace[24].state == "lost"
+
+
+def test_a_choice_after_a_meeting_and_one_choice_in_a_list() -> None:
+    frames = [[ME, replace(ME, x=ME.x - 60)], [replace(ME, x=ME.x - 20)], *[[ME]] * 5]
+    picked = [touch(ME, time_ms=0), touch(ME, time_ms=132)]
+    pose, subject = follow(frames, picked, torso=Shirts())
+    assert [f.status == "pose" for f in pose.frames] == [True, *[False] * 3, *[True] * 3]
+    assert [s.state for s in subject.trace[1:4]] == ["lost"] * 3
+    one, _ = follow(frames, picked[:1], torso=Shirts())
+    alone, _ = follow(frames, picked[0], torso=Shirts())
+    assert one == alone
+
+
+def test_the_time_before_the_first_choice_and_a_choice_without_a_frame() -> None:
+    picked = [touch(ME, time_ms=33), touch(ME, time_ms=80)]
+    _, subject = follow([[ME]] * 5, picked, torso=Shirts())
+    assert [(s.state, s.reason) for s in subject.trace] == [
+        ("before_selection", "before_selection"),
+        ("following", None),
+        ("following", None),
+        ("not_started", "no_frame_at_that_time"),
+        ("not_started", "no_frame_at_that_time"),
+    ]
+
+
+@pytest.mark.parametrize("times", [[], [33, 33], [66, 33]])
+def test_choices_come_in_the_order_of_time(times: list[int]) -> None:
+    with pytest.raises(ValueError, match="choice"):
+        SelectedSubject([touch(ME, time_ms=t) for t in times], Model())
+
+
 # ---- how it follows ------------------------------------------------------------------------------
 
 
@@ -351,10 +595,11 @@ def test_a_person_of_the_same_size_in_his_place_is_told_by_the_torso_only() -> N
 
 @pytest.mark.parametrize("torso", [None, Shirts()])
 def test_two_bodies_that_both_fit_give_none(torso: Shirts | None) -> None:
-    twin = replace(ME, x=ME.x + 60)
+    twin = replace(ME, x=ME.x + 50)
     pose, subject = follow([[ME], [ME, twin], [ME]], touch(ME), torso=torso)
-    assert [f.status for f in pose.frames] == ["pose", "no_pose", "pose"]
-    assert subject.trace[1].reason == "more_than_one_there"
+    assert [f.status for f in pose.frames] == ["pose", "no_pose", "no_pose"]
+    # Which of the two is left, nobody can say. Version 2 took whoever was seen next.
+    assert reasons(subject)[1:] == ["more_than_one_there", MET]
 
 
 @pytest.mark.parametrize(
@@ -436,8 +681,9 @@ def test_somebody_beside_him_does_not_keep_him_out_after_one_missed_frame() -> N
     pose, _ = follow(frames, touch(ME), torso=Shirts())
     assert [f.status for f in pose.frames].count("pose") == 22
     without, subject = follow(frames, touch(ME))
-    assert without.coverage.frames_with_one_pose == 2
-    assert subject.trace[-1].state == "lost"
+    # Without a look at the shirt too: he was seen beside him, and stays where he is.
+    assert without.coverage.frames_with_one_pose == 22
+    assert subject.trace[-1].state == "following"
 
 
 def test_the_region_grows_with_the_time_unseen_and_not_without_end() -> None:
@@ -518,6 +764,46 @@ def test_the_torso_patch_knows_a_shirt_again_and_not_another_one() -> None:
     assert not worn.same(scene(300, white, red), body(300))
     # Nothing to compare is not a match.
     assert not worn.same(np.zeros((600, 600, 3), dtype=np.uint8), body(300))
+
+
+def flat(colour: tuple[int, int, int], stripe: tuple[int, int, int] | None = None) -> Any:
+    np = pytest.importorskip("numpy")
+    image = np.full((600, 600, 3), 90, dtype=np.uint8)
+    image[250:340, 280:320] = colour
+    if stripe:
+        for top in range(250, 340, 30):
+            image[top : top + 15, 280:320] = stripe
+    noise = np.random.default_rng(sum(colour)).integers(-6, 7, image.shape)
+    return (image + noise).clip(0, 255).astype(np.uint8)
+
+
+WHITE, GREY, BLACK = (235, 235, 235), (128, 128, 128), (25, 25, 25)
+
+
+@pytest.mark.parametrize("worn", [WHITE, GREY, BLACK])
+def test_a_plain_shirt_is_told_by_its_brightness(worn: tuple[int, int, int]) -> None:
+    pytest.importorskip("numpy")
+    body = Readable(0, (300, 295.0), {"hip": 86.4}, 300.0)
+    torso = subject_select.TorsoPatch()
+    torso.remember(flat(worn), body)
+    a_little_darker = (worn[0] - 15, worn[1] - 15, worn[2] - 15)
+    assert torso.same(flat(a_little_darker), body)
+    for other in (WHITE, GREY, BLACK):
+        assert torso.same(flat(other), body) is (other == worn)
+    assert not torso.same(flat(worn, (200, 30, 30)), body)
+    assert not torso.same(flat((200, 30, 30)), body)
+
+
+def test_the_last_four_confirmed_looks_at_a_shirt_count() -> None:
+    pytest.importorskip("numpy")
+    body = Readable(0, (300, 295.0), {"hip": 86.4}, 300.0)
+    red, blue = (200, 30, 30), (30, 30, 200)
+    torso = subject_select.TorsoPatch()
+    torso.remember(flat(red), body)
+    for confirmed in range(1, 5):
+        torso.remember(flat(blue), body)
+        assert torso.same(flat(red), body) is (confirmed < 4)
+        assert torso.same(flat(blue), body)
 
 
 # ---- what surrounds it ---------------------------------------------------------------------------

@@ -485,10 +485,13 @@ def test_np_the_torso_memory_does_not_point_into_the_frame() -> None:
     body = Readable(0, (200.0, 200.0), {"hip": 60.0}, 200.0)
     torso = subject_select.TorsoPatch()
     torso.remember(image, body)
-    kept = torso._worn.copy()
-    assert not np.shares_memory(torso._worn, image)
+    ((pattern, colour, _),) = torso._worn
+    kept = pattern.copy(), colour.copy()
+    assert not np.shares_memory(pattern, image)
+    assert not np.shares_memory(colour, image)
     image[:] = 0
-    assert np.array_equal(torso._worn, kept)
+    assert np.array_equal(pattern, kept[0])
+    assert np.array_equal(colour, kept[1])
 
 
 # ---- c. loss and the other person ----------------------------------------------------------------
@@ -604,11 +607,6 @@ def test_a_wrong_choice_is_followed_and_nothing_claims_that_it_is_right() -> Non
         assert step.state == "following" and step.reason is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="P16-24, open: with fewer than two body parts in common there is no size to compare, "
-    "so only place and shirt speak. To be closed before anything uses the prototype.",
-)
 def test_a_much_larger_person_with_hidden_legs_does_not_take_over() -> None:
     """Design 3, rule 1: the size may not change too much. Three times the height in one frame of
     40 ms is ln 3 = 1.10, over the 0.25 + 4 * 0.04 = 0.41 that is allowed."""
@@ -1022,10 +1020,12 @@ def test_a_moving_region_never_has_more_than_one_body_length_around_him() -> Non
     play(subject, SIZE, [_still(0, me), _still(40, me), _still(540, me)])
     xs = [x for x, _, _ in me.pixels()]
     body = max(xs) - min(xs)
-    narrow, wide = model.shown[-2], model.shown[-1]
+    # Not the wider look round, which only serves to notice the others.
+    narrow, wide = (step.region for step in subject.trace[1:])
+    assert narrow and wide and model.shown[-1][1:] == tuple(wide)
     # 40 ms: 0.25 + 7.2 * 0.04 + 0.25 = 0.788 body lengths; 500 ms: 4.1, held at 1.0
-    assert narrow[3] == pytest.approx(body + 2 * 78.8, abs=2)
-    assert wide[3] == pytest.approx(body + 2 * 100, abs=2)
+    assert narrow.width == pytest.approx(body + 2 * 78.8, abs=2)
+    assert wide.width == pytest.approx(body + 2 * 100, abs=2)
 
 
 # ---- the torso test ------------------------------------------------------------------------------
@@ -1046,20 +1046,13 @@ def _torso_body(height: float = 200.0) -> Any:
     return Readable(0, (200.0, 200.0), {"hip": 0.288 * height}, height)
 
 
-FLAT = pytest.mark.xfail(
-    strict=True,
-    reason="P16-23, open: a torso of one flat colour without red, green or blue in it has no "
-    "pattern to correlate, so he is lost after the first frame: silence, not a wrong person.",
-)
-
-
 @needs_numpy
 @pytest.mark.parametrize(
     "colour",
     [
         (200, 30, 30),
         (30, 30, 200),
-        *(pytest.param((grey, grey, grey), marks=FLAT) for grey in (255, 128, 10)),
+        *((grey, grey, grey) for grey in (255, 128, 10)),
     ],
     ids=["red", "blue", "white", "grey", "black"],
 )

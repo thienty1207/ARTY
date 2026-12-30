@@ -1,0 +1,65 @@
+# Chọn người thực hiện: phiên bản 3
+
+30/12/2026 · Prompt 17 · [ADR-031](../../../../docs/DECISIONS.md#adr-031) phương án 3 · **EXPERIMENTAL / NOT APPROVED FOR PRODUCTION.** Tiêu chí viết trước: [`prompt17-criteria.json`](prompt17-criteria.json). Chỗ đứng, đầu vào và các phương án A–D giữ như [thiết kế phiên bản 2](prompt16c-selection.md); trang này chỉ nói phần khác. Mã: `backend/app/tools/subject_select.py`.
+
+"BL" là chiều dài thân người đo được trong hình (khoảng 1,75 m ngoài đời). Mọi vị trí là điểm giữa thân trên.
+
+## 1. Phiên bản 2 sai ở đâu (22 clip phát triển, model Lite)
+
+| Nhóm | Clip sai / đúng | Sai mà vẫn ra số đo | Nguyên nhân |
+|---|---|---|---|
+| Hai người mặc giống nhau | 6 / 6 trên 12 | 6 | Khi người kia đi ngang và che người được chọn, model chỉ báo một tư thế, của người phía trước. Vị trí và áo đều khớp nên bản 2 theo người đó tới hết clip. |
+| Chỉ thấy phần thân trên | 1 / 2 trên 4 | 1 | Dưới hai bộ phận chung thì không còn giới hạn kích thước (P16-24). |
+| Áo trơn | 0 / 6 trên 6 | 0 | Mất người ở áo trắng và xám: mảnh áo trừ đi trung bình chỉ còn nhiễu (P16-23). |
+
+"Chỉ có đúng một người vừa khớp" vì vậy không phải là bằng chứng.
+
+## 2. Quy tắc của phiên bản 3
+
+1. **Khớp với chính người đó.** Một tư thế chỉ được nhận khi vị trí, kích thước, dáng và áo đều nối tiếp lần thấy trước. Tầm với tính từ tốc độ vừa đo và gia tốc của người, không phải một con số rộng cho mọi lúc. Dáng gồm hướng mặt và vị trí các khớp so với thân; lấy trung bình nên một chân đang đá không làm mất người. Kích thước so trên mọi bộ phận chung, chỉ một bộ phận cũng đủ.
+2. **Nhớ mọi người khác** trong 500 ms: vị trí, kích thước, dáng, tốc độ, áo. Cứ 125 ms nhìn thêm một vùng rộng quanh người được chọn để thấy người khác trước khi họ tới gần.
+3. **Nghi ngờ tính cho người kia.** Nếu một người mặc giống có thể đã tới chỗ đó, phải thấy người ấy đang ở chỗ khác trong cùng khung (kể cả nhìn riêng vào chỗ cũ của họ). Không thấy thì kết thúc với lý do `met_somebody_alike` và người dùng được hỏi lại. Người mặc khác nhưng vừa ở ngay chỗ đó thì chỉ là "chưa chắc".
+4. **Hai người đứng cạnh nhau, cùng thấy rõ** thì vẫn theo tiếp. Model báo một người thì nhìn lại riêng chỗ của người được chọn.
+5. **Áo trơn so bằng màu và độ sáng, áo có hoa văn so bằng hoa văn;** trơn và có hoa văn là khác nhau. So với bốn khung đã xác nhận gần nhất, nên ánh sáng đổi chậm không sao.
+6. **Người khác chỉ bị coi là mặc áo khác** khi dưới 1/4 số lần thấy họ qua được phép so áo; một lần được cộng sẵn cho nghi ngờ.
+7. **Chọn nhiều lần.** Mỗi lần chọn bắt đầu lại từ đầu tại khung của nó, không giữ áo hay người nào của lần trước. Các lần phải theo thứ tự thời gian. Biến thể C (`fixed`) chỉ nhận một lần chọn.
+
+Không có model, trọng số hay thư viện mới, không nhận dạng danh tính, không giữ gì sau `close()`.
+
+## 3. Các giới hạn
+
+"PT" = chọn khi nhìn 22 clip phát triển. **Hẹp** = có giá trị đo trên các clip đó cách giới hạn dưới 10 %.
+
+| Giới hạn | Giá trị | Từ đâu |
+|---|---|---|
+| Mất dấu, thời gian nhớ người khác | 500 ms | `subject_check` |
+| Kích thước | ln 0,25 + 4,0/s | `subject_check` |
+| Hai người là "tách nhau" | 0,25 BL | `subject_check` |
+| Sai số vị trí khi đứng yên | 0,12 BL | PT. **Hẹp:** tầm với chứa 95,6–99,7 % chuyển động thật, phần còn lại thành "chưa chắc" |
+| Tốc độ tối đa | 2,2 BL/s (≈ 4 m/s) | vật lý: chạy, bật nhảy khi đá |
+| Gia tốc | 5,6 BL/s² | vật lý: 1 g với người 1,75 m |
+| Cửa sổ đo tốc độ | 60–210 ms | PT |
+| Người khác có thể đi xa hơn | × 1,25 | PT, trên clip lấy bớt khung còn 10 hình/s; ở đó cần ít nhất 1,05 |
+| Hướng mặt | 0,015 BL + 0,3/s | PT. **Hẹp:** chứa 98,9–100 % |
+| Dáng | 0,06 BL + 0,5/s | PT. **Hẹp:** chứa 96,4–98,8 % |
+| Khớp hoa văn áo | tương quan ≥ 0,6 | bản 2, PT. **Hẹp:** có giá trị 0,61 |
+| Áo trơn | độ lệch < 35 % độ sáng, hoặc < 25 bậc với áo tối | PT. **Hẹp:** khoảng 10 % khung áo xám và 3,5 % khung áo có hoa văn của clip đấm |
+| Lệch màu áo trơn | 40 trên 255 | PT; cùng áo nhiều nhất 33, trắng/xám/đen cách nhau ≥ 49 |
+| Số khung áo được nhớ | 4 | PT; với một khung, cùng người khớp 0,86 sau 8 khung, với bốn khung 0,95 |
+| Phần lần thấy để coi là mặc giống | 1/4 | PT; người mặc giống ≥ 0,39, áo khác ≤ 0,05. **Hẹp:** áo đen với áo tối khác tới 0,24 |
+| Một người bị báo hai lần | 0,05 BL (≈ 9 cm) | PT |
+| Nhìn rộng | 1,25 BL, mỗi 125 ms | tính từ tốc độ tối đa và giới hạn chi phí S8 |
+
+## 4. Điều nó không thể biết
+
+- Lựa chọn có đúng người hay không. Nếu **đúng lúc bấm chọn** người được chọn bị người mặc giống che kín, tư thế người che được nhận và theo tiếp. Thử bắt đầu ở nhiều thời điểm khác nhau thì đây là loại sai duy nhất còn thấy.
+- Người mặc giống, cùng hướng mặt và dáng, thay đúng chỗ khi chưa từng được nhìn thấy trước đó.
+- Người thứ ba: model báo nhiều nhất hai tư thế, nên có thể có người không được báo.
+- Hai áo tối trơn khác nhau, hoặc một sọc mảnh trên áo trơn: có thể bị coi là giống. Khi đó nó im lặng nhiều hơn chứ không nhận bừa.
+- Sau khi hai người giống nhau che nhau, ai là ai. Người dùng phải chọn lại.
+- Góc và vị trí là hình chiếu 2D. Số đúng/sai ở đây nói về **chọn đúng người**, không nói góc khớp chính xác tới đâu.
+- Clip phát triển là clip ghép từ ít người biểu diễn, 90 khung mỗi clip. Kết quả trên chúng không phải bằng chứng cho clip mới, vì các giới hạn được chọn ở đó.
+
+## 5. Kết quả
+
+Orchestrator điền sau khi rút `final17`.
