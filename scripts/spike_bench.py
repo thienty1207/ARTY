@@ -102,7 +102,7 @@ SESSION = re.compile(r"[0-9a-f]{32}")
 # PoseSequence v1 as the spike writes it (backend/app/modules/pose/domain.py).
 ANALYSED = ("pose", "no_pose", "multiple_people")
 STATUSES = (*ANALYSED, "no_timestamp", "bad_timestamp")
-UNUSABLE = {"non_finite", "low_presence", "low_visibility", "out_of_frame"}
+UNUSABLE = {"non_finite", "low_presence", "low_visibility", "out_of_frame", "upside_down"}
 POSE_IS = {
     "schema_version": 1,
     "role": "single",
@@ -661,7 +661,28 @@ def _reason_fits(flag: str | None, row: list[Any], thresholds: dict[str, Any]) -
             return beyond >= -ROUNDING
         if beyond > ROUNDING:  # this reason comes first and is certain
             return False
-    return flag is None
+    return flag is None or flag == "upside_down"  # about the whole pose, see below
+
+
+def _upside_down_problem(rows: list[list[Any]], flags: dict[int, str]) -> str | None:
+    """The flag is on every landmark without another reason, and their hips are above their
+    shoulders. A frame without the flag is read: it may be older than the rule (P17-19)."""
+    turned = {i: rows[i][1] for i in sorted(flags) if flags[i] == "upside_down"}
+    if not turned:
+        return None
+    for landmark, row in enumerate(rows):
+        if landmark not in flags and None not in row:
+            return f"unusable_mismatch: unusable of landmark {landmark}"
+    # y grows downwards; a side is the mean of the one or two points it has.
+    shoulders = [turned[i] for i in (11, 12) if i in turned]
+    hips = [turned[i] for i in (23, 24) if i in turned]
+    if (
+        not shoulders
+        or not hips
+        or sum(shoulders) / len(shoulders) - sum(hips) / len(hips) < -2 * ROUNDING
+    ):  # both heights were rounded
+        return f"unusable_mismatch: unusable of landmark {min(turned)}"
+    return None
 
 
 def _landmark_problem(frame: dict[str, Any], thresholds: dict[str, Any]) -> str | None:
@@ -678,7 +699,7 @@ def _landmark_problem(frame: dict[str, Any], thresholds: dict[str, Any]) -> str 
     for landmark, row in enumerate(rows):
         if not _reason_fits(flags.get(landmark), row, thresholds):
             return f"unusable_mismatch: unusable of landmark {landmark}"
-    return None
+    return _upside_down_problem(rows, flags)
 
 
 def _time_fits(frame: dict[str, Any], start: int | None, previous: int | None) -> bool:

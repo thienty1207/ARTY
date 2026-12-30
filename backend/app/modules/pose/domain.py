@@ -6,6 +6,7 @@ reader uses the same codes). A document that lacks evidence is read, and
 ``PoseFrame.usable_landmarks`` keeps what lacks it away from every measurement.
 """
 
+from collections.abc import Mapping
 from itertools import pairwise
 from typing import Annotated, Literal, Self
 
@@ -18,14 +19,16 @@ from pydantic import (
     model_validator,
 )
 
-from app.modules.pose.landmarks import LANDMARK_COUNT
+from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
 
 POSE_SCHEMA_VERSION = 1
 
 Role = Literal["personal", "reference", "single"]
 Source = Literal["python_reference", "android_native", "fake"]
 FrameStatus = Literal["pose", "no_pose", "multiple_people", "no_timestamp", "bad_timestamp"]
-UnusableReason = Literal["non_finite", "low_presence", "low_visibility", "out_of_frame"]
+UnusableReason = Literal[
+    "non_finite", "low_presence", "low_visibility", "out_of_frame", "upside_down"
+]
 
 
 def _plain_int(value: object) -> object:
@@ -59,6 +62,22 @@ Rotation = Annotated[Literal[0, 90, 180, 270], BeforeValidator(_plain_int)]
 
 _ROUNDING = 5e-6 + 1e-9
 """Rows are written with 5 decimals, but producers compare the thresholds before rounding."""
+
+
+def hips_above_shoulders(heights: Mapping[int, float]) -> float | None:
+    """How far the hips lie above the shoulders, in shares of the picture height; negative below.
+
+    ``heights`` is the y (it grows downwards) of the landmarks without another reason. Each side is
+    the mean of the one or two points it has; ``None`` when a side has none.
+    """
+    sides = [
+        [heights[i] for i in (INDEX[f"left_{joint}"], INDEX[f"right_{joint}"]) if i in heights]
+        for joint in ("shoulder", "hip")
+    ]
+    if not all(sides):
+        return None
+    shoulders, hips = (sum(side) / len(side) for side in sides)
+    return shoulders - hips
 
 
 class Contract(BaseModel):
@@ -179,12 +198,30 @@ def _check_landmarks(where: str, frame: PoseFrame, thresholds: Thresholds) -> No
     for landmark, row in enumerate(rows):
         if not _reason_fits(flags.get(landmark), row, thresholds):
             raise ValueError(f"unusable_mismatch: {where}, landmark {landmark}")
+    _check_upside_down(where, rows, flags)
+
+
+def _check_upside_down(
+    where: str, rows: list[list[float | None]], flags: dict[int, UnusableReason]
+) -> None:
+    """The flag is on every landmark without another reason, and their hips are above their
+    shoulders. A frame without the flag is read: it may be older than the rule (P17-19)."""
+    turned = {i: rows[i][1] for i, reason in flags.items() if reason == "upside_down"}
+    if not turned:
+        return
+    for landmark, row in enumerate(rows):
+        if landmark not in flags and None not in row:
+            raise ValueError(f"unusable_mismatch: {where}, landmark {landmark}")
+    above = hips_above_shoulders({i: y for i, y in turned.items() if y is not None})
+    if above is None or above < -2 * _ROUNDING:  # both heights were rounded
+        raise ValueError(f"unusable_mismatch: {where}, landmark {min(turned)}")
 
 
 def _reason_fits(
     flag: UnusableReason | None, row: list[float | None], thresholds: Thresholds
 ) -> bool:
-    """Whether a producer following ``extract.unusable_reason`` could have written ``flag``."""
+    """Whether a producer following ``extract.unusable_reason`` could have written ``flag``.
+    ``upside_down`` is about the whole pose: here it only means that no other reason is certain."""
     x, y, z, visibility, presence = row
     if x is None or y is None or z is None or visibility is None or presence is None:
         return flag is None or flag == "non_finite"
@@ -199,7 +236,7 @@ def _reason_fits(
             return beyond >= -_ROUNDING
         if beyond > _ROUNDING:  # this reason comes first and is certain
             return False
-    return flag is None
+    return flag is None or flag == "upside_down"
 
 
 class PoseSequence(Contract):

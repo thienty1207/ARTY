@@ -157,3 +157,169 @@ def test_a_clip_of_untimed_frames_is_reported_as_such() -> None:
     assert estimator.timestamps == []
     assert sequence.duration_ms == 0
     assert sequence.coverage.frames_without_usable_timestamp == 2
+
+
+# --- P17-19: a pose whose hips lie above its shoulders is not measured
+
+SHOULDERS, HIPS = ("left_shoulder", "right_shoulder"), ("left_hip", "right_hip")
+EVERY = list(range(33))
+
+
+def _at(y: float, visibility: float = 0.9) -> RawLandmark:
+    return RawLandmark(0.5, y, 0.0, visibility, 0.9)
+
+
+def _trunk(shoulders: tuple[float, float], hips: tuple[float, float]) -> dict[str, RawLandmark]:
+    """The heights of the left and right shoulder and hip; y grows downwards."""
+    return {name: _at(y) for name, y in zip((*SHOULDERS, *HIPS), (*shoulders, *hips), strict=True)}
+
+
+def _flags(pose: list[RawLandmark], **options: object) -> dict[str, list[int]] | None:
+    """What the extractor writes, after its own reader has taken it back."""
+    sequence, _, _ = _extract([0], [[pose]], **options)
+    again = PoseSequence.model_validate_json(sequence.model_dump_json())
+    assert again == sequence
+    frame = again.frames[0]
+    assert (frame.status, sequence.coverage.pose_ratio) == ("pose", 1.0)
+    return None if frame.unusable is None else dict(frame.unusable)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("hips", "flags"),
+    [
+        ((0.39999, 0.39999), {"upside_down": EVERY}),  # one unit of the file above
+        ((0.4, 0.4), None),  # level
+        ((0.40001, 0.40001), None),  # one unit below
+        ((0.3, 0.49), {"upside_down": EVERY}),  # the mean decides, not one side
+        ((0.3, 0.51), None),
+    ],
+)
+def test_hips_above_the_shoulders_make_the_whole_pose_unusable(
+    hips: tuple[float, float], flags: dict[str, list[int]] | None
+) -> None:
+    pose = _person(**_trunk((0.4, 0.4), hips))
+    assert _flags(pose) == flags
+
+
+def test_an_upside_down_pose_keeps_its_values() -> None:
+    sequence, _, _ = _extract([0], [[_person(**_trunk((0.7, 0.7), (0.3, 0.3)))]])
+    rows = sequence.frames[0].landmarks
+    assert rows is not None
+    assert [rows[INDEX[n]][1] for n in (*SHOULDERS, *HIPS)] == [0.7, 0.7, 0.3, 0.3]
+    assert sequence.frames[0].usable_landmarks() == []
+
+
+def test_one_hip_and_one_shoulder_are_enough_and_a_hidden_one_has_no_say() -> None:
+    pose = _person(**_trunk((0.4, 0.4), (0.3, 0.3)))
+    # Were they counted, the hidden points would put the hips far below the shoulders.
+    pose[INDEX["left_shoulder"]] = _at(0.0, visibility=0.2)
+    pose[INDEX["right_hip"]] = _at(1.0, visibility=0.2)
+    hidden = [INDEX["left_shoulder"], INDEX["right_hip"]]
+    assert _flags(pose) == {
+        "low_visibility": hidden,
+        "upside_down": [i for i in EVERY if i not in hidden],
+    }
+
+
+@pytest.mark.parametrize("lost", [HIPS, SHOULDERS])
+def test_without_a_usable_hip_or_shoulder_nothing_is_said(lost: tuple[str, str]) -> None:
+    pose = _person(**_trunk((0.7, 0.7), (0.3, 0.3)))
+    for name in lost:
+        pose[INDEX[name]] = _at(pose[INDEX[name]].y, visibility=0.2)
+    assert _flags(pose) == {"low_visibility": [INDEX[name] for name in lost]}
+
+
+def test_a_landmark_with_another_reason_keeps_it() -> None:
+    pose = _person(
+        **_trunk((0.7, 0.7), (0.3, 0.3)),
+        nose=RawLandmark(math.nan, 0.5, 0.0, 0.9, 0.9),
+        left_ankle=RawLandmark(0.4, 0.1, 0.0, 0.9, 0.1),
+        left_knee=RawLandmark(0.4, 0.2, 0.0, 0.2, 0.9),
+        right_wrist=RawLandmark(1.3, 0.5, 0.0, 0.9, 0.9),
+    )
+    named = ("nose", "left_ankle", "left_knee", "right_wrist")
+    others = [INDEX[name] for name in named]
+    assert _flags(pose) == {
+        "non_finite": others[:1],
+        "low_presence": others[1:2],
+        "low_visibility": others[2:3],
+        "out_of_frame": others[3:],
+        "upside_down": [i for i in EVERY if i not in others],
+    }
+
+
+def test_two_means_may_change_places_by_rounding_and_are_still_read() -> None:
+    """Before rounding the hips are 0.000003 higher; as written they are 0.000005 lower."""
+    pose = _person(**_trunk((0.400004, 0.400014), (0.400006, 0.400006)))
+    assert _flags(pose) == {"upside_down": EVERY}
+
+
+# What the reader takes, on a pose written upside down: hips at 0.3, shoulders at 0.7.
+
+
+def _written(**changes: RawLandmark) -> dict[str, object]:
+    pose = _person(**{**_trunk((0.7, 0.7), (0.3, 0.3)), **changes})
+    return _extract([0], [[pose]])[0].model_dump(mode="json")
+
+
+def _heights(document: dict[str, object], shoulders: float, hips: float) -> None:
+    rows = document["frames"][0]["landmarks"]  # type: ignore[index]
+    for name in SHOULDERS:
+        rows[INDEX[name]][1] = shoulders
+    for name in HIPS:
+        rows[INDEX[name]][1] = hips
+
+
+@pytest.mark.parametrize("unusable", [None, {}, {"upside_down": []}])
+def test_a_pose_written_before_the_rule_is_read(unusable: object) -> None:
+    document = _written()
+    document["frames"][0]["unusable"] = unusable  # type: ignore[index]
+    assert len(PoseSequence.model_validate(document).frames[0].usable_landmarks()) == 33
+
+
+@pytest.mark.parametrize(
+    ("hips", "read"),
+    [(0.3, True), (0.4, True), (0.40001, True), (0.40002, False), (0.6, False)],
+)
+def test_the_flag_on_an_upright_pose_is_refused(hips: float, read: bool) -> None:
+    """Rounding moves each of the two heights by at most 0.000005."""
+    document = _written()
+    _heights(document, 0.4, hips)
+    if read:
+        PoseSequence.model_validate(document)
+    else:
+        with pytest.raises(ValidationError, match="unusable_mismatch"):
+            PoseSequence.model_validate(document)
+
+
+@pytest.mark.parametrize("flagged", [[11, 12, 23, 24], EVERY[1:], EVERY[:-1], [0]])
+def test_the_flag_on_part_of_the_pose_is_refused(flagged: list[int]) -> None:
+    document = _written()
+    document["frames"][0]["unusable"] = {"upside_down": flagged}  # type: ignore[index]
+    with pytest.raises(ValidationError, match="unusable_mismatch"):
+        PoseSequence.model_validate(document)
+
+
+def test_the_flag_needs_a_hip_and_a_shoulder_without_another_reason() -> None:
+    document = _written(left_hip=_at(0.3, 0.2), right_hip=_at(0.3, 0.2))
+    rest = [i for i in EVERY if i not in (23, 24)]
+    unusable = {"low_visibility": [23, 24], "upside_down": rest}
+    document["frames"][0]["unusable"] = unusable  # type: ignore[index]
+    with pytest.raises(ValidationError, match="unusable_mismatch"):
+        PoseSequence.model_validate(document)
+
+
+def test_the_flag_does_not_stand_in_for_another_reason() -> None:
+    for column, value in ((4, 0.1), (3, 0.1), (0, 1.9), (0, None)):
+        document = _written()
+        document["frames"][0]["landmarks"][25][column] = value  # type: ignore[index]
+        with pytest.raises(ValidationError, match="unusable_mismatch"):
+            PoseSequence.model_validate(document)
+
+
+def test_a_missing_value_nobody_flagged_is_still_read_beside_the_flag() -> None:
+    document = _written()
+    document["frames"][0]["landmarks"][25][0] = None  # type: ignore[index]
+    rest = [i for i in EVERY if i != 25]
+    document["frames"][0]["unusable"] = {"upside_down": rest}  # type: ignore[index]
+    PoseSequence.model_validate(document)

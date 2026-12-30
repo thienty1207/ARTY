@@ -29,6 +29,36 @@ Map<String, Object?> _changed(void Function(Map<String, Object?>) change) {
 Map<String, Object?> _frame(Map<String, Object?> pose, int i) =>
     (pose['frames']! as List<Object?>)[i]! as Map<String, Object?>;
 
+/// The first pose frame with every landmark in sight at mid height, the shoulders (11, 12) and hips
+/// (23, 24) at the heights given (y grows downwards), and [unusable] as written.
+Map<String, Object?> _trunk(
+  double shoulders,
+  double hips,
+  Map<String, Object?>? unusable, [
+  void Function(List<List<Object?>> rows)? change,
+]) => _changed((p) {
+  final frame = (p['frames']! as List<Object?>)
+      .cast<Map<String, Object?>>()
+      .firstWhere((f) => f['status'] == 'pose');
+  final rows = [
+    for (var i = 0; i < 33; i++)
+      <Object?>[
+        0.5,
+        switch (i) {
+          11 || 12 => shoulders,
+          23 || 24 => hips,
+          _ => 0.5,
+        },
+        0.0,
+        0.9,
+        0.9,
+      ],
+  ];
+  change?.call(rows);
+  frame['landmarks'] = rows;
+  frame['unusable'] = unusable;
+});
+
 void main() {
   test('the contract example and the shared cases parse', () {
     for (var clip = 0; clip < 2; clip++) {
@@ -205,5 +235,104 @@ void main() {
       expectRefused('role_mismatch', [other, own]);
       expectRefused('role_mismatch', [own, other, other]);
     });
+  });
+
+  group('hips above the shoulders (P17-19)', () {
+    final all = [for (var i = 0; i < 33; i++) i];
+    List<int> without(Set<int> left) => [
+      for (final i in all)
+        if (!left.contains(i)) i,
+    ];
+    void hide(List<List<Object?>> rows, Iterable<int> which) {
+      for (final i in which) {
+        rows[i][3] = 0.2;
+      }
+    }
+
+    final read = <String, (Map<String, Object?>, int)>{
+      'one unit of the file above': (
+        _trunk(0.4, 0.39999, {'upside_down': all}),
+        0,
+      ),
+      // Rounding moves each of the two heights by at most 0.000005.
+      'level': (_trunk(0.4, 0.4, {'upside_down': all}), 0),
+      'one unit below': (_trunk(0.4, 0.40001, {'upside_down': all}), 0),
+      'written before the rule': (_trunk(0.7, 0.3, null), 33),
+      'an empty list of the reason': (
+        _trunk(0.7, 0.3, {'upside_down': <int>[]}),
+        33,
+      ),
+      'one hip and one shoulder, the hidden ones have no say': (
+        _trunk(
+          0.7,
+          0.3,
+          {
+            'low_visibility': [11, 24],
+            'upside_down': without({11, 24}),
+          },
+          (rows) {
+            hide(rows, [11, 24]);
+            rows[11][1] = 0.0;
+            rows[24][1] = 1.0;
+          },
+        ),
+        0,
+      ),
+      'a missing value nobody flagged': (
+        _trunk(0.7, 0.3, {
+          'upside_down': without({25}),
+        }, (rows) => rows[25][0] = null),
+        0,
+      ),
+    };
+    for (final MapEntry(key: name, value: (document, usable)) in read.entries) {
+      test('$name: read', () {
+        final sequence = PoseSequence.fromJson(document);
+        final frame = sequence.frames.firstWhere(
+          (f) => f.status == FrameStatus.pose,
+        );
+        expect(frame.usableLandmarks, hasLength(usable));
+        expect(jsonEncode(sequence.toJson()), jsonEncode(document));
+      });
+    }
+
+    final refused = <String, Map<String, Object?>>{
+      'two units below': _trunk(0.4, 0.40002, {'upside_down': all}),
+      'an upright pose': _trunk(0.3, 0.7, {'upside_down': all}),
+      'only the trunk': _trunk(0.7, 0.3, {
+        'upside_down': [11, 12, 23, 24],
+      }),
+      'all but the last': _trunk(0.7, 0.3, {
+        'upside_down': without({32}),
+      }),
+      'no usable hip': _trunk(0.7, 0.3, {
+        'low_visibility': [23, 24],
+        'upside_down': without({23, 24}),
+      }, (rows) => hide(rows, [23, 24])),
+      'no usable shoulder': _trunk(0.7, 0.3, {
+        'low_visibility': [11, 12],
+        'upside_down': without({11, 12}),
+      }, (rows) => hide(rows, [11, 12])),
+      'in place of another reason': _trunk(0.7, 0.3, {
+        'upside_down': all,
+      }, (rows) => hide(rows, [25])),
+      'on a row with a missing value': _trunk(0.7, 0.3, {
+        'upside_down': all,
+      }, (rows) => rows[25][0] = null),
+    };
+    for (final MapEntry(key: name, value: document) in refused.entries) {
+      test('$name: refused', () {
+        expect(
+          () => PoseSequence.fromJson(document),
+          throwsA(
+            isA<PoseFormatException>().having(
+              (e) => '$e',
+              'text',
+              contains('unusable_mismatch'),
+            ),
+          ),
+        );
+      });
+    }
   });
 }

@@ -805,6 +805,7 @@ class PoseExtractor(
         if (poses.size == 1) {
             val rows = JSONArray()
             val unusable = LinkedHashMap<String, JSONArray>()
+            val rest = LinkedHashMap<Int, Float>() // the height of each landmark without a reason
             poses[0].forEachIndexed { position, point ->
                 val values = floatArrayOf(
                     point.x(), point.y(), point.z(),
@@ -813,8 +814,14 @@ class PoseExtractor(
                 val row = JSONArray()
                 values.forEach { row.put(if (it.isFinite()) Math.round(it * 1e5) / 1e5 else JSONObject.NULL) }
                 rows.put(row)
-                reason(values)?.let { unusable.getOrPut(it) { JSONArray() }.put(position) }
+                val why = reason(values)
+                if (why == null) {
+                    rest[position] = values[1]
+                } else {
+                    unusable.getOrPut(why) { JSONArray() }.put(position)
+                }
             }
+            if (upsideDown(rest)) unusable["upside_down"] = JSONArray(rest.keys)
             frame.put("status", "pose").put("poses_detected", 1).put("landmarks", rows)
             if (unusable.isNotEmpty()) frame.put("unusable", JSONObject(unusable as Map<*, *>))
         } else {
@@ -833,6 +840,16 @@ class PoseExtractor(
         v[0] < -EDGE_MARGIN || v[0] > 1 + EDGE_MARGIN || v[1] < -EDGE_MARGIN || v[1] > 1 + EDGE_MARGIN ->
             "out_of_frame"
         else -> null
+    }
+
+    /** Hips above the shoulders, as in extract.py (P17-19); y grows downwards. */
+    private fun upsideDown(heights: Map<Int, Float>): Boolean {
+        fun mean(left: Int, right: Int): Double? =
+            listOfNotNull(heights[left], heights[right]).map { it.toDouble() }
+                .takeIf { it.isNotEmpty() }?.average()
+        val shoulders = mean(11, 12) ?: return false
+        val hips = mean(23, 24) ?: return false
+        return hips < shoulders
     }
 
     private fun sequence(run: Run, spec: JSONObject, clipId: String, mime: String, codecName: String): JSONObject {

@@ -19,6 +19,7 @@ from app.modules.pose.domain import (
     Thresholds,
     UnusableReason,
     frame_coverage,
+    hips_above_shoulders,
 )
 from app.modules.pose.ports import (
     AnalysisCancelled,
@@ -84,6 +85,12 @@ def _rows(
         reason = unusable_reason(landmark, thresholds)
         if reason is not None:
             unusable.setdefault(reason, []).append(position)
+    # A pose whose hips lie above its shoulders is the model's error far more often than a dive
+    # (P17-19): nothing of it is measured. Compared before rounding, like the other reasons.
+    flagged = {position for positions in unusable.values() for position in positions}
+    rest = {i: landmark.y for i, landmark in enumerate(pose) if i not in flagged}
+    if (above := hips_above_shoulders(rest)) is not None and above > 0:
+        unusable["upside_down"] = list(rest)
     return rows, unusable
 
 

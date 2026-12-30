@@ -20,11 +20,13 @@ pytest.importorskip("numpy")
 from app.modules.analysis.result import ClipAnalysis
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.reliability import assess, gate
+from app.modules.pose.adapters.fake import FakeEstimator, FakeFrameSource
 from app.modules.pose.domain import PoseSequence
+from app.modules.pose.extract import extract_pose
 from app.modules.pose.ports import RawLandmark
 
 from tests.support import motion_cases
-from tests.support.pose_synthetic import clip, kick, sequence, standing
+from tests.support.pose_synthetic import clip, kick, landmarks, sequence, standing
 
 # The same place as the other contracts: the test stack mounts tests/contract at /contract.
 CONTRACT_DIR = Path(
@@ -644,3 +646,44 @@ def test_bodies_of_any_shape_are_read(seed: int) -> None:
     pose = sequence(bodies, times, width=width, height=height)
     for foot in ("left", "right", None):
         _document(pose, foot, rng.randint(0, pose.duration_ms))
+
+
+# --- P17-19: pictures on which the model puts the hips above the shoulders
+
+
+def test_pictures_seen_upside_down_are_unknown_and_the_others_are_as_before() -> None:
+    """The kick, with its first ten pictures turned half round about the middle of the picture:
+    turned, a knee or an elbow would measure the same, so only the rule takes them away."""
+
+    def first_turned(t: float) -> dict[str, tuple[float, float]]:
+        body = kick(t)
+        if t >= 0.333:  # frame 10 is at 333 ms
+            return body
+        return {name: (1280 - x, 720 - y) for name, (x, y) in body.items()}
+
+    times = [round(i * 1000 / 30) for i in range(FRAMES)]
+    pictures = [[landmarks(first_turned(t / 1000), 1280, 720)] for t in times]
+    pose, _ = extract_pose(
+        clip_id="clip-synthetic",
+        role="single",
+        source_kind="fake",
+        source=FakeFrameSource(times, width=1280, height=720),
+        estimator=FakeEstimator(lambda i: pictures[i]),
+    )
+    upright = analyze_clip(clip(kick), dominant_foot="right", contact_pts_ms=MARK)
+    motion = analyze_clip(pose, dominant_foot="right", contact_pts_ms=MARK)
+
+    assert pose.coverage == clip(kick).coverage  # there is a person on every picture
+    assert [bool(f.usable_landmarks()) for f in pose.frames] == [False] * 10 + [True] * 68
+    assert len(motion.series) == len(upright.series) == 7
+    for got, whole in zip(motion.series, upright.series, strict=True):
+        assert None not in whole.values
+        assert got.values == [None] * 10 + whole.values[10:]
+    knee = next(
+        o
+        for o in motion.observations
+        if (o.metric_id, o.phase_id, o.statistic) == ("right_knee_angle", None, "median")
+    )
+    assert (knee.coverage.numerator, knee.coverage.denominator) == (68, 78)
+    text = ClipAnalysis(pose=pose, motion=motion).model_dump_json()
+    assert ClipAnalysis.model_validate_json(text).motion == motion

@@ -2077,6 +2077,20 @@ def nulls_flagged_low_visibility(document: dict) -> None:
     first(document)["unusable"] = {"low_visibility": list(range(33))}
 
 
+def trunk(document: dict, shoulders: float, hips: float, unusable: dict | None) -> list:
+    """Every landmark in sight at mid height, but the shoulders (11, 12) and hips (23, 24)."""
+    heights = {11: shoulders, 12: shoulders, 23: hips, 24: hips}
+    rows = [[0.5, heights.get(i, 0.5), 0.0, 0.9, 0.9] for i in range(33)]
+    first(document).update(landmarks=rows, unusable=unusable)
+    return rows
+
+
+def hidden_hips(document: dict) -> None:
+    rest = [i for i in range(33) if i not in (23, 24)]
+    rows = trunk(document, 0.7, 0.3, {"low_visibility": [23, 24], "upside_down": rest})
+    rows[23][3] = rows[24][3] = 0.2
+
+
 # the field or code the problem must name, and the contradiction
 CONTRADICTIONS = {
     "no poses asked for": ("num_poses", lambda d: d.update(num_poses=0)),
@@ -2112,7 +2126,55 @@ CONTRADICTIONS = {
         lambda d: first(d).update(unusable={"low_visibility": [99]}),
     ),
     "null rows called low visibility": ("unusable_mismatch", nulls_flagged_low_visibility),
+    "upright called upside down": (
+        "unusable_mismatch",
+        lambda d: trunk(d, 0.3, 0.7, {"upside_down": list(range(33))}),
+    ),
+    "part of a pose upside down": (
+        "unusable_mismatch",
+        lambda d: trunk(d, 0.7, 0.3, {"upside_down": [11, 12, 23, 24]}),
+    ),
+    "upside down without a hip": ("unusable_mismatch", hidden_hips),
 }
+
+
+class UpsideDown(unittest.TestCase):
+    """P17-19: the script reads the flag by the rule of the Python and Dart readers."""
+
+    def problems(self, edit) -> list[str]:
+        shared = contract("pose_input_cases.v1.json")
+        document = copy.deepcopy(contract(shared["base_file"])["cases"][0]["pose"])
+        document.update(source="android_native", role="single")
+        document["model"]["variant"] = "lite"
+        self.assertEqual(first(document)["status"], "pose")
+        edit(document)
+        return bench.pose_problems(document, "lite", f"{document['clip_id']}.mp4")
+
+    def test_what_a_producer_can_write_is_accepted(self) -> None:
+        every = {"upside_down": list(range(33))}
+        for case, shoulders, hips, unusable in (
+            ("above", 0.7, 0.3, every),
+            ("one unit above", 0.4, 0.39999, every),
+            ("level, before rounding above", 0.4, 0.4, every),
+            ("one unit below, before rounding above", 0.4, 0.40001, every),
+            ("written before the rule", 0.7, 0.3, None),
+            ("an empty list", 0.7, 0.3, {"upside_down": []}),
+        ):
+            with self.subTest(case=case):
+                self.assertEqual(self.problems(lambda d: trunk(d, shoulders, hips, unusable)), [])
+
+    def test_one_hip_and_one_shoulder_are_enough(self) -> None:
+        def edit(document: dict) -> None:
+            rest = [i for i in range(33) if i not in (11, 24)]
+            rows = trunk(document, 0.7, 0.3, {"low_visibility": [11, 24], "upside_down": rest})
+            rows[11][1], rows[11][3] = 0.0, 0.2  # counted, they would turn the body upright
+            rows[24][1], rows[24][3] = 1.0, 0.2
+
+        self.assertEqual(self.problems(edit), [])
+
+    def test_two_units_below_is_refused(self) -> None:
+        found = self.problems(lambda d: trunk(d, 0.4, 0.40002, {"upside_down": list(range(33))}))
+        self.assertIn("unusable_mismatch", " | ".join(found))
 
 
 class ContradictoryPoseFiles(Session):

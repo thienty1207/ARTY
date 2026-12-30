@@ -18,7 +18,7 @@ Ngoài phạm vi: chức năng thuộc SPEC khác và các phase sau; không m�
 ## 2. Input / output và hợp đồng
 Input: clip manifest; output: versioned PoseSequence, MetricObservation, PhaseInterval, coverage; native MediaPipe hoặc Python reference worker, timestamp ms theo PTS. Hợp đồng kết quả là `arty.pose_motion` v1: [schema](../../tests/contract/pose_motion.v1.schema.json), [ví dụ](../../tests/contract/pose_motion.v1.example.json).
 
-`PoseSequence` phải nhất quán với khung của chính nó (chỉ số, thời điểm tăng dần từ 0, coverage đếm lại được); cả engine Python lẫn Dart từ chối tài liệu tự mâu thuẫn.
+`PoseSequence` phải nhất quán với khung của chính nó (chỉ số, thời điểm tăng dần từ 0, coverage đếm lại được); cả engine Python lẫn Dart từ chối tài liệu tự mâu thuẫn. Khung mà model đặt hông cao hơn vai mang lý do `upside_down` và không được đo, nên một tư thế vượt quá phương ngang (ngả người móc bóng, bay người) cũng trả unknown.
 
 Áp dụng quy ước ID, version, error envelope, timestamp, ownership và quota tại [ARCHITECTURE](../ARCHITECTURE.md). API mới phải có OpenAPI; local engine phải có schema fixture. Không tạo endpoint công khai nếu chỉ cần module nội bộ.
 

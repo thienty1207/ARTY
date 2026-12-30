@@ -58,7 +58,17 @@ def sequence(
         source=source,
         estimator=estimator,
     )
-    return result
+    # The engines are tested on bodies turned on purpose, which the extractor does not measure
+    # (P17-19): as in a document written before that rule, nothing says so here.
+    frames = [
+        f.model_copy(
+            update={"unusable": {k: v for k, v in f.unusable.items() if k != "upside_down"} or None}
+        )
+        if f.unusable and "upside_down" in f.unusable
+        else f
+        for f in result.frames
+    ]
+    return result.model_copy(update={"frames": frames})
 
 
 def smooth(t: float, start: float, end: float) -> float:

@@ -44,7 +44,9 @@ const _unusableReasons = {
   'low_presence',
   'low_visibility',
   'out_of_frame',
+  _upsideDown,
 };
+const _upsideDown = 'upside_down';
 
 /// Rows are written with 5 decimals, but producers compare the thresholds before rounding.
 const _rounding = 5e-6 + 1e-9;
@@ -401,9 +403,48 @@ void _checkLandmarks(String where, PoseFrame frame, _Thresholds thresholds) {
       throw PoseFormatException('unusable_mismatch: $where, landmark $i');
     }
   }
+  _checkUpsideDown(where, rows, flags);
+}
+
+/// The flag is on every landmark without another reason, and their hips are above their shoulders.
+/// A frame without the flag is read: it may be older than the rule (P17-19).
+void _checkUpsideDown(
+  String where,
+  List<List<double?>> rows,
+  Map<int, String> flags,
+) {
+  final turned = [
+    for (var i = 0; i < rows.length; i++)
+      if (flags[i] == _upsideDown) i,
+  ];
+  if (turned.isEmpty) return;
+  for (var i = 0; i < rows.length; i++) {
+    if (!flags.containsKey(i) && !rows[i].contains(null)) {
+      throw PoseFormatException('unusable_mismatch: $where, landmark $i');
+    }
+  }
+  // y grows downwards; a side is the mean of the one or two points it has.
+  double? height(String joint) {
+    final ys = [
+      for (final side in const ['left', 'right'])
+        if (flags[landmarkIndex['${side}_$joint']!] == _upsideDown)
+          rows[landmarkIndex['${side}_$joint']!][1]!,
+    ];
+    return ys.isEmpty ? null : ys.reduce((a, b) => a + b) / ys.length;
+  }
+
+  final shoulders = height('shoulder');
+  final hips = height('hip');
+  if (shoulders == null || hips == null || shoulders - hips < -2 * _rounding) {
+    // both heights were rounded
+    throw PoseFormatException(
+      'unusable_mismatch: $where, landmark ${turned.first}',
+    );
+  }
 }
 
 /// Whether a producer following `extract.unusable_reason` could have written [flag].
+/// `upside_down` is about the whole pose: here it only means that no other reason is certain.
 bool _reasonFits(String? flag, List<double?> row, _Thresholds thresholds) {
   final [x, y, z, visibility, presence] = row;
   if (x == null ||
@@ -422,7 +463,7 @@ bool _reasonFits(String? flag, List<double?> row, _Thresholds thresholds) {
     if (flag == reason) return beyond >= -_rounding;
     if (beyond > _rounding) return false; // comes first and is certain
   }
-  return flag == null;
+  return flag == null || flag == _upsideDown;
 }
 
 void _model(Object? data) {
