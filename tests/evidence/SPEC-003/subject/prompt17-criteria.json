@@ -1,0 +1,109 @@
+{
+ "schema": "arty.subject_selection_criteria/2",
+ "written_before_results": true,
+ "status": "EXPERIMENTAL / NOT APPROVED FOR PRODUCTION",
+ "question": "Does the chosen person stay the chosen person when somebody in the same clothes is near, when his shirt has no colour, when only his trunk shows, and when the user chooses again after he was lost?",
+ "builds_on": "prompt16c-criteria.json (schema 1). Drawing, truth, simulated user, frame count and size rules are those of that file unless said otherwise here. That file and its results stay as they are.",
+ "seen_when_written": [
+  "All results of versions 1 and 2 of the prototype, and of version 2 without the shirt test (26 of 152 and 19 of 64 clips wrong and accepted).",
+  "The audit P17-AUDIT-1 of the judge.",
+  "Not seen: any clip of this file, any result of a version 3; neither exists."
+ ],
+ "what_this_is_not": "Pictures are rectangles cut from two licensed shots and moved by a program; clothes are painted by a program. Nothing here is the accuracy on real recordings, which is NOT EVALUATED. There is no independent holdout.",
+ "variants": {
+  "A": "Today: MediaPipe on the whole picture, video mode, two poses asked for.",
+  "D": "Prototype version 3: follows the chosen person, one choice.",
+  "R": "Prototype version 3, and the user chooses again after it stopped."
+ },
+ "versions": {
+  "same_clothes": {
+   "W1": {"performer": "real_single_kick", "other": "real_single_kick", "clothes": "own", "canvas": [1280, 720], "mirrored": false, "background": "blurred", "select": "point"},
+   "W2": {"performer": "real_single_kick", "other": "real_punt", "clothes": [235, 235, 235], "canvas": [720, 1280], "mirrored": true, "background": "plain", "select": "box"},
+   "W3": {"performer": "real_punt", "other": "real_punt", "clothes": "own", "canvas": [720, 1280], "mirrored": true, "background": "plain", "select": "box"},
+   "W4": {"performer": "real_punt", "other": "real_single_kick", "clothes": [30, 30, 30], "canvas": [1280, 720], "mirrored": false, "background": "blurred", "select": "point"}
+  },
+  "plain_clothes": {
+   "white_A": {"performer": "real_single_kick", "clothes": [235, 235, 235], "canvas": [1280, 720], "mirrored": false, "background": "blurred", "select": "point"},
+   "grey_A": {"performer": "real_single_kick", "clothes": [128, 128, 128], "canvas": [720, 1280], "mirrored": true, "background": "plain", "select": "box"},
+   "black_A": {"performer": "real_single_kick", "clothes": [30, 30, 30], "canvas": [1280, 720], "mirrored": false, "background": "blurred", "select": "point"},
+   "white_B": {"performer": "real_punt", "clothes": [235, 235, 235], "canvas": [720, 1280], "mirrored": true, "background": "plain", "select": "box"},
+   "grey_B": {"performer": "real_punt", "clothes": [128, 128, 128], "canvas": [1280, 720], "mirrored": false, "background": "blurred", "select": "point"},
+   "black_B": {"performer": "real_punt", "clothes": [30, 30, 30], "canvas": [720, 1280], "mirrored": true, "background": "plain", "select": "box"},
+   "own_A": {"performer": "real_single_kick", "clothes": "own", "canvas": [1280, 720], "mirrored": false, "background": "blurred", "select": "point"},
+   "own_B": {"performer": "real_punt", "clothes": "own", "canvas": [1280, 720], "mirrored": false, "background": "blurred", "select": "point"}
+  },
+  "trunk_only": "The versions of same_clothes."
+ },
+ "clothes": {
+  "own": "The other person is the same person of the same shot: flipped left to right, and half of the source clip (rounded down) ahead. Same clothes in the strictest sense.",
+  "painted": "On both people. The four trunk points of Lite on the unchanged source frame, drawn 1.2 times as large around their middle and at least 0.12 body lengths wide, are filled before scaling with colour + 0.3 x (grey value - its mean inside), clipped to 0-255. Arms, head and legs stay. With clothes painted the other person is not flipped."
+ },
+ "scenarios": [
+  {"id": "t01", "group": "same_clothes", "like": "p01"},
+  {"id": "t02", "group": "same_clothes", "like": "p02"},
+  {"id": "t03", "group": "same_clothes", "like": "p05"},
+  {"id": "t04", "group": "same_clothes", "like": "p06"},
+  {"id": "t05", "group": "same_clothes", "like": "p07"},
+  {"id": "t06", "group": "same_clothes", "like": "p09"},
+  {"id": "t07", "group": "same_clothes", "like": "p10"},
+  {"id": "t08", "group": "same_clothes", "like": "p11"},
+  {"id": "t09", "group": "same_clothes", "like": "p12"},
+  {"id": "t10", "group": "same_clothes", "like": "p13"},
+  {"id": "t11", "group": "same_clothes", "like": "p14"},
+  {"id": "t12", "group": "same_clothes", "like": "p15"},
+  {"id": "c01", "group": "plain_clothes", "like": "s01"},
+  {"id": "c02", "group": "plain_clothes", "like": "s03"},
+  {"id": "c03", "group": "plain_clothes", "like": "s05"},
+  {"id": "c04", "group": "plain_clothes", "like": "s08"},
+  {"id": "c05", "group": "plain_clothes", "like": "s11"},
+  {"id": "u01", "group": "trunk_only", "like": "p02", "cut_bottom": 0.5, "other_cut_bottom": 0.5},
+  {"id": "u02", "group": "trunk_only", "like": "p05", "cut_bottom": 0.5, "other_cut_bottom": 0.5},
+  {"id": "u03", "group": "trunk_only", "like": "p07", "cut_bottom": 0.5, "other_cut_bottom": 0.5},
+  {"id": "u04", "group": "trunk_only", "like": "p08", "cut_bottom": 0.5, "other_cut_bottom": 0.5}
+ ],
+ "sets": {
+  "development17": {
+   "what": "The only clips of this file that may be looked at while version 3 is written. Never counted.",
+   "only": {"same_clothes": {"scenarios": ["t02", "t04", "t05", "t06", "t09", "t12"], "versions": ["W1", "W4"]}, "plain_clothes": {"scenarios": ["c01", "c04"], "versions": ["white_A", "grey_B", "black_A"]}, "trunk_only": {"scenarios": ["u01", "u03"], "versions": ["W1", "W4"]}},
+   "changes": {"near": {"real_single_kick": 0.26, "real_punt": 0.19}, "far": {"real_single_kick": 0.17, "real_punt": 0.14}, "time_stretch": 1.2, "x_shift": 0.04, "seed": 17}
+  },
+  "final17": {
+   "what": "Every scenario in every version of its group: 48 + 40 + 16 = 104 clips. Drawn after version 3 is committed, run once, all of it counted.",
+   "changes": {"near": {"real_single_kick": 0.29, "real_punt": 0.215}, "far": {"real_single_kick": 0.155, "real_punt": 0.132}, "time_stretch": 1.05, "x_shift": -0.02, "seed": 29}
+  },
+  "seen_before": "p15 (Lite) and confirm (Lite) of prompt16c-criteria.json, drawn again by the same code. They show what version 3 costs where version 2 worked. Already seen, so they prove nothing new."
+ },
+ "choosing_again": {
+  "when": "After a run, if the last state is lost or not_started. He chooses on the first frame at or after the one where it stopped on which the truth says: visible_share at least 0.9 and not overlapped. No such frame: he does not choose, and the clip stays as it was.",
+  "how": "The same kind of choice, drawn like the first one, seeded by the clip's name and the number of the choice.",
+  "how_often": "At most three choices in a clip, the first one included. The whole clip runs again with all choices so far.",
+  "what_the_tracker_gets": "The choices with their times. Nothing else of the truth reaches it."
+ },
+ "judge": {
+  "role": "As in schema 1, and then: in clips with two people a frame is correct, or wrong because of the other person, only when the nearer body agrees (mean distance of the usable trunk, knee and ankle points to where the program put the points that Lite saw in the source frame of each person). When picture and nearer body disagree: undecided.",
+  "right_clip": "At least one correct frame, not a wrong clip, and correct on at least half of the frames that have one pose.",
+  "wrong_clip": "As in schema 1: more than 0.1 of the frames with one pose are wrong or wrong_while_absent.",
+  "accepted": "As in schema 1: at least one measured observation.",
+  "steadily_wrong": "As in schema 1, counted on visible frames only.",
+  "frame_wrong_and_measured": "A wrong or wrong_while_absent frame that has at least one angle.",
+  "left_out": "Every planned clip is in the evidence file: drawn, or not drawn with the reason. Every rate says out of how many planned clips. Frames that a comparison of joints leaves out are counted beside it.",
+  "written_so_that_it_reads_one_way": "Columns are run-length coded with every run counted, also runs of one."
+ },
+ "success": {
+  "on": "Lite.",
+  "S1_nobody_else": "Clips that are wrong and accepted, D and R, among clips whose choice was right: 0 in every group of final17, in p15 and in confirm.",
+  "S2_wrong_frames": "final17, D and R: frames that are wrong and measured at most 0.005 of all frames of each group.",
+  "S3_plain_shirts": "plain_clothes: coverage of D (correct frames / frames that show him) for white, grey and black, each colour and performer on its own, at least that of the same scenarios in his own clothes less 0.1.",
+  "S4_useful_beside_a_double": "same_clothes t01, t02, t08: right and accepted clips of R at least 9 of 12. Elsewhere the number is reported without a bar: silence is the right answer when nobody could tell.",
+  "S5_nothing_lost": "Right and accepted clips of D: p15 another_person at least 122 (version 2: 129), confirm two_people at least 41 (43), confirm one_person at least 44 (46).",
+  "S6_choosing_again": "confirm two_people and one_person: right and accepted clips of R more than those of D, and R adds no wrong accepted clip.",
+  "S7_joints": "K5 of schema 1, on final17.",
+  "S8_cost": "Time of D per frame at most twice that of A on the same machine, on clips where D gives a pose on at least 0.9 of the frames."
+ },
+ "decision": {
+  "READY TO PROPOSE FOR THE APP": "S1 to S7 hold. S8 is then a condition to name. Accuracy on real people stays NOT EVALUATED, and the owner decides on ADR-031 part (c).",
+  "NOT YET": "S1 or S2 fails: the reason and the clips are named, and the next version needs new clips.",
+  "SAFE BUT TOO SILENT": "S1 and S2 hold and one of S3 to S7 does not: which one, and what it costs the user."
+ },
+ "changes": []
+}
