@@ -17,6 +17,9 @@ val releaseTests = providers.gradleProperty("arty.spikeRelease").orNull == "true
 // MediaPipe's usage metrics have no upload backend (ADR-010), so no new event is stored.
 // -Party.spikeBackend=true keeps the backend as MediaPipe ships it, to compare against.
 val keepBackend = providers.gradleProperty("arty.spikeBackend").orNull == "true"
+// -Party.spikeInternet=true lets the test APK use the network, as the app will: only for
+// tests/e2e/s003_usage_reports.py, whose emulator reaches nothing but this computer.
+val mayUseNetwork = providers.gradleProperty("arty.spikeInternet").orNull == "true"
 
 android {
     namespace = "app.arty.posespike"
@@ -65,6 +68,9 @@ androidComponents {
     onVariants { variant ->
         if (!keepBackend) {
             variant.androidTest?.sources?.manifests?.addStaticManifestFile("src/noBackend/AndroidManifest.xml")
+        }
+        if (!mayUseNetwork) {
+            variant.androidTest?.sources?.manifests?.addStaticManifestFile("src/noInternet/AndroidManifest.xml")
         }
         val assets = variant.androidTest?.sources?.assets ?: return@onVariants
         assets.addStaticSourceDirectory(repository.resolve("models/pose").absolutePath)

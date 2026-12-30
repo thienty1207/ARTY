@@ -1,0 +1,126 @@
+{
+ "schema": "arty.usage_reports/1",
+ "device": "google/sdk_gphone64_x86_64/emu64xa:17/CE2A.260420.051.A2/16418371:user/release-keys",
+ "holds": true,
+ "because": [],
+ "steps": [
+  {
+   "step": "control",
+   "network": "on",
+   "may_use_the_network": true,
+   "events_before": 0,
+   "events_after_extraction": 6,
+   "events_at_the_end": 0,
+   "upload_jobs_forced": 1,
+   "library_log": {
+    "stored": 6,
+    "refused": 0,
+    "requests": 1,
+    "deleted_unsent": 0
+   },
+   "bytes_of_the_package": 1181,
+   "report_host_asked_for_by_anyone": true,
+   "report_host_connections_by_anyone": 1
+  },
+  {
+   "step": "control, offline",
+   "network": "off",
+   "may_use_the_network": true,
+   "events_before": 0,
+   "events_after_extraction": 6,
+   "events_at_the_end": 6,
+   "upload_jobs_forced": 0,
+   "library_log": {
+    "stored": 6,
+    "refused": 0,
+    "requests": 0,
+    "deleted_unsent": 0
+   },
+   "bytes_of_the_package": 0,
+   "report_host_asked_for_by_anyone": false,
+   "report_host_connections_by_anyone": 0
+  },
+  {
+   "step": "removed, over a control",
+   "network": "on",
+   "may_use_the_network": true,
+   "events_before": 6,
+   "events_after_extraction": 6,
+   "events_at_the_end": 0,
+   "upload_jobs_forced": 1,
+   "library_log": {
+    "stored": 0,
+    "refused": 6,
+    "requests": 0,
+    "deleted_unsent": 1
+   },
+   "bytes_of_the_package": 0,
+   "report_host_asked_for_by_anyone": false,
+   "report_host_connections_by_anyone": 0
+  },
+  {
+   "step": "removed, clean",
+   "network": "on",
+   "may_use_the_network": true,
+   "events_before": 0,
+   "events_after_extraction": 0,
+   "events_at_the_end": 0,
+   "upload_jobs_forced": 0,
+   "library_log": {
+    "stored": 0,
+    "refused": 6,
+    "requests": 0,
+    "deleted_unsent": 0
+   },
+   "bytes_of_the_package": 0,
+   "report_host_asked_for_by_anyone": false,
+   "report_host_connections_by_anyone": 0
+  },
+  {
+   "step": "removed, release",
+   "network": "on",
+   "may_use_the_network": true,
+   "events_before": null,
+   "events_after_extraction": null,
+   "events_at_the_end": null,
+   "upload_jobs_forced": 0,
+   "library_log": {
+    "stored": 0,
+    "refused": 6,
+    "requests": 0,
+    "deleted_unsent": 0
+   },
+   "bytes_of_the_package": 0,
+   "report_host_asked_for_by_anyone": false,
+   "report_host_connections_by_anyone": 0
+  }
+ ],
+ "names_asked_for": [
+  "alt1-mtalk.google.com",
+  "alt2-mtalk.google.com",
+  "alt3-mtalk.google.com",
+  "alt7-mtalk.google.com",
+  "alt8-mtalk.google.com",
+  "android.clients.google.com",
+  "android.googleapis.com",
+  "clients3.google.com",
+  "connectivitycheck.gstatic.com",
+  "digitalassetlinks.googleapis.com",
+  "firebaseinstallations.googleapis.com",
+  "firebaselogging.googleapis.com",
+  "geomobileservices-pa.googleapis.com",
+  "i.ytimg.com",
+  "infinitedata-pa.googleapis.com",
+  "mtalk.google.com",
+  "play-fe.googleapis.com",
+  "play-lh.googleusercontent.com",
+  "play.googleapis.com",
+  "playstoregatewayadapter-pa.googleapis.com",
+  "prod-lt-playstoregatewayadapter-pa.googleapis.com",
+  "time.android.com",
+  "time.google.com",
+  "voilatile-pa.googleapis.com",
+  "www.google.com",
+  "www.googleapis.com"
+ ]
+}
