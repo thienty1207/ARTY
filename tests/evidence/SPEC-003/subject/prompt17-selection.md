@@ -1,4 +1,4 @@
-# Chọn người thực hiện: phiên bản 3
+# Chọn người thực hiện: phiên bản 3 và 4
 
 30/12/2026 · Prompt 17 · [ADR-031](../../../../docs/DECISIONS.md#adr-031) phương án 3 · **EXPERIMENTAL / NOT APPROVED FOR PRODUCTION.** Tiêu chí viết trước: [`prompt17-criteria.json`](prompt17-criteria.json). Chỗ đứng, đầu vào và các phương án A–D giữ như [thiết kế phiên bản 2](prompt16c-selection.md); trang này chỉ nói phần khác. Mã: `backend/app/tools/subject_select.py`.
 
@@ -14,7 +14,7 @@
 
 "Chỉ có đúng một người vừa khớp" vì vậy không phải là bằng chứng.
 
-## 2. Quy tắc của phiên bản 3
+## 2. Quy tắc của phiên bản 3 (bản 4 giữ nguyên, thêm mục 6)
 
 1. **Khớp với chính người đó.** Một tư thế chỉ được nhận khi vị trí, kích thước, dáng và áo đều nối tiếp lần thấy trước. Tầm với tính từ tốc độ vừa đo và gia tốc của người, không phải một con số rộng cho mọi lúc. Dáng gồm hướng mặt và vị trí các khớp so với thân; lấy trung bình nên một chân đang đá không làm mất người. Kích thước so trên mọi bộ phận chung, chỉ một bộ phận cũng đủ.
 2. **Nhớ mọi người khác** trong 500 ms: vị trí, kích thước, dáng, tốc độ, áo. Cứ 125 ms nhìn thêm một vùng rộng quanh người được chọn để thấy người khác trước khi họ tới gần.
@@ -94,3 +94,49 @@ Khi người dùng chọn nhầm, D và R theo đúng người đã được ch�
 **Quyết định theo luật đã viết: đủ điều kiện để đề xuất đưa vào app.** Đưa vào hay không và giao diện nào là việc Owner duyệt (ADR-031).
 
 Giới hạn khi đọc bảng này: clip được ghép từ vài người biểu diễn có giấy phép, 90 khung mỗi clip, chạy trên laptop trong container. 14 clip `distance` và 32 clip `another_person` không dựng được, có tên trong file kết quả. Một phần clip `final17` rút khi file tiêu chí còn chưa có ghi chú làm rõ cuối cùng; không ngưỡng nào đổi sau khi rút.
+
+## 6. Bản 4: sau khi thử trên người thật
+
+**Vì sao có bản 4.** Bản 3 đạt mọi mức trên clip ghép, rồi được thử trên 17 người thật của bộ dữ liệu COMFI: 136 video đi và nhảy, mỗi video chạm một lần, chấm bằng điểm gắn trên người ([tiêu chí](../accuracy/prompt17-follow-criteria.json), ghi trước). Nó không bám nhầm ai, nhưng chỉ đúng người ở 63 % số hình trong khi mức cần là 80 %. Ở 49 video nó tự dừng vì "gặp người giống".
+
+**Nguyên nhân**, tìm trên 9 người, 8 người còn lại để dành kiểm chứng: "người giống" đó chính là anh ta.
+
+1. Mũi so với tai xê dịch 2,3–4 % chiều cao người trong một hình, còn giới hạn ở 40 hình/giây là 2,25 %. Hình đó bị nghi ngờ. Lần nhìn thứ hai, gần hơn, thường cho kết quả tốt, nhưng bị bỏ như bản trùng trước khi được xét.
+2. Thân người bị nghi ngờ được nhớ như một người khác mặc giống anh ta. Hình kế tiếp gặp lại "người đó" và dừng hẳn.
+
+**Sửa** ([tiêu chí bản 4](prompt17-v4-criteria.json), ghi trước khi chạy; không giới hạn nào đổi):
+
+- Trong hai lần nhìn cùng một thân người, giữ lần khớp với anh ta.
+- Thân người đúng chỗ, đúng tư thế, đúng áo mà chỉ mặt đổi quá nhanh thì không đo hình đó, và không nhớ như người khác. Các hình sau vẫn so với đúng giới hạn lúc nghi ngờ, không nới theo thời gian, nên người khác không thể "đợi" để được nhận.
+
+**Kết quả trên người thật** ([số tổng hợp](../accuracy/prompt17-follow.json)):
+
+| | Bản 3 | Bản 4 | Cần |
+|---|---:|---:|---:|
+| F1 video bám nhầm người, cả 17 người | 0 | **0** | 0 |
+| F2 hình đúng người, 8 người để dành | 62 % | **88 %** | 80 % |
+| F2 hình đúng người, cả 17 người | 63 % | **86 %** | 80 % |
+| F3 sai góc gối so với app hôm nay (8 người để dành) | 3,06° / 3,15° | **3,02° / 3,10°** | không hơn 0,5° |
+| Dừng vì "gặp người giống", cả 17 người | 49 | **2** | |
+
+App hôm nay đúng người ở 99 % số hình của các video này, vì trong hình gần như chỉ có một người; nó vẫn bám nhầm ở 1 video. Phần bản 4 mất nhiều nhất là 25 video nó không bắt đầu được: phần lớn là lúc người đứng sát máy, chân ngoài hình, và người dùng giả chỉ được chạm một lần. Trong app người dùng được chọn lại ở khung khác.
+
+**Kết quả trên clip ghép**, 104 clip vẽ lại hoàn toàn (cỡ, nhịp, vị trí và người dùng giả khác), cùng hai bộ cũ. Số từng clip: [`prompt17-select-v4.json`](prompt17-select-v4.json).
+
+| Bộ, nhóm | Clip | Sai mà vẫn ra số: A / D / R | Khung đúng người: A / D / R |
+|---|---:|---:|---:|
+| Mới: mặc giống nhau | 48 | 12 / **0** / **0** | 37 % / 69 % / 85 % |
+| Mới: áo trơn trắng, xám, đen | 40 | 0 / 0 / 0 | 89 % / 92 % / 98 % |
+| Mới: chỉ thấy thân trên | 16 | 7 / **0** / **0** | 9 % / 51 % / 82 % |
+| Cũ: có người khác (p15) | 152 | 49 / **0** / **0** | 5 % / 83 % / 94 % |
+| Cũ: đứng xa (p15) | 46 | 0 / 0 / 0 | 35 % / 85 % / 95 % |
+| Cũ: hai người (confirm) | 64 | 26 / **0** / **0** | 35 % / 85 % / 90 % |
+| Cũ: một người (confirm) | 60 | 0 / 0 / 0 | 85 % / 89 % / 96 % |
+| Cũ: chọn muộn, chọn lại (confirm) | 16 | 0 / 0 / 0 | 51 % / 25 % / 99 % |
+| Cũ: người dùng chọn nhầm người | 8 | 4 / 8 / 8 | không tính |
+
+S1 đến S7 đều đạt: 0 clip và 0 khung sai; S4 12/12; S5 131 (cần 122), 43 (41), 45 (44); S6 43 → 48 và 45 → 53, thêm 0 sai; S7 góc gối 2,5° so với 3,4° của A. S8: 1,33 lần A. Lần vẽ `final17` đầu tiên và bộ phát triển cũng 0 clip sai. **Theo luật đã viết, bản 4 thay bản 3 và đủ điều kiện để đề xuất đưa vào app.** Quyết định vẫn là của Owner (ADR-031).
+
+`backend/tests/unit/test_select17_evidence.py` đếm lại các bảng này từ số từng clip, không dùng mã của công cụ chấm.
+
+**Còn chưa biết:** chưa có video thật nào có người mặc giống đứng cạnh người được chọn; bộ người thật quay trong phòng thí nghiệm, 40 hình/giây, một người biểu diễn. Clip ghép vẫn chỉ dựng từ hai cảnh quay có giấy phép.

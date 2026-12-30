@@ -468,7 +468,7 @@ def test_somebody_in_his_very_place_who_faces_the_other_way_is_not_him() -> None
     me, other = replace(ME, facing=0.06), replace(ME, facing=-0.06)
     pose, subject = follow([[me]] * 5 + [[other]] * 40, touch(ME), torso=Shirts())
     assert pose.coverage.frames_with_one_pose == 5
-    assert subject.trace[5].reason == "another_body"
+    assert subject.trace[5].reason == "face_differs"
     assert subject.trace[-1].state == "lost"
 
 
@@ -591,6 +591,69 @@ def test_a_person_of_the_same_size_in_his_place_is_told_by_the_torso_only() -> N
     assert reasons(subject)[2:4] == ["torso_differs"] * 2
     without, _ = follow(frames, touch(ME))
     assert without.coverage.frames_with_one_pose == 5
+
+
+class ShakyFromAfar(Model):
+    """Puts the nose of a wide look 0.03 body lengths beside its place, now and then."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.at_ms = {250, 500}
+
+    def detect(self, image: Picture, timestamp_ms: int) -> list[list[RawLandmark]]:
+        poses = super().detect(image, timestamp_ms)
+        if timestamp_ms in self.at_ms and image.region[2] > 1.3 * 300:
+            nose = INDEX["nose"]
+            for pose in poses:
+                pose[nose] = replace(pose[nose], x=pose[nose].x + 0.03 * 300 / image.region[2])
+        return poses
+
+
+@pytest.mark.parametrize("step_ms", [8, 17, 25, 33])
+@pytest.mark.parametrize("beyond", [1.1, 1.9])
+def test_a_nose_that_shakes_in_one_picture_costs_that_picture_and_no_more(
+    step_ms: int, beyond: float
+) -> None:
+    """Version 3 remembered him as somebody who looks like him, and the next picture ended it: on
+    real people in 49 of 136 videos."""
+    allowed = 0.015 + 0.3 * step_ms / 1000
+    frames = [[ME]] * 20
+    frames[10] = [replace(ME, facing=beyond * allowed)]
+    pose, subject = follow(frames, touch(ME), torso=Shirts(), step_ms=step_ms)
+    assert [i for i, f in enumerate(pose.frames) if f.status != "pose"] == [10]
+    assert (subject.trace[10].state, subject.trace[10].reason) == ("unsure", "face_differs")
+
+
+def test_a_second_look_that_fits_is_enough() -> None:
+    pose, subject = follow([[ME]] * 30, touch(ME), torso=Shirts(), step_ms=25, model=ShakyFromAfar)
+    assert reasons(subject) == [None] * 30
+    assert pose.coverage.frames_with_one_pose == 30
+
+
+@pytest.mark.parametrize("facing", [0.026, 0.04, 0.12])
+def test_somebody_else_does_not_pass_by_waiting(facing: float) -> None:
+    """0.0249 body lengths are allowed after 33 ms and would be 0.165 after half a second. The one
+    who stands there keeps his face; he is never taken, and then it is over."""
+    pose, subject = follow([[ME]] * 5 + [[replace(ME, facing=facing)]] * 40, touch(ME))
+    assert pose.coverage.frames_with_one_pose == 5
+    assert set(reasons(subject)[5:]) == {"face_differs", subject_select.LOST}
+    assert subject.trace[-1].state == "lost"
+
+
+def test_a_doubt_that_is_over_leaves_nothing_behind() -> None:
+    """Out of sight for 0.2 s he may have turned his head by 0.074, whatever was doubted before."""
+    shaken, turned = replace(ME, facing=0.03), replace(ME, facing=0.05)
+    frames: list[list[Person]] = [[ME]] * 3 + [[shaken]] + [[ME]] * 3 + [[]] * 5 + [[turned]] * 3
+    _, subject = follow(frames, touch(ME), torso=Shirts())
+    assert reasons(subject)[3] == "face_differs"
+    assert reasons(subject)[12:] == [None] * 3
+
+
+def test_a_face_in_another_shirt_is_somebody_else() -> None:
+    """Only a body that is his in everything but the face is left out of the others."""
+    other = replace(ME, facing=0.04, shirt="blue")
+    _, subject = follow([[ME]] * 5 + [[other]], touch(ME), torso=Shirts())
+    assert subject.trace[-1].reason == "another_body"
 
 
 @pytest.mark.parametrize("torso", [None, Shirts()])
