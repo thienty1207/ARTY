@@ -1,4 +1,4 @@
-"""Runs variants A, C and D of the selection experiment over a folder of neutral clips.
+"""Runs variants A, C, D and R of the selection experiment over a folder of neutral clips.
 
 On the host, from backend/ (WORK was made by ``select_clips`` and only clips that it drew are run;
 Docker cannot mount every drive, so the code is copied beside them):
@@ -9,7 +9,9 @@ Docker cannot mount every drive, so the code is copied beside them):
 The container has no network and sees four folders: a checked copy of the clips with their
 selections, the models, ``backend/app`` with this file, and the results. What a clip shows, who is
 the right person and where he is stay in ``WORK/closed``, which is not mounted; nothing here knows
-it exists. ``D0`` is D without the torso test.
+it exists. ``D0`` is D without the torso test. ``R`` is D with a user who chooses again: a clip of
+selections.json may hold a list of choices in time order, which R is given whole and every other
+variant only the first of.
 
 One result a clip: WORK/results/<lite|full>/<variant>/<name>.json. A result that is there is not
 made again. The variants of one clip follow each other, each clip starting with the next one, so
@@ -33,7 +35,7 @@ from typing import Any
 from tests.support import select_work
 
 IMAGE = "arty-p3-dev:local"
-VARIANTS = ("A", "C", "D", "D0")
+VARIANTS = ("A", "C", "D", "D0", "R")
 
 
 # ---- in the container ----------------------------------------------------------------------------
@@ -52,14 +54,10 @@ def _open(variant: str, selection: Any, spec: Any, model: Path) -> Any:
 
     if variant == "A":
         return MediaPipePoseEstimator(spec, model)
-    return open_subject(selection, spec, model, fixed=variant == "C", torso=variant == "D")
+    return open_subject(selection, spec, model, fixed=variant == "C", torso=variant in ("D", "R"))
 
 
-def run_clip(video: Path, chosen: dict[str, Any], variant: str, spec: Any, model: Path) -> Any:
-    from app.modules.pose.adapters.pyav_source import PyAVFrameSource
-    from app.modules.pose.extract import extract_pose
-    from app.modules.pose.model_files import ModelError
-    from app.modules.pose.ports import InputError
+def _selection(chosen: dict[str, Any]) -> Any:
     from app.tools.subject_select import Selection
 
     given: dict[str, Any] = {"time_ms": chosen["time_ms"]}
@@ -67,7 +65,28 @@ def run_clip(video: Path, chosen: dict[str, Any], variant: str, spec: Any, model
         given["point"] = dict(zip(("x", "y"), chosen["point"], strict=True))
     if "box" in chosen:
         given["box"] = dict(zip(("left", "top", "right", "bottom"), chosen["box"], strict=True))
-    selection = Selection.model_validate(given)
+    return Selection.model_validate(given)
+
+
+def run_clip(
+    video: Path,
+    chosen: dict[str, Any] | list[dict[str, Any]],
+    variant: str,
+    spec: Any,
+    model: Path,
+) -> Any:
+    from app.modules.pose.adapters.pyav_source import PyAVFrameSource
+    from app.modules.pose.extract import extract_pose
+    from app.modules.pose.model_files import ModelError
+    from app.modules.pose.ports import InputError
+
+    choices = chosen if isinstance(chosen, list) else [chosen]
+    at = [one["time_ms"] for one in choices]
+    if not choices or at != sorted(at):
+        raise ValueError("a clip has at least one choice, and its choices go forward in time")
+    selection: Any = _selection(choices[0])
+    if variant == "R" and isinstance(chosen, list):
+        selection = [_selection(one) for one in chosen]
     source = estimator = None
     started = time.perf_counter()
     try:

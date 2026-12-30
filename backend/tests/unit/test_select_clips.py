@@ -1,22 +1,27 @@
 """The clips of the subject selection experiment: is everybody where the truth says, does the user
 point where the criteria say, and does the folder the tracker sees say nothing more?
 
-Every expected number is worked out by hand from prompt16c-criteria.json. Two made-up source clips
+Every expected number is worked out by hand from prompt16c-criteria.json, and for the sets
+``development17`` and ``final17`` from prompt17-criteria.json. Two made-up source clips
 stand in for the licensed ones. Only what writes or reads a video needs PyAV and NumPy.
 """
 
+import hashlib
 import json
+import math
 import random
 import re
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from tests.support import select_clips, select_work
+from tests.support import select_clips, select_work, subject_clips
 from tests.support.select_clips import (
     CRITERIA,
+    LATER,
+    LATER_PREFIX,
     PREFIX,
     Frame,
     Job,
@@ -24,20 +29,24 @@ from tests.support.select_clips import (
     container_command,
     draw_jobs,
     frame_times,
+    later_scenes,
     layout,
+    next_choice,
     opaque,
     p15_job,
+    paint,
     region,
     render,
     scene_job,
     scenes,
     selection,
     selection_seed,
+    shirt,
     truth,
     truth_of,
 )
 from tests.support.subject_clips import CRITERIA as P15_CRITERIA
-from tests.support.subject_clips import Placed, Rect, Reference, plan
+from tests.support.subject_clips import Placed, Rect, Reference, ping_pong, plan
 from tests.unit.test_select_work import (
     SOURCE_CLIPS,
     Docker,
@@ -743,3 +752,522 @@ def test_a_clip_of_prompt_15_is_drawn_by_its_code_with_its_covered_shares(
     assert found[0]["people"][0]["covered"] == 0.0
     assert found[0]["uncertainty_px"] == pytest.approx(0.15 * 0.18 * 1920, abs=0.2)
     assert set(choice) == {"time_ms", "box"}
+
+
+# ---- the sets of prompt17-criteria.json ----------------------------------------------------------
+
+LATER_RULES: dict[str, Any] = json.loads(LATER.read_text(encoding="utf-8"))
+NEW_SETS = ("development17", "final17")
+
+
+def later(name: str) -> Scene:
+    which = "development17" if name.startswith("dev17-") else "final17"
+    [found] = [one for one in later_scenes(RULES, LATER_RULES, which) if one.name == name]
+    return found
+
+
+def later_laid(name: str, counts: dict[str, int] = COUNTS) -> list[Frame]:
+    return layout(later(name), REFERENCES, counts)
+
+
+def test_the_new_sets_are_22_and_104_clips_under_these_names() -> None:
+    def names(prefix: str, scenarios: str, versions: str) -> set[str]:
+        return {f"{prefix}-{s}-{v}" for s in scenarios.split() for v in versions.split()}
+
+    development = later_scenes(RULES, LATER_RULES, "development17")
+    assert len(development) == 22
+    assert {s.name for s in development} == (
+        names("dev17", "t02 t04 t05 t06 t09 t12", "W1 W4")
+        | names("dev17", "c01 c04", "white_A grey_B black_A")
+        | names("dev17", "u01 u03", "W1 W4")
+    )
+    final = later_scenes(RULES, LATER_RULES, "final17")
+    same = " ".join(f"t{i:02}" for i in range(1, 13))
+    assert len(final) == 104
+    assert {s.name for s in final} == (
+        names("final17", same, "W1 W2 W3 W4")
+        | names("final17", "c01 c02 c03 c04 c05",
+                "white_A grey_A black_A white_B grey_B black_B own_A own_B")
+        | names("final17", "u01 u02 u03 u04", "W1 W2 W3 W4")
+    )  # fmt: skip
+    groups = [s.group for s in final]
+    assert [groups.count(g) for g in ("same_clothes", "plain_clothes", "trunk_only")] == [
+        48, 40, 16,
+    ]  # fmt: skip
+    old = {s.name for which in PREFIX for s in scenes(RULES, which)}
+    assert not old & {s.name for s in (*development, *final)}
+    assert set(LATER_PREFIX) == set(NEW_SETS)
+
+
+def test_a_new_clip_takes_its_scenario_version_and_changes_from_the_two_files() -> None:
+    one = later("final17-t02-W2")  # p02 at near, the performer is the kick
+    assert (one.scenario, one.version, one.group) == ("t02", "W2", "same_clothes")
+    assert (one.performer, one.other) == ("real_single_kick", "real_punt")
+    assert (one.canvas, one.mirrored, one.background) == ((720, 1280), True, "plain")
+    assert (one.share, one.x_shift, one.stretch, one.seed) == (0.29, -0.02, 1.05, 29)
+    assert one.select == {"kind": "box"} and one.clothes == (235, 235, 235)
+    assert one.spec["performer"] == [[0, 0.27, 0.95, 1]] and one.spec["other_plays"] is True
+    assert selection_seed(one) == "29:final17-t02-W2"
+
+    far = later("dev17-u03-W4")  # p07, near, both cut in half, the performer is the punt
+    assert (far.share, far.x_shift, far.stretch, far.seed) == (0.19, 0.04, 1.2, 17)
+    assert (far.spec["cut_bottom"], far.spec["other_cut_bottom"]) == (0.5, 0.5)
+    assert later("final17-t03-W3").share == 0.132  # p05, far
+
+    alone = later("final17-c02-own_B")  # s03
+    assert (alone.clothes, "other" in alone.spec, alone.select) == ("own", False, {"kind": "point"})
+    assert alone.name == "final17-c02-own_B" and alone.performer == "real_punt"
+
+
+@pytest.mark.parametrize("key", ["versions", "clothes"])
+def test_a_new_clip_that_the_file_does_not_say_how_to_draw_is_an_error(key: str) -> None:
+    broken = json.loads(json.dumps(LATER_RULES))
+    if key == "versions":
+        broken["versions"]["trunk_only"] = "Some others."
+    else:  # own clothes are those of the same person of the same shot
+        broken["versions"]["same_clothes"]["W1"]["other"] = "real_punt"
+    with pytest.raises(select_clips.NotDefined):
+        later_scenes(RULES, broken, "final17")
+
+
+@pytest.mark.parametrize(
+    ("name", "half"), [("final17-t02-W1", 9), ("final17-t02-W3", 48), ("dev17-t02-W1", 9)]
+)
+def test_in_own_clothes_the_other_is_flipped_and_half_the_source_ahead(
+    name: str, half: int
+) -> None:
+    one = later(name)
+    frames = later_laid(name)
+    count = COUNTS[one.performer]
+    assert count // 2 == half
+    for frame, row in zip(frames, truth_of(frames, one.canvas), strict=True):
+        at = round(frame.ms * 30 / 1000)
+        of = {p["who"]: (p["frame"], p["flipped"]) for p in row["people"]}
+        assert of == {
+            "performer": (ping_pong(at, count), False),
+            "other": (ping_pong(at + half, count), True),
+        }
+        assert all(picture.flipped == {"other"} for picture in (frame.shown, *frame.exposed))
+
+
+def test_a_still_double_stays_on_one_frame_and_is_flipped_too() -> None:
+    frames = later_laid("final17-t01-W1")  # p01: the other does not play
+    one = later("final17-t01-W1")
+    for row in truth_of(frames, one.canvas):
+        [other] = [p for p in row["people"] if p["who"] == "other"]
+        assert (other["frame"], other["flipped"]) == (9, True)
+
+
+@pytest.mark.parametrize("name", ["final17-t02-W2", "final17-t02-W4", "final17-c01-own_A"])
+def test_painted_clothes_and_plain_clips_flip_and_delay_nobody(name: str) -> None:
+    one = later(name)
+    frames = later_laid(name)
+    for frame, row in zip(frames, truth_of(frames, one.canvas), strict=True):
+        at = round(frame.ms * 30 / 1000)
+        for person in row["people"]:
+            assert person["flipped"] is False
+            assert person["frame"] == ping_pong(at, COUNTS[person["clip"]])
+
+
+def test_only_the_truth_of_the_new_sets_says_who_is_flipped() -> None:
+    assert all("flipped" not in p for row in rows("p02-A1") for p in row["people"])
+
+
+def test_in_a_trunk_only_clip_half_of_either_picture_is_below_the_canvas() -> None:
+    for name in ("final17-u01-W1", "final17-u04-W2"):  # p02 near; p08, the other twice as large
+        height = later(name).canvas[1]
+        for frame in later_laid(name):
+            placed = rects(frame)
+            assert set(placed) == {"performer", "other"}
+            for who, rect in placed.items():
+                assert rect.y + rect.height - height == round(0.5 * rect.height), (name, who)
+
+
+# ---- painted clothes -----------------------------------------------------------------------------
+
+
+def body(left: float, right: float, top: float = 100, bottom: float = 200) -> list[Any]:
+    """33 points with an upright trunk: shoulders at ``top``, hips at ``bottom``."""
+    points = [(0.0, 0.0)] * 33
+    points[11], points[12] = (left, top), (right, top)
+    points[23], points[24] = (left, bottom), (right, bottom)
+    return points
+
+
+def corners(found: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    return sorted((round(x, 6), round(y, 6)) for x, y in found)
+
+
+def test_the_trunk_is_drawn_a_fifth_larger_around_its_middle() -> None:
+    # Middle (150, 150), half sides 40 and 50, times 1.2: 48 and 60.
+    assert corners(shirt(body(110, 190), 300)) == [(102, 90), (102, 210), (198, 90), (198, 210)]
+
+
+@pytest.mark.parametrize("sides", [(149, 151), (151, 149), (150, 150)])
+def test_a_trunk_seen_from_the_side_is_still_0_12_body_lengths_wide(
+    sides: tuple[float, float],
+) -> None:
+    # 0.12 x 500 = 60 wide, around the middle 150.
+    assert corners(shirt(body(*sides), 500)) == [(120, 90), (120, 210), (180, 90), (180, 210)]
+
+
+def test_the_width_is_across_the_trunk_and_not_across_the_picture() -> None:
+    # The same trunk lying down: it is the height on the canvas that is widened.
+    points = [(y, x) for x, y in body(149, 151)]
+    assert corners(shirt(points, 500)) == [(90, 120), (90, 180), (210, 120), (210, 180)]
+
+
+def inside(corner: list[tuple[float, float]], x: float, y: float, slack: float = 1e-6) -> bool:
+    crosses = [
+        (bx - ax) * (y - ay) - (by - ay) * (x - ax)
+        for (ax, ay), (bx, by) in zip(corner, corner[1:] + corner[:1], strict=True)
+    ]
+    return all(c >= -slack for c in crosses) or all(c <= slack for c in crosses)
+
+
+def test_every_shirt_is_convex_covers_the_trunk_and_is_wide_enough() -> None:
+    dice = random.Random(5)  # noqa: S311 - reproducible bodies
+    for _ in range(500):
+        points = [(dice.uniform(0, 400), dice.uniform(0, 400)) for _ in range(33)]
+        if dice.random() < 0.5:  # side-on: left and right nearly on one place
+            points[12] = (points[11][0] + dice.uniform(-2, 2), points[11][1])
+            points[24] = (points[23][0] + dice.uniform(-2, 2), points[23][1])
+        length = dice.uniform(50, 900)
+        found = shirt(points, length)
+        turns = {
+            math.copysign(1, (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]))
+            for a, b, c in zip(found, found[1:] + found[:1], found[2:] + found[:2], strict=True)
+        }
+        assert len(turns) == 1
+        assert all(inside(found, *points[i]) for i in (11, 12, 23, 24))
+        axis = [(points[11][i] + points[12][i] - points[23][i] - points[24][i]) / 2 for i in (0, 1)]
+        high = math.hypot(*axis)
+        across = [x * -axis[1] / high + y * axis[0] / high for x, y in found]
+        assert max(across) - min(across) >= 0.12 * length - 1e-6
+
+
+@pytest.mark.parametrize("colour", [(235, 235, 235), (128, 128, 128), (30, 30, 30), (250, 5, 90)])
+def test_paint_changes_only_the_inside_and_keeps_three_tenths_of_the_shading(
+    colour: tuple[int, int, int],
+) -> None:
+    np = pytest.importorskip("numpy")
+    dice = np.random.default_rng(3)
+    image = dice.integers(0, 256, (240, 300, 3), dtype=np.uint8)
+    kept = image.copy()
+    found = shirt(body(110, 190), 300)  # x 102..198, y 90..210
+    painted = paint(image, found, colour)
+    assert np.array_equal(image, kept), "the source picture is not written on"
+    mask = np.zeros(image.shape[:2], bool)
+    mask[90:210, 102:198] = True  # the pixels whose middle lies inside
+    assert np.array_equal(painted[~mask], image[~mask])
+    grey = image @ np.array([0.299, 0.587, 0.114])
+    shade = 0.3 * (grey[mask] - grey[mask].mean())
+    wanted = np.clip(np.round(np.array(colour) + shade[:, None]), 0, 255)
+    assert np.abs(painted[mask].astype(float) - wanted).max() <= 1
+    if colour == (235, 235, 235):
+        inner = painted[mask].astype(int)
+        assert inner.mean() > 215 and (inner.max(axis=1) - inner.min(axis=1)).max() <= 1
+
+
+def test_paint_follows_a_slanted_outline_and_not_the_rectangle_around_it() -> None:
+    np = pytest.importorskip("numpy")
+    image = np.full((100, 100, 3), 77, np.uint8)
+    # Wide shoulders, narrow hips: the left side runs from (10, 10) to (40, 90).
+    outline = [(10.0, 10.0), (90.0, 10.0), (60.0, 90.0), (40.0, 90.0)]
+    painted = paint(image, outline, (200, 100, 50))
+    for y, x in ((11, 12), (50, 50), (88, 50), (50, 27), (50, 73)):
+        assert painted[y, x].tolist() == [200, 100, 50], (y, x)
+    for y, x in ((88, 12), (88, 87), (50, 23), (50, 76), (9, 50), (91, 50)):
+        assert painted[y, x].tolist() == [77, 77, 77], (y, x)
+
+
+def test_a_trunk_outside_the_picture_is_an_error_and_not_an_unpainted_clip() -> None:
+    np = pytest.importorskip("numpy")
+    image = np.zeros((50, 50, 3), np.uint8)
+    with pytest.raises(ValueError, match="paint"):
+        paint(image, shirt(body(110, 190), 300), (235, 235, 235))
+
+
+YELLOW = (220, 220, 40)
+
+
+def test_the_flipped_double_is_flipped_on_the_canvas(tmp_path: Path) -> None:
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("av")
+    half = np.zeros((KICK.box.height, KICK.box.width, 3), np.uint8)
+    half[:, : KICK.box.width // 2], half[:, KICK.box.width // 2 :] = RED, YELLOW
+    path = source_file(tmp_path / "k.mp4", KICK.size, KICK.box, lambda _i: half, [0, 33, 67])
+    one = replace(later("final17-t02-W1"), background="plain")
+    frames = layout(one, REFERENCES, {"real_single_kick": 3})
+    render(one, frames[:1], {"real_single_kick": path}, tmp_path / "out.mp4")
+    image = shown(tmp_path / "out.mp4")[2][0]
+    for who, left, right in (("performer", RED, YELLOW), ("other", YELLOW, RED)):
+        rect = rects(frames[0])[who]
+        y = rect.y + rect.height // 2
+        assert near(image[y, rect.x + rect.width // 4], left), who
+        assert near(image[y, rect.x + 3 * rect.width // 4], right), who
+
+
+def test_the_job_paints_both_people_and_leaves_the_rest_of_them(
+    tmp_path: Path, files: dict[str, Path]
+) -> None:
+    one = replace(later("final17-t02-W2"), background="plain")
+    job = scene_job(one, REFERENCES, {"real_single_kick": 3, "real_punt": 3}, files, seen)
+    found, _ = job.make(tmp_path / "out.mp4")
+    image = shown(tmp_path / "out.mp4")[2][0]
+    for person, colour in zip(sorted(found[0]["people"], key=lambda p: p["who"]), (BLUE, RED),
+                              strict=True):  # fmt: skip
+        assert person["flipped"] is False
+        rect = person["rect"]
+
+        def pixel(x: float, y: float, rect: dict[str, int] = rect) -> Any:
+            column = rect["x"] + round(x * rect["width"])
+            return image[rect["y"] + round(y * rect["height"]), column]
+
+        chest = pixel(0.5, 0.4).astype(int)  # ``seen``: trunk 0.4..0.6 by 0.3..0.5 of the box
+        # The shirt has one grey value inside, so there is no shading: 235, and no colour.
+        assert near(chest, (235, 235, 235)), person["who"]
+        for x, y in ((0.5, 0.15), (0.5, 0.75), (0.25, 0.4), (0.75, 0.4)):  # head, legs, arms
+            assert near(pixel(x, y), colour), (person["who"], x, y)
+
+
+# ---- choosing again ------------------------------------------------------------------------------
+
+
+def row(ms: int, share: float = 1.0, overlapped: bool | None = False) -> dict[str, Any]:
+    rect = Rect(300, 100, 350, 480)
+    person = Placed("performer", "real_single_kick", 0, KICK.box, rect)
+    return {
+        "time_ms": ms,
+        "state": "visible" if share >= 0.35 else "hidden",
+        "visible_share": share,
+        "overlapped": overlapped if share >= 0.35 else None,
+        "people": [asdict(person)],
+    }
+
+
+FIRST = {"time_ms": 0, "point": [0.5, 0.5]}
+
+
+def again(
+    found: list[dict[str, Any]],
+    stopped: int,
+    number: int = 2,
+    first: dict[str, Any] = FIRST,
+    name: str = "a clip",
+) -> dict[str, Any] | None:
+    chosen = [{**first, "time_ms": -1}] * (number - 1)
+    return next_choice(found, stopped, name, chosen, (1280, 720), REFERENCES, seen)
+
+
+def test_he_chooses_on_the_first_clear_frame_at_or_after_the_stop() -> None:
+    found = [
+        row(0), row(33, 0.89), row(67, 1.0, True), row(100, 0.2),
+        row(133, 0.9), row(167),
+    ]  # fmt: skip
+    for stopped, chosen_at in ((0, 0), (1, 133), (33, 133), (133, 133), (134, 167), (167, 167)):
+        choice = again(found, stopped)
+        assert choice is not None and choice["time_ms"] == chosen_at, stopped
+
+
+def test_without_a_clear_frame_he_does_not_choose() -> None:
+    found = [row(0), row(33, 0.89), row(67, 1.0, True), row(100, 0.2)]
+    assert again(found, 1) is None
+    assert again(found, 101) is None
+    assert again([], 0) is None
+
+
+def test_clear_is_measured_by_the_most_that_the_clip_shows_of_him() -> None:
+    """With the legs cut off no frame shows more than half of him, and he can still choose."""
+    found = [row(0, 0.5), row(33, 0.44), row(67, 0.46, True), row(100, 0.46)]
+    choice = again(found, 1)
+    assert choice is not None and choice["time_ms"] == 100
+
+
+def test_nobody_chooses_twice_on_one_frame() -> None:
+    found = [row(0), row(33), row(67)]
+    chosen = [{"time_ms": 0, "point": [0.5, 0.5]}]
+    for at in (33, 67):
+        choice = next_choice(found, 0, "a clip", chosen, (1280, 720), REFERENCES, seen)
+        assert choice is not None and choice["time_ms"] == at
+        chosen.append(choice)
+    assert next_choice(found, 0, "a clip", chosen[:1] * 2, (1280, 720), REFERENCES, seen)
+    assert next_choice(found, 67, "a clip", chosen[-1:], (1280, 720), REFERENCES, seen) is None
+
+
+def test_there_are_at_most_three_choices() -> None:
+    found = [row(0)]
+    assert again(found, 0, 2) is not None and again(found, 0, 3) is not None
+    assert again(found, 0, 4) is None
+    with pytest.raises(ValueError, match="choice"):
+        again(found, 0, 1)
+
+
+def test_the_choice_is_seeded_by_the_name_and_its_number() -> None:
+    found = [row(0)]
+    assert again(found, 0, 2) == again(found, 0, 2)
+    assert again(found, 0, 2) != again(found, 0, 3)
+    assert again(found, 0, 2) != again(found, 0, 2, name="another clip")
+
+
+@pytest.mark.parametrize("name", ["p02-A1", "p02-A2", "final17-t02-W2", "final17-t02-W4"])
+def test_the_next_choice_is_of_the_first_kind_and_not_the_first_one_again(name: str) -> None:
+    one = later(name) if name.startswith("final17") else scene(name)
+    frames = layout(one, REFERENCES, COUNTS)
+    found = truth_of(frames, one.canvas)
+    first = selection(
+        selection_seed(one), one.select, 0, frames[0].shown.placed, one.canvas, REFERENCES, seen
+    )
+    second = next_choice(found, 0, one.name, [first], one.canvas, REFERENCES, seen)
+    assert second is not None and set(second) == set(first)
+    assert second["time_ms"] == found[1]["time_ms"]
+    # Drawn like the first one: within the same bounds around the same person.
+    values, wanted = second.get("point") or second["box"], first.get("point") or first["box"]
+    assert within(values, wanted, [0.2] * len(values))
+
+
+def test_the_next_choice_is_the_one_a_plain_search_finds() -> None:
+    dice = random.Random(11)  # noqa: S311 - reproducible cases
+    for _ in range(300):
+        found = [
+            row(ms, dice.choice((1.0, 0.95, 0.9, 0.89, 0.5, 0.0)), dice.random() < 0.3)
+            for ms in range(0, 33 * dice.randrange(1, 8), 33)
+        ]
+        stopped = dice.randrange(0, 250)
+        most = 0.9 * max((r["visible_share"] for r in found), default=0)
+        clear = [
+            r["time_ms"]
+            for r in found
+            if r["time_ms"] >= stopped and r["visible_share"] >= most and r["overlapped"] is False
+        ]
+        choice = again(found, stopped)
+        assert (choice and choice["time_ms"]) == (min(clear) if clear else None)
+
+
+# ---- the sets that were drawn before stay as they were -------------------------------------------
+
+
+def digest(content: Any) -> str:
+    return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()[:16]
+
+
+@pytest.mark.parametrize(
+    ("which", "was"),
+    [
+        ("new", "19fa322726fcce9f"),
+        ("development", "174907cebdb1d669"),
+        ("development_box", "80b08b6b4ea614d0"),
+        ("confirm", "9806e7d862761d2e"),
+    ],
+)
+def test_the_scenes_layout_truth_and_choices_of_an_old_set_stay_as_they_were(
+    which: str, was: str
+) -> None:
+    """``was`` was taken from the code of commit 63be3bd, before the new sets were written."""
+    content = []
+    for one in scenes(RULES, which):
+        frames = layout(one, REFERENCES, COUNTS)
+        said = [
+            one.name, one.scenario, one.version, one.group, list(one.canvas), one.mirrored,
+            one.background, one.performer, one.other, one.spec, one.share, one.select,
+            one.rotation, one.x_shift, one.stretch, one.seed,
+        ]  # fmt: skip
+        laid_out = [
+            [
+                f.ms,
+                round(f.body_px, 6),
+                [
+                    [
+                        [asdict(p) for p in picture.placed],
+                        asdict(picture.object) if picture.object else None,
+                        list(picture.offset),
+                    ]
+                    for picture in (f.shown, *f.exposed)
+                ],
+            ]
+            for f in frames
+        ]
+        choice = selection(
+            selection_seed(one), one.select, frames[0].ms, frames[0].shown.placed, one.canvas,
+            REFERENCES, seen,
+        )  # fmt: skip
+        content.append([said, laid_out, truth_of(frames, one.canvas), choice])
+    assert digest(content) == was
+
+
+def test_the_truth_and_choices_of_the_clips_of_prompt_15_stay_as_they_were(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """As above, over every composed clip of Prompt 15; nothing is drawn."""
+    monkeypatch.setattr(subject_clips, "draw", lambda *_: None)
+    old = json.loads(P15_CRITERIA.read_text(encoding="utf-8"))
+    references = {
+        **REFERENCES,
+        "real_two_people": Reference((1920, 1080), 900.0, Rect(500, 40, 600, 1000)),
+    }
+    times = {
+        name: [i * 33 for i in range(count)]
+        for name, count in (("real_single_kick", 18), ("real_punt", 97), ("real_two_people", 30))
+    }
+    content: list[Any] = []
+    for job in select_clips.p15_jobs(old, references, times, {}, seen):
+        try:
+            content.append([job.name, *job.make(Path("unused"))])
+        except ValueError as error:
+            content.append([job.name, str(error)])
+    assert len(content) == 244
+    assert digest(content) == "2a378a81a344aa16"
+
+
+# ---- the new sets in the container ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("which", "clips", "first"),
+    [("development17", 22, "dev17-t02-W1"), ("final17", 104, "final17-t01-W1"),
+     ("new", 148, "s01-A1")],
+)  # fmt: skip
+def test_the_container_draws_the_set_it_is_asked_for_from_the_file_that_has_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str, clips: int, first: str
+) -> None:
+    import argparse
+    import shutil
+    import sys
+    import types
+
+    spike = types.ModuleType("app.tools.pose_spike")
+    spike.__dict__.update(network_reachable=lambda: False, memory_kb=lambda _: 0)
+    monkeypatch.setitem(sys.modules, "app.tools.pose_spike", spike)
+    monkeypatch.setattr(subject_clips, "_infer", lambda *_: None)
+    monkeypatch.setattr(subject_clips, "reference_of", lambda *_: None)
+    monkeypatch.setattr(subject_clips, "read", lambda _: ([], [0, 33]))
+    jobs: list[str] = []
+    monkeypatch.setattr(
+        select_clips, "draw_jobs", lambda found, *_: jobs.extend(j.name for j in found) or {}
+    )
+    code = tmp_path / "in"
+    code.mkdir()
+    for path in (CRITERIA, LATER, P15_CRITERIA):
+        shutil.copy2(path, code / path.name)
+    args = argparse.Namespace(
+        work=tmp_path / "out", set=which, limit=None, criteria=code / CRITERIA.name,
+        clips=tmp_path, models=tmp_path,
+    )  # fmt: skip
+    assert select_clips._inside(args) == 0
+    assert len(jobs) == clips and jobs[0] == first
+    log = (tmp_path / "out/closed/log.jsonl").read_text(encoding="utf-8")
+    assert ("prompt17" in log or "later_criteria_sha256" in log) is (which != "new")
+
+
+@pytest.mark.parametrize("which", NEW_SETS)
+def test_a_new_set_can_be_asked_for_and_its_criteria_go_along(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+) -> None:
+    fake_repository(tmp_path, monkeypatch)
+    docker = Docker(monkeypatch)
+    work = tmp_path / "work"
+    assert select_clips.main(["--set", which, "--work", str(work)]) == 0
+    [command] = docker.commands
+    assert command[command.index("--set") + 1] == which
+    for path in (CRITERIA, LATER, P15_CRITERIA):
+        assert (work / "in" / path.name).read_bytes() == path.read_bytes()

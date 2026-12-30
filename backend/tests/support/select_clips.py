@@ -1,6 +1,7 @@
 """The clips of the subject selection experiment (ADR-031 option 3), drawn with their truth and
 with the choice of a simulated user. The rules are
-tests/evidence/SPEC-003/subject/prompt16c-criteria.json, written before any of it.
+tests/evidence/SPEC-003/subject/prompt16c-criteria.json, written before any of it; for the sets
+``development17`` and ``final17`` also prompt17-criteria.json beside it, which builds on the first.
 
 WORK is a folder on a drive Docker can mount. What the tracker may see and what only the judge may
 see never share a folder:
@@ -28,7 +29,7 @@ import shutil
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 from itertools import accumulate, cycle, islice, pairwise
@@ -42,6 +43,8 @@ from tests.support.subject_clips import TRUNK, Clip, Placed, Rect, Reference, Si
 
 CRITERIA_FILE = "prompt16c-criteria.json"
 CRITERIA = subject_clips.EVIDENCE / "subject" / CRITERIA_FILE
+LATER_FILE = "prompt17-criteria.json"
+LATER = subject_clips.EVIDENCE / "subject" / LATER_FILE
 
 FRAMES = 90
 RATE = 30
@@ -54,6 +57,14 @@ ABSENT_PERCENT = 10
 UNCERTAINTY = 0.15
 POINT_JITTER = 0.05
 BOX_JITTER = 0.1
+SHIRT_ENLARGED = 1.2
+SHIRT_WIDE = 0.12
+"""The least width of a painted shirt, in body lengths."""
+SHADING = 0.3
+CLEAR_SHARE = 0.9
+"""Of the most that the clip ever shows of him: from there the user chooses again, when nothing
+overlaps him."""
+CHOICES = 3
 DEVELOPMENT_SCENARIOS = ("s01", "s03", "s08", "p02", "p04", "p07", "p09", "p13")
 DEVELOPMENT_VERSIONS = ("A1", "B1")
 FILE_TIME = 1_600_000_000
@@ -88,6 +99,8 @@ class Scene:
     x_shift: float
     stretch: float
     seed: int | None
+    clothes: str | tuple[int, int, int] | None = None
+    """``own``, a painted colour, or None for a set of the first criteria file."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +112,9 @@ class Picture:
     object: Rect | None
     offset: tuple[int, int]
     """How far the camera moved the whole scene."""
+    flipped: frozenset[str] | None = None
+    """Whose picture is drawn left to right; None for a set of the first file, which has no such
+    thing and whose truth does not speak of it."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,6 +173,64 @@ def scenes(criteria: dict[str, Any], which: str) -> list[Scene]:
                     x_shift=changes.get("x_shift", 0.0),
                     stretch=changes.get("time_stretch", 1.0),
                     seed=changes.get("seed"),
+                )
+            )
+    return found
+
+
+LATER_PREFIX = {"development17": "dev17-", "final17": "final17-"}
+
+
+def later_scenes(criteria: dict[str, Any], later: dict[str, Any], which: str) -> list[Scene]:
+    """Set ``development17`` or ``final17`` of ``later``, whose scenarios are those of
+    ``criteria`` under new names (``like``) and whose versions say which clothes are worn."""
+    changed = later["sets"][which]
+    changes, only = changed["changes"], changed.get("only")
+    drawing = {**criteria["drawing"], **{k: changes[k] for k in ("near", "far")}}
+    by_id = {one["id"]: one for one in criteria["scenarios"]}
+    found = []
+    for one in later["scenarios"]:
+        group = one["group"]
+        versions = later["versions"][group]
+        if isinstance(versions, str):
+            if versions != "The versions of same_clothes.":
+                raise NotDefined(f"versions of {group}: {versions!r}")
+            versions = later["versions"]["same_clothes"]
+        chosen_of = only.get(group) if only else None
+        if only and (chosen_of is None or one["id"] not in chosen_of["scenarios"]):
+            continue
+        spec = {**by_id[one["like"]], **one}
+        for key, version in versions.items():
+            if chosen_of is not None and key not in chosen_of["versions"]:
+                continue
+            name = f"{LATER_PREFIX[which]}{one['id']}-{key}"
+            worn = version["clothes"]
+            clothes: str | tuple[int, int, int]
+            if isinstance(worn, list) and len(worn) == 3:
+                clothes = (worn[0], worn[1], worn[2])
+            elif worn == "own" and version.get("other") in (None, version["performer"]):
+                clothes = "own"
+            else:
+                raise NotDefined(f"clothes {worn!r} of {name}")
+            found.append(
+                Scene(
+                    name=name,
+                    scenario=one["id"],
+                    version=key,
+                    group=group,
+                    canvas=(version["canvas"][0], version["canvas"][1]),
+                    mirrored=version["mirrored"],
+                    background=version["background"],
+                    performer=version["performer"],
+                    other=version.get("other", ""),
+                    spec=spec,
+                    share=drawing[spec["size"]][version["performer"]],
+                    select={"kind": version["select"], **spec.get("select", {})},
+                    rotation=0,
+                    x_shift=changes["x_shift"],
+                    stretch=changes["time_stretch"],
+                    seed=changes["seed"],
+                    clothes=clothes,
                 )
             )
     return found
@@ -227,9 +301,10 @@ def _picture(
         scale = body * size / reference.height_px
         rect = subject_clips._at(reference.box, scale, x * width, lower * height)
         rect = Rect(rect.x + offset[0], rect.y + offset[1], rect.width, rect.height)
-        if who == "performer" and "cut_bottom" in spec:
+        cut = spec.get("cut_bottom" if who == "performer" else "other_cut_bottom")
+        if cut is not None:
             # Moved down until that share of its box lies below the canvas.
-            top = height - (rect.height - round(spec["cut_bottom"] * rect.height))
+            top = height - (rect.height - round(cut * rect.height))
             rect = Rect(rect.x, top + offset[1], rect.width, rect.height)
         placed[who] = Placed(who, source, indices[who], reference.box, rect)
     on_top = spec.get("on_top", "performer")
@@ -245,7 +320,10 @@ def _picture(
         top = rect.y + round(held["top"] * rect.height)
         bottom = rect.y + round(held["bottom"] * rect.height)
         bar = Rect(rect.x, top, rect.width, bottom - top)
-    return Picture(tuple(placed[who] for who in order), bar, offset), body_px
+    flipped = None
+    if scene.clothes is not None:
+        flipped = frozenset({"other"} & placed.keys() if scene.clothes == "own" else ())
+    return Picture(tuple(placed[who] for who in order), bar, offset, flipped), body_px
 
 
 def layout(scene: Scene, references: dict[str, Reference], counts: dict[str, int]) -> list[Frame]:
@@ -259,7 +337,10 @@ def layout(scene: Scene, references: dict[str, Reference], counts: dict[str, int
         indices = {"performer": ping_pong(at, counts[scene.performer])}
         if "other" in scene.spec:
             count = counts[scene.other]
-            indices["other"] = ping_pong(at, count) if scene.spec.get("other_plays") else count // 2
+            # In his own clothes the double is half of the shot ahead; a still one already is.
+            ahead = count // 2 if scene.clothes == "own" else 0
+            playing = scene.spec.get("other_plays")
+            indices["other"] = ping_pong(at + ahead, count) if playing else count // 2
         shown, body_px = _picture(scene, references, ms, indices)
         exposed = (shown,)
         if blur > 1:
@@ -353,7 +434,11 @@ def truth_of(frames: Sequence[Frame], canvas: Size) -> list[dict[str, Any]]:
         {
             "time_ms": f.ms,
             **truth(f.shown.placed, f.shown.object, canvas, f.body_px),
-            "people": [asdict(p) for p in f.shown.placed],
+            "people": [
+                asdict(p)
+                | ({} if f.shown.flipped is None else {"flipped": p.who in f.shown.flipped})
+                for p in f.shown.placed
+            ],
             "object": asdict(f.shown.object) if f.shown.object else None,
             "offset": list(f.shown.offset),
         }
@@ -364,19 +449,23 @@ def truth_of(frames: Sequence[Frame], canvas: Size) -> list[dict[str, Any]]:
 # ---- the simulated user --------------------------------------------------------------------------
 
 
-def _mapped(placed: Placed, seen: Seen) -> list[tuple[float, ...]]:
-    """The points of that source frame where the picture put them on the canvas."""
+def _mapped(placed: Placed, seen: Seen, flipped: bool = False) -> list[tuple[float, ...]]:
+    """The points of that source frame where the picture put them on the canvas. They keep their
+    numbers when the picture is flipped, so left stays the source's left."""
     points = seen(placed.clip, placed.frame)
     if points is None:
         raise ValueError(f"nobody was seen on frame {placed.frame} of {placed.clip}")
     crop, rect = placed.crop, placed.rect
-    return [
+    mapped = [
         (
             rect.x + (x - crop.x) * rect.width / crop.width,
             rect.y + (y - crop.y) * rect.height / crop.height,
         )
         for x, y in points
     ]
+    if flipped:
+        return [(2 * rect.x + rect.width - x, y) for x, y in mapped]
+    return mapped
 
 
 def _middle(points: Sequence[tuple[float, ...]]) -> tuple[float, float]:
@@ -392,9 +481,10 @@ def selection(
     canvas: Size,
     references: dict[str, Reference],
     seen: Seen,
+    flipped: Collection[str] = (),
 ) -> dict[str, Any]:
-    """What the user does on the first frame: ``{time_ms, point}`` or ``{time_ms, box}``, in shares
-    of the canvas. ``seed`` decides how inexact he is."""
+    """What the user does on one frame: ``{time_ms, point}`` or ``{time_ms, box}``, in shares of
+    the canvas. ``seed`` decides how inexact he is; ``first`` are the pictures of that frame."""
     kind = select["kind"]
     width, height = canvas
 
@@ -410,13 +500,14 @@ def selection(
     if wanted not in people:
         raise ValueError(f"no {wanted} on the first frame")
     one = people[wanted]
-    points = _mapped(one, seen)
+    points = _mapped(one, seen, wanted in flipped)
     towards = (0.0, 0.0)
     if "shift" in select:
         others = [p for p in first if p.who != wanted]
         if not others:
             raise ValueError("a shift towards somebody else needs somebody else")
-        mine, theirs = _middle(points), _middle(_mapped(others[0], seen))
+        theirs_on = _mapped(others[0], seen, others[0].who in flipped)
+        mine, theirs = _middle(points), _middle(theirs_on)
         towards = tuple(
             share * ((b > a) - (b < a))
             for share, a, b in zip(select["shift"], mine, theirs, strict=True)
@@ -445,15 +536,133 @@ def selection_seed(scene: Scene) -> str:
     return scene.name if scene.seed is None else f"{scene.seed}:{scene.name}"
 
 
+def next_choice(
+    rows: Sequence[dict[str, Any]],
+    stopped_ms: int,
+    name: str,
+    chosen: Sequence[dict[str, Any]],
+    canvas: Size,
+    references: dict[str, Reference],
+    seen: Seen,
+) -> dict[str, Any] | None:
+    """What the user chooses after the tracker stopped at ``stopped_ms``, or None when he does not.
+    ``rows`` is the truth of the clip and ``chosen`` his choices so far: he keeps the kind of the
+    first and never chooses twice on one frame. Any set can use it: it takes no scene."""
+    number = len(chosen) + 1
+    if number < 2:
+        raise ValueError("a next choice needs a first one")
+    if number > CHOICES:
+        return None
+    kind = "box" if "box" in chosen[0] else "point"
+    clear = CLEAR_SHARE * max((row["visible_share"] for row in rows), default=0.0)
+    for row in rows:
+        if row["time_ms"] < stopped_ms or row["time_ms"] <= chosen[-1]["time_ms"]:
+            continue
+        if row["visible_share"] < clear or row["overlapped"] is not False:
+            continue
+        people = [
+            Placed(p["who"], p["clip"], p["frame"], Rect(**p["crop"]), Rect(**p["rect"]))
+            for p in row["people"]
+        ]
+        flipped = {p["who"] for p in row["people"] if p.get("flipped")}
+        return selection(
+            f"{name}:{number}", {"kind": kind}, row["time_ms"], people, canvas,
+            references, seen, flipped,
+        )  # fmt: skip
+    return None
+
+
 def opaque(salt: str, name: str) -> str:
     return hashlib.sha256(f"{salt}:{name}".encode()).hexdigest()[:16]
+
+
+# ---- painted clothes -----------------------------------------------------------------------------
+
+
+def _hull(points: Sequence[tuple[float, float]]) -> list[tuple[float, float]]:
+    """The convex outline, turning one way (monotone chain)."""
+
+    def half(ordered: Sequence[tuple[float, float]]) -> list[tuple[float, float]]:
+        kept: list[tuple[float, float]] = []
+        for x, y in ordered:
+            while len(kept) > 1:
+                (ax, ay), (bx, by) = kept[-2], kept[-1]
+                if (bx - ax) * (y - ay) - (by - ay) * (x - ax) > 0:
+                    break
+                kept.pop()
+            kept.append((x, y))
+        return kept[:-1]
+
+    ordered = sorted(set(points))
+    return half(ordered) + half(ordered[::-1])
+
+
+def shirt(points: Sequence[Sequence[float]], body_px: float) -> list[tuple[float, float]]:
+    """The corners of what is painted, in source pixels: the four trunk points 1.2 times as far
+    from their middle, and shoulders and hips each at least 0.12 body lengths apart across the
+    trunk (the line from the middle of the hips to the middle of the shoulders). The outline takes
+    both, so that widening a slanted pair leaves none of the enlarged points outside."""
+    trunk = [(points[i][0], points[i][1]) for i in TRUNK]
+    cx, cy = (sum(p[axis] for p in trunk) / len(trunk) for axis in (0, 1))
+    large = [(cx + SHIRT_ENLARGED * (x - cx), cy + SHIRT_ENLARGED * (y - cy)) for x, y in trunk]
+    left_shoulder, left_hip, right_shoulder, right_hip = large
+    ax, ay = (
+        (left_shoulder[axis] + right_shoulder[axis] - left_hip[axis] - right_hip[axis]) / 2
+        for axis in (0, 1)
+    )
+    length = math.hypot(ax, ay)
+    nx, ny = (-ay / length, ax / length) if length else (1.0, 0.0)
+    wide = SHIRT_WIDE * body_px
+    found = list(large)
+    for a, b in ((left_shoulder, right_shoulder), (left_hip, right_hip)):
+        apart = (a[0] - b[0]) * nx + (a[1] - b[1]) * ny
+        more = max(0.0, wide - abs(apart)) / 2 * (1 if apart >= 0 else -1)
+        found.append((a[0] + more * nx, a[1] + more * ny))
+        found.append((b[0] - more * nx, b[1] - more * ny))
+    return _hull(found)
+
+
+def paint(image: Any, corners: Sequence[tuple[float, float]], colour: tuple[int, int, int]) -> Any:
+    """A copy of the RGB ``image`` in which the pixels whose middle lies inside the convex
+    ``corners`` are ``colour + 0.3 x (grey value - its mean inside)``; grey is Rec. 601 luma."""
+    import numpy as np
+
+    height, width = image.shape[:2]
+    xs, ys = [c[0] for c in corners], [c[1] for c in corners]
+    x0, x1 = max(0, math.floor(min(xs))), min(width, math.ceil(max(xs)))
+    y0, y1 = max(0, math.floor(min(ys))), min(height, math.ceil(max(ys)))
+    out = image.copy()
+    if len(corners) >= 3 and x0 < x1 and y0 < y1:
+        y, x = np.mgrid[y0:y1, x0:x1] + 0.5
+        sides = np.stack(
+            [
+                (bx - ax) * (y - ay) - (by - ay) * (x - ax)
+                for (ax, ay), (bx, by) in pairwise([*corners, corners[0]])
+            ]
+        )
+        inside = (sides >= 0).all(axis=0) | (sides <= 0).all(axis=0)
+        if inside.any():
+            part = out[y0:y1, x0:x1]  # a view: writing to it writes to the copy
+            grey = part[inside] @ np.array([0.299, 0.587, 0.114])
+            painted = np.array(colour) + SHADING * (grey - grey.mean())[:, None]
+            part[inside] = np.clip(painted.round(), 0, 255).astype(np.uint8)
+            return out
+    raise ValueError("nothing to paint: the trunk is not on the source frame")
 
 
 # ---- drawing (PyAV, NumPy) -----------------------------------------------------------------------
 
 
-def render(scene: Scene, frames: Sequence[Frame], files: dict[str, Path], out: Path) -> None:
-    """Like ``subject_clips.draw``, with a dark object, blur, a moving camera and a stored turn."""
+def render(
+    scene: Scene,
+    frames: Sequence[Frame],
+    files: dict[str, Path],
+    out: Path,
+    seen: Seen | None = None,
+    references: dict[str, Reference] | None = None,
+) -> None:
+    """Like ``subject_clips.draw``, with a dark object, blur, a moving camera and a stored turn.
+    Painted clothes need ``seen`` and ``references``; both people are painted before scaling."""
     import av
     import numpy as np
 
@@ -475,7 +684,15 @@ def render(scene: Scene, frames: Sequence[Frame], files: dict[str, Path], out: P
         if name == scene.performer and scene.background == "blurred":
             ground = subject_clips.blurred(images[0], scene.canvas)
         for key in [key for key in needed if key[0] == name]:
-            pictures[key] = subject_clips._scaled(images[key[1]], key[2], (key[3], key[4]))
+            source = images[key[1]]
+            if isinstance(scene.clothes, tuple):
+                if seen is None or references is None:
+                    raise TypeError("painted clothes need the points of the source")
+                points = seen(name, key[1])
+                if points is None:
+                    raise ValueError(f"nobody was seen on frame {key[1]} of {name}")
+                source = paint(source, shirt(points, references[name].height_px), scene.clothes)
+            pictures[key] = subject_clips._scaled(source, key[2], (key[3], key[4]))
 
     def compose(picture: Picture) -> Any:
         dx, dy = picture.offset
@@ -490,6 +707,8 @@ def render(scene: Scene, frames: Sequence[Frame], files: dict[str, Path], out: P
             if not seen.area:
                 continue
             part = pictures[(p.clip, p.frame, p.crop, p.rect.width, p.rect.height)]
+            if p.who in (picture.flipped or ()):
+                part = part[:, ::-1]
             x, y = seen.x - p.rect.x, seen.y - p.rect.y
             image[seen.y : seen.y + seen.height, seen.x : seen.x + seen.width] = part[
                 y : y + seen.height, x : x + seen.width
@@ -547,9 +766,9 @@ def scene_job(
         first = frames[0].shown.placed
         chosen = selection(
             selection_seed(scene), scene.select, frames[0].ms, first, scene.canvas,
-            references, seen,
+            references, seen, frames[0].shown.flipped or (),
         )  # fmt: skip
-        render(scene, frames, files, out)
+        render(scene, frames, files, out, seen, references)
         return truth_of(frames, scene.canvas), chosen
 
     return Job(scene.name, make)
@@ -676,6 +895,12 @@ def _inside(args: argparse.Namespace) -> int:
     old_file = here / subject_clips.CRITERIA_FILE
     old = json.loads(old_file.read_text(encoding="utf-8"))
     new = json.loads(args.criteria.read_text(encoding="utf-8"))
+    later_file = here / LATER_FILE
+    if args.set in LATER_PREFIX:
+        later = json.loads(later_file.read_text(encoding="utf-8"))
+        asked = {"later_criteria_sha256": subject_clips.sha256_of_text(later_file)}
+    else:
+        later, asked = {}, {}
     began = time.perf_counter()
     # Before a model is loaded: which criteria these clips belong to.
     subject_clips._log(
@@ -684,6 +909,7 @@ def _inside(args: argparse.Namespace) -> int:
         set=args.set,
         criteria_sha256=subject_clips.sha256_of_text(args.criteria),
         p15_criteria_sha256=subject_clips.sha256_of_text(old_file),
+        **asked,
     )
     files = {name: args.clips / source["file"] for name, source in old["sources"].items()}
     poses = {}
@@ -713,7 +939,8 @@ def _inside(args: argparse.Namespace) -> int:
         jobs = p15_jobs(old, references, times, files, seen)
     else:
         counts = {name: len(found) for name, found in times.items()}
-        jobs = [scene_job(s, references, counts, files, seen) for s in scenes(new, args.set)]
+        found = later_scenes(new, later, args.set) if later else scenes(new, args.set)
+        jobs = [scene_job(s, references, counts, files, seen) for s in found]
 
     salt_file = closed / "salt.txt"
     if not salt_file.is_file():
@@ -763,6 +990,7 @@ def prepare(work: Path) -> None:
     shutil.copytree(root / "backend/app", code / "app", ignore=ignore)
     shutil.copytree(root / "backend/tests/support", code / "tests/support", ignore=ignore)
     shutil.copy2(CRITERIA, code / CRITERIA_FILE)
+    shutil.copy2(LATER, code / LATER_FILE)
     shutil.copy2(subject_clips.CRITERIA, code / subject_clips.CRITERIA_FILE)
     sources = json.loads(subject_clips.CRITERIA.read_text(encoding="utf-8"))["sources"]
     clips, models = (select_work.own_folder(work, name) for name in ("clips", "models"))
@@ -780,7 +1008,7 @@ def prepare(work: Path) -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--set", choices=(*PREFIX, "p15"), required=True)
+    parser.add_argument("--set", choices=(*PREFIX, *LATER_PREFIX, "p15"), required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--limit", type=int, help="draw at most this many more clips")
     parser.add_argument("--memory", default="1500m")

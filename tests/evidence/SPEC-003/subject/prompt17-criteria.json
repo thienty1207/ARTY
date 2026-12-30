@@ -105,5 +105,13 @@
   "NOT YET": "S1 or S2 fails: the reason and the clips are named, and the next version needs new clips.",
   "SAFE BUT TOO SILENT": "S1 and S2 hold and one of S3 to S7 does not: which one, and what it costs the user."
  },
- "changes": []
+ "changes": [
+  {
+   "when": "30/12/2026, after the drawing program and before a line of version 3; no clip of this file had been drawn.",
+   "painted_shape": "Was not defined: 'wide' is across the trunk, the line from the middle of the hips to the middle of the shoulders. After the 1.2, shoulders and hips are each moved apart to at least 0.12 body lengths of the source clip's reference; the convex outline of the enlarged and the moved points is painted; grey = 0.299 R + 0.587 G + 0.114 B.",
+   "choosing_again.when": "visible_share at least 0.9 of the largest one in that clip, not 0.9: with the legs cut off (trunk_only) no frame ever reaches 0.9 and he could never choose again.",
+   "choosing_again.later": "Every choice is on a later frame than the one before. When the first choice started nothing, he tries again on a later frame, not on the same one.",
+   "still_double": "Where the other person stands still, he keeps the middle frame of the source clip, as in schema 1; flipped, but not half a clip ahead."
+  }
+ ]
 }
