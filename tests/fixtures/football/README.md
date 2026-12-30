@@ -118,7 +118,13 @@ So hai người, chạy trong `backend/`:
 uv run python -m app.tools.annotation.compare A.annotation.json B.annotation.json --max-mark-ms 80 --max-angle-degrees 10 --min-performer-overlap 0.5 --out ../.annotations/compare
 ```
 
-Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Kết quả khác `agreed` (vượt ngưỡng, hoặc chưa đủ để so) thì cả hai bản được ghi lại với `disputed` và mã thoát là 1; file `disputed` mà lần so trước để lại cho clip này và một trong hai người bị xóa. Vì vậy nếu có người gán thứ ba, dùng `--out` riêng cho từng cặp. Bản đã có bản xuất mới hơn bên cạnh bị từ chối (`newer_export_exists`). Ba ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt.
+Lệnh báo chênh lệch từng mốc (ms) và từng góc (độ). Kết quả khác `agreed` (vượt ngưỡng, hoặc chưa đủ để so) thì cả hai bản được ghi lại với `disputed` và mã thoát là 1. Bản đã có bản xuất mới hơn bên cạnh bị từ chối (`newer_export_exists`). Ba ngưỡng là thử nghiệm do người chạy đặt, chưa ai duyệt.
+
+Kết quả là `agreed` thì mỗi người có thêm một file `<fixture_id>.<annotator>.v<N>.agreed.dataset.json`. **Đây là file để chấm điểm.** Nó giữ nguyên giá trị của chính người đó, nhưng chỉ còn những nhãn cả hai cùng xét và không lệch quá ngưỡng. Pha có một mốc chỉ một người đánh dấu thì bỏ cả pha. Phần bị bỏ được đếm trong báo cáo so sánh, ở `agreed_labels`. Không còn nhãn nào để chấm thì không có file, và `agreed_labels` ghi lý do. File `*.dataset.json` của riêng một người vẫn đọc được để tập, nhưng báo cáo của `evaluate` liệt kê clip đó trong `review` với mã `not_confirmed_by_a_second_person`.
+
+Đoạn bị che được so theo có hay không, không so từ lúc nào tới lúc nào: chỉ một người đánh dấu thì là `not_compared`, và file `agreed` không có điều kiện `occlusion`.
+
+Mỗi lần so xóa các file `agreed` và `disputed` mà lần trước để lại cho clip này và một trong hai người. Riêng file `disputed` được giữ khi trong `--out` còn một lần so chưa `agreed` có tên bản xuất đó hoặc bản mới hơn của cùng người. Chỉ chính hai người đó so lại bằng bản mới mới gỡ được: người thứ ba không giải quyết thay. Các lần so còn mở nằm trong `open_disputes` của báo cáo; còn mở thì không có file `agreed` nào được ghi. Nên dùng `--out` riêng cho từng cặp, vì file `agreed` của một người chỉ theo lần so cuối cùng.
 
 `--min-performer-overlap` là phần chung tối thiểu của hai khung người (IoU, trên 0 tới 1), bắt buộc khi một trong hai bản có đánh dấu người thực hiện. Chỉ so ở cùng khung hình. `unknown` hoặc khung chỉ một người đánh dấu là `not_compared`; không có khung nào cả hai cùng thấy người đó thì kết quả là `insufficient_data`, mã thoát 1. Đổi chỗ A và B không đổi kết quả. Với clip riêng, `--out` phải ở trong `arty-private`; lệnh từ chối nơi khác. Lệnh không trộn nhãn và không ghi `coach_reviewed`.
 

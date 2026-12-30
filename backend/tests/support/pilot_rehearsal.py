@@ -390,13 +390,23 @@ def step_4(r: Rehearsal) -> str:
     agreed = r.compare("pilot-01", a1, b1, out)
     need(agreed.returncode == 0, f"pilot-01: exit {agreed.returncode} {said(agreed)}")
     need(not list(out.glob("*.disputed.*")), "an agreeing clip made disputed files")
+    kept = sorted(p.name for p in out.glob("pilot-01.*.agreed.dataset.json"))
+    need(
+        kept
+        == [
+            "pilot-01.annotator-a.v2.agreed.dataset.json",
+            "pilot-01.annotator-b.v1.agreed.dataset.json",
+        ],
+        f"agreed files: {kept}",
+    )
     other = r.compare("pilot-02", ("annotator-a", 1), b1, out)
     need(other.returncode == 1, f"pilot-02: exit {other.returncode} {said(other)}")
     files = sorted(p.name for p in out.glob("pilot-02.*.disputed.dataset.json"))
     need(len(files) == 2, f"disputed files: {files}")
+    need(not list(out.glob("pilot-02.*.agreed.*")), "a disputed clip made agreed files")
     old = r.compare("pilot-01", ("annotator-a", 1), b1, r.aside / "old")
     need(old.returncode == 2 and "newer_export_exists" in old.stderr, f"v1: {said(old)}")
-    return "exit 0 / exit 1 with two disputed files / old version exit 2 newer_export_exists"
+    return "exit 0 with two agreed files / exit 1 with two disputed / old version exit 2"
 
 
 def step_4b(r: Rehearsal) -> str:
@@ -422,7 +432,7 @@ def step_4b(r: Rehearsal) -> str:
 
 def step_5(r: Rehearsal) -> str:
     out = r.work / "compare"
-    a = r.export_files("pilot-01", "annotator-a", 2)[1]
+    a = out / "pilot-01.annotator-a.v2.agreed.dataset.json"
     b = out / "pilot-02.annotator-a.v1.disputed.dataset.json"
     pilot = r.work / "pilot.json"
     ran = r.tool("dataset", "combine", a, b, "--out", pilot)
@@ -436,7 +446,7 @@ def step_5(r: Rehearsal) -> str:
     before = pilot.read_bytes()
     again = r.tool("dataset", "combine", a, "--out", pilot)
     need(again.returncode == 2 and pilot.read_bytes() == before, "combine replaced a file")
-    two = r.export_files("pilot-01", "annotator-b")[1]
+    two = out / "pilot-01.annotator-b.v1.agreed.dataset.json"
     both = r.tool("dataset", "combine", a, two, "--out", r.aside / "both.json")
     need(both.returncode == 2, "two labels of one clip were combined")
     v1 = r.export_files("pilot-01", "annotator-a", 1)[1]
@@ -461,6 +471,8 @@ def step_5b(r: Rehearsal) -> str:
     need(second.returncode == 0, f"v2 still disputed: {said(second)}")
     left = [path.name for path in out.glob("*.disputed.dataset.json")]
     need(not left, f"the two agree now, but step 15 still finds {left}")
+    kept = sorted(path.name for path in out.glob("*.agreed.dataset.json"))
+    need(len(kept) == 2, f"agreed files: {kept}")
     return "after the two agree, no disputed file of the earlier comparison is left"
 
 
@@ -501,6 +513,8 @@ def step_7(r: Rehearsal) -> str:
     found = read(report)
     r.seen["report"] = found
     practice = found["practice"]
+    alone = [r_ for r_ in found["review"] if r_["code"] == "not_confirmed_by_a_second_person"]
+    need(not alone, f"the scored labels are those of one person: {alone}")
     need(practice["labelled_items"] == 1, f"practice items {practice['labelled_items']}")
     need(found["excluded"] == [{"fixture_id": "pilot-02", "reason": "disputed"}], "excluded")
     for part in ("human", "coach", "synthetic", "composed"):
@@ -617,7 +631,7 @@ def step_9(r: Rehearsal) -> str:
     (r.work / "report.json").unlink()
     left = mentions(r.work, gone)
     need(not left, f"after the guide's list, still mentioned in {left}")
-    part = r.export_files("pilot-01", "annotator-a", 2)[1]
+    part = r.work / "compare" / "pilot-01.annotator-a.v2.agreed.dataset.json"
     check, report = combine_check_evaluate(r, [part], ["pilot-01"])
     need(check["items"] == 1 and report["practice"]["labelled_items"] == 1, "rest not evaluated")
     left = mentions(r.work, gone)

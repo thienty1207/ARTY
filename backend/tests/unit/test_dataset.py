@@ -1613,7 +1613,8 @@ def test_a_loss_of_the_performer_is_counted() -> None:
     assert _shares(found["frames"], "lost_tracking", "abstention") == [(1, 5), (1, 5)]
     assert _shares(found["clips"], "reacquisition") == [(2, 2)]
     delay = found["clips"]["reacquisition"]["delay_ms_upper_bound"]
-    assert delay == {"count": 2, "median": 200, "max": 300}  # 400 - 100 and 700 - 600
+    # 400 - 100 and 700 - 600
+    assert delay == {"count": 2, "median": 200, "max": 300, "sources": 1, "few_sources": True}
     never = _subject(engine, *marks[:3])["clips"]["reacquisition"]
     assert (never["denominator"], never["losses_without_a_later_judgement"]) == (0, 1)
 

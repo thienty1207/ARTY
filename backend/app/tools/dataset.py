@@ -61,6 +61,7 @@ from app.tools.annotation.labels import (
     CLOSES_THE_SWING,
     CONTACT_AFTER_SWING,
     MIN_POINT_ERROR,
+    ONE_PERSON,
     is_clearly_after,
 )
 from app.tools.private_data import keep_private, keep_recordings_private, refuse_agent
@@ -114,6 +115,7 @@ CameraView = Literal["side", "front", "rear", "front_diagonal", "rear_diagonal",
 # No scraping of social video (Owner's rule): these hosts are refused outright.
 BLOCKED_HOSTS = ("youtube.com", "youtu.be", "tiktok.com", "instagram.com", "facebook.com", "x.com")
 ANGLE_TOLERANCE = 10.0  # degrees: a given value further than this from the truth counts as wrong
+NOT_CONFIRMED = "not_confirmed_by_a_second_person"
 FRAME_MATCH_MS = 1  # a label belongs to a frame; its time may only differ by rounding
 USUAL_RATES = (24, 25, 30, 50, 60, 100, 120, 240)
 
@@ -709,6 +711,17 @@ def part_of(item: Item) -> Part | None:
     return "human" if status == "human" else "coach"
 
 
+def not_confirmed(dataset: Dataset) -> list[dict[str, str]]:
+    """The scored labels whose limits say that one person made them. The labelling page writes that
+    sentence into every export; ``annotation.compare`` replaces it in its ``agreed`` files. A label
+    that did not come from there says so only when its author wrote the same sentence."""
+    return [
+        {"fixture_id": item.fixture_id, "code": NOT_CONFIRMED}
+        for item in dataset.items
+        if item.annotation.status == "human" and ONE_PERSON in item.limits
+    ]
+
+
 def review(dataset: Dataset) -> list[dict[str, str]]:
     """Labels a person should look at again. A sign, not a refusal: they are scored like any other.
     An interval has one uncertainty, the wider of its two ends, so a contact that was late for the
@@ -1194,7 +1207,7 @@ def evaluate(dataset: Dataset, predictions: Mapping[str, Prediction]) -> dict[st
         "frame_match_ms": FRAME_MATCH_MS,
         **{part: _report(members, sources, predictions) for part, members in scored.items()},
         "excluded": excluded,
-        "review": review(dataset),
+        "review": [*review(dataset), *not_confirmed(dataset)],
         "definitions": performer.DEFINITIONS,
     }
 

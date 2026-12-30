@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from app.tools.annotation.compare import compare, main
+from app.tools.annotation.compare import agreed_item, compare, main
 from app.tools.annotation.labels import (
     ACTIONS,
     PHASES,
@@ -350,7 +350,9 @@ def test_a_new_comparison_takes_away_the_disputed_items_of_the_earlier_one(
     after = {path.name for path in out.iterdir()}
     assert not [name for name in after if "disputed" in name]
     # What each comparison found is kept.
-    assert len(after) == 3 and {name for name in before if "comparison" in name} < after
+    comparisons = {name for name in after if "comparison" in name}
+    assert len(comparisons) == 3 and {name for name in before if "comparison" in name} < after
+    assert after - comparisons == {_agreed("annotator-a"), _agreed("annotator-b", 10)}
 
 
 def test_only_the_disputed_items_of_this_clip_and_these_two_are_taken_away(tmp_path: Path) -> None:
@@ -373,16 +375,19 @@ def test_only_the_disputed_items_of_this_clip_and_these_two_are_taken_away(tmp_p
         "syn-clip.annotator-a.v1.dataset.json",
         "syn-clip.annotator-a.v1.annotation.json",
         "syn-clip.annotator-a.v1.disputed.dataset.json.bak",
-        "syn-clip.annotator-a.v1.with.annotator-c.v1.comparison.json",
+        "syn-clip.annotator-c.v1.with.annotator-d.v1.comparison.json",
+        "syn-clip.annotator-c.v1.agreed.dataset.json",
     }
+    gone.add(_agreed("annotator-b", 3))
     for name in gone | kept:
         (out / name).write_text(name, encoding="utf-8")
     (out / "earlier").mkdir()
     (out / "earlier" / _disputed("annotator-a", 1)).write_text("mine", encoding="utf-8")
     a, b = (_export(name, *ONE_KICK, version=2) for name in ("annotator-a", "annotator-b"))
     assert _run(tmp_path, a, b) == 0
-    made = "syn-clip.annotator-a.v2.with.annotator-b.v2.comparison.json"
-    assert {path.name for path in out.iterdir()} == kept | {"earlier", made}
+    made = {"syn-clip.annotator-a.v2.with.annotator-b.v2.comparison.json"}
+    made |= {_agreed("annotator-a", 2), _agreed("annotator-b", 2)}
+    assert {path.name for path in out.iterdir()} == kept | {"earlier"} | made
     assert all((out / name).read_text(encoding="utf-8") == name for name in kept)
     assert (out / "earlier" / _disputed("annotator-a", 1)).is_file()
 
@@ -432,11 +437,370 @@ def test_a_folder_or_a_link_with_such_a_name_is_left_alone(tmp_path: Path, kind:
     assert os.path.lexists(named) and mine.read_text(encoding="utf-8") == "mine"
 
 
-def test_agreement_writes_no_label_and_promotes_nothing(tmp_path: Path) -> None:
-    a, b = (_export(name, *ONE_KICK) for name in ("annotator-a", "annotator-b"))
+# What both judged, and only that
+
+
+def _agreed(annotator: str, version: int = 1) -> str:
+    return f"syn-clip.{annotator}.v{version}.agreed.dataset.json"
+
+
+def _item_in(path: Path) -> Json:
+    (found,) = Dataset.model_validate_json(path.read_bytes()).items  # the contract takes it
+    (written,) = json.loads(path.read_bytes())["items"]
+    assert found.annotation.status == "human"
+    return written
+
+
+def _names(folder: Path, kind: str) -> set[str]:
+    return {path.name for path in folder.glob(f"*.{kind}.dataset.json")}
+
+
+CONTACT: Json = {"type": "set_contact", "state": "marked", "frame": 17}
+NOTHING_SAID: Json = {
+    "phases": None,
+    "angles": [],
+    "contact_ms": None,
+    "contact_uncertainty_ms": None,
+    "kicking_side": None,
+    "performer": None,
+}
+
+
+def test_only_what_the_other_person_judged_too_is_kept_as_agreed(tmp_path: Path) -> None:
+    """P16-28. A said everything; B only the contact, one frame (40 ms) later."""
+    a = _export("annotator-a", *ONE_KICK, *LEG)
+    b = _export("annotator-b", ACTION, CONTACT | {"frame": 18})
+    assert _run(tmp_path, a, b) == 0
+    out = tmp_path / "out"
+    assert _names(out, "agreed") == {_agreed("annotator-a"), _agreed("annotator-b")}
+    assert not _names(out, "disputed")
+    ours, theirs = (_item_in(out / _agreed(f"annotator-{name}")) for name in "ab")
+    contact = {"contact_uncertainty_ms": 40}
+    assert ours["annotation"]["reference"] == NOTHING_SAID | contact | {"contact_ms": 680}
+    assert theirs["annotation"]["reference"] == NOTHING_SAID | contact | {"contact_ms": 720}
+    # No angle is left, so what is left was made by marking times.
+    assert (a["method"], ours["annotation"]["method"]) == ("manual_points", "manual_times")
+    # Whose label it is and on what stays; so does everything the clip itself is.
+    for part in ("annotator", "version", "subject", "status"):
+        assert ours["annotation"][part] == a["dataset_item"]["annotation"][part]
+    assert {k for k in ours if ours[k] != a["dataset_item"][k]} == {"annotation", "limits"}
+
+    report = json.loads(next(out.glob("*.comparison.json")).read_bytes())
+    assert report["agreed_labels"] == {
+        "a": {
+            "reason": None,
+            "kept": {
+                "phases": 0, "angles": 0, "contact": 1, "kicking_side": 0,
+                "performer_marks": 0, "conditions": 0,
+            },
+            "left_out": {
+                "phases": 4, "angles": 1, "contact": 0, "kicking_side": 1,
+                "performer_marks": 0, "conditions": 0,
+            },
+        },
+        "b": {
+            "reason": None,
+            "kept": {
+                "phases": 0, "angles": 0, "contact": 1, "kicking_side": 0,
+                "performer_marks": 0, "conditions": 0,
+            },
+            "left_out": dict.fromkeys(report["agreed_labels"]["b"]["left_out"], 0),
+        },
+    }  # fmt: skip
+
+
+def test_two_people_who_said_the_same_keep_all_of_it(tmp_path: Path) -> None:
+    said = (*ONE_KICK, *LEG, *PERFORMER)
+    a, b = (_export(name, *said) for name in ("annotator-a", "annotator-b"))
+    assert _run(tmp_path, a, b, *OVERLAP, "0.5") == 0
+    kept = _item_in(tmp_path / "out" / _agreed("annotator-a"))["annotation"]
+    whole = copy.deepcopy(a["dataset_item"]["annotation"])
+    marks = whole["reference"]["performer"]["marks"]
+    # Both looked at the last one and could not tell: nobody judged it.
+    assert [mark["state"] for mark in marks] == ["visible", "hidden", "visible", "unknown"]
+    marks.pop()
+    assert kept == whole
+
+
+def test_a_phase_is_kept_with_all_its_ends_or_not_at_all(tmp_path: Path) -> None:
+    approach = (boundary("approach", "start", 0), boundary("approach", "end", 10))
+    a = _export("annotator-a", *ONE_KICK)
+    # B marks where the swing starts, not where it ends, and cannot tell the preparation.
+    unsure: Json = {"type": "set_phase", "phase": "preparation", "state": "unknown"}
+    b = _export("annotator-b", ACTION, *approach, unsure, boundary("swing", "start", 15))
+    assert _run(tmp_path, a, b) == 0
+    ours, theirs = (
+        _item_in(tmp_path / "out" / _agreed(name))["annotation"]["reference"]["phases"]
+        for name in ("annotator-a", "annotator-b")
+    )
+    walked = {"phase_id": "approach", "start_ms": 0, "end_ms": 400, "uncertainty_ms": 40}
+    # The end of A's swing is the word of A alone, and with it goes the whole phase.
+    only = {"scope": "partial", "labelled_phase_ids": ["approach"], "intervals": [walked]}
+    assert ours == only
+    # B never spoke of an end: all that B said about the swing is agreed.
+    swing = {"phase_id": "swing", "start_ms": 600, "end_ms": None, "uncertainty_ms": 40}
+    both = {"labelled_phase_ids": ["approach", "swing"], "intervals": [walked, swing]}
+    assert theirs == only | both
+
+
+def test_a_confirmed_absence_is_kept(tmp_path: Path) -> None:
+    gone: Json = {"type": "set_phase", "phase": "approach", "state": "absent"}
+    a = _export("annotator-a", *ONE_KICK, gone)
+    b = _export("annotator-b", ACTION, CONTACT, gone)
+    assert _run(tmp_path, a, b) == 0
+    truth = _item_in(tmp_path / "out" / _agreed("annotator-a"))["annotation"]["reference"]
+    absent = {"scope": "partial", "labelled_phase_ids": ["approach"], "intervals": []}
+    assert truth["phases"] == absent
+    # And both say that there is no kick at all.
+    none: Json = {"type": "set_action", "value": "no_action"}
+    a, b = (_export(f"annotator-{name}", none, version=2) for name in "ab")
+    assert _run(tmp_path, a, b) == 0
+    truth = _item_in(tmp_path / "out" / _agreed("annotator-a", 2))["annotation"]["reference"]
+    assert truth["phases"] == {"scope": "complete", "labelled_phase_ids": None, "intervals": []}
+
+
+def test_an_angle_and_a_mark_of_the_performer_are_kept_where_both_judged_them(
+    tmp_path: Path,
+) -> None:
+    more = tuple(edit | {"frame": 8} for edit in LEG[1:])
+    a = _export("annotator-a", *LEG, *more, *PERFORMER)
+    b = _export("annotator-b", *LEG, performer_box(3), *answers(3, occluded=True))
+    assert _run(tmp_path, a, b, *OVERLAP, "0.5") == 0
+    truth = _item_in(tmp_path / "out" / _agreed("annotator-a"))["annotation"]["reference"]
+    assert [angle["time_ms"] for angle in truth["angles"]] == [120]
+    assert [mark["time_ms"] for mark in truth["performer"]["marks"]] == [120]
+    only_who = _export("annotator-b", ACTION, performer_box(3), *answers(3, occluded=True))
+    assert _run(tmp_path, a, only_who | {"annotation_version": 1}, *OVERLAP, "0.5") == 0
+    note = _item_in(tmp_path / "out" / _agreed("annotator-a"))["annotation"]
+    assert (note["method"], note["reference"]["angles"]) == ("manual_boxes", [])
+
+
+def test_agreement_about_nothing_that_can_be_scored_writes_no_label(tmp_path: Path) -> None:
+    """Both say one kick, and then each marks something else."""
+    a, b = _export("annotator-a", *LEG), _export("annotator-b", ACTION, CONTACT)
     assert _run(tmp_path, a, b) == 0
     (only,) = (tmp_path / "out").iterdir()
-    assert only.name.endswith(".comparison.json") and "coach" not in only.read_text()
+    report = json.loads(only.read_bytes())
+    assert report["agreed_labels"]["a"]["reason"] == "nothing_both_judged"
+    assert report["agreed_labels"]["a"]["left_out"]["angles"] == 1
+    assert not any(report["agreed_labels"]["a"]["kept"].values())
+    several: Json = {"type": "set_action", "value": "multiple_actions"}
+    a, b = (_export(name, several) for name in ("annotator-a", "annotator-b"))
+    assert compare(a, b, 40, 10)["agreed_labels"] == {
+        name: {"reason": "no_dataset_item", "kept": None, "left_out": None} for name in "ab"
+    }
+    apart = compare(
+        _export("annotator-a", *ONE_KICK), _export("annotator-b", *ONE_KICK, LEFT), 0, 0
+    )
+    assert (apart["result"], apart["agreed_labels"]) == ("disputed", None)
+
+
+HIDDEN: Json = {"type": "add_occlusion", "first": 2, "last": 4}
+
+
+@pytest.mark.parametrize(("ours", "theirs"), [(1, 1), (1, 0), (0, 1), (0, 0)])
+def test_the_occlusion_is_a_label_like_any_other(tmp_path: Path, ours: int, theirs: int) -> None:
+    a = _export("annotator-a", *ONE_KICK, *[HIDDEN] * ours)
+    b = _export("annotator-b", *ONE_KICK, *[HIDDEN | {"first": 6, "last": 9}] * theirs)
+    row = _row(compare(a, b, 0, 0), "occlusions")
+    assert row == {
+        "what": "occlusions",
+        "a": [[80, 160]] * ours,
+        "b": [[240, 360]] * theirs,
+        "result": "agreed" if ours == theirs else "not_compared",
+    }
+    assert _run(tmp_path, a, b) == 0
+    for name in "ab":  # so the slice of the report does not depend on whose file is taken
+        kept = _item_in(tmp_path / "out" / _agreed(f"annotator-{name}"))
+        assert kept["conditions"] == ["occlusion"] * (ours and theirs)
+
+
+def test_a_condition_of_the_clip_is_not_the_opinion_of_one_person() -> None:
+    own = item(CLIP, conditions=["occlusion", "low_light"])
+    drafts = [new_draft(CLIP, "annotator-a"), new_draft(CLIP, "annotator-b")]
+    for edit in (*ONE_KICK, HIDDEN):
+        drafts[0] = apply(drafts[0], CLIP, edit)
+    for edit in ONE_KICK:
+        drafts[1] = apply(drafts[1], CLIP, edit)
+    a, b = (json.loads(encoded(export(draft, CLIP, own, 1))) for draft in drafts)
+    kept = agreed_item(a, b, compare(a, b, 0, 0)["rows"])
+    assert kept and kept["conditions"] == ["occlusion", "low_light"]
+
+
+def test_nobody_seeing_an_occlusion_is_not_yet_an_agreement() -> None:
+    """The page has no answer "none", so an empty list alone does not say that somebody looked."""
+    a = _export("annotator-a", *ONE_KICK)
+    b = _export("annotator-b", {"type": "set_action", "value": "unknown"})
+    report = compare(a, b, 0, 0)
+    assert _row(report, "occlusions")["result"] == "agreed"
+    assert (report["result"], report["agreed_labels"]) == ("not_compared", None)
+
+
+def test_the_evaluator_says_which_labels_nobody_else_confirmed(tmp_path: Path) -> None:
+    a, b = (_export(name, *ONE_KICK) for name in ("annotator-a", "annotator-b"))
+    alone = Dataset.model_validate(dataset_file(a["dataset_item"]))
+    code = {"fixture_id": "syn-clip", "code": "not_confirmed_by_a_second_person"}
+    report = evaluate(alone, {})
+    assert report["review"] == [code] and report["practice"]["labelled_items"] == 1
+    assert _run(tmp_path, a, b) == 0
+    path = tmp_path / "out" / _agreed("annotator-a")
+    report = evaluate(Dataset.model_validate_json(path.read_bytes()), {})
+    assert report["review"] == [] and report["practice"]["labelled_items"] == 1
+    limits = _item_in(path)["limits"]
+    assert "annotator-b v1" in limits and "not reviewed by a coach" in limits
+
+
+def test_a_late_contact_is_only_listed_while_both_its_marks_are_there(tmp_path: Path) -> None:
+    code = {"fixture_id": "syn-clip", "code": "contact_after_swing"}
+    same = [_export(name, *LATE) for name in ("annotator-a", "annotator-b")]
+    for theirs, listed in ((same[1], [code]), (_export("annotator-b", ACTION, LATE[-2]), [])):
+        assert _run(tmp_path, same[0], theirs) == 0
+        path = tmp_path / "out" / _agreed("annotator-a")
+        report = evaluate(Dataset.model_validate_json(path.read_bytes()), {})
+        assert report["review"] == listed
+
+
+def test_what_is_kept_is_a_dataset_and_the_other_kept_it_too() -> None:
+    """Of random work: every value is the person's own, and the other one has its counterpart."""
+    seen: set[str] = set()
+    for _, a, b in _pairs(1628, 400):
+        report = compare(a, b, 400, 60)
+        if report["result"] != "agreed":
+            continue
+        rows = report["rows"]
+        items = agreed_item(a, b, rows), agreed_item(b, a, rows)
+        kept: list[Json] = []
+        for export_, one in zip((a, b), items, strict=True):
+            if one is None:
+                continue
+            Dataset.model_validate(dataset_file(one))
+            own, truth = (i["annotation"]["reference"] for i in (export_["dataset_item"], one))
+            assert all(angle in own["angles"] for angle in truth["angles"])
+            assert truth["contact_ms"] in (None, own["contact_ms"])
+            assert truth["kicking_side"] in (None, own["kicking_side"])
+            listed = truth["phases"]["intervals"] if truth["phases"] else []
+            assert all(interval in own["phases"]["intervals"] for interval in listed)
+            other = b if export_ is a else a
+            if "occlusion" in one["conditions"] and export_["labels"]["occlusions"]:
+                assert "occlusion" in other["dataset_item"]["conditions"]
+            kept.append(truth)
+        if len(kept) < 2:
+            continue
+        ours, theirs = kept
+        spots = [{(g["metric_id"], g["time_ms"]) for g in truth["angles"]} for truth in kept]
+        assert spots[0] == spots[1]
+        assert ours["kicking_side"] == theirs["kicking_side"]
+        assert (ours["contact_ms"] is None) == (theirs["contact_ms"] is None)
+        seen |= {part for part in NOTHING_SAID if ours[part]}
+    assert seen == {"phases", "angles", "contact_ms", "contact_uncertainty_ms", "kicking_side"}
+
+
+# A dispute stays one until the same two people settle it
+
+
+def _comparison(a: str, b: str) -> str:
+    return f"syn-clip.{a}.with.{b}.comparison.json"
+
+
+def _report(folder: Path, a: str, b: str) -> Json:
+    return json.loads((folder / "out" / _comparison(a, b)).read_bytes())
+
+
+def test_a_third_person_does_not_settle_a_dispute(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    a, _ = _dispute(tmp_path)
+    out = tmp_path / "out"
+    capsys.readouterr()
+    assert _run(tmp_path, a, _export("annotator-c", *ONE_KICK)) == 0
+    assert _names(out, "disputed") == {_disputed("annotator-a", 1), _disputed("annotator-b", 1)}
+    # It is not done quietly either.
+    open_ = [_comparison("annotator-a.v1", "annotator-b.v1")]
+    assert _report(tmp_path, "annotator-a.v1", "annotator-c.v1")["open_disputes"] == open_
+    assert "1 open dispute" in capsys.readouterr().out
+    # Until then nobody can score either of them as agreed.
+    assert not _names(out, "agreed")
+    held = _report(tmp_path, "annotator-a.v1", "annotator-c.v1")["agreed_labels"]
+    assert {side["reason"] for side in held.values()} == {"open_dispute"}
+    # Nor by a new export that the other one has not seen, whoever is named first.
+    v2 = _export("annotator-a", *ONE_KICK, version=2)
+    assert _run(tmp_path, _export("annotator-c", *ONE_KICK), v2) == 0
+    assert _names(out, "disputed") == {_disputed("annotator-a", 1), _disputed("annotator-b", 1)}
+    assert _report(tmp_path, "annotator-c.v1", "annotator-a.v2")["open_disputes"] == open_
+    # The same two people can.
+    b2 = _export("annotator-b", *ONE_KICK, version=2)
+    assert _run(tmp_path, v2, b2) == 0
+    assert not _names(out, "disputed")
+    assert _names(out, "agreed") == {_agreed("annotator-a", 2), _agreed("annotator-b", 2)}
+    assert _report(tmp_path, "annotator-a.v2", "annotator-b.v2")["open_disputes"] == []
+
+
+def test_a_dispute_that_was_settled_later_holds_nothing_back(tmp_path: Path) -> None:
+    a, _ = _dispute(tmp_path)
+    b2 = _export("annotator-b", *ONE_KICK, version=2)
+    assert _run(tmp_path, a, b2) == 0
+    # A dispute of A with C, and D takes no part in it. Then C agrees after a correction.
+    assert _run(tmp_path, a, _export("annotator-c", *ONE_KICK, LEFT)) == 1
+    out = tmp_path / "out"
+    disputed = {_disputed("annotator-a", 1), _disputed("annotator-c", 1)}
+    assert _names(out, "disputed") == disputed
+    assert _run(tmp_path, a, _export("annotator-d", *ONE_KICK)) == 0
+    assert _names(out, "disputed") == disputed
+    # Only the comparison with C holds it: the one with B's version 1 was made again.
+    open_ = [_comparison("annotator-a.v1", "annotator-c.v1")]
+    assert _report(tmp_path, "annotator-a.v1", "annotator-d.v1")["open_disputes"] == open_
+    assert _run(tmp_path, a, _export("annotator-c", *ONE_KICK, version=2)) == 0
+    assert not _names(out, "disputed")
+
+
+def test_a_comparison_that_cannot_be_read_settles_nothing(tmp_path: Path) -> None:
+    a, _ = _dispute(tmp_path)
+    broken = tmp_path / "out" / _comparison("annotator-a.v1", "annotator-b.v1")
+    for content in ("{", "[]", "{}"):
+        broken.write_text(content, encoding="utf-8")
+        assert _run(tmp_path, a, _export("annotator-c", *ONE_KICK)) == 0
+        assert _disputed("annotator-a", 1) in _names(tmp_path / "out", "disputed")
+
+
+def test_what_was_agreed_goes_when_the_same_person_is_compared_again(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    a, b = (_export(name, *ONE_KICK) for name in ("annotator-a", "annotator-b"))
+    assert _run(tmp_path, a, b) == 0
+    assert _names(out, "agreed") == {_agreed("annotator-a"), _agreed("annotator-b")}
+    b2 = _export("annotator-b", *ONE_KICK, version=2)
+    assert _run(tmp_path, b2, a) == 0
+    assert _names(out, "agreed") == {_agreed("annotator-a"), _agreed("annotator-b", 2)}
+    b3 = _export("annotator-b", *ONE_KICK, LEFT, version=3)
+    assert _run(tmp_path, a, b3) == 1  # they do not agree any more
+    assert not _names(out, "agreed")
+    assert _names(out, "disputed") == {_disputed("annotator-a", 1), _disputed("annotator-b", 3)}
+    # Agreed, but nothing to score: the label of the last time does not stay either.
+    b4 = _export("annotator-b", *ONE_KICK, version=4)
+    assert _run(tmp_path, a, b4) == 0 and _agreed("annotator-a") in _names(out, "agreed")
+    assert _run(tmp_path, a, _export("annotator-b", *LEG, version=5)) == 0
+    assert not _names(out, "agreed")
+
+
+def test_an_older_pair_of_exports_does_not_settle_the_newer_dispute(tmp_path: Path) -> None:
+    a2 = _export("annotator-a", *ONE_KICK, version=2)
+    b2 = _export("annotator-b", *ONE_KICK, LEFT, version=2)
+    assert _run(tmp_path, a2, b2) == 1
+    a, b = (_export(name, *ONE_KICK) for name in ("annotator-a", "annotator-b"))
+    assert _run(tmp_path, b, a) == 0
+    disputed = {_disputed("annotator-a", 2), _disputed("annotator-b", 2)}
+    assert _names(tmp_path / "out", "disputed") == disputed
+    open_ = [_comparison("annotator-a.v2", "annotator-b.v2")]
+    assert _report(tmp_path, "annotator-b.v1", "annotator-a.v1")["open_disputes"] == open_
+
+
+def test_agreement_changes_no_label_and_promotes_nothing(tmp_path: Path) -> None:
+    a, b = (_export(name, *ONE_KICK) for name in ("annotator-a", "annotator-b"))
+    assert _run(tmp_path, a, b) == 0
+    for path in (tmp_path / "out").iterdir():
+        assert "coach_reviewed" not in path.read_text(encoding="utf-8")
+    for name, own in (("annotator-a", a), ("annotator-b", b)):
+        kept = _item_in(tmp_path / "out" / _agreed(name))
+        assert kept["annotation"] == own["dataset_item"]["annotation"]
 
 
 def test_the_limits_are_stated_and_the_files_are_checked(
@@ -1051,8 +1415,9 @@ def test_a_phase_only_one_or_nobody_judged_is_not_compared() -> None:
         assert report["result"] == "agreed"
         for phase in ("approach", "preparation", "follow_through"):
             assert _row(report, f"{phase}.state")["result"] == "not_compared"
-        # Action, swing.state and swing.start; the fourth not compared is the kicking side.
-        assert report["counts"] == {"disputed": 0, "agreed": 3, "not_compared": 4}
+        # Action, swing.state, swing.start and that neither saw an occlusion; the fourth not
+        # compared is the kicking side.
+        assert report["counts"] == {"disputed": 0, "agreed": 4, "not_compared": 4}
 
 
 # A contact clearly after the swing (W28), and the frames both exports state
@@ -1339,6 +1704,7 @@ def _turned(report: Json) -> Json:
     return turn(report) | {
         "rows": [turn(row) for row in report["rows"]],
         "performer": who | {"frames": turn(who["frames"])},
+        "agreed_labels": turn(report["agreed_labels"]) if report["agreed_labels"] else None,
     }
 
 
@@ -1366,7 +1732,7 @@ def _marked(name: str, *edits: Json | list[Json], facts: Json = CLIP) -> Json:
 def test_the_same_box_agrees_with_every_number_beside_it() -> None:
     a, b = _marked("annotator-a", _seen(3)), _marked("annotator-b", _seen(3, 7.5))
     report = _both_ways(a, b, 1)
-    assert report["schema_version"] == 2
+    assert report["schema_version"] == 3
     assert report["limits"]["min_performer_overlap"] == 1
     box = {"left": 0.2, "top": 0.1, "right": 0.5, "bottom": 0.9}
     assert _row(report, "performer@120ms.overlap") == {
@@ -1558,12 +1924,12 @@ def test_the_overlap_is_needed_as_soon_as_somebody_marked_the_performer(
 
 @pytest.mark.parametrize(
     ("theirs", "code", "line"),
-    [  # Both said the action and the contact; nobody the kicking side and the four phases.
-        ([_seen(3)], 0, "agreed: 0 disputed, 7 agreed, 5 not_compared (experimental limits); "
+    [  # Both the action, the contact and no occlusion; nobody the side and the four phases.
+        ([_seen(3)], 0, "agreed: 0 disputed, 8 agreed, 5 not_compared (experimental limits); "
             "performer: agreed, 1 of 1 marked frames compared"),
-        ([_seen(3, left=0.6, right=0.9)], 1, "disputed: 1 disputed, 6 agreed, 5 not_compared "
+        ([_seen(3, left=0.6, right=0.9)], 1, "disputed: 1 disputed, 7 agreed, 5 not_compared "
             "(experimental limits); performer: disputed, 1 of 1 marked frames compared"),
-        ([_seen(4)], 1, "insufficient_data: 0 disputed, 2 agreed, 7 not_compared "
+        ([_seen(4)], 1, "insufficient_data: 0 disputed, 3 agreed, 7 not_compared "
             "(experimental limits); performer: insufficient_data (no_common_frame), "
             "0 of 2 marked frames compared"),
     ],
@@ -1584,7 +1950,7 @@ def test_nobody_marked_the_performer_and_the_command_is_the_old_one(
 ) -> None:
     assert _run(tmp_path, _marked("annotator-a"), _marked("annotator-b")) == 0
     assert capsys.readouterr().out.endswith("performer: not_labelled (nobody_marked)\n")
-    (only,) = (tmp_path / "out").iterdir()
+    (only,) = (tmp_path / "out").glob("*.comparison.json")
     report = json.loads(only.read_bytes())
     assert report["limits"]["min_performer_overlap"] is None
     assert not [row for row in report["rows"] if row["what"].startswith("performer")]

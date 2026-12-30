@@ -415,11 +415,27 @@ def test_the_performer_is_regained(
     found = report([_clip(marks)])["clips"]["reacquisition"]
     upper = (
         {"count": len(delays), "median": sum(delays) / len(delays), "max": max(delays)}
+        | {"sources": 1, "few_sources": True}
         if (delays)
         else None
     )
     expected = _share(*regained) | {"losses_without_a_later_judgement": 0}
     assert found == expected | {"delay_ms_upper_bound": upper}
+
+
+def test_the_delay_rests_on_the_clips_that_came_back() -> None:
+    """25 sources lost the performer and one of them came back: its median is about that one."""
+    clips = [_clip("chc" if number == 0 else "chw", f"g{number}") for number in range(25)]
+    found = report(clips)["clips"]["reacquisition"]
+    assert (found["denominator"], found["sources"], found["few_sources"]) == (25, 25, False)
+    delay = {"count": 1, "median": 100, "max": 100, "sources": 1, "few_sources": True}
+    assert found["delay_ms_upper_bound"] == delay
+    # Two delays of one source are still one source; 20 sources are enough.
+    twice = report([_clip("chcllc", "g")])["clips"]["reacquisition"]["delay_ms_upper_bound"]
+    assert (twice["count"], twice["sources"], twice["few_sources"]) == (2, 1, True)
+    many = report([_clip("chc", f"g{n}") for n in range(20)])["clips"]["reacquisition"]
+    assert many["delay_ms_upper_bound"]["sources"] == 20
+    assert many["delay_ms_upper_bound"]["few_sources"] is False
 
 
 @pytest.mark.parametrize(

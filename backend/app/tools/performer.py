@@ -362,7 +362,8 @@ def _frames(clips: Sequence[Clip]) -> dict[str, Any]:
 def _reacquisition(clips: Sequence[Clip]) -> dict[str, Any]:
     losses: list[Part] = []
     open_ended = 0
-    delays: list[int] = []
+    delays: list[tuple[str, int]] = []
+    """Each with its source: only the clips that came back have one."""
     for clip in clips:
         last: Judged | None = None
         """The latest judged mark, and since then: whether there was a loss, and the latest mark
@@ -376,10 +377,15 @@ def _reacquisition(clips: Sequence[Clip]) -> dict[str, Any]:
             if last and last.outcome == "correct" and lost:
                 losses.append((clip.source, mark.outcome == "correct", 1))
                 if mark.outcome == "correct":
-                    delays.append(mark.time_ms - (last.time_ms if absent is None else absent))
+                    since = last.time_ms if absent is None else absent
+                    delays.append((clip.source, mark.time_ms - since))
             last, lost, absent = mark, False, None
         open_ended += bool(last and last.outcome == "correct" and lost)
-    delay = {"count": len(delays), "median": median(delays), "max": max(delays)} if delays else None
+    times = [time for _, time in delays]
+    delay = None
+    if times:
+        delay = {"count": len(times), "median": median(times), "max": max(times)}
+        delay |= count_sources(source for source, _ in delays)
     return rate(losses, "no_loss_with_a_later_judgement") | {
         "losses_without_a_later_judgement": open_ended,
         "delay_ms_upper_bound": delay,
@@ -514,8 +520,9 @@ DEFINITIONS: list[dict[str, Any]] = [
     {
         "fields": ["sources", "few_sources", "samples"],
         "about": "how many independent sources a number rests on; cuts of one shot, and clips made "
-        "from one scene, are one source. sources, beside every rate and every spread of errors: "
-        "the sources that add to its own denominator or count. few_sources: they are fewer than "
+        "from one scene, are one source. sources, beside every rate and every spread of errors or "
+        "delays: the sources that add to its own denominator or count. few_sources: they are "
+        "fewer than "
         f"{MIN_SOURCES}, so the number describes these clips only. samples, for each group of "
         "metrics (subject.sample is the one of subject): sources_in_dataset, all of the file; "
         "sources_labelled, with a label of the group in this part of the report; "

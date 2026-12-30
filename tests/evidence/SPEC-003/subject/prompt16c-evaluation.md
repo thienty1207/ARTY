@@ -113,3 +113,10 @@ Sau lượt kiểm chứng độc lập của QA (không đổi mã):
 - File phiên bản 2 có `made_from` với tên cảnh, trên một clip không phải clip ghép, cũng bị từ chối, nhưng với lời báo của quy tắc `made_from` thay vì `version_mismatch`: quy tắc của từng mục chạy trước.
 - Phần `NOT EVALUATED` có `all` nhưng không có các lát cắt `by_*`.
 - `phases_that_should_not_exist` vẫn là chữ `not judged` khi không pha nào được xét, như phiên bản 1.
+
+30/12/2026, sau lượt rà soát độc lập (P17-FIX-2, có đổi mã). Quy tắc về hai người gán là tạm thời, tới khi HLV duyệt quy trình gán nhãn:
+
+- `delay_ms_upper_bound` là một phân bố, nên có `sources` và `few_sources` của riêng nó: số nguồn có ít nhất một lần engine theo lại được người sút. Trước đó chỉ `reacquisition` có. Ví dụ 25 nguồn mà 1 nguồn theo lại được: tỷ lệ có 25 nguồn, trung vị thời gian chỉ có 1 và `few_sources` là đúng. `evaluation_method` vẫn là phiên bản 2 vì chỉ thêm trường, không số nào đổi.
+- `review` của báo cáo `evaluate` liệt kê thêm clip được chấm bằng nhãn của một người, mã `not_confirmed_by_a_second_person`. Nó dựa vào câu mà trang gán nhãn ghi vào `limits`; nhãn viết tay không có câu đó thì không bị liệt kê. Lệnh `check` không có mã này.
+- File để chấm là `*.agreed.dataset.json` do `annotation.compare` ghi khi kết quả là `agreed`: giá trị của chính người đó, chỉ gồm nhãn cả hai cùng xét và không lệch quá ngưỡng. Hợp đồng bộ dữ liệu vẫn là phiên bản 3 và `status` vẫn là `human`. Báo cáo so sánh lên phiên bản 3, thêm dòng `occlusions`, `agreed_labels` và `open_disputes`. Còn một tranh chấp với người khác thì không ghi file `agreed`.
+- Hai người cùng không đánh dấu đoạn bị che thì dòng `occlusions` là `agreed`, nhưng riêng dòng đó không làm cả clip thành `agreed`: trang không có câu trả lời "không bị che", nên danh sách trống không chứng tỏ đã có ai xem.

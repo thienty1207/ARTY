@@ -137,23 +137,30 @@ uv run python -m app.tools.annotation.compare "$P\labels\pilot-01\annotator-a\ex
 
 ### 14. Khi hai người lệch nhau
 
-- Mã thoát 0: những gì **cả hai** cùng xét thì khớp trong ngưỡng. Nó không có nghĩa là mọi nhãn đã được hai người xem: đọc thêm số `not_compared` ở dòng kết quả. Nhãn chỉ một người đánh dấu vẫn được chấm. Có nên bắt buộc đủ hai người cho từng nhãn hay không thì chờ Owner và HLV chốt cùng quy trình gán nhãn (P16-28).
-- Mã thoát 1: lệch quá ngưỡng, hoặc không đủ để so (`insufficient_data`: ví dụ chỉ một người đánh dấu người thực hiện, hoặc không có khung hình chung). Cả hai trường hợp công cụ đều ghi hai file `….disputed.dataset.json` vào `arty-private\compare\`: chưa so được thì cũng chưa phải là thống nhất. Còn thiếu đánh dấu thì người đó đánh dấu cho đủ, xuất bản mới rồi so lại; lần so mới xóa file `disputed` của lần so trước.
+- Mã thoát 0: những gì **cả hai** cùng xét thì khớp trong ngưỡng. Nó không có nghĩa là mọi nhãn đã được hai người xem: đọc thêm số `not_compared` ở dòng kết quả. Công cụ ghi cho mỗi người một file `….agreed.dataset.json` vào `arty-private\compare\`: đúng giá trị của người đó, chỉ gồm những nhãn cả hai cùng xét. Nhãn chỉ một người đánh dấu bị bỏ ra khỏi file này, không được chấm, và được đếm ở `agreed_labels` → `left_out` trong báo cáo so sánh. Không có file `agreed` nghĩa là không còn nhãn nào để chấm; `reason` ở cùng chỗ nói vì sao. Quy tắc này là tạm thời, tới khi HLV duyệt quy trình gán nhãn (P16-28).
+- Mã thoát 1: lệch quá ngưỡng, hoặc không đủ để so (`insufficient_data`: ví dụ chỉ một người đánh dấu người thực hiện, hoặc không có khung hình chung). Cả hai trường hợp công cụ đều ghi hai file `….disputed.dataset.json` vào `arty-private\compare\`: chưa so được thì cũng chưa phải là thống nhất. Còn thiếu đánh dấu thì người đó đánh dấu cho đủ, xuất bản mới rồi so lại; lần so mới của chính hai người đó xóa file `disputed` của lần so trước.
+- Có người gán thứ ba thì so vào một thư mục `--out` khác. Người thứ ba thống nhất với A không gỡ được tranh chấp giữa A và B. Dòng kết quả có chữ `open dispute(s)` nghĩa là thư mục đó còn một tranh chấp như vậy, và chưa có file `agreed` nào được ghi; tên nằm ở `open_disputes` trong báo cáo.
 
 Hai người có thể xem lại clip cùng nhau và mỗi người tự xuất bản mới nếu thấy mình đánh dấu nhầm. Không sửa để cho khớp. Vẫn không thống nhất thì giữ `disputed`: clip được đếm nhưng không được chấm. HLV là người duy nhất có thể nâng nhãn lên `coach_reviewed`; công cụ chưa có lệnh làm việc này.
 
 ### 15. Ghép thành một bộ
 
-Chọn trước: **luôn lấy file của người A**; người B dùng để đo hai người lệch nhau bao nhiêu. Không chọn bản nào hợp với engine hơn. Clip nào ở bước 14 có mã thoát 1 thì lấy file `disputed` của A, không lấy file thường. Chạy trong `backend\`:
+Chọn trước: **luôn lấy file của người A**; người B dùng để đo hai người lệch nhau bao nhiêu. Không chọn bản nào hợp với engine hơn. Lấy file trong `arty-private\compare\`, không lấy file trong `exports\`:
+
+- Mã thoát 0 ở bước 14: file `agreed` của A.
+- Mã thoát 1, hoặc clip còn một file `disputed` của A: file `disputed` đó, kể cả khi cũng có file `agreed`.
+- Mã thoát 0 mà không có file `agreed`: clip không có gì để chấm, bỏ qua và ghi vào báo cáo.
+
+Có ai xuất bản mới sau lần so thì so lại trước khi ghép: `combine` không biết file trong `compare\` đã cũ. Ví dụ với hai clip đều thống nhất, chạy trong `backend\`:
 
 ```powershell
-uv run python -m app.tools.dataset combine "$P\labels\pilot-01\annotator-a\exports\pilot-01.annotator-a.v1.dataset.json" "$P\labels\pilot-02\annotator-a\exports\pilot-02.annotator-a.v1.dataset.json" --out "$P\pilot.json"
+uv run python -m app.tools.dataset combine "$P\compare\pilot-01.annotator-a.v1.agreed.dataset.json" "$P\compare\pilot-02.annotator-a.v1.agreed.dataset.json" --out "$P\pilot.json"
 uv run python -m app.tools.dataset check "$P\pilot.json"
 ```
 
 Đối chiếu trước khi đi tiếp:
 
-- `items` bằng số clip đã gán. Thiếu một clip thì lệnh không biết để báo.
+- `items` bằng số clip đã gán, trừ những clip không có gì để chấm. Thiếu một clip thì lệnh không biết để báo.
 - `by_status` → `disputed` bằng số clip không thống nhất ở bước 14. Công cụ không tự biết điều này.
 
 `combine` không ghi đè file nào. Hai nhãn của cùng một clip, hoặc nhãn đã có bản mới hơn, bị từ chối. Bộ này là dữ liệu về người thật: để trong `arty-private`, không đưa vào Git và không chép vào `dataset.json` của repo.
@@ -179,6 +186,7 @@ uv run python -m app.tools.dataset evaluate "$P\pilot.json" --predictions "$P\pr
 | Trong báo cáo | Nghĩa |
 |---|---|
 | `human` → `status` | `NOT EVALUATED` là chưa có gì được chấm, kèm lý do; không phải 0 lỗi |
+| `review` | Clip cần xem lại. `not_confirmed_by_a_second_person` là đang chấm bằng nhãn của một người: đã lấy nhầm file ở bước 15 |
 | `shot_groups` | Số cú sút khác nhau |
 | `samples` | Với từng loại (góc, pha, chân sút, người thực hiện): bao nhiêu nguồn độc lập có nhãn, bao nhiêu chấm được. Dưới 20 nguồn chấm được thì các số chỉ nói về những clip này |
 | `coverage` | Trong **mọi** nhãn người thực hiện, bao nhiêu gặp được khung hình của engine và bao nhiêu là đúng người. Đọc `end_to_end_subject_coverage` trước: 1 nhãn đúng trên 8 nhãn là 1/8, dù engine chỉ trả lời đúng một khung |

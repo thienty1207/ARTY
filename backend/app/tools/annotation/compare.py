@@ -9,9 +9,25 @@ never on a near one, and without a frame on which both saw the performer, or at 
 they are ``insufficient_data``: then nothing else can make the whole ``agreed``. Nothing is merged,
 averaged or chosen: each person's labels stay their own. Unless the whole is ``agreed``, both are
 written again as ``disputed``, which the evaluator keeps and never scores: people who could not be
-compared have not agreed either. After that, the ``disputed`` files that earlier runs left in FOLDER
-for this clip and either of these two people, of any version, are removed. Nothing here makes a
-label ``coach_reviewed``; only a coach can. Before anything is compared, ``reader`` holds each
+compared have not agreed either. When it is ``agreed``, what of each person's own item both judged
+and nobody disputed is written as ``NAME.agreed.dataset.json``: the file to score. A label that only
+one of them judged is left out and counted in ``agreed_labels``, a phase with all its boundaries; no
+file is written when nothing is left. A person's own export stays what one person said, and the
+evaluator lists it for review.
+
+After that, the ``agreed`` and ``disputed`` files that earlier runs left in FOLDER for this clip and
+either of these two people, of any version, are removed. A ``disputed`` one stays while FOLDER holds
+a comparison that did not end ``agreed`` and names that export or a later one of the same person,
+until the same two people are compared again with later exports: a third person settles nothing.
+Such comparisons are the ``open_disputes`` of the report, and while there is one no ``agreed`` file
+is written for either of these two. Nothing here makes a label
+``coach_reviewed``; only a coach can.
+
+An occlusion is compared by whether a person marked one, not from when to when. The page has no
+answer "none", so two people without one agree about it, but that alone never makes the whole
+``agreed``.
+
+Before anything is compared, ``reader`` holds each
 export against its own labels, and its dataset item has to be one the dataset can hold. Exit code 0
 agreed, 1 disputed or not enough to compare, 2 refused: one code on stderr, the same whoever is A,
 no file written and none removed. Only a disk that fails in the middle (``file_error``) can leave
@@ -25,7 +41,7 @@ import argparse
 import copy
 import re
 import sys
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from fractions import Fraction
 from functools import partial
 from itertools import pairwise
@@ -34,9 +50,13 @@ from typing import Any
 
 from app.tools.annotation.geometry import LEAN_METHOD
 from app.tools.annotation.labels import (
+    ACTION_LIMITS,
+    AFTER_LIMIT,
     ANNOTATOR,
+    CLOSES_THE_SWING,
     EXPORT_SCHEMA,
     FIXTURE_ID,
+    ONE_PERSON,
     PHASES,
     QUESTIONS,
     READABLE,
@@ -65,7 +85,13 @@ SAME_VIDEO = (
     "rotation_degrees",
     "duration_ms",
 )
-DISPUTED_NAME = re.compile(r"(.+)\.v[1-9][0-9]*\.disputed\.dataset\.json")
+WRITTEN_NAME = re.compile(r"(.+)\.v([1-9][0-9]*)\.(disputed|agreed)\.dataset\.json")
+_WHO = rf"({ANNOTATOR.pattern})\.v([1-9][0-9]*)"
+COMPARISON_NAME = re.compile(rf"({FIXTURE_ID.pattern})\.{_WHO}\.with\.{_WHO}\.comparison\.json")
+CONFIRMED = (
+    "Labelled by two people; only what {} judged too, and did not dispute within experimental "
+    "limits, is here; not reviewed by a coach."
+)
 NOT_JUDGED = (None, "unlabelled", "unknown", "not_stated", "not_visible")
 
 
@@ -237,7 +263,8 @@ def compare(
     min_performer_overlap: float | None = None,
 ) -> Json:
     """Every label of either person, side by side, each ``agreed``, ``disputed`` or
-    ``not_compared`` (only one of them judged it)."""
+    ``not_compared`` (only one of them judged it). ``agreed_labels`` counts, when the whole is
+    ``agreed``, what of each person's dataset item both judged and what is left out."""
     _check(one, two)
     a, b = one["labels"], two["labels"]
     rows: list[Json | None] = [
@@ -268,19 +295,36 @@ def compare(
         left, right, turn = ours.get(spot), theirs.get(spot), partial(_turn, metric)
         rows.append(_measured(what, left, right, unit, error, unit, max_angle_degrees, turn))
 
+    spans = [
+        sorted([span["first"]["time_ms"], span["last"]["time_ms"]] for span in side["occlusions"])
+        for side in (a, b)
+    ]
+    # Whether there is one, not from when to when.
+    same = "agreed" if bool(spans[0]) == bool(spans[1]) else "not_compared"
+    occlusions = {"what": "occlusions", "a": spans[0], "b": spans[1], "result": same}
+
     # An export of version 1 has no word about the performer.
     who, performer = _performer(
         a.get("performer", []), b.get("performer", []), min_performer_overlap
     )
     found = [row for row in rows if row is not None] + who
-    results = [row["result"] for row in found]
     order = ("disputed", "agreed", "not_compared")
-    result = next(kind for kind in order if kind in results)
+    # Without the occlusions: the page has no answer "none", so two empty lists agree although
+    # perhaps nobody looked. That alone does not make the whole agreed.
+    result = next(kind for kind in order if kind in [row["result"] for row in found])
+    found.append(occlusions)
+    results = [row["result"] for row in found]
     if performer["result"] == "insufficient_data" and result != "disputed":
         result = "insufficient_data"
+    agreed_labels = None
+    if result == "agreed":
+        agreed_labels = {
+            "a": _kept(one, agreed_item(one, two, found)),
+            "b": _kept(two, agreed_item(two, one, found)),
+        }
     return {
         "schema_name": "arty.annotation_comparison",
-        "schema_version": 2,
+        "schema_version": 3,
         "fixture_id": one["fixture_id"],
         "video_sha256": one["video_sha256"],
         **strictest_terms((one, two)),
@@ -295,6 +339,7 @@ def compare(
         "result": result,
         "counts": {kind: results.count(kind) for kind in order},
         "performer": performer,
+        "agreed_labels": agreed_labels,
         "rows": found,
     }
 
@@ -308,17 +353,157 @@ def disputed_item(export: Json) -> Json | None:
     return item
 
 
-def _earlier(out: Path, exports: Iterable[Json]) -> list[Path]:
-    """The disputed items that comparisons of this clip left in ``out`` for these people, of any
-    version. The whole name counts (pilot-1 is not pilot-10), and a link or a folder is not ours."""
-    ours = {f"{export['fixture_id']}.{export['annotator']}" for export in exports}
-    return [
-        path
-        for path in out.iterdir()
-        if (named := DISPUTED_NAME.fullmatch(path.name))
-        and named[1] in ours
-        and path.is_file(follow_symlinks=False)
+def _parts(item: Json) -> Json:
+    """How many labels of each kind the item holds. ``conditions`` counts the clip's own too."""
+    truth = item["annotation"]["reference"]
+    phases, who = truth["phases"], truth.get("performer")
+    return {
+        "phases": len(phases["labelled_phase_ids"] or PHASES) if phases else 0,
+        "angles": len(truth["angles"]),
+        "contact": int(truth["contact_ms"] is not None),
+        "kicking_side": int(truth["kicking_side"] is not None),
+        "performer_marks": len(who["marks"]) if who else 0,
+        "conditions": len(item["conditions"]),
+    }
+
+
+def _agreed_phases(said: Json, phases: Json, agreed: set[str]) -> Json | None:
+    """A phase with a boundary that only its own author judged goes as a whole."""
+    if said["action"] == "no_action":  # one answer about all four of them
+        return phases if "action" in agreed else None
+    judged = phases["labelled_phase_ids"] or list(PHASES)
+
+    def stands(phase: str) -> bool:
+        ends = [end for end in ("start", "end") if said["phases"][phase][end]]
+        return all(f"{phase}.{part}" in agreed for part in ("state", *ends))
+
+    kept = [phase for phase in judged if stands(phase)]
+    if not kept or len(kept) == len(judged):
+        return phases if kept else None
+    intervals = [one for one in phases["intervals"] if one["phase_id"] in kept]
+    return {"scope": "partial", "labelled_phase_ids": kept, "intervals": intervals}
+
+
+def _agreed_limits(export: Json, other: Json, agreed: set[str], truth: Json) -> str:
+    """The person's own limits; a sentence about a label that is not kept goes with it."""
+    said, limits = export["labels"], export["dataset_item"]["limits"].removeprefix(ONE_PERSON)
+    closing = next((p for p, end in CLOSES_THE_SWING if said["phases"][p][end]), None)
+    phases: Json | None = truth["phases"]
+    kept = (phases["labelled_phase_ids"] or PHASES) if phases else ()
+    if truth["contact_ms"] is None or closing not in kept:
+        limits = limits.removesuffix(AFTER_LIMIT)
+    if "action" not in agreed:
+        limits = limits.removesuffix(ACTION_LIMITS["multiple_actions"])
+    who = f"{other['annotator']} v{other['annotation_version']}"
+    return f"{CONFIRMED.format(who)} {limits.strip()}".strip()
+
+
+def agreed_item(export: Json, other: Json, rows: list[Json]) -> Json | None:
+    """The person's own dataset item, reduced to what ``other`` judged too and did not dispute.
+    None when nothing is left to score. ``rows`` are those of an ``agreed`` comparison."""
+    if export["dataset_item"] is None:
+        return None
+    agreed = {row["what"] for row in rows if row["result"] == "agreed"}
+    item = copy.deepcopy(export["dataset_item"])
+    said, note = export["labels"], item["annotation"]
+    truth = note["reference"]
+    had_angles = bool(truth["angles"])
+    if truth["phases"]:
+        truth["phases"] = _agreed_phases(said, truth["phases"], agreed)
+    truth["angles"] = [
+        angle for angle in truth["angles"] if f"{angle['metric_id']}@{angle['time_ms']}ms" in agreed
     ]
+    if "contact" not in agreed:
+        truth["contact_ms"] = truth["contact_uncertainty_ms"] = None
+    if "kicking_side" not in agreed:
+        truth["kicking_side"] = None
+    if truth.get("performer"):
+        marks = truth["performer"]["marks"]
+        marks = [mark for mark in marks if f"performer@{mark['time_ms']}ms.state" in agreed]
+        truth["performer"] = truth["performer"] | {"marks": marks} if marks else None
+
+    left = _parts(item)
+    if not any(left[part] for part in left if part != "conditions"):
+        return None
+    if not any(left[part] for part in ("phases", "angles", "contact", "kicking_side")):
+        note["method"] = "manual_boxes"
+    elif had_angles and not truth["angles"]:
+        note["method"] = "manual_times"
+    # A condition the person added is not in the other one's item. One the clip has is in both.
+    added = [
+        *(["occlusion"] if said["occlusions"] else []),
+        *(["multiple_shots"] if said["action"] == "multiple_actions" else []),
+    ]
+    theirs: list[str] = other["dataset_item"]["conditions"] if other["dataset_item"] else []
+    item["conditions"] = [c for c in item["conditions"] if c not in added or c in theirs]
+    item["limits"] = _agreed_limits(export, other, agreed, truth)
+    return item
+
+
+def _kept(export: Json, item: Json | None) -> Json:
+    """What the ``agreed`` file of one person holds, or why there is none."""
+    if export["dataset_item"] is None:
+        return {"reason": "no_dataset_item", "kept": None, "left_out": None}
+    whole = _parts(export["dataset_item"])
+    kept = _parts(item) if item else dict.fromkeys(whole, 0)
+    left_out = {part: whole[part] - kept[part] for part in whole}
+    reason = None if item else "nothing_both_judged"
+    return {"reason": reason, "kept": kept, "left_out": left_out}
+
+
+def _is_agreed(comparison: Path) -> bool:
+    """One that cannot be read settles nothing."""
+    try:
+        return read_file(comparison)["result"] == "agreed"
+    except LabelError, OSError, KeyError, TypeError:
+        return False
+
+
+def _open_disputes(out: Path, exports: tuple[Json, Json]) -> list[tuple[str, dict[str, int]]]:
+    """The comparisons in ``out`` that name one of these two people and did not end ``agreed``: the
+    name of the file, and both people with the version it is about. One that the same two people
+    made again with a later export, now or before, does not count any more."""
+    if not out.is_dir():
+        return []
+    fixture = exports[0]["fixture_id"]
+    now = {export["annotator"]: int(export["annotation_version"]) for export in exports}
+    found: list[tuple[Path, dict[str, int]]] = []
+    for path in out.iterdir():
+        named = COMPARISON_NAME.fullmatch(path.name)
+        if named and named[1] == fixture and path.is_file(follow_symlinks=False):
+            about = {named[2]: int(named[3]), named[4]: int(named[5])}
+            if about.keys() & now.keys() and about != now:
+                found.append((path, about))
+
+    def is_made_again(about: dict[str, int]) -> bool:
+        return any(
+            later != about
+            and later.keys() == about.keys()
+            and all(later[person] >= about[person] for person in about)
+            for later in (now, *(other for _, other in found))
+        )
+
+    standing = [(path, about) for path, about in found if not is_made_again(about)]
+    return sorted((path.name, about) for path, about in standing if not _is_agreed(path))
+
+
+def _earlier(
+    out: Path, exports: tuple[Json, Json], disputes: list[dict[str, int]]
+) -> Iterator[Path]:
+    """The files that comparisons of this clip left in ``out`` for these people, of any version,
+    without the ``disputed`` ones that an open dispute is still about. The whole
+    name counts (pilot-1 is not pilot-10), and a link or a folder is not ours."""
+    ours = {
+        f"{export['fixture_id']}.{export['annotator']}": export["annotator"] for export in exports
+    }
+    for path in list(out.iterdir()):
+        named = WRITTEN_NAME.fullmatch(path.name)
+        if not named or named[1] not in ours or not path.is_file(follow_symlinks=False):
+            continue
+        person, version, kind = ours[named[1]], int(named[2]), named[3]
+        if kind == "disputed" and any(about.get(person, 0) >= version for about in disputes):
+            continue
+        yield path
 
 
 def main(arguments: list[str] | None = None) -> int:
@@ -351,19 +536,29 @@ def main(arguments: list[str] | None = None) -> int:
         report = compare(*exports, options.max_mark_ms, options.max_angle_degrees, overlap)
         names = [f"{e['fixture_id']}.{e['annotator']}.v{e['annotation_version']}" for e in exports]
         stem = f"{names[0]}.with.{exports[1]['annotator']}.v{exports[1]['annotation_version']}"
+        open_disputes = _open_disputes(options.out, exports)
+        report["open_disputes"] = [name for name, _ in open_disputes]
+        if open_disputes and report["agreed_labels"]:
+            held = {"reason": "open_dispute", "kept": None, "left_out": None}
+            report["agreed_labels"] = {"a": held, "b": held}
         targets: dict[Path, Json] = {options.out / f"{stem}.comparison.json": report}
-        if report["result"] != "agreed":
-            for name, export in zip(names, exports, strict=True):
+        kind = "agreed" if report["result"] == "agreed" else "disputed"
+        for name, export, other in zip(names, exports, reversed(exports), strict=True):
+            if kind == "disputed":
                 item = disputed_item(export)
-                if item is not None:
-                    targets[options.out / f"{name}.disputed.dataset.json"] = as_dataset(item)
+            elif open_disputes:  # with somebody else, about a label that this one agrees with
+                item = None
+            else:
+                item = agreed_item(export, other, report["rows"])
+            if item is not None:
+                targets[options.out / f"{name}.{kind}.dataset.json"] = as_dataset(item)
         # All of it can be written, or nothing is: a number that is no number stops here.
         contents = {path: encoded(content) for path, content in targets.items()}
         options.out.mkdir(parents=True, exist_ok=True)
         for path, whole in contents.items():
             write_whole(path, whole)
         # Last, so that a run that could not write its files takes nothing away.
-        for path in _earlier(options.out, exports):
+        for path in _earlier(options.out, exports, [about for _, about in open_disputes]):
             if path not in contents:
                 path.unlink()
     except (ValueError, OSError, RecursionError) as error:
@@ -378,6 +573,8 @@ def main(arguments: list[str] | None = None) -> int:
     marked = who["frames"]["compared"] + who["frames"]["not_compared"]
     if marked:
         said += f", {who['frames']['compared']} of {marked} marked frames compared"
+    if open_disputes:
+        said += f"; {len(open_disputes)} open dispute(s), see open_disputes"
     print(f"{report['result']}: {counts} (experimental limits); performer: {said}")
     return 0 if report["result"] == "agreed" else 1
 
