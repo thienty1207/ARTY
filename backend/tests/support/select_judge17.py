@@ -183,6 +183,10 @@ def agreed(
         there = {p["who"] for p in row["people"]}
         if letter not in SECOND or not {"performer", "other"} <= there:
             return letter
+        if any(
+            seen[one.clip].pose.frames[one.frame].landmarks is None for one in judge.placed_of(row)
+        ):
+            return letter  # nobody knows where that body was: there is nothing to compare
         nearer = nearer_body(frame, row, seen, size)
         if nearer == "other" and frame.status == "pose":
             return "o"

@@ -301,6 +301,14 @@ def test_the_nearer_body_decides_who_is_wrong_and_both_who_is_right(
     assert look(first, pose(predicted).frames[0], row) == expected
 
 
+def test_the_first_judge_stands_where_a_source_frame_shows_nobody() -> None:
+    bodies = seen(performer=body(200, 400)) | {"other": judge.Seen(pose(None), 500.0, {})}
+    look = j.agreed(bodies, (SIZE, SIZE))
+    row = {"people": [placed("performer"), placed("other")]}
+    for letter in ("c", "o", "u", "x"):
+        assert look(letter, pose(body(600, 800)).frames[0], row) == letter
+
+
 def test_with_one_person_the_first_judge_stands() -> None:
     look = j.agreed(seen(performer=body(200, 400)), (SIZE, SIZE))
     row = {"people": [placed("performer")]}

@@ -125,6 +125,10 @@
   {
    "when": "30/12/2026, after version 2 was judged on development17 and before a line of version 3; no clip of final17 had been drawn.",
    "trunk_only": "0.4 of the picture lies below the canvas, not 0.5. With 0.5 the hips are on the edge: today's engine had 8 correct frames of 306 and version 2 started on 1 of 4 clips, so nobody could be confused and S1 would have held over nothing. With 0.4 the hips are seen and the knees are not, which is what P16-24 is about."
+  },
+  {
+   "when": "30/12/2026, after version 3 was committed and before any of its results on final17, p15 or confirm was read.",
+   "judge.role": "Where Lite saw nobody, or several people, on the source frame of one of the two (some frames of real_two_people in p15), there is no body to compare with and the first judge stands."
   }
  ]
 }
