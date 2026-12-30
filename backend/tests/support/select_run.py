@@ -183,7 +183,8 @@ def run_container(work: Path, variants: str, models: str, results: str, memory: 
     mounts = [("run", "src", ":ro"), ("run/open", "open", ":ro"), ("models", "models", ":ro")]
     mounts.append((results, "results", ""))
     command = [
-        "docker", "run", "--rm", "--name", "arty-p16c-select", "--pull", "never",
+        "docker", "run", "--rm", "--name", select_work.container_name("run", work),
+        "--pull", "never",
         "--network", "none", "--memory", memory, "--memory-swap", memory,
         "-e", "PYTHONDONTWRITEBYTECODE=1",
         *[a for there, inside, mode in mounts for a in ("-v", f"{work / there}:/{inside}{mode}")],

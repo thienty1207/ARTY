@@ -811,7 +811,7 @@ def test_a_new_clip_takes_its_scenario_version_and_changes_from_the_two_files() 
 
     far = later("dev17-u03-W4")  # p07, near, both cut in half, the performer is the punt
     assert (far.share, far.x_shift, far.stretch, far.seed) == (0.19, 0.04, 1.2, 17)
-    assert (far.spec["cut_bottom"], far.spec["other_cut_bottom"]) == (0.5, 0.5)
+    assert (far.spec["cut_bottom"], far.spec["other_cut_bottom"]) == (0.4, 0.4)
     assert later("final17-t03-W3").share == 0.132  # p05, far
 
     alone = later("final17-c02-own_B")  # s03
@@ -873,14 +873,14 @@ def test_only_the_truth_of_the_new_sets_says_who_is_flipped() -> None:
     assert all("flipped" not in p for row in rows("p02-A1") for p in row["people"])
 
 
-def test_in_a_trunk_only_clip_half_of_either_picture_is_below_the_canvas() -> None:
+def test_in_a_trunk_only_clip_the_legs_of_both_are_below_the_canvas() -> None:
     for name in ("final17-u01-W1", "final17-u04-W2"):  # p02 near; p08, the other twice as large
         height = later(name).canvas[1]
         for frame in later_laid(name):
             placed = rects(frame)
             assert set(placed) == {"performer", "other"}
             for who, rect in placed.items():
-                assert rect.y + rect.height - height == round(0.5 * rect.height), (name, who)
+                assert rect.y + rect.height - height == round(0.4 * rect.height), (name, who)
 
 
 # ---- painted clothes -----------------------------------------------------------------------------

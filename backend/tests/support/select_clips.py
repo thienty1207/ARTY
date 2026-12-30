@@ -968,7 +968,8 @@ def container_command(args: argparse.Namespace) -> list[str]:
     mounts = [("in", "src", ":ro"), ("clips", "clips", ":ro"), ("models", "models", ":ro")]
     mounts += [("open", "out/open", ""), ("closed", "out/closed", "")]
     command = [
-        "docker", "run", "--rm", "--name", "arty-p16c-draw", "--pull", "never",
+        "docker", "run", "--rm", "--name", select_work.container_name("draw", work),
+        "--pull", "never",
         "--network", "none", "--memory", args.memory, "--memory-swap", args.memory,
         "-e", "PYTHONDONTWRITEBYTECODE=1",
         *[a for here, there, mode in mounts for a in ("-v", f"{work / here}:/{there}{mode}")],

@@ -434,3 +434,14 @@ def files_of(folder: Path) -> dict[str, bytes]:
         for path in folder.rglob("*")
         if path.is_file()
     }
+
+
+def test_two_works_have_two_container_names_and_one_work_always_the_same(tmp_path: Path) -> None:
+    name = select_work.container_name
+    assert name("run", tmp_path / "a") == name("run", tmp_path / "b" / ".." / "a")
+    assert (
+        len(
+            {name("run", tmp_path / "a"), name("run", tmp_path / "b"), name("draw", tmp_path / "a")}
+        )
+        == 3
+    )

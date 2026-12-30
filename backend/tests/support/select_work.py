@@ -119,6 +119,12 @@ def claim(work: Path) -> Generator[None]:
         held.unlink(missing_ok=True)
 
 
+def container_name(kind: str, work: Path) -> str:
+    """One name for each WORK: the lock keeps two runs of one WORK apart, and two WORKs may run at
+    the same time."""
+    return f"arty-select-{kind}-{hashlib.sha256(str(work.resolve()).encode()).hexdigest()[:10]}"
+
+
 def own_folder(work: Path, name: str) -> Path:
     """A folder of a marked WORK to copy into; not a link to somebody else's."""
     path = work / name
