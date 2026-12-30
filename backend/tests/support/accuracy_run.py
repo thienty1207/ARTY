@@ -24,12 +24,15 @@ says nothing about angles, so it is raised here and the result says when the eng
 import argparse
 import gzip
 import json
+import os
 import shutil
 import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
+
+from app.tools.private_data import refuse_agent
 
 IMAGE = "arty-p3-dev:local"
 KINDS = ("lite", "full")
@@ -123,6 +126,12 @@ def run(
     return 0
 
 
+def _user() -> str:
+    """Never root: where the host has users, the one who owns WORK."""
+    uid = os.getuid() if hasattr(os, "getuid") else 0
+    return f"{uid}:{os.getgid()}" if uid else "65534:65534"
+
+
 def run_container(
     data: Path,
     work: Path,
@@ -148,6 +157,9 @@ def run_container(
     command = [
         "docker", "run", "--rm", "--name", f"arty-accuracy-{part.replace('/', '-')}",
         "--pull", "never", "--network", "none", "--memory", memory, "--memory-swap", memory,
+        "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--read-only",
+        "--cpus", "4", "--pids-limit", "256", "--user", _user(),
+        "--tmpfs", "/tmp:size=64m", "-e", "MPLCONFIGDIR=/tmp",  # noqa: S108 - in the container
         "-e", "PYTHONDONTWRITEBYTECODE=1",
         *[a for there, inside, mode in mounts for a in ("-v", f"{there}:/{inside}{mode}")],
         "-w", "/src", "--entrypoint", "python", IMAGE, "-m", "tests.support.accuracy_run",
@@ -180,6 +192,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run(Path("/data"), Path("/models"), Path("/pose"), kinds, part, taps)
     if None in (args.data, args.work, args.models):
         parser.error("--data, --work and --models are needed")
+    refuse_agent([path for path in (args.data, args.work, args.models, args.taps) if path])
     if not videos(args.data):
         parser.error("no videos of the three movements in --data")
     (args.work / "pose").mkdir(parents=True, exist_ok=True)

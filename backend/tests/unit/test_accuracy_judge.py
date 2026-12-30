@@ -691,11 +691,42 @@ def test_the_levels_follow_from_the_file_alone(
 ) -> None:
     world.make(absent=range(10))
     out = world.work / "report.json"
-    folders = ["--data", str(world.data), "--work", str(world.work), "--out", str(out)]
-    assert judge.main([*folders, "--workers", "1"]) == 0
+    folders = ["--data", str(world.data), "--work", str(world.work), "--rows", str(out)]
+    assert judge.main([*folders, "--out", str(world.work / "all.json"), "--workers", "1"]) == 0
     report = json.loads(out.read_text(encoding="utf-8"))
     assert judge.levels(report) == report["levels"]
     printed = capsys.readouterr().out
     assert all(name in printed for name in ("A1", "A2", "A3", "A4", "A5", "A6"))
     assert str(world.data) not in out.read_text(encoding="utf-8")
     assert INDEX["left_hip"] == 23  # the truth is laid out as the landmarks of the engine
+
+
+def test_what_may_go_into_git_says_nothing_about_one_person(world: World) -> None:
+    world.make(absent=range(10))
+    out = world.work / "all.json"
+    folders = ["--data", str(world.data), "--work", str(world.work), "--out", str(out)]
+    assert judge.main([*folders, "--workers", "1"]) == 0
+    text = out.read_text(encoding="utf-8")
+    report = json.loads(text)
+    assert "1001" not in text
+    assert not set(judge.PERSONAL) & set(report)
+    assert report["levels"] == json.loads(json.dumps(world.judge()["levels"]))
+    # One person is all there is, so every row about people is about her: only the count is left.
+    for name in ("results", "by_size", "by_tilt", "distance"):
+        table = report[name]
+        after = table["columns"].index("people") + 1
+        assert table["rows"], name
+        assert all(set(row[after:]) == {None} for row in table["rows"] if row[after - 1]), name
+
+
+@pytest.mark.parametrize(("people", "stated"), [(0, True), (1, False), (4, False), (5, True)])
+def test_a_row_about_a_few_people_keeps_their_number_only(people: int, stated: bool) -> None:
+    row = ["lite", "knee", people, 100, 2.5]
+    table = {"columns": ["model", "angle", "people", "pictures", "mean"], "rows": [row]}
+    left = [{"clip": f"100{i}_Jumping_0", "model": None, "reason": "no camera"} for i in range(3)]
+    report = {"missing": [], "left_out": left, "over_60_s": ["lite/1001_Squatting_0"], "t": table}
+    out = judge.published(report)
+    assert out["t"]["rows"] == [row if stated else ["lite", "knee", people, None, None]]
+    assert out["left_out"] == [{"model": "both", "reason": "no camera", "clips": 3}]
+    assert (out["missing"], out["over_60_s"]) == (0, 1)
+    assert table["rows"] == [row]  # the full report is as it was

@@ -300,6 +300,16 @@ def test_the_flag_on_part_of_the_pose_is_refused(flagged: list[int]) -> None:
         PoseSequence.model_validate(document)
 
 
+def test_heights_whose_difference_is_no_number_do_not_carry_the_flag() -> None:
+    """Two finite heights can add up to infinity, and infinity less infinity is no number."""
+    document = _written()
+    document["thresholds"]["edge_margin"] = 1.7e308  # type: ignore[index]
+    _heights(document, 1.6e308, 1.6e308)
+    document["frames"][0]["unusable"] = {"upside_down": EVERY}  # type: ignore[index]
+    with pytest.raises(ValidationError, match="unusable_mismatch"):
+        PoseSequence.model_validate(document)
+
+
 def test_the_flag_needs_a_hip_and_a_shoulder_without_another_reason() -> None:
     document = _written(left_hip=_at(0.3, 0.2), right_hip=_at(0.3, 0.2))
     rest = [i for i in EVERY if i not in (23, 24)]

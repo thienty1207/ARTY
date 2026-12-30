@@ -18,7 +18,7 @@ val releaseTests = providers.gradleProperty("arty.spikeRelease").orNull == "true
 // -Party.spikeBackend=true keeps the backend as MediaPipe ships it, to compare against.
 val keepBackend = providers.gradleProperty("arty.spikeBackend").orNull == "true"
 // -Party.spikeInternet=true lets the test APK use the network, as the app will: only for
-// tests/e2e/s003_usage_reports.py, whose emulator reaches nothing but this computer.
+// tests/e2e/s003_usage_reports.py, whose emulator finds every named server on this computer.
 val mayUseNetwork = providers.gradleProperty("arty.spikeInternet").orNull == "true"
 
 android {

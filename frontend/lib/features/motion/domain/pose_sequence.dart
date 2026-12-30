@@ -435,8 +435,10 @@ void _checkUpsideDown(
 
   final shoulders = height('shoulder');
   final hips = height('hip');
-  if (shoulders == null || hips == null || shoulders - hips < -2 * _rounding) {
-    // both heights were rounded
+  // Both heights were rounded. Asked this way round, so that NaN is refused too.
+  if (shoulders == null ||
+      hips == null ||
+      !(shoulders - hips >= -2 * _rounding)) {
     throw PoseFormatException(
       'unusable_mismatch: $where, landmark ${turned.first}',
     );

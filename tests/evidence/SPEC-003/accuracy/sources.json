@@ -1,6 +1,6 @@
 {
  "schema": "arty.accuracy_sources/1",
- "note": "Openly licensed research recordings with measured movement. Nothing of them is in Git, CI or a report except aggregate numbers. No picture was looked at. Personal details in their metadata were not opened.",
+ "note": "Openly licensed research recordings with measured movement. Nothing of them is in Git or CI except numbers over several people; tables by participant or by video stay on the computer that made them. No picture was looked at. Personal details in their metadata were not opened.",
  "sources": [
   {
    "id": "comfi",
@@ -11,7 +11,7 @@
    "license_url": "https://creativecommons.org/licenses/by/4.0/",
    "used": "StraightWalking, Jumping and Squatting of 18 adults, cameras 0, 2, 4 and 6, joint_center_positions.csv, camera calibration",
    "people": "Adult volunteers in a laboratory. The site says that the videos are anonymised while preserving facial cues. A statement on consent or ethics approval was not found on the record or the site.",
-   "committed_derivatives": "Aggregate numbers by movement and camera, and by participant number.",
+   "committed_derivatives": "Numbers over the participants, by movement, camera and model. A row about fewer than 5 people gives only how many they are. The criteria name participants by the dataset's own numbers to say who was kept back or left out.",
    "doi": "10.5281/zenodo.18163808",
    "files": 410,
    "size_bytes": 3641398195,
@@ -27,10 +27,12 @@
    "used": "02_markerbased_data.zip (marker positions, no video)",
    "size_bytes": 654187990,
    "md5": "6438a2afd60c71f6ec6b07fd0a0f60e2",
-   "people": "Adults on a treadmill and in four exercises, by number. The participants' list was not opened.",
-   "committed_derivatives": "Aggregate speeds.",
+   "people": "The page says 21 male university students of physical education, on a treadmill and in four exercises, by number. A statement on consent or ethics approval was not found on the page. The participants' list was not opened.",
+   "committed_derivatives": "Speeds over the participants, by exercise: the median person, and the highest person without naming him.",
    "author": "Capital University of Physical Education and Sports",
    "doi": "10.5281/zenodo.19720803"
   }
- ]
+ ],
+ "rights": "CC BY 4.0 covers the authors' copyright. It gives no permission from the people in the recordings: their privacy and publicity rights are outside the licence (section 2(b)(1)).",
+ "changes": "ARTY computed angles, errors, times and speeds from the files. No original file is passed on."
 }

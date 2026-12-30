@@ -1,8 +1,10 @@
 """Does an Android build that may use the network report MediaPipe usage to Google? (ADR-010, 2)
 
-Nothing reaches Google in this test. The emulator is started here with a DNS server on this computer
-that answers every name with this computer, where the connections end: port 80 answers 204, which
-makes Android call the network good, and port 443 notes the name asked for and closes.
+The emulator is started here with a DNS server on this computer that answers every name with this
+computer, where the connections end: port 80 answers 204, which makes Android call the network good,
+and port 443 notes the name asked for and closes. So a report to Google's named servers ends here; a
+connection to a bare address would not, but Android's own count of the package's bytes shows it. What
+a report contains is not seen.
 
     python tests/e2e/s003_usage_reports.py --kept A.apk --removed B.apk [--release C.apk]
         --avd NAME --out FILE.json
@@ -317,9 +319,10 @@ def main() -> int:
         steps.append(step(device, sink, "removed, clean", args.removed, clean=True))
         if args.release:
             steps.append(step(device, sink, "removed, release", args.release, clean=True))
-        device.run("uninstall", PACKAGE, check=False)
         build = device.shell("getprop ro.build.fingerprint").strip()
     finally:
+        # Also after a failure: a control left behind would report at the next normal start.
+        device.run("uninstall", PACKAGE, check=False)
         device.run("emu", "kill", check=False)
         emulator.wait(timeout=120)
         sink.stop()

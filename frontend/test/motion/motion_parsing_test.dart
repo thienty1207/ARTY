@@ -316,6 +316,12 @@ void main() {
       'in place of another reason': _trunk(0.7, 0.3, {
         'upside_down': all,
       }, (rows) => hide(rows, [25])),
+      // Their sums are infinite, and infinity less infinity is no number.
+      'heights too large to compare':
+          _trunk(1.6e308, 1.6e308, {'upside_down': all})..update(
+            'thresholds',
+            (t) => {...t! as Map<String, Object?>, 'edge_margin': 1.7e308},
+          ),
       'on a row with a missing value': _trunk(0.7, 0.3, {
         'upside_down': all,
       }, (rows) => rows[25][0] = null),

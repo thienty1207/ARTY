@@ -1,10 +1,12 @@
 """``accuracy_run`` on the host: which videos, which share of them, and what a container may see."""
 
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
 
 import pytest
+from app.tools.private_data import PRIVATE, PrivateDataError
 
 from tests.support import accuracy_run
 
@@ -85,6 +87,10 @@ def test_the_container_sees_the_videos_and_not_the_markers(
     assert inside == ["data/videos1:ro", "data/videos2:ro", "src:ro", "models:ro", "pose"]
     assert not any("mocap" in word or "cam_params" in word for word in command)
     assert command[command.index("--network") + 1] == "none"
+    assert command[command.index("--cap-drop") + 1] == "ALL"
+    assert command[command.index("--security-opt") + 1] == "no-new-privileges"
+    assert "--read-only" in command
+    assert not command[command.index("--user") + 1].startswith("0:")
     code = tmp_path / "work" / "code-2-3"
     assert (code / "app" / "modules" / "pose" / "extract.py").is_file()
     assert [path.name for path in (code / "tests").rglob("*.py")] == ["accuracy_run.py"]
@@ -98,6 +104,17 @@ def test_a_wrong_share_or_model_starts_nothing(
 ) -> None:
     with pytest.raises(SystemExit):
         start(data, tmp_path, *wrong)
+    assert commands == []
+
+
+def test_a_private_folder_is_not_for_an_agent(
+    data: Path, tmp_path: Path, commands: list[list[str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CLAUDECODE", "1")
+    private = tmp_path / PRIVATE / "data"
+    shutil.copytree(data, private)
+    with pytest.raises(PrivateDataError):
+        start(private, tmp_path)
     assert commands == []
 
 

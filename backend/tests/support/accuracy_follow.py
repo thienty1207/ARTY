@@ -6,10 +6,12 @@ the prototype had run on any of these videos. From backend/, beside ``accuracy_r
     P="uv run --offline --with numpy==2.5.5 python -m tests.support.accuracy_follow"
     $P taps --data DATA --out TAPS.json
     (accuracy_run --kinds lite, and accuracy_run --kinds lite --taps TAPS.json)
-    $P judge --data DATA --work WORK --taps TAPS.json --out FILE.json
+    $P judge --data DATA --work WORK --taps TAPS.json --out FILE.json [--rows FILE.json]
 
-``taps`` is the simulated user: one point and one time for each video, from the markers. The result
-file holds counts and means for each person, movement and camera; no value of a single picture.
+``taps`` is the simulated user: one point and one time for each video, from the markers. ``--out``
+says nothing about one person and may go into Git. ``--rows`` holds counts and means for each
+person, movement and camera: data about a person (docs/agents/data-privacy.md) that stays on this
+computer, as the taps do.
 """
 
 import argparse
@@ -22,6 +24,7 @@ from typing import Any
 
 import numpy as np
 from app.modules.pose.landmarks import INDEX
+from app.tools.private_data import refuse_agent
 
 from tests.support.accuracy_judge import (
     CAMERAS,
@@ -200,6 +203,17 @@ def verdict(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def published(report: dict[str, Any]) -> dict[str, Any]:
+    """The report with counts where it names the videos."""
+    first = report["levels"]["F1_nobody_else"]
+    counts = {kind: len(names) for kind, names in first["clips"].items()}
+    return {key: value for key, value in report.items() if key != "clips"} | {
+        "videos": len(report["clips"]),
+        "left_out": dict(Counter(row["reason"] for row in report["left_out"])),
+        "levels": report["levels"] | {"F1_nobody_else": first | {"clips": counts}},
+    }
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("what", choices=("taps", "judge"))
@@ -207,15 +221,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--work", type=Path)
     parser.add_argument("--taps", type=Path)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--rows", type=Path, help="everything, by participant: not for Git")
     args = parser.parse_args(argv)
+    paths = (args.data, args.work, args.taps, args.out, args.rows)
+    refuse_agent([path for path in paths if path])
     if args.what == "taps":
         report = taps(args.data)
     else:
         if args.work is None or args.taps is None:
             parser.error("judge needs --work and --taps")
         chosen = json.loads(args.taps.read_text(encoding="utf-8"))
-        report = {"schema": "arty.follow/1"} | judge(args.data, args.work, chosen)
-        print(json.dumps({k: v for k, v in report.items() if k != "clips"}, indent=1))
+        report = {"schema": "arty.follow/2"} | judge(args.data, args.work, chosen)
+        if args.rows:
+            args.rows.write_text(
+                json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n"
+            )
+        report = published(report)
+        print(json.dumps(report, indent=1))
     args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
     return 0
 

@@ -213,7 +213,8 @@ def _check_upside_down(
         if landmark not in flags and None not in row:
             raise ValueError(f"unusable_mismatch: {where}, landmark {landmark}")
     above = hips_above_shoulders({i: y for i, y in turned.items() if y is not None})
-    if above is None or above < -2 * _ROUNDING:  # both heights were rounded
+    # Both heights were rounded. Asked this way round, so that NaN is refused too.
+    if above is None or not above >= -2 * _ROUNDING:
         raise ValueError(f"unusable_mismatch: {where}, landmark {min(turned)}")
 
 

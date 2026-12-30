@@ -1,13 +1,14 @@
 """ARTY's angles against joint centres measured with markers (COMFI, Zenodo 18163808, CC BY 4.0).
 
     uv run --offline --with "numpy==2.5.5" python -m tests.support.accuracy_judge
-        --data DATA --work WORK --out FILE.json [--partial] [--workers N]
+        --data DATA --work WORK --out FILE.json [--rows FILE.json] [--partial] [--workers N]
 
 The rules are ``tests/evidence/SPEC-003/accuracy/prompt17-accuracy-criteria.json``, written before
 any result. ``DATA`` is the dataset as unpacked, ``WORK/pose`` what ``accuracy_run`` wrote. Only
-numbers are read. The file holds sums and counts for each participant, movement, camera and model
-(``cells``, ``moments``, ``walking``, ``windows``), never a value of one picture, and
-:func:`levels` works from that file alone.
+numbers are read. ``--out`` says nothing about one person (:func:`published`) and may go into Git.
+``--rows`` holds sums and counts for each participant, movement, camera and model (``cells``,
+``moments``, ``walking``, ``windows``), from which :func:`levels` works. It is data about a person
+(docs/agents/data-privacy.md) and stays on this computer.
 
 Definitions, all in degrees unless said otherwise:
 
@@ -33,7 +34,7 @@ import math
 import os
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
@@ -51,6 +52,7 @@ from app.modules.motion.phases import PhaseConfig, kinematics
 from app.modules.motion.reliability import RULES_VERSION, assess
 from app.modules.pose.domain import PoseFrame, PoseSequence, frame_coverage
 from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
+from app.tools.private_data import refuse_agent
 
 from tests.support.accuracy_run import KINDS, MOVEMENTS
 
@@ -1140,6 +1142,36 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+PERSONAL = ("cells", "moments", "windows", "walking", "clips")
+"""The tables with a row for each participant."""
+
+FEWEST = 5
+"""A row about fewer people than this is about one of them, nearly."""
+
+
+def published(report: Table) -> Table:
+    """The report without anything about one participant: no table by participant, no name of a
+    clip, and only the number of people in a row that has fewer than ``FEWEST``."""
+    reasons = Counter((row["model"] or "both", row["reason"]) for row in report["left_out"])
+    out = {key: value for key, value in report.items() if key not in PERSONAL} | {
+        "missing": len(report["missing"]),
+        "left_out": [
+            {"model": model, "reason": reason, "clips": count}
+            for (model, reason), count in sorted(reasons.items())
+        ],
+        "over_60_s": len(report["over_60_s"]),
+    }
+    for key, table in out.items():
+        if isinstance(table, dict) and "people" in table.get("columns", ()):
+            at = table["columns"].index("people")
+            rows = [
+                [*row[: at + 1], *([None] * (len(row) - at - 1))] if 0 < row[at] < FEWEST else row
+                for row in table["rows"]
+            ]
+            out[key] = {"columns": table["columns"], "rows": rows}
+    return out
+
+
 def write(report: Table) -> str:
     """JSON with one row of a table on a line."""
 
@@ -1211,15 +1243,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--rows", type=Path, help="everything, by participant: not for Git")
     parser.add_argument("--partial", action="store_true", help="allow missing results")
     parser.add_argument("--workers", type=int)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    refuse_agent([path for path in (args.data, args.work, args.out, args.rows) if path])
     try:
         report = judge(args.data, args.work, partial=args.partial, workers=args.workers)
     except Incomplete as error:
         print(error, file=sys.stderr)
         return 1
-    args.out.write_text(write(report), encoding="utf-8", newline="\n")
+    if args.rows:
+        args.rows.write_text(write(report), encoding="utf-8", newline="\n")
+    args.out.write_text(write(published(report)), encoding="utf-8", newline="\n")
     print(summary(report))
     return 0
 

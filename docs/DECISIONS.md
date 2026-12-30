@@ -285,10 +285,12 @@ Quyết định không đổi; các điều kiện phát hành vẫn mở. Tiế
 
 ### Cập nhật tại Prompt 17 (30/12/2026): bản được phép dùng mạng
 
-- Đo trên emulator, APK có quyền `INTERNET`, mọi kết nối kết thúc tại laptop nên không gì tới Google ([bài thử](../tests/e2e/s003_usage_reports.py), [kết quả](../tests/evidence/SPEC-003/privacy/prompt17-usage-reports.json)).
+- Đo trên emulator, APK có quyền `INTERNET`, mọi tên miền được trả về laptop ([bài thử](../tests/e2e/s003_usage_reports.py), [kết quả](../tests/evidence/SPEC-003/privacy/prompt17-usage-reports.json)).
 - **Đối chứng, giữ backend như MediaPipe phát hành:** lưu 6 sự kiện, rồi gọi máy chủ nhận số liệu của Google (tên trong kết quả). Vậy app dùng MediaPipe nguyên bản **sẽ** gửi.
 - **Bỏ đăng ký `CctBackendFactory`:** 0 byte mạng của gói, không yêu cầu nào, sự kiện mới bị từ chối (debug và release). Cài đè lên bản còn sự kiện chờ: chúng bị xóa, không gửi (`Unknown backend`).
-- **Đề xuất cho app:** bỏ đăng ký backend trong manifest và kiểm tra manifest đã trộn ở cổng release. Đề xuất này chờ Owner cùng phần nối vào app. Còn mở: chạy lại trên điện thoại thật, kiểm lại mỗi lần nâng MediaPipe, và câu hỏi pháp lý về thông báo cho người dùng.
+- **Phép thử không cho biết:** iOS, điện thoại thật và bản Android khác; các tính năng MediaPipe khác; manifest đã trộn của app; nội dung một báo cáo; bản release cài đè lên sự kiện đang chờ.
+- **Nghĩa vụ ngoài kỹ thuật:** [điều khoản của MediaPipe](https://developers.google.com/edge/mediapipe/legal/tos) giao cho người làm app việc thông báo và xin đồng ý về số liệu sử dụng khi luật yêu cầu. Điều khoản cũng nói thư viện có thể gọi Google để lấy bản sửa lỗi, model mới và thông tin tương thích. Owner cần đọc trang này trước khi phát hành.
+- **Đề xuất cho app, chờ Owner cùng phần nối vào app:** (1) bỏ đăng ký backend trong manifest của app; (2) cổng release đọc manifest đã trộn, dừng khi còn mục của `CctBackendFactory` và liệt kê quyền `INTERNET`; (3) chạy lại phép thử trên bản release của app, trên điện thoại thật và mỗi lần nâng MediaPipe; (4) iOS có phép đo và quyết định riêng; (5) Owner quyết phần thông báo và đồng ý.
 
 ## ADR-028
 
@@ -429,6 +431,12 @@ Không phương án nào dùng nhận dạng khuôn mặt hay xác định danh 
 - **Chọn lại** (nhiều nhất ba lần) nâng phần khung hình đúng người từ 25–92 % lên 78–99 % tùy nhóm, không thêm lần nhầm nào. Vì vậy giao diện cần có bước "mất dấu, chọn lại".
 - **Chọn nhầm ngay từ đầu thì không phát hiện được.** Giao diện phải cho thấy rõ đang chọn ai và cho sửa.
 - Vẫn là clip ghép từ vài người biểu diễn, chạy trên laptop. Trên điện thoại và trên video thật nhiều người: `NOT EVALUATED`.
+
+**Cập nhật 31/12/2026, Prompt 17 (phiên bản 4).** ADR vẫn là `Proposed`.
+
+- **Thử trên 17 người thật trong bộ nghiên cứu công khai COMFI, mỗi video gần như một người:** phiên bản 3 không bám nhầm ai nhưng tự dừng quá sớm, chỉ đúng người ở 63 % số hình (cần 80 %), vì nhầm chính người đó thành "người giống". Bảng trên ghi phần (b) trên người thật là chưa duyệt. Bộ này có giấy phép CC BY 4.0 nhưng không nêu sự đồng ý của người tham gia; **việc dùng nó chờ Owner xác nhận**.
+- **Phiên bản 4 sửa đúng lỗi đó, không đổi giới hạn nào:** 88 % trên 8 người để dành, không bám nhầm ai. Trên 104 clip ghép vẽ lại và hai bộ cũ vẫn 0 lần nhầm; tám tiêu chí đều đạt ([số liệu và giới hạn](../tests/evidence/SPEC-003/subject/prompt17-selection.md#6-bản-4-sau-khi-thử-trên-người-thật)).
+- **Màn hình đề xuất** đã dựng trong preview, chỉ ở bản debug, chờ Owner duyệt ([đề xuất](../tests/evidence/SPEC-003/ui/prompt17-person-screens.md)).
 
 **Trigger to revisit.** Có video thật được gán nhãn người thực hiện; đổi model tư thế; thêm nhận dạng bóng (S020); mở S004 hoặc S010.
 

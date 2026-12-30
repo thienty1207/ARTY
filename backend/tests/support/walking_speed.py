@@ -11,6 +11,7 @@ the largest speeds of all 5 s windows, which one lost marker cannot move; the P9
 their largest are reported as well.
 """
 
+import hashlib
 import json
 import sys
 import zipfile
@@ -19,8 +20,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from app.tools.private_data import refuse_agent
 
-ARCHIVE = "02_markerbased_data.zip, MD5 6438a2afd60c71f6ec6b07fd0a0f60e2 as published by Zenodo"
+MD5 = "6438a2afd60c71f6ec6b07fd0a0f60e2"
+ARCHIVE = f"02_markerbased_data.zip, MD5 {MD5} as published by Zenodo"
+LARGEST_FILE = 64 * 1024 * 1024
 NEEDED = ("LASI", "RASI", "LPSI", "RPSI", "LSHO", "RSHO", "LANK", "RANK")
 WINDOW_S = 5
 HIP_BELOW_MARKERS_M = 0.05
@@ -67,12 +71,22 @@ def window_peaks(rate: float, markers: dict[str, Any], fps: int) -> list[float]:
     return peaks
 
 
+def check(archive: Path) -> None:
+    """The result names a file, so it has to be that one."""
+    with archive.open("rb") as file:
+        found = hashlib.file_digest(file, lambda: hashlib.md5(usedforsecurity=False)).hexdigest()
+    if found != MD5:
+        raise ValueError(f"{archive.name} is not the published file: its MD5 is {found}")
+
+
 def measure(archive: Path) -> dict[str, Any]:
     people: dict[tuple[str, int], list[list[float]]] = defaultdict(list)
     with zipfile.ZipFile(archive) as data:
         for name in sorted(data.namelist()):
             if not name.endswith(".trc"):
                 continue
+            if data.getinfo(name).file_size > LARGEST_FILE:
+                raise ValueError(f"{name}: too large")
             rate, markers = read_trc(data.read(name).decode("utf-8"))
             if any(marker not in markers for marker in NEEDED):
                 raise ValueError(f"{name}: a marker is missing")
@@ -94,6 +108,8 @@ def measure(archive: Path) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
+    refuse_agent([Path(name) for name in sys.argv[1:]])
+    check(Path(sys.argv[1]))
     result = {
         "schema": "arty.walking_speed/1",
         "source": "https://zenodo.org/records/19720803 (CC BY 4.0)",

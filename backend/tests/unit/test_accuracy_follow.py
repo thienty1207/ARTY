@@ -134,3 +134,12 @@ def test_the_knee_is_compared_on_pictures_that_both_have(tmp_path: Path) -> None
     assert row["knee_error_today"] / 200 == pytest.approx(0, abs=0.01)  # the rows hold sums
     assert row["knee_error_followed"] / 200 > 1
     assert not report["levels"]["F3_angles"]["holds"]
+
+
+def test_what_may_go_into_git_names_no_video_and_no_person(tmp_path: Path) -> None:
+    report = _world(tmp_path, _aside(0.55))
+    assert report["levels"]["F1_nobody_else"]["clips"]["followed"] == [WALK]
+    out = follow.published(report)
+    assert out["levels"]["F1_nobody_else"] == {"holds": False, "clips": {"today": 0, "followed": 1}}
+    assert (out["videos"], out["left_out"]) == (2, {})
+    assert "1001" not in json.dumps(out)
