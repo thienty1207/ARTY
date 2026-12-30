@@ -1,5 +1,6 @@
 import 'package:arty/core/preview/preview_config.dart';
 import 'package:arty/core/theme/app_theme.dart';
+import 'package:arty/features/preview/person_selection_scenarios.dart';
 import 'package:arty/features/preview/preview_routes.dart';
 import 'package:arty/features/preview/preview_scenarios.dart';
 import 'package:arty/features/preview/preview_strings.dart';
@@ -55,6 +56,14 @@ class PreviewGalleryScreen extends StatelessWidget {
                 strings.videoInputScenario(scenario),
                 Icons.movie_filter_outlined,
                 () => context.go(previewVideoInputPath(scenario)),
+              ),
+            const SizedBox(height: Space.l),
+            _Section(strings.sectionPersonSelection),
+            for (final scenario in PersonScenario.values)
+              _Tile(
+                strings.personScenario(scenario),
+                Icons.person_search_outlined,
+                () => context.go(previewPersonPath(scenario)),
               ),
             const SizedBox(height: Space.l),
             _Section(strings.sectionTools),

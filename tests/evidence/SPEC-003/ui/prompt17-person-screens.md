@@ -20,6 +20,8 @@ Khi trong hình có người khác, app hôm nay có thể đo nhầm người m
 | 4. Mất dấu (chỉ khi xảy ra) | Khung hình tại lúc mất dấu và lý do bằng lời thường. | "Chọn lại" quay về bước 1 ở đúng thời điểm đó, hoặc "Chỉ dùng đoạn đã đo". |
 | 5. Không đọc được | Video nào, vì sao, làm gì tiếp. | Thay video. |
 
+**Khi người dùng trả lời "Không thấy rõ":** ARTY vẫn hiện góc theo thời gian nhưng không hiện số theo giai đoạn của cú đá. Lý do: không có mốc thì ARTY phải tự đoán bước nào là cú đá, và trên chuyển động giả khoảng 1 trong 7 lần đoán lấy nhầm một bước chạy đà (P17-20).
+
 ## Chữ trên màn hình
 
 | Chỗ | Tiếng Việt | English |
@@ -31,11 +33,17 @@ Khi trong hình có người khác, app hôm nay có thể đo nhầm người m
 | Bước 1, nút | Theo người này | Follow this person |
 | Bước 2, tiêu đề | Lúc chân chạm bóng | When the foot meets the ball |
 | Bước 2, nút | Đúng lúc này · Không thấy rõ | This moment · I can't tell |
+| Bước 2, sau "Không thấy rõ" | ARTY sẽ không chia cú đá thành từng giai đoạn cho video này. | ARTY won't split this kick into phases. |
+| Bước 2, nút sau "Không thấy rõ" | Tiếp tục · Chọn lại lúc chạm bóng | Continue · Pick the moment again |
 | Bước 3 | Đang đo chuyển động · Video ở lại trên điện thoại của bạn | Measuring the movement · Your video stays on this phone |
 | Bước 4, tiêu đề | ARTY không chắc đâu là bạn từ giây {time} | ARTY lost track of you at {time} s |
+| Bước 4, tiêu đề, video tham chiếu | ARTY không chắc đâu là cầu thủ cần so sánh từ giây {time} | ARTY lost track of the player at {time} s |
 | Bước 4, hai người giống nhau | Có người mặc giống bạn đi ngang qua. | Someone dressed like you passed by. |
+| Bước 4, giống nhau, video tham chiếu | Có người mặc giống cầu thủ này đi ngang qua. | Someone dressed like this player passed by. |
 | Bước 4, bị che | Bạn bị che khuất hoặc ra khỏi hình. | You were hidden or out of the picture. |
+| Bước 4, bị che, video tham chiếu | Cầu thủ này bị che khuất hoặc ra khỏi hình. | This player was hidden or out of the picture. |
 | Bước 4, nút | Chọn lại · Chỉ dùng đoạn đã đo | Choose again · Use what was measured |
+| Nút và nhãn nhỏ | Thời điểm trong video · Lùi một khung · Tiến một khung · Hủy · Thay video | Moment in the video · Back one frame · Forward one frame · Cancel · Replace video |
 | Bước 5, 10-bit hoặc HDR | Video này quay ở chế độ HDR nên ARTY chưa đọc được. Hãy tắt HDR trong máy ảnh rồi quay lại, hoặc chọn video khác. | This video was recorded in HDR, which ARTY can't read yet. Turn HDR off in the camera and record again, or choose another video. |
 | Bước 5, chung | ARTY không đọc được video này. Hãy chọn video khác. | ARTY can't read this video. Please choose another one. |
 

@@ -1,3 +1,4 @@
+import 'package:arty/features/preview/person_selection_scenarios.dart';
 import 'package:arty/features/preview/preview_scenarios.dart';
 import 'package:arty/features/preview/video_input_scenarios.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,6 +62,56 @@ class PreviewStrings {
       '${_t('State', 'Trạng thái')} · ${scenarioName(scenario)}';
 
   // Video Input (S002)
+  String get sectionPersonSelection => _t(
+    'Person selection (proposed, not in the app)',
+    'Chọn người (đề xuất, chưa có trong app)',
+  );
+  String personScenario(PersonScenario s) => switch (s) {
+    PersonScenario.chooseNone => _t(
+      'Choose · nobody chosen',
+      'Chọn người · chưa chọn ai',
+    ),
+    PersonScenario.chooseOne => _t(
+      'Choose · one chosen',
+      'Chọn người · đã chọn một người',
+    ),
+    PersonScenario.chooseMissed => _t(
+      'Choose · tap on nobody',
+      'Chọn người · chạm chỗ trống',
+    ),
+    PersonScenario.chooseSingle => _t(
+      'Choose · one person only',
+      'Chọn người · chỉ có một người',
+    ),
+    PersonScenario.chooseReference => _t(
+      'Choose · reference video',
+      'Chọn người · video tham chiếu',
+    ),
+    PersonScenario.contact => _t('Ball contact', 'Mốc chạm bóng'),
+    PersonScenario.contactCantTell => _t(
+      'Ball contact · after "I can\'t tell"',
+      'Mốc chạm bóng · sau "Không thấy rõ"',
+    ),
+    PersonScenario.measuring => _t('Measuring', 'Đang đo'),
+    PersonScenario.lostAlike => _t(
+      'Lost track · dressed alike',
+      'Mất dấu · mặc giống nhau',
+    ),
+    PersonScenario.lostHidden => _t('Lost track · hidden', 'Mất dấu · bị che'),
+    PersonScenario.lostReference => _t(
+      'Lost track · reference video',
+      'Mất dấu · video tham chiếu',
+    ),
+    PersonScenario.unreadableHdr => _t(
+      'Unreadable · HDR',
+      'Không đọc được · HDR',
+    ),
+    PersonScenario.unreadable => _t(
+      'Unreadable · general',
+      'Không đọc được · chung',
+    ),
+  };
+
   String get sectionVideoInput =>
       _t('Video input (SPEC-002)', 'Nhập video (SPEC-002)');
   String get tileRealVideoInput => _t(

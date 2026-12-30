@@ -40,6 +40,7 @@ DEBUG_ONLY_MARKERS = (
     "device_preview",  # package name in assets and messages
     "preview-session",  # S002 synthetic Video Input session id (video_input_scenarios)
     "Video input (SPEC-002)",  # S002 gallery section
+    "Tap yourself in the video",  # S003 screens that wait for the owner's approval
     "Weak-foot finishing",  # sample training session
     "Cone weave at pace",  # sample drill
     "Sample Player",  # sample profile

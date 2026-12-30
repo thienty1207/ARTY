@@ -1,0 +1,140 @@
+import 'dart:io';
+
+import 'package:arty/features/preview/person_selection_scenarios.dart';
+import 'package:arty/features/preview/preview_routes.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/pump_app.dart';
+
+const _titles = {
+  'en': [
+    'Choose · nobody chosen',
+    'Choose · one chosen',
+    'Choose · tap on nobody',
+    'Choose · one person only',
+    'Choose · reference video',
+    'Ball contact',
+    'Ball contact · after "I can\'t tell"',
+    'Measuring',
+    'Lost track · dressed alike',
+    'Lost track · hidden',
+    'Lost track · reference video',
+    'Unreadable · HDR',
+    'Unreadable · general',
+  ],
+  'vi': [
+    'Chọn người · chưa chọn ai',
+    'Chọn người · đã chọn một người',
+    'Chọn người · chạm chỗ trống',
+    'Chọn người · chỉ có một người',
+    'Chọn người · video tham chiếu',
+    'Mốc chạm bóng',
+    'Mốc chạm bóng · sau "Không thấy rõ"',
+    'Đang đo',
+    'Mất dấu · mặc giống nhau',
+    'Mất dấu · bị che',
+    'Mất dấu · video tham chiếu',
+    'Không đọc được · HDR',
+    'Không đọc được · chung',
+  ],
+};
+
+/// A sentence each scenario must show, from the proposal page.
+const _shows = {
+  PersonScenario.chooseNone: 'Tap yourself in the video',
+  PersonScenario.chooseOne:
+      'ARTY will follow this person. Not right? Tap someone else.',
+  PersonScenario.chooseMissed:
+      'No one found here. Tap the body, or move to a clearer moment.',
+  PersonScenario.chooseSingle:
+      'ARTY will follow this person. Not right? Tap someone else.',
+  PersonScenario.chooseReference: 'Tap the player to compare with',
+  PersonScenario.contact: 'When the foot meets the ball',
+  PersonScenario.contactCantTell: "ARTY won't split this kick into phases.",
+  PersonScenario.measuring: 'Measuring the movement',
+  PersonScenario.lostAlike: 'Someone dressed like you passed by.',
+  PersonScenario.lostHidden: 'You were hidden or out of the picture.',
+  PersonScenario.lostReference: 'Someone dressed like this player passed by.',
+  PersonScenario.unreadableHdr:
+      "This video was recorded in HDR, which ARTY can't read yet. Turn HDR off "
+      'in the camera and record again, or choose another video.',
+  PersonScenario.unreadable:
+      "ARTY can't read this video. Please choose another one.",
+};
+
+Future<void> _open(WidgetTester tester, String location) async {
+  GoRouter.of(tester.element(find.byType(Scaffold).first)).go(location);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  for (final entry in _titles.entries) {
+    testWidgets('the gallery lists every screen state in ${entry.key}', (
+      tester,
+    ) async {
+      await pumpArty(tester, locale: Locale(entry.key));
+      await _open(tester, kPreviewGalleryPath);
+      for (final title in entry.value) {
+        await tester.scrollUntilVisible(find.text(title), 120);
+        expect(find.text(title), findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets('each state opens at its own address and can be left', (
+    tester,
+  ) async {
+    await pumpArty(tester);
+    for (final scenario in PersonScenario.values) {
+      await _open(tester, previewPersonPath(scenario));
+      expect(find.text(_shows[scenario]!), findsOneWidget, reason: '$scenario');
+    }
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Preview gallery'), findsOneWidget);
+  });
+
+  testWidgets('a tap in the gallery chooses, and the slider keeps the choice', (
+    tester,
+  ) async {
+    await pumpArty(tester, route: previewPersonPath(PersonScenario.chooseNone));
+    FilledButton button() =>
+        tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(button().onPressed, isNull);
+    await tester.tap(find.bySemanticsLabel('Person 1'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(button().onPressed, isNotNull);
+    await tester.drag(find.byType(Slider), const Offset(80, 0));
+    await tester.pumpAndSettle();
+    expect(button().onPressed, isNotNull);
+  });
+
+  testWidgets('an unknown person state is "not found"', (tester) async {
+    await pumpArty(tester);
+    await _open(tester, '/__preview/person/chosen'); // no such state
+    expect(find.text('Page not found'), findsOneWidget);
+  });
+
+  // ADR-031 part (c) is not approved: nothing but the debug preview may lead to these screens,
+  // and the preview is compiled out of a release (preview_entry.dart).
+  test('only the preview imports the person selection screens', () {
+    final importers = <String>[];
+    for (final file in Directory('lib').listSync(recursive: true)) {
+      if (file is! File || !file.path.endsWith('.dart')) continue;
+      final path = file.path.replaceAll(r'\', '/');
+      if (path.startsWith('lib/features/person_selection/')) continue;
+      final source = file.readAsStringSync();
+      if (source.contains('features/person_selection/') ||
+          source.contains('features/preview/person_selection_')) {
+        importers.add(path);
+      }
+    }
+    expect(importers, isNotEmpty);
+    expect(
+      importers.where((path) => !path.startsWith('lib/features/preview/')),
+      isEmpty,
+    );
+  });
+}
