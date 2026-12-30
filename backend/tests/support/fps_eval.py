@@ -75,7 +75,8 @@ from tests.support.reliability_eval import build as build_legacy
 Motion = Callable[[float], Body]
 Shifts = dict[Key, float | None]
 Shifter = Callable[[PoseSequence, ClipMotion], Shifts]
-CONFIG = PhaseConfig()
+# The generated clips have no contact mark, and without one the engine gives no phases.
+CONFIG = PhaseConfig(guess_without_mark=True)
 RULES = ReliabilityRules()
 NO_PROBE = ReliabilityRules(probe_offset_torso=0.0)
 SECONDS = 2.6
@@ -496,8 +497,12 @@ def grid(criteria: dict[str, Any]) -> dict[str, dict[str, Shifter]]:
 def kept_keys(pose: PoseSequence, motion: ClipMotion, shifter: Shifter | None) -> set[Key]:
     """The values the rules keep: v0 for None, else v0's other rules with this probe."""
     if shifter is None:
-        return {(v.metric_id, v.phase_id, v.statistic) for v in assess(pose, motion) if v.reliable}
-    verdicts = assess(pose, motion, NO_PROBE)
+        return {
+            (v.metric_id, v.phase_id, v.statistic)
+            for v in assess(pose, motion, config=CONFIG)
+            if v.reliable
+        }
+    verdicts = assess(pose, motion, NO_PROBE, CONFIG)
     shifts = shifter(pose, motion)
     kept: set[Key] = set()
     for v in verdicts:
@@ -559,7 +564,7 @@ def score(clip: Clip, shifters: dict[str, Shifter | None]) -> dict[str, dict[str
     """Per method, what it keeps of one clip, against the continuous truth."""
     truth = continuous_truth(clip.motion, clip.seconds, clip.foot if clip.kicks else None)
     pose = build(clip)
-    motion = analyze_clip(pose, dominant_foot=clip.foot)
+    motion = analyze_clip(pose, dominant_foot=clip.foot, config=CONFIG)
     values = _values(motion)
     errors = {k: abs(turn(truth.values[k], v)) for k, v in values.items() if k in truth.values}
     result: dict[str, dict[str, Any]] = {}
@@ -704,7 +709,7 @@ def judge(
 
 def _peak_kib(shifter: Shifter | None) -> float:
     pose = build(_clip(kick, 1.0, "right", 60, "memory"))
-    motion = analyze_clip(pose, dominant_foot="right")
+    motion = analyze_clip(pose, dominant_foot="right", config=CONFIG)
     tracemalloc.start()
     kept_keys(pose, motion, shifter)
     _, peak = tracemalloc.get_traced_memory()
@@ -720,9 +725,11 @@ def evaluate_legacy(shifters: dict[str, Shifter | None]) -> dict[str, Any]:
     kept_by_scenario: dict[str, dict[str, int]] = {n: {} for n in shifters}
     for scenario in synthetic_scenarios():
         foot: Side | None = scenario["foot"]
-        truth = _values(analyze_clip(build_legacy(scenario, clean=True), dominant_foot=foot))
+        truth = _values(
+            analyze_clip(build_legacy(scenario, clean=True), dominant_foot=foot, config=CONFIG)
+        )
         pose = build_legacy(scenario)
-        motion = analyze_clip(pose, dominant_foot=foot)
+        motion = analyze_clip(pose, dominant_foot=foot, config=CONFIG)
         errors = {k: abs(turn(truth[k], v)) for k, v in _values(motion).items() if k in truth}
         for name, shifter in shifters.items():
             kept = set(_values(motion)) if name == "engine" else kept_keys(pose, motion, shifter)
@@ -758,7 +765,9 @@ def evaluate_saved(sets: dict[str, Path], shifters: dict[str, Shifter | None]) -
     report: dict[str, Any] = {}
     shown: dict[tuple[Any, str], dict[Key, float]] = {}
     for key, pose in poses.items():
-        motion = analyze_clip(pose, dominant_foot="right" if "punt" in str(key[2]) else None)
+        motion = analyze_clip(
+            pose, dominant_foot="right" if "punt" in str(key[2]) else None, config=CONFIG
+        )
         values = _values(motion)
         for name, shifter in shifters.items():
             kept = set(values) if name == "engine" else kept_keys(pose, motion, shifter)
@@ -810,7 +819,7 @@ def _false_speed(pose: PoseSequence, moved: Callable[[Any, float, int], Any]) ->
 
 def _probe_row(clip: Clip, make: Callable[[Sequence[int]], Shifter]) -> dict[str, Any]:
     pose = build(clip)
-    motion = analyze_clip(pose, dominant_foot=clip.foot)
+    motion = analyze_clip(pose, dominant_foot=clip.foot, config=CONFIG)
     kept: list[int] = []
     lost: Counter[str] = Counter()
     moved: Counter[str] = Counter()
@@ -872,7 +881,7 @@ def _run_up(clip: Clip) -> dict[str, Any]:
     true speed."""
     pose = build(clip)
     points, torso = _prepared(pose)
-    motion = analyze_clip(pose, dominant_foot=clip.foot)
+    motion = analyze_clip(pose, dominant_foot=clip.foot, config=CONFIG)
     assert torso is not None
     end = continuous_truth(clip.motion, clip.seconds, clip.foot).phases["approach"][1] - 250
 
@@ -992,7 +1001,7 @@ def compare_models(
     metric, joints = f"{foot}_knee_angle", ("hip", "knee", "ankle")
     poses = {"first": first, "second": second}
     points = {n: pixel_points(p) for n, p in poses.items()}
-    motions = {n: analyze_clip(p, dominant_foot=foot) for n, p in poses.items()}
+    motions = {n: analyze_clip(p, dominant_foot=foot, config=CONFIG) for n, p in poses.items()}
     knees = {n: metric_arrays(points[n])[metric] for n in poses}
     moves = {n: kinematics(p, points[n], CONFIG) for n, p in poses.items()}
     times = moves["first"].times

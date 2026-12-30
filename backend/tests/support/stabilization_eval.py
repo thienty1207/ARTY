@@ -28,7 +28,7 @@ from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX
 
 from tests.support.pose_synthetic import kick, standing, walking
-from tests.support.reliability_eval import _mirrored, _pose, _spread, _times, build
+from tests.support.reliability_eval import GUESS, _mirrored, _pose, _spread, _times, build
 
 GRID: dict[str, list[Stabilizer]] = {
     "median": [Stabilizer("median", window=w) for w in (3, 5)],
@@ -143,7 +143,7 @@ def _phase_shift(mine: ClipMotion, truth: ClipMotion) -> tuple[list[int], int]:
 def measure(scenario: dict[str, Any], stabilizer: Stabilizer | None) -> dict[str, Any]:
     foot: Side | None = scenario["foot"]
     truth_pose = build(scenario, clean=True)
-    truth = analyze_clip(truth_pose, dominant_foot=foot)
+    truth = analyze_clip(truth_pose, dominant_foot=foot, config=GUESS)
     noisy = build(scenario)
     started = time.perf_counter()
     pose = noisy if stabilizer is None else stabilize(noisy, stabilizer)
@@ -154,7 +154,7 @@ def measure(scenario: dict[str, Any], stabilizer: Stabilizer | None) -> dict[str
         stabilize(noisy, stabilizer)
         _, peak = tracemalloc.get_traced_memory()
         tracemalloc.stop()
-    motion = analyze_clip(pose, dominant_foot=foot)
+    motion = analyze_clip(pose, dominant_foot=foot, config=GUESS)
     errors = _angle_errors(motion, truth)
     shifts, lost = _phase_shift(motion, truth)
     side: Side = foot or "right"
@@ -226,7 +226,7 @@ def _real(sets: dict[str, Path], variants: dict[str, Stabilizer | None]) -> dict
         for key, pose in poses.items():
             done = pose if stabilizer is None else stabilize(pose, stabilizer)
             foot: Side | None = "right" if key[2].startswith("real_punt") else None
-            analyses[key] = analyze_clip(done, dominant_foot=foot)
+            analyses[key] = analyze_clip(done, dominant_foot=foot, config=GUESS)
             difference = np.linalg.norm(pixel_points(done) - pixel_points(pose), axis=-1)
             moved += difference[np.isfinite(difference)].tolist()
         pairs: dict[str, list[float]] = {}

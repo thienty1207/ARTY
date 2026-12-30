@@ -172,8 +172,10 @@ def items(
 
 def engine_of(pose: PoseSequence, foot: Any) -> Engine:
     from app.modules.motion.analyze import analyze_clip
+    from app.modules.motion.phases import PhaseConfig
 
-    motion = analyze_clip(pose, dominant_foot=foot)
+    config = PhaseConfig(guess_without_mark=True)  # nobody marked a contact in these clips
+    motion = analyze_clip(pose, dominant_foot=foot, config=config)
     return Engine(
         has_angle=[
             any(series.values[at] is not None for series in motion.series)

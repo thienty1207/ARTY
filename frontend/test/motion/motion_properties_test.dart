@@ -9,6 +9,7 @@ import 'dart:math';
 import 'package:arty/features/motion/application/analyze_motion.dart';
 import 'package:arty/features/motion/domain/geometry.dart';
 import 'package:arty/features/motion/domain/motion_result.dart';
+import 'package:arty/features/motion/domain/phases.dart' show PhaseConfig;
 import 'package:arty/features/motion/domain/pose_sequence.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -233,10 +234,13 @@ void main() {
         _ => null,
       },
   };
+  // Without a mark the engine gives no phases; the guess keeps something to compare.
+  const guess = PhaseConfig(guessWithoutMark: true);
   ClipMotion analyze(Doc document, {Side? foot, int? mark}) => analyzeClip(
     PoseSequence.fromJson(document),
     dominantFoot: foot,
     contactPtsMs: mark,
+    config: guess,
   );
   Doc pick(Random random) =>
       poses.values.elementAt(random.nextInt(poses.length));
@@ -477,12 +481,14 @@ void main() {
           personal: PoseSequence.fromJson(first),
           reference: PoseSequence.fromJson(as(pick(random), 'reference')),
           dominantFoot: Side.left,
+          config: guess,
         );
         expect(_text(with_[0]), aloneFirst, reason: 'round $round/$other');
         final after = analyzeSession(
           personal: PoseSequence.fromJson(as(pick(random), 'personal')),
           reference: PoseSequence.fromJson(second),
           dominantFoot: Side.left,
+          config: guess,
         );
         expect(_text(after[1]), aloneSecond, reason: 'round $round/$other');
       }

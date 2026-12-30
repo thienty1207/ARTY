@@ -318,8 +318,9 @@ def outcome(truth: str, withhold: bool, role: str = "case") -> str:
 def engine_today(pose: PoseSequence, foot: Foot | None) -> dict[str, Any]:
     """What the unchanged engine gives out for these poses, told the foot as a user would."""
     from app.modules.motion.analyze import analyze_clip
+    from app.modules.motion.phases import PhaseConfig
 
-    motion = analyze_clip(pose, dominant_foot=foot)
+    motion = analyze_clip(pose, dominant_foot=foot, config=PhaseConfig(guess_without_mark=True))
     return {
         "measurements": sum(o.value is not None for o in motion.observations),
         "phases": [p.phase_id for p in motion.phases if p.status == "observed"],

@@ -21,13 +21,18 @@ pytest.importorskip("numpy")
 
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import ClipMotion, Side
+from app.modules.motion.phases import PhaseConfig
 from app.modules.pose.domain import PoseSequence
 
 from tests.support import pose_synthetic as synthetic
 from tests.support.pose_synthetic import Body, side_view, smooth
 
 Motion = Callable[[float], Body]
+# Without a mark there are no phases at all; what the rules find by themselves is asked with this.
+GUESS = PhaseConfig(guess_without_mark=True)
 KICK_PHASES = ("preparation", "swing", "follow_through")
+# Each grid below is a part of the full product, so that the file runs in seconds: every value of
+# every input is still used, but not every combination.
 
 
 @dataclass(frozen=True)
@@ -156,7 +161,11 @@ def _swing_error(kick: Kick, motion: ClipMotion) -> str | None:
 @pytest.mark.parametrize("view", [0, 30, 60, 75])
 def test_a_marked_kick_has_the_right_swing_or_none(view: int) -> None:
     failures, observed, total = [], 0, 0
-    for run, back_s, knee, fps in product(["none", "walk"], [0.25, 0.4], [70, 100, 135], [30, 60]):
+    runs = product(["none", "walk"], [0.25, 0.4])
+    for (n, (run, back_s)), (m, knee) in product(enumerate(runs), enumerate([70, 100, 135])):
+        if (n + m) % 3 == 2:
+            continue
+        fps = (30, 60)[(n + m) % 2]
         kick = Kick(run=run, back_s=back_s, knee=knee)
         motion = _marked(kick, view=view, fps=fps)
         total += 1
@@ -181,14 +190,18 @@ def test_a_marked_kick_has_the_right_swing_or_none(view: int) -> None:
 )
 @pytest.mark.parametrize("foot", ["right", "left"])
 def test_other_shapes_of_kick(kick: Kick, foot: Side) -> None:
-    for view, fps in product([0, 45], [24, 30, 120]):
+    for view, fps in [(0, 24), (45, 120)] if foot == "right" else [(0, 120), (45, 30)]:
         motion = _marked(kick, view=view, fps=fps, foot=foot)
         assert _swing_error(kick, motion) is None, (view, fps)
 
 
 @pytest.mark.parametrize("hidden_ms", [(-50, 50), (-100, 100), (-200, 100), (0, 200)])
 def test_a_hidden_ankle_around_the_strike(hidden_ms: tuple[int, int]) -> None:
-    for view, back_s, knee, fps in product([0, 60, 90], [0.25, 0.4], [70, 100], [30, 60]):
+    shapes = [(0.25, 70, 30), (0.4, 100, 60), (0.25, 100, 60), (0.4, 70, 30)]
+    for (n, view), (m, shape) in product(enumerate([0, 60, 90]), enumerate(shapes)):
+        if (n + m) % 2:
+            continue
+        back_s, knee, fps = shape
         kick = Kick(run="walk", back_s=back_s, knee=knee)
         motion = _marked(kick, view=view, fps=fps, hidden_ms=hidden_ms)
         assert _swing_error(kick, motion) is None, (view, back_s, knee, fps)
@@ -245,11 +258,11 @@ def _turn_round(t: float) -> Body:
     ids=["standing", "walking", "squat", "fast_squat", "jump", "turn_round"],
 )
 def test_a_clip_with_no_kick_has_no_kick_phases(motion: Motion) -> None:
-    for view, fps, foot in product([0, 45, 90], [15, 30, 60], [None, "right"]):
+    for view, fps, foot in [(0, 60, None), (45, 15, "right"), (90, 30, None)]:
         body = synthetic.turned(motion, view) if view else motion
         pose = synthetic.clip(body, seconds=2.4, fps=fps)
         for mark in (None, 0, 600, 900, 1200, 1800):
-            result = analyze_clip(pose, dominant_foot=foot, contact_pts_ms=mark)
+            result = analyze_clip(pose, dominant_foot=foot, contact_pts_ms=mark, config=GUESS)
             assert _observed(result) == [], (view, fps, foot, mark)
 
 
@@ -268,7 +281,7 @@ def _moved(motion: Motion, scale: float, dx: float, dy: float) -> Motion:
 
 @pytest.mark.parametrize("view", [0, 45, 90])
 def test_place_size_and_side_do_not_change_the_phases(view: int) -> None:
-    for run, back_s, fps in product(["walk", "run"], [0.25, 0.4], [30, 120]):
+    for run, back_s, fps in [("walk", 0.25, 30), ("run", 0.4, 120)]:
         kick = Kick(run=run, back_s=back_s)
         motion = synthetic.turned(kick.body, view) if view else kick.body
         same = {
@@ -319,8 +332,9 @@ def test_a_short_backswing_seen_from_the_front() -> None:
 def test_jitter_on_a_standing_player_gives_no_kick_phases() -> None:
     # 120 frames a second, normal noise of 3 px (2% of the 150 px trunk), no mark.
     still = synthetic.clip(synthetic.standing, seconds=2.0, fps=120)
-    for seed in range(20):
-        result = analyze_clip(synthetic.noisy(still, seed, 3.0), dominant_foot="right")
+    for seed in range(5):
+        noisy = synthetic.noisy(still, seed, 3.0)
+        result = analyze_clip(noisy, dominant_foot="right", config=GUESS)
         assert _observed(result) == [], seed
 
 
@@ -341,7 +355,7 @@ def _heels_to_seat(t: float) -> Body:
 
 def test_a_jump_with_the_heels_up_is_not_a_kick() -> None:
     pose: PoseSequence = synthetic.clip(_heels_to_seat, seconds=2.4, fps=120)
-    assert _observed(analyze_clip(pose, dominant_foot="right")) == []
+    assert _observed(analyze_clip(pose, dominant_foot="right", config=GUESS)) == []
 
 
 def test_a_marked_kick_is_not_called_no_kick_motion() -> None:

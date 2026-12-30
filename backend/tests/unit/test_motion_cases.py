@@ -114,6 +114,52 @@ def _now_unclear(case: dict[str, Any]) -> dict[str, Any]:
     return case
 
 
+# P17-AI-7: recorded before two rules changed. The phases are unknown now, with these reasons, and
+# have no observations; the rest of the case still counts. CONFLICT: no strike is near the mark, so
+# no phase is known (approach and preparation were of a movement the mark does not point at).
+# TOP_UNKNOWN: the picture before or after the top of the backswing is more than 100 ms away.
+CONFLICT = dict.fromkeys(
+    ("approach", "preparation", "swing", "follow_through"), "contact_mark_conflicts_with_motion"
+)
+TOP_UNKNOWN = {
+    "approach": "no_approach_motion_observed",
+    "preparation": "no_knee_flexion_observed",
+    "swing": "no_backswing_observed",
+}
+AND_NO_MARK = {"follow_through": "no_backswing_observed"}
+NOW_UNKNOWN = {
+    "contact_before_backswing": CONFLICT,
+    "contact_after_settling": CONFLICT,
+    "exactly_6_mark_500_ms_before": CONFLICT,
+    "exactly_6_mark_500_ms_after": CONFLICT,
+    "step_then_slow_kick": CONFLICT,
+    "duplicate_timestamps": TOP_UNKNOWN | AND_NO_MARK,
+    "exactly_10_without_a_mark": TOP_UNKNOWN | AND_NO_MARK,
+    "exactly_6_with_a_mark": TOP_UNKNOWN,
+    "exactly_10_with_a_mark": TOP_UNKNOWN,
+    "exactly_a_quarter_while_bent": TOP_UNKNOWN,
+}
+
+
+def _now_unknown(case: dict[str, Any]) -> dict[str, Any]:
+    reasons = NOW_UNKNOWN.get(case["name"])
+    if reasons is None:
+        return case
+    assert "expected_reliability" not in case
+    motion = dict(case["expected"])
+    gone = {"status": "unknown", "validity": "unknown"} | dict.fromkeys(
+        ("start_pts_ms", "end_pts_ms", "start_event", "end_event", "coverage")
+    )
+    phases = [
+        {**row, **gone, "reason": reasons[row["phase_id"]]} if row["phase_id"] in reasons else row
+        for row in motion["phases"]
+    ]
+    assert phases != motion["phases"], "a named exception that changes nothing"
+    motion["phases"] = phases
+    motion["observations"] = [o for o in motion["observations"] if o["phase_id"] not in reasons]
+    return {**case, "expected": motion}
+
+
 def _without_old_probe_shifts(case: dict[str, Any]) -> dict[str, Any]:
     if case["name"] != OLD_PROBE_SHIFTS:
         return case
@@ -127,7 +173,7 @@ def _without_old_probe_shifts(case: dict[str, Any]) -> dict[str, Any]:
 def _case_in_version_2(case: dict[str, Any]) -> dict[str, Any]:
     if "recorded_with" in case:
         assert case["recorded_with"] == {**METHOD_VERSIONS, PHASE_METHOD: PHASE_METHOD_VERSION}
-        return _now_unclear(_without_old_probe_shifts(case))
+        return _now_unknown(_now_unclear(_without_old_probe_shifts(case)))
     case = dict(case)
     if "expected" in case:
         case["expected"] = _in_version_2(case["expected"], case["name"])
@@ -135,7 +181,7 @@ def _case_in_version_2(case: dict[str, Any]) -> dict[str, Any]:
         case["expected_reliability"] = _verdicts_in_version_2(
             case["expected_reliability"], case["name"]
         )
-    return case
+    return _now_unknown(case)
 
 
 def _same(actual: Any, expected: Any, where: str) -> None:
@@ -157,8 +203,12 @@ def _same(actual: Any, expected: Any, where: str) -> None:
 @pytest.mark.parametrize("case", CASES, ids=[c["name"] for c in CASES])
 def test_the_python_engine_gives_the_recorded_answer(case: dict[str, Any]) -> None:
     pose = PoseSequence.model_validate(case["pose"])
+    config = motion_cases.config_of(case)
     motion = analyze_clip(
-        pose, dominant_foot=case["dominant_foot"], contact_pts_ms=case["contact_pts_ms"]
+        pose,
+        dominant_foot=case["dominant_foot"],
+        contact_pts_ms=case["contact_pts_ms"],
+        config=config,
     )
     if case["kind"] == "geometry":
         knee = next(s for s in motion.series if s.metric_id == "right_knee_angle")
@@ -173,7 +223,7 @@ def test_the_python_engine_gives_the_recorded_answer(case: dict[str, Any]) -> No
     if "expected_reliability" in case:
         verdicts = [
             {name: getattr(v, name) for name in case["expected_reliability"][0]}
-            for v in assess(pose, motion)
+            for v in assess(pose, motion, config=config)
         ]
         for verdict in verdicts:
             verdict["reasons"] = list(verdict["reasons"])

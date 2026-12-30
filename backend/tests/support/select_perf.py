@@ -97,6 +97,7 @@ def one_run(
     video: Path, chosen: dict[str, Any], variant: str, files: Any, stages: dict[str, list[float]]
 ) -> int:
     from app.modules.motion.analyze import analyze_clip
+    from app.modules.motion.phases import PhaseConfig
     from app.modules.pose.adapters.mediapipe_pose import MediaPipePoseEstimator
     from app.modules.pose.adapters.pyav_source import PyAVFrameSource
     from app.modules.pose.extract import extract_pose
@@ -133,8 +134,9 @@ def one_run(
         first = next((i for i, s in enumerate(steps) if s != "before_selection"), 0)
         detect = stages["detect"][-len(steps) :]
         stages["start_frame"].append(detect[first])
+    config = PhaseConfig(guess_without_mark=True)  # the whole work, also without a mark
     for name, call in (
-        ("angles_and_phases", lambda: analyze_clip(pose, dominant_foot=None)),
+        ("angles_and_phases", lambda: analyze_clip(pose, dominant_foot=None, config=config)),
         ("subject_check", lambda: check_clip(pose)),
     ):
         started = time.perf_counter()
@@ -210,15 +212,17 @@ def labels_ms(repeats: int) -> dict[str, Any]:
     """Reading and checking the labels, and scoring, on the committed set: this needs no video."""
     from app.modules.analysis.result import ClipAnalysis
     from app.modules.motion.analyze import analyze_clip
+    from app.modules.motion.phases import PhaseConfig
     from app.tools.dataset import Prediction, evaluate, load, pose_checksum
 
     from tests.support import dataset_build
 
     manifest = Path(__file__).resolve().parents[3] / "tests/fixtures/football/dataset.json"
+    config = PhaseConfig(guess_without_mark=True)  # no contact marks here
     predictions = {
         name: Prediction(
             pose_checksum(pose),
-            ClipAnalysis(pose=pose, motion=analyze_clip(pose, dominant_foot=None)),
+            ClipAnalysis(pose=pose, motion=analyze_clip(pose, dominant_foot=None, config=config)),
         )
         for name, pose, _ in dataset_build.synthetic()
     }

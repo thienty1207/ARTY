@@ -12,6 +12,16 @@ Cấu trúc chính:
 - `clips[].pose` (**PoseSequence**): `source` (`python_reference`, `android_native`, `fake`), model (id, variant, version, SHA-256, runtime), decoder (tên, codec, góc xoay, kích thước mã hóa), ngưỡng có version và nguồn, tọa độ chuẩn hóa theo khung đã xoay đúng hướng, `frames[]` (PTS gốc `source_pts_ms`, `pts_ms` tính từ frame đầu, trạng thái `pose`/`no_pose`/`multiple_people`/`no_timestamp`/`bad_timestamp`, 33 landmark `[x, y, z, visibility, presence]`, landmark không dùng được kèm lý do) và `coverage`.
 - `clips[].motion` (**ClipMotion**): chân đá (nguồn: người dùng chọn hoặc suy từ chuyển động, hoặc `unknown`), mốc chạm bóng (`user_marked` hoặc `unknown`), `series` góc theo frame, `observations` (**MetricObservation**, `value` là `null` khi thiếu dữ liệu, không bao giờ là 0) và `phases` (**PhaseInterval**: bốn giai đoạn, mỗi giai đoạn `observed` hoặc `unknown` kèm lý do).
 
+Lý do của một giai đoạn `unknown` khi clip được đo và đã biết chân sút (P17-AI-7; lý do của chân sút hoặc của clip bị từ chối được giữ nguyên và đứng trước):
+
+| Lý do | Khi nào | Giai đoạn |
+|---|---|---|
+| `landmarks_unusable`, `insufficient_coverage` | không đủ điểm khớp để đo; `insufficient_coverage` cũng dùng cho riêng một giai đoạn thiếu khung | cả bốn, hoặc một |
+| `no_kick_motion`, `unclear_kick_motion`, `multiple_actions` | không thấy cú đá, không rõ có phải cú đá không, hoặc có nhiều động tác | cả bốn |
+| `contact_not_marked` | người dùng chưa đánh dấu chạm bóng và không có lý do nào ở trên | cả bốn |
+| `contact_mark_conflicts_with_motion` | mốc không gần động tác đá nào (cả bốn); hoặc mốc không khớp thứ tự với các biên tìm được (chỉ vung chân và kết thúc) | cả bốn, hoặc hai |
+| `no_approach_motion_observed`, `no_knee_flexion_observed`, `no_backswing_observed`, `no_motion_after_peak` | thiếu một biên của giai đoạn đó. Điểm gập gối sâu nhất cũng là thiếu khi khung thấy được góc gối gần nhất ở một trong hai phía cách nó quá 100 ms | giai đoạn đó |
+
 Android spike xuất đúng `PoseSequence` v1. Python đọc bằng `PoseSequence.model_validate_json` rồi chạy cùng engine tính góc và giai đoạn (`app.tools.pose_parity`). `VideoManifest` v1 của S002 không đổi: engine chỉ đọc manifest, đường dẫn file là tham số lúc chạy và không được ghi vào kết quả.
 
 Từ Prompt 12, hợp đồng kiểm thêm (schema JSON không đổi): các giai đoạn `observed` phải theo thứ tự và không chồng nhau (`ClipMotion`); `VideoManifest` v1 được kiểm chặt như bộ kiểm của Dart và đối chiếu với file thật (`file_mismatch`). Xem [báo cáo Prompt 12](../prompt12-report.md), mục A.

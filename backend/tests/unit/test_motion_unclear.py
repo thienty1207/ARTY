@@ -30,6 +30,10 @@ CONTRACT_DIR = Path(
 ).parent
 UNCLEAR, NOTHING = "unclear_kick_motion", "no_kick_motion"
 CONFLICT = "contact_mark_conflicts_with_motion"
+# Without a mark the engine gives no phases (rule 1 of P17-AI-7); the guess is still tested, as an
+# option. The pictures of ``stepped`` are 125 ms apart, so the top of its backswing is unknown with
+# the default of rule 3, 100 ms.
+GUESS = PhaseConfig(guess_without_mark=True, max_top_gap_ms=synthetic.STEP_MS)
 FASTEST_MS = 875  # frame 7 of ``stepped``: the first of its three fast steps
 
 
@@ -45,7 +49,7 @@ def _times(motion: ClipMotion) -> dict[str, tuple[int | None, int | None]]:
 def _analyze(
     pose: PoseSequence, mark: int | None = None, foot: Side | None = "right"
 ) -> ClipMotion:
-    return analyze_clip(pose, dominant_foot=foot, contact_pts_ms=mark)
+    return analyze_clip(pose, dominant_foot=foot, contact_pts_ms=mark, config=GUESS)
 
 
 @pytest.mark.parametrize("foot", ["right", None])
@@ -92,6 +96,18 @@ def test_with_a_mark_at_the_fastest_ankle_the_phases_are_found(
     }
 
 
+@pytest.mark.parametrize("mark", [None, FASTEST_MS])
+def test_pictures_125_ms_apart_do_not_show_the_top(mark: int | None) -> None:
+    config = PhaseConfig(guess_without_mark=True)
+    motion = analyze_clip(
+        synthetic.stepped(5), dominant_foot="right", contact_pts_ms=mark, config=config
+    )
+    times = _times(motion)
+    assert (times["preparation"], times["swing"]) == ((None, None), (None, None))
+    # The mark itself is where the user put it, so what comes after it is still known.
+    assert times["follow_through"] == ((None, None) if mark is None else (FASTEST_MS, 1250))
+
+
 def test_a_mark_does_not_make_a_kick_of_a_walk() -> None:
     just_below = synthetic.stepped(3, step_ms=126)
     assert _reasons(_analyze(just_below, 876)) == {NOTHING}
@@ -113,10 +129,9 @@ def test_a_mark_opens_only_within_half_a_second_of_the_fastest_ankle(
     if not opens:
         assert _reasons(motion) == {UNCLEAR}
         return
-    # As far as that from the strike it still contradicts the motion, which stays as strict.
-    said = {p.phase_id: p.reason for p in motion.phases}
-    assert said["preparation"] is None
-    assert (said["swing"], said["follow_through"]) == (CONFLICT, CONFLICT)
+    # As far as that from the strike it still contradicts the motion, which stays as strict. Rule 2
+    # of P17-AI-7: then the preparation is unknown too.
+    assert _reasons(motion) == {CONFLICT}
 
 
 @pytest.mark.parametrize(

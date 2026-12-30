@@ -12,9 +12,13 @@ back (from the front it looks about as fast as the strike) and is no candidate. 
 bend itself lies inside the strike's burst, the top of the backswing was not seen. Phases are never
 split into equal parts. When the evidence is missing,
 ambiguous or covers too few frames, the phase is unknown with a reason. A contact mark at or
-before the top of the backswing, after the foot has slowed down, or far from the fastest moment
-contradicts the motion: the mark is kept, and the swing and follow-through are unknown, so the
-phases never overlap.
+before the top of the backswing, or after the foot has slowed down, contradicts the motion: the mark
+is kept, and the swing and follow-through are unknown, so the phases never overlap.
+
+Without a mark there are no phases: they are unknown, ``contact_not_marked``, or with a reason that
+says more. The clip alone does not say which movement is the kick. With ``guess_without_mark`` the
+rules look for it all the same. That is an experiment for tests and measurements; its known limits
+are below.
 
 When the ankle moves faster than in walking but not as fast as a kick seen from the side, the clip
 alone does not say whether there is a kick: the reason is ``unclear_kick_motion``. A view from the
@@ -26,13 +30,21 @@ The mark also says which movement is the kick. Its strike is the forward swing b
 bend before the mark and the mark; an earlier step is never taken instead, however fast or high.
 The top of the backswing is unknown when that bend is too shallow or hidden, when the foot goes back
 again before the mark (a step and a backswing), or when the foot travels while the knee angle stays
-the same (from the front). When nothing near the mark is faster than walking, the mark contradicts
-the motion. Without a mark, a strike after which the knee bends again and the foot is as fast again
-may be a run-up step before the kick: the clip does not say which one is the kick, the reason is
-``unclear_kick_motion``, and a mark settles it. A step much faster than the strike, or before a kick
-with a nearly straight knee, can still be taken for the strike. A follow-through without a mark
-needs an observed backswing, and a strike in which the other foot goes along (a jump with both heels
-up) is ``unclear_kick_motion``.
+the same (from the front). When nothing near the mark is faster than walking, or the foot only goes
+back there, the mark contradicts the motion as a whole and all four phases are unknown.
+
+Without a mark, a strike after which the knee bends again and the foot is as fast again may be a
+run-up step before the kick: the clip does not say which one is the kick, the reason is
+``unclear_kick_motion``, and a mark settles it. The guess still takes a run-up step for the kick
+when the step is much faster than the strike, when the kick has a nearly straight knee, when the
+strike is hidden or dropped, and when the foot is as fast as in the strike before the knee is bent
+most. It can also start the swing at a deeper knee bend of the step before. A follow-through without
+a mark needs an observed backswing, and a strike in which the other foot goes along (a jump with
+both heels up) is ``unclear_kick_motion``.
+
+The top of the backswing must have been seen to be the top: when the knee angle is not known within
+``max_top_gap_ms`` before it and after it, the leg may have gone further back out of sight, and the
+top is unknown.
 
 Speeds are of the ankle relative to the hip of the same leg, in torso lengths per second from
 real timestamps, so frame rate (also variable) does not change the meaning of the thresholds. A
@@ -94,6 +106,8 @@ class PhaseConfig:
     spike_ratio: float = 0.35  # torso lengths a one-frame jump must exceed to be removed
     min_hip_separation: float = 0.15  # torso lengths between the hips to call an image side
     max_mark_offset_ms: int = 500  # a contact mark further from the fastest moment contradicts it
+    max_top_gap_ms: int = 100  # the knee is known this shortly before and after the top, or no top
+    guess_without_mark: bool = False  # look for the kick in a clip without a contact mark
 
 
 @dataclass(slots=True)
@@ -335,6 +349,19 @@ def _backswing(
     return top
 
 
+def _seen_to_turn(times: list[int | None], knee_angles: Any, top: int, config: PhaseConfig) -> bool:
+    """Whether the knee angle is known shortly before and shortly after ``top``. At the edge of a
+    gap, or of the clip, the knee may have been bent more where it was not seen."""
+    top_ms = times[top]
+    assert top_ms is not None  # noqa: S101
+    for frames in (range(top - 1, -1, -1), range(top + 1, len(times))):
+        known = (t for i in frames if (t := times[i]) is not None and np.isfinite(knee_angles[i]))
+        nearest = next(known, None)
+        if nearest is None or abs(nearest - top_ms) > config.max_top_gap_ms:
+            return False
+    return True
+
+
 def _lowness(times: list[int | None], drop: Any, peak: int, window_ms: int) -> float:
     """How far below its hip the foot stays at its highest from ``peak`` on (torso lengths)."""
     peak_ms = times[peak]
@@ -400,7 +427,11 @@ def _strike(
     )
     top = swings[peak]
     # The foot turns round at the top; it is not already as fast as in the strike.
-    return peak, None if top is None or top >= starts[peak] else top, second
+    if top is not None and (
+        top >= starts[peak] or not _seen_to_turn(times, knee_angles, top, config)
+    ):
+        top = None
+    return peak, top, second
 
 
 def _last_turn(
@@ -516,6 +547,8 @@ def _marked_strike(
         top = None
     if top is None and _still_bending(times, knee_angles, peak, len(times), config):
         return None  # the foot is going back at the mark: the strike comes later
+    if top is not None and not _seen_to_turn(times, knee_angles, top, config):
+        top = None
     return peak, top
 
 
@@ -580,20 +613,6 @@ def _settle(times: list[int | None], speed: Any, peak: int, config: PhaseConfig)
     return last, "clip_end"
 
 
-def _rests_until(
-    times: list[int | None], speed: Any, foot: Any, peak: int, mark_ms: int, config: PhaseConfig
-) -> bool:
-    """Whether the foot slows down after ``peak`` and is seen to stay there until the mark. When it
-    moves on, the mark may point at another movement. A mark before ``peak`` says nothing here."""
-    if mark_ms <= (times[peak] or 0):
-        return True
-    settle, event = _settle(times, speed, peak, config)
-    after = _window(times, times[settle] or 0, mark_ms)
-    if event != "ankle_slowed" or not after:
-        return False
-    return bool(np.all(np.linalg.norm(foot[after] - foot[settle], axis=1) <= config.same_place))
-
-
 def _approach_start(
     moves: Kinematics, side: Side, onset_ms: int, config: PhaseConfig
 ) -> int | None:
@@ -652,16 +671,18 @@ def segment(
         return _all_unknown(clip, "multiple_actions")
     if contact_pts_ms is None and _strikes_again(times, speed, knee_angles, peak, config):
         return _all_unknown(clip, "unclear_kick_motion")
-    strike_at_mark = True
+    marked = None
     if contact_pts_ms is not None:
         marked = _marked_strike(times, speed, knee_angles, foot, contact_pts_ms, config)
-        strike_at_mark = marked is not None
         if marked is not None:
             peak, top = marked
-        elif not _rests_until(times, speed, foot, peak, contact_pts_ms, config):
-            top = None  # the fast movement was a step before a slow kick
     if _legs_together(moves, side.side, peak, config):
         return _all_unknown(clip, "unclear_kick_motion")
+    if contact_pts_ms is not None and marked is None:
+        # No strike is near the mark: nothing says which movement is the kick.
+        return _all_unknown(clip, "contact_mark_conflicts_with_motion")
+    if contact_pts_ms is None and not config.guess_without_mark:
+        return _all_unknown(clip, "contact_not_marked")
     peak_ms = times[peak]
     assert peak_ms is not None  # noqa: S101
 
@@ -733,9 +754,7 @@ def segment(
     # A ball cannot be struck while the leg still swings back, long after that, nor after the foot
     # has slowed.
     mark_conflicts = contact_pts_ms is not None and (
-        not strike_at_mark
-        or abs(contact_pts_ms - peak_ms) > config.max_mark_offset_ms
-        or (top_ms is not None and contact_pts_ms <= top_ms)
+        (top_ms is not None and contact_pts_ms <= top_ms)
         or (top_ms is not None and contact_pts_ms - top_ms > config.backswing_window_ms)
         or (
             settle_event == "ankle_slowed" and settle_ms is not None and contact_pts_ms >= settle_ms

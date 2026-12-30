@@ -10,6 +10,7 @@ pytest.importorskip("numpy")
 from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import ClipMotion
+from app.modules.motion.phases import PhaseConfig
 from app.modules.motion.reliability import (
     RULES_VERSION,
     ReliabilityRules,
@@ -30,6 +31,8 @@ from tests.support.pose_synthetic import (
     upside_down,
 )
 
+# Nobody marked a contact in most of these clips; the tests are about gaps inside the phases.
+GUESS = PhaseConfig(guess_without_mark=True)
 PREPARATION = range(32, 44)  # the clean kick at 30 fps: preparation 1067-1433 ms
 
 
@@ -38,12 +41,12 @@ def _hidden(names: str, frames: set[int]) -> Callable[[int], tuple[str, ...]]:
 
 
 def _analyse(pose: PoseSequence, mark: int | None = None) -> ClipMotion:
-    return analyze_clip(pose, dominant_foot="right", contact_pts_ms=mark)
+    return analyze_clip(pose, dominant_foot="right", contact_pts_ms=mark, config=GUESS)
 
 
 def _verdicts(pose: PoseSequence, **rules: Any) -> dict[tuple[str, str | None, str], Verdict]:
     motion = _analyse(pose)
-    found = assess(pose, motion, ReliabilityRules(**rules))
+    found = assess(pose, motion, ReliabilityRules(**rules), GUESS)
     return {(v.metric_id, v.phase_id, v.statistic): v for v in found}
 
 
@@ -67,7 +70,7 @@ def _jumped(frames: dict[int, float]) -> PoseSequence:
 def test_a_clean_kick_keeps_most_values_and_leaves_them_unchanged() -> None:
     pose = clip(kick)
     motion = _analyse(pose)
-    gated = gate(motion, assess(pose, motion))
+    gated = gate(motion, assess(pose, motion, config=GUESS))
     before = [o for o in motion.observations if o.value is not None]
     kept = [o for o in gated.observations if o.value is not None]
     assert len(kept) >= 0.8 * len(before)  # the rules must not answer "unknown" for everything
@@ -132,7 +135,7 @@ def test_a_second_person_in_the_swing_is_refused_there_not_for_the_whole_clip() 
 def test_a_value_at_the_contact_mark_needs_no_frame_count() -> None:
     pose = clip(kick)
     motion = _analyse(pose, mark=1600)
-    marked = [v for v in assess(pose, motion) if v.statistic == "at_mark"]
+    marked = [v for v in assess(pose, motion, config=GUESS) if v.statistic == "at_mark"]
     assert marked
     assert not any("too_few_frames" in v.reasons for v in marked)
 
@@ -148,7 +151,7 @@ def test_too_many_frames_without_a_time_mark_every_value() -> None:
 def test_gating_keeps_the_coverage_and_method_and_stays_a_v1_result() -> None:
     pose = _two_of_four_swing_frames()
     motion = _analyse(pose)
-    gated = gate(motion, assess(pose, motion))
+    gated = gate(motion, assess(pose, motion, config=GUESS))
     changed = [
         (a, b) for a, b in zip(motion.observations, gated.observations, strict=True) if a != b
     ]
@@ -165,7 +168,7 @@ def test_gating_keeps_the_coverage_and_method_and_stays_a_v1_result() -> None:
 def test_the_probe_is_reproducible_and_a_person_standing_keeps_every_value() -> None:
     pose = clip(standing)
     motion = _analyse(pose)
-    first, second = assess(pose, motion), assess(pose, motion)
+    first, second = assess(pose, motion, config=GUESS), assess(pose, motion, config=GUESS)
     assert first == second
     assert first and all(v.reliable for v in first)
     assert ReliabilityRules().version == RULES_VERSION
@@ -189,7 +192,9 @@ def test_a_lean_that_crosses_180_degrees_is_steady() -> None:
     motion = _analyse(pose)
     lean = next(s for s in motion.series if s.metric_id == "trunk_lean_image_plane")
     assert lean.values[:3] == pytest.approx([179.0, 179.0, -179.0], abs=0.01)
-    verdict = next(v for v in assess(pose, motion) if v.metric_id == "trunk_lean_image_plane")
+    verdict = next(
+        v for v in assess(pose, motion, config=GUESS) if v.metric_id == "trunk_lean_image_plane"
+    )
     assert verdict.spikes == 0
     assert verdict.variability_degrees == pytest.approx(1.0, abs=0.01)
     # Both ends of the trunk move at most 0.02 torso lengths each way, under 2.4 degrees, on a

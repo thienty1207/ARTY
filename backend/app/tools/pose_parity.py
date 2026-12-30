@@ -33,6 +33,7 @@ from app.modules.analysis.result import PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import ClipMotion, MetricObservation, Side
 from app.modules.motion.geometry import np, pixel_points
+from app.modules.motion.phases import PhaseConfig
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
 from app.modules.pose.ports import InputError
@@ -231,8 +232,10 @@ def match_frames(
 def compare(
     reference: PoseSequence, other: PoseSequence, dominant_foot: Side | None
 ) -> dict[str, Any]:
-    mine = analyze_clip(reference, dominant_foot=dominant_foot)
-    theirs = analyze_clip(other, dominant_foot=dominant_foot)
+    # The clips have no contact mark. The boundaries are compared all the same, not used.
+    config = PhaseConfig(guess_without_mark=True)
+    mine = analyze_clip(reference, dominant_foot=dominant_foot, config=config)
+    theirs = analyze_clip(other, dominant_foot=dominant_foot, config=config)
     left, right = pixel_points(reference), pixel_points(other)
     pairs, matching = match_frames(reference, other)
     torsos = [

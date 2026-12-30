@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:arty/features/motion/application/analyze_motion.dart';
 import 'package:arty/features/motion/domain/motion_result.dart';
+import 'package:arty/features/motion/domain/phases.dart' show PhaseConfig;
 import 'package:arty/features/motion/domain/pose_sequence.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,6 +15,8 @@ typedef Point = (double, double);
 typedef Body = Map<String, Point>;
 typedef Motion = Body Function(double t);
 
+// Without a mark there are no phases at all; what the rules find by themselves is asked with this.
+const _guess = PhaseConfig(guessWithoutMark: true);
 const _kickPhases = ['preparation', 'swing', 'follow_through'];
 const _index = {
   'left_shoulder': 11,
@@ -432,6 +435,7 @@ void main() {
                 pose,
                 dominantFoot: foot,
                 contactPtsMs: mark,
+                config: _guess,
               );
               expect(
                 _observed(result),
@@ -545,7 +549,7 @@ void main() {
           math.cos(2 * math.pi * random.nextDouble());
       final pose = _clip(_standing, seconds: 2, fps: 120, noise: noise);
       expect(
-        _observed(analyzeClip(pose, dominantFoot: Side.right)),
+        _observed(analyzeClip(pose, dominantFoot: Side.right, config: _guess)),
         isEmpty,
         reason: 'seed $seed',
       );
@@ -554,7 +558,10 @@ void main() {
 
   test('QA-5 a jump with the heels up is not a kick', () {
     final pose = _clip(_heelsToSeat, seconds: 2.4, fps: 120);
-    expect(_observed(analyzeClip(pose, dominantFoot: Side.right)), isEmpty);
+    expect(
+      _observed(analyzeClip(pose, dominantFoot: Side.right, config: _guess)),
+      isEmpty,
+    );
   });
 
   test('QA-6 a marked kick is not called "no kick motion"', () {

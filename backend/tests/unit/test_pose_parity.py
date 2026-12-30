@@ -13,6 +13,7 @@ pytest.importorskip("numpy")
 from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import ClipMotion, Coverage, MetricObservation
+from app.modules.motion.phases import PhaseConfig
 from app.modules.pose.domain import PoseSequence
 from app.tools.pose_parity import compare, main, observation_differences
 
@@ -230,7 +231,8 @@ SIDES = ("reference", "other")
 
 @pytest.fixture(scope="module")
 def motion() -> ClipMotion:
-    return analyze_clip(clip(kick), dominant_foot="right")
+    config = PhaseConfig(guess_without_mark=True)
+    return analyze_clip(clip(kick), dominant_foot="right", config=config)
 
 
 def _changed(observation: MetricObservation, **changes: Any) -> MetricObservation:

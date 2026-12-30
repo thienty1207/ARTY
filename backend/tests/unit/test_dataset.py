@@ -406,11 +406,12 @@ def test_the_clips_that_may_show_children_say_so() -> None:
 
 def _predictions() -> dict[str, Prediction]:
     from app.modules.motion.analyze import analyze_clip  # needs numpy
+    from app.modules.motion.phases import PhaseConfig
 
     results: dict[str, Prediction] = {}
     for fixture_id, pose, facts in dataset_build.synthetic():
         foot = facts["foot"] if facts["foot"] != "unknown" else None
-        motion = analyze_clip(pose, dominant_foot=foot)
+        motion = analyze_clip(pose, dominant_foot=foot, config=PhaseConfig(guess_without_mark=True))
         results[fixture_id] = Prediction(
             pose_checksum(pose), ClipAnalysis(pose=pose, motion=motion)
         )

@@ -11,11 +11,21 @@
 /// going back, and a deepest bend inside the strike's burst is not the top of a backswing.
 ///
 /// The mark also says which movement is the kick: its strike is the forward swing between the last
-/// knee bend before the mark and the mark, never an earlier step. Without a mark, a strike after
-/// which the knee bends again and the foot is as fast again may be a run-up step before the kick:
-/// that is unclear, and a mark settles it. A step much faster than the strike, or before a kick with
-/// a nearly straight knee, can still be taken for the strike. A follow-through without a mark needs
-/// an observed backswing, and a strike in which the other foot goes along is unclear.
+/// knee bend before the mark and the mark, never an earlier step. When no strike is near the mark,
+/// it contradicts the motion as a whole and all four phases are unknown.
+///
+/// Without a mark there are no phases (`contact_not_marked`, or a reason that says more): the clip
+/// alone does not say which movement is the kick. With [PhaseConfig.guessWithoutMark] the rules look
+/// for it all the same, as an experiment for tests and measurements. There, a strike after which the
+/// knee bends again and the foot is as fast again may be a run-up step before the kick: that is
+/// unclear. Known limits of the guess: it takes a run-up step for the kick when the step is much
+/// faster, when the kick has a nearly straight knee, when the strike is hidden or dropped, and when
+/// the foot is as fast as in the strike before the knee is bent most; and it can start the swing at
+/// a deeper knee bend of the step before. It needs an observed backswing for the follow-through. A
+/// strike in which the other foot goes along is unclear.
+///
+/// The top of the backswing is unknown when the knee angle is not known shortly before it and after
+/// it: the leg may have gone further back out of sight.
 library;
 
 import 'dart:math' as math;
@@ -60,6 +70,8 @@ class PhaseConfig {
     this.spikeRatio = 0.35,
     this.minHipSeparation = 0.15,
     this.maxMarkOffsetMs = 500,
+    this.maxTopGapMs = 100,
+    this.guessWithoutMark = false,
   });
 
   final double minPeakSpeed;
@@ -94,6 +106,13 @@ class PhaseConfig {
   final double spikeRatio;
   final double minHipSeparation;
   final int maxMarkOffsetMs;
+
+  /// The knee angle is known this shortly before and after the top of the backswing, or the top is
+  /// unknown.
+  final int maxTopGapMs;
+
+  /// Look for the kick in a clip without a contact mark. The app does not.
+  final bool guessWithoutMark;
 }
 
 class Kinematics {
@@ -436,6 +455,28 @@ int? _backswing(
   return top;
 }
 
+/// Whether the knee angle is known shortly before and shortly after [top]. At the edge of a gap, or
+/// of the clip, the knee may have been bent more where it was not seen.
+bool _seenToTurn(
+  List<int?> times,
+  Float64List knee,
+  int top,
+  PhaseConfig config,
+) {
+  final topMs = times[top]!;
+  bool knownNear(Iterable<int> frames) {
+    for (final i in frames) {
+      final t = times[i];
+      if (t == null || !knee[i].isFinite) continue;
+      return (t - topMs).abs() <= config.maxTopGapMs;
+    }
+    return false;
+  }
+
+  return knownNear([for (var i = top - 1; i >= 0; i--) i]) &&
+      knownNear([for (var i = top + 1; i < times.length; i++) i]);
+}
+
 /// How far below its hip the foot stays at its highest from [peak] on (torso lengths).
 double _lowness(List<int?> times, Float64List drop, int peak, int windowMs) {
   final peakMs = times[peak]!;
@@ -517,9 +558,13 @@ bool _stillBending(
         (times[i]! - peakMs).abs() >= config.secondActionGapMs &&
         low[i]! <= low[peak]! + config.secondActionMargin,
   );
-  final top = swings[peak];
+  var top = swings[peak];
   // The foot turns round at the top; it is not already as fast as in the strike.
-  return (peak, top == null || top >= starts[peak]! ? null : top, second);
+  if (top != null &&
+      (top >= starts[peak]! || !_seenToTurn(times, knee, top, config))) {
+    top = null;
+  }
+  return (peak, top, second);
 }
 
 /// Going back in time from [untilMs]: where the knee was last bent most (or least).
@@ -667,6 +712,7 @@ bool _goesBack(
   if (top == null && _stillBending(times, knee, peak, times.length, config)) {
     return null; // the foot is going back at the mark: the strike comes later
   }
+  if (top != null && !_seenToTurn(times, knee, top, config)) top = null;
   return (peak, top);
 }
 
@@ -768,24 +814,6 @@ bool _legsTogether(Kinematics moves, Side side, int peak, PhaseConfig config) {
   return (last, 'clip_end');
 }
 
-/// Whether the foot slows down after [peak] and is seen to stay there until the mark. When it moves
-/// on, the mark may point at another movement. A mark before [peak] says nothing here.
-bool _restsUntil(
-  List<int?> times,
-  Float64List speed,
-  _Foot foot,
-  int peak,
-  int markMs,
-  PhaseConfig config,
-) {
-  if (markMs <= times[peak]!) return true;
-  final (settle, event) = _settle(times, speed, peak, config);
-  final after = _window(times, times[settle]!, markMs);
-  return event == 'ankle_slowed' &&
-      after.isNotEmpty &&
-      after.every((i) => foot.distance(i, settle) <= config.samePlace);
-}
-
 /// First frame of the last run of hip movement that ends shortly before the flexion onset.
 int? _approachStart(
   Kinematics moves,
@@ -874,9 +902,9 @@ List<PhaseInterval> segment(
       _strikesAgain(times, speed, kneeAngles, peak, config)) {
     return _allUnknown(clip, 'unclear_kick_motion');
   }
-  var strikeAtMark = true;
+  (int, int?)? marked;
   if (contactPtsMs != null) {
-    final marked = _markedStrike(
+    marked = _markedStrike(
       times,
       speed,
       kneeAngles,
@@ -884,15 +912,17 @@ List<PhaseInterval> segment(
       contactPtsMs,
       config,
     );
-    strikeAtMark = marked != null;
-    if (marked != null) {
-      (peak, top) = marked;
-    } else if (!_restsUntil(times, speed, foot, peak, contactPtsMs, config)) {
-      top = null; // the fast movement was a step before a slow kick
-    }
+    if (marked != null) (peak, top) = marked;
   }
   if (_legsTogether(moves, leg, peak, config)) {
     return _allUnknown(clip, 'unclear_kick_motion');
+  }
+  if (contactPtsMs != null && marked == null) {
+    // No strike is near the mark: nothing says which movement is the kick.
+    return _allUnknown(clip, 'contact_mark_conflicts_with_motion');
+  }
+  if (contactPtsMs == null && !config.guessWithoutMark) {
+    return _allUnknown(clip, 'contact_not_marked');
   }
   final peakMs = times[peak]!;
 
@@ -964,9 +994,7 @@ List<PhaseInterval> segment(
   // has slowed.
   final markConflicts =
       contactPtsMs != null &&
-      (!strikeAtMark ||
-          (contactPtsMs - peakMs).abs() > config.maxMarkOffsetMs ||
-          (topMs != null && contactPtsMs <= topMs) ||
+      ((topMs != null && contactPtsMs <= topMs) ||
           (topMs != null && contactPtsMs - topMs > config.backswingWindowMs) ||
           (settleEvent == 'ankle_slowed' &&
               settleMs != null &&

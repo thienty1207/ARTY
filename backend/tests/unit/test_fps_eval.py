@@ -9,7 +9,6 @@ np = pytest.importorskip("numpy")
 
 from app.modules.motion.analyze import analyze_clip  # noqa: E402
 from app.modules.motion.domain import Side  # noqa: E402
-from app.modules.motion.phases import PhaseConfig  # noqa: E402
 from app.modules.motion.reliability import probe  # noqa: E402
 
 from tests.support import fps_eval as fe  # noqa: E402
@@ -28,7 +27,7 @@ def test_the_engine_approaches_the_continuous_truth_as_the_frame_rate_grows() ->
     def error(fps: float) -> float:
         clip = fe._clip(kick, 1.0, "right", fps, "test")
         truth = fe.continuous_truth(clip.motion, clip.seconds, "right")
-        values = fe._values(analyze_clip(fe.build(clip), dominant_foot="right"))
+        values = fe._values(analyze_clip(fe.build(clip), dominant_foot="right", config=fe.CONFIG))
         assert len(values) == len(truth.values) == 35
         return max(abs(v - truth.values[k]) for k, v in values.items())
 
@@ -46,7 +45,7 @@ def test_every_boundary_agrees_with_the_engine_at_240_fps(
     # Two pieces of code, one definition: the approach is the last run of at least 300 ms.
     clip = fe._clip(motion, speed, foot, 240, "t")
     truth = fe.continuous_truth(clip.motion, clip.seconds, foot)
-    found = analyze_clip(fe.build(clip), dominant_foot=foot).phases
+    found = analyze_clip(fe.build(clip), dominant_foot=foot, config=fe.CONFIG).phases
     for phase in found:
         for measured, true in zip(
             (phase.start_pts_ms, phase.end_pts_ms), truth.phases[phase.phase_id], strict=True
@@ -89,13 +88,13 @@ def test_correlated_nudges_are_bounded_and_do_not_depend_on_the_frame_rate() -> 
 
 def test_the_experiments_v0_nudges_are_the_rules_own_probe() -> None:
     pose = fe.build(fe._clip(kick, 1.0, "right", 60, "t"))
-    motion = analyze_clip(pose, dominant_foot="right")
-    assert fe.independent()(pose, motion) == probe(pose, motion, fe.RULES, PhaseConfig())
+    motion = analyze_clip(pose, dominant_foot="right", config=fe.CONFIG)
+    assert fe.independent()(pose, motion) == probe(pose, motion, fe.RULES, fe.CONFIG)
 
 
 def test_a_quantile_that_falls_on_a_lost_value_is_unknown() -> None:
     pose = fe.build(fe._clip(kick, 1.0, "right", 30, "t"))
-    motion = analyze_clip(pose, dominant_foot="right")
+    motion = analyze_clip(pose, dominant_foot="right", config=fe.CONFIG)
     key, value = next(iter(fe._values(motion).items()))
     measured = [{key: value + 1.0}, {key: value + 2.0}, {key: None}, {key: None}]
     assert fe._worst(motion, measured, 0.5)[key] == pytest.approx(2.0)

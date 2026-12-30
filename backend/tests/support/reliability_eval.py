@@ -22,6 +22,7 @@ from app.modules.analysis.result import PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import ClipMotion, Side
 from app.modules.motion.geometry import turn
+from app.modules.motion.phases import PhaseConfig
 from app.modules.motion.reliability import ReliabilityRules, assess, gate
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.ports import RawLandmark
@@ -29,6 +30,8 @@ from app.modules.pose.ports import RawLandmark
 from tests.support.pose_synthetic import Body, kick, landmarks, sequence, standing, two_kicks
 
 Key = tuple[str, str | None, str]
+# These clips have no contact mark: their phases are guessed, as when the evidence was made.
+GUESS = PhaseConfig(guess_without_mark=True)
 VARIANTS: dict[str, ReliabilityRules | None] = {
     "baseline": None,  # the engine alone: MIN_COVERAGE 0.5, no minimum count of frames
     "min1": ReliabilityRules(min_usable_frames=1),
@@ -168,7 +171,7 @@ def _gated(
 ) -> tuple[ClipMotion, dict[str, int]]:
     if rules is None:
         return motion, {}
-    verdicts = assess(pose, motion, rules)
+    verdicts = assess(pose, motion, rules, GUESS)
     reasons: dict[str, int] = {}
     for verdict in verdicts:
         for reason in verdict.reasons:
@@ -184,9 +187,9 @@ def evaluate_synthetic() -> dict[str, Any]:
     }
     for scenario in synthetic_scenarios():
         foot: Side | None = scenario["foot"]
-        truth = _values(analyze_clip(build(scenario, clean=True), dominant_foot=foot))
+        truth = _values(analyze_clip(build(scenario, clean=True), dominant_foot=foot, config=GUESS))
         pose = build(scenario)
-        motion = analyze_clip(pose, dominant_foot=foot)
+        motion = analyze_clip(pose, dominant_foot=foot, config=GUESS)
         measured = _values(motion)
         entry: dict[str, Any] = {
             "phases_observed": [p.phase_id for p in motion.phases if p.status == "observed"]
@@ -244,7 +247,7 @@ def evaluate_saved(sets: dict[str, Path]) -> dict[str, Any]:
     analyses: dict[tuple[str, str, str], ClipMotion] = {}
     for key, pose in poses.items():
         foot: Side | None = "right" if key[2].startswith("real_punt") else None
-        analyses[key] = analyze_clip(pose, dominant_foot=foot)
+        analyses[key] = analyze_clip(pose, dominant_foot=foot, config=GUESS)
     pipelines = list(sets)
     models = sorted({model for _, model, _ in poses})
     clips = sorted({clip for _, _, clip in poses})

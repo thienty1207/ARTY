@@ -36,7 +36,8 @@ def test_nobody_in_any_frame_is_no_person() -> None:
 
 
 def test_one_person_in_every_frame_is_analysed() -> None:
-    motion = _analyse(synthetic.clip(synthetic.kick))
+    # Rule 1 of P17-AI-7: phases need the mark, which is where the foot meets the ball.
+    motion = _analyse(synthetic.clip(synthetic.kick), mark=1600)
     assert [p.status for p in motion.phases] == ["observed"] * 4
 
 

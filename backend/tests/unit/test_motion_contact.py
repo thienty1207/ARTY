@@ -12,6 +12,7 @@ pytest.importorskip("numpy")
 
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import ClipMotion, PhaseInterval
+from app.modules.motion.phases import PhaseConfig
 from app.modules.pose.domain import PoseSequence
 from pydantic import ValidationError
 
@@ -19,6 +20,9 @@ from tests.support import pose_synthetic as synthetic
 from tests.support.phases import assert_phase_invariants
 
 CONFLICT = "contact_mark_conflicts_with_motion"
+# Without a mark the engine gives no phases (rule 1 of P17-AI-7, tested in
+# test_motion_kicks_again.py). The rules that found them without one are still tested, as an option.
+GUESS = PhaseConfig(guess_without_mark=True)
 
 
 def _phases(motion: ClipMotion) -> dict[str, PhaseInterval]:
@@ -27,7 +31,7 @@ def _phases(motion: ClipMotion) -> dict[str, PhaseInterval]:
 
 def _shot(mark: int | None = None) -> tuple[PoseSequence, ClipMotion]:
     seq = synthetic.clip(synthetic.kick)
-    return seq, analyze_clip(seq, dominant_foot="right", contact_pts_ms=mark)
+    return seq, analyze_clip(seq, dominant_foot="right", contact_pts_ms=mark, config=GUESS)
 
 
 def _unknown(motion: ClipMotion, name: str) -> str | None:
@@ -46,10 +50,17 @@ def test_no_contact_mark_makes_the_phases_overlap(mark: int | None) -> None:
     assert motion.contact.status == ("unknown" if mark is None else "user_marked")
 
 
-@pytest.mark.parametrize("before_the_top", [1200, 1350, 1433])
+@pytest.mark.parametrize("before_the_top", [1200, 1350])
 def test_a_mark_before_the_backswing_ends_conflicts(before_the_top: int) -> None:
-    _, plain = _shot()
+    """Rule 2 of P17-AI-7: the foot only goes back there, so the preparation is unknown too. It
+    was the one of the strike that comes later."""
     _, motion = _shot(before_the_top)
+    assert {_unknown(motion, name) for name in _phases(motion)} == {CONFLICT}
+
+
+def test_a_mark_at_the_top_of_the_backswing_keeps_the_preparation() -> None:
+    _, plain = _shot()
+    _, motion = _shot(1433)
     assert _phases(motion)["preparation"] == _phases(plain)["preparation"]
     assert _unknown(motion, "swing") == CONFLICT
     assert _unknown(motion, "follow_through") == CONFLICT
@@ -78,8 +89,8 @@ def test_a_swing_of_one_frame_is_not_observed() -> None:
 
 
 def test_an_unknown_phase_gets_no_angles() -> None:
-    _, motion = _shot(1200)
-    assert {o.phase_id for o in motion.observations} <= {None, "approach", "preparation"}
+    _, motion = _shot(1433)
+    assert {o.phase_id for o in motion.observations} == {None, "approach", "preparation"}
 
 
 def test_a_result_with_overlapping_phases_cannot_be_built() -> None:
@@ -117,5 +128,5 @@ def _variable_rate() -> PoseSequence:
 def test_every_kind_of_clip_keeps_the_invariant(build: Any, share: float | None) -> None:
     seq = build()
     mark = None if share is None else round(seq.duration_ms * share)
-    motion = analyze_clip(seq, dominant_foot="right", contact_pts_ms=mark)
+    motion = analyze_clip(seq, dominant_foot="right", contact_pts_ms=mark, config=GUESS)
     assert_phase_invariants(motion, seq.duration_ms)

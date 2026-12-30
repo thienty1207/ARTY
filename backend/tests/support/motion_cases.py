@@ -13,6 +13,10 @@ licensed clips (numbers only). The Python tests recompute every case too.
 tests/contract/motion_median_cases.v1.json). The recorded answers above stay as they were: they hold
 what version 1 of the trunk lean and version 0 of the phases gave. ``--add`` appends the cases that
 the file does not have yet; such a case names the versions it was recorded with.
+
+Without a mark the engine gives no phases. The cases run with ``guess_without_mark``, so that both
+engines are still compared on the rules behind it; one with ``"guess_without_mark": false`` runs as
+the app does.
 """
 
 import argparse
@@ -21,7 +25,7 @@ import json
 import math
 import sys
 from collections.abc import Callable, Sequence
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +33,7 @@ from app.modules.analysis.result import PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import PHASE_METHOD, PHASE_METHOD_VERSION, Side
 from app.modules.motion.metrics import METHOD_VERSIONS
+from app.modules.motion.phases import PhaseConfig
 from app.modules.motion.reliability import assess
 from app.modules.pose.domain import PoseSequence, Role
 from app.modules.pose.ports import InputError, RawLandmark
@@ -36,6 +41,7 @@ from app.modules.pose.ports import InputError, RawLandmark
 from tests.support.pose_synthetic import (
     Body,
     bent_while_moving,
+    clip,
     exactly,
     fast_twice,
     forward_and_back,
@@ -48,7 +54,9 @@ from tests.support.pose_synthetic import (
     mirrored,
     noisy,
     sequence,
+    side_view,
     slow_kick_after_a_step,
+    smooth,
     standing,
     stepped,
     trunk_at,
@@ -60,6 +68,12 @@ from tests.support.pose_synthetic import (
 
 SCHEMA = "arty.motion_cases/1"
 WIDTH, HEIGHT = 1280, 720
+GUESS = PhaseConfig(guess_without_mark=True)
+
+
+def config_of(case: dict[str, Any]) -> PhaseConfig:
+    # The defaults themselves for a case of the app, so that a change of a default is seen there.
+    return PhaseConfig() if case.get("guess_without_mark") is False else GUESS
 
 
 def _times(fps: float, seconds: float = 2.6) -> list[int]:
@@ -174,6 +188,100 @@ def geometry_cases() -> list[dict[str, Any]]:
     ]
 
 
+# --- invented players (P17-QA-5) --------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Run:
+    """Stand, ``steps`` running steps (``hz`` strides a second), then a right-footed kick."""
+
+    steps: int = 1
+    hz: float = 1.4
+    amp: float = 30.0  # thigh swing of a step, degrees
+    step_knee: float = 60.0  # knee interior angle in a step, 180 is straight
+    back_s: float = 0.35
+    strike_s: float = 0.35
+    back_thigh: float = 30.0
+    knee: float = 80.0  # at the top of the backswing
+    front_thigh: float = 70.0
+
+    lead = 0.6
+
+    @property
+    def run_s(self) -> float:
+        return self.lead + self.steps / (2 * self.hz)
+
+    @property
+    def start(self) -> float:
+        return self.run_s + self.back_s
+
+    @property
+    def seconds(self) -> float:
+        return self.start + self.strike_s + 1.2
+
+    @property
+    def top_ms(self) -> int:
+        return round(self.start * 1000)
+
+    def body(self, t: float) -> Body:
+        run_s, lead = self.run_s, self.lead
+        travel = 0.0
+        if self.steps:
+            travel = 110 * self.steps * min(1.0, max(0.0, (t - lead) / (run_s - lead)))
+        hip_x = 200 + travel + 100 * smooth(t, run_s, self.start + 0.2)
+        stride, bend, left = 0.0, 0.0, (0.0, 176.0)
+        if self.steps and lead < t < run_s:
+            phase = 2 * math.pi * self.hz * (t - run_s)
+            fade = (1 - smooth(t, run_s - 0.15, run_s)) * smooth(t, lead, lead + 0.15)
+            deep = 175 - self.step_knee
+            stride = self.amp * math.sin(phase) * fade
+            bend = deep * max(0.0, math.cos(phase)) ** 2 * fade
+            left = (
+                self.amp * math.sin(phase + math.pi) * fade,
+                176 - deep * max(0.0, math.cos(phase + math.pi)) ** 2 * fade,
+            )
+        thigh = (
+            stride
+            - self.back_thigh * smooth(t, run_s, run_s + self.back_s)
+            + (self.back_thigh + self.front_thigh)
+            * smooth(t, self.start, self.start + self.strike_s)
+        )
+        knee = (
+            175
+            - bend
+            - (175 - self.knee) * smooth(t, run_s + 0.04, run_s + self.back_s)
+            + (170 - self.knee) * smooth(t, self.start, self.start + 0.6 * self.strike_s)
+        )
+        return side_view(hip_x, (thigh, knee), left)
+
+    @property
+    def contact_ms(self) -> int:
+        for ms in range(self.top_ms, round(self.seconds * 1000)):
+            body = self.body(ms / 1000)
+            if body["right_ankle"][0] >= body["right_hip"][0]:
+                return ms
+        raise AssertionError("the ankle never passes the hip")
+
+
+def run_pose(
+    kick: Run, *, fps: float = 30, hidden_ms: tuple[int, int] | None = None, view: float = 0
+) -> PoseSequence:
+    """``hidden_ms``: the kicking ankle is out of sight, counted from the contact."""
+    motion = turned(kick.body, view) if view else kick.body
+
+    def hidden(frame: int) -> tuple[str, ...]:
+        if hidden_ms is None:
+            return ()
+        ms = round(frame * 1000 / fps) - kick.contact_ms
+        return ("right_ankle",) if hidden_ms[0] <= ms < hidden_ms[1] else ()
+
+    return clip(motion, seconds=kick.seconds, fps=fps, hidden=hidden)
+
+
+USELESS_MARK = Run(knee=110)
+HIDDEN_TOP = Run(steps=0, knee=50, back_s=0.45, strike_s=0.25)
+
+
 # --- python compatibility ---------------------------------------------------------------------
 
 
@@ -270,6 +378,35 @@ def _unclear_specs() -> list[dict[str, Any]]:
         {"name": name, "pose": pose, "foot": foot, "contact": mark, "reliability": judged,
          "recorded_with": {**METHOD_VERSIONS, PHASE_METHOD: PHASE_METHOD_VERSION}}
         for name, pose, foot, mark, judged in specs
+    ] + _as_in_the_app_specs()  # fmt: skip
+
+
+def _as_in_the_app_specs() -> list[dict[str, Any]]:
+    """P17-AI-7: no mark, no phases; a mark that no strike is near; a top near a gap."""
+    shot, gap = _pose(kick, _times(30)), run_pose(HIDDEN_TOP, hidden_ms=(-250, 0))
+    run, early = run_pose(USELESS_MARK), HIDDEN_TOP.contact_ms - 80
+    step = _pose(kick_after_a_step(70, 45), _times(30))
+    specs: list[tuple[str, PoseSequence, Side | None, int | None, bool, bool]] = [
+        ("app_kick_without_a_mark", shot, "right", None, True, False),
+        ("app_kick_without_a_mark_or_a_foot", shot, None, None, False, False),
+        ("app_kick_with_a_mark", shot, "right", 1600, True, False),
+        # These say more than that the mark is missing.
+        ("app_walking_without_a_mark", _pose(walking, _times(30)), "right", None, False, False),
+        ("app_two_kicks_without_a_mark", _pose(two_kicks, _times(15, 4.2)), "right", None, False,
+         False),
+        ("app_step_then_kick_without_a_mark", step, "right", None, False, False),
+        ("mark_at_the_start_of_a_run", run, "right", 0, False, False),
+        ("mark_at_the_end_of_a_run", run, "right", run.duration_ms, False, False),
+        ("hidden_top_with_a_mark", gap, "right", early, False, False),
+        ("hidden_top_without_a_mark", gap, "right", None, False, True),
+        # The knee is bent most on frame 6. "exactly_600_ms_after_the_top" has 100 ms a frame.
+        ("top_101_ms_from_the_next_frame", forward_and_back(1, 101), "right", 1200, False, False),
+    ]  # fmt: skip
+    return [
+        {"name": name, "pose": pose, "foot": foot, "contact": mark, "reliability": judged,
+         "recorded_with": {**METHOD_VERSIONS, PHASE_METHOD: PHASE_METHOD_VERSION},
+         **({} if guess else {"guess_without_mark": False})}
+        for name, pose, foot, mark, judged, guess in specs
     ]  # fmt: skip
 
 
@@ -329,12 +466,16 @@ def _marked_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bo
 
 
 def _expected(
-    pose: PoseSequence, foot: Side | None, contact: int | None, reliability: bool
+    pose: PoseSequence,
+    foot: Side | None,
+    contact: int | None,
+    reliability: bool,
+    config: PhaseConfig = GUESS,
 ) -> dict[str, Any]:
-    motion = analyze_clip(pose, dominant_foot=foot, contact_pts_ms=contact)
+    motion = analyze_clip(pose, dominant_foot=foot, contact_pts_ms=contact, config=config)
     result: dict[str, Any] = {"expected": motion.model_dump(mode="json")}
     if reliability:
-        verdicts = assess(pose, motion)
+        verdicts = assess(pose, motion, config=config)
         result["expected_reliability"] = [
             {**asdict(v), "reasons": list(v.reasons)} for v in verdicts
         ]
@@ -354,8 +495,8 @@ def python_cases() -> list[dict[str, Any]]:
                 "pose": pose.model_dump(mode="json"),
                 "dominant_foot": foot,
                 "contact_pts_ms": contact,
-                **({"recorded_with": spec["recorded_with"]} if "recorded_with" in spec else {}),
-                **_expected(pose, foot, contact, bool(spec.get("reliability"))),
+                **{k: spec[k] for k in ("recorded_with", "guess_without_mark") if k in spec},
+                **_expected(pose, foot, contact, bool(spec.get("reliability")), config_of(spec)),
             }
         )
     return cases
@@ -395,8 +536,8 @@ def session_cases() -> list[dict[str, Any]]:
         mine = contacts.get("clip-personal")
         theirs = contacts.get("clip-reference")
         motions = [
-            analyze_clip(personal, dominant_foot="right", contact_pts_ms=mine),
-            analyze_clip(reference, dominant_foot=None, contact_pts_ms=theirs),
+            analyze_clip(personal, dominant_foot="right", contact_pts_ms=mine, config=GUESS),
+            analyze_clip(reference, dominant_foot=None, contact_pts_ms=theirs, config=GUESS),
         ]
         sessions.append(
             {

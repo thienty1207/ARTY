@@ -4,6 +4,7 @@ A synthetic shot proves the rules behave as written, not that they are right for
 """
 
 import math
+from collections.abc import Sequence
 from itertools import accumulate
 
 import pytest
@@ -18,6 +19,12 @@ from app.modules.pose.domain import PoseSequence
 from app.modules.pose.ports import InputError
 
 from tests.support import pose_synthetic as synthetic
+
+# Without a mark the engine gives no phases (rule 1 of P17-AI-7, tested in
+# test_motion_kicks_again.py). The rules that found them without one are still tested, as an option.
+GUESS = PhaseConfig(guess_without_mark=True)
+# For movements with 125 ms between the pictures, where the top is unknown by default (rule 3).
+SPARSE = PhaseConfig(guess_without_mark=True, max_top_gap_ms=synthetic.STEP_MS)
 
 
 def _phases(motion: ClipMotion) -> dict[str, PhaseInterval]:
@@ -58,7 +65,9 @@ def _expect_shot(motion: ClipMotion) -> None:
 
 @pytest.mark.parametrize("fps", [24.0, 30.0, 60.0])
 def test_a_synthetic_shot_gives_four_ordered_phases_at_any_frame_rate(fps: float) -> None:
-    motion = analyze_clip(synthetic.clip(synthetic.kick, fps=fps), dominant_foot="right")
+    motion = analyze_clip(
+        synthetic.clip(synthetic.kick, fps=fps), dominant_foot="right", config=GUESS
+    )
     assert motion.kicking_side.side == "right"
     assert motion.kicking_side.source == "user_dominant_foot"
     assert motion.kicking_side.image_side is None  # side view: the hips overlap
@@ -74,7 +83,7 @@ def test_facing_the_camera_the_right_leg_appears_on_the_left_of_the_picture() ->
             for name, (x, y) in body.items()
         }
 
-    motion = analyze_clip(synthetic.clip(facing), dominant_foot="right")
+    motion = analyze_clip(synthetic.clip(facing), dominant_foot="right", config=GUESS)
     assert motion.kicking_side.image_side == "left"
     assert motion.kicking_side.mirrored == "not_detectable"
 
@@ -82,7 +91,9 @@ def test_facing_the_camera_the_right_leg_appears_on_the_left_of_the_picture() ->
 def test_s003_t03_variable_frame_rate_uses_real_timestamps() -> None:
     steps = [20, 50, 33, 45, 16, 60] * 13
     pts = [t for t in accumulate(steps, initial=0) if t < 2600]
-    motion = analyze_clip(synthetic.clip(synthetic.kick, pts_ms=pts), dominant_foot="right")
+    motion = analyze_clip(
+        synthetic.clip(synthetic.kick, pts_ms=pts), dominant_foot="right", config=GUESS
+    )
     _expect_shot(motion)
 
 
@@ -102,8 +113,8 @@ def test_a_faster_jump_after_the_strike_does_not_move_it() -> None:
             )
         return body
 
-    clean = analyze_clip(synthetic.clip(synthetic.kick), dominant_foot="right")
-    motion = analyze_clip(synthetic.clip(noisy), dominant_foot="right")
+    clean = analyze_clip(synthetic.clip(synthetic.kick), dominant_foot="right", config=GUESS)
+    motion = analyze_clip(synthetic.clip(noisy), dominant_foot="right", config=GUESS)
     _expect_shot(motion)
     assert _phases(motion)["swing"] == _phases(clean)["swing"]
 
@@ -122,8 +133,8 @@ def test_a_fast_running_step_before_the_kick_is_not_the_strike() -> None:
             body.update({k: v for k, v in stepped.items() if k.startswith("right")})
         return body
 
-    clean = analyze_clip(synthetic.clip(synthetic.kick), dominant_foot="right")
-    motion = analyze_clip(synthetic.clip(running_step), dominant_foot="right")
+    clean = analyze_clip(synthetic.clip(synthetic.kick), dominant_foot="right", config=GUESS)
+    motion = analyze_clip(synthetic.clip(running_step), dominant_foot="right", config=GUESS)
     _expect_shot(motion)
     assert _phases(motion)["swing"] == _phases(clean)["swing"]
 
@@ -135,7 +146,9 @@ def test_a_knee_bent_again_on_the_fastest_frame_keeps_its_backswing() -> None:
 
 
 def test_the_reference_foot_is_inferred_from_motion_not_copied_from_the_user() -> None:
-    motion = analyze_clip(synthetic.clip(synthetic.kick, role="reference"), dominant_foot=None)
+    motion = analyze_clip(
+        synthetic.clip(synthetic.kick, role="reference"), dominant_foot=None, config=GUESS
+    )
     assert motion.kicking_side.dominant_foot is None
     assert (motion.kicking_side.side, motion.kicking_side.source) == ("right", "motion_inference")
     _expect_shot(motion)
@@ -164,7 +177,8 @@ def test_a_contact_mark_far_from_the_motion_is_reported_not_used() -> None:
             "unknown",
             "contact_mark_conflicts_with_motion",
         )
-    assert phases["preparation"].status == "observed"
+    # Rule 2 of P17-AI-7: nor is it known which movement the kick's preparation belongs to.
+    assert phases["preparation"].reason == "contact_mark_conflicts_with_motion"
 
 
 def test_a_contact_mark_outside_the_clip_is_refused() -> None:
@@ -186,25 +200,27 @@ def _reasons(motion: ClipMotion) -> set[str | None]:
     ],
 )
 def test_no_shot_or_several_shots_give_no_phases(motion_fn, seconds: float, reason: str) -> None:
-    motion = analyze_clip(synthetic.clip(motion_fn, seconds=seconds), dominant_foot="right")
+    motion = analyze_clip(
+        synthetic.clip(motion_fn, seconds=seconds), dominant_foot="right", config=GUESS
+    )
     assert _reasons(motion) == {reason}
 
 
 def test_still_legs_without_a_dominant_foot_name_no_side() -> None:
-    motion = analyze_clip(synthetic.clip(synthetic.standing), dominant_foot=None)
+    motion = analyze_clip(synthetic.clip(synthetic.standing), dominant_foot=None, config=GUESS)
     assert motion.kicking_side.side is None
     assert _reasons(motion) == {"no_kick_motion"}
 
 
 def test_the_other_leg_kicking_is_said_not_segmented() -> None:
-    motion = analyze_clip(synthetic.clip(synthetic.kick), dominant_foot="left")
+    motion = analyze_clip(synthetic.clip(synthetic.kick), dominant_foot="left", config=GUESS)
     assert motion.kicking_side.reason == "other_leg_moves_faster"
     assert _reasons(motion) == {"other_leg_moves_faster"}
 
 
 def test_several_people_give_no_phases() -> None:
     seq = synthetic.clip(synthetic.kick, people=lambda i: 2 if i % 5 == 0 else 1)
-    motion = analyze_clip(seq, dominant_foot="right")
+    motion = analyze_clip(seq, dominant_foot="right", config=GUESS)
     assert seq.coverage.frames_multiple_people > 0
     assert _reasons(motion) == {"multiple_people"}
 
@@ -214,19 +230,19 @@ def test_hidden_legs_give_no_phases() -> None:
         synthetic.kick,
         hidden=lambda i: () if i % 6 == 0 else ("right_ankle", "right_knee", "left_ankle"),
     )
-    motion = analyze_clip(seq, dominant_foot="right")
+    motion = analyze_clip(seq, dominant_foot="right", config=GUESS)
     assert _reasons(motion) == {"insufficient_coverage"}
 
 
 def test_a_short_gap_keeps_the_phases_and_lowers_their_coverage() -> None:
     seq = synthetic.clip(synthetic.kick, hidden=lambda i: ("right_knee",) if i == 44 else ())
-    motion = analyze_clip(seq, dominant_foot="right")
+    motion = analyze_clip(seq, dominant_foot="right", config=GUESS)
     covered = [p.coverage for p in motion.phases if p.coverage is not None]
     assert any(c.numerator == c.denominator - 1 for c in covered)
 
 
 def test_observations_are_summarised_per_observed_phase() -> None:
-    motion = analyze_clip(synthetic.clip(synthetic.kick), dominant_foot="right")
+    motion = analyze_clip(synthetic.clip(synthetic.kick), dominant_foot="right", config=GUESS)
     by_phase = {o.phase_id: o for o in motion.observations if o.metric_id == "right_knee_angle"}
     assert set(by_phase) == {None, "approach", "preparation", "swing", "follow_through"}
     preparation = by_phase["preparation"]
@@ -260,7 +276,7 @@ def test_a_step_before_the_marked_kick_is_not_the_kick(fps: int) -> None:
 def test_without_a_mark_a_step_and_a_kick_are_unclear(fps: int) -> None:
     # The heel of the step comes higher than the foot in the strike, 1150 to 1450.
     pose = synthetic.clip(synthetic.kick_after_a_step(70, 45), fps=fps)
-    motion = analyze_clip(pose, dominant_foot="right")
+    motion = analyze_clip(pose, dominant_foot="right", config=GUESS)
     assert {p.reason for p in motion.phases} == {"unclear_kick_motion"}
     phases = _phases(analyze_clip(pose, dominant_foot="right", contact_pts_ms=1350))
     _within(phases["swing"], (1050, 1250), (1350, 1350))  # the mark says which one
@@ -269,7 +285,7 @@ def test_without_a_mark_a_step_and_a_kick_are_unclear(fps: int) -> None:
 @pytest.mark.parametrize("fps", [30, 60])
 def test_without_a_mark_the_higher_kick_after_a_step_is_the_strike(fps: int) -> None:
     pose = synthetic.clip(synthetic.kick_after_a_step(70, 90), fps=fps)
-    phases = _phases(analyze_clip(pose, dominant_foot="right"))
+    phases = _phases(analyze_clip(pose, dominant_foot="right", config=GUESS))
     _within(phases["swing"], (1050, 1250), (1250, 1450))
 
 
@@ -282,7 +298,9 @@ def test_without_a_mark_the_higher_kick_after_a_step_is_the_strike(fps: int) -> 
     ],
 )
 def test_fast_twice_without_a_mark(first: int, second: int, bend: int, start: int | None) -> None:
-    motion = analyze_clip(synthetic.fast_twice(first, second, bend), dominant_foot="right")
+    motion = analyze_clip(
+        synthetic.fast_twice(first, second, bend), dominant_foot="right", config=GUESS
+    )
     assert _swing(motion)[0] == start
     if start is None:
         assert {p.reason for p in motion.phases} == {"unclear_kick_motion"}
@@ -300,9 +318,8 @@ def test_a_step_before_a_slow_marked_kick_is_not_its_preparation(fps: int) -> No
     # Only the step, 350 to 750, is faster than walking. The mark is in the kick after it.
     pose = synthetic.clip(synthetic.slow_kick_after_a_step, fps=fps)
     phases = _phases(analyze_clip(pose, dominant_foot="right", contact_pts_ms=1800))
-    assert phases["preparation"].reason == "no_knee_flexion_observed"
-    assert phases["swing"].reason == "contact_mark_conflicts_with_motion"
-    assert phases["follow_through"].reason == "contact_mark_conflicts_with_motion"
+    # Rule 2 of P17-AI-7: all four, the preparation as well ("no_knee_flexion_observed" before).
+    assert {p.reason for p in phases.values()} == {"contact_mark_conflicts_with_motion"}
 
 
 def test_a_marked_kick_with_a_straight_knee_has_no_swing_of_the_step() -> None:
@@ -329,10 +346,42 @@ def test_a_marked_kick_with_a_straight_knee_has_no_swing_of_the_step() -> None:
 def test_the_limits_of_one_marked_strike(
     pose: PoseSequence, mark: int, swing: tuple[int | None, int | None]
 ) -> None:
-    motion = analyze_clip(pose, dominant_foot="right", contact_pts_ms=mark)
+    motion = analyze_clip(pose, dominant_foot="right", contact_pts_ms=mark, config=SPARSE)
     assert _swing(motion) == swing
     if swing == (None, None):
         assert _phases(motion)["swing"].reason
+
+
+@pytest.mark.parametrize("mark", [None, 1600], ids=["guess", "mark"])
+@pytest.mark.parametrize(
+    ("hidden", "seen"),
+    [
+        # 30 frames a second: the knee is bent most on frames 42 and 43 (1400 and 1433 ms).
+        (range(0), True),
+        ((44, 45), True),  # the next known angle is at 1533, 100 ms after 1433
+        ((44, 45, 46), False),  # 1567
+        ((40, 41), True),
+        (range(38, 43), False),  # before 1433 the last known angle is at 1233
+    ],
+)
+def test_the_top_near_a_gap_is_unknown(hidden: Sequence[int], seen: bool, mark: int | None) -> None:
+    """Rule 3 of P17-AI-7. Only the knee is hidden: the foot, so the strike, is seen throughout."""
+    pose = synthetic.clip(synthetic.kick, hidden=lambda i: ("right_knee",) if i in hidden else ())
+    phases = _phases(analyze_clip(pose, dominant_foot="right", contact_pts_ms=mark, config=GUESS))
+    if seen:
+        _within(phases["preparation"], (950, 1200), (1390, 1440))
+        assert phases["swing"].start_pts_ms == phases["preparation"].end_pts_ms
+        return
+    assert {name: phases[name].reason for name in UNKNOWN} == UNKNOWN
+    assert phases["follow_through"].start_pts_ms == mark
+
+
+@pytest.mark.parametrize(("gap_ms", "seen"), [(99, False), (100, True)])
+def test_how_near_the_next_picture_must_be_can_be_set(gap_ms: int, seen: bool) -> None:
+    config = PhaseConfig(max_top_gap_ms=gap_ms)
+    pose = synthetic.forward_and_back(1, 100)
+    motion = analyze_clip(pose, dominant_foot="right", contact_pts_ms=1200, config=config)
+    assert _swing(motion) == ((600, 1200) if seen else (None, None))
 
 
 def test_how_far_a_foot_may_move_and_stay_can_be_set() -> None:
@@ -348,7 +397,9 @@ def test_how_far_a_foot_may_move_and_stay_can_be_set() -> None:
     [(6, 4, False), (5, 3, True), (6, 0, True)],
 )
 def test_two_feet_that_go_along_are_not_a_kick(right: int, left: int, kick: bool) -> None:
-    motion = analyze_clip(synthetic.stepped(right, left, step_ms=100), dominant_foot="right")
+    motion = analyze_clip(
+        synthetic.stepped(right, left, step_ms=100), dominant_foot="right", config=SPARSE
+    )
     if kick:
         assert _swing(motion) == (750, 850)
     else:
@@ -366,7 +417,9 @@ def test_both_heels_up_is_not_a_kick(fps: int, mark: int | None) -> None:
 def test_a_follow_through_without_a_mark_needs_a_backswing() -> None:
     still = synthetic.clip(synthetic.standing, seconds=1.0, fps=120)
     for seed in range(10):
-        phases = _phases(analyze_clip(synthetic.noisy(still, seed, 3.0), dominant_foot="right"))
+        phases = _phases(
+            analyze_clip(synthetic.noisy(still, seed, 3.0), dominant_foot="right", config=GUESS)
+        )
         assert phases["follow_through"].status == "unknown", seed
 
 

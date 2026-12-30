@@ -170,7 +170,7 @@ Future<Map<String, Object?>> timeMotionEngine({
         metricSeries(made);
         arrays = made;
       });
-      const config = PhaseConfig();
+      const config = PhaseConfig(guessWithoutMark: true);
       late List<PhaseInterval> phases;
       time('phases', () {
         final moves = kinematics(pose, points, config);
@@ -184,9 +184,13 @@ Future<Map<String, Object?>> timeMotionEngine({
       late ClipMotion motion;
       time(
         'analyze_total',
-        () => motion = analyzeClip(pose, dominantFoot: Side.right),
+        () => motion = analyzeClip(
+          pose,
+          dominantFoot: Side.right,
+          config: config,
+        ),
       );
-      time('reliability', () => assess(pose, motion));
+      time('reliability', () => assess(pose, motion, config: config));
       time('serialize', () => jsonEncode(poseMotionDocument([(pose, motion)])));
       observed = [
         for (final p in motion.phases)
