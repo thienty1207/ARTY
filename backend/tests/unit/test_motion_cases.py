@@ -12,6 +12,8 @@ import pytest
 pytest.importorskip("numpy")
 
 from app.modules.motion.analyze import analyze_clip
+from app.modules.motion.domain import PHASE_METHOD, PHASE_METHOD_VERSION
+from app.modules.motion.metrics import METHOD_VERSIONS
 from app.modules.motion.reliability import assess
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.ports import InputError
@@ -42,11 +44,26 @@ TRUNK_VALUES: dict[tuple[str, str | None, str], tuple[float | None, float | None
 TRUNK_PROBE_SHIFTS: dict[tuple[str, str | None, str], tuple[float, float]] = {
     ("upside_down_sway", None, "median"): (4.289, 1.14),
 }
+# P17-01: the file keeps its answers of version 0 of the phases as well. Version 1 may change the
+# version on the phases, and the reason of these cases from "no kick motion" to "unclear": they have
+# no mark and their fastest ankle makes 7.5, 8.0 and 7.9 torso lengths a second. Later cases name
+# the versions they were recorded with, which are the ones of this engine.
+UNCLEAR = {"single_kick_lite_python", "one_or_two_frames_per_phase", "leg_hidden_in_swing"}
 
 
 def _in_version_2(motion: dict[str, Any], case: str) -> dict[str, Any]:
     """A recorded motion as this engine must give it."""
     motion = copy.deepcopy(motion)
+    for phase in motion["phases"]:
+        assert phase["method_version"] == 0
+        phase["method_version"] = 1
+        if case in UNCLEAR:
+            assert phase["reason"] == "no_kick_motion"
+            phase["reason"] = "unclear_kick_motion"
+    side = motion["kicking_side"]
+    if case in UNCLEAR and side["side"] is None:
+        assert side["reason"] == "no_kick_motion"
+        side["reason"] = "unclear_kick_motion"
     for row in (*motion["series"], *motion["observations"]):
         if row["metric_id"] == TRUNK:
             assert row["method_version"] == 1
@@ -76,6 +93,9 @@ def _verdicts_in_version_2(verdicts: list[dict[str, Any]], case: str) -> list[di
 
 
 def _case_in_version_2(case: dict[str, Any]) -> dict[str, Any]:
+    if "recorded_with" in case:
+        assert case["recorded_with"] == {**METHOD_VERSIONS, PHASE_METHOD: PHASE_METHOD_VERSION}
+        return case
     case = dict(case)
     if "expected" in case:
         case["expected"] = _in_version_2(case["expected"], case["name"])

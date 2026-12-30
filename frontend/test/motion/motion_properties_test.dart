@@ -270,6 +270,9 @@ void main() {
       for (final s in _series(one).entries) {
         _expectClose(_series(other)[s.key]!, s.value, '$why ${s.key}');
       }
+      // Built to stand exactly on a speed limit: once moved, the last digit of a double (and the
+      // five decimals of the points) decides on which side of it they fall.
+      if (entry.key.startsWith('exactly_')) continue;
       expect(_phases(other), _phases(one), reason: why);
       expect(other.kickingSide.toJson(), one.kickingSide.toJson(), reason: why);
     }

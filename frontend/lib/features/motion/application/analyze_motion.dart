@@ -62,7 +62,14 @@ ClipMotion analyzeClip(
   var arrays = metricArrays(points);
   step('metrics');
   final moves = kinematics(sequence, points, config);
-  final side = kickingSide(moves, points, dominantFoot, config, refused);
+  final side = kickingSide(
+    moves,
+    points,
+    dominantFoot,
+    config,
+    refused,
+    contactPtsMs,
+  );
   step('kicking_side');
   final phases = segment(sequence, side, moves, contactPtsMs, config, refused);
   step('phases');

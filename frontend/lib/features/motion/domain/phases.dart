@@ -1,6 +1,11 @@
-/// `kick_leg_speed` v0: experimental kick phases from the kinematic events of one leg, the same
+/// `kick_leg_speed` v1: experimental kick phases from the kinematic events of one leg, the same
 /// heuristic as `backend/app/modules/motion/phases.py` (see its documentation). Not coach
 /// validated; contact is only what the user marks; phases are never split into equal parts.
+///
+/// When the ankle moves faster than in walking but not as fast as a kick seen from the side, the
+/// clip alone does not say whether there is a kick (`unclear_kick_motion`): a view from the front,
+/// a low frame rate or a hidden ankle can all cause it. With the user's contact mark near the leg's
+/// fastest moment the phases are looked for.
 library;
 
 import 'dart:math' as math;
@@ -13,12 +18,13 @@ import 'pose_landmarks.dart';
 import 'pose_sequence.dart';
 
 const phaseMethod = 'kick_leg_speed';
-const phaseMethodVersion = 0;
+const phaseMethodVersion = 1;
 
 /// Experimental values chosen by hand for the spike; none of them is validated.
 class PhaseConfig {
   const PhaseConfig({
     this.minPeakSpeed = 10.0,
+    this.maxWalkingSpeed = 6.0,
     this.backswingWindowMs = 600,
     this.maxBackswingKneeDeg = 150.0,
     this.preparationWindowMs = 1000,
@@ -46,6 +52,10 @@ class PhaseConfig {
   });
 
   final double minPeakSpeed;
+
+  /// The most an ankle is taken to reach in walking. No walking clip in the shared cases supports
+  /// this number yet.
+  final double maxWalkingSpeed;
   final int backswingWindowMs;
   final double maxBackswingKneeDeg;
   final int preparationWindowMs;
@@ -230,12 +240,42 @@ String? inputProblem(PoseSequence sequence, PhaseConfig config) {
   return null;
 }
 
+double _clipPeak(Kinematics moves) =>
+    moves.ankleSpeed.values.map(peakOf).reduce(math.max);
+
+/// As fast as a kick seen from the side; or, when no leg of the clip is, faster than in walking
+/// with the leg's fastest moment near the user's contact mark.
+bool _mayBeKicking(
+  Kinematics moves,
+  Side side,
+  int? contactPtsMs,
+  PhaseConfig config,
+) {
+  final speed = moves.ankleSpeed[side]!;
+  final peak = peakOf(speed);
+  if (contactPtsMs == null || _clipPeak(moves) >= config.minPeakSpeed) {
+    return peak >= config.minPeakSpeed;
+  }
+  if (peak < config.maxWalkingSpeed) return false;
+  final peakMs = moves.times[speed.indexOf(peak)]; // the first of equal maxima
+  return peakMs != null &&
+      (contactPtsMs - peakMs).abs() <= config.maxMarkOffsetMs;
+}
+
+String _noKick(Kinematics moves, PhaseConfig config) {
+  final peak = _clipPeak(moves);
+  return config.maxWalkingSpeed <= peak && peak < config.minPeakSpeed
+      ? 'unclear_kick_motion'
+      : 'no_kick_motion';
+}
+
 KickingSide kickingSide(
   Kinematics moves,
   Points points,
   Side? dominantFoot,
   PhaseConfig config, [
   String? refused,
+  int? contactPtsMs,
 ]) {
   var side = dominantFoot;
   String? source = dominantFoot != null ? 'user_dominant_foot' : null;
@@ -253,7 +293,8 @@ KickingSide kickingSide(
   if (side != null) {
     final mine = peakOf(moves.ankleSpeed[side]!);
     final theirs = peakOf(moves.ankleSpeed[side.other]!);
-    if (theirs >= config.minPeakSpeed && theirs >= config.sideRatio * mine) {
+    if (_mayBeKicking(moves, side.other, contactPtsMs, config) &&
+        theirs >= config.sideRatio * mine) {
       reason = 'other_leg_moves_faster';
     }
   } else {
@@ -261,12 +302,13 @@ KickingSide kickingSide(
     final right = peakOf(moves.ankleSpeed[Side.right]!);
     final fastest = math.max(left, right);
     final slower = math.min(left, right);
-    if (fastest < config.minPeakSpeed) {
-      reason = 'no_kick_motion';
+    final faster = left > right ? Side.left : Side.right;
+    if (!_mayBeKicking(moves, faster, contactPtsMs, config)) {
+      reason = _noKick(moves, config);
     } else if (fastest < config.sideRatio * slower) {
       reason = 'kicking_side_ambiguous';
     } else {
-      side = left > right ? Side.left : Side.right;
+      side = faster;
       source = 'motion_inference';
     }
   }
@@ -529,8 +571,8 @@ List<PhaseInterval> segment(
     return _allUnknown(clip, 'insufficient_coverage');
   }
   final speed = moves.ankleSpeed[leg]!;
-  if (peakOf(speed) < config.minPeakSpeed) {
-    return _allUnknown(clip, 'no_kick_motion');
+  if (!_mayBeKicking(moves, leg, contactPtsMs, config)) {
+    return _allUnknown(clip, _noKick(moves, config));
   }
   final times = moves.times;
   final drop = Float64List(n);

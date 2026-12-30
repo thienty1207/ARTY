@@ -27,7 +27,7 @@ Input: clip manifest; output: versioned PoseSequence, MetricObservation, PhaseIn
 - Trong lần so sánh này, dùng MediaPipe cho pose và NumPy cho tính góc ở bản Python. Chuyển kết quả thư viện sang schema ARTY ở mục 2. Ghi riêng thời gian giải mã, chạy model và tính chỉ số trên cùng clip theo [ADR-022](../DECISIONS.md#adr-022).
 - Chỉ một người; không tự gán danh tính cầu thủ. Đọc frame tuần tự, giữ timestamp gốc; không mặc định FPS cố định.
 - 33 landmark, visibility/presence, hệ tọa độ, orientation; chuẩn hóa kích thước/chân thuận, không biến 2D thành số đo vật lý.
-- Giai đoạn chạy đà, chuẩn bị, vung chân, kết thúc; mốc chạm bóng do user đánh dấu ở PoC hoặc unknown, không giả định đã có ball tracking.
+- Giai đoạn chạy đà, chuẩn bị, vung chân, kết thúc; mốc chạm bóng do user đánh dấu ở PoC hoặc unknown, không giả định đã có ball tracking. Khi cổ chân nhanh hơn lúc đi bộ nhưng chưa nhanh bằng cú đá nhìn từ bên cạnh (quay từ phía trước, tốc độ khung hình thấp hoặc cổ chân bị che đều có thể gây ra), clip không có mốc trả `unclear_kick_motion`; có mốc của user gần lúc cổ chân nhanh nhất thì vẫn tìm các giai đoạn, mọi quy tắc khác giữ nguyên.
 - So sánh Lite/Full trên thiết bị thật; confidence thấp => null/unknown.
 - Video 10-bit trả `decode_unsupported`, video HDR hay BT.2020 trả `unsupported_pixel_format`, trước khi tạo bộ giải mã hay model; không đưa dữ liệu 10-bit qua đường 8-bit, không chặn HEVC 8-bit. Mọi tài nguyên được giải phóng đúng một lần kể cả khi lỗi; quá hạn sau khung cuối vẫn là `timeout`.
 - Quy tắc độ tin cậy `arty.reliability` v0 và đánh giá làm mượt landmark là thử nghiệm ([ADR-030](../DECISIONS.md#adr-030), đề xuất): chưa đổi pipeline mặc định, chưa hiện số cho người dùng.

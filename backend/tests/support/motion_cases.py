@@ -1,6 +1,7 @@
 """Shared cases for the Python and Dart motion engines (tests/contract/motion_cases.v1.json.gz).
 
     python -m tests.support.motion_cases OUT.json.gz [--licensed NAME=POSE.json ...]
+    python -m tests.support.motion_cases --add FILE.json.gz
     python -m tests.support.motion_cases --medians OUT.json
 
 Three kinds: ``geometry`` states the right answer itself (angles worked out by hand, missing or
@@ -9,8 +10,9 @@ the Dart engine to reproduce; ``licensed`` does the same on PoseSequences the mo
 licensed clips (numbers only). The Python tests recompute every case too.
 
 ``--medians`` writes the cases of the median trunk lean instead (P14-20,
-tests/contract/motion_median_cases.v1.json). The recorded file above stays as it was: it holds what
-method version 1 gave.
+tests/contract/motion_median_cases.v1.json). The recorded answers above stay as they were: they hold
+what version 1 of the trunk lean and version 0 of the phases gave. ``--add`` appends the cases that
+the file does not have yet; such a case names the versions it was recorded with.
 """
 
 import argparse
@@ -25,7 +27,8 @@ from typing import Any
 
 from app.modules.analysis.result import PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
-from app.modules.motion.domain import Side
+from app.modules.motion.domain import PHASE_METHOD, PHASE_METHOD_VERSION, Side
+from app.modules.motion.metrics import METHOD_VERSIONS
 from app.modules.motion.reliability import assess
 from app.modules.pose.domain import PoseSequence, Role
 from app.modules.pose.ports import InputError, RawLandmark
@@ -38,7 +41,9 @@ from tests.support.pose_synthetic import (
     leaning,
     sequence,
     standing,
+    stepped,
     trunk_at,
+    turned,
     two_kicks,
     upside_down,
     walking,
@@ -220,7 +225,41 @@ def _python_specs() -> list[dict[str, Any]]:
             None,
             reliability=True,
         ),
+        *_unclear_specs(),
     ]
+
+
+def _unclear_specs() -> list[dict[str, Any]]:
+    """P17-01: the ankle between walking and a kick seen from the side. ``stepped`` says its speed:
+    3 units are exactly 6 torso lengths a second, 5 are exactly 10; the fastest frame is at 875."""
+    front = _pose(turned(kick, 70), _times(30))
+    walk = _pose(walking, _times(30, 3.0))
+    specs: list[tuple[str, PoseSequence, Side | None, int | None, bool]] = [
+        ("front_kick_without_a_mark", front, None, None, True),
+        ("front_kick_with_a_mark", front, None, 1600, True),
+        ("front_kick_with_a_mark_and_a_foot", front, "right", 1600, False),
+        ("front_kick_of_the_other_foot_with_a_mark", front, "left", 1600, False),
+        ("front_kick_with_a_mark_far_away", front, None, 300, False),
+        ("walking_with_a_mark", walk, None, 1500, False),
+        ("walking_with_a_mark_and_a_foot", walk, "right", 1500, False),
+        ("just_below_6_with_a_mark", stepped(3, step_ms=126), "right", 876, False),
+        ("exactly_6_without_a_mark", stepped(3), "right", None, False),
+        ("exactly_6_with_a_mark", stepped(3), None, 875, False),
+        ("exactly_6_mark_500_ms_before", stepped(3), "right", 375, False),
+        ("exactly_6_mark_501_ms_before", stepped(3), "right", 374, False),
+        ("exactly_6_mark_500_ms_after", stepped(3), "right", 1375, False),
+        ("exactly_6_mark_501_ms_after", stepped(3), "right", 1376, False),
+        ("just_below_10_without_a_mark", stepped(5, step_ms=126), "right", None, False),
+        ("exactly_10_without_a_mark", stepped(5), "right", None, False),
+        ("exactly_10_with_a_mark", stepped(5), "right", 875, False),
+        ("both_legs_between_with_a_mark", stepped(4, 3), None, 875, False),
+        ("exactly_10_on_the_other_leg_with_a_mark", stepped(4, 5), "right", 875, False),
+    ]
+    return [
+        {"name": name, "pose": pose, "foot": foot, "contact": mark, "reliability": judged,
+         "recorded_with": {**METHOD_VERSIONS, PHASE_METHOD: PHASE_METHOD_VERSION}}
+        for name, pose, foot, mark, judged in specs
+    ]  # fmt: skip
 
 
 def _expected(
@@ -249,6 +288,7 @@ def python_cases() -> list[dict[str, Any]]:
                 "pose": pose.model_dump(mode="json"),
                 "dominant_foot": foot,
                 "contact_pts_ms": contact,
+                **({"recorded_with": spec["recorded_with"]} if "recorded_with" in spec else {}),
                 **_expected(pose, foot, contact, bool(spec.get("reliability"))),
             }
         )
@@ -486,6 +526,14 @@ def write(path: Path, document: dict[str, Any]) -> None:
     path.write_bytes(gzip.compress(text.encode(), mtime=0))
 
 
+def add_missing(document: dict[str, Any]) -> list[str]:
+    """Append the synthetic cases the file does not have; what it has is not touched."""
+    known = {case["name"] for case in document["cases"]}
+    new = [case for case in python_cases() if case["name"] not in known]
+    document["cases"] += new
+    return [case["name"] for case in new]
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
@@ -493,10 +541,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("out", type=Path)
     parser.add_argument("--licensed", action="append", default=[], metavar="NAME=FILE")
     parser.add_argument("--medians", action="store_true")
+    parser.add_argument("--add", action="store_true")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     if args.medians:
         text = json.dumps(median_document(), separators=(",", ":")) + "\n"
         args.out.write_text(text, encoding="utf-8", newline="\n")
+        return 0
+    if args.add:
+        document = read(args.out)
+        added = add_missing(document)
+        write(args.out, document)
+        print(f"{len(added)} cases added, {args.out.stat().st_size} bytes")
         return 0
     licensed = {name: Path(f) for name, _, f in (s.partition("=") for s in args.licensed)}
     document = build(licensed)

@@ -96,7 +96,7 @@ def _measured_again(
     refused = input_problem(sequence, config)
     foot, mark = motion.kicking_side.dominant_foot, motion.contact.pts_ms
     moves = kinematics(sequence, moved, config)
-    side = kicking_side(moves, moved, foot, config, refused)
+    side = kicking_side(moves, moved, foot, config, refused, mark)
     phases = segment(sequence, side, moves, mark, config, refused)
     arrays = metric_arrays(moved)
     return {_key(o): o.value for o in observations(sequence, arrays, phases, mark, refused)}

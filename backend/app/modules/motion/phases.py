@@ -1,4 +1,4 @@
-"""``kick_leg_speed`` v0: experimental kick phases from kinematic events of one leg.
+"""``kick_leg_speed`` v1: experimental kick phases from kinematic events of one leg.
 
 This is a heuristic on 2D landmarks, not coach-validated. It does not detect the ball: contact
 is only what the user marks, otherwise unknown, and the swing/follow-through boundary is then the
@@ -12,6 +12,12 @@ before the top of the backswing, after the foot has slowed down, or far from the
 contradicts the motion: the mark is kept, and the swing and follow-through are unknown, so the
 phases never overlap.
 
+When the ankle moves faster than in walking but not as fast as a kick seen from the side, the clip
+alone does not say whether there is a kick: the reason is ``unclear_kick_motion``. A view from the
+front, a low frame rate or a hidden ankle can all cause it. The user's contact mark says that there
+is a kick, so with a mark near the leg's fastest moment its phases are looked for; every other rule
+stays as strict. (Version 0 called both ``no_kick_motion``, with a mark or without.)
+
 Speeds are of the ankle relative to the hip of the same leg, in torso lengths per second from
 real timestamps, so frame rate (also variable) does not change the meaning of the thresholds. A
 slowed-down (slow motion) recording has stretched timestamps and therefore reads as too slow.
@@ -23,6 +29,7 @@ from typing import Any
 
 from app.modules.motion.domain import (
     PHASE_METHOD,
+    PHASE_METHOD_VERSION,
     Coverage,
     KickingSide,
     PhaseId,
@@ -34,7 +41,7 @@ from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX
 
 METHOD = PHASE_METHOD
-METHOD_VERSION = 0
+METHOD_VERSION = PHASE_METHOD_VERSION
 PHASES: tuple[PhaseId, ...] = ("approach", "preparation", "swing", "follow_through")
 
 
@@ -42,7 +49,10 @@ PHASES: tuple[PhaseId, ...] = ("approach", "preparation", "swing", "follow_throu
 class PhaseConfig:
     """Experimental values chosen by hand for the spike; none of them is validated."""
 
-    min_peak_speed: float = 10.0  # ankle speed; walking swings reach about 6, kicks far more
+    min_peak_speed: float = 10.0  # ankle speed; kicks seen from the side reach far more
+    # The most an ankle is taken to reach in walking. No walking clip in the shared cases supports
+    # this number yet.
+    max_walking_speed: float = 6.0
     backswing_window_ms: int = 600
     max_backswing_knee_deg: float = 150.0
     preparation_window_ms: int = 1000
@@ -161,12 +171,36 @@ def _peak(values: Any) -> float:
     return float(finite.max()) if finite.size else 0.0
 
 
+def _clip_peak(moves: Kinematics) -> float:
+    return max(_peak(speed) for speed in moves.ankle_speed.values())
+
+
+def _may_be_kicking(
+    moves: Kinematics, side: Side, contact_pts_ms: int | None, config: PhaseConfig
+) -> bool:
+    """Fast enough for a kick; for a clip that is unclear, faster than walking near the mark."""
+    speed = moves.ankle_speed[side]
+    peak = _peak(speed)
+    if contact_pts_ms is None or _clip_peak(moves) >= config.min_peak_speed:
+        return peak >= config.min_peak_speed
+    if peak < config.max_walking_speed:
+        return False
+    peak_ms = moves.times[int(np.nanargmax(speed))]  # the first of equal maxima
+    return peak_ms is not None and abs(contact_pts_ms - peak_ms) <= config.max_mark_offset_ms
+
+
+def _no_kick(moves: Kinematics, config: PhaseConfig) -> str:
+    unclear = config.max_walking_speed <= _clip_peak(moves) < config.min_peak_speed
+    return "unclear_kick_motion" if unclear else "no_kick_motion"
+
+
 def kicking_side(
     moves: Kinematics,
     points: Any,
     dominant_foot: Side | None,
     config: PhaseConfig,
     refused: str | None = None,
+    contact_pts_ms: int | None = None,
 ) -> KickingSide:
     side: Side | None = dominant_foot
     source: Any = "user_dominant_foot" if dominant_foot else None
@@ -178,17 +212,19 @@ def kicking_side(
     if side is not None:
         other: Side = "right" if side == "left" else "left"
         mine, theirs = _peak(moves.ankle_speed[side]), _peak(moves.ankle_speed[other])
-        if theirs >= config.min_peak_speed and theirs >= config.side_ratio * mine:
+        kicking = _may_be_kicking(moves, other, contact_pts_ms, config)
+        if kicking and theirs >= config.side_ratio * mine:
             reason = "other_leg_moves_faster"
     else:
         left, right = _peak(moves.ankle_speed["left"]), _peak(moves.ankle_speed["right"])
         fastest, slower = max(left, right), min(left, right)
-        if fastest < config.min_peak_speed:
-            reason = "no_kick_motion"
+        faster: Side = "left" if left > right else "right"
+        if not _may_be_kicking(moves, faster, contact_pts_ms, config):
+            reason = _no_kick(moves, config)
         elif fastest < config.side_ratio * slower:
             reason = "kicking_side_ambiguous"
         else:
-            side = "left" if left > right else "right"
+            side = faster
             source = "motion_inference"
     return KickingSide(
         dominant_foot=dominant_foot,
@@ -383,8 +419,8 @@ def segment(
     if leg.sum() < config.min_leg_ratio * len(frames):
         return _all_unknown(clip, "insufficient_coverage")
     speed = moves.ankle_speed[side.side]
-    if _peak(speed) < config.min_peak_speed:
-        return _all_unknown(clip, "no_kick_motion")
+    if not _may_be_kicking(moves, side.side, contact_pts_ms, config):
+        return _all_unknown(clip, _no_kick(moves, config))
     times = moves.times
     drop = (ankle[:, 1] - hip[:, 1]) / moves.torso
     peak, top, second = _strike(times, speed, knee_angles, drop, config)

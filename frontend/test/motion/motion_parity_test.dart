@@ -3,6 +3,8 @@
 // boundaries, field sets) identical.
 import 'package:arty/features/motion/application/analyze_motion.dart';
 import 'package:arty/features/motion/domain/motion_result.dart';
+import 'package:arty/features/motion/domain/phases.dart'
+    show phaseMethod, phaseMethodVersion;
 import 'package:arty/features/motion/domain/pose_sequence.dart';
 import 'package:arty/features/motion/domain/reliability.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,9 +24,29 @@ const _probeCase = 'upside_down_sway';
 const _probeRecorded = 4.289;
 const _probeNow = 1.14;
 
+// P17-01: the file keeps its answers of version 0 of the phases as well. Version 1 may change the
+// version on the phases, and the reason of these cases from "no kick motion" to "unclear". Later
+// cases name the versions they were recorded with, which are the ones of this engine.
+const _unclear = {
+  'single_kick_lite_python',
+  'one_or_two_frames_per_phase',
+  'leg_hidden_in_swing',
+};
+const _versionsNow = {
+  'angle_2d_display_pixels': 1,
+  _trunk: 2,
+  phaseMethod: phaseMethodVersion,
+};
+
 /// A recorded motion as this engine must give it.
-Map<String, Object?> _inVersion2(Object? recorded) {
+Map<String, Object?> _inVersion2(Object? recorded, String name) {
   final motion = recorded! as Map<String, Object?>;
+  final side = motion['kicking_side']! as Map<String, Object?>;
+  Map<String, Object?> nowUnclear(Map<String, Object?> row) {
+    expect(row['reason'], 'no_kick_motion');
+    return {...row, 'reason': 'unclear_kick_motion'};
+  }
+
   List<Object?> rows(String key) => [
     for (final row in casesOf(motion, key))
       if (row['metric_id'] == _trunk)
@@ -37,6 +59,18 @@ Map<String, Object?> _inVersion2(Object? recorded) {
   ];
   return {
     ...motion,
+    if (_unclear.contains(name) && side['side'] == null)
+      'kicking_side': nowUnclear(side),
+    'phases': [
+      for (final phase in casesOf(motion, 'phases'))
+        () {
+          expect(phase['method_version'], 0);
+          return {
+            ...(_unclear.contains(name) ? nowUnclear(phase) : phase),
+            'method_version': 1,
+          };
+        }(),
+    ],
     'series': rows('series'),
     'observations': rows('observations'),
   };
@@ -72,7 +106,7 @@ void main() {
 
   test('the shared file is the expected format', () {
     expect(document['schema'], 'arty.motion_cases/1');
-    expect(casesOf(document, 'cases').length, greaterThanOrEqualTo(39));
+    expect(casesOf(document, 'cases').length, greaterThanOrEqualTo(60));
   });
 
   for (final shared in casesOf(document, 'cases')) {
@@ -99,10 +133,14 @@ void main() {
         }
         return;
       }
+      final versions = shared['recorded_with'];
+      if (versions != null) expect(versions, _versionsNow);
       expect(
         differences(
           motion.toJson(),
-          _inVersion2(shared['expected']),
+          versions != null
+              ? shared['expected']
+              : _inVersion2(shared['expected'], name),
           name,
           largest: largest,
         ),
@@ -145,7 +183,7 @@ void main() {
           [for (final r in results) r.toJson()],
           [
             for (final motion in shared['expected']! as List<Object?>)
-              _inVersion2(motion),
+              _inVersion2(motion, name),
           ],
           name,
           largest: largest,

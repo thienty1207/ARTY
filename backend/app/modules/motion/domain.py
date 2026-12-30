@@ -150,8 +150,10 @@ def lowest_visibility(pose: PoseSequence, metric_id: str, frames: Iterable[int])
 
 
 PHASE_METHOD = "kick_leg_speed"
-PHASE_METHODS: frozenset[tuple[str, int]] = frozenset({(PHASE_METHOD, 0)})
-"""(method, version) of the phases. Version 0 is the experimental heuristic of phases.py."""
+PHASE_METHOD_VERSION = 1
+PHASE_METHODS: frozenset[tuple[str, int]] = frozenset({(PHASE_METHOD, 0), (PHASE_METHOD, 1)})
+"""(method, version) of the phases, the experimental heuristic of phases.py. Version 0 gave
+``no_kick_motion`` for an unclear motion too, with a contact mark or without (P17-01)."""
 
 
 def _check_metric(

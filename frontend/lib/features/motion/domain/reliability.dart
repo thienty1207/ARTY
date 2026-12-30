@@ -142,7 +142,7 @@ Map<ObservationKey, double?> probe(
     onStep?.call();
     final moved = _nudged(points, rules.probeOffsetTorso * torso, pattern);
     final moves = kinematics(sequence, moved, config);
-    final side = kickingSide(moves, moved, foot, config, refused);
+    final side = kickingSide(moves, moved, foot, config, refused, mark);
     final phases = segment(sequence, side, moves, mark, config, refused);
     final again = {
       for (final o in observationsOf(

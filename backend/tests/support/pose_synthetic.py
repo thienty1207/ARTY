@@ -215,3 +215,50 @@ def direction_by_search(thousandths: Sequence[int]) -> float | None:
     turns, at = divmod(end, len(corners))
     middle = (corners[start] + corners[at] + turns * whole) / 2 % whole
     return (middle - whole if middle > whole / 2 else middle) / 2000
+
+
+def turned(motion: Callable[[float], Body], degrees: float) -> Callable[[float], Body]:
+    """The same movement with the camera turned round the player: 0 is the side view, 90 the front.
+
+    Far away (no perspective): what goes forward shortens by the cosine, heights stay, and the two
+    sides of the body, 30 px from its middle, come apart by the sine.
+    """
+    forward, across = math.cos(math.radians(degrees)), 30 * math.sin(math.radians(degrees))
+
+    def body(t: float) -> Body:
+        return {
+            name: (
+                640 + (x - 640) * forward + (-across if name.startswith("right") else across),
+                y,
+            )
+            for name, (x, y) in motion(t).items()
+        }
+
+    return body
+
+
+STEP_MS = 125
+
+
+def stepped(right: int, left: int = 0, *, step_ms: int = STEP_MS) -> PoseSequence:
+    """A kick whose fastest ankle is known exactly: ``right`` (and ``left``) times 2 torso lengths a
+    second at 125 ms a step, so 3 is exactly 6 and 5 is exactly 10.
+
+    Everything lies on a grid of 32 px in 1024, which 5 decimals hold exactly. The trunk is 4 units
+    long. The ankle is still on frames 0 to 3, goes back one unit a frame until frame 6 (the knee
+    bends from 180 to 135 degrees), forward ``right`` units a frame until frame 9, and stays there.
+    ``step_ms`` is the time of each step after frame 6.
+    """
+    bodies = []
+    for frame in range(14):
+        back, fast = min(max(frame - 3, 0), 3), min(max(frame - 6, 0), 3)
+        body: Body = {}
+        for side, units in (("right", right), ("left", left)):
+            moved = fast * units - back if units else 0
+            body |= {
+                f"{side}_shoulder": (16.0, 10.0), f"{side}_hip": (16.0, 14.0),
+                f"{side}_knee": (16.0, 17.0), f"{side}_ankle": (16.0 + moved, 20.0),
+            }  # fmt: skip
+        bodies.append([landmarks({k: (x * 32, y * 32) for k, (x, y) in body.items()}, 1024, 1024)])
+    times = [STEP_MS * min(i, 6) + step_ms * max(i - 6, 0) for i in range(14)]
+    return sequence(bodies, times, width=1024, height=1024)

@@ -47,7 +47,7 @@ def analyze_clip(
     metrics_done = time.perf_counter()
     step()
     moves = kinematics(sequence, points, config)
-    side = kicking_side(moves, points, dominant_foot, config, refused)
+    side = kicking_side(moves, points, dominant_foot, config, refused, contact_pts_ms)
     step()
     phases = segment(sequence, side, moves, contact_pts_ms, config, refused)
     segmented = time.perf_counter()
