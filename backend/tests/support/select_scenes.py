@@ -1,7 +1,7 @@
 """Random scenes for the subject selection: invented people whose identity is known, no pictures.
 
     uv run --offline python -m tests.support.select_scenes --scenes 900 --first 9000
-        [--against OLDER_SUBJECT_SELECT.py] [--out FILE.json]
+        [--kinds cross,near,cut] [--against OLDER_SUBJECT_SELECT.py] [--out FILE.json]
 
 Written by the independent check P17-QA-4, which found with it that version 4 follows a double who
 stands in the chosen person's place. Three kinds: a double walks past (``cross``), two stay close
@@ -9,8 +9,9 @@ together (``near``), one is replaced by the other from one picture to the next (
 edited video does that). How often a nose is misplaced and how often somebody is not reported is
 invented, so the counts compare versions of the rules and are no error rates.
 
-A version that gives up early is never there when somebody else comes. For ``cut`` the scenes in
-which a version was still following at that moment are therefore counted beside the others.
+A version that gives up early is never there when somebody else comes. Two counts allow for that:
+the scenes in which a version was still following when the double came, and the scenes in which it
+went wrong although the other version, still following at that very moment, never did.
 """
 
 import argparse
@@ -186,6 +187,12 @@ class Outcome:
     wrong: int
     there_at_the_swap: bool
     """It had not given up when the double was first seen."""
+    first_wrong: int | None
+    given_up: frozenset[int]
+    """The times at which it followed nobody any more."""
+
+    def wrong_where_it_held(self, other: Outcome) -> bool:
+        return self.wrong > 0 and other.wrong == 0 and self.first_wrong not in other.given_up
 
 
 def play(rules: ModuleType, world: World) -> Outcome:
@@ -202,26 +209,33 @@ def play(rules: ModuleType, world: World) -> Outcome:
             break
     subject = rules.SelectedSubject(taps, Model(world), torso=Shirts() if world.shirts else None)
     count: Counter[int] = Counter()
-    lost, there = False, False
-    met = False
+    there = met = False
+    first_wrong: int | None = None
+    given_up: set[int] = set()
     for now, people in world.frames:
         if not met and any(who == DOUBLE for who, _ in people):
-            met, there = True, not lost
+            met, there = True, subject.trace[-1:] == [] or subject.trace[-1].state != "lost"
         picture = Picture(tuple(person for _, person in people), SIZE, (0, 0, *SIZE))
         for pose in subject.detect(picture, now):
             seen = next(p.visibility for p in pose if p.visibility == p.visibility)
-            count[round(seen * 100) % 10] += 1
-        lost = subject.trace[-1].state == "lost"
-    return Outcome(count[ME], count[DOUBLE], there)
+            who = round(seen * 100) % 10
+            count[who] += 1
+            if who == DOUBLE and first_wrong is None:
+                first_wrong = now
+        if subject.trace[-1].state == "lost":
+            given_up.add(now)
+    return Outcome(count[ME], count[DOUBLE], there, first_wrong, frozenset(given_up))
 
 
-def compare(versions: dict[str, ModuleType], first: int, scenes: int) -> dict[str, Any]:
+def compare(
+    versions: dict[str, ModuleType], first: int, scenes: int, kinds: Sequence[str]
+) -> dict[str, Any]:
     out: dict[str, Any] = {}
-    for kind in KINDS:
+    for kind in kinds:
         worlds = [scene(kind, seed) for seed in range(first, first + scenes)]
+        played = {name: [play(rules, w) for w in worlds] for name, rules in versions.items()}
         out[kind] = {}
-        for name, rules in versions.items():
-            seen = [play(rules, world) for world in worlds]
+        for name, seen in played.items():
             there = [one for one in seen if one.there_at_the_swap]
             out[kind][name] = {
                 "scenes_with_a_wrong_pose": sum(one.wrong > 0 for one in seen),
@@ -229,6 +243,11 @@ def compare(versions: dict[str, ModuleType], first: int, scenes: int) -> dict[st
                 "right_poses": sum(one.right for one in seen),
                 "still_following_when_the_double_came": len(there),
                 "of_these_with_a_wrong_pose": sum(one.wrong > 0 for one in there),
+                "wrong_where_the_other_version_held": {
+                    other: sum(map(Outcome.wrong_where_it_held, seen, theirs, strict=False))
+                    for other, theirs in played.items()
+                    if other != name
+                },
             }
     return out
 
@@ -246,9 +265,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenes", type=int, required=True, help="of each kind")
     parser.add_argument("--first", type=int, required=True, help="the first seed")
+    parser.add_argument("--kinds", default=",".join(KINDS))
     parser.add_argument("--against", type=Path, help="subject_select.py of another version")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
+    kinds = args.kinds.split(",")
+    if not set(kinds) <= set(KINDS):
+        parser.error(f"--kinds are of {', '.join(KINDS)}")
     versions = {"now": subject_select}
     if args.against:
         versions["against"] = load(args.against)
@@ -256,7 +279,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "schema": "arty.selection_scenes/1",
         "first_seed": args.first,
         "scenes_of_each_kind": args.scenes,
-        "kinds": compare(versions, args.first, args.scenes),
+        "kinds": compare(versions, args.first, args.scenes, kinds),
     }
     text = json.dumps(result, indent=1) + "\n"
     if args.out:

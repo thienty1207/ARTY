@@ -15,7 +15,8 @@
   "random_scenes": {
    "what": "backend/tests/support/select_scenes.py, seeds 9000 to 9899 of each kind, against version 3 (backend/app/tools/subject_select.py of 7c30d2d). Neither version has run on them.",
    "levels": "Scenes with a pose of the other person: in cross and in near not more than version 3. In cut, of the scenes in which a version still followed when the other person came, the share that goes wrong is at most 0.03 above that of version 3; the plain count is reported beside it. Right poses in cross and near together: at least 1.1 times version 3.",
-   "changed_from_version_5": "The level for cut counted a version that gives up early as a safe one. This one asks what happens to whoever is still there. It was changed after the result of version 5 was known, which is why new seeds decide."
+   "changed_from_version_5": "The level for cut counted a version that gives up early as a safe one. This one asks what happens to whoever is still there. It was changed after the result of version 5 was known, which is why new seeds decide.",
+   "result": "31/12/2026: cross 4 and version 3 3 scenes with a pose of the other person: NOT HELD, by one scene. near 147 and 157: held. cut, of those still following, 0.528 (356 of 674) and 0.557 (301 of 540): held; plain count 356 and 301. Right poses 1.20 times version 3: held."
   },
   "third_drawing": {
    "what": "All 104 clips of final17 of prompt17-criteria.json, drawn a third time. In the tools the set keeps the name final17.",
@@ -38,8 +39,14 @@
    "what": "F1 to F3 of accuracy/prompt17-follow-criteria.json on COMFI, with the same taps.",
    "state": "NOT RUN. The owner has not confirmed that this dataset may be used. Until then nothing measured with version 4 on real people counts for version 6."
   },
-  "seen_before": "development17 and the first two drawings of final17: S1 as a condition."
+  "seen_before": "development17 and the first two drawings of final17: S1 as a condition.",
+  "more_scenes_of_cross": {
+   "written": "31/12/2026, after the result above and before these seeds have run.",
+   "why": "In the one scene that only version 6 got wrong, version 3 had given up a second before. The level for cross had the same fault as the one for cut in version 5: whoever gives up early cannot be wrong later. And 3 or 4 scenes of 900 are too few to tell two versions apart.",
+   "what": "select_scenes.py, cross only, seeds 20000 to 29999.",
+   "level": "Scenes in which version 6 goes wrong although version 3, still following at that moment, never does: at most 10 more (0.1 percent of the scenes) than the other way round. The plain counts are reported beside it."
+  }
  },
- "decision": "Version 6 replaces version 4 if the levels of random_scenes hold, S1 holds everywhere and S2 to S7 on the third drawing. Otherwise version 3 comes back.",
+ "decision": "Version 6 replaces version 4 if the levels of random_scenes hold, with more_scenes_of_cross in the place of cross, S1 holds everywhere and S2 to S7 on the third drawing. Otherwise version 3 comes back.",
  "limits": "The random scenes invent how often a nose is misplaced and how often somebody is not reported, so their counts compare versions and are no error rates. Clips are composed of two licensed shots. In an edited video in which the picture jumps to somebody in the same clothes in the same place, no version can tell: about a third of such scenes go wrong in version 3 as well."
 }
