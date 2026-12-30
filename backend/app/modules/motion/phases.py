@@ -22,6 +22,15 @@ front, a low frame rate or a hidden ankle can all cause it. The user's contact m
 is a kick, so with a mark near the leg's fastest moment its phases are looked for; every other rule
 stays as strict. (Version 0 called both ``no_kick_motion``, with a mark or without.)
 
+The mark also says which movement is the kick. Its strike is the forward swing between the last knee
+bend before the mark and the mark; an earlier step is never taken instead, however fast or high.
+The top of the backswing is unknown when that bend is too shallow or hidden, when the foot goes back
+again before the mark (a step and a backswing), or when the foot travels while the knee angle stays
+the same (from the front). When nothing near the mark is faster than walking, the mark contradicts
+the motion. Without a mark a run-up step that lifts the foot higher than the strike can still be
+taken for it. A follow-through without a mark needs an observed backswing, and a strike in which the
+other foot goes along (a jump with both heels up) is ``unclear_kick_motion``.
+
 Speeds are of the ankle relative to the hip of the same leg, in torso lengths per second from
 real timestamps, so frame rate (also variable) does not change the meaning of the thresholds. A
 slowed-down (slow motion) recording has stretched timestamps and therefore reads as too slow.
@@ -70,6 +79,7 @@ class PhaseConfig:
     strong_ratio: float = 0.7  # of the clip's fastest frame: a burst
     burst_gap_ms: int = 100  # a shorter pause does not end a burst
     carry_window_ms: int = 400  # how long after a burst its foot height is read
+    same_place: float = 0.25  # torso lengths: a foot that moves less than this stays where it is
     carry_tolerance: float = 0.25  # torso lengths: foot heights this close count as equal
     second_action_gap_ms: int = 1000
     second_action_margin: float = 0.6  # torso lengths lower than the strike and still an action
@@ -194,7 +204,7 @@ def _may_be_kicking(
 
 
 def _no_kick(moves: Kinematics, config: PhaseConfig) -> str:
-    unclear = config.max_walking_speed <= _clip_peak(moves) < config.min_peak_speed
+    unclear = _clip_peak(moves) >= config.max_walking_speed
     return "unclear_kick_motion" if unclear else "no_kick_motion"
 
 
@@ -390,6 +400,145 @@ def _strike(
     return peak, None if top is None or top >= starts[peak] else top, second
 
 
+def _last_turn(
+    times: list[int | None],
+    values: Any,
+    until_ms: int,
+    config: PhaseConfig,
+    *,
+    highest: bool,
+    since_ms: int = 0,
+) -> int | None:
+    """Going back in time from ``until_ms``: where the knee was last bent most (or least).
+
+    The search ends where the knee comes back by ``min_flexion_change_deg``: what lies before is
+    another movement. It also ends where the leg is out of sight for longer than ``max_step_ms``; an
+    extreme right after such a gap was not seen to be one, and is unknown.
+    """
+    sign = 1 if highest else -1
+    seen: list[int] = []
+    best, later = -float("inf"), until_ms
+    for i in reversed(_window(times, since_ms, until_ms)):
+        t = times[i]
+        assert t is not None  # noqa: S101
+        if not np.isfinite(values[i]):
+            continue
+        if later - t > config.max_step_ms:
+            if not seen or sign * values[seen[-1]] >= best:
+                return None
+            break
+        if sign * values[i] < best - config.min_flexion_change_deg:
+            break
+        seen.append(i)
+        best, later = max(best, sign * values[i]), t
+    return _extreme(seen, values, config.knee_tolerance_deg, highest=highest)
+
+
+def _moves_while_bent(
+    times: list[int | None], knee_angles: Any, foot: Any, top: int, config: PhaseConfig
+) -> bool:
+    """Whether the foot travels while the knee angle stays as it is at ``top``. From the front the
+    angle can stay the same into the strike; then it does not say when the foot turned round."""
+    deepest = float("inf")
+    for i in range(top, -1, -1):
+        if times[i] is None or not np.isfinite(knee_angles[i]):
+            continue
+        deepest = min(deepest, float(knee_angles[i]))
+        if knee_angles[i] > deepest + config.knee_tolerance_deg:
+            return False
+        if np.linalg.norm(foot[i] - foot[top]) > config.same_place:
+            return True
+    return False
+
+
+def _goes_back(
+    times: list[int | None], foot: Any, top: int, peak: int, mark_ms: int, config: PhaseConfig
+) -> bool:
+    """Whether the foot goes back between ``top`` and the mark, against its way at ``peak``. In one
+    strike it only goes forward; a step and the backswing after it go back."""
+    before = max(i for i in range(peak) if times[i] is not None and np.isfinite(foot[i, 0]))
+    way = foot[peak] - foot[before]
+    length = float(np.linalg.norm(way))
+    furthest = -float("inf")
+    for i in _window(times, times[top] or 0, mark_ms):
+        if not np.isfinite(foot[i, 0]):
+            continue
+        along = float(foot[i, 0] * way[0] + foot[i, 1] * way[1])
+        furthest = max(furthest, along)
+        if furthest - along > config.same_place * length:
+            return True
+    return False
+
+
+def _marked_strike(
+    times: list[int | None],
+    speed: Any,
+    knee_angles: Any,
+    foot: Any,
+    mark_ms: int,
+    config: PhaseConfig,
+) -> tuple[int, int | None] | None:
+    """The fastest frame of the strike that the mark points at, and the top of its backswing.
+
+    The leg swings forward from its last knee bend to the ball, so what moves before that bend is an
+    earlier step, however fast. ``None`` when nothing near the mark is faster than walking, or when
+    the foot only goes back there.
+    ``foot`` is the ankle from its hip in torso lengths.
+    """
+    top = _last_turn(times, knee_angles, mark_ms, config, highest=False)
+    since = mark_ms - config.max_mark_offset_ms
+    if top is not None:
+        since = max(since, times[top] or 0)
+    near = _window(times, since, mark_ms + config.burst_gap_ms)
+    near = [i for i in near if np.isfinite(speed[i])]
+    if not near:
+        return None
+    fastest = max(near, key=lambda i: speed[i])
+    if speed[fastest] < config.max_walking_speed:
+        return None
+    bursts = _bursts(times, speed, config.strong_ratio * speed[fastest], config.burst_gap_ms)
+    burst = next(burst for burst in bursts if fastest in burst)
+    peak = max(burst, key=lambda i: speed[i])
+    peak_ms = times[peak]
+    assert peak_ms is not None  # noqa: S101
+    if abs(mark_ms - peak_ms) > config.max_mark_offset_ms:
+        return None
+    if top is not None and (
+        knee_angles[top] > config.max_backswing_knee_deg
+        or top >= burst[0]
+        or peak_ms - (times[top] or 0) > config.backswing_window_ms
+        or _moves_while_bent(times, knee_angles, foot, top, config)
+        or _goes_back(times, foot, top, peak, mark_ms, config)
+    ):
+        top = None
+    if top is None and _still_bending(times, knee_angles, peak, len(times), config):
+        return None  # the foot is going back at the mark: the strike comes later
+    return peak, top
+
+
+def _legs_together(moves: Kinematics, side: Side, peak: int, config: PhaseConfig) -> bool:
+    """Whether the other foot goes along with the strike, as when both heels come up in a jump. In a
+    kick the other leg stands, or goes the other way."""
+    feet = {
+        name: moves.points[:, INDEX[f"{name}_ankle"]] - moves.points[:, INDEX[f"{name}_hip"]]
+        for name in moves.ankle_speed
+    }
+    mine, theirs = feet[side], feet["right" if side == "left" else "left"]
+    peak_ms = moves.times[peak]
+    assert peak_ms is not None  # noqa: S101
+    along = own = 0.0
+    before: int | None = None
+    for i in _window(moves.times, peak_ms - config.burst_gap_ms, peak_ms + config.burst_gap_ms):
+        if not (np.isfinite(mine[i, 0]) and np.isfinite(theirs[i, 0])):
+            continue
+        if before is not None:
+            (x, y), (u, v) = mine[i] - mine[before], theirs[i] - theirs[before]
+            along += float(x * u + y * v)
+            own += float(x * x + y * y)
+        before = i
+    return own > 0 and along * config.side_ratio >= own
+
+
 def _settle(times: list[int | None], speed: Any, peak: int, config: PhaseConfig) -> tuple[int, str]:
     limit = config.settle_ratio * speed[peak]
     start: tuple[int, int] | None = None  # (frame, time) where the ankle first slowed down
@@ -405,6 +554,20 @@ def _settle(times: list[int | None], speed: Any, peak: int, config: PhaseConfig)
         else:
             start = None
     return last, "clip_end"
+
+
+def _rests_until(
+    times: list[int | None], speed: Any, foot: Any, peak: int, mark_ms: int, config: PhaseConfig
+) -> bool:
+    """Whether the foot slows down after ``peak`` and is seen to stay there until the mark. When it
+    moves on, the mark may point at another movement. A mark before ``peak`` says nothing here."""
+    if mark_ms <= (times[peak] or 0):
+        return True
+    settle, event = _settle(times, speed, peak, config)
+    after = _window(times, times[settle] or 0, mark_ms)
+    if event != "ankle_slowed" or not after:
+        return False
+    return bool(np.all(np.linalg.norm(foot[after] - foot[settle], axis=1) <= config.same_place))
 
 
 def _approach_start(
@@ -459,23 +622,34 @@ def segment(
     if not _may_be_kicking(moves, side.side, contact_pts_ms, config):
         return _all_unknown(clip, _no_kick(moves, config))
     times = moves.times
-    drop = (ankle[:, 1] - hip[:, 1]) / moves.torso
-    peak, top, second = _strike(times, speed, knee_angles, drop, config)
+    foot = (ankle - hip) / moves.torso
+    peak, top, second = _strike(times, speed, knee_angles, foot[:, 1], config)
     if second:
         return _all_unknown(clip, "multiple_actions")
+    strike_at_mark = True
+    if contact_pts_ms is not None:
+        marked = _marked_strike(times, speed, knee_angles, foot, contact_pts_ms, config)
+        strike_at_mark = marked is not None
+        if marked is not None:
+            peak, top = marked
+        elif not _rests_until(times, speed, foot, peak, contact_pts_ms, config):
+            top = None  # the fast movement was a step before a slow kick
+    if _legs_together(moves, side.side, peak, config):
+        return _all_unknown(clip, "unclear_kick_motion")
     peak_ms = times[peak]
     assert peak_ms is not None  # noqa: S101
 
-    tolerance = config.knee_tolerance_deg
     onset = None
     if top is not None:
         top_ms = times[top]
         assert top_ms is not None  # noqa: S101
-        onset = _extreme(
-            _window(times, top_ms - config.preparation_window_ms, top_ms),
+        onset = _last_turn(
+            times,
             knee_angles,
-            tolerance,
+            top_ms,
+            config,
             highest=True,
+            since_ms=top_ms - config.preparation_window_ms,
         )
         if onset is not None and (
             knee_angles[onset] - knee_angles[top] < config.min_flexion_change_deg
@@ -530,10 +704,13 @@ def segment(
     ]
     top_ms = at(top)
     settle_ms = at(settle)
-    # A ball cannot be struck while the leg still swings back, nor after the foot has slowed.
+    # A ball cannot be struck while the leg still swings back, long after that, nor after the foot
+    # has slowed.
     mark_conflicts = contact_pts_ms is not None and (
-        abs(contact_pts_ms - peak_ms) > config.max_mark_offset_ms
+        not strike_at_mark
+        or abs(contact_pts_ms - peak_ms) > config.max_mark_offset_ms
         or (top_ms is not None and contact_pts_ms <= top_ms)
+        or (top_ms is not None and contact_pts_ms - top_ms > config.backswing_window_ms)
         or (
             settle_event == "ankle_slowed" and settle_ms is not None and contact_pts_ms >= settle_ms
         )
@@ -541,6 +718,9 @@ def segment(
     result: list[PhaseInterval] = []
     for phase, start, end, start_event, end_event, missing in spans:
         by_mark = contact_pts_ms is not None and phase in ("swing", "follow_through")
+        if phase == "follow_through" and contact_pts_ms is None and top is None:
+            result.append(_unknown(clip, phase, "no_backswing_observed"))
+            continue
         if by_mark and (mark_conflicts or (None not in (start, end) and start >= end)):  # type: ignore[operator]
             result.append(_unknown(clip, phase, "contact_mark_conflicts_with_motion"))
             continue

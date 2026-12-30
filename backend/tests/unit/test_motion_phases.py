@@ -14,6 +14,7 @@ from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import ClipMotion, PhaseInterval
 from app.modules.motion.geometry import np
 from app.modules.motion.phases import PhaseConfig, _backswing
+from app.modules.pose.domain import PoseSequence
 from app.modules.pose.ports import InputError
 
 from tests.support import pose_synthetic as synthetic
@@ -232,3 +233,119 @@ def test_observations_are_summarised_per_observed_phase() -> None:
     assert preparation.value is not None and preparation.value < 175
     assert preparation.coverage.ratio == 1.0
     assert preparation.min_visibility == pytest.approx(0.99)
+
+
+# --- P17-13 to P17-18: with a mark, the kick is the movement that the mark points at --------------
+#
+# The times come from how each movement in pose_synthetic is built, never from the engine.
+
+UNKNOWN = {"preparation": "no_knee_flexion_observed", "swing": "no_backswing_observed"}
+
+
+def _swing(motion: ClipMotion) -> tuple[int | None, int | None]:
+    swing = _phases(motion)["swing"]
+    return swing.start_pts_ms, swing.end_pts_ms
+
+
+@pytest.mark.parametrize("fps", [15, 24, 30, 60, 120])
+def test_a_step_before_the_marked_kick_is_not_the_kick(fps: int) -> None:
+    pose = synthetic.clip(synthetic.kick_after_a_step(70, 20), fps=fps)
+    phases = _phases(analyze_clip(pose, dominant_foot="right", contact_pts_ms=1368))
+    _within(phases["swing"], (1050, 1250), (1368, 1368))  # furthest back at 1150
+    # The knee is straight from 750, when the step ends, until the leg goes back at 900.
+    _within(phases["preparation"], (750, 1000), (1050, 1250))
+
+
+@pytest.mark.parametrize("fps", [30, 60])
+def test_a_step_before_a_slow_marked_kick_is_not_its_preparation(fps: int) -> None:
+    # Only the step, 350 to 750, is faster than walking. The mark is in the kick after it.
+    pose = synthetic.clip(synthetic.slow_kick_after_a_step, fps=fps)
+    phases = _phases(analyze_clip(pose, dominant_foot="right", contact_pts_ms=1800))
+    assert phases["preparation"].reason == "no_knee_flexion_observed"
+    assert phases["swing"].reason == "contact_mark_conflicts_with_motion"
+    assert phases["follow_through"].reason == "contact_mark_conflicts_with_motion"
+
+
+def test_a_marked_kick_with_a_straight_knee_has_no_swing_of_the_step() -> None:
+    pose = synthetic.clip(synthetic.kick_after_a_step(156, 60))
+    motion = analyze_clip(pose, dominant_foot="right", contact_pts_ms=1274)
+    phases = _phases(motion)
+    assert {name: phases[name].reason for name in UNKNOWN} == UNKNOWN
+    assert phases["follow_through"].start_pts_ms == 1274
+
+
+@pytest.mark.parametrize(
+    ("pose", "mark", "swing"),
+    [
+        # Exactly a quarter of the trunk is still the same place; half of it is not.
+        (synthetic.forward_and_back(1), 720, (360, 720)),
+        (synthetic.forward_and_back(2), 720, (None, None)),
+        (synthetic.bent_while_moving(1), 1000, (750, 1000)),
+        (synthetic.bent_while_moving(2), 1000, (None, None)),
+        # The knee is bent most at 600: a strike lasts 600 ms at most.
+        (synthetic.forward_and_back(1, 100), 1200, (600, 1200)),
+        (synthetic.forward_and_back(1, 100), 1201, (None, None)),
+    ],
+)
+def test_the_limits_of_one_marked_strike(
+    pose: PoseSequence, mark: int, swing: tuple[int | None, int | None]
+) -> None:
+    motion = analyze_clip(pose, dominant_foot="right", contact_pts_ms=mark)
+    assert _swing(motion) == swing
+    if swing == (None, None):
+        assert _phases(motion)["swing"].reason
+
+
+def test_how_far_a_foot_may_move_and_stay_can_be_set() -> None:
+    pose = synthetic.forward_and_back(2)
+    config = PhaseConfig(same_place=0.5)
+    motion = analyze_clip(pose, dominant_foot="right", contact_pts_ms=720, config=config)
+    assert _swing(motion) == (360, 720)
+
+
+@pytest.mark.parametrize(
+    ("right", "left", "kick"),
+    # The other foot goes along at 1 / 1.5 of the speed (then neither is the kicking one) or at 0.6.
+    [(6, 4, False), (5, 3, True), (6, 0, True)],
+)
+def test_two_feet_that_go_along_are_not_a_kick(right: int, left: int, kick: bool) -> None:
+    motion = analyze_clip(synthetic.stepped(right, left, step_ms=100), dominant_foot="right")
+    if kick:
+        assert _swing(motion) == (750, 850)
+    else:
+        assert _reasons(motion) == {"unclear_kick_motion"}
+
+
+@pytest.mark.parametrize("fps", [30, 60, 120])
+@pytest.mark.parametrize("mark", [None, 1300])
+def test_both_heels_up_is_not_a_kick(fps: int, mark: int | None) -> None:
+    pose = synthetic.clip(synthetic.heels_up, seconds=2.0, fps=fps)
+    motion = analyze_clip(pose, dominant_foot="right", contact_pts_ms=mark)
+    assert _reasons(motion) == {"unclear_kick_motion"}
+
+
+def test_a_follow_through_without_a_mark_needs_a_backswing() -> None:
+    still = synthetic.clip(synthetic.standing, seconds=1.0, fps=120)
+    for seed in range(10):
+        phases = _phases(analyze_clip(synthetic.noisy(still, seed, 3.0), dominant_foot="right"))
+        assert phases["follow_through"].status == "unknown", seed
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_marked_kicks_after_a_step_never_start_in_the_step(seed: int) -> None:
+    """Invented kicks: any knee bend, follow-through, view, frame rate and up to 1% of jitter."""
+    rng = np.random.default_rng(seed)
+    for _ in range(12):
+        knee, front = float(rng.uniform(50, 165)), float(rng.uniform(15, 90))
+        view, fps = float(rng.uniform(0, 90)), float(rng.choice([15, 24, 30, 60, 120]))
+        body = synthetic.kick_after_a_step(knee, front)
+        mark = next(
+            ms for ms in range(1150, 1451)
+            if body(ms / 1000)["right_ankle"][0] >= body(ms / 1000)["right_hip"][0]
+        )  # fmt: skip
+        pose = synthetic.clip(synthetic.turned(body, view), fps=fps)
+        pose = synthetic.noisy(pose, seed, float(rng.uniform(0, 1.5)))
+        start, end = _swing(analyze_clip(pose, dominant_foot="right", contact_pts_ms=mark))
+        if start is not None:
+            assert 1050 <= start <= 1250, (knee, front, view, fps)
+            assert end == mark

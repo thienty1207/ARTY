@@ -35,14 +35,19 @@ from app.modules.pose.ports import InputError, RawLandmark
 
 from tests.support.pose_synthetic import (
     Body,
+    bent_while_moving,
     exactly,
+    forward_and_back,
+    heels_up,
     kick,
+    kick_after_a_step,
     kick_and_flick,
     landmarks,
     leaning,
     mirrored,
     noisy,
     sequence,
+    slow_kick_after_a_step,
     standing,
     stepped,
     trunk_at,
@@ -258,6 +263,7 @@ def _unclear_specs() -> list[dict[str, Any]]:
         ("both_legs_between_with_a_mark", stepped(4, 3), None, 875, False),
         ("exactly_10_on_the_other_leg_with_a_mark", stepped(4, 5), "right", 875, False),
         *_turned_specs(),
+        *_marked_specs(),
     ]
     return [
         {"name": name, "pose": pose, "foot": foot, "contact": mark, "reliability": judged,
@@ -282,6 +288,34 @@ def _turned_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bo
         ("turned_90_top_not_seen", _pose(turned(kick, 90), at_30), None, 1600, False),
         ("strike_then_deeper_bend", _pose(kick_and_flick, longer), None, 1600, False),
         ("two_kicks_turned_60", _pose(turned(two_kicks, 60), _times(30, 3.6)), None, 1600, False),
+    ]
+
+
+def _marked_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bool]]:
+    """P17-13 to P17-18: a step before the kick, a hidden strike, and legs that move together. In
+    ``kick_after_a_step`` the leg is furthest back at 1150 ms and the foot passes the hip at the
+    mark."""
+    low, straight = kick_after_a_step(70, 20), kick_after_a_step(156, 60)
+    hidden = dict.fromkeys(range(16, 20), ("right_ankle",))
+    jump = _pose(heels_up, _times(60, 2.0))
+    still = noisy(_pose(standing, _times(120, 1.0)), 0, 3.0)
+    return [
+        ("step_then_kick_with_a_mark", _pose(low, _times(30)), "right", 1368, True),
+        ("step_then_kick_at_15_fps", _pose(low, _times(15)), "right", 1368, False),
+        ("step_then_straight_knee", _pose(straight, _times(30)), "right", 1274, False),
+        ("step_then_hidden_strike", _pose(low, _times(15), hidden=hidden), "right", 1368, False),
+        ("exactly_a_quarter_back", forward_and_back(1), "right", 720, False),
+        ("foot_goes_back_a_half", forward_and_back(2), "right", 720, False),
+        ("exactly_a_quarter_while_bent", bent_while_moving(1), "right", 1000, False),
+        ("bent_and_moves_a_half", bent_while_moving(2), "right", 1000, False),
+        ("exactly_600_ms_after_the_top", forward_and_back(1, 100), "right", 1200, False),
+        ("exactly_601_ms_after_the_top", forward_and_back(1, 100), "right", 1201, False),
+        ("other_foot_goes_along_1_25", stepped(5, 4, step_ms=100), "right", None, False),
+        ("both_heels_up", jump, "right", None, False),
+        ("both_heels_up_with_a_mark", jump, "right", 1300, False),
+        ("standing_with_jitter_at_120_fps", still, "right", None, False),
+        ("exactly_10_on_the_other_leg", stepped(4, 5), "right", None, False),
+        ("step_then_slow_kick", _pose(slow_kick_after_a_step, _times(30)), "right", 1800, False),
     ]
 
 

@@ -98,6 +98,22 @@ def _verdicts_in_version_2(verdicts: list[dict[str, Any]], case: str) -> list[di
 OLD_PROBE_SHIFTS = "front_kick_with_a_mark"
 
 
+# P17-18: recorded in version 1 as "no kick motion" with ankles at 8 and 10 torso lengths a second,
+# which was false. The reason is the only thing that changes.
+NOW_UNCLEAR = "exactly_10_on_the_other_leg_with_a_mark"
+
+
+def _now_unclear(case: dict[str, Any]) -> dict[str, Any]:
+    if case["name"] != NOW_UNCLEAR:
+        return case
+    case = copy.deepcopy(case)
+    side = case["expected"]["kicking_side"]
+    for row in (*case["expected"]["phases"], *([side] if side["side"] is None else [])):
+        assert row["reason"] == "no_kick_motion"
+        row["reason"] = "unclear_kick_motion"
+    return case
+
+
 def _without_old_probe_shifts(case: dict[str, Any]) -> dict[str, Any]:
     if case["name"] != OLD_PROBE_SHIFTS:
         return case
@@ -111,7 +127,7 @@ def _without_old_probe_shifts(case: dict[str, Any]) -> dict[str, Any]:
 def _case_in_version_2(case: dict[str, Any]) -> dict[str, Any]:
     if "recorded_with" in case:
         assert case["recorded_with"] == {**METHOD_VERSIONS, PHASE_METHOD: PHASE_METHOD_VERSION}
-        return _without_old_probe_shifts(case)
+        return _now_unclear(_without_old_probe_shifts(case))
     case = dict(case)
     if "expected" in case:
         case["expected"] = _in_version_2(case["expected"], case["name"])

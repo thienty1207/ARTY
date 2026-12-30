@@ -36,21 +36,39 @@ const _unclear = {
 // P17-12: the nudged copies of this case took the backswing for the strike, so its recorded probe
 // shifts are of two different swings. "turned_70_with_a_mark" is the same clip and holds today's.
 const _oldProbeShifts = 'front_kick_with_a_mark';
+
+// P17-18: recorded in version 1 as "no kick motion" with ankles at 8 and 10 torso lengths a second,
+// which was false. The reason is the only thing that changes.
+const _nowUnclear = 'exactly_10_on_the_other_leg_with_a_mark';
 const _versionsNow = {
   'angle_2d_display_pixels': 1,
   _trunk: 2,
   phaseMethod: phaseMethodVersion,
 };
 
+Map<String, Object?> _reasonNowUnclear(Map<String, Object?> row) {
+  expect(row['reason'], 'no_kick_motion');
+  return {...row, 'reason': 'unclear_kick_motion'};
+}
+
+/// A motion recorded with the versions of this engine, as it must give it.
+Object? _recordedNow(Object? recorded, String name) {
+  if (name != _nowUnclear) return recorded;
+  final motion = recorded! as Map<String, Object?>;
+  final side = motion['kicking_side']! as Map<String, Object?>;
+  return {
+    ...motion,
+    if (side['side'] == null) 'kicking_side': _reasonNowUnclear(side),
+    'phases': [
+      for (final phase in casesOf(motion, 'phases')) _reasonNowUnclear(phase),
+    ],
+  };
+}
+
 /// A recorded motion as this engine must give it.
 Map<String, Object?> _inVersion2(Object? recorded, String name) {
   final motion = recorded! as Map<String, Object?>;
   final side = motion['kicking_side']! as Map<String, Object?>;
-  Map<String, Object?> nowUnclear(Map<String, Object?> row) {
-    expect(row['reason'], 'no_kick_motion');
-    return {...row, 'reason': 'unclear_kick_motion'};
-  }
-
   List<Object?> rows(String key) => [
     for (final row in casesOf(motion, key))
       if (row['metric_id'] == _trunk)
@@ -64,13 +82,13 @@ Map<String, Object?> _inVersion2(Object? recorded, String name) {
   return {
     ...motion,
     if (_unclear.contains(name) && side['side'] == null)
-      'kicking_side': nowUnclear(side),
+      'kicking_side': _reasonNowUnclear(side),
     'phases': [
       for (final phase in casesOf(motion, 'phases'))
         () {
           expect(phase['method_version'], 0);
           return {
-            ...(_unclear.contains(name) ? nowUnclear(phase) : phase),
+            ...(_unclear.contains(name) ? _reasonNowUnclear(phase) : phase),
             'method_version': 1,
           };
         }(),
@@ -110,7 +128,7 @@ void main() {
 
   test('the shared file is the expected format', () {
     expect(document['schema'], 'arty.motion_cases/1');
-    expect(casesOf(document, 'cases').length, greaterThanOrEqualTo(71));
+    expect(casesOf(document, 'cases').length, greaterThanOrEqualTo(87));
   });
 
   for (final shared in casesOf(document, 'cases')) {
@@ -143,7 +161,7 @@ void main() {
         differences(
           motion.toJson(),
           versions != null
-              ? shared['expected']
+              ? _recordedNow(shared['expected'], name)
               : _inVersion2(shared['expected'], name),
           name,
           largest: largest,

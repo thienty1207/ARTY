@@ -128,9 +128,9 @@ def test_a_mark_opens_only_within_half_a_second_of_the_fastest_ankle(
         (4, 3, "left", FASTEST_MS, None),  # 8 against 6: the named leg is looked at
         (4, 3, None, FASTEST_MS, "kicking_side_ambiguous"),
         (4, 3, None, None, UNCLEAR),
-        # One leg at 10: as before, with a mark and without.
-        (4, 5, "right", None, NOTHING),
-        (4, 5, "right", FASTEST_MS, NOTHING),
+        # 8 against 10: neither leg is clear, and with 8 "no kick motion" would be false (P17-18).
+        (4, 5, "right", None, UNCLEAR),
+        (4, 5, "right", FASTEST_MS, UNCLEAR),
         (3, 5, "right", FASTEST_MS, "other_leg_moves_faster"),
         (4, 5, None, FASTEST_MS, "kicking_side_ambiguous"),
     ],

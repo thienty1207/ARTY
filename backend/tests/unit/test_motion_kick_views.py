@@ -7,9 +7,7 @@ The expected answers come from how each movement is built, never from the engine
 * a kick with a mark has a swing from the top of its backswing (within 100 ms) to the mark, or an
   unknown swing with a reason.
 
-The tests marked ``xfail(strict=True)`` are defects found by QA. When one is fixed, its mark fails
-the run and must be removed. ``frontend/test/motion/motion_kick_views_test.dart`` builds the same
-movements for the Dart engine.
+``frontend/test/motion/motion_kick_views_test.dart`` builds the same movements for the Dart engine.
 """
 
 import math
@@ -290,9 +288,6 @@ def test_place_size_and_side_do_not_change_the_phases(view: int) -> None:
 # --- defects ----------------------------------------------------------------------------------
 
 
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="QA-1: a running step is taken for the kick"
-)
 @pytest.mark.parametrize(
     "kick",
     [
@@ -308,9 +303,6 @@ def test_the_swing_does_not_start_at_a_running_step(kick: Kick) -> None:
     assert _swing_error(kick, _marked(kick)) is None
 
 
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="QA-2: the backswing is taken for the hidden strike"
-)
 def test_a_strike_hidden_at_15_fps_does_not_make_the_backswing_the_swing() -> None:
     kick = Kick(
         run="walk", run_s=0.6, back_s=0.15, strike_s=0.3, back_thigh=60, knee=155, front_thigh=60
@@ -319,17 +311,11 @@ def test_a_strike_hidden_at_15_fps_does_not_make_the_backswing_the_swing() -> No
     assert _swing_error(kick, motion) is None
 
 
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="QA-3: from the front the swing starts 117 ms late"
-)
 def test_a_short_backswing_seen_from_the_front() -> None:
     kick = Kick(back_s=0.15, knee=40, back_thigh=60)
     assert _swing_error(kick, _marked(kick, view=90)) is None
 
 
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="QA-4: jitter alone gives a follow-through"
-)
 def test_jitter_on_a_standing_player_gives_no_kick_phases() -> None:
     # 120 frames a second, normal noise of 3 px (2% of the 150 px trunk), no mark.
     still = synthetic.clip(synthetic.standing, seconds=2.0, fps=120)
@@ -353,19 +339,11 @@ def _heels_to_seat(t: float) -> Body:
     return {name: (x, y + drop) for name, (x, y) in side_view(400, leg, leg).items()}
 
 
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="QA-5: a jump with the heels up is read as a kick"
-)
 def test_a_jump_with_the_heels_up_is_not_a_kick() -> None:
     pose: PoseSequence = synthetic.clip(_heels_to_seat, seconds=2.4, fps=120)
     assert _observed(analyze_clip(pose, dominant_foot="right")) == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="QA-6: a marked kick after a fast step: 'no kick motion'",
-)
 def test_a_marked_kick_is_not_called_no_kick_motion() -> None:
     # At 15 fps the running step of the other leg reads 11.4, the kicking ankle 9.6 near the mark.
     kick = Kick(run="run", knee=135)

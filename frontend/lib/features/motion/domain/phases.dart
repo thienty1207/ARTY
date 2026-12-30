@@ -9,6 +9,11 @@
 ///
 /// A strike comes after the deepest knee bend: a burst from which the knee bends on is the foot
 /// going back, and a deepest bend inside the strike's burst is not the top of a backswing.
+///
+/// The mark also says which movement is the kick: its strike is the forward swing between the last
+/// knee bend before the mark and the mark, never an earlier step. Without a mark a run-up step that
+/// lifts the foot higher than the strike can still be taken for it. A follow-through without a mark
+/// needs an observed backswing, and a strike in which the other foot goes along is unclear.
 library;
 
 import 'dart:math' as math;
@@ -41,6 +46,7 @@ class PhaseConfig {
     this.strongRatio = 0.7,
     this.burstGapMs = 100,
     this.carryWindowMs = 400,
+    this.samePlace = 0.25,
     this.carryTolerance = 0.25,
     this.secondActionGapMs = 1000,
     this.secondActionMargin = 0.6,
@@ -72,6 +78,9 @@ class PhaseConfig {
   final double strongRatio;
   final int burstGapMs;
   final int carryWindowMs;
+
+  /// Torso lengths: a foot that moves less than this stays where it is.
+  final double samePlace;
   final double carryTolerance;
   final int secondActionGapMs;
   final double secondActionMargin;
@@ -265,12 +274,10 @@ bool _mayBeKicking(
       (contactPtsMs - peakMs).abs() <= config.maxMarkOffsetMs;
 }
 
-String _noKick(Kinematics moves, PhaseConfig config) {
-  final peak = _clipPeak(moves);
-  return config.maxWalkingSpeed <= peak && peak < config.minPeakSpeed
-      ? 'unclear_kick_motion'
-      : 'no_kick_motion';
-}
+String _noKick(Kinematics moves, PhaseConfig config) =>
+    _clipPeak(moves) >= config.maxWalkingSpeed
+    ? 'unclear_kick_motion'
+    : 'no_kick_motion';
 
 KickingSide kickingSide(
   Kinematics moves,
@@ -513,6 +520,196 @@ bool _stillBending(
   return (peak, top == null || top >= starts[peak]! ? null : top, second);
 }
 
+/// Going back in time from [untilMs]: where the knee was last bent most (or least).
+///
+/// The search ends where the knee comes back by `minFlexionChangeDeg`: what lies before is another
+/// movement. It also ends where the leg is out of sight for longer than `maxStepMs`; an extreme
+/// right after such a gap was not seen to be one, and is unknown.
+int? _lastTurn(
+  List<int?> times,
+  Float64List values,
+  int untilMs,
+  PhaseConfig config, {
+  required bool highest,
+  int sinceMs = 0,
+}) {
+  final sign = highest ? 1.0 : -1.0;
+  final seen = <int>[];
+  var best = double.negativeInfinity;
+  var later = untilMs;
+  for (final i in _window(times, sinceMs, untilMs).reversed) {
+    final t = times[i]!;
+    if (!values[i].isFinite) continue;
+    if (later - t > config.maxStepMs) {
+      if (seen.isEmpty || sign * values[seen.last] >= best) return null;
+      break;
+    }
+    if (sign * values[i] < best - config.minFlexionChangeDeg) break;
+    seen.add(i);
+    best = math.max(best, sign * values[i]);
+    later = t;
+  }
+  return _extreme(
+    seen.reversed,
+    values,
+    config.kneeToleranceDeg,
+    highest: highest,
+  );
+}
+
+/// An ankle from the hip of its leg, in torso lengths.
+class _Foot {
+  _Foot(this.x, this.y);
+
+  final Float64List x;
+  final Float64List y;
+
+  bool seen(int i) => x[i].isFinite && y[i].isFinite;
+
+  double distance(int a, int b) {
+    final dx = x[a] - x[b];
+    final dy = y[a] - y[b];
+    return math.sqrt(dx * dx + dy * dy);
+  }
+}
+
+/// Whether the foot travels while the knee angle stays as it is at [top]. From the front the angle
+/// can stay the same into the strike; then it does not say when the foot turned round.
+bool _movesWhileBent(
+  List<int?> times,
+  Float64List knee,
+  _Foot foot,
+  int top,
+  PhaseConfig config,
+) {
+  var deepest = double.infinity;
+  for (var i = top; i >= 0; i--) {
+    if (times[i] == null || !knee[i].isFinite) continue;
+    deepest = math.min(deepest, knee[i]);
+    if (knee[i] > deepest + config.kneeToleranceDeg) return false;
+    if (foot.distance(i, top) > config.samePlace) return true;
+  }
+  return false;
+}
+
+/// Whether the foot goes back between [top] and the mark, against its way at [peak]. In one strike
+/// it only goes forward; a step and the backswing after it go back.
+bool _goesBack(
+  List<int?> times,
+  _Foot foot,
+  int top,
+  int peak,
+  int markMs,
+  PhaseConfig config,
+) {
+  var before = peak - 1; // a speed at the peak needs an earlier frame
+  while (times[before] == null || !foot.seen(before)) {
+    before--;
+  }
+  final wayX = foot.x[peak] - foot.x[before];
+  final wayY = foot.y[peak] - foot.y[before];
+  final length = foot.distance(peak, before);
+  var furthest = double.negativeInfinity;
+  for (final i in _window(times, times[top]!, markMs)) {
+    if (!foot.seen(i)) continue;
+    final along = foot.x[i] * wayX + foot.y[i] * wayY;
+    furthest = math.max(furthest, along);
+    if (furthest - along > config.samePlace * length) return true;
+  }
+  return false;
+}
+
+/// The fastest frame of the strike that the mark points at, and the top of its backswing.
+///
+/// The leg swings forward from its last knee bend to the ball, so what moves before that bend is an
+/// earlier step, however fast. Null when nothing near the mark is faster than walking, or when the
+/// foot only goes back there.
+(int, int?)? _markedStrike(
+  List<int?> times,
+  Float64List speed,
+  Float64List knee,
+  _Foot foot,
+  int markMs,
+  PhaseConfig config,
+) {
+  int fastestOf(List<int> frames) =>
+      frames.reduce((best, i) => speed[i] > speed[best] ? i : best);
+
+  var top = _lastTurn(times, knee, markMs, config, highest: false);
+  var since = markMs - config.maxMarkOffsetMs;
+  if (top != null) since = math.max(since, times[top]!);
+  final near = [
+    for (final i in _window(times, since, markMs + config.burstGapMs))
+      if (speed[i].isFinite) i,
+  ];
+  if (near.isEmpty) return null;
+  final fastest = fastestOf(near);
+  if (speed[fastest] < config.maxWalkingSpeed) return null;
+  final burst = _bursts(
+    times,
+    speed,
+    config.strongRatio * speed[fastest],
+    config.burstGapMs,
+  ).firstWhere((burst) => burst.contains(fastest));
+  final peak = fastestOf(burst);
+  final peakMs = times[peak]!;
+  if ((markMs - peakMs).abs() > config.maxMarkOffsetMs) return null;
+  if (top != null &&
+      (knee[top] > config.maxBackswingKneeDeg ||
+          top >= burst.first ||
+          peakMs - times[top]! > config.backswingWindowMs ||
+          _movesWhileBent(times, knee, foot, top, config) ||
+          _goesBack(times, foot, top, peak, markMs, config))) {
+    top = null;
+  }
+  if (top == null && _stillBending(times, knee, peak, times.length, config)) {
+    return null; // the foot is going back at the mark: the strike comes later
+  }
+  return (peak, top);
+}
+
+/// Whether the other foot goes along with the strike, as when both heels come up in a jump. In a
+/// kick the other leg stands, or goes the other way.
+bool _legsTogether(Kinematics moves, Side side, int peak, PhaseConfig config) {
+  _Foot footOf(Side side) {
+    final ankle = _joint(side, 'ankle');
+    final hip = _joint(side, 'hip');
+    final p = moves.points;
+    return _Foot(
+      Float64List.fromList([
+        for (var i = 0; i < p.frames; i++) p.x(i, ankle) - p.x(i, hip),
+      ]),
+      Float64List.fromList([
+        for (var i = 0; i < p.frames; i++) p.y(i, ankle) - p.y(i, hip),
+      ]),
+    );
+  }
+
+  final mine = footOf(side);
+  final theirs = footOf(side.other);
+  final peakMs = moves.times[peak]!;
+  var along = 0.0;
+  var own = 0.0;
+  int? before;
+  for (final i in _window(
+    moves.times,
+    peakMs - config.burstGapMs,
+    peakMs + config.burstGapMs,
+  )) {
+    if (!mine.seen(i) || !theirs.seen(i)) continue;
+    if (before != null) {
+      final x = mine.x[i] - mine.x[before];
+      final y = mine.y[i] - mine.y[before];
+      along +=
+          x * (theirs.x[i] - theirs.x[before]) +
+          y * (theirs.y[i] - theirs.y[before]);
+      own += x * x + y * y;
+    }
+    before = i;
+  }
+  return own > 0 && along * config.sideRatio >= own;
+}
+
 (int, String) _settle(
   List<int?> times,
   Float64List speed,
@@ -534,6 +731,24 @@ bool _stillBending(
     }
   }
   return (last, 'clip_end');
+}
+
+/// Whether the foot slows down after [peak] and is seen to stay there until the mark. When it moves
+/// on, the mark may point at another movement. A mark before [peak] says nothing here.
+bool _restsUntil(
+  List<int?> times,
+  Float64List speed,
+  _Foot foot,
+  int peak,
+  int markMs,
+  PhaseConfig config,
+) {
+  if (markMs <= times[peak]!) return true;
+  final (settle, event) = _settle(times, speed, peak, config);
+  final after = _window(times, times[settle]!, markMs);
+  return event == 'ankle_slowed' &&
+      after.isNotEmpty &&
+      after.every((i) => foot.distance(i, settle) <= config.samePlace);
 }
 
 /// First frame of the last run of hip movement that ends shortly before the flexion onset.
@@ -613,23 +828,45 @@ List<PhaseInterval> segment(
     return _allUnknown(clip, _noKick(moves, config));
   }
   final times = moves.times;
-  final drop = Float64List(n);
+  final foot = _Foot(Float64List(n), Float64List(n));
   for (var i = 0; i < n; i++) {
-    drop[i] = (points.y(i, ankle) - points.y(i, hip)) / moves.torso!;
+    foot.x[i] = (points.x(i, ankle) - points.x(i, hip)) / moves.torso!;
+    foot.y[i] = (points.y(i, ankle) - points.y(i, hip)) / moves.torso!;
   }
-  final (peak, top, second) = _strike(times, speed, kneeAngles, drop, config);
+  var (peak, top, second) = _strike(times, speed, kneeAngles, foot.y, config);
   if (second) return _allUnknown(clip, 'multiple_actions');
+  var strikeAtMark = true;
+  if (contactPtsMs != null) {
+    final marked = _markedStrike(
+      times,
+      speed,
+      kneeAngles,
+      foot,
+      contactPtsMs,
+      config,
+    );
+    strikeAtMark = marked != null;
+    if (marked != null) {
+      (peak, top) = marked;
+    } else if (!_restsUntil(times, speed, foot, peak, contactPtsMs, config)) {
+      top = null; // the fast movement was a step before a slow kick
+    }
+  }
+  if (_legsTogether(moves, leg, peak, config)) {
+    return _allUnknown(clip, 'unclear_kick_motion');
+  }
   final peakMs = times[peak]!;
 
-  final tolerance = config.kneeToleranceDeg;
   int? onset;
   if (top != null) {
     final topMs = times[top]!;
-    onset = _extreme(
-      _window(times, topMs - config.preparationWindowMs, topMs),
+    onset = _lastTurn(
+      times,
       kneeAngles,
-      tolerance,
+      topMs,
+      config,
       highest: true,
+      sinceMs: topMs - config.preparationWindowMs,
     );
     if (onset != null &&
         (kneeAngles[onset] - kneeAngles[top] < config.minFlexionChangeDeg ||
@@ -684,11 +921,14 @@ List<PhaseInterval> segment(
   ];
   final topMs = at(top);
   final settleMs = at(settle);
-  // A ball cannot be struck while the leg still swings back, nor after the foot has slowed.
+  // A ball cannot be struck while the leg still swings back, long after that, nor after the foot
+  // has slowed.
   final markConflicts =
       contactPtsMs != null &&
-      ((contactPtsMs - peakMs).abs() > config.maxMarkOffsetMs ||
+      (!strikeAtMark ||
+          (contactPtsMs - peakMs).abs() > config.maxMarkOffsetMs ||
           (topMs != null && contactPtsMs <= topMs) ||
+          (topMs != null && contactPtsMs - topMs > config.backswingWindowMs) ||
           (settleEvent == 'ankle_slowed' &&
               settleMs != null &&
               contactPtsMs >= settleMs));
@@ -697,6 +937,10 @@ List<PhaseInterval> segment(
     final byMark =
         contactPtsMs != null &&
         (phase == PhaseId.swing || phase == PhaseId.followThrough);
+    if (phase == PhaseId.followThrough && contactPtsMs == null && top == null) {
+      result.add(_unknownPhase(clip, phase, 'no_backswing_observed'));
+      continue;
+    }
     if (byMark &&
         (markConflicts || (start != null && end != null && start >= end))) {
       result.add(

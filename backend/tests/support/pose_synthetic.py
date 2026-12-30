@@ -273,6 +273,71 @@ def kick_and_flick(t: float) -> Body:
     return side_view(600, (90.0, knee), (0.0, 176.0))
 
 
+def kick_after_a_step(knee: float, front: float) -> Callable[[float], Body]:
+    """A running step whose heel comes up, then a kick. The leg is furthest back at 1.15 s with its
+    knee at ``knee`` degrees; the strike lasts until 1.45 s and lifts the thigh to ``front``."""
+
+    def body(t: float) -> Body:
+        heel = smooth(t, 0.35, 0.55) - smooth(t, 0.55, 0.75)
+        back, strike = smooth(t, 0.9, 1.15), smooth(t, 1.15, 1.45)
+        thigh = -20 * smooth(t, 0.35, 0.5) + 45 * smooth(t, 0.5, 0.7) - 25 * smooth(t, 0.7, 0.9)
+        thigh += -20 * back + (20 + front) * strike
+        angle = 175 - 115 * heel - (175 - knee) * back + (170 - knee) * strike
+        return side_view(200 + 250 * min(t, 1.3), (thigh, angle), (0.0, 176.0))
+
+    return body
+
+
+def slow_kick_after_a_step(t: float) -> Body:
+    """A running step whose heel comes up fast (0.35 to 0.75 s), then a kick slower than walking.
+    The leg goes back from 0.9 to 1.4 s and forward to 2.2 s."""
+    heel = smooth(t, 0.35, 0.55) - smooth(t, 0.55, 0.75)
+    back, strike = smooth(t, 0.9, 1.4), smooth(t, 1.4, 2.2)
+    thigh = -20 * smooth(t, 0.35, 0.5) + 20 * smooth(t, 0.5, 0.7) - 25 * back + 50 * strike
+    return side_view(400, (thigh, 175 - 115 * heel - 50 * back + 45 * strike), (0.0, 176.0))
+
+
+def heels_up(t: float) -> Body:
+    """Both heels come up behind in 0.2 s and go down again."""
+    leg = (0.0, 178 - 118 * (smooth(t, 1.0, 1.2) - smooth(t, 1.2, 1.4)))
+    return side_view(400, leg, leg)
+
+
+def on_a_grid(feet: Sequence[tuple[int, int, int, int]], step_ms: int = STEP_MS) -> PoseSequence:
+    """One frame per ``(knee x, knee y, ankle x, ankle y)`` of the right leg from its hip, in units
+    of 32 px that 5 decimals hold exactly. The trunk is 4 units long, so that one unit is exactly a
+    quarter of it. The left leg stands."""
+    bodies = []
+    for knee_x, knee_y, ankle_x, ankle_y in feet:
+        body: Body = {
+            "right_shoulder": (12, 6), "right_hip": (12, 10),
+            "right_knee": (12 + knee_x, 10 + knee_y), "right_ankle": (12 + ankle_x, 10 + ankle_y),
+            "left_shoulder": (12, 6), "left_hip": (12, 10),
+            "left_knee": (12, 14), "left_ankle": (12, 18),
+        }  # fmt: skip
+        bodies.append([landmarks({k: (x * 32, y * 32) for k, (x, y) in body.items()}, 1024, 1024)])
+    return sequence(bodies, [i * step_ms for i in range(len(feet))], width=1024, height=1024)
+
+
+def forward_and_back(units: int, step_ms: int = 60) -> PoseSequence:
+    """The knee is bent most (135 degrees) on frame 6. The foot comes forward, goes back by
+    ``units`` with a knee that stays straight within 13 degrees, and comes forward again: contact on
+    frame 12."""
+    back = [(0, 4, -x, 8) for x in (0, 0, 0, 1, 2, 3, 4)]
+    straight = {1: (1, 4, 3, 8), 2: (1, 4, 2, 8)}[units]
+    end = [(4, 4, 8, 8), *[(7, 4, 14, 8)] * 4]
+    feet = [*back, (0, 4, 0, 8), *[(2, 4, 4, 8)] * 2, *[straight] * 2, *end]
+    return on_a_grid(feet, step_ms)
+
+
+def bent_while_moving(units: int) -> PoseSequence:
+    """The knee stays at 90 degrees from 375 to 750 ms, and between 500 and 625 the foot moves
+    ``units`` back. Contact at 1000."""
+    bent = [(0, 4, -4, 4)] * 2 + [(0, 4, -4 - units, 4)] * 2
+    start = [(0, 4, 0, 8)] * 2 + [(0, 4, -2, 6)]
+    return on_a_grid([*start, *bent, (0, 4, 0, 8), (3, 4, 6, 8), *[(6, 4, 12, 8)] * 5])
+
+
 def mirrored(motion: Callable[[float], Body]) -> Callable[[float], Body]:
     """The same movement by the other leg, going the other way."""
 

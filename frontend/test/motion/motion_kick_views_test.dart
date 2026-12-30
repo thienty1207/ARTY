@@ -1,9 +1,6 @@
 // P17-01 and P17-12: kick phases for a kick filmed from any side, on the invented players of
 // backend/tests/unit/test_motion_kick_views.py (the same movements, built again here). Expected
 // answers come from how a movement is built, never from the engine.
-//
-// `knownDefect` is a strict expected failure: it passes only while the requirement is broken, so a
-// fix fails the run and the test must become an ordinary `test`.
 import 'dart:math' as math;
 
 import 'package:arty/features/motion/application/analyze_motion.dart';
@@ -286,11 +283,6 @@ List<String> _observed(ClipMotion motion) => [
     if (motion.phases[i].startPtsMs != null && i > 0) _kickPhases[i - 1],
 ];
 
-void knownDefect(String name, void Function() requirement) => test(
-  '$name [known defect]',
-  () => expect(requirement, throwsA(isA<TestFailure>())),
-);
-
 Body _standing(double t) => _sideView(400, (0, 178), (0, 178));
 
 Body _walk(double t) {
@@ -512,13 +504,13 @@ void main() {
     ),
   };
   for (final MapEntry(key: name, value: kick) in afterRunning.entries) {
-    knownDefect(
+    test(
       'QA-1 $name: the swing does not start at a running step',
       () => _expectSwing(kick, _marked(kick)),
     );
   }
 
-  knownDefect('QA-2 a strike hidden at 15 fps', () {
+  test('QA-2 a strike hidden at 15 fps', () {
     const kick = Kick(
       run: 'walk',
       runS: 0.6,
@@ -538,12 +530,12 @@ void main() {
     _expectSwing(kick, motion);
   });
 
-  knownDefect('QA-3 a short backswing seen from the front', () {
+  test('QA-3 a short backswing seen from the front', () {
     const kick = Kick(backS: 0.15, knee: 40, backThigh: 60);
     _expectSwing(kick, _marked(kick, view: 90));
   });
 
-  knownDefect('QA-4 jitter on a standing player gives no kick phases', () {
+  test('QA-4 jitter on a standing player gives no kick phases', () {
     // 120 frames a second, normal noise of 3 px (2% of the trunk), no mark.
     for (var seed = 0; seed < 20; seed++) {
       final random = math.Random(seed);
@@ -560,12 +552,12 @@ void main() {
     }
   });
 
-  knownDefect('QA-5 a jump with the heels up is not a kick', () {
+  test('QA-5 a jump with the heels up is not a kick', () {
     final pose = _clip(_heelsToSeat, seconds: 2.4, fps: 120);
     expect(_observed(analyzeClip(pose, dominantFoot: Side.right)), isEmpty);
   });
 
-  knownDefect('QA-6 a marked kick is not called "no kick motion"', () {
+  test('QA-6 a marked kick is not called "no kick motion"', () {
     const kick = Kick(run: 'run', knee: 135);
     final motion = _marked(kick, fps: 15);
     expect(motion.phases[2].reason, isNot('no_kick_motion'));
