@@ -297,7 +297,10 @@ def record_of(
     withheld: bool = False,
     reasons: dict[str, int] | None = None,
     total_ms: float | None = None,
+    revise: Callable[[str, PoseFrame, dict[str, Any]], str] | None = None,
 ) -> Record:
+    """``revise``: a later judge's second look at the first judge's letter of a frame with poses;
+    everything that follows from the letter follows from what it returns. None: schema 1."""
     size = item.canvas
     states, role, match, one, angles, large, off, near = ([] for _ in range(8))
     diffs: dict[str, list[list[float | None] | None]] = {"knee": [], "hip": [], "trunk": []}
@@ -318,6 +321,8 @@ def record_of(
             second = letter
         else:
             letter = role_of(state, frame.status, point, row)
+            if revise:
+                letter = revise(letter, frame, row)
             second = LETTER[method2.outcome(mark, frame, size)]
         role.append(letter)
         match.append(second)
@@ -759,6 +764,37 @@ def coverage(records: Sequence[Record]) -> tuple[int, int]:
     return sum(r["role"].count("c") for r in records), visible
 
 
+def joints_of(records_a: dict[str, Record], records_d: dict[str, Record]) -> dict[str, Any]:
+    """K5: the knees of A and D on the frames that both have, and the points that D keeps. Both are
+    the records of the same clips by their names."""
+    of_a_and_d: tuple[list[float], list[float]] = ([], [])
+    for name, one in records_a.items():
+        other = records_d.get(name)
+        if other is None:
+            continue
+        for x, y in zip(one["diffs"]["knee"], other["diffs"]["knee"], strict=True):
+            for p, q in zip(x or (), y or (), strict=False):
+                if p is not None and q is not None:
+                    of_a_and_d[0].append(p)
+                    of_a_and_d[1].append(q)
+    first, second = of_a_and_d
+    knees: dict[str, Any] = {
+        "median_A": median(first) if first else None,
+        "median_D": median(second) if second else None,
+        "pairs": len(first),
+    }
+    totals = [sum(r["points"][i] for r in records_d.values()) for i in range(4)]
+    return {
+        **knees,
+        "points_D_of_correct_whole_frames": share(totals[2], totals[3]),
+        "points_D_of_all_visible_not_used": share(totals[0], totals[1]),
+        "holds": bool(knees["pairs"] and totals[3])
+        and knees["median_D"] <= 5
+        and knees["median_D"] - knees["median_A"] <= 1
+        and 10 * totals[2] >= 9 * totals[3],
+    }
+
+
 def decide(records: Sequence[Record], never_drawn: Sequence[str] = ()) -> dict[str, Any]:
     """`success` and `decision`, on Lite. A rule over nothing is not true."""
     fresh = "confirm" if any(r["set"] == "confirm" for r in records) else "new"
@@ -829,35 +865,7 @@ def decide(records: Sequence[Record], never_drawn: Sequence[str] = ()) -> dict[s
 
     pooled = {v: {r["name"]: r for r in by[v] if r["group"] != "wrong_choice"} for v in VARIANTS}
 
-    def both_knees(records_a: dict[str, Record], records_d: dict[str, Record]) -> dict[str, Any]:
-        of_a_and_d: tuple[list[float], list[float]] = ([], [])
-        for name, one in records_a.items():
-            other = records_d.get(name)
-            if other is None:
-                continue
-            for x, y in zip(one["diffs"]["knee"], other["diffs"]["knee"], strict=True):
-                for p, q in zip(x or (), y or (), strict=False):
-                    if p is not None and q is not None:
-                        of_a_and_d[0].append(p)
-                        of_a_and_d[1].append(q)
-        first, second = of_a_and_d
-        return {
-            "median_A": median(first) if first else None,
-            "median_D": median(second) if second else None,
-            "pairs": len(first),
-        }
-
-    knees = both_knees(pooled["A"], pooled["D"])
-    totals = [sum(r["points"][i] for r in pooled["D"].values()) for i in range(4)]
-    k5 = {
-        **knees,
-        "points_D_of_correct_whole_frames": share(totals[2], totals[3]),
-        "points_D_of_all_visible_not_used": share(totals[0], totals[1]),
-        "holds": bool(knees["pairs"] and totals[3])
-        and knees["median_D"] <= 5
-        and knees["median_D"] - knees["median_A"] <= 1
-        and 10 * totals[2] >= 9 * totals[3],
-    }
+    k5 = joints_of(pooled["A"], pooled["D"])
 
     steady = [n for n, r in pooled["A"].items() if r["clip"]["steadily_wrong"]]
     still = count([pooled["D"][n] for n in steady if n in pooled["D"]], "wrong")

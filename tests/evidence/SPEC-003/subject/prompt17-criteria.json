@@ -112,6 +112,15 @@
    "choosing_again.when": "visible_share at least 0.9 of the largest one in that clip, not 0.9: with the legs cut off (trunk_only) no frame ever reaches 0.9 and he could never choose again.",
    "choosing_again.later": "Every choice is on a later frame than the one before. When the first choice started nothing, he tries again on a later frame, not on the same one.",
    "still_double": "Where the other person stands still, he keeps the middle frame of the source clip, as in schema 1; flipped, but not half a clip ahead."
+  },
+  {
+   "when": "30/12/2026, after version 2 was judged on development17 and before a line of version 3; no clip of final17 had been drawn. Every change makes a rule stricter or says what was left open.",
+   "judge.role": "The nearer body alone is enough for wrong. In clips with both people in the picture a frame with one pose is wrong when the other person's body is nearer, by more than 0.05 of the height of his picture, whatever the first judge says, and also where too little of the performer shows to judge him. It is correct only when both agree. Otherwise undecided. Reason: on 79 frames of development17 version 2 gave angles of the other person, who stood in front of the performer, and the first wording called them undecided.",
+   "S1_nobody_else": "The choice was right when the performer was chosen. A choice that is on nobody is not part of S1.",
+   "S6_choosing_again": "Holds for two_people and for one_person, each on its own.",
+   "missing": "A planned clip without a result, or a clip of final17 that could not be drawn: the rule is not run, unless it is broken already. S3 leaves a clip that was not drawn out on both sides.",
+   "S5_bars": "They were counted with the rules of schema 1. Version 2 is judged once more by these rules on p15 and confirm; the bars stay as they are, and that count is reported beside them.",
+   "S8_cost": "On final17. It is a condition to name and not part of the decision."
   }
  ]
 }
