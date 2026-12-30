@@ -1,0 +1,157 @@
+{
+ "schema": "arty.selection_scenes_evidence/1",
+ "now": "version 6, commit 740d4b0",
+ "runs": [
+  {
+   "schema": "arty.selection_scenes/1",
+   "first_seed": 9000,
+   "scenes_of_each_kind": 900,
+   "kinds": {
+    "cross": {
+     "now": {
+      "scenes_with_a_wrong_pose": 4,
+      "wrong_poses": 8,
+      "right_poses": 44737,
+      "still_following_when_the_double_came": 900,
+      "of_these_with_a_wrong_pose": 4
+     },
+     "against": {
+      "scenes_with_a_wrong_pose": 3,
+      "wrong_poses": 8,
+      "right_poses": 37508,
+      "still_following_when_the_double_came": 900,
+      "of_these_with_a_wrong_pose": 3
+     }
+    },
+    "near": {
+     "now": {
+      "scenes_with_a_wrong_pose": 147,
+      "wrong_poses": 3076,
+      "right_poses": 35567,
+      "still_following_when_the_double_came": 870,
+      "of_these_with_a_wrong_pose": 147
+     },
+     "against": {
+      "scenes_with_a_wrong_pose": 157,
+      "wrong_poses": 3037,
+      "right_poses": 29361,
+      "still_following_when_the_double_came": 864,
+      "of_these_with_a_wrong_pose": 157
+     }
+    },
+    "cut": {
+     "now": {
+      "scenes_with_a_wrong_pose": 356,
+      "wrong_poses": 20784,
+      "right_poses": 23587,
+      "still_following_when_the_double_came": 674,
+      "of_these_with_a_wrong_pose": 356
+     },
+     "against": {
+      "scenes_with_a_wrong_pose": 301,
+      "wrong_poses": 16312,
+      "right_poses": 20262,
+      "still_following_when_the_double_came": 540,
+      "of_these_with_a_wrong_pose": 301
+     }
+    }
+   },
+   "against": "version 3, commit 7c30d2d"
+  },
+  {
+   "schema": "arty.selection_scenes/1",
+   "first_seed": 20000,
+   "scenes_of_each_kind": 10000,
+   "kinds": {
+    "cross": {
+     "now": {
+      "scenes_with_a_wrong_pose": 90,
+      "wrong_poses": 1356,
+      "right_poses": 513916,
+      "still_following_when_the_double_came": 10000,
+      "of_these_with_a_wrong_pose": 90,
+      "wrong_where_the_other_version_held": {
+       "against": 2
+      }
+     },
+     "against": {
+      "scenes_with_a_wrong_pose": 87,
+      "wrong_poses": 1215,
+      "right_poses": 424039,
+      "still_following_when_the_double_came": 9995,
+      "of_these_with_a_wrong_pose": 87,
+      "wrong_where_the_other_version_held": {
+       "now": 6
+      }
+     }
+    }
+   },
+   "against": "version 3, commit 7c30d2d"
+  }
+ ],
+ "hostile_scenes": {
+  "what": "the scenes of backend/tests/unit/test_subject_select_doubles.py, seeds 0 to 99 of each kind, written to break version 6; [scenes with a pose of the double, such poses]",
+  "kinds": {
+   "walk": {
+    "version_6": [
+     66,
+     1190
+    ],
+    "version_3": [
+     34,
+     933
+    ],
+    "only_version_6": 34,
+    "only_version_3": 2
+   },
+   "lean": {
+    "version_6": [
+     5,
+     22
+    ],
+    "version_3": [
+     4,
+     20
+    ],
+    "only_version_6": 3,
+    "only_version_3": 2
+   },
+   "gap": {
+    "version_6": [
+     78,
+     2659
+    ],
+    "version_3": [
+     60,
+     1867
+    ],
+    "only_version_6": 19,
+    "only_version_3": 1
+   },
+   "alternate": {
+    "version_6": [
+     80,
+     1897
+    ],
+    "version_3": [
+     51,
+     955
+    ],
+    "only_version_6": 30,
+    "only_version_3": 1
+   },
+   "repeat": {
+    "version_6": [
+     81,
+     1830
+    ],
+    "version_3": [
+     45,
+     984
+    ],
+    "only_version_6": 36,
+    "only_version_3": 0
+   }
+  }
+ }
+}

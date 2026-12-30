@@ -33,7 +33,9 @@
     "x_shift": 0.015,
     "seed": 61
    },
-   "levels": "S1 to S7 of prompt17-criteria.json. S5 and S6 on p15 and confirm, which earlier versions have seen."
+   "levels": "S1 to S7 of prompt17-criteria.json. S5 and S6 on p15 and confirm, which earlier versions have seen.",
+   "also": "Written before it was run: version 3 is run on this drawing too, against the same levels. It has not seen it.",
+   "result": "31/12/2026: S1 to S8 hold for version 6 on the third drawing, p15 and confirm: no clip and no picture of the wrong person among 4,320 pictures with a double in the same clothes; S4 12 of 12; S5 131, 43, 45; S6 43 to 46 and 45 to 53; S7 2.58 against 3.63 degrees; S8 1.31. It says nothing about the four ways in that the check found: in these clips the model never misplaces a nose while the double stands in his place. The results per clip were not kept."
   },
   "people": {
    "what": "F1 to F3 of accuracy/prompt17-follow-criteria.json on COMFI, with the same taps.",
@@ -44,9 +46,11 @@
    "written": "31/12/2026, after the result above and before these seeds have run.",
    "why": "In the one scene that only version 6 got wrong, version 3 had given up a second before. The level for cross had the same fault as the one for cut in version 5: whoever gives up early cannot be wrong later. And 3 or 4 scenes of 900 are too few to tell two versions apart.",
    "what": "select_scenes.py, cross only, seeds 20000 to 29999.",
-   "level": "Scenes in which version 6 goes wrong although version 3, still following at that moment, never does: at most 10 more (0.1 percent of the scenes) than the other way round. The plain counts are reported beside it."
+   "level": "Scenes in which version 6 goes wrong although version 3, still following at that moment, never does: at most 10 more (0.1 percent of the scenes) than the other way round. The plain counts are reported beside it.",
+   "result": "31/12/2026: version 6 goes wrong in 90 of 10,000 scenes and version 3 in 87. Where the other one still followed and never went wrong: version 6 in 2, version 3 in 6. Held."
   }
  },
  "decision": "Version 6 replaces version 4 if the levels of random_scenes hold, with more_scenes_of_cross in the place of cross, S1 holds everywhere and S2 to S7 on the third drawing. Otherwise version 3 comes back.",
- "limits": "The random scenes invent how often a nose is misplaced and how often somebody is not reported, so their counts compare versions and are no error rates. Clips are composed of two licensed shots. In an edited video in which the picture jumps to somebody in the same clothes in the same place, no version can tell: about a third of such scenes go wrong in version 3 as well."
+ "limits": "The random scenes invent how often a nose is misplaced and how often somebody is not reported, so their counts compare versions and are no error rates. Clips are composed of two licensed shots. In an edited video in which the picture jumps to somebody in the same clothes in the same place, no version can tell: about a third of such scenes go wrong in version 3 as well.",
+ "outcome": "31/12/2026: version 6 is NOT taken, whatever its clips say. An independent check (P17-QA-7) wrote scenes against it and found somebody else shown as the chosen person in seven, where version 3 shows nobody (backend/tests/unit/test_subject_select_doubles.py). Versions 4, 5 and 6 share the assumption that a wrong face may be forgiven for a moment, and each was broken; there is no version 7 of it. Version 3 comes back."
 }
