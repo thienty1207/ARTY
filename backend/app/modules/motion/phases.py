@@ -27,9 +27,12 @@ bend before the mark and the mark; an earlier step is never taken instead, howev
 The top of the backswing is unknown when that bend is too shallow or hidden, when the foot goes back
 again before the mark (a step and a backswing), or when the foot travels while the knee angle stays
 the same (from the front). When nothing near the mark is faster than walking, the mark contradicts
-the motion. Without a mark a run-up step that lifts the foot higher than the strike can still be
-taken for it. A follow-through without a mark needs an observed backswing, and a strike in which the
-other foot goes along (a jump with both heels up) is ``unclear_kick_motion``.
+the motion. Without a mark, a strike after which the knee bends again and the foot is as fast again
+may be a run-up step before the kick: the clip does not say which one is the kick, the reason is
+``unclear_kick_motion``, and a mark settles it. A step much faster than the strike, or before a kick
+with a nearly straight knee, can still be taken for the strike. A follow-through without a mark
+needs an observed backswing, and a strike in which the other foot goes along (a jump with both heels
+up) is ``unclear_kick_motion``.
 
 Speeds are of the ankle relative to the hip of the same leg, in torso lengths per second from
 real timestamps, so frame rate (also variable) does not change the meaning of the thresholds. A
@@ -516,6 +519,27 @@ def _marked_strike(
     return peak, top
 
 
+def _strikes_again(
+    times: list[int | None], speed: Any, knee_angles: Any, peak: int, config: PhaseConfig
+) -> bool:
+    """Whether a later burst could be the strike as well: after ``peak`` the knee bends as deep as
+    in a backswing and then the foot is fast again. A run-up step and the kick after it look like
+    this, and so do a kick and a fast step after it."""
+    for burst in _bursts(times, speed, config.strong_ratio * _peak(speed), config.burst_gap_ms):
+        if burst[0] <= peak:
+            continue
+        fastest_ms = times[max(burst, key=lambda i: speed[i])]
+        assert fastest_ms is not None  # noqa: S101
+        bend = _last_turn(times, knee_angles, fastest_ms, config, highest=False)
+        if (
+            bend is not None
+            and peak < bend < burst[0]
+            and knee_angles[bend] <= config.max_backswing_knee_deg
+        ):
+            return True
+    return False
+
+
 def _legs_together(moves: Kinematics, side: Side, peak: int, config: PhaseConfig) -> bool:
     """Whether the other foot goes along with the strike, as when both heels come up in a jump. In a
     kick the other leg stands, or goes the other way."""
@@ -626,6 +650,8 @@ def segment(
     peak, top, second = _strike(times, speed, knee_angles, foot[:, 1], config)
     if second:
         return _all_unknown(clip, "multiple_actions")
+    if contact_pts_ms is None and _strikes_again(times, speed, knee_angles, peak, config):
+        return _all_unknown(clip, "unclear_kick_motion")
     strike_at_mark = True
     if contact_pts_ms is not None:
         marked = _marked_strike(times, speed, knee_angles, foot, contact_pts_ms, config)

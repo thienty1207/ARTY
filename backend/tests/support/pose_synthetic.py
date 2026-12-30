@@ -330,6 +330,23 @@ def forward_and_back(units: int, step_ms: int = 60) -> PoseSequence:
     return on_a_grid(feet, step_ms)
 
 
+def fast_twice(first: int, second: int, bend: int) -> PoseSequence:
+    """The ankle goes back 3 units (knee 143 degrees) on frame 6 and forward in 3 frames, by one
+    unit less than ``first``, ``first`` and one more: the median speed is highest at ``first``. It
+    comes back slowly, one unit a frame, until it is ``bend`` units behind the hip (3: knee 143
+    degrees, 2: 153), and goes forward again in the same way with ``second``. 60 ms a frame: one
+    unit is 4.2 torso lengths a second."""
+
+    def strike(start: int, top: int) -> list[int]:
+        return [start + top - 1, start + 2 * top - 1, start + 3 * top]
+
+    x = [0, 0, 0, 0, -1, -2, -3, *strike(-3, first)]
+    x += range(x[-1] - 1, -bend - 1, -1)
+    x += strike(-bend, second)
+    x += [x[-1]] * 4
+    return on_a_grid([(max(i, 0) // 2, 4, i, 8) for i in x], 60)
+
+
 def bent_while_moving(units: int) -> PoseSequence:
     """The knee stays at 90 degrees from 375 to 750 ms, and between 500 and 625 the foot moves
     ``units`` back. Contact at 1000."""

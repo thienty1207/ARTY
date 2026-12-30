@@ -257,6 +257,45 @@ def test_a_step_before_the_marked_kick_is_not_the_kick(fps: int) -> None:
 
 
 @pytest.mark.parametrize("fps", [30, 60])
+def test_without_a_mark_a_step_and_a_kick_are_unclear(fps: int) -> None:
+    # The heel of the step comes higher than the foot in the strike, 1150 to 1450.
+    pose = synthetic.clip(synthetic.kick_after_a_step(70, 45), fps=fps)
+    motion = analyze_clip(pose, dominant_foot="right")
+    assert {p.reason for p in motion.phases} == {"unclear_kick_motion"}
+    phases = _phases(analyze_clip(pose, dominant_foot="right", contact_pts_ms=1350))
+    _within(phases["swing"], (1050, 1250), (1350, 1350))  # the mark says which one
+
+
+@pytest.mark.parametrize("fps", [30, 60])
+def test_without_a_mark_the_higher_kick_after_a_step_is_the_strike(fps: int) -> None:
+    pose = synthetic.clip(synthetic.kick_after_a_step(70, 90), fps=fps)
+    phases = _phases(analyze_clip(pose, dominant_foot="right"))
+    _within(phases["swing"], (1050, 1250), (1250, 1450))
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "bend", "start"),
+    [
+        (4, 3, 3, None),  # fast again, at 0.75 of the first time
+        (3, 2, 3, 360),  # at 0.67 it is a slower movement after the strike
+        (4, 3, 2, 360),  # the knee is at 153 degrees: no backswing
+    ],
+)
+def test_fast_twice_without_a_mark(first: int, second: int, bend: int, start: int | None) -> None:
+    motion = analyze_clip(synthetic.fast_twice(first, second, bend), dominant_foot="right")
+    assert _swing(motion)[0] == start
+    if start is None:
+        assert {p.reason for p in motion.phases} == {"unclear_kick_motion"}
+
+
+def test_the_mark_chooses_between_two_strikes() -> None:
+    pose = synthetic.fast_twice(4, 3, 3)  # each strike lasts 180 ms
+    for mark, start in ((540, 360), (1440, 1260)):
+        motion = analyze_clip(pose, dominant_foot="right", contact_pts_ms=mark)
+        assert _swing(motion) == (start, mark)
+
+
+@pytest.mark.parametrize("fps", [30, 60])
 def test_a_step_before_a_slow_marked_kick_is_not_its_preparation(fps: int) -> None:
     # Only the step, 350 to 750, is faster than walking. The mark is in the kick after it.
     pose = synthetic.clip(synthetic.slow_kick_after_a_step, fps=fps)

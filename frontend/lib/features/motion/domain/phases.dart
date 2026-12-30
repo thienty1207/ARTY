@@ -11,9 +11,11 @@
 /// going back, and a deepest bend inside the strike's burst is not the top of a backswing.
 ///
 /// The mark also says which movement is the kick: its strike is the forward swing between the last
-/// knee bend before the mark and the mark, never an earlier step. Without a mark a run-up step that
-/// lifts the foot higher than the strike can still be taken for it. A follow-through without a mark
-/// needs an observed backswing, and a strike in which the other foot goes along is unclear.
+/// knee bend before the mark and the mark, never an earlier step. Without a mark, a strike after
+/// which the knee bends again and the foot is as fast again may be a run-up step before the kick:
+/// that is unclear, and a mark settles it. A step much faster than the strike, or before a kick with
+/// a nearly straight knee, can still be taken for the strike. A follow-through without a mark needs
+/// an observed backswing, and a strike in which the other foot goes along is unclear.
 library;
 
 import 'dart:math' as math;
@@ -668,6 +670,39 @@ bool _goesBack(
   return (peak, top);
 }
 
+/// Whether a later burst could be the strike as well: after [peak] the knee bends as deep as in a
+/// backswing and then the foot is fast again. A run-up step and the kick after it look like this,
+/// and so do a kick and a fast step after it.
+bool _strikesAgain(
+  List<int?> times,
+  Float64List speed,
+  Float64List knee,
+  int peak,
+  PhaseConfig config,
+) {
+  final limit = config.strongRatio * peakOf(speed);
+  for (final burst in _bursts(times, speed, limit, config.burstGapMs)) {
+    if (burst.first <= peak) continue;
+    final fastest = burst.reduce(
+      (best, i) => speed[i] > speed[best] ? i : best,
+    );
+    final bend = _lastTurn(
+      times,
+      knee,
+      times[fastest]!,
+      config,
+      highest: false,
+    );
+    if (bend != null &&
+        peak < bend &&
+        bend < burst.first &&
+        knee[bend] <= config.maxBackswingKneeDeg) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /// Whether the other foot goes along with the strike, as when both heels come up in a jump. In a
 /// kick the other leg stands, or goes the other way.
 bool _legsTogether(Kinematics moves, Side side, int peak, PhaseConfig config) {
@@ -835,6 +870,10 @@ List<PhaseInterval> segment(
   }
   var (peak, top, second) = _strike(times, speed, kneeAngles, foot.y, config);
   if (second) return _allUnknown(clip, 'multiple_actions');
+  if (contactPtsMs == null &&
+      _strikesAgain(times, speed, kneeAngles, peak, config)) {
+    return _allUnknown(clip, 'unclear_kick_motion');
+  }
   var strikeAtMark = true;
   if (contactPtsMs != null) {
     final marked = _markedStrike(

@@ -37,6 +37,7 @@ from tests.support.pose_synthetic import (
     Body,
     bent_while_moving,
     exactly,
+    fast_twice,
     forward_and_back,
     heels_up,
     kick,
@@ -296,6 +297,7 @@ def _marked_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bo
     ``kick_after_a_step`` the leg is furthest back at 1150 ms and the foot passes the hip at the
     mark."""
     low, straight = kick_after_a_step(70, 20), kick_after_a_step(156, 60)
+    middle, high = kick_after_a_step(70, 45), kick_after_a_step(70, 90)
     hidden = dict.fromkeys(range(16, 20), ("right_ankle",))
     jump = _pose(heels_up, _times(60, 2.0))
     still = noisy(_pose(standing, _times(120, 1.0)), 0, 3.0)
@@ -316,6 +318,13 @@ def _marked_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bo
         ("standing_with_jitter_at_120_fps", still, "right", None, False),
         ("exactly_10_on_the_other_leg", stepped(4, 5), "right", None, False),
         ("step_then_slow_kick", _pose(slow_kick_after_a_step, _times(30)), "right", 1800, False),
+        # Without a mark: two movements that could both be the strike, and one that is the kick.
+        ("step_then_kick_without_a_mark", _pose(middle, _times(30)), "right", None, False),
+        ("step_then_high_kick_without_a_mark", _pose(high, _times(30)), "right", None, False),
+        ("fast_again_at_3_quarters", fast_twice(4, 3, 3), "right", None, False),
+        ("fast_again_at_3_quarters_with_a_mark", fast_twice(4, 3, 3), "right", 1440, False),
+        ("fast_again_at_2_thirds", fast_twice(3, 2, 3), "right", None, False),
+        ("fast_again_after_a_shallow_bend", fast_twice(4, 3, 2), "right", None, False),
     ]
 
 

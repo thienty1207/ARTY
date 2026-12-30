@@ -128,7 +128,7 @@ void main() {
 
   test('the shared file is the expected format', () {
     expect(document['schema'], 'arty.motion_cases/1');
-    expect(casesOf(document, 'cases').length, greaterThanOrEqualTo(87));
+    expect(casesOf(document, 'cases').length, greaterThanOrEqualTo(93));
   });
 
   for (final shared in casesOf(document, 'cases')) {
