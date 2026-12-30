@@ -1,0 +1,30 @@
+{
+ "schema": "arty.subject_selection_criteria/4",
+ "written_before_results": true,
+ "written": "31/12/2026, after version 5 was written and before it had run on any clip or random scene.",
+ "status": "EXPERIMENTAL / NOT APPROVED FOR PRODUCTION",
+ "why": "Version 4 held every level, but an independent check (P17-QA-4) broke its claim that nobody passes by waiting. Somebody in the same clothes who stands in the chosen person's very place while that one is not reported was refused for his face, was not remembered, and was followed as soon as one picture of his face came inside the limit. A second look at him could do the same at once. Version 3 stopped in both cases.",
+ "version_5": [
+  "After a doubt about the face alone the face has to fit within 0.015 body lengths, which is what any face is given at any speed; time adds nothing until the person himself is seen again. This also holds for the second look at the same picture.",
+  "The doubt may last 100 ms. After that the body is remembered as somebody who looks like him, as version 3 did at once.",
+  "No other limit changes. Whom version 5 accepts after a doubt, version 3 would have accepted had there been no doubt."
+ ],
+ "decides": {
+  "random_scenes": {
+   "what": "The random scenes of P17-QA-4 (invented people, a known truth), seeds 5000 to 5899 of each kind, not used before: a double walks past (cross), two stay close together (near), one is replaced by the other from one picture to the next (cut).",
+   "levels": "Scenes with a pose of the other person: in cross and in near not more than version 3, in cut not more than 1.1 times version 3. Right poses in cross and near together: at least 1.1 times version 3, or the change is not worth having."
+  },
+  "third_drawing": {
+   "what": "All 104 clips of final17 of prompt17-criteria.json, drawn a third time. In the tools the set keeps the name final17.",
+   "changes": {"near": {"real_single_kick": 0.268, "real_punt": 0.21}, "far": {"real_single_kick": 0.17, "real_punt": 0.142}, "time_stretch": 1.1, "x_shift": 0.015, "seed": 61},
+   "levels": "S1 to S7 of prompt17-criteria.json. S5 and S6 on p15 and confirm, which earlier versions have seen."
+  },
+  "people": {
+   "what": "F1 to F3 of accuracy/prompt17-follow-criteria.json on COMFI, with the same taps.",
+   "state": "NOT RUN. The owner has not confirmed that this dataset may be used. Until then nothing measured with version 4 on real people counts for version 5."
+  },
+  "seen_before": "development17 and the first two drawings of final17: S1 as a condition."
+ },
+ "decision": "Version 5 replaces version 4 if the levels of random_scenes hold, S1 holds everywhere and S2 to S7 on the third drawing. Otherwise version 3 is the safer one and comes back.",
+ "limits": "The random scenes invent how often a nose is misplaced and how often somebody is not reported, so their counts compare versions and are no error rates. Clips are composed of two licensed shots."
+}

@@ -1,6 +1,6 @@
 """Follow the one person that the user chose, or say nothing (ADR-031, option 3). An experiment.
 
-Nothing in the app uses this, and its limits are not approved. This is version 4; its rules, and
+Nothing in the app uses this, and its limits are not approved. This is version 6; its rules, and
 where every limit comes from: tests/evidence/SPEC-003/subject/prompt17-selection.md. It has no
 command line on purpose: the batch runner ``tests/support/select_run.py`` gives it clips that the
 repository draws. In a container nothing can tell whose clip it has, so a recording of a real person
@@ -99,6 +99,9 @@ POSTURE = (0.06, 0.5)
 """How much a body changes, in body lengths: at any speed, and a second. ``FACE``: from the middle
 of the ears to the nose. ``POSTURE``: head, trunk, elbows, wrists, knees and ankles on average, so
 that the one leg that kicks does not count for much."""
+DOUBT_MS = 100
+"""A nose that the model misplaces is back in a picture or two; a face that stays wrong for longer
+is somebody else's."""
 TWICE = 0.05
 """Body lengths, about 9 cm: two trunks this close are one person that the model reports twice."""
 
@@ -249,20 +252,19 @@ def _changed(before: Body, now: Body) -> tuple[float, float]:
     return face, sum(by_part.values()) / PARTS_OF_A_POSTURE
 
 
-def _in_bounds(before: Body, now: Body, face_ms: int | None = None) -> tuple[bool, bool]:
+def _in_bounds(before: Body, now: Body, doubted: bool = False) -> tuple[bool, bool]:
     """Whether the face and the posture can be those of one person. Time allows a body to turn;
-    ``face_ms`` is the most that the face is given."""
+    after a doubt about the face it allows the face nothing."""
     ms = now.measured.pts_ms - before.measured.pts_ms
     face, posture = _changed(before, now)
-    face_given = ms if face_ms is None else min(ms, face_ms)
     return (
-        face <= FACE[0] + FACE[1] * face_given / 1000,
+        face <= FACE[0] + FACE[1] * (0 if doubted else ms) / 1000,
         posture <= POSTURE[0] + POSTURE[1] * ms / 1000,
     )
 
 
-def _same_posture(before: Body, now: Body, face_ms: int | None = None) -> bool:
-    return all(_in_bounds(before, now, face_ms))
+def _same_posture(before: Body, now: Body, doubted: bool = False) -> bool:
+    return all(_in_bounds(before, now, doubted))
 
 
 @dataclass(frozen=True, slots=True)
@@ -321,28 +323,43 @@ class Track:
     """Sightings whose torso could be that of the chosen one."""
     elsewhere: bool = False
     """He was seen where the chosen one could not be: these are two people."""
-    face_ms: int | None = None
-    """Once a body in his place was doubted for its face alone, the face gets no more time than it
-    had then: somebody else must not pass by waiting."""
+    doubted_since: int | None = None
+    """When a body that went on in all but the face was first refused. Until he is seen again a body
+    has to fit more closely, and somebody else gains nothing by waiting or by turning."""
 
     def see(self, body: Body) -> None:
         now = body.measured.pts_ms
         self.body = body
-        self.face_ms = None
+        self.doubted_since = None
         self.seen = [(ms, at) for ms, at in self.seen if now - ms <= SPEED_MS[1]]
         self.seen.append((now, body.measured.position))
 
     def distance(self, body: Body) -> float:
         return _move(self.body.measured, body.measured).distance
 
+    def _pace(self) -> Point | None:
+        """Pixels a millisecond over his last sightings."""
+        first_ms, first = self.seen[0]
+        before = self.body.measured
+        if (ms := before.pts_ms - first_ms) < SPEED_MS[0]:
+            return None
+        return (before.position[0] - first[0]) / ms, (before.position[1] - first[1]) / ms
+
+    def on_his_way(self, body: Body) -> bool:
+        """The trunk is where his was going, as close as two looks at one trunk are."""
+        before, now = self.body.measured, body.measured
+        ms = now.pts_ms - before.pts_ms
+        x, y = self._pace() or (0.0, 0.0)
+        there = before.position[0] + x * ms, before.position[1] + y * ms
+        return math.dist(there, now.position) <= TWICE * before.height
+
     def reaches(self, body: Body) -> bool:
         """In reach of somebody who moves as a person does, and of his size."""
         before, now = self.body.measured, body.measured
         seconds = (now.pts_ms - before.pts_ms) / 1000
         speed = TOP_SPEED
-        first_ms, first = self.seen[0]
-        if (ms := before.pts_ms - first_ms) >= SPEED_MS[0]:
-            was = math.dist(first, before.position) / before.height / ms * 1000
+        if pace := self._pace():
+            was = math.hypot(*pace) / before.height * 1000
             speed = min(TOP_SPEED, was + ACCELERATION * seconds)
         return self.distance(body) <= PLACE_FLOOR + speed * seconds and _same_size(before, now)
 
@@ -352,14 +369,26 @@ class Track:
         doubt = 1 if self.elsewhere else 0
         return self.in_his_shirt + doubt >= ALIKE * (self.sightings + doubt)
 
+    @property
+    def doubted(self) -> bool:
+        return self.doubted_since is not None
+
     def goes_on(self, body: Body) -> bool:
         """This is most likely the same person, whatever he wears."""
-        return self.reaches(body) and _same_posture(self.body, body, self.face_ms)
+        return (
+            self.reaches(body)
+            and _same_posture(self.body, body, self.doubted)
+            and (not self.doubted or self.on_his_way(body))
+        )
 
     def doubts_only_the_face(self, body: Body) -> bool:
         """Now and then the nose of one picture moves by more than ``FACE`` allows, more often the
         more pictures there are in a second."""
-        return self.reaches(body) and _in_bounds(self.body, body, self.face_ms) == (False, True)
+        return (
+            self.reaches(body)
+            and self.on_his_way(body)
+            and _in_bounds(self.body, body, self.doubted) == (False, True)
+        )
 
     def cannot_be_ruled_out(self, body: Body) -> bool:
         """Of somebody else it is the doubt that counts: a quarter further than anybody was
@@ -642,6 +671,7 @@ class SelectedSubject:
         ]
         rivals = [other for other in self._others if other.alike]
         if bodies and not any(him.goes_on(body) for body in bodies):
+            self._doubt(bodies, ts)
             # Of two people who are close the model often reports one only: look at his place alone.
             bodies = _once_each([*bodies, *self._close_look(him, image, ts, size)], him)
         around = [
@@ -655,14 +685,18 @@ class SelectedSubject:
             fits = [
                 body
                 for body in bodies
-                if _may_be_the_same(last, body.measured) and _same_posture(him.body, body)
+                if _may_be_the_same(last, body.measured)
+                and _same_posture(him.body, body, him.doubted)
             ]
         if not fits:
-            doubted = [body for body in bodies if him.doubts_only_the_face(body)]
-            if len(doubted) == 1 and self._in_his_shirt(image, doubted[0]):
+            doubted = self._doubt(bodies, ts)
+            if (
+                len(doubted) == 1
+                and him.doubted_since is not None
+                and ts - him.doubted_since <= DOUBT_MS
+                and self._in_his_shirt(image, doubted[0])
+            ):
                 # Most likely he himself: remembered as somebody else he would stand in his own way.
-                if him.face_ms is None:
-                    him.face_ms = ts - last.pts_ms
                 self._remember(image, [b for b in [*bodies, *around] if b is not doubted[0]])
                 return self._say(ts, "unsure", "face_differs", region)
             self._remember(image, [*bodies, *around])
@@ -693,6 +727,17 @@ class SelectedSubject:
                 self._end("lost", MET)
                 return self._say(ts, "lost", MET, region)
         return self._confirm(him, image, found, region, rest)
+
+    def _doubt(self, bodies: Sequence[Body], ts: int) -> list[Body]:
+        """Those who go on as he did in all but the face; the first of them starts the clock."""
+        assert self._him is not None  # noqa: S101 - _follow() calls this
+        doubted = [body for body in bodies if self._him.doubts_only_the_face(body)]
+        if self._him.doubted_since is None:
+            if self.trace[-1].state != "following":
+                return []  # after a picture without him nothing speaks for him but the place
+            if doubted:
+                self._him.doubted_since = ts
+        return doubted
 
     def _is_there(self, other: Track, body: Body, found: Body) -> bool:
         """The other one is seen beside the chosen one, where that one cannot be."""

@@ -632,12 +632,87 @@ def test_a_second_look_that_fits_is_enough() -> None:
 
 @pytest.mark.parametrize("facing", [0.026, 0.04, 0.12])
 def test_somebody_else_does_not_pass_by_waiting(facing: float) -> None:
-    """0.0249 body lengths are allowed after 33 ms and would be 0.165 after half a second. The one
-    who stands there keeps his face; he is never taken, and then it is over."""
+    """The face is given 0.0249 body lengths after 33 ms and would be given 0.165 after half a
+    second. After 100 ms the one who stands there counts as somebody else."""
     pose, subject = follow([[ME]] * 5 + [[replace(ME, facing=facing)]] * 40, touch(ME))
     assert pose.coverage.frames_with_one_pose == 5
-    assert set(reasons(subject)[5:]) == {"face_differs", subject_select.LOST}
+    assert reasons(subject)[5:10] == ["face_differs"] * 4 + ["another_body"]
     assert subject.trace[-1].state == "lost"
+
+
+HIS = [replace(ME, x=ME.x + 1, facing=facing) for facing in (0.030, 0.022, 0.014)]
+"""Somebody in the same clothes and in his place, with a face beyond the limit of one picture, one
+inside it, and one that any face may move at once."""
+
+
+@pytest.mark.parametrize("torso", [None, Shirts()])
+@pytest.mark.parametrize(
+    "double",
+    [
+        [HIS[0]] * 6 + [HIS[1]] + [HIS[0]] * 13,  # one picture of his face comes inside the limit
+        [HIS[0]] + [HIS[1]] * 19,
+        [replace(HIS[0], facing=max(0.0, 0.06 - 0.004 * i)) for i in range(20)],  # turns to his
+        [HIS[0]] * 5 + [HIS[2]] * 15,  # fits closely, but too late
+    ],
+)
+def test_somebody_else_does_not_pass_by_turning(double: list[Person], torso: Shirts | None) -> None:
+    """P17-QA-4, 1: version 4 followed him as soon as his face came inside the first limit."""
+    pose, subject = follow([[ME]] * 10 + [[who] for who in double], touch(ME), torso=torso)
+    assert pose.coverage.frames_with_one_pose == 10
+    assert subject.trace[-1].state == "lost"
+
+
+class TwoMinds(Model):
+    """From 330 ms on the wide look at somebody shows his face at 0.030, the close one at 0.020."""
+
+    def detect(self, image: Picture, timestamp_ms: int) -> list[list[RawLandmark]]:
+        if timestamp_ms >= 330:
+            facing = 0.020 if image.region[2] < 300 else 0.030
+            image = replace(image, people=tuple(replace(p, facing=facing) for p in image.people))
+        return super().detect(image, timestamp_ms)
+
+
+def test_a_second_look_is_no_second_chance_for_somebody_else() -> None:
+    """P17-QA-4, 2: after the doubt of the first look the second has to fit as closely as later
+    pictures do."""
+    pose, subject = follow([[ME]] * 10 + [[HIS[0]]] * 20, touch(ME), model=TwoMinds)
+    assert pose.coverage.frames_with_one_pose == 10
+    assert subject.trace[-1].state == "lost"
+
+
+SHAKEN = replace(ME, facing=0.03)
+
+
+@pytest.mark.parametrize(
+    ("before", "body", "reason"),
+    [
+        ([ME], replace(SHAKEN, x=ME.x + 14), "face_differs"),
+        ([ME], replace(SHAKEN, x=ME.x + 16), "another_body"),  # 0.05 body lengths are 15 pixels
+        # After a picture that does not show him; 50 ms allow 0.03.
+        ([], replace(ME, facing=0.05), "another_body"),
+    ],
+)
+def test_only_who_goes_on_as_he_did_is_doubted_and_not_refused(
+    before: list[Person], body: Person, reason: str
+) -> None:
+    """Version 5 forgave a wrong face to anybody within reach of him."""
+    _, subject = follow([[ME]] * 9 + [before] + [[body]], touch(ME), torso=Shirts(), step_ms=25)
+    assert subject.trace[-1].reason == reason
+
+
+def test_a_nose_that_shakes_while_he_runs_costs_that_picture_and_no_more() -> None:
+    """At two body lengths a second he is 0.066 further in every picture: his way counts, not the
+    place where he was."""
+    frames = [[replace(ME, x=60 + 20 * i, facing=0.03 if i == 15 else 0.0)] for i in range(30)]
+    pose, subject = follow(frames, touch(frames[0][0]), torso=Shirts())
+    assert [i for i, f in enumerate(pose.frames) if f.status != "pose"] == [15]
+    assert subject.trace[15].reason == "face_differs"
+
+
+def test_after_a_doubt_he_is_expected_where_he_was_going() -> None:
+    aside = replace(ME, x=ME.x + 20)  # within reach of anybody, and not where he was going
+    pose, _ = follow([[ME]] * 10 + [[SHAKEN]] + [[aside]] * 10, touch(ME), torso=Shirts())
+    assert pose.coverage.frames_with_one_pose == 10
 
 
 def test_a_doubt_that_is_over_leaves_nothing_behind() -> None:

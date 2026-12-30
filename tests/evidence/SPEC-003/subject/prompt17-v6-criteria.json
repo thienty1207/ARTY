@@ -1,0 +1,45 @@
+{
+ "schema": "arty.subject_selection_criteria/5",
+ "written_before_results": true,
+ "written": "31/12/2026, after version 6 was written and tried on the seeds 5000 to 5899 and 0 to 59, before the seeds and the clips named here.",
+ "status": "EXPERIMENTAL / NOT APPROVED FOR PRODUCTION",
+ "why": "Version 5 failed its first level (prompt17-v5-criteria.json, random_scenes) and was not run on any clip. Scenes with a pose of the other person, version 3 and version 5, 900 of each kind: cross 7 and 9 (allowed 7), near 87 and 82, cut 286 and 417 (allowed 314).",
+ "found": "Three causes. A doubted body was forgiven wherever it stood within reach of him, also right after pictures that did not show him. It had a hundred milliseconds of chances. And part of the difference in cut is no error of the rule: in most of the scenes where only the new version goes wrong, version 3 had given up long before the other person came.",
+ "version_6": [
+  "The rules of version 5 stay: after a doubt the face has to fit within 0.015 body lengths, for 100 ms at most, also on the second look.",
+  "Only a body is doubted and not refused that goes on as he did in all but the face: its trunk is within 0.05 body lengths (TWICE, two looks at one trunk) of where his was going, and the picture before showed him.",
+  "Until he is seen again, a body has to be as close to his way to be him.",
+  "No limit of version 3 changes."
+ ],
+ "decides": {
+  "random_scenes": {
+   "what": "backend/tests/support/select_scenes.py, seeds 9000 to 9899 of each kind, against version 3 (backend/app/tools/subject_select.py of 7c30d2d). Neither version has run on them.",
+   "levels": "Scenes with a pose of the other person: in cross and in near not more than version 3. In cut, of the scenes in which a version still followed when the other person came, the share that goes wrong is at most 0.03 above that of version 3; the plain count is reported beside it. Right poses in cross and near together: at least 1.1 times version 3.",
+   "changed_from_version_5": "The level for cut counted a version that gives up early as a safe one. This one asks what happens to whoever is still there. It was changed after the result of version 5 was known, which is why new seeds decide."
+  },
+  "third_drawing": {
+   "what": "All 104 clips of final17 of prompt17-criteria.json, drawn a third time. In the tools the set keeps the name final17.",
+   "changes": {
+    "near": {
+     "real_single_kick": 0.268,
+     "real_punt": 0.21
+    },
+    "far": {
+     "real_single_kick": 0.17,
+     "real_punt": 0.142
+    },
+    "time_stretch": 1.1,
+    "x_shift": 0.015,
+    "seed": 61
+   },
+   "levels": "S1 to S7 of prompt17-criteria.json. S5 and S6 on p15 and confirm, which earlier versions have seen."
+  },
+  "people": {
+   "what": "F1 to F3 of accuracy/prompt17-follow-criteria.json on COMFI, with the same taps.",
+   "state": "NOT RUN. The owner has not confirmed that this dataset may be used. Until then nothing measured with version 4 on real people counts for version 6."
+  },
+  "seen_before": "development17 and the first two drawings of final17: S1 as a condition."
+ },
+ "decision": "Version 6 replaces version 4 if the levels of random_scenes hold, S1 holds everywhere and S2 to S7 on the third drawing. Otherwise version 3 comes back.",
+ "limits": "The random scenes invent how often a nose is misplaced and how often somebody is not reported, so their counts compare versions and are no error rates. Clips are composed of two licensed shots. In an edited video in which the picture jumps to somebody in the same clothes in the same place, no version can tell: about a third of such scenes go wrong in version 3 as well."
+}
