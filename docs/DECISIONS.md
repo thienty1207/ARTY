@@ -286,7 +286,7 @@ Quyết định không đổi; các điều kiện phát hành vẫn mở. Tiế
 ### Cập nhật tại Prompt 17 (30/12/2026): bản được phép dùng mạng
 
 - Đo trên emulator, APK có quyền `INTERNET`, mọi kết nối kết thúc tại laptop nên không gì tới Google ([bài thử](../tests/e2e/s003_usage_reports.py), [kết quả](../tests/evidence/SPEC-003/privacy/prompt17-usage-reports.json)).
-- **Đối chứng, giữ backend như MediaPipe phát hành:** lưu 6 sự kiện, rồi gọi `firebaselogging.googleapis.com`. Vậy app dùng MediaPipe nguyên bản **sẽ** gửi.
+- **Đối chứng, giữ backend như MediaPipe phát hành:** lưu 6 sự kiện, rồi gọi máy chủ nhận số liệu của Google (tên trong kết quả). Vậy app dùng MediaPipe nguyên bản **sẽ** gửi.
 - **Bỏ đăng ký `CctBackendFactory`:** 0 byte mạng của gói, không yêu cầu nào, sự kiện mới bị từ chối (debug và release). Cài đè lên bản còn sự kiện chờ: chúng bị xóa, không gửi (`Unknown backend`).
 - **Đề xuất cho app:** bỏ đăng ký backend trong manifest và kiểm tra manifest đã trộn ở cổng release. Đề xuất này chờ Owner cùng phần nối vào app. Còn mở: chạy lại trên điện thoại thật, kiểm lại mỗi lần nâng MediaPipe, và câu hỏi pháp lý về thông báo cho người dùng.
 
