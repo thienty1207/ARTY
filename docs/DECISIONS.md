@@ -34,7 +34,7 @@
 | ADR-028 | Accepted for the experiment only | [libyuv in the Android pose spike for YUV→ARGB](#adr-028) | Owner authorisation 24/12/2026 (Prompt 12). Not approved for the app. |
 | ADR-029 | Accepted (development only) | [Standalone Dart motion engine before real-device results](#adr-029) | Owner approval 24/12/2026 (Prompt 13). Not connected to UI, pipeline or release; ADR-010 release conditions unchanged. |
 | ADR-030 | Proposed | [Evidence rules before a number is shown (`arty.reliability` v0)](#adr-030) | Per-phase values differ by tens of degrees between converters and models; needs coach/owner approval. |
-| ADR-031 | Proposed; steps (a) and (b) approved in part | [The user points out who performs the action](#adr-031) | Owner approval 28/12/2026 (Prompt 16): labels, measuring tools and a stand-alone prototype. Step (c), the app's interface and contract, is not approved. The prototype is promising on drawn clips (29/12/2026); on real people it is not evaluated. |
+| ADR-031 | Proposed; steps (a) and (b) approved in part | [The user points out who performs the action](#adr-031) | Owner approval 28/12/2026 (Prompt 16): labels, measuring tools and a stand-alone prototype. Step (c), the app's interface and contract, is not approved. Version 3 of the prototype followed nobody else on 442 drawn clips, also when two people dress alike (30/12/2026); on real video with several people it is not evaluated. |
 | ADR-032 | Option B chosen; not implemented, not verified | [Operating-system isolation for real people's data](#adr-032) | What the repository can do stops mistakes, not a program that runs as the same Windows user. Owner chose a separate Windows account on 28/12/2026, to be set up when the pilot starts. |
 
 ## ADR-004 — MVP backend review
@@ -283,6 +283,13 @@ Quyết định không đổi; các điều kiện phát hành vẫn mở. Tiế
 - (3) Spike từ chối luồng 10-bit bằng `decode_unsupported` và HDR bằng `unsupported_pixel_format` trước khi tạo bộ giải mã và model; HEVC 8-bit vẫn đọc. App chưa có đường này nên chưa có thông báo cho người dùng.
 - (5) Đề xuất quy tắc bằng chứng ở [ADR-030](#adr-030); engine Dart theo [ADR-029](#adr-029).
 
+### Cập nhật tại Prompt 17 (30/12/2026): bản được phép dùng mạng
+
+- Đo trên emulator, APK có quyền `INTERNET`, mọi kết nối kết thúc tại laptop nên không gì tới Google ([bài thử](../tests/e2e/s003_usage_reports.py), [kết quả](../tests/evidence/SPEC-003/privacy/prompt17-usage-reports.json)).
+- **Đối chứng, giữ backend như MediaPipe phát hành:** lưu 6 sự kiện, rồi gọi `firebaselogging.googleapis.com`. Vậy app dùng MediaPipe nguyên bản **sẽ** gửi.
+- **Bỏ đăng ký `CctBackendFactory`:** 0 byte mạng của gói, không yêu cầu nào, sự kiện mới bị từ chối (debug và release). Cài đè lên bản còn sự kiện chờ: chúng bị xóa, không gửi (`Unknown backend`).
+- **Đề xuất cho app:** bỏ đăng ký backend trong manifest và kiểm tra manifest đã trộn ở cổng release. Đề xuất này chờ Owner cùng phần nối vào app. Còn mở: chạy lại trên điện thoại thật, kiểm lại mỗi lần nâng MediaPipe, và câu hỏi pháp lý về thông báo cho người dùng.
+
 ## ADR-028
 
 **Accepted cho thử nghiệm · 24/12/2026 · Owner cho tích hợp libyuv thử nghiệm (Prompt 12). Chưa duyệt đưa vào app. Related: S003.**
@@ -414,6 +421,14 @@ Không phương án nào dùng nhận dạng khuôn mặt hay xác định danh 
 - **Chưa sửa P14-22 trong sản phẩm.** Trên người thật vẫn `NOT EVALUATED`. Người dùng chỉ nhầm người thì prototype bám đúng người bị chỉ nhầm và không thể biết.
 - **Trước khi xét phần (c):** đo trên video người thật có nhãn và có sự đồng ý; sửa P16-23 (áo trơn trắng, xám, đen) và P16-24 (chỉ thấy phần thân); thử được trường hợp hai người mặc áo giống nhau; đo trên điện thoại. Phép so màu áo chỉ được dùng trong giới hạn của [data-privacy](agents/data-privacy.md), giữ lâu hơn hoặc so giữa các clip cần Owner quyết.
 - **Rust:** không có lý do theo [ADR-022](#adr-022). Phần tự viết tốn khoảng 2 ms trong 28 ms mỗi khung trên laptop.
+
+**Cập nhật 30/12/2026, Prompt 17 (phiên bản 3 của prototype).** ADR vẫn là `Proposed`; phần (c) chờ Owner duyệt cùng giao diện.
+
+- **Hai người mặc giống nhau:** phiên bản 2 bám nhầm 6 trên 12 clip loại này. Phiên bản 3 không dựa vào áo để phân biệt nữa: nó nhớ mọi người khác vừa thấy, và khi không loại trừ được họ thì dừng rồi hỏi lại người dùng. P16-23 (áo trơn) và P16-24 (chỉ thấy thân trên) đã sửa.
+- **Đo một lần trên 104 clip mới, rút sau khi khóa mã:** app hôm nay bám nhầm người mà vẫn đưa số ở 20 clip, phiên bản 3 ở 0. Trên hai bộ cũ: 75 xuống 0. Tám tiêu chí viết trước đều đạt ([số liệu và giới hạn](../tests/evidence/SPEC-003/subject/prompt17-selection.md#5-kết-quả-lite-chấm-một-lần-sau-khi-khóa-mã)).
+- **Chọn lại** (nhiều nhất ba lần) nâng phần khung hình đúng người từ 25–92 % lên 78–99 % tùy nhóm, không thêm lần nhầm nào. Vì vậy giao diện cần có bước "mất dấu, chọn lại".
+- **Chọn nhầm ngay từ đầu thì không phát hiện được.** Giao diện phải cho thấy rõ đang chọn ai và cho sửa.
+- Vẫn là clip ghép từ vài người biểu diễn, chạy trên laptop. Trên điện thoại và trên video thật nhiều người: `NOT EVALUATED`.
 
 **Trigger to revisit.** Có video thật được gán nhãn người thực hiện; đổi model tư thế; thêm nhận dạng bóng (S020); mở S004 hoặc S010.
 
