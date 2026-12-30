@@ -6,7 +6,11 @@ fastest ankle moment of the strike, named as such. Among the fast bursts that fo
 the strike is the one that carries the foot highest (of nearly equal ones, the first): running
 steps keep the foot low, and faster motion after the kick (a landing, a jumping landmark) belongs
 to the follow-through. A second burst a second or more away that carries the foot about as high
-is a second action. Phases are never split into equal parts. When the evidence is missing,
+is a second action. A strike comes after the deepest knee bend: a burst from which the knee bends
+on until the next burst, clearly deeper than before and without opening first, is the foot going
+back (from the front it looks about as fast as the strike) and is no candidate. When the deepest
+bend itself lies inside the strike's burst, the top of the backswing was not seen. Phases are never
+split into equal parts. When the evidence is missing,
 ambiguous or covers too few frames, the phase is unknown with a reason. A contact mark at or
 before the top of the backswing, after the foot has slowed down, or far from the fastest moment
 contradicts the motion: the mark is kept, and the swing and follow-through are unknown, so the
@@ -50,8 +54,8 @@ class PhaseConfig:
     """Experimental values chosen by hand for the spike; none of them is validated."""
 
     min_peak_speed: float = 10.0  # ankle speed; kicks seen from the side reach far more
-    # The most an ankle is taken to reach in walking. No walking clip in the shared cases supports
-    # this number yet.
+    # The most an ankle is taken to reach in walking. With markers, 6 adults at 5 km/h stayed below
+    # 5.5; at 8 km/h, where most people run, 2 of 13 went beyond 6 (tests.support.walking_speed).
     max_walking_speed: float = 6.0
     backswing_window_ms: int = 600
     max_backswing_knee_deg: float = 150.0
@@ -327,6 +331,31 @@ def _lowness(times: list[int | None], drop: Any, peak: int, window_ms: int) -> f
     return float(values.min()) if values.size else float("inf")
 
 
+def _still_bending(
+    times: list[int | None], knee_angles: Any, peak: int, following: int, config: PhaseConfig
+) -> bool:
+    """Whether the burst at ``peak`` is the foot going back: before the ``following`` peak the knee
+    bends clearly deeper than up to here, and it does not open first."""
+    peak_ms = times[peak]
+    assert peak_ms is not None  # noqa: S101
+    before = knee_angles[_window(times, peak_ms - config.backswing_window_ms, peak_ms)]
+    before = before[np.isfinite(before)]
+    if not before.size:
+        return False
+    deepest = float("inf")
+    for i in _window(times, peak_ms, peak_ms + config.backswing_window_ms):
+        if i >= following:
+            break
+        if not np.isfinite(knee_angles[i]):
+            continue
+        if knee_angles[i] > deepest + config.knee_tolerance_deg:
+            return False
+        deepest = min(deepest, float(knee_angles[i]))
+        if deepest < before.min() - config.knee_tolerance_deg:
+            return True
+    return False
+
+
 def _strike(
     times: list[int | None], speed: Any, knee_angles: Any, drop: Any, config: PhaseConfig
 ) -> tuple[int, int | None, bool]:
@@ -335,7 +364,13 @@ def _strike(
     ``drop`` is the ankle below its hip in torso lengths.
     """
     bursts = _bursts(times, speed, config.strong_ratio * _peak(speed), config.burst_gap_ms)
-    peaks = [max(burst, key=lambda i: speed[i]) for burst in bursts]  # first of equal maxima
+    starts = {max(burst, key=lambda i: speed[i]): burst[0] for burst in bursts}  # first of equals
+    found = list(starts)
+    peaks = [
+        i
+        for n, i in enumerate(found)
+        if n + 1 == len(found) or not _still_bending(times, knee_angles, i, found[n + 1], config)
+    ]
     low = {i: _lowness(times, drop, i, config.carry_window_ms) for i in peaks}
     swings = {i: _backswing(times, knee_angles, i, config) for i in peaks}
     kicks = [i for i in peaks if swings[i] is not None]
@@ -350,7 +385,9 @@ def _strike(
         and low[i] <= low[peak] + config.second_action_margin
         for i in peaks
     )
-    return peak, swings[peak], second
+    top = swings[peak]
+    # The foot turns round at the top; it is not already as fast as in the strike.
+    return peak, None if top is None or top >= starts[peak] else top, second
 
 
 def _settle(times: list[int | None], speed: Any, peak: int, config: PhaseConfig) -> tuple[int, str]:

@@ -32,6 +32,10 @@ const _unclear = {
   'one_or_two_frames_per_phase',
   'leg_hidden_in_swing',
 };
+
+// P17-12: the nudged copies of this case took the backswing for the strike, so its recorded probe
+// shifts are of two different swings. "turned_70_with_a_mark" is the same clip and holds today's.
+const _oldProbeShifts = 'front_kick_with_a_mark';
 const _versionsNow = {
   'angle_2d_display_pixels': 1,
   _trunk: 2,
@@ -106,7 +110,7 @@ void main() {
 
   test('the shared file is the expected format', () {
     expect(document['schema'], 'arty.motion_cases/1');
-    expect(casesOf(document, 'cases').length, greaterThanOrEqualTo(60));
+    expect(casesOf(document, 'cases').length, greaterThanOrEqualTo(71));
   });
 
   for (final shared in casesOf(document, 'cases')) {
@@ -154,10 +158,20 @@ void main() {
           expect(trunk['probe_shift_degrees'], _probeNow);
           expect(trunk['reasons'], isEmpty);
         }
+        final recorded = _verdictsInVersion2(reliability, name);
+        if (name == _oldProbeShifts) {
+          for (final row in [
+            ...verdicts,
+            ...casesOf({'rows': recorded}, 'rows'),
+          ]) {
+            expect(row.containsKey('probe_shift_degrees'), isTrue);
+            row.remove('probe_shift_degrees');
+          }
+        }
         expect(
           differences(
             verdicts,
-            _verdictsInVersion2(reliability, name),
+            recorded,
             '$name.reliability',
             largest: largest,
           ),

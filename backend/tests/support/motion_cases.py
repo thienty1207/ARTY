@@ -37,8 +37,11 @@ from tests.support.pose_synthetic import (
     Body,
     exactly,
     kick,
+    kick_and_flick,
     landmarks,
     leaning,
+    mirrored,
+    noisy,
     sequence,
     standing,
     stepped,
@@ -254,12 +257,32 @@ def _unclear_specs() -> list[dict[str, Any]]:
         ("exactly_10_with_a_mark", stepped(5), "right", 875, False),
         ("both_legs_between_with_a_mark", stepped(4, 3), None, 875, False),
         ("exactly_10_on_the_other_leg_with_a_mark", stepped(4, 5), "right", 875, False),
+        *_turned_specs(),
     ]
     return [
         {"name": name, "pose": pose, "foot": foot, "contact": mark, "reliability": judged,
          "recorded_with": {**METHOD_VERSIONS, PHASE_METHOD: PHASE_METHOD_VERSION}}
         for name, pose, foot, mark, judged in specs
     ]  # fmt: skip
+
+
+def _turned_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bool]]:
+    """P17-12: from the front the foot goes back about as fast as it strikes. The knee is bent most
+    at 1.4 s; straight from the front that is not seen."""
+    at_30, longer = _times(30), _times(30, 2.8)
+    return [
+        ("turned_45_without_a_mark", _pose(turned(kick, 45), at_30), None, None, False),
+        ("turned_45_with_a_mark", _pose(turned(kick, 45), at_30), "right", 1600, False),
+        ("turned_60_with_a_mark", _pose(turned(kick, 60), at_30), None, 1600, True),
+        ("turned_70_with_a_mark", _pose(turned(kick, 70), at_30), None, 1600, True),
+        ("turned_60_at_15_fps", _pose(turned(kick, 60), _times(15)), "right", 1600, False),
+        ("turned_60_at_60_fps", _pose(turned(kick, 60), _times(60)), "right", 1600, False),
+        ("turned_60_left_foot", _pose(turned(mirrored(kick), 60), at_30), None, 1600, False),
+        ("turned_60_a_pixel_of_noise", noisy(_pose(turned(kick, 60), at_30), 1), None, 1600, False),
+        ("turned_90_top_not_seen", _pose(turned(kick, 90), at_30), None, 1600, False),
+        ("strike_then_deeper_bend", _pose(kick_and_flick, longer), None, 1600, False),
+        ("two_kicks_turned_60", _pose(turned(two_kicks, 60), _times(30, 3.6)), None, 1600, False),
+    ]
 
 
 def _expected(

@@ -145,31 +145,80 @@ def test_both_legs_move(
         assert _reasons(motion) == {reason}
 
 
-TAKES_THE_BACKSWING = pytest.mark.xfail(
-    strict=True,
-    reason="between about 45 and 65 degrees the foot goes back about as fast as it comes forward "
-    "in the picture, and the first of the two bursts is taken as the strike (open, not P17-01)",
-)
+# --- P17-12: from the front the foot goes back about as fast as it comes forward in the picture
+
+TURNED = [0, 15, 30, 40, 45, 50, 55, 60, 65, 70, 75, 80]
+SIDE_VIEW = 45  # up to here the turned kick still reaches 10 torso lengths a second
+
+
+def _swing_starts_at_the_top(motion: ClipMotion) -> bool:
+    """The knee is bent most at 1.4 s, whichever way the camera looks."""
+    top = _times(motion)["swing"][0]
+    return top is not None and 1330 <= top <= 1450
 
 
 @pytest.mark.parametrize("foot", ["right", None])
-@pytest.mark.parametrize(
-    "degrees",
-    [70, 80, pytest.param(50, marks=TAKES_THE_BACKSWING),
-     pytest.param(60, marks=TAKES_THE_BACKSWING)],
-)  # fmt: skip
-def test_a_kick_seen_almost_from_the_front(degrees: int, foot: Side | None) -> None:
-    """The same shot as from the side, where its events are at these times as well."""
+@pytest.mark.parametrize("degrees", TURNED)
+def test_a_turned_kick_starts_its_swing_at_the_top(degrees: int, foot: Side | None) -> None:
     seen = synthetic.clip(synthetic.turned(synthetic.kick, degrees))
-    assert _reasons(_analyze(seen, foot=foot)) == {UNCLEAR}
     motion = _analyze(seen, 1600, foot)
-    assert (motion.kicking_side.side, motion.kicking_side.image_side) == ("right", "left")
+    assert motion.kicking_side.side == "right"
+    assert _swing_starts_at_the_top(motion)
     times = _times(motion)
     assert times["swing"][1] == times["follow_through"][0] == 1600
-    top, settled = times["swing"][0], times["follow_through"][1]
-    assert top is not None and 1330 <= top <= 1450  # the knee is bent most at 1.4 s
+    settled = times["follow_through"][1]
     assert settled is not None and 1700 <= settled <= 2100  # the leg stops at 1.9 s
-    assert _reasons(_analyze(seen, 300, foot)) == {UNCLEAR}
+    plain = _analyze(seen, None, foot)
+    if degrees <= SIDE_VIEW:
+        assert _swing_starts_at_the_top(plain)
+    else:
+        assert _reasons(plain) == {UNCLEAR}
+        assert _reasons(_analyze(seen, 300, foot)) == {UNCLEAR}
+
+
+@pytest.mark.parametrize("fps", [15, 60])
+@pytest.mark.parametrize("degrees", TURNED)
+def test_a_turned_kick_at_other_frame_rates(degrees: int, fps: int) -> None:
+    seen = synthetic.clip(synthetic.turned(synthetic.kick, degrees), fps=fps)
+    assert _swing_starts_at_the_top(_analyze(seen, 1600))
+
+
+@pytest.mark.parametrize("degrees", TURNED)
+def test_a_turned_kick_of_the_left_foot(degrees: int) -> None:
+    seen = synthetic.clip(synthetic.turned(synthetic.mirrored(synthetic.kick), degrees))
+    assert _swing_starts_at_the_top(_analyze(seen, 1600, "left"))
+
+
+@pytest.mark.parametrize("seed", range(5))
+@pytest.mark.parametrize("degrees", [0, 45, 50, 55, 60, 65])
+def test_a_turned_kick_with_a_pixel_of_noise(degrees: int, seed: int) -> None:
+    seen = synthetic.clip(synthetic.turned(synthetic.kick, degrees))
+    assert _swing_starts_at_the_top(_analyze(synthetic.noisy(seen, seed), 1600))
+
+
+@pytest.mark.parametrize("foot", ["right", None])
+def test_straight_from_the_front_the_top_is_not_seen(foot: Side | None) -> None:
+    """The knee angle is 0 or 180 degrees there, and 0 lasts into the strike: no top of a backswing.
+    The mark and the slowing of the foot are still seen."""
+    seen = synthetic.clip(synthetic.turned(synthetic.kick, 90))
+    motion = _analyze(seen, 1600, foot)
+    reasons = {p.phase_id: p.reason for p in motion.phases}
+    assert reasons["preparation"] == "no_knee_flexion_observed"
+    assert reasons["swing"] == "no_backswing_observed"
+    assert _times(motion)["follow_through"][0] == 1600
+
+
+@pytest.mark.parametrize("degrees", [0, 30, 45, 60, 80])
+def test_a_deeper_bend_after_the_strike_does_not_make_it_a_backswing(degrees: int) -> None:
+    """After this strike the knee opens, bends deeper than before it, and opens fast again."""
+    seen = synthetic.clip(synthetic.turned(synthetic.kick_and_flick, degrees), seconds=2.8)
+    assert _swing_starts_at_the_top(_analyze(seen, 1600))
+
+
+@pytest.mark.parametrize("degrees", [0, 45, 60, 80])
+def test_two_turned_kicks_stay_two_actions(degrees: int) -> None:
+    seen = synthetic.clip(synthetic.turned(synthetic.two_kicks, degrees), seconds=3.6)
+    assert _reasons(_analyze(seen, 1600)) == {"multiple_actions"}
 
 
 def test_the_nudged_measurement_uses_the_mark_too() -> None:

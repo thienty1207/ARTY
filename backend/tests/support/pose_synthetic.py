@@ -7,6 +7,7 @@ see a person or that a phase rule is right for real football.
 
 import math
 from collections.abc import Callable, Sequence
+from random import Random
 
 from app.modules.pose.adapters.fake import FakeEstimator, FakeFrameSource
 from app.modules.pose.domain import PoseSequence, Role
@@ -262,3 +263,36 @@ def stepped(right: int, left: int = 0, *, step_ms: int = STEP_MS) -> PoseSequenc
         bodies.append([landmarks({k: (x * 32, y * 32) for k, (x, y) in body.items()}, 1024, 1024)])
     times = [STEP_MS * min(i, 6) + step_ms * max(i - 6, 0) for i in range(14)]
     return sequence(bodies, times, width=1024, height=1024)
+
+
+def kick_and_flick(t: float) -> Body:
+    """The kick; the leg stays up, bends its knee from 170 to 50 until 2.2 s and opens it again."""
+    if t < 1.9:
+        return kick(t)
+    knee = 170 - 120 * smooth(t, 1.85, 2.2) + 120 * smooth(t, 2.2, 2.4)
+    return side_view(600, (90.0, knee), (0.0, 176.0))
+
+
+def mirrored(motion: Callable[[float], Body]) -> Callable[[float], Body]:
+    """The same movement by the other leg, going the other way."""
+
+    def body(t: float) -> Body:
+        other = {"left": "right", "right": "left"}
+        return {
+            f"{other[side]}_{joint}": (1280 - x, y)
+            for name, (x, y) in motion(t).items()
+            for side, joint in [name.split("_", 1)]
+        }
+
+    return body
+
+
+def noisy(pose: PoseSequence, seed: int, pixels: float = 1.0) -> PoseSequence:
+    """Every landmark moved by normal noise of ``pixels`` on each axis."""
+    random = Random(seed)  # noqa: S311
+    document = pose.model_dump(mode="json")
+    for frame in document["frames"]:
+        for row in frame["landmarks"] or []:
+            row[0] += random.gauss(0, pixels) / document["display_width"]
+            row[1] += random.gauss(0, pixels) / document["display_height"]
+    return PoseSequence.model_validate(document)

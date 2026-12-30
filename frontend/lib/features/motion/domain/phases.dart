@@ -6,6 +6,9 @@
 /// clip alone does not say whether there is a kick (`unclear_kick_motion`): a view from the front,
 /// a low frame rate or a hidden ankle can all cause it. With the user's contact mark near the leg's
 /// fastest moment the phases are looked for.
+///
+/// A strike comes after the deepest knee bend: a burst from which the knee bends on is the foot
+/// going back, and a deepest bend inside the strike's burst is not the top of a backswing.
 library;
 
 import 'dart:math' as math;
@@ -53,8 +56,8 @@ class PhaseConfig {
 
   final double minPeakSpeed;
 
-  /// The most an ankle is taken to reach in walking. No walking clip in the shared cases supports
-  /// this number yet.
+  /// The most an ankle is taken to reach in walking. With markers, 6 adults at 5 km/h stayed below
+  /// 5.5; at 8 km/h, where most people run, 2 of 13 went beyond 6 (tests.support.walking_speed).
   final double maxWalkingSpeed;
   final int backswingWindowMs;
   final double maxBackswingKneeDeg;
@@ -434,6 +437,32 @@ double _lowness(List<int?> times, Float64List drop, int peak, int windowMs) {
   return lowest;
 }
 
+/// Whether the burst at [peak] is the foot going back: before the [following] peak the knee bends
+/// clearly deeper than up to here, and it does not open first.
+bool _stillBending(
+  List<int?> times,
+  Float64List knee,
+  int peak,
+  int following,
+  PhaseConfig config,
+) {
+  final peakMs = times[peak]!;
+  var before = double.infinity;
+  for (final i in _window(times, peakMs - config.backswingWindowMs, peakMs)) {
+    if (knee[i].isFinite) before = math.min(before, knee[i]);
+  }
+  if (!before.isFinite) return false;
+  var deepest = double.infinity;
+  for (final i in _window(times, peakMs, peakMs + config.backswingWindowMs)) {
+    if (i >= following) break;
+    if (!knee[i].isFinite) continue;
+    if (knee[i] > deepest + config.kneeToleranceDeg) return false;
+    deepest = math.min(deepest, knee[i]);
+    if (deepest < before - config.kneeToleranceDeg) return true;
+  }
+  return false;
+}
+
 /// The fastest frame of the strike's burst, its backswing and whether there is a second action.
 (int, int?, bool) _strike(
   List<int?> times,
@@ -448,9 +477,16 @@ double _lowness(List<int?> times, Float64List drop, int peak, int windowMs) {
     config.strongRatio * peakOf(speed),
     config.burstGapMs,
   );
-  final peaks = [
+  final starts = {
     for (final burst in bursts)
-      burst.reduce((best, i) => speed[i] > speed[best] ? i : best),
+      burst.reduce((best, i) => speed[i] > speed[best] ? i : best): burst.first,
+  };
+  final found = starts.keys.toList();
+  final peaks = [
+    for (var n = 0; n < found.length; n++)
+      if (n + 1 == found.length ||
+          !_stillBending(times, knee, found[n], found[n + 1], config))
+        found[n],
   ];
   final low = {
     for (final i in peaks) i: _lowness(times, drop, i, config.carryWindowMs),
@@ -472,7 +508,9 @@ double _lowness(List<int?> times, Float64List drop, int peak, int windowMs) {
         (times[i]! - peakMs).abs() >= config.secondActionGapMs &&
         low[i]! <= low[peak]! + config.secondActionMargin,
   );
-  return (peak, swings[peak], second);
+  final top = swings[peak];
+  // The foot turns round at the top; it is not already as fast as in the strike.
+  return (peak, top == null || top >= starts[peak]! ? null : top, second);
 }
 
 (int, String) _settle(

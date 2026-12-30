@@ -92,10 +92,26 @@ def _verdicts_in_version_2(verdicts: list[dict[str, Any]], case: str) -> list[di
     return verdicts
 
 
+# P17-12: the nudged copies of this case took the backswing for the strike, so its recorded probe
+# shifts (99 degrees at most) are of two different swings. "turned_70_with_a_mark" is the same clip
+# and holds today's. Everything else of the case still counts.
+OLD_PROBE_SHIFTS = "front_kick_with_a_mark"
+
+
+def _without_old_probe_shifts(case: dict[str, Any]) -> dict[str, Any]:
+    if case["name"] != OLD_PROBE_SHIFTS:
+        return case
+    rows = [
+        {k: v for k, v in row.items() if k != "probe_shift_degrees"}
+        for row in case["expected_reliability"]
+    ]
+    return {**case, "expected_reliability": rows}
+
+
 def _case_in_version_2(case: dict[str, Any]) -> dict[str, Any]:
     if "recorded_with" in case:
         assert case["recorded_with"] == {**METHOD_VERSIONS, PHASE_METHOD: PHASE_METHOD_VERSION}
-        return case
+        return _without_old_probe_shifts(case)
     case = dict(case)
     if "expected" in case:
         case["expected"] = _in_version_2(case["expected"], case["name"])
@@ -165,7 +181,7 @@ def test_the_synthetic_part_is_what_the_generator_builds() -> None:
         {**s, "expected": [_in_version_2(motion, s["name"]) for motion in s["expected"]]}
         for s in DOCUMENT["sessions"]
     ]
-    _same(built["cases"], committed, "cases")
+    _same([_without_old_probe_shifts(c) for c in built["cases"]], committed, "cases")
     _same(built["sessions"], sessions, "sessions")
     _same(built["refusals"], DOCUMENT["refusals"], "refusals")
     assert {c["name"] for c in CASES if c["kind"] == "licensed"} == {
