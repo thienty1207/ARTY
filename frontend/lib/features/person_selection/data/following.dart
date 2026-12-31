@@ -223,6 +223,16 @@ Future<ClipOutcome?> _followOnce(
       return null;
     }
     onProgress(++done, total);
+    if (step != null &&
+        step.state == SubjectState.lost &&
+        choices.last.timeMs <= step.ptsMs) {
+      // Only a later choice could find him again, so the rest has no pose of him: the frames are
+      // named from the list instead of decoded, and the user is told now.
+      for (final timeUs in clip.sourceTimesUs.skip(done)) {
+        await follower.add(timeUs);
+      }
+      return _ending(follower.finish(), subject.trace);
+    }
     if (!everFollowed) {
       everFollowed = step?.state == SubjectState.following;
       // With no later choice left, nothing of the rest can be measured.

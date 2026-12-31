@@ -114,6 +114,48 @@ void main() {
     expect(api.calls('close'), hasLength(1));
   });
 
+  group('lost for good', () {
+    final times = [for (var i = 0; i < 60; i++) 1000000 + i * 40000];
+    FakePoseApi gone() => FakePoseApi(timesUs: times)..goneFrom = 10;
+
+    test(
+      'it is said at once, and every frame of the file is accounted for',
+      () async {
+        final api = gone();
+        final outcome = await _measure(api, _anyone) as ClipLost;
+        // Seen last at frame 9; more than 500 ms later he is lost.
+        expect(outcome.at.frameIndex, 22);
+        expect(outcome.reason, LostReason.hidden);
+        expect(
+          api.calls('next'),
+          hasLength(23),
+          reason: 'the rest is not decoded',
+        );
+        final frames = outcome.kept.sequence.frames;
+        expect(frames, hasLength(60));
+        expect(
+          [for (final f in frames) f.ptsMs],
+          [for (var i = 0; i < 60; i++) i * 40],
+        );
+        expect(
+          frames.where((f) => f.status == FrameStatus.pose),
+          hasLength(10),
+        );
+        expect(api.calls('close'), hasLength(1));
+      },
+    );
+
+    test('not while he can still be found by a later choice', () async {
+      final api = gone();
+      final later = PointChoice(1600, x: 0.5, y: 0.45);
+      final outcome =
+          await _measure(api, [_anyone.single, later]) as ClipNobody;
+      expect(outcome.at.timeMs, 1600);
+      expect(outcome.kept, isNotNull);
+      expect(api.calls('next').length, greaterThan(40));
+    });
+  });
+
   group('one body too many around the person', () {
     test(
       'the box the app showed settles it, with progress that only grows',
