@@ -76,6 +76,7 @@ class TrialClip {
     required this.clipId,
     required this.media,
     this.choices = const [],
+    this.shown = const [],
     this.contactPtsMs,
     this.phase = TrialPhase.ready,
     this.progress,
@@ -87,6 +88,9 @@ class TrialClip {
   final String clipId;
   final LocalMediaRef media;
   final List<SubjectChoice> choices;
+
+  /// The boxes the app showed for [choices]; see [MeasureRequest.shown].
+  final List<BoxChoice> shown;
   final int? contactPtsMs;
   final TrialPhase phase;
 

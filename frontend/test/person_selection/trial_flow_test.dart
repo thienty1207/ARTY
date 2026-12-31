@@ -296,6 +296,22 @@ void main() {
     world.expectAllClosed();
   });
 
+  testWidgets(
+    'a body that the model makes up beside one person who is alone does '
+    'not send the user back',
+    (tester) async {
+      final world = _World();
+      world.api.seenIn = oneBodyTooMany;
+      await _enter(tester, world);
+      await _bothVideos(tester);
+      final summary = _screen<TrialResultScreen>(tester).summary;
+      expect(summary.personal, isNotNull);
+      expect(summary.reference, isNotNull);
+      await _done(tester);
+      world.expectAllClosed();
+    },
+  );
+
   testWidgets('opened again it goes on where it was', (tester) async {
     final world = _World();
     await _enter(tester, world);

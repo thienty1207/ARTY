@@ -264,16 +264,23 @@ class TrialFlowController extends Notifier<TrialFlowState> {
       x: (box.left + box.right) / 2,
       y: (box.top + box.bottom) / 2,
     );
+    final shown = BoxChoice(
+      choice.timeMs,
+      left: box.left,
+      top: box.top,
+      right: box.right,
+      bottom: box.bottom,
+    );
     var first = old.person;
     if (state.rechoosing && waits) {
       // Another choice from that moment on; what came before stays.
       if (first == null || choice.timeMs <= first.moment.timeMs) first = anchor;
-      _trial.choose(role, choice);
+      _trial.choose(role, choice, shown: shown);
     } else if (clip.choices.isEmpty ||
         first?.moment != anchor.moment ||
         first?.box != anchor.box) {
       first = anchor;
-      _trial.choose(role, choice, replaceAll: true);
+      _trial.choose(role, choice, shown: shown, replaceAll: true);
     }
     final answers = {
       ...state.answers,

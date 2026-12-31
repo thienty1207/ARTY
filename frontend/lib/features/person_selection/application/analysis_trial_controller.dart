@@ -69,8 +69,13 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
   }
 
   /// Follow [choice] from its moment on. Choices of that moment and later are replaced, or with
-  /// [replaceAll] every choice.
-  void choose(VideoRole role, SubjectChoice choice, {bool replaceAll = false}) {
+  /// [replaceAll] every choice. [shown] is the person as the app showed him then.
+  void choose(
+    VideoRole role,
+    SubjectChoice choice, {
+    BoxChoice? shown,
+    bool replaceAll = false,
+  }) {
     final clip = state.clip(role);
     if (clip == null) return;
     _drop(role);
@@ -84,6 +89,11 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
           for (final c in clip.choices)
             if (!replaceAll && c.timeMs < choice.timeMs) c,
           choice,
+        ]),
+        shown: List.unmodifiable([
+          for (final box in clip.shown)
+            if (!replaceAll && box.timeMs < choice.timeMs) box,
+          ?shown,
         ]),
       ),
     );
@@ -179,6 +189,7 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
           clipId: clip.clipId,
           role: role,
           choices: clip.choices,
+          shown: clip.shown,
         ),
         onProgress: (done, total) {
           if (_isCurrent(run, role)) _update(role, progress: (done, total));
@@ -289,6 +300,7 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
         clipId: clip.clipId,
         media: clip.media,
         choices: clip.choices,
+        shown: clip.shown,
         contactPtsMs: contactPtsMs,
         phase: outdated ? TrialPhase.ready : clip.phase,
         progress: clip.progress,
@@ -314,6 +326,7 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
         clipId: clip.clipId,
         media: clip.media,
         choices: clip.choices,
+        shown: clip.shown,
         contactPtsMs: clip.contactPtsMs,
         phase: phase ?? clip.phase,
         progress: clearFollowing ? null : progress ?? clip.progress,

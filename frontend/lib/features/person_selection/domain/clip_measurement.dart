@@ -18,8 +18,10 @@ class MeasureRequest {
     required this.clipId,
     required this.role,
     required List<SubjectChoice> choices,
+    List<BoxChoice> shown = const [],
     this.variant = kTrialPoseVariant,
-  }) : choices = List.unmodifiable(choices);
+  }) : choices = List.unmodifiable(choices),
+       shown = List.unmodifiable(shown);
 
   /// Never logged: it can name the user.
   final String path;
@@ -28,6 +30,10 @@ class MeasureRequest {
 
   /// In the order of time, each later than the one before.
   final List<SubjectChoice> choices;
+
+  /// The person as the app showed him, for the times of [choices]. Asked only where a choice meets
+  /// more than one: the model often reports one body too many around somebody who is alone.
+  final List<BoxChoice> shown;
   final String variant;
 }
 

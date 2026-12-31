@@ -11,8 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 import '../motion/subject_cases.dart';
 
 /// Somebody upright: shoulders 0.4, hips 0.5, ankles 0.7, between 0.48 and 0.52 across (of the
-/// middle [at]). The box of his landmarks is 0.48, 0.35, 0.52, 0.7.
-Float64List standing({double at = 0.5, double visibility = 0.9}) {
+/// middle [at]), all of it moved down by [lower]. The box of his landmarks is 0.48, 0.35, 0.52, 0.7.
+Float64List standing({
+  double at = 0.5,
+  double lower = 0,
+  double visibility = 0.9,
+}) {
   final values = Float64List(33 * 5);
   for (var i = 0; i < 33; i++) {
     final down = switch (i) {
@@ -23,11 +27,16 @@ Float64List standing({double at = 0.5, double visibility = 0.9}) {
       25 || 26 => 0.6,
       _ => 0.7,
     };
-    values.setAll(5 * i, [at + (i.isEven ? 0.02 : -0.02), down]);
+    values.setAll(5 * i, [at + (i.isEven ? 0.02 : -0.02), down + lower]);
     values.setAll(5 * i + 2, [0.0, visibility, 0.9]);
   }
   return values;
 }
+
+/// What the model often reports of one person who is alone (P17-24): in the whole picture a second
+/// body, a little lower, and one body where it is shown his place only.
+List<Float64List> oneBodyTooMany(PixelRegion region) =>
+    region.width > 700 ? [standing(), standing(lower: 0.08)] : [standing()];
 
 /// The smallest JPEG-like bytes: the tests never decode them.
 final Uint8List somePicture = Uint8List.fromList([0xff, 0xd8, 0xff, 0xd9]);
@@ -83,6 +92,9 @@ class FakePoseApi extends Fake implements PoseSessionHostApi {
 
   /// The frame from which nobody is seen while following, or null. A shown frame still has him.
   int? goneFrom;
+
+  /// What is seen in a region while following, when it is not [poses] everywhere.
+  List<Float64List> Function(PixelRegion region)? seenIn;
 
   /// Clips at these paths cannot be read while they are followed.
   final Set<String> badPaths = {};
@@ -194,7 +206,10 @@ class FakePoseApi extends Fake implements PoseSessionHostApi {
     }
     final gone = goneFrom != null && _next - 1 >= goneFrom!;
     return [
-      for (final _ in regions) SeenPoses(poses: gone ? <Float64List>[] : poses),
+      for (final region in regions)
+        SeenPoses(
+          poses: gone ? <Float64List>[] : seenIn?.call(region) ?? poses,
+        ),
     ];
   }
 

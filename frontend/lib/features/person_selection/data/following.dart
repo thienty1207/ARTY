@@ -117,19 +117,73 @@ bool _never() => false;
 
 const _otherFrames = ClipFailed(ClipReadFailure('decode_failed'));
 
+/// Follows with the choices as they are. Where one of them meets more than one body, it is asked
+/// again with the box of the person the app showed, once, and the clip is followed anew: most
+/// often the second body is one that the model made up around a person who is alone.
 Future<ClipOutcome> _follow(
   PoseSessionHostApi api,
   FollowingRequest request,
   MeasureProgress onProgress,
   bool Function() isStopped,
 ) async {
+  var choices = request.measure.choices;
+  final askedAgain = <int>{};
+  var told = 0;
+  while (true) {
+    BoxChoice? box;
+    final outcome = await _followOnce(
+      api,
+      request,
+      choices,
+      (done, total) {
+        if (done > told) onProgress(told = done, total);
+      },
+      isStopped,
+      settles: (timeMs) => (box = _shownAt(timeMs, choices, request)) != null,
+    );
+    if (outcome != null) {
+      return switch (outcome) {
+        // He was shown, so "nobody there" would not be true to the user: it stays what the choice
+        // itself met.
+        ClipNobody(:final at, reason: SubjectReason.nobodyThere, :final kept)
+            when askedAgain.contains(at.timeMs) =>
+          ClipNobody(at, SubjectReason.moreThanOneThere, kept),
+        _ => outcome,
+      };
+    }
+    askedAgain.add(box!.timeMs);
+    choices = [
+      for (final choice in choices)
+        choice.timeMs == box!.timeMs ? box! : choice,
+    ];
+  }
+}
+
+/// The box shown for the choice of [timeMs], unless that choice is one already.
+BoxChoice? _shownAt(
+  int timeMs,
+  List<SubjectChoice> choices,
+  FollowingRequest request,
+) => choices.any((c) => c.timeMs == timeMs && c is! BoxChoice)
+    ? request.measure.shown.where((box) => box.timeMs == timeMs).firstOrNull
+    : null;
+
+/// Null when a choice met more than one and [settles] has another way to ask for it.
+Future<ClipOutcome?> _followOnce(
+  PoseSessionHostApi api,
+  FollowingRequest request,
+  List<SubjectChoice> choices,
+  MeasureProgress onProgress,
+  bool Function() isStopped, {
+  required bool Function(int timeMs) settles,
+}) async {
   final FollowingRequest(:sessionId, :clip, :measure) = request;
   final total = clip.sourceTimesUs.length;
   final started = await api.startFollowing(sessionId, measure.variant);
   if (isStopped()) return const ClipCancelled();
   final size = (width: clip.width, height: clip.height);
   final subject = SelectedSubject(
-    measure.choices,
+    choices,
     eyes: SessionEyes(api, sessionId, size, isStopped: isStopped),
     size: size,
   );
@@ -161,14 +215,20 @@ Future<ClipOutcome> _follow(
     if (!frame.asListed || done >= total) return _otherFrames;
     await follower.add(frame.sourceTimeUs);
     if (isStopped()) return const ClipCancelled();
+    final step = subject.trace.lastOrNull;
+    if (step != null &&
+        step.state == SubjectState.notStarted &&
+        step.reason == SubjectReason.moreThanOneThere &&
+        settles(step.ptsMs)) {
+      return null;
+    }
     onProgress(++done, total);
     if (!everFollowed) {
-      final step = subject.trace.lastOrNull;
       everFollowed = step?.state == SubjectState.following;
       // With no later choice left, nothing of the rest can be measured.
       if (step != null &&
           step.state == SubjectState.notStarted &&
-          measure.choices.last.timeMs <= step.ptsMs) {
+          choices.last.timeMs <= step.ptsMs) {
         return ClipNobody(
           FrameMoment(frameIndex: frame.index, timeMs: step.ptsMs),
           step.reason!,

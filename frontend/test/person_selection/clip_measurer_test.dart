@@ -29,11 +29,15 @@ List<SubjectChoice> _choices(String name) =>
 SessionClipMeasurer _measurer(FakePoseApi api, [FollowingRunner? runner]) =>
     SessionClipMeasurer(PoseSessions(api), runner ?? FollowingHere(api));
 
-MeasureRequest _request(List<SubjectChoice> choices) => MeasureRequest(
+MeasureRequest _request(
+  List<SubjectChoice> choices, {
+  List<BoxChoice> shown = const [],
+}) => MeasureRequest(
   path: 'clip.mp4',
   clipId: 'single',
   role: VideoRole.personal,
   choices: choices,
+  shown: shown,
 );
 
 final _anyone = [PointChoice(0, x: 0.5, y: 0.45)];
@@ -72,6 +76,10 @@ void _expectThePythonSequence(ClipOutcome outcome, String name) {
   expect(followed.selection['method_version'], SelectedSubject.version);
 }
 
+/// [standing] as the app shows him at [timeMs].
+BoxChoice _shownAt(int timeMs) =>
+    BoxChoice(timeMs, left: 0.48, top: 0.35, right: 0.52, bottom: 0.7);
+
 void main() {
   test(
     'a followed clip is the sequence Python makes, with true progress',
@@ -104,6 +112,106 @@ void main() {
     expect(progress, [for (var i = 1; i <= 28; i++) i]);
     expect(api.calls('next'), isEmpty, reason: 'asked in the worker isolate');
     expect(api.calls('close'), hasLength(1));
+  });
+
+  group('one body too many around the person', () {
+    test(
+      'the box the app showed settles it, with progress that only grows',
+      () async {
+        final api = FakePoseApi()..seenIn = oneBodyTooMany;
+        final progress = <int>[];
+        final outcome = await _measurer(api)
+            .measure(
+              _request(_anyone, shown: [_shownAt(0)]),
+              onProgress: (done, _) => progress.add(done),
+            )
+            .outcome;
+        final followed = (outcome as ClipComplete).followed;
+        expect(
+          followed.sequence.frames.map((f) => f.status),
+          everyElement(FrameStatus.pose),
+        );
+        expect(progress, [1, 2, 3, 4]);
+        expect(api.calls('open'), hasLength(1));
+        expect(api.calls('startFollowing'), hasLength(2));
+        expect(api.calls('close'), hasLength(1));
+      },
+    );
+
+    test(
+      'nobody in the box: it stays more than one, for he was shown',
+      () async {
+        final api = FakePoseApi()..seenIn = oneBodyTooMany;
+        api.seenIn = (region) =>
+            region.width > 700 ? oneBodyTooMany(region) : [];
+        final outcome =
+            await _measurer(api)
+                    .measure(_request(_anyone, shown: [_shownAt(0)]))
+                    .outcome
+                as ClipNobody;
+        expect(outcome.reason, SubjectReason.moreThanOneThere);
+        expect(outcome.at.timeMs, 0);
+        expect(api.calls('startFollowing'), hasLength(2));
+      },
+    );
+
+    test('without the box it is said', () async {
+      final api = FakePoseApi()..seenIn = oneBodyTooMany;
+      final outcome = await _measure(api, _anyone) as ClipNobody;
+      expect(outcome.reason, SubjectReason.moreThanOneThere);
+      expect(api.calls('startFollowing'), hasLength(1));
+    });
+
+    test('a choice that starts is not asked again', () async {
+      final api = FakePoseApi();
+      final outcome = await _measurer(api)
+          .measure(_request(_anyone, shown: [_shownAt(0)]))
+          .outcome;
+      expect(outcome, isA<ClipComplete>());
+      expect(api.calls('startFollowing'), hasLength(1));
+    });
+
+    test('two in the box too: once more, and then it is said', () async {
+      final api = FakePoseApi(poses: [standing(), standing(lower: 0.08)]);
+      final outcome =
+          await _measurer(api)
+                  .measure(
+                    _request(
+                      _anyone,
+                      shown: [
+                        BoxChoice(
+                          0,
+                          left: 0.4,
+                          top: 0.3,
+                          right: 0.6,
+                          bottom: 0.9,
+                        ),
+                      ],
+                    ),
+                  )
+                  .outcome
+              as ClipNobody;
+      expect(outcome.reason, SubjectReason.moreThanOneThere);
+      expect(api.calls('startFollowing'), hasLength(2));
+    });
+
+    test('an earlier choice is settled too when a later one follows', () async {
+      final api = FakePoseApi()..seenIn = oneBodyTooMany;
+      final outcome = await _measurer(api)
+          .measure(
+            _request(
+              [_anyone.single, PointChoice(80, x: 0.5, y: 0.45)],
+              shown: [_shownAt(0), _shownAt(80)],
+            ),
+          )
+          .outcome;
+      final followed = (outcome as ClipComplete).followed;
+      expect(
+        followed.sequence.frames.map((f) => f.status),
+        everyElement(FrameStatus.pose),
+      );
+      expect(api.calls('startFollowing'), hasLength(3));
+    });
   });
 
   test('a worker that dies without an answer is a failure', () async {
