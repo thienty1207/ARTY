@@ -1,4 +1,4 @@
-"""Fetch the pinned libyuv sources into third_party/libyuv/ for the Android pose spike (ADR-028).
+"""Fetch the pinned libyuv sources into third_party/libyuv/ for the Android pose engine (ADR-028).
 
 Usage, from the repository root:
   uv run --no-project python scripts/prepare_libyuv.py            # fetch if missing, then check
@@ -6,8 +6,9 @@ Usage, from the repository root:
 
 Only the pinned commit of the official repository is fetched. The checkout is checked against that
 commit, a clean tree, the library version and a SHA-256 over every file the build reads.
-third_party/ is git-ignored: libyuv is never committed. It is compiled only into the pose spike
-(-Party.poseSpike=true), never into an app build.
+third_party/ is git-ignored: libyuv is never committed. It is compiled into the pose spike
+(-Party.poseSpike=true) and into debug and profile builds of the trial (-Party.poseTrial=true,
+ADR-033), never into a release.
 """
 
 import argparse

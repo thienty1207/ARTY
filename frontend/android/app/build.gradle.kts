@@ -59,8 +59,13 @@ flutter {
     source = "../.."
 }
 
+// Only these two build types: any other one, release included, has no PoseSessionHost to register
+// and does not compile with the trial.
 dependencies {
-    if (poseTrial) implementation(project(":pose_engine"))
+    if (poseTrial) {
+        debugImplementation(project(":pose_engine"))
+        add("profileImplementation", project(":pose_engine"))
+    }
 }
 
 // Fails before the first task runs, so nothing of the trial is ever packed for release.
