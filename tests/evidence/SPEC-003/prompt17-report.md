@@ -92,7 +92,7 @@ Owner bảo em tự làm hết và không tìm video. Em đã tải hai bộ d�
 - Em chỉ chạy máy trên chúng và đọc số. Không khung hình nào được mở; không gì được gửi đi.
 - Hai trang nguồn **không nêu sự đồng ý của người tham gia**. Giấy phép chỉ nói về bản quyền.
 - [Quy tắc dữ liệu](../../../docs/agents/data-privacy.md) chỉ cho agent dùng clip `lic-*` đã đăng ký và chỉ nhận số tổng hợp sau khi Owner xem. Hai bộ này chưa nằm trong danh sách đó. Phần (b) của ADR-031 trên người thật cũng chưa được duyệt. Em đã hiểu rộng lời "tự làm hết"; việc này cần Owner xác nhận.
-- Lượt kiểm bảo mật thấy file kết quả có bảng theo từng người. Bản hiện tại đã bỏ, nhưng bảng cũ còn trong commit `b26355f` ở máy này, **chưa push**.
+- Lượt kiểm bảo mật thấy file kết quả có bảng theo từng người. Bản hiện tại đã bỏ, nhưng bảng cũ còn trong lịch sử ở máy này, **chưa push**: thêm ở `b26355f`, còn nguyên ở `91e5bd1`, `568338c`, `647de5f`, bỏ ở `89e04a1`.
 - Từ lúc đó em không xử lý thêm hai bộ dữ liệu này, và đã xóa bản tải về. Nguồn và checksum còn trong `sources.json`, tải lại được nếu Owner đồng ý.
 
 ## Kiểm bảo mật (31/12/2026)
@@ -146,7 +146,7 @@ Hai clip có giấy phép đã nằm trong repo (`lic-single-kick`, `lic-punt`) 
 
 Phần 1 (tự kiểm Prompt 16) đã push: `665ab8e`, `a0ead60`, `51723f1`, `dac1b9f`. CI của `dac1b9f` xanh, run [`52715680837`](https://github.com/thienty1207/ARTY/actions/runs/52715680837).
 
-Phần 2 nằm ở máy này, **chưa push**, từ `63be3bd`. Lý do ở [mục dữ liệu](#dữ-liệu-người-thật-đã-dùng-cần-owner-xác-nhận). Danh sách file: [dòng bàn giao](../../../docs/STATUS.md#claude-prompt17-20261230).
+Phần 2 nằm ở máy này, **chưa push**, từ `63be3bd`. Lý do ở [mục dữ liệu](#dữ-liệu-người-thật-đã-dùng-cần-owner-xác-nhận). Danh sách file: [dòng bàn giao](../../../docs/STATUS.md#claude-prompt17b-20261231).
 
 | Commit | Nội dung |
 |---|---|
