@@ -75,7 +75,8 @@ void main() {
       await pumpPersonScreen(
         tester,
         _screen(scenario, ValueKey(scenario)),
-        size: const Size(390, 844),
+        // The result is a long page; all of its buttons must be on it to be met in turn.
+        size: Size(390, scenario.name.startsWith('result') ? 3000 : 844),
         settle: !scenario.moves,
       );
       final read = [

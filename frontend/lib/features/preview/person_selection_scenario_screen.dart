@@ -9,10 +9,12 @@ import 'package:arty/features/person_selection/presentation/nobody_screen.dart';
 import 'package:arty/features/person_selection/presentation/measuring_stopped_screen.dart';
 import 'package:arty/features/person_selection/presentation/opening_video_screen.dart';
 import 'package:arty/features/person_selection/presentation/person_selection_texts.dart';
+import 'package:arty/features/person_selection/presentation/trial_result_screen.dart';
 import 'package:arty/features/person_selection/presentation/unreadable_video_screen.dart';
 import 'package:arty/features/preview/person_selection_fake_reader.dart';
 import 'package:arty/features/preview/person_selection_figures.dart';
 import 'package:arty/features/preview/person_selection_preview_texts.dart';
+import 'package:arty/features/preview/person_selection_results.dart';
 import 'package:arty/features/preview/person_selection_scenarios.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:material_ui/material_ui.dart';
@@ -184,6 +186,16 @@ class _State extends State<PersonSelectionScenarioScreen> {
         texts: texts,
         onMeasureAgain: () {},
         onCancel: () {},
+        onBack: widget.onBack,
+      ),
+      PersonScenario.resultBoth ||
+      PersonScenario.resultPartial ||
+      PersonScenario.resultOneMissing ||
+      PersonScenario.resultManyMissing => TrialResultScreen(
+        texts: texts,
+        summary: previewTrialResult(widget.scenario),
+        onChooseAgain: (_) {},
+        onDone: () {},
         onBack: widget.onBack,
       ),
       _ => _unreadable(texts, widget.scenario.reason!),

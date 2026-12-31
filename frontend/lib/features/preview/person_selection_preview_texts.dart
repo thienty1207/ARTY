@@ -1,3 +1,4 @@
+import 'package:arty/features/person_selection/application/trial_summary.dart';
 import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:arty/features/person_selection/presentation/person_selection_texts.dart';
 import 'package:arty/features/video_input/domain/video_input_limits.dart';
@@ -125,6 +126,66 @@ PersonSelectionTexts previewPersonSelectionTexts(Locale locale) {
       'ARTY không đọc được video này. Hãy chọn video khác.',
     ),
   };
+  String missing(MissingReason reason) => switch (reason) {
+    MissingReason.notMarked => t(
+      'Ball contact was not marked.',
+      'Chưa đánh dấu lúc chạm bóng.',
+    ),
+    MissingReason.noFrameAtMoment => t(
+      'There is no frame at the marked moment.',
+      'Không có khung hình nào đúng lúc đã đánh dấu.',
+    ),
+    MissingReason.bodyNotSeen => t(
+      'The body parts needed could not be seen clearly.',
+      'Không thấy rõ các phần cơ thể cần đo.',
+    ),
+    MissingReason.legUnknown => t(
+      'The kicking leg is not known.',
+      'Chưa biết chân nào đá.',
+    ),
+    MissingReason.legsAlike => t(
+      'Both legs moved much the same.',
+      'Hai chân chuyển động gần như nhau.',
+    ),
+    MissingReason.noKickSeen => t(
+      'No kick could be seen.',
+      'Không thấy cú đá.',
+    ),
+    MissingReason.markDoesNotFit => t(
+      'The marked moment does not fit the movement.',
+      'Lúc đã đánh dấu không khớp với chuyển động.',
+    ),
+    MissingReason.severalKicks => t(
+      'More than one kick was seen.',
+      'Thấy nhiều hơn một cú đá.',
+    ),
+    MissingReason.movementNotSeen => t(
+      'This movement was not seen.',
+      'Không thấy động tác này.',
+    ),
+    MissingReason.severalPeople => t(
+      'More than one person was read.',
+      'Đọc được nhiều hơn một người.',
+    ),
+    MissingReason.nobodySeen => t('No person was seen.', 'Không thấy người.'),
+    MissingReason.noFrameTimes => t(
+      'The video gives no usable times for its frames.',
+      'Video không cho biết thời điểm của các khung hình.',
+    ),
+    MissingReason.tooLittleSeen => t(
+      'The person was seen in too few frames.',
+      'Người này hiện trong quá ít khung hình.',
+    ),
+    MissingReason.notSteady => t(
+      'The reading was not steady enough.',
+      'Số đọc chưa đủ ổn định.',
+    ),
+    MissingReason.other => t(
+      'ARTY could not work this out.',
+      'ARTY không tính được.',
+    ),
+  };
+
   return PersonSelectionTexts(
     localeName: vi ? 'vi' : 'en',
     videoName: video,
@@ -255,5 +316,98 @@ PersonSelectionTexts previewPersonSelectionTexts(Locale locale) {
       "That moment couldn't be shown. Move to another one.",
       'Không xem được đúng lúc đó. Hãy kéo sang lúc khác.',
     ),
+    resultTitle: t('What was measured', 'Kết quả đo'),
+    resultTrial: t('Trial result', 'Bản thử nghiệm'),
+    resultAccuracy: t(
+      'The knee and hip angles are not accurate enough yet to judge a movement by. All angles are read from the picture, so only a view from the side reads like the angle of the joint.',
+      'Góc gối và góc hông chưa đủ chính xác để đánh giá động tác. Mọi góc đều đọc trên ảnh, nên chỉ khi quay từ bên cạnh mới gần với góc của khớp.',
+    ),
+    partlyMeasured: t(
+      'Only part of the video was measured.',
+      'Chỉ đo được một phần video.',
+    ),
+    notMeasured: t('This video was not measured.', 'Video này chưa được đo.'),
+    lengthUnknown: t(
+      'How much of the video was measured is not known.',
+      'Không rõ đã đo được bao nhiêu video.',
+    ),
+    framesWithPerson: (found, all, percent) => t(
+      'Person seen in $percent% of frames ($found of $all)',
+      'Thấy người trong $percent% số khung hình ($found/$all)',
+    ),
+    framesUnknown: t(
+      'How often the person was seen is not known.',
+      'Không rõ người này hiện trong bao nhiêu khung hình.',
+    ),
+    contactAt: (time) =>
+        t('Ball contact marked at $time', 'Lúc chạm bóng đã đánh dấu: $time'),
+    contactNotMarked: t(
+      'Ball contact was not marked.',
+      'Chưa đánh dấu lúc chạm bóng.',
+    ),
+    kickingLeg: (side) => switch (side) {
+      BodySide.left => t('Kicking leg: left', 'Chân đá: trái'),
+      BodySide.right => t('Kicking leg: right', 'Chân đá: phải'),
+    },
+    kickingLegUnknown: t('Kicking leg: not known', 'Chân đá: chưa xác định'),
+    otherLegFaster: t(
+      'The other leg moved faster than this one.',
+      'Chân kia chuyển động nhanh hơn chân này.',
+    ),
+    anglesAtContact: t('Angles at ball contact', 'Góc lúc chạm bóng'),
+    kneeName: t('Knee of the kicking leg', 'Gối chân đá'),
+    hipName: t('Hip of the kicking leg', 'Hông chân đá'),
+    trunkName: t('Trunk lean', 'Độ nghiêng thân'),
+    degrees: (degrees) => '$degrees°',
+    trunkLean: (degrees) => switch (degrees) {
+      0 => t('0°, upright in the picture', '0°, thẳng đứng trên ảnh'),
+      < 0 => t(
+        '${-degrees}° to the left in the picture',
+        'Nghiêng ${-degrees}° sang trái ảnh',
+      ),
+      _ => t(
+        '$degrees° to the right in the picture',
+        'Nghiêng $degrees° sang phải ảnh',
+      ),
+    },
+    trunkLeanSpoken: (degrees) => switch (degrees) {
+      0 => t('0 degrees, upright in the picture', '0 độ, thẳng đứng trên ảnh'),
+      < 0 => t(
+        '${-degrees} degrees to the left in the picture',
+        'Nghiêng ${-degrees} độ sang trái ảnh',
+      ),
+      _ => t(
+        '$degrees degrees to the right in the picture',
+        'Nghiêng $degrees độ sang phải ảnh',
+      ),
+    },
+    degreesSpoken: (degrees) => t('$degrees degrees', '$degrees độ'),
+    notMeasuredBecause: (reason) => t(
+      'Not measured. ${missing(reason)}',
+      'Không đo được. ${missing(reason)}',
+    ),
+    phasesTitle: t('Phases of the kick', 'Các giai đoạn của cú đá'),
+    phaseName: (phase) => switch (phase) {
+      TrialPhaseName.approach => t('Run-up', 'Chạy đà'),
+      TrialPhaseName.preparation => t('Preparation', 'Chuẩn bị'),
+      TrialPhaseName.swing => t('Swing', 'Vung chân'),
+      TrialPhaseName.followThrough => t('Follow-through', 'Kết thúc'),
+    },
+    fromTo: (from, to) => t('$from to $to', '$from đến $to'),
+    notFoundBecause: (reason) => t(
+      'Not found. ${missing(reason)}',
+      'Không tìm được. ${missing(reason)}',
+    ),
+    missingReason: missing,
+    markMayBeWrong: t(
+      'No kick could be seen here. The marked moment may be wrong.',
+      'Không thấy cú đá nào ở đây. Lúc đánh dấu có thể chưa đúng.',
+    ),
+    details: t('Details', 'Chi tiết'),
+    poseModel: (model) => t('Pose model: $model', 'Mô hình dáng người: $model'),
+    poseRuntime: (runtime) => t('Engine: $runtime', 'Bộ máy chạy: $runtime'),
+    methodUsed: (name, version) =>
+        t('Method: $name $version', 'Cách đo: $name $version'),
+    done: t('Done', 'Xong'),
   );
 }

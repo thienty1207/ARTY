@@ -131,6 +131,22 @@ class PreviewStrings {
       'Measuring stopped · app left',
       'Đã dừng đo · rời ứng dụng',
     ),
+    PersonScenario.resultBoth => _t(
+      'Result · both videos',
+      'Kết quả · cả hai video',
+    ),
+    PersonScenario.resultPartial => _t(
+      'Result · one measured in part',
+      'Kết quả · một video đo một phần',
+    ),
+    PersonScenario.resultOneMissing => _t(
+      'Result · one not measured',
+      'Kết quả · một video chưa đo',
+    ),
+    PersonScenario.resultManyMissing => _t(
+      'Result · many values missing',
+      'Kết quả · thiếu nhiều số',
+    ),
     // The other reasons go by their names: this list is for the team.
     _ => '${_t('Unreadable', 'Không đọc được')} · ${s.reason!.name}',
   };

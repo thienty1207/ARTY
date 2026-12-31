@@ -3,6 +3,7 @@
 library;
 
 import 'package:arty/core/pose_trial.dart';
+import 'package:arty/features/motion/application/motion_isolate.dart';
 import 'package:arty/features/person_selection/application/clip_frame_reader.dart';
 import 'package:arty/features/person_selection/application/clip_measurer.dart';
 import 'package:arty/features/person_selection/data/following.dart';
@@ -34,3 +35,10 @@ final clipMeasurerProvider = Provider<ClipMeasurer?>((ref) {
       ? null
       : SessionClipMeasurer(sessions, FollowingInIsolate());
 });
+
+/// Starts the engine on followed clips; a test puts one that fails here.
+typedef MotionAnalyser = Future<MotionJob> Function(List<ClipRequest> clips);
+
+final motionAnalyserProvider = Provider<MotionAnalyser>(
+  (ref) => startMotionAnalysis,
+);

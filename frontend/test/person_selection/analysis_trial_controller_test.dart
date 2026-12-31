@@ -5,6 +5,7 @@ import 'dart:ui' show AppLifecycleState;
 
 import 'package:arty/features/person_selection/application/analysis_trial_controller.dart';
 import 'package:arty/features/person_selection/domain/analysis_trial.dart';
+import 'package:arty/features/motion/application/motion_isolate.dart';
 import 'package:arty/features/motion/domain/motion_result.dart';
 import 'package:arty/features/motion/domain/pose_sequence.dart';
 import 'package:arty/features/motion/domain/selection/regions.dart';
@@ -32,9 +33,26 @@ LocalMediaRef _media(String path) =>
 
 final _anyone = PointChoice(0, x: 0.5, y: 0.45);
 
-(ProviderContainer, AnalysisTrialController) _trial(FakePoseApi api) {
+/// The engine's isolate, ended by an error instead of a result.
+class _FailedAnalysis implements MotionJob {
+  @override
+  Future<List<ClipMotion>> get result =>
+      Future.error(StateError('motion analysis failed'));
+
+  @override
+  Future<void> get exited => Future.value();
+
+  @override
+  void cancel() {}
+}
+
+(ProviderContainer, AnalysisTrialController) _trial(
+  FakePoseApi api, {
+  MotionAnalyser? analyser,
+}) {
   final container = ProviderContainer(
     overrides: [
+      if (analyser != null) motionAnalyserProvider.overrideWithValue(analyser),
       clipMeasurerProvider.overrideWithValue(
         SessionClipMeasurer(PoseSessions(api), FollowingHere(api)),
       ),
@@ -185,6 +203,35 @@ void main() {
       [0, 40],
     );
   });
+
+  for (final (name, broken) in <(String, MotionAnalyser)>[
+    ('cannot start', (_) async => throw Exception('no isolate')),
+    ('ends in an error', (_) async => _FailedAnalysis()),
+  ]) {
+    test('an analysis that $name fails its clip and the run goes on', () async {
+      final api = FakePoseApi();
+      var asked = 0;
+      final (container, trial) = _trial(
+        api,
+        // The first clip only.
+        analyser: (clips) =>
+            asked++ == 0 ? broken(clips) : startMotionAnalysis(clips),
+      );
+      _setBoth(trial);
+      await trial.measure();
+
+      final state = _state(container);
+      expect(state.isRunning, isFalse);
+      expect(state.clip(_personal)!.phase, TrialPhase.failed);
+      final outcome = state.clip(_personal)!.outcome! as ClipFailed;
+      expect(outcome.failure.code, 'unknown');
+      expect(state.result.personal, isNull);
+      expect(state.clip(_reference)!.phase, TrialPhase.done);
+
+      await trial.measure();
+      expect(_state(container).clip(_personal)!.phase, TrialPhase.done);
+    });
+  }
 
   test('a failure is told as it came, and can be tried again', () async {
     final api = FakePoseApi()

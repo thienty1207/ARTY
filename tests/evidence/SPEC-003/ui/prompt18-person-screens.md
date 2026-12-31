@@ -45,3 +45,27 @@ Xem lại: trong `frontend/`, chạy `flutter run -d web-server --web-hostname l
 ## Chưa kiểm
 
 Chưa thử trên điện thoại thật và chưa nghe bằng trình đọc màn hình. Bản release không build lại trong đợt này.
+
+## Màn kết quả bản thử (P18-D3a)
+
+Trạng thái: **CHỜ OWNER DUYỆT**. Màn này mới có trong bản xem thử; chưa nối vào app (route, nút vào và l10n thuộc gói sau).
+
+Một thẻ cho mỗi video, điện thoại cầm dọc xếp trên dưới, trang rộng xếp cạnh nhau. Không so hai video, không màu tốt xấu, không điểm, không lời khuyên. Số thiếu được nói bằng chữ kèm lý do, không hiện 0. Phiên bản mô hình, bộ máy và cách đo nằm trong "Chi tiết", mặc định đóng. Góc là số bộ máy đọc được, chưa lọc theo cổng độ tin cậy (ADR-030 còn đề xuất).
+
+| Chỗ | Tiếng Việt | English |
+|---|---|---|
+| Tiêu đề, nhãn | Kết quả đo · Bản thử nghiệm | What was measured · Trial result |
+| Câu về độ chính xác | Góc gối và góc hông chưa đủ chính xác để đánh giá động tác. Mọi góc đều đọc trên ảnh, nên chỉ khi quay từ bên cạnh mới gần với góc của khớp. | The knee and hip angles are not accurate enough yet to judge a movement by. All angles are read from the picture, so only a view from the side reads like the angle of the joint. |
+| Đo một phần, chưa đo | Chỉ đo được một phần video. · Video này chưa được đo. | Only part of the video was measured. · This video was not measured. |
+| Độ phủ | Thấy người trong 95% số khung hình (228/240) | Person seen in 95% of frames (228 of 240) |
+| Mốc | Lúc chạm bóng đã đánh dấu: 3,23 giây · Chưa đánh dấu lúc chạm bóng. | Ball contact marked at 3.23 s · Ball contact was not marked. |
+| Chân đá | Chân đá: phải / trái / chưa xác định · Chân kia chuyển động nhanh hơn chân này. | Kicking leg: right / left / not known · The other leg moved faster than this one. |
+| Góc | Góc lúc chạm bóng · Gối chân đá · Hông chân đá · Độ nghiêng thân · Nghiêng 11° sang trái ảnh | Angles at ball contact · Knee of the kicking leg · Hip of the kicking leg · Trunk lean · 11° to the left in the picture |
+| Thiếu số | Không đo được. (lý do) · Không tìm được. (lý do) | Not measured. (reason) · Not found. (reason) |
+| Giai đoạn | Các giai đoạn của cú đá: Chạy đà · Chuẩn bị · Vung chân · Kết thúc | Phases of the kick: Run-up · Preparation · Swing · Follow-through |
+| Gợi ý về mốc | Không thấy cú đá nào ở đây. Lúc đánh dấu có thể chưa đúng. | No kick could be seen here. The marked moment may be wrong. |
+| Nút | Chọn lại · Chi tiết · Xong | Choose again · Details · Done |
+
+Ảnh (dữ liệu bịa, bản xem thử thật, Playwright Chromium trên laptop): `15` cả hai video, sáng; `16` một video đo một phần, tối, đã cuộn tới thẻ đó; `17` thiếu nhiều số, sáng; `18` tablet 1024×768. Trang dài hơn màn hình điện thoại nên ảnh chỉ thấy một phần; duyệt bằng cách cuộn trong bản xem thử, bốn mục "Kết quả · …" (`/#/__preview/person/resultBoth`, `resultPartial`, `resultOneMissing`, `resultManyMissing`).
+
+Test bố cục chạy bốn trạng thái này ở bảy cỡ, chữ 100 % và 200 %, hai ngôn ngữ, sáng và tối. Riêng thứ tự đọc của trình đọc màn hình chạy chúng ở trang cao 390×3000 để mọi nút đều có trên trang. Chưa thử trên điện thoại thật, chưa nghe bằng trình đọc màn hình.

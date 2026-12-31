@@ -1,3 +1,4 @@
+import 'package:arty/features/person_selection/application/trial_summary.dart';
 import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 
@@ -55,6 +56,39 @@ class PersonSelectionTexts {
     required this.retry,
     required this.opening,
     required this.frameFailed,
+    required this.resultTitle,
+    required this.resultTrial,
+    required this.resultAccuracy,
+    required this.partlyMeasured,
+    required this.notMeasured,
+    required this.lengthUnknown,
+    required this.framesWithPerson,
+    required this.framesUnknown,
+    required this.contactAt,
+    required this.contactNotMarked,
+    required this.kickingLeg,
+    required this.kickingLegUnknown,
+    required this.otherLegFaster,
+    required this.anglesAtContact,
+    required this.kneeName,
+    required this.hipName,
+    required this.trunkName,
+    required this.degrees,
+    required this.trunkLean,
+    required this.trunkLeanSpoken,
+    required this.degreesSpoken,
+    required this.notMeasuredBecause,
+    required this.phasesTitle,
+    required this.phaseName,
+    required this.fromTo,
+    required this.notFoundBecause,
+    required this.missingReason,
+    required this.markMayBeWrong,
+    required this.details,
+    required this.poseModel,
+    required this.poseRuntime,
+    required this.methodUsed,
+    required this.done,
   });
 
   /// For numbers: decimal comma in Vietnamese, point in English.
@@ -130,4 +164,39 @@ class PersonSelectionTexts {
 
   /// One frame could not be shown; the others still can.
   final String frameFailed;
+
+  // The result of the trial.
+  final String resultTitle;
+  final String resultTrial;
+  final String resultAccuracy;
+  final String partlyMeasured;
+  final String notMeasured;
+  final String lengthUnknown;
+  final String Function(int found, int all, int percent) framesWithPerson;
+  final String framesUnknown;
+  final String Function(String time) contactAt;
+  final String contactNotMarked;
+  final String Function(BodySide side) kickingLeg;
+  final String kickingLegUnknown;
+  final String otherLegFaster;
+  final String anglesAtContact;
+  final String kneeName;
+  final String hipName;
+  final String trunkName;
+  final String Function(int degrees) degrees;
+  final String Function(int degrees) trunkLean;
+  final String Function(int degrees) trunkLeanSpoken;
+  final String Function(int degrees) degreesSpoken;
+  final String Function(MissingReason reason) notMeasuredBecause;
+  final String phasesTitle;
+  final String Function(TrialPhaseName phase) phaseName;
+  final String Function(String from, String to) fromTo;
+  final String Function(MissingReason reason) notFoundBecause;
+  final String Function(MissingReason reason) missingReason;
+  final String markMayBeWrong;
+  final String details;
+  final String Function(String model) poseModel;
+  final String Function(String runtime) poseRuntime;
+  final String Function(String name, int version) methodUsed;
+  final String done;
 }

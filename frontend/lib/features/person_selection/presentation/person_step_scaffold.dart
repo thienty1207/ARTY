@@ -30,7 +30,11 @@ class PersonStepScaffold extends StatelessWidget {
     required this.actions,
     this.picture,
     this.onBack,
+    this.maxWidth,
   });
+
+  /// The widest the page gets, where the default is too narrow for what it shows.
+  final double? maxWidth;
 
   /// Title of the app bar: which video this is about. None for a step about both.
   final String? title;
@@ -73,7 +77,8 @@ class PersonStepScaffold extends StatelessWidget {
           return Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: picture == null ? _textWidth : _maxWidth,
+                maxWidth:
+                    maxWidth ?? (picture == null ? _textWidth : _maxWidth),
               ),
               child: sideBySide
                   ? Row(

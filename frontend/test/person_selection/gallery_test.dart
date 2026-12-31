@@ -30,6 +30,10 @@ const _titles = {
     'Measuring · angles',
     'No one to follow at a moment',
     'Measuring stopped · app left',
+    'Result · both videos',
+    'Result · one measured in part',
+    'Result · one not measured',
+    'Result · many values missing',
     'Unreadable · nobodyFound',
     'Unreadable · lowQuality',
     'Unreadable · appFault',
@@ -54,6 +58,10 @@ const _titles = {
     'Đang đo · tính góc',
     'Không thấy người ở một lúc',
     'Đã dừng đo · rời ứng dụng',
+    'Kết quả · cả hai video',
+    'Kết quả · một video đo một phần',
+    'Kết quả · một video chưa đo',
+    'Kết quả · thiếu nhiều số',
     'Không đọc được · nobodyFound',
     'Không đọc được · lowQuality',
     'Không đọc được · appFault',
@@ -88,6 +96,11 @@ const _shows = {
   PersonScenario.measuringAngles: 'Working out the angles',
   PersonScenario.nobodyAtMoment: 'No one to follow at 4.2 s',
   PersonScenario.stoppedInBackground: 'Measuring stopped',
+  PersonScenario.resultBoth: 'Trial result',
+  PersonScenario.resultPartial: 'Only part of the video was measured.',
+  PersonScenario.resultOneMissing: 'This video was not measured.',
+  PersonScenario.resultManyMissing:
+      'How often the person was seen is not known.',
 };
 
 /// [moving] for a screen with a bar that runs until the work is done: it never settles.

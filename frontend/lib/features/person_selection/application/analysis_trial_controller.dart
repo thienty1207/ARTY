@@ -131,7 +131,12 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
     state = state.withRun(isRunning: true);
     for (final role in roles) {
       if (run != _run) return;
-      await _measureClip(measurer, role, run);
+      try {
+        await _measureClip(measurer, role, run);
+      } catch (_) {
+        // Whatever broke, the clip must not stay busy and the other one is still measured.
+        if (_isCurrent(run, role)) _fail(role, 'unknown');
+      }
     }
     if (run != _run) return;
     _run = null;
@@ -199,7 +204,7 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
     if (!_isCurrent(run, role)) return;
     final contact = state.clip(role)!.contactPtsMs;
     final foot = role == VideoRole.personal ? state.dominantFoot : null;
-    final job = await startMotionAnalysis([
+    final job = await ref.read(motionAnalyserProvider)([
       ClipRequest(followed.sequence, dominantFoot: foot, contactPtsMs: contact),
     ]);
     if (!_isCurrent(run, role)) return job.cancel();
@@ -224,13 +229,15 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
       return;
     } on MotionInputException catch (error) {
       if (!_isCurrent(run, role)) return;
-      _update(
-        role,
-        phase: TrialPhase.failed,
-        outcome: ClipFailed(ClipReadFailure(error.code)),
-      );
+      _fail(role, error.code);
     }
   }
+
+  void _fail(VideoRole role, String code) => _update(
+    role,
+    phase: TrialPhase.failed,
+    outcome: ClipFailed(ClipReadFailure(code)),
+  );
 
   void _halt({required bool inBackground}) {
     if (!state.isRunning) return;
