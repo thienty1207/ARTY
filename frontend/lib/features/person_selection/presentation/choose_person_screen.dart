@@ -1,4 +1,6 @@
 import 'package:arty/core/theme/app_theme.dart';
+import 'package:arty/features/person_selection/application/clip_frame_reader.dart';
+import 'package:arty/features/person_selection/domain/clip_timeline.dart';
 import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:arty/features/person_selection/presentation/person_picture.dart';
 import 'package:arty/features/person_selection/presentation/person_selection_texts.dart';
@@ -12,15 +14,15 @@ class ChoosePersonScreen extends StatelessWidget {
     super.key,
     required this.texts,
     required this.role,
-    required this.frame,
+    required this.shown,
+    required this.timeline,
+    required this.selected,
+    this.loading = false,
     required this.aspectRatio,
-    required this.people,
     required this.choice,
     required this.onChoose,
     required this.onTapNobody,
-    required this.position,
-    required this.duration,
-    required this.onPositionChanged,
+    required this.onFrameChanged,
     required this.onConfirm,
     this.onBack,
   });
@@ -28,32 +30,43 @@ class ChoosePersonScreen extends StatelessWidget {
   final PersonSelectionTexts texts;
   final VideoRole role;
 
-  /// The picture of the video at [position].
-  final Widget frame;
+  /// The frame on screen: picture, moment and people.
+  final ShownFrame shown;
+
+  /// The clip's real frames; not empty.
+  final ClipTimeline timeline;
+
+  /// The frame asked for, where the slider stands.
+  final int selected;
+
+  /// The frame asked for has not arrived: nothing can be confirmed.
+  final bool loading;
   final double aspectRatio;
-  final List<FoundPerson> people;
   final PersonChoice choice;
+
+  /// A tap on a person, as an index in the people of [shown].
   final ValueChanged<int> onChoose;
   final VoidCallback onTapNobody;
-  final Duration position;
-  final Duration duration;
-  final ValueChanged<Duration> onPositionChanged;
+
+  /// Another frame is asked for, as an index in [timeline].
+  final ValueChanged<int> onFrameChanged;
   final VoidCallback onConfirm;
   final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
     final tokens = ArtyColors.of(context);
-    final chosen = choice.chosen;
-    String time(Duration at) => texts.seconds(secondsNumber(texts, at));
+    final chosen = choice.chosenIn(shown);
+    String time(FrameMoment at) =>
+        texts.seconds(secondsNumber(texts, Duration(milliseconds: at.timeMs)));
     return PersonStepScaffold(
       title: texts.videoName(role),
       onBack: onBack,
       picture: (maxHeight) => PersonPicture(
-        frame: frame,
+        frame: shown.picture,
         aspectRatio: aspectRatio,
         maxHeight: maxHeight,
-        people: people,
+        people: shown.people,
         chosen: chosen,
         chosenLabel: texts.chosenLabel(role),
         personName: texts.personName,
@@ -66,16 +79,15 @@ class ChoosePersonScreen extends StatelessWidget {
           container: true,
           label: texts.moment,
           child: Slider(
-            value: position.inMilliseconds.toDouble(),
-            max: duration.inMilliseconds.toDouble(),
+            value: selected.toDouble(),
+            max: (timeline.length - 1).toDouble(),
             semanticFormatterCallback: (value) =>
-                time(Duration(milliseconds: value.round())),
-            onChanged: (value) =>
-                onPositionChanged(Duration(milliseconds: value.round())),
+                time(timeline.moments[value.round()]),
+            onChanged: (value) => onFrameChanged(value.round()),
           ),
         ),
         Text(
-          time(position),
+          time(shown.moment),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: tokens.textSecondary),
@@ -95,7 +107,7 @@ class ChoosePersonScreen extends StatelessWidget {
             iconColor: tokens.success,
           ),
         FilledButton(
-          onPressed: chosen == null ? null : onConfirm,
+          onPressed: chosen == null || loading ? null : onConfirm,
           child: Text(texts.follow, textAlign: TextAlign.center),
         ),
       ],

@@ -1,3 +1,4 @@
+import 'package:arty/features/person_selection/application/clip_frame_reader.dart';
 import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:arty/features/person_selection/presentation/choose_person_screen.dart';
 import 'package:arty/features/person_selection/presentation/contact_moment_screen.dart';
@@ -5,6 +6,7 @@ import 'package:arty/features/person_selection/presentation/lost_track_screen.da
 import 'package:arty/features/person_selection/presentation/measuring_screen.dart';
 import 'package:arty/features/person_selection/presentation/person_selection_texts.dart';
 import 'package:arty/features/person_selection/presentation/unreadable_video_screen.dart';
+import 'package:arty/features/preview/person_selection_fake_reader.dart';
 import 'package:arty/features/preview/person_selection_figures.dart';
 import 'package:arty/features/preview/person_selection_preview_texts.dart';
 import 'package:arty/features/preview/person_selection_scenarios.dart';
@@ -28,9 +30,11 @@ class PersonSelectionScenarioScreen extends StatefulWidget {
 }
 
 class _State extends State<PersonSelectionScenarioScreen> {
-  static const _duration = Duration(seconds: 8);
-  static const _start = Duration(seconds: 2);
-  static const _frameCount = 90;
+  /// Eight seconds to choose on, three to find the contact in, both made up.
+  static const _chooseFrames = 241;
+  static const _chooseLengthMs = 8000;
+  static const _chooseStart = 60;
+  static const _contactFrames = 90;
 
   late final List<DrawnFigure> _figures = switch (widget.scenario) {
     PersonScenario.chooseSingle => previewOnePerson,
@@ -38,14 +42,47 @@ class _State extends State<PersonSelectionScenarioScreen> {
     _ => previewThreePeople,
   };
 
+  // Everyone walks a little as the slider moves, so that another moment looks like one.
+  late final DrawnClipReader _chooseClip = DrawnClipReader(
+    sourceTimesUs: DrawnClipReader.evenTimes(_chooseFrames, 30),
+    figures: (moment) {
+      final shift =
+          0.08 *
+          (moment.timeMs - _chooseClip.timeline.moments[_chooseStart].timeMs) /
+          _chooseLengthMs;
+      return [
+        for (final figure in _figures)
+          DrawnFigure(
+            FoundPerson(
+              left: figure.box.left + shift,
+              top: figure.box.top,
+              right: figure.box.right + shift,
+              bottom: figure.box.bottom,
+            ),
+            figure.kit,
+          ),
+      ];
+    },
+  );
+
+  late final DrawnClipReader _contactClip = DrawnClipReader(
+    sourceTimesUs: DrawnClipReader.evenTimes(_contactFrames, 30),
+    figures: (_) => previewOnePerson,
+    kick: (moment) => moment.frameIndex / (_contactFrames - 1),
+  );
+
+  late ShownFrame _chooseShown = _chooseClip.shownAt(_chooseStart);
+  int _chooseAt = _chooseStart;
+  late ShownFrame _contactShown = _contactClip.shownAt(42);
+  int _contactAt = 42;
+
   late PersonChoice _choice = switch (widget.scenario) {
-    PersonScenario.chooseOne => const PersonChoice(chosen: 0),
-    PersonScenario.chooseMissed => const PersonChoice(chosen: 0, missed: true),
-    _ => PersonChoice.initial([for (final f in _figures) f.box]),
+    PersonScenario.chooseOne => const PersonChoice().chose(_chooseShown, 0),
+    PersonScenario.chooseMissed =>
+      const PersonChoice().chose(_chooseShown, 0).tappedNobody(),
+    _ => const PersonChoice(),
   };
 
-  Duration _position = _start;
-  int _frame = 42;
   late bool _cantTell = widget.scenario == PersonScenario.contactCantTell;
 
   @override
@@ -99,55 +136,39 @@ class _State extends State<PersonSelectionScenarioScreen> {
     PersonSelectionTexts texts,
     VideoRole role,
     double aspectRatio,
-  ) {
-    // Everyone walks a little as the slider moves, so that another moment looks like one.
-    final shift =
-        0.08 * (_position - _start).inMilliseconds / _duration.inMilliseconds;
-    final figures = [
-      for (final figure in _figures)
-        DrawnFigure(
-          FoundPerson(
-            left: figure.box.left + shift,
-            top: figure.box.top,
-            right: figure.box.right + shift,
-            bottom: figure.box.bottom,
-          ),
-          figure.kit,
-        ),
-    ];
-    return ChoosePersonScreen(
-      texts: texts,
-      role: role,
-      frame: DrawnFrame(figures: figures),
-      aspectRatio: aspectRatio,
-      people: [for (final figure in figures) figure.box],
-      choice: _choice,
-      onChoose: (index) => setState(() => _choice = _choice.chose(index)),
-      onTapNobody: () => setState(() => _choice = _choice.tappedNobody()),
-      position: _position,
-      duration: _duration,
-      onPositionChanged: (position) => setState(() {
-        _position = position;
-        _choice = _choice.moved();
-      }),
-      onConfirm: () {},
-      onBack: widget.onBack,
-    );
-  }
+  ) => ChoosePersonScreen(
+    texts: texts,
+    role: role,
+    shown: _chooseShown,
+    timeline: _chooseClip.timeline,
+    selected: _chooseAt,
+    aspectRatio: aspectRatio,
+    choice: _choice,
+    onChoose: (index) =>
+        setState(() => _choice = _choice.chose(_chooseShown, index)),
+    onTapNobody: () => setState(() => _choice = _choice.tappedNobody()),
+    onFrameChanged: (index) => setState(() {
+      if (index == _chooseAt) return;
+      _chooseAt = index;
+      _chooseShown = _chooseClip.shownAt(index);
+      _choice = _choice.moved();
+    }),
+    onConfirm: () {},
+    onBack: widget.onBack,
+  );
 
   Widget _contact(PersonSelectionTexts texts) => ContactMomentScreen(
     texts: texts,
     role: VideoRole.personal,
-    frame: DrawnFrame(
-      figures: previewOnePerson,
-      kick: _frame / (_frameCount - 1),
-    ),
+    shown: _contactShown,
+    timeline: _contactClip.timeline,
+    selected: _contactAt,
     aspectRatio: 3 / 4,
-    frameIndex: _frame,
-    frameCount: _frameCount,
-    framesPerSecond: 30,
     cantTell: _cantTell,
-    onFrameChanged: (frame) => setState(() => _frame = frame),
+    onFrameChanged: (index) => setState(() {
+      _contactAt = index;
+      _contactShown = _contactClip.shownAt(index);
+    }),
     onThisMoment: () {},
     onCantTell: () => setState(() => _cantTell = true),
     onContinue: () {},

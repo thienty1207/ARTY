@@ -1,3 +1,5 @@
+import 'package:arty/features/person_selection/application/clip_frame_reader.dart';
+import 'package:arty/features/person_selection/domain/clip_timeline.dart';
 import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:arty/features/person_selection/presentation/choose_person_screen.dart';
 import 'package:arty/features/preview/person_selection_preview_texts.dart';
@@ -27,22 +29,29 @@ class _Host extends StatefulWidget {
 }
 
 class _HostState extends State<_Host> {
-  late PersonChoice choice = PersonChoice.initial(widget.people);
+  PersonChoice choice = const PersonChoice();
   int confirmed = 0;
+
+  /// Frames at 0 and 2 s; the second one is on screen.
+  final timeline = ClipTimeline.fromSourceTimes([0, 2000000]);
+  late final shown = ShownFrame(
+    moment: timeline.moments[1],
+    people: widget.people,
+    picture: const ColoredBox(color: Colors.transparent),
+  );
 
   @override
   Widget build(BuildContext context) => ChoosePersonScreen(
     texts: previewPersonSelectionTexts(const Locale('en')),
     role: widget.role,
-    frame: const ColoredBox(color: Colors.transparent),
+    shown: shown,
+    timeline: timeline,
+    selected: 1,
     aspectRatio: 1,
-    people: widget.people,
     choice: choice,
-    onChoose: (i) => setState(() => choice = choice.chose(i)),
+    onChoose: (i) => setState(() => choice = choice.chose(shown, i)),
     onTapNobody: () => setState(() => choice = choice.tappedNobody()),
-    position: const Duration(seconds: 2),
-    duration: const Duration(seconds: 8),
-    onPositionChanged: (_) {},
+    onFrameChanged: (_) {},
     onConfirm: () => confirmed++,
   );
 }

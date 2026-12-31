@@ -3,6 +3,7 @@ import 'package:arty/features/person_selection/presentation/contact_moment_scree
 import 'package:arty/features/person_selection/presentation/lost_track_screen.dart';
 import 'package:arty/features/person_selection/presentation/measuring_screen.dart';
 import 'package:arty/features/person_selection/presentation/unreadable_video_screen.dart';
+import 'package:arty/features/preview/person_selection_fake_reader.dart';
 import 'package:arty/features/preview/person_selection_preview_texts.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,17 +25,20 @@ class _ContactState extends State<_Contact> {
   late int frame = widget.frame;
   bool cantTell = false;
   final answers = <int>[];
+  final clip = DrawnClipReader(
+    sourceTimesUs: DrawnClipReader.evenTimes(90, 30),
+    figures: (_) => const [],
+  );
   int continued = 0;
 
   @override
   Widget build(BuildContext context) => ContactMomentScreen(
     texts: previewPersonSelectionTexts(widget.locale),
     role: VideoRole.personal,
-    frame: const ColoredBox(color: Colors.transparent),
+    shown: clip.shownAt(frame),
+    timeline: clip.timeline,
+    selected: frame,
     aspectRatio: 1,
-    frameIndex: frame,
-    frameCount: 90,
-    framesPerSecond: 30,
     cantTell: cantTell,
     onFrameChanged: (value) => setState(() => frame = value),
     onThisMoment: () => answers.add(frame),

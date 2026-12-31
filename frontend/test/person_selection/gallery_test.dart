@@ -96,17 +96,23 @@ void main() {
     expect(find.text('Preview gallery'), findsOneWidget);
   });
 
-  testWidgets('a tap in the gallery chooses, and the slider keeps the choice', (
-    tester,
-  ) async {
+  testWidgets('a tap in the gallery chooses that frame only: another moment '
+      'shows nobody chosen, coming back shows the choice', (tester) async {
     await pumpArty(tester, route: previewPersonPath(PersonScenario.chooseNone));
     FilledButton button() =>
         tester.widget<FilledButton>(find.byType(FilledButton));
+    double at() => tester.widget<Slider>(find.byType(Slider)).value;
+    void moveTo(double value) =>
+        tester.widget<Slider>(find.byType(Slider)).onChanged!(value);
     expect(button().onPressed, isNull);
     await tester.tap(find.bySemanticsLabel('Person 1'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(button().onPressed, isNotNull);
-    await tester.drag(find.byType(Slider), const Offset(80, 0));
+    final start = at();
+    moveTo(start / 2);
+    await tester.pumpAndSettle();
+    expect(button().onPressed, isNull);
+    moveTo(start);
     await tester.pumpAndSettle();
     expect(button().onPressed, isNotNull);
   });

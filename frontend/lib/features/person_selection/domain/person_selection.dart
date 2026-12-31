@@ -4,6 +4,8 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:arty/features/person_selection/domain/clip_timeline.dart';
+
 /// One person found in a frame: the box around the body, in fractions (0 to 1) of the picture.
 class FoundPerson {
   const FoundPerson({
@@ -17,27 +19,77 @@ class FoundPerson {
   final double top;
   final double right;
   final double bottom;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FoundPerson &&
+      other.left == left &&
+      other.top == top &&
+      other.right == right &&
+      other.bottom == bottom;
+
+  @override
+  int get hashCode => Object.hash(left, top, right, bottom);
 }
 
-/// Who is chosen in the frame on screen, and whether the last tap met nobody.
+/// The people found in one real frame. Their order says nothing: a detector orders them anew.
+class FramePeople {
+  FramePeople({required this.moment, required List<FoundPerson> people})
+    : people = List.unmodifiable(people);
+
+  final FrameMoment moment;
+  final List<FoundPerson> people;
+}
+
+/// One person in one real frame: what the user's choice means, and what a tracker starts from.
+class PersonAnchor {
+  const PersonAnchor({required this.moment, required this.box});
+
+  final FrameMoment moment;
+  final FoundPerson box;
+}
+
+/// Whom the user chose, on which frame, and whether the last tap met nobody.
+///
+/// Nobody is carried from one frame to another: no continuity is guessed.
 class PersonChoice {
-  const PersonChoice({this.chosen, this.missed = false});
+  const PersonChoice({this.anchor, this.missed = false});
 
-  /// One person only is chosen beforehand; the user still has to confirm.
-  PersonChoice.initial(List<FoundPerson> people)
-    : this(chosen: people.length == 1 ? 0 : null);
-
-  /// Index in the list of people found, or null.
-  final int? chosen;
+  /// The person the user tapped, or null.
+  final PersonAnchor? anchor;
   final bool missed;
 
-  PersonChoice chose(int index) => PersonChoice(chosen: index);
+  /// [index] is in the people of [frame].
+  PersonChoice chose(FramePeople frame, int index) => PersonChoice(
+    anchor: PersonAnchor(moment: frame.moment, box: frame.people[index]),
+  );
 
   /// A tap on nobody keeps the choice.
-  PersonChoice tappedNobody() => PersonChoice(chosen: chosen, missed: true);
+  PersonChoice tappedNobody() => PersonChoice(anchor: anchor, missed: true);
 
   /// The user moved to another moment: the "nobody here" answer no longer applies.
-  PersonChoice moved() => PersonChoice(chosen: chosen);
+  PersonChoice moved() => PersonChoice(anchor: anchor);
+
+  /// Who is chosen in [frame], as an index in its people, or null.
+  ///
+  /// On the frame the user tapped, the body with that very box. Elsewhere one person alone is
+  /// chosen beforehand; the user still has to confirm.
+  int? chosenIn(FramePeople frame) {
+    final anchor = this.anchor;
+    if (anchor != null && anchor.moment == frame.moment) {
+      final index = frame.people.indexOf(anchor.box);
+      if (index >= 0) return index;
+    }
+    return frame.people.length == 1 ? 0 : null;
+  }
+
+  /// What confirming [frame] would mean, or null when nobody is chosen in it.
+  PersonAnchor? personIn(FramePeople frame) {
+    final index = chosenIn(frame);
+    return index == null
+        ? null
+        : PersonAnchor(moment: frame.moment, box: frame.people[index]);
+  }
 }
 
 /// The person a tap at ([x], [y]) means in a picture [width] by [height] dp, or null.
