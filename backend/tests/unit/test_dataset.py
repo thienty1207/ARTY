@@ -376,7 +376,7 @@ def test_a_file_of_version_2_is_read_and_scored_as_before() -> None:
         "ambiguous_frame": 0,
     }
     assert overall["angle_error_degrees"]["max"] == 0.009
-    assert overall["phase_boundary_error_ms"]["mae"] == 19.0
+    assert overall["phase_boundary_error_ms"]["mae"] == 9.571  # 19.0 with phase method 1
     assert overall["phases_that_should_not_exist"]["denominator"] == 4
     assert overall["pose_coverage"] == {
         "numerator": 78, "denominator": 156, "rate": 0.5, **_from(2),

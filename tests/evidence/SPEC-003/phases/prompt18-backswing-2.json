@@ -1,0 +1,2011 @@
+{
+ "schema": "arty.backswing/2",
+ "source": "https://zenodo.org/records/3732988 (CC BY 4.0)",
+ "criteria": "tests/evidence/SPEC-003/phases/prompt18-backswing-2-criteria.json",
+ "engine": "kick_leg_speed 2",
+ "rows": "mean and median over people of one number a person",
+ "groups": {
+  "develop": {
+   "criteria_sha256": "c2b6e6a279b2ebfe97041e2ec43d39a42bb4679d2b04ca9e827ebe21d03da7f6",
+   "code_sha256": "9b3cf3c3eb92b4fc9267af9b4c5433d91efa57e522b5134c97c983104d49c71a",
+   "phases_sha256": "832d490936ea2ad4e5ea1622c7ea45d452b7dbd209e5a5d45272b18654fafa30",
+   "people": 5,
+   "results": {
+    "R1 deepest": {
+     "errors_ms": {
+      "diagonal 30 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -27.9, "median": -27.0 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 27.9, "median": 27.0 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 41.2, "median": 39.2 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 }
+      },
+      "diagonal 60 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -27.8, "median": -24.3 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 27.8, "median": 24.3 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 47.5, "median": 40.3 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 }
+      },
+      "front 30 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -33.8, "median": -30.8 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 33.8, "median": 30.8 },
+       "p90_abs_within_a_person": { "people": 1, "without_a_value": 4, "mean": null, "median": null },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.25, "median": 0.25 }
+      },
+      "front 60 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -40.9, "median": -29.8 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 40.9, "median": 29.8 },
+       "p90_abs_within_a_person": { "people": 4, "without_a_value": 1, "mean": null, "median": null },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.425, "median": 0.417 }
+      },
+      "side 30 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -2.3, "median": -1.7 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 8.8, "median": 8.0 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 16.0, "median": 14.8 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.858, "median": 0.875 }
+      },
+      "side 60 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -0.7, "median": 0.7 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 7.3, "median": 7.7 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 15.0, "median": 13.6 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.917, "median": 1.0 }
+      },
+      "side and diagonal": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -15.2, "median": -11.0 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 16.3, "median": 11.7 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 39.8, "median": 37.0 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.94, "median": 0.958 }
+      }
+     },
+     "follow_through": {
+      "diagonal 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "diagonal 60 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "front 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "front 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 },
+      "side 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.975, "median": 1.0 },
+      "side 60 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 }
+     },
+     "harm": {
+      "all": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "diagonal 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "diagonal 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "front 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "front 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "side 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "side 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+     },
+     "others_foot_given": {
+      "cut_90 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.333, "median": 0.25 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.267, "median": 0.25 }
+      },
+      "cut_90 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.583, "median": 0.583 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.55, "median": 0.583 }
+      },
+      "cut_90 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "cut_90 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.333, "median": 0.333 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.233, "median": 0.167 }
+      },
+      "cut_90 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.7, "median": 0.833 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.317, "median": 0.083 }
+      },
+      "cut_90 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.717, "median": 0.667 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.4, "median": 0.417 }
+      },
+      "jump diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.083 }
+      },
+      "jump front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.15, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.167, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 }
+      },
+      "run_faster diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.45, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.417, "median": 0.417 }
+      },
+      "run_faster diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.633, "median": 0.583 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.417, "median": 0.417 }
+      },
+      "run_faster front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.467, "median": 0.5 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.417, "median": 0.417 }
+      },
+      "run_faster front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.483, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.383, "median": 0.333 }
+      },
+      "run_faster side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.7, "median": 0.667 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.117, "median": 0.167 }
+      },
+      "run_faster side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.75, "median": 0.75 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.217, "median": 0.167 }
+      },
+      "run_slower diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.767, "median": 0.917 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.617, "median": 0.667 }
+      },
+      "run_slower diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.85, "median": 1.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.733, "median": 0.667 }
+      },
+      "run_slower front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.25, "median": 0.333 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.217, "median": 0.333 }
+      },
+      "run_slower front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.533, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.467, "median": 0.333 }
+      },
+      "run_slower side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.883, "median": 1.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.267, "median": 0.083 }
+      },
+      "run_slower side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.883, "median": 1.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.433, "median": 0.5 }
+      },
+      "turn_180 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.267, "median": 0.25 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.133, "median": 0.083 }
+      },
+      "turn_180 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.367, "median": 0.333 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.133, "median": 0.083 }
+      },
+      "turn_180 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.183, "median": 0.167 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.133, "median": 0.0 }
+      },
+      "turn_180 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.167, "median": 0.167 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 }
+      },
+      "turn_180 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.433, "median": 0.5 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 }
+      },
+      "turn_180 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.433, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.117, "median": 0.083 }
+      }
+     },
+     "others_no_foot_given": {
+      "cut_90 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "cut_90 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 }
+      },
+      "cut_90 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "jump front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.15, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.083 }
+      },
+      "run_faster front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 }
+      },
+      "run_faster side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_faster side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_slower front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "run_slower front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 }
+      },
+      "run_slower side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.183, "median": 0.25 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_slower side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 }
+      },
+      "turn_180 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.0 }
+      },
+      "turn_180 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "turn_180 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "turn_180 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 }
+      },
+      "turn_180 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.2, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "turn_180 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      }
+     },
+     "swing": {
+      "diagonal 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "diagonal 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 },
+      "front 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.25, "median": 0.25 },
+      "front 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.425, "median": 0.417 },
+      "side 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.858, "median": 0.875 },
+      "side 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.917, "median": 1.0 }
+     },
+     "why_no_swing": {
+      "diagonal 30 fps": { "swing given": 1.0 },
+      "diagonal 60 fps": { "no_backswing_observed": 0.017, "swing given": 0.983 },
+      "front 30 fps": { "no_backswing_observed": 0.75, "swing given": 0.25 },
+      "front 60 fps": { "contact_mark_conflicts_with_motion": 0.017, "no_backswing_observed": 0.558, "swing given": 0.425 },
+      "side 30 fps": { "contact_mark_conflicts_with_motion": 0.025, "no_backswing_observed": 0.117, "swing given": 0.858 },
+      "side 60 fps": { "no_backswing_observed": 0.083, "swing given": 0.917 }
+     },
+     "levels": {
+      "L1": true,
+      "L2": true,
+      "L3": true,
+      "L4": true,
+      "L5": true,
+      "points_above_version_1": { "others_no_foot_given: called_a_kick": 0.0, "others_no_foot_given: with_a_swing": 5.0, "others_foot_given: called_a_kick": 6.7, "others_foot_given: with_a_swing": 36.6 }
+     }
+    },
+    "R1 last": {
+     "errors_ms": {
+      "diagonal 30 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -22.6, "median": -22.0 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 22.6, "median": 22.0 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 35.0, "median": 31.9 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 }
+      },
+      "diagonal 60 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -17.3, "median": -15.2 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 17.3, "median": 15.2 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 26.5, "median": 22.8 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 }
+      },
+      "front 30 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -27.0, "median": -24.0 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 27.0, "median": 24.0 },
+       "p90_abs_within_a_person": { "people": 1, "without_a_value": 4, "mean": null, "median": null },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.25, "median": 0.25 }
+      },
+      "front 60 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -29.2, "median": -25.7 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 29.2, "median": 25.7 },
+       "p90_abs_within_a_person": { "people": 4, "without_a_value": 1, "mean": null, "median": null },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.425, "median": 0.417 }
+      },
+      "side 30 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": 7.2, "median": 5.7 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 10.5, "median": 11.5 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 20.3, "median": 20.2 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.858, "median": 0.875 }
+      },
+      "side 60 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": 13.4, "median": 10.8 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 13.4, "median": 10.8 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 23.3, "median": 21.7 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.917, "median": 1.0 }
+      },
+      "side and diagonal": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -9.1, "median": -6.8 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 15.4, "median": 14.5 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 30.2, "median": 30.1 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.94, "median": 0.958 }
+      }
+     },
+     "follow_through": {
+      "diagonal 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "diagonal 60 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "front 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "front 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 },
+      "side 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.975, "median": 1.0 },
+      "side 60 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 }
+     },
+     "harm": {
+      "all": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "diagonal 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "diagonal 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "front 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "front 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "side 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "side 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+     },
+     "others_foot_given": {
+      "cut_90 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.333, "median": 0.25 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.267, "median": 0.25 }
+      },
+      "cut_90 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.583, "median": 0.583 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.55, "median": 0.583 }
+      },
+      "cut_90 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "cut_90 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.333, "median": 0.333 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.233, "median": 0.167 }
+      },
+      "cut_90 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.7, "median": 0.833 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.317, "median": 0.083 }
+      },
+      "cut_90 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.717, "median": 0.667 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.4, "median": 0.417 }
+      },
+      "jump diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.083 }
+      },
+      "jump front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.15, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.167, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 }
+      },
+      "run_faster diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.45, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.417, "median": 0.417 }
+      },
+      "run_faster diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.633, "median": 0.583 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.417, "median": 0.417 }
+      },
+      "run_faster front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.467, "median": 0.5 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.417, "median": 0.417 }
+      },
+      "run_faster front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.483, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.383, "median": 0.333 }
+      },
+      "run_faster side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.7, "median": 0.667 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.117, "median": 0.167 }
+      },
+      "run_faster side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.75, "median": 0.75 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.217, "median": 0.167 }
+      },
+      "run_slower diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.767, "median": 0.917 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.617, "median": 0.667 }
+      },
+      "run_slower diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.85, "median": 1.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.733, "median": 0.667 }
+      },
+      "run_slower front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.25, "median": 0.333 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.217, "median": 0.333 }
+      },
+      "run_slower front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.533, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.467, "median": 0.333 }
+      },
+      "run_slower side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.883, "median": 1.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.267, "median": 0.083 }
+      },
+      "run_slower side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.883, "median": 1.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.433, "median": 0.5 }
+      },
+      "turn_180 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.267, "median": 0.25 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.133, "median": 0.083 }
+      },
+      "turn_180 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.367, "median": 0.333 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.133, "median": 0.083 }
+      },
+      "turn_180 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.183, "median": 0.167 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.133, "median": 0.0 }
+      },
+      "turn_180 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.167, "median": 0.167 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 }
+      },
+      "turn_180 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.433, "median": 0.5 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 }
+      },
+      "turn_180 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.433, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.117, "median": 0.083 }
+      }
+     },
+     "others_no_foot_given": {
+      "cut_90 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "cut_90 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 }
+      },
+      "cut_90 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "jump front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.15, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.083 }
+      },
+      "run_faster front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 }
+      },
+      "run_faster side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_faster side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_slower front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "run_slower front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 }
+      },
+      "run_slower side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.183, "median": 0.25 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_slower side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 }
+      },
+      "turn_180 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.0 }
+      },
+      "turn_180 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "turn_180 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "turn_180 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 }
+      },
+      "turn_180 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.2, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "turn_180 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      }
+     },
+     "swing": {
+      "diagonal 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "diagonal 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 },
+      "front 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.25, "median": 0.25 },
+      "front 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.425, "median": 0.417 },
+      "side 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.858, "median": 0.875 },
+      "side 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.917, "median": 1.0 }
+     },
+     "why_no_swing": {
+      "diagonal 30 fps": { "swing given": 1.0 },
+      "diagonal 60 fps": { "no_backswing_observed": 0.017, "swing given": 0.983 },
+      "front 30 fps": { "no_backswing_observed": 0.75, "swing given": 0.25 },
+      "front 60 fps": { "contact_mark_conflicts_with_motion": 0.017, "no_backswing_observed": 0.558, "swing given": 0.425 },
+      "side 30 fps": { "contact_mark_conflicts_with_motion": 0.025, "no_backswing_observed": 0.117, "swing given": 0.858 },
+      "side 60 fps": { "no_backswing_observed": 0.083, "swing given": 0.917 }
+     },
+     "levels": {
+      "L1": true,
+      "L2": true,
+      "L3": true,
+      "L4": true,
+      "L5": true,
+      "points_above_version_1": { "others_no_foot_given: called_a_kick": 0.0, "others_no_foot_given: with_a_swing": 5.0, "others_foot_given: called_a_kick": 6.7, "others_foot_given: with_a_swing": 36.6 }
+     }
+    },
+    "engine": {
+     "errors_ms": {
+      "diagonal 30 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -27.9, "median": -27.0 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 27.9, "median": 27.0 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 41.2, "median": 39.2 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 }
+      },
+      "diagonal 60 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -27.8, "median": -24.3 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 27.8, "median": 24.3 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 47.5, "median": 40.3 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 }
+      },
+      "front 30 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -33.8, "median": -30.8 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 33.8, "median": 30.8 },
+       "p90_abs_within_a_person": { "people": 1, "without_a_value": 4, "mean": null, "median": null },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.25, "median": 0.25 }
+      },
+      "front 60 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -40.9, "median": -29.8 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 40.9, "median": 29.8 },
+       "p90_abs_within_a_person": { "people": 4, "without_a_value": 1, "mean": null, "median": null },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.425, "median": 0.417 }
+      },
+      "side 30 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -2.3, "median": -1.7 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 8.8, "median": 8.0 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 16.0, "median": 14.8 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.858, "median": 0.875 }
+      },
+      "side 60 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -0.7, "median": 0.7 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 7.3, "median": 7.7 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 15.0, "median": 13.6 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.917, "median": 1.0 }
+      },
+      "side and diagonal": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -15.2, "median": -11.0 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 16.3, "median": 11.7 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 39.8, "median": 37.0 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.94, "median": 0.958 }
+      }
+     },
+     "follow_through": {
+      "diagonal 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "diagonal 60 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "front 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "front 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 },
+      "side 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.975, "median": 1.0 },
+      "side 60 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 }
+     },
+     "harm": {
+      "all": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "diagonal 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "diagonal 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "front 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "front 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "side 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "side 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+     },
+     "others_foot_given": {
+      "cut_90 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.333, "median": 0.25 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.267, "median": 0.25 }
+      },
+      "cut_90 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.583, "median": 0.583 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.55, "median": 0.583 }
+      },
+      "cut_90 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "cut_90 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.333, "median": 0.333 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.233, "median": 0.167 }
+      },
+      "cut_90 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.7, "median": 0.833 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.317, "median": 0.083 }
+      },
+      "cut_90 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.717, "median": 0.667 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.4, "median": 0.417 }
+      },
+      "jump diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.083 }
+      },
+      "jump front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.15, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.167, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 }
+      },
+      "run_faster diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.45, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.417, "median": 0.417 }
+      },
+      "run_faster diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.633, "median": 0.583 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.417, "median": 0.417 }
+      },
+      "run_faster front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.467, "median": 0.5 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.417, "median": 0.417 }
+      },
+      "run_faster front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.483, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.383, "median": 0.333 }
+      },
+      "run_faster side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.7, "median": 0.667 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.117, "median": 0.167 }
+      },
+      "run_faster side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.75, "median": 0.75 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.217, "median": 0.167 }
+      },
+      "run_slower diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.767, "median": 0.917 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.617, "median": 0.667 }
+      },
+      "run_slower diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.85, "median": 1.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.733, "median": 0.667 }
+      },
+      "run_slower front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.25, "median": 0.333 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.217, "median": 0.333 }
+      },
+      "run_slower front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.533, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.467, "median": 0.333 }
+      },
+      "run_slower side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.883, "median": 1.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.267, "median": 0.083 }
+      },
+      "run_slower side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.883, "median": 1.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.433, "median": 0.5 }
+      },
+      "turn_180 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.267, "median": 0.25 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.133, "median": 0.083 }
+      },
+      "turn_180 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.367, "median": 0.333 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.133, "median": 0.083 }
+      },
+      "turn_180 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.183, "median": 0.167 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.133, "median": 0.0 }
+      },
+      "turn_180 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.167, "median": 0.167 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 }
+      },
+      "turn_180 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.433, "median": 0.5 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 }
+      },
+      "turn_180 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.433, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.117, "median": 0.083 }
+      }
+     },
+     "others_no_foot_given": {
+      "cut_90 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "cut_90 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 }
+      },
+      "cut_90 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "jump front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.15, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.083 }
+      },
+      "run_faster front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 }
+      },
+      "run_faster side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_faster side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_slower front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "run_slower front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 }
+      },
+      "run_slower side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.183, "median": 0.25 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_slower side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 }
+      },
+      "turn_180 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.0 }
+      },
+      "turn_180 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "turn_180 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "turn_180 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 }
+      },
+      "turn_180 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.2, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "turn_180 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      }
+     },
+     "swing": {
+      "diagonal 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "diagonal 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 },
+      "front 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.25, "median": 0.25 },
+      "front 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.425, "median": 0.417 },
+      "side 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.858, "median": 0.875 },
+      "side 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.917, "median": 1.0 }
+     },
+     "why_no_swing": {
+      "diagonal 30 fps": { "swing given": 1.0 },
+      "diagonal 60 fps": { "no_backswing_observed": 0.017, "swing given": 0.983 },
+      "front 30 fps": { "no_backswing_observed": 0.75, "swing given": 0.25 },
+      "front 60 fps": { "contact_mark_conflicts_with_motion": 0.017, "no_backswing_observed": 0.558, "swing given": 0.425 },
+      "side 30 fps": { "contact_mark_conflicts_with_motion": 0.025, "no_backswing_observed": 0.117, "swing given": 0.858 },
+      "side 60 fps": { "no_backswing_observed": 0.083, "swing given": 0.917 }
+     },
+     "levels": {
+      "L1": true,
+      "L2": true,
+      "L3": true,
+      "L4": true,
+      "L5": true,
+      "points_above_version_1": { "others_no_foot_given: called_a_kick": 0.0, "others_no_foot_given: with_a_swing": 5.0, "others_foot_given: called_a_kick": 6.7, "others_foot_given: with_a_swing": 36.6 }
+     }
+    },
+    "version 1": {
+     "errors_ms": {
+      "diagonal 30 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -22.6, "median": -22.0 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 22.6, "median": 22.0 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 35.0, "median": 31.9 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 }
+      },
+      "diagonal 60 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -17.3, "median": -15.2 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 17.3, "median": 15.2 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 26.5, "median": 22.8 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 }
+      },
+      "front 30 fps": {
+       "median": { "people": 4, "without_a_value": 1, "mean": null, "median": null },
+       "median_abs": { "people": 4, "without_a_value": 1, "mean": null, "median": null },
+       "p90_abs_within_a_person": { "people": 1, "without_a_value": 4, "mean": null, "median": null },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.233, "median": 0.25 }
+      },
+      "front 60 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -29.2, "median": -25.7 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 29.2, "median": 25.7 },
+       "p90_abs_within_a_person": { "people": 4, "without_a_value": 1, "mean": null, "median": null },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.425, "median": 0.417 }
+      },
+      "side 30 fps": {
+       "median": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": -1.5 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 6.3, "median": 6.7 },
+       "p90_abs_within_a_person": { "people": 4, "without_a_value": 1, "mean": null, "median": null },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.533, "median": 0.5 }
+      },
+      "side 60 fps": {
+       "median": { "people": 4, "without_a_value": 1, "mean": null, "median": null },
+       "median_abs": { "people": 4, "without_a_value": 1, "mean": null, "median": null },
+       "p90_abs_within_a_person": { "people": 0, "without_a_value": 5, "mean": null, "median": null },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.175, "median": 0.167 }
+      },
+      "side and diagonal": {
+       "median": { "people": 5, "without_a_value": 0, "mean": -15.3, "median": -14.7 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 16.0, "median": 14.7 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 31.2, "median": 30.0 },
+       "share_given": { "people": 5, "without_a_value": 0, "mean": 0.673, "median": 0.667 }
+      }
+     },
+     "follow_through": {
+      "diagonal 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "diagonal 60 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "front 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "front 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 },
+      "side 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "side 60 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 }
+     },
+     "harm": {
+      "all": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "diagonal 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "diagonal 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "front 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "front 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "side 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "side 60 fps": { "people": 4, "without_a_value": 1, "mean": null, "median": null }
+     },
+     "others_foot_given": {
+      "cut_90 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.35, "median": 0.25 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.233, "median": 0.25 }
+      },
+      "cut_90 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.583, "median": 0.583 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.483, "median": 0.417 }
+      },
+      "cut_90 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.117, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 }
+      },
+      "cut_90 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.333, "median": 0.333 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.233, "median": 0.167 }
+      },
+      "cut_90 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.717, "median": 0.75 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 }
+      },
+      "cut_90 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.65, "median": 0.583 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.083 }
+      },
+      "jump diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.083 }
+      },
+      "jump front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.15, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.133, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.45, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.4, "median": 0.333 }
+      },
+      "run_faster diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.65, "median": 0.583 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.367, "median": 0.333 }
+      },
+      "run_faster front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.467, "median": 0.5 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.367, "median": 0.25 }
+      },
+      "run_faster front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.5, "median": 0.5 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.283, "median": 0.333 }
+      },
+      "run_faster side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.7, "median": 0.667 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 }
+      },
+      "run_faster side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.7, "median": 0.667 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 }
+      },
+      "run_slower diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.817, "median": 0.917 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.55, "median": 0.5 }
+      },
+      "run_slower diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.85, "median": 1.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.55, "median": 0.5 }
+      },
+      "run_slower front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.25, "median": 0.333 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.2, "median": 0.25 }
+      },
+      "run_slower front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.533, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.45, "median": 0.333 }
+      },
+      "run_slower side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.833, "median": 1.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 }
+      },
+      "run_slower side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.817, "median": 1.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.083 }
+      },
+      "turn_180 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.267, "median": 0.25 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.133, "median": 0.083 }
+      },
+      "turn_180 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.367, "median": 0.333 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.117, "median": 0.083 }
+      },
+      "turn_180 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.183, "median": 0.167 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.133, "median": 0.0 }
+      },
+      "turn_180 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.167, "median": 0.167 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 }
+      },
+      "turn_180 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.433, "median": 0.5 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 }
+      },
+      "turn_180 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.433, "median": 0.417 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.0 }
+      }
+     },
+     "others_no_foot_given": {
+      "cut_90 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "cut_90 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "jump front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.15, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.083 }
+      },
+      "run_faster front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_faster side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_faster side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "run_slower front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.0 }
+      },
+      "run_slower front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 }
+      },
+      "run_slower side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.183, "median": 0.25 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.083 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "turn_180 diagonal 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.067, "median": 0.0 }
+      },
+      "turn_180 diagonal 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.05, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.017, "median": 0.0 }
+      },
+      "turn_180 front 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "turn_180 front 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.033, "median": 0.0 }
+      },
+      "turn_180 side 30 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.2, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "turn_180 side 60 fps": {
+       "called_a_kick": { "people": 5, "without_a_value": 0, "mean": 0.1, "median": 0.0 },
+       "with_a_swing": { "people": 5, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      }
+     },
+     "swing": {
+      "diagonal 30 fps": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "diagonal 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 },
+      "front 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.233, "median": 0.25 },
+      "front 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.425, "median": 0.417 },
+      "side 30 fps": { "people": 5, "without_a_value": 0, "mean": 0.533, "median": 0.5 },
+      "side 60 fps": { "people": 5, "without_a_value": 0, "mean": 0.175, "median": 0.167 }
+     },
+     "why_no_swing": {
+      "diagonal 30 fps": { "swing given": 1.0 },
+      "diagonal 60 fps": { "no_backswing_observed": 0.017, "swing given": 0.983 },
+      "front 30 fps": { "no_backswing_observed": 0.767, "swing given": 0.233 },
+      "front 60 fps": { "contact_mark_conflicts_with_motion": 0.017, "no_backswing_observed": 0.558, "swing given": 0.425 },
+      "side 30 fps": { "no_backswing_observed": 0.467, "swing given": 0.533 },
+      "side 60 fps": { "no_backswing_observed": 0.825, "swing given": 0.175 }
+     },
+     "levels": {
+      "L1": false,
+      "L2": true,
+      "L3": true,
+      "L4": true,
+      "L5": true,
+      "points_above_version_1": { "others_no_foot_given: called_a_kick": 0.0, "others_no_foot_given: with_a_swing": 0.0, "others_foot_given: called_a_kick": 0.0, "others_foot_given: with_a_swing": 0.0 }
+     }
+    }
+   }
+  },
+  "kept_back": {
+   "criteria_sha256": "c2b6e6a279b2ebfe97041e2ec43d39a42bb4679d2b04ca9e827ebe21d03da7f6",
+   "code_sha256": "9b3cf3c3eb92b4fc9267af9b4c5433d91efa57e522b5134c97c983104d49c71a",
+   "phases_sha256": "832d490936ea2ad4e5ea1622c7ea45d452b7dbd209e5a5d45272b18654fafa30",
+   "people": 6,
+   "results": {
+    "engine": {
+     "errors_ms": {
+      "diagonal 30 fps": {
+       "median": { "people": 6, "without_a_value": 0, "mean": -30.6, "median": -29.0 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 30.6, "median": 29.0 },
+       "p90_abs_within_a_person": { "people": 6, "without_a_value": 0, "mean": 47.3, "median": 47.3 },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.917, "median": 1.0 }
+      },
+      "diagonal 60 fps": {
+       "median": { "people": 6, "without_a_value": 0, "mean": -28.5, "median": -28.0 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 28.5, "median": 28.0 },
+       "p90_abs_within_a_person": { "people": 6, "without_a_value": 0, "mean": 40.6, "median": 39.4 },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.931, "median": 1.0 }
+      },
+      "front 30 fps": {
+       "median": { "people": 6, "without_a_value": 0, "mean": -29.1, "median": -30.8 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 29.1, "median": 30.8 },
+       "p90_abs_within_a_person": { "people": 3, "without_a_value": 3, "mean": null, "median": null },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.306, "median": 0.333 }
+      },
+      "front 60 fps": {
+       "median": { "people": 5, "without_a_value": 1, "mean": -32.6, "median": -31.2 },
+       "median_abs": { "people": 5, "without_a_value": 1, "mean": 32.6, "median": 31.2 },
+       "p90_abs_within_a_person": { "people": 3, "without_a_value": 3, "mean": null, "median": null },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.542, "median": 0.458 }
+      },
+      "side 30 fps": {
+       "median": { "people": 6, "without_a_value": 0, "mean": 0.6, "median": 1.1 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 8.1, "median": 8.4 },
+       "p90_abs_within_a_person": { "people": 6, "without_a_value": 0, "mean": 15.5, "median": 15.3 },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.861, "median": 0.917 }
+      },
+      "side 60 fps": {
+       "median": { "people": 6, "without_a_value": 0, "mean": 1.1, "median": 1.7 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 7.1, "median": 6.3 },
+       "p90_abs_within_a_person": { "people": 6, "without_a_value": 0, "mean": 14.0, "median": 13.9 },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.861, "median": 0.875 }
+      },
+      "side and diagonal": {
+       "median": { "people": 6, "without_a_value": 0, "mean": -14.8, "median": -14.9 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 16.4, "median": 15.9 },
+       "p90_abs_within_a_person": { "people": 6, "without_a_value": 0, "mean": 39.9, "median": 38.2 },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.892, "median": 0.927 }
+      }
+     },
+     "follow_through": {
+      "diagonal 30 fps": { "people": 6, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "diagonal 60 fps": { "people": 6, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "front 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.833, "median": 0.917 },
+      "front 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.861, "median": 0.917 },
+      "side 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.944, "median": 0.958 },
+      "side 60 fps": { "people": 6, "without_a_value": 0, "mean": 1.0, "median": 1.0 }
+     },
+     "harm": {
+      "all": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "diagonal 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "diagonal 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "front 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "front 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "side 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "side 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+     },
+     "others_foot_given": {
+      "cut_90 diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.389, "median": 0.333 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.25, "median": 0.25 }
+      },
+      "cut_90 diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.514, "median": 0.583 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.292, "median": 0.208 }
+      },
+      "cut_90 front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.306, "median": 0.292 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.153, "median": 0.083 }
+      },
+      "cut_90 front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.361, "median": 0.333 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.125, "median": 0.083 }
+      },
+      "cut_90 side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.722, "median": 0.708 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.333, "median": 0.292 }
+      },
+      "cut_90 side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.819, "median": 0.875 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.347, "median": 0.292 }
+      },
+      "jump diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "jump diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.208, "median": 0.125 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.042 }
+      },
+      "jump front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.028, "median": 0.0 }
+      },
+      "jump front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.125, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "jump side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.236, "median": 0.25 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.139, "median": 0.0 }
+      },
+      "jump side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.25, "median": 0.292 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.153, "median": 0.042 }
+      },
+      "run_faster diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.75, "median": 0.833 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.625, "median": 0.625 }
+      },
+      "run_faster diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.736, "median": 0.667 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.583, "median": 0.542 }
+      },
+      "run_faster front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.681, "median": 0.667 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.611, "median": 0.542 }
+      },
+      "run_faster front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.625, "median": 0.542 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.569, "median": 0.5 }
+      },
+      "run_faster side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.819, "median": 0.875 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.375, "median": 0.417 }
+      },
+      "run_faster side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.875, "median": 0.917 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.375, "median": 0.375 }
+      },
+      "run_slower diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.681, "median": 0.708 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.639, "median": 0.667 }
+      },
+      "run_slower diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.667, "median": 0.667 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.653, "median": 0.667 }
+      },
+      "run_slower front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.389, "median": 0.417 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.264, "median": 0.333 }
+      },
+      "run_slower front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.681, "median": 0.917 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.486, "median": 0.667 }
+      },
+      "run_slower side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.722, "median": 0.708 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.222, "median": 0.167 }
+      },
+      "run_slower side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.722, "median": 0.75 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.264, "median": 0.292 }
+      },
+      "turn_180 diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.319, "median": 0.375 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.264, "median": 0.333 }
+      },
+      "turn_180 diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.319, "median": 0.417 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.264, "median": 0.333 }
+      },
+      "turn_180 front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 }
+      },
+      "turn_180 front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "turn_180 side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.444, "median": 0.458 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.153, "median": 0.083 }
+      },
+      "turn_180 side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.444, "median": 0.417 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.208, "median": 0.208 }
+      }
+     },
+     "others_no_foot_given": {
+      "cut_90 diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 }
+      },
+      "cut_90 diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 }
+      },
+      "cut_90 front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.042, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.042, "median": 0.0 }
+      },
+      "cut_90 side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 }
+      },
+      "cut_90 side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.042 }
+      },
+      "jump diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "jump diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "jump front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.028, "median": 0.0 }
+      },
+      "jump front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.097, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "jump side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "jump side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "run_faster diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "run_faster diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "run_faster front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.208, "median": 0.25 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.208, "median": 0.25 }
+      },
+      "run_faster front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.042 }
+      },
+      "run_faster side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_faster side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "run_slower front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "run_slower side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.028, "median": 0.0 }
+      },
+      "turn_180 diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 }
+      },
+      "turn_180 diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.028, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.028, "median": 0.0 }
+      },
+      "turn_180 front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.028, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.028, "median": 0.0 }
+      },
+      "turn_180 front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 }
+      },
+      "turn_180 side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.097, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "turn_180 side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 }
+      }
+     },
+     "swing": {
+      "diagonal 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.917, "median": 1.0 },
+      "diagonal 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.931, "median": 1.0 },
+      "front 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.306, "median": 0.333 },
+      "front 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.542, "median": 0.458 },
+      "side 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.861, "median": 0.917 },
+      "side 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.861, "median": 0.875 }
+     },
+     "why_no_swing": {
+      "diagonal 30 fps": { "no_backswing_observed": 0.083, "swing given": 0.917 },
+      "diagonal 60 fps": { "no_backswing_observed": 0.069, "swing given": 0.931 },
+      "front 30 fps": { "contact_mark_conflicts_with_motion": 0.083, "no_backswing_observed": 0.528, "no_kick_motion": 0.083, "swing given": 0.306 },
+      "front 60 fps": { "contact_mark_conflicts_with_motion": 0.069, "no_backswing_observed": 0.361, "no_kick_motion": 0.028, "swing given": 0.542 },
+      "side 30 fps": { "contact_mark_conflicts_with_motion": 0.056, "no_backswing_observed": 0.083, "swing given": 0.861 },
+      "side 60 fps": { "no_backswing_observed": 0.139, "swing given": 0.861 }
+     },
+     "levels": {
+      "L1": true,
+      "L2": true,
+      "L3": true,
+      "L4": true,
+      "L5": true,
+      "points_above_version_1": { "others_no_foot_given: called_a_kick": 1.4, "others_no_foot_given: with_a_swing": 6.9, "others_foot_given: called_a_kick": 5.5, "others_foot_given: with_a_swing": 33.3 }
+     }
+    },
+    "version 1": {
+     "errors_ms": {
+      "diagonal 30 fps": {
+       "median": { "people": 6, "without_a_value": 0, "mean": -22.3, "median": -21.2 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 22.3, "median": 21.2 },
+       "p90_abs_within_a_person": { "people": 6, "without_a_value": 0, "mean": 37.8, "median": 36.2 },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.917, "median": 1.0 }
+      },
+      "diagonal 60 fps": {
+       "median": { "people": 6, "without_a_value": 0, "mean": -15.7, "median": -14.7 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 15.7, "median": 14.7 },
+       "p90_abs_within_a_person": { "people": 6, "without_a_value": 0, "mean": 25.9, "median": 25.1 },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.931, "median": 1.0 }
+      },
+      "front 30 fps": {
+       "median": { "people": 6, "without_a_value": 0, "mean": -24.3, "median": -27.6 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 24.3, "median": 27.6 },
+       "p90_abs_within_a_person": { "people": 2, "without_a_value": 4, "mean": null, "median": null },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.264, "median": 0.25 }
+      },
+      "front 60 fps": {
+       "median": { "people": 5, "without_a_value": 1, "mean": -26.5, "median": -25.8 },
+       "median_abs": { "people": 5, "without_a_value": 1, "mean": 26.5, "median": 25.8 },
+       "p90_abs_within_a_person": { "people": 3, "without_a_value": 3, "mean": null, "median": null },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.486, "median": 0.458 }
+      },
+      "side 30 fps": {
+       "median": { "people": 6, "without_a_value": 0, "mean": 3.7, "median": 3.3 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 4.3, "median": 4.1 },
+       "p90_abs_within_a_person": { "people": 3, "without_a_value": 3, "mean": null, "median": null },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.431, "median": 0.375 }
+      },
+      "side 60 fps": {
+       "median": { "people": 5, "without_a_value": 1, "mean": 6.9, "median": 6.3 },
+       "median_abs": { "people": 5, "without_a_value": 1, "mean": 6.9, "median": 6.3 },
+       "p90_abs_within_a_person": { "people": 0, "without_a_value": 6, "mean": null, "median": null },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.083 }
+      },
+      "side and diagonal": {
+       "median": { "people": 6, "without_a_value": 0, "mean": -13.8, "median": -13.2 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 14.4, "median": 13.8 },
+       "p90_abs_within_a_person": { "people": 6, "without_a_value": 0, "mean": 32.5, "median": 28.6 },
+       "share_given": { "people": 6, "without_a_value": 0, "mean": 0.59, "median": 0.604 }
+      }
+     },
+     "follow_through": {
+      "diagonal 30 fps": { "people": 6, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "diagonal 60 fps": { "people": 6, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "front 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.833, "median": 0.917 },
+      "front 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.861, "median": 0.917 },
+      "side 30 fps": { "people": 6, "without_a_value": 0, "mean": 1.0, "median": 1.0 },
+      "side 60 fps": { "people": 6, "without_a_value": 0, "mean": 1.0, "median": 1.0 }
+     },
+     "harm": {
+      "all": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "diagonal 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "diagonal 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "front 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "front 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "side 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+      "side 60 fps": { "people": 5, "without_a_value": 1, "mean": 0.0, "median": 0.0 }
+     },
+     "others_foot_given": {
+      "cut_90 diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.417, "median": 0.417 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.222, "median": 0.208 }
+      },
+      "cut_90 diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.528, "median": 0.5 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.236, "median": 0.125 }
+      },
+      "cut_90 front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.306, "median": 0.292 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.153, "median": 0.083 }
+      },
+      "cut_90 front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.361, "median": 0.333 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.083 }
+      },
+      "cut_90 side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.736, "median": 0.75 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.139, "median": 0.083 }
+      },
+      "cut_90 side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.861, "median": 0.958 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 }
+      },
+      "jump diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "jump diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.208, "median": 0.125 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.042 }
+      },
+      "jump front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.028, "median": 0.0 }
+      },
+      "jump front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.139, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.042, "median": 0.0 }
+      },
+      "jump side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.236, "median": 0.25 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.0 }
+      },
+      "jump side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.222, "median": 0.25 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.097, "median": 0.0 }
+      },
+      "run_faster diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.708, "median": 0.708 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.556, "median": 0.625 }
+      },
+      "run_faster diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.722, "median": 0.667 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.458, "median": 0.292 }
+      },
+      "run_faster front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.681, "median": 0.667 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.597, "median": 0.542 }
+      },
+      "run_faster front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.625, "median": 0.542 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.5, "median": 0.375 }
+      },
+      "run_faster side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.806, "median": 0.833 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.139, "median": 0.083 }
+      },
+      "run_faster side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.889, "median": 0.917 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.125, "median": 0.042 }
+      },
+      "run_slower diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.722, "median": 0.708 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.611, "median": 0.542 }
+      },
+      "run_slower diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.653, "median": 0.667 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.583, "median": 0.583 }
+      },
+      "run_slower front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.389, "median": 0.417 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.292, "median": 0.375 }
+      },
+      "run_slower front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.681, "median": 0.917 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.5, "median": 0.667 }
+      },
+      "run_slower side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.708, "median": 0.667 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.083 }
+      },
+      "run_slower side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.667, "median": 0.625 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.042, "median": 0.042 }
+      },
+      "turn_180 diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.333, "median": 0.375 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.236, "median": 0.292 }
+      },
+      "turn_180 diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.333, "median": 0.417 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.222, "median": 0.292 }
+      },
+      "turn_180 front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 }
+      },
+      "turn_180 front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "turn_180 side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.444, "median": 0.458 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.097, "median": 0.042 }
+      },
+      "turn_180 side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.486, "median": 0.5 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.097, "median": 0.042 }
+      }
+     },
+     "others_no_foot_given": {
+      "cut_90 diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.042, "median": 0.0 }
+      },
+      "cut_90 diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "cut_90 front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 }
+      },
+      "cut_90 front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.042, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.042, "median": 0.0 }
+      },
+      "cut_90 side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 }
+      },
+      "cut_90 side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "jump diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "jump diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "jump front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.028, "median": 0.0 }
+      },
+      "jump front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.042, "median": 0.0 }
+      },
+      "jump side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "jump side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "run_faster diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 }
+      },
+      "run_faster diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.042, "median": 0.0 }
+      },
+      "run_faster front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.208, "median": 0.25 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.208, "median": 0.25 }
+      },
+      "run_faster front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.042, "median": 0.042 }
+      },
+      "run_faster side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_faster side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 }
+      },
+      "run_slower front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.111, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 }
+      },
+      "run_slower side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "run_slower side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 }
+      },
+      "turn_180 diagonal 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.069, "median": 0.0 }
+      },
+      "turn_180 diagonal 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.042, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 }
+      },
+      "turn_180 front 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.028, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.028, "median": 0.0 }
+      },
+      "turn_180 front 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.014, "median": 0.0 }
+      },
+      "turn_180 side 30 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.097, "median": 0.042 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      },
+      "turn_180 side 60 fps": {
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.056, "median": 0.0 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0 }
+      }
+     },
+     "swing": {
+      "diagonal 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.917, "median": 1.0 },
+      "diagonal 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.931, "median": 1.0 },
+      "front 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.264, "median": 0.25 },
+      "front 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.486, "median": 0.458 },
+      "side 30 fps": { "people": 6, "without_a_value": 0, "mean": 0.431, "median": 0.375 },
+      "side 60 fps": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.083 }
+     },
+     "why_no_swing": {
+      "diagonal 30 fps": { "no_backswing_observed": 0.083, "swing given": 0.917 },
+      "diagonal 60 fps": { "no_backswing_observed": 0.069, "swing given": 0.931 },
+      "front 30 fps": { "contact_mark_conflicts_with_motion": 0.083, "no_backswing_observed": 0.569, "no_kick_motion": 0.083, "swing given": 0.264 },
+      "front 60 fps": { "contact_mark_conflicts_with_motion": 0.069, "no_backswing_observed": 0.417, "no_kick_motion": 0.028, "swing given": 0.486 },
+      "side 30 fps": { "no_backswing_observed": 0.569, "swing given": 0.431 },
+      "side 60 fps": { "no_backswing_observed": 0.917, "swing given": 0.083 }
+     },
+     "levels": {
+      "L1": false,
+      "L2": true,
+      "L3": true,
+      "L4": true,
+      "L5": true,
+      "points_above_version_1": { "others_no_foot_given: called_a_kick": 0.0, "others_no_foot_given: with_a_swing": 0.0, "others_foot_given: called_a_kick": 0.0, "others_foot_given: with_a_swing": 0.0 }
+     }
+    }
+   }
+  }
+ }
+}

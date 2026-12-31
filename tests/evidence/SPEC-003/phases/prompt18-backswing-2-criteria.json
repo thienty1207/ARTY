@@ -1,0 +1,35 @@
+{
+ "schema": "arty.backswing_criteria/2",
+ "version": 1,
+ "written": "2026-12-31, second round (P18-B3c), before R1 was run. Known at that time: prompt18-kicks.json and prompt18-backswing.json (first round: A100, A67 and K1 failed)",
+ "decided_by": "the orchestrator, who fixed the levels L1 to L6; the details under 'exactly' were added by the engineer before the first run",
+ "reason": "the top of the backswing is the deepest knee bend. The last frame within 5 degrees of it is a late stand-in, and at that frame the foot of a real kick is already fast",
+ "candidates": {
+  "R1": "A100 (only frames more than 100 ms before the top count when the foot travels while the knee stays bent), and the question whether the top lies inside the fast part of the strike is asked of the deepest frame instead of the last one",
+  "R2": "at most one more, only if R1 fails and the reason is known; written here before it is run. After that nothing more is tried"
+ },
+ "exactly": {
+  "deepest": "the last frame whose knee angle is within 0.000001 degrees of the smallest one that the search back from the mark has seen. The tiny tolerance only makes equal angles equal in Python and Dart",
+  "last": "the last frame within 5 degrees of it, as in version 1",
+  "unchanged": "at most 150 degrees, at most 600 ms before the strike, foot travels while bent, foot goes back: all asked of the last frame, as in version 1",
+  "seen_to_turn": "the knee must be known within 100 ms before and after the last frame and also the deepest one",
+  "R1 last / R1 deepest": "the same rule; they differ only in the frame that is reported"
+ },
+ "reported_frame": "deepest or last: the one with the smaller median absolute error against max_knee_flexion in space, side and diagonal together, 30 and 60 fps, right mark; one median a person, then the median over people",
+ "conditions": "5 people of develop, definitions, cameras and invented trunk as in prompt18-kicks-criteria.json; noise 0.01, 4 first pictures a clip, right mark and foot given unless a level says otherwise",
+ "levels": {
+  "L1": "side: a swing in at least 80 % of the clear kicks at 30 and at 60 fps",
+  "L2": "diagonal and front: the share with a swing is not below version 1, at 30 and at 60 fps",
+  "L3": "the median absolute error of the turn is at most 33 ms in every view and rate where 5 people have a value",
+  "L4": "harm: of the real kicks with a swing, at most 5 % have a turn more than 100 ms from max_knee_flexion in space; marks at -2, -1, 0, 1 and 2 pictures, all views and rates in one number (a share a person, then the mean over people). The same number is given for version 1. Single views and rates are given too, without a level",
+  "L5": "other movements, no foot given: called a kick (swing or follow-through) at most 5 points above version 1 for every movement, view and rate",
+  "L6": "every earlier test of backend/tests/unit/test_motion_*.py passes, the front views included. A changed expectation is explained one by one"
+ },
+ "changed_level": {
+  "what": "round 1 had the level 'other movements with a swing: at most 5 points above now', foot given and not given. It is now reported and has no level",
+  "when": "2026-12-31, after round 1 (A100 gave up to +10 points) and before anything of round 2 was run",
+  "by": "the orchestrator",
+  "why": "the mark is the user's statement that the ball was struck there. The engine cannot check it, and the app has to say so. The harm that matters is a wrong turn in a real kick: L4 is new for that"
+ },
+ "second_look": "whatever comes out, the final engine is run once on the 6 people kept back, with L1 to L5 stated for them too. They were seen once before with version 1, so this is a second look, not a new independent test. No choice is made on them"
+}

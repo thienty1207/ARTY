@@ -2,6 +2,8 @@
 
 31/12/2026 · SPEC-003 · engine `kick_leg_speed` · số đầy đủ: [prompt18-kicks.json](prompt18-kicks.json) · tiêu chí: [prompt18-kicks-criteria.json](prompt18-kicks-criteria.json)
 
+> **Đã sửa engine sau trang này:** `kick_leg_speed` phiên bản 2, xem [Lượt hai](#lượt-hai-engine-phiên-bản-2-p18-b3c). Các bảng trước mục đó là số của phiên bản 1.
+
 ## Cách làm
 
 - **Dữ liệu:** 11 cầu thủ nam nghiệp dư, marker 250 Hz ([Zenodo 3732988](https://zenodo.org/records/3732988), CC BY 4.0). 5 người để dựng cách đo (15 cú sút, 75 động tác khác). 6 người giữ lại, chạy một lần (18 và 90).
@@ -41,9 +43,29 @@ Quay từ bên cạnh, pha vung chân bị từ chối với lý do `no_backswin
 | Tắt `same_place` (tắt luôn `_goes_back`) | 73 % | 65 % |
 | `knee_tolerance_deg` 1 thay vì 5 | 85 % | 83 % |
 
-**Đã thử sửa quy tắc 1 bằng ba cách trên 5 người này: không cách nào đạt 80 %** (cao nhất 71 % ở 30 và 69 % ở 60 hình/giây), nên engine giữ nguyên. Số liệu: [prompt18-backswing.json](prompt18-backswing.json).
+**Đã thử sửa quy tắc 1 bằng ba cách trên 5 người này: không cách nào đạt 80 %** (cao nhất 71 % ở 30 và 69 % ở 60 hình/giây), nên lượt đó engine giữ nguyên. Số liệu: [prompt18-backswing.json](prompt18-backswing.json).
 
 Bảng trên là phép thử tìm nguyên nhân, không phải giá trị đề xuất. Chưa đo các thay đổi này làm tăng bao nhiêu lần báo nhầm ở động tác khác, và 6 người giữ lại đã dùng hết cho lần kiểm này.
+
+## Lượt hai: engine phiên bản 2 (P18-B3c)
+
+Đỉnh vung chân giờ là **hình gối gập nhất**, không còn là hình cuối cùng trong 5°. Bàn chân đi khi gối còn gập chỉ bị tính nếu xảy ra hơn 100 ms trước đỉnh. Các mức do orchestrator chốt [trước khi chạy](prompt18-backswing-2-criteria.json); cách sửa được chọn trên 5 người. Sau đó chạy đúng một lần trên 6 người giữ lại. Đây là **lần xem thứ hai** trên 6 người này, nên không còn là phép kiểm độc lập hoàn toàn. Số đầy đủ: [prompt18-backswing-2.json](prompt18-backswing-2.json).
+
+| Mức (đánh dấu đúng, cho biết chân, trừ khi ghi khác) | 5 người: bản 1 → bản 2 | 6 người: bản 1 → bản 2 | Bản 2 |
+| --- | --- | --- | --- |
+| L1. Có pha vung chân, bên cạnh, 30 / 60 hình/giây (≥ 80 %) | 53 / 18 % → 86 / 92 % | 43 / 8 % → 86 / 86 % | đạt / đạt |
+| L2. Góc chéo, 30 / 60 (không thấp hơn) | 100 / 98 % → 100 / 98 % | 92 / 93 % → 92 / 93 % | đạt / đạt |
+| L2. Phía trước, 30 / 60 (không thấp hơn) | 23 / 43 % → 25 / 43 % | 26 / 49 % → 31 / 54 % | đạt / đạt |
+| L3. Sai số trung vị của đỉnh, góc lớn nhất (≤ 33 ms) | 26 → 31 ms | 28 → 31 ms | đạt / đạt |
+| L4. Đỉnh lệch quá 100 ms, cả khi đánh dấu lệch 1–2 hình (≤ 5 %) | 0 → 0 % | 0 → 0 % | đạt / đạt |
+| L5. Động tác khác bị gọi là cú sút, không cho biết chân (tăng ≤ 5 điểm) | +0 điểm | +1,4 điểm | đạt / đạt |
+
+- **Cái giá, không đặt mức:** cho biết chân mà đánh dấu nhầm một lần chạy, đổi hướng, quay người hay nhảy thì engine đưa ra pha vung chân nhiều hơn, tới **+37 điểm** (6 người: +33) ở trường hợp tăng nhiều nhất. Tỉ lệ cao nhất là 73 % (6 người: 65 %). Dấu là lời của người dùng rằng bóng được sút ở đó. Engine không kiểm tra được điều này, nên app phải nói rõ.
+- **Mức cũ cho mục trên (+5 điểm) do orchestrator bỏ** ngày 31/12/2026, trước khi chạy lượt này, vì lý do vừa nêu.
+- **Hình được báo là đỉnh:** hình gập nhất có sai số 11,7 ms, hình cuối trong 5° là 14,5 ms (5 người, bên cạnh và chéo gộp lại). Chênh lệch nhỏ hơn một hình. Riêng góc chéo thì hình cuối tốt hơn (15–22 ms so với 24–27 ms). Trên 6 người không so hai cách này.
+- **Góc chéo và phía trước báo đỉnh sớm** khoảng 24–31 ms, vì góc gối trên hình gập nhất trước góc gối trong không gian.
+- **Phía trước vẫn thường không có pha vung chân** (thiếu ở 46–75 % trường hợp).
+- **Ở góc bên cạnh, 30 hình/giây,** 3–6 % cú sút giờ nhận lý do "dấu mâu thuẫn với chuyển động" và mất pha theo đà, trước đây không có.
 
 ## Trang này không nói lên điều gì
 

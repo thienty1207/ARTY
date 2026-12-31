@@ -14,8 +14,10 @@ import pytest
 pytest.importorskip("numpy")
 
 import numpy as np
+from app.modules.motion.analyze import analyze_clip
 
 from tests.support import kick_eval as judge
+from tests.support import motion_cases
 
 Frames = list[list[tuple[float, float, float, float]]]  # [frame][point] = x, y, z, fourth word
 
@@ -325,7 +327,7 @@ def test_the_engine_finds_the_made_up_kick_and_the_errors_are_small() -> None:
     seen = judge.ask(judge.film(body, camera, setting, seed=1), truth.strike_s, "right", 0)
     assert seen.side == "right"
     assert {"preparation", "swing", "follow_through"} <= seen.phases
-    assert seen.top_s == pytest.approx(truth.top_last_s, abs=0.03)
+    assert seen.top_s == pytest.approx(truth.top_s, abs=0.03)
     assert seen.onset_s == pytest.approx(truth.onset_last_s, abs=0.03)
     assert seen.settled_s == pytest.approx(truth.settled_s, abs=0.03)
     moved = judge.ask(judge.film(body, camera, setting, seed=1), truth.strike_s, "right", 3)
@@ -368,9 +370,10 @@ def test_numbers_over_five_people_say_what_was_put_in() -> None:
     row = result["a_mark_at_the_strike"]["side 60 fps noise 0.0"]
     assert row["swing"]["mean"] == 1.0
     assert row["kicking_side_right"]["mean"] == 1.0
-    assert row["errors_ms"]["max_knee_flexion_as_the_engine_says_it"]["median_abs"]["median"] < 30
+    assert row["errors_ms"]["max_knee_flexion"]["median_abs"]["median"] < 17  # one picture
     # The last sample within 5 degrees comes 0.1436 x 300 = 43 ms after the deepest bend.
-    assert row["errors_ms"]["max_knee_flexion"]["median"]["median"] == pytest.approx(43, abs=25)
+    late = row["errors_ms"]["max_knee_flexion_as_version_1_said_it"]["median"]["median"]
+    assert late == pytest.approx(-43, abs=17)
     assert set(result["b_mark_moved"]) == {"side 60 fps"}
     assert set(result["b_mark_moved"]["side 60 fps"]) == {"0", "5"}
     calm = result["c_other_movements"]["run_faster"]["side 60 fps"]
@@ -504,3 +507,94 @@ def test_the_kept_back_people_run_once_and_with_the_same_code_and_criteria() -> 
         judge.may_run("develop", {"develop": develop, "kept_back": {}}, develop)
     with pytest.raises(SystemExit):
         judge.may_run("everybody", {}, develop)
+
+
+# --- which rule finds the top of the backswing ---------------------------------------------------
+
+
+def _tops(**change: Any) -> dict[str, Any]:
+    at = {"side": 0.8, "front": 0.3, "error": 33.0, "harm": 0.05, "called": 0.15} | change
+    return {
+        "swing": {"side 30 fps": _row(at["side"]), "front 30 fps": _row(at["front"])},
+        "errors_ms": {
+            "side 30 fps": _errors(at["error"], None),
+            "front 30 fps": _errors(None, None),
+        },
+        "harm": {"all": _row(at["harm"])},
+        "others_no_foot_given": {
+            "jump side 30 fps": {"called_a_kick": _row(at["called"]), "with_a_swing": _row(0.0)}
+        },
+    }
+
+
+OLD_TOPS = _tops(side=0.5, called=0.1)
+LEVELS = ("L1", "L2", "L3", "L4", "L5")
+
+
+def test_a_rule_at_every_level_meets_it() -> None:
+    levels = judge.backswing_levels(_tops(), OLD_TOPS)
+    assert [levels[name] for name in LEVELS] == [True] * 5
+    assert levels["points_above_version_1"]["others_no_foot_given: called_a_kick"] == 5.0
+
+
+@pytest.mark.parametrize(
+    ("change", "level"),
+    [
+        ({"side": 0.79}, "L1"),
+        ({"front": 0.29}, "L2"),
+        ({"error": 33.1}, "L3"),
+        ({"harm": 0.051}, "L4"),
+        ({"called": 0.16}, "L5"),
+    ],
+)
+def test_a_rule_beyond_one_level_misses_that_one(change: dict[str, float], level: str) -> None:
+    levels = judge.backswing_levels(_tops(**change), OLD_TOPS)
+    assert [name for name in LEVELS if levels[name] is False] == [level]
+
+
+def test_a_level_of_fewer_than_five_people_is_not_judged() -> None:
+    nothing = _tops(side=None, front=None, error=None, harm=None, called=None)
+    levels = judge.backswing_levels(nothing, OLD_TOPS)
+    assert [levels[name] for name in LEVELS] == [None] * 5
+
+
+def test_the_rules_are_compared_on_the_same_films_and_the_engine_is_put_back() -> None:
+    own = judge.phases._marked_strike, judge.phases._bent_most
+    rules = (judge.VERSION_1, "R1 deepest", judge.ENGINE)
+    result = judge.compare_tops([{16: person()[16], 1: person()[1]}] * 5, rules, SMALL)
+    assert (judge.phases._marked_strike, judge.phases._bent_most) == own
+    assert result[judge.ENGINE] == result["R1 deepest"]  # what was chosen is what was built
+    case = result["R1 deepest"]["swing"]["side 60 fps"]
+    assert case == {"people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0}
+    assert result["R1 deepest"]["harm"]["all"]["mean"] == 0.0
+    # The deepest frame is the reference; the last one within 5 degrees comes after it.
+    late = {rule: result[rule]["errors_ms"]["side 60 fps"]["median"]["median"] for rule in rules}
+    assert abs(late["R1 deepest"]) < 17 < late[judge.VERSION_1]
+
+
+def test_a_changed_engine_needs_the_first_group_again() -> None:
+    first = {"code_sha256": "a", "criteria_sha256": "b", "phases_sha256": "c"}
+    with pytest.raises(SystemExit):
+        judge.may_run("kept_back", {"develop": first}, first | {"phases_sha256": "d"})
+
+
+def test_the_shared_cases_tell_version_1_from_the_engine() -> None:
+    told_apart = set()
+    for name, pose, foot, mark, _ in motion_cases._marked_specs():
+        answers = []
+        for rule in (judge.VERSION_1, judge.ENGINE):
+            with judge.top_rule(rule):
+                answers.append(
+                    analyze_clip(
+                        pose, dominant_foot=foot, contact_pts_ms=mark, config=motion_cases.GUESS
+                    ).phases
+                )
+        if answers[0] != answers[1]:
+            told_apart.add(name)
+    assert told_apart == {
+        "foot_flies_through_the_turn",
+        "foot_flies_through_the_turn_at_60_fps",
+        "foot_flies_through_the_turn_without_a_mark",
+        "foot_flies_mark_while_bent",
+        "travels_exactly_100_ms_before_the_top",
+    }

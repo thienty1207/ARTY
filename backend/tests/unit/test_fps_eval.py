@@ -16,10 +16,10 @@ from tests.support.pose_synthetic import kick  # noqa: E402
 
 
 def test_the_continuous_truth_matches_the_boundaries_worked_out_by_hand() -> None:
-    # kick(t): the knee leaves 175 by 5 degrees at 1.099 s, is within 5 of its 70 minimum until
-    # 1.443 s, and the ankle is fastest at 1.600 s.
+    # kick(t): the knee leaves 175 by 5 degrees at 1.099 s, is bent most, 70 degrees, at 1.400 s,
+    # and the ankle is fastest at 1.600 s.
     phases = fe.continuous_truth(kick, 2.6, "right").phases
-    assert phases["preparation"] == (pytest.approx(1099, abs=2), pytest.approx(1443, abs=2))
+    assert phases["preparation"] == (pytest.approx(1099, abs=2), pytest.approx(1400, abs=2))
     assert phases["swing"][1] == pytest.approx(1600, abs=2)
 
 

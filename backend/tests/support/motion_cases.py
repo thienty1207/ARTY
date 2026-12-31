@@ -2,6 +2,7 @@
 
     python -m tests.support.motion_cases OUT.json.gz [--licensed NAME=POSE.json ...]
     python -m tests.support.motion_cases --add FILE.json.gz
+    python -m tests.support.motion_cases --again FILE.json.gz
     python -m tests.support.motion_cases --medians OUT.json
 
 Three kinds: ``geometry`` states the right answer itself (angles worked out by hand, missing or
@@ -10,9 +11,10 @@ the Dart engine to reproduce; ``licensed`` does the same on PoseSequences the mo
 licensed clips (numbers only). The Python tests recompute every case too.
 
 ``--medians`` writes the cases of the median trunk lean instead (P14-20,
-tests/contract/motion_median_cases.v1.json). The recorded answers above stay as they were: they hold
-what version 1 of the trunk lean and version 0 of the phases gave. ``--add`` appends the cases that
-the file does not have yet; such a case names the versions it was recorded with.
+tests/contract/motion_median_cases.v1.json). ``--add`` appends the cases that the file does not have
+yet. ``--again`` records every answer anew, for a new version of a method, with the licensed poses
+of the file itself. Each case names the versions it was recorded with; the whole file was last
+recorded with version 2 of the phases (P18-B3c).
 
 Without a mark the engine gives no phases. The cases run with ``guess_without_mark``, so that both
 engines are still compared on the rules behind it; one with ``"guess_without_mark": false`` runs as
@@ -53,6 +55,7 @@ from tests.support.pose_synthetic import (
     leaning,
     mirrored,
     noisy,
+    on_a_grid,
     quick_step_then_kick,
     sequence,
     side_view,
@@ -70,6 +73,7 @@ from tests.support.pose_synthetic import (
 SCHEMA = "arty.motion_cases/1"
 WIDTH, HEIGHT = 1280, 720
 GUESS = PhaseConfig(guess_without_mark=True)
+RECORDED_WITH = {**METHOD_VERSIONS, PHASE_METHOD: PHASE_METHOD_VERSION}
 
 
 def config_of(case: dict[str, Any]) -> PhaseConfig:
@@ -376,8 +380,7 @@ def _unclear_specs() -> list[dict[str, Any]]:
         *_marked_specs(),
     ]
     return [
-        {"name": name, "pose": pose, "foot": foot, "contact": mark, "reliability": judged,
-         "recorded_with": {**METHOD_VERSIONS, PHASE_METHOD: PHASE_METHOD_VERSION}}
+        {"name": name, "pose": pose, "foot": foot, "contact": mark, "reliability": judged}
         for name, pose, foot, mark, judged in specs
     ] + _as_in_the_app_specs()  # fmt: skip
 
@@ -411,7 +414,6 @@ def _as_in_the_app_specs() -> list[dict[str, Any]]:
     ]  # fmt: skip
     return [
         {"name": name, "pose": pose, "foot": foot, "contact": mark, "reliability": judged,
-         "recorded_with": {**METHOD_VERSIONS, PHASE_METHOD: PHASE_METHOD_VERSION},
          **({} if guess else {"guess_without_mark": False})}
         for name, pose, foot, mark, judged, guess in specs
     ]  # fmt: skip
@@ -434,6 +436,38 @@ def _turned_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bo
         ("strike_then_deeper_bend", _pose(kick_and_flick, longer), None, 1600, False),
         ("two_kicks_turned_60", _pose(turned(two_kicks, 60), _times(30, 3.6)), None, 1600, False),
     ]
+
+
+BENT_MOST_MS = 1100
+
+
+def _through_the_turn(t: float, turn: float) -> Body:
+    """A right-footed kick on the spot. The thigh swings forward from 1.0 to 1.3 s, and the knee is
+    bent most (80 degrees) at ``turn``, while the foot already moves."""
+    thigh = -30 * smooth(t, 0.7, 1.0) + 100 * smooth(t, 1.0, 1.3)
+    knee = 176 - 96 * smooth(t, 0.75, turn) + 92 * smooth(t, turn, 1.4)
+    return side_view(400, (thigh, knee), (0.0, 176.0))
+
+
+def flying_turn(t: float) -> Body:
+    """At the deepest knee bend the foot is at 0.56 of its top speed, at the last moment within 5
+    degrees of it (1144 ms) at 0.81: as in the kicks measured with markers (0.55 and 0.77)."""
+    return _through_the_turn(t, BENT_MOST_MS / 1000)
+
+
+def turning_late(t: float) -> Body:
+    """The knee is bent most when the foot is already in the fast part of the strike."""
+    return _through_the_turn(t, 1.2)
+
+
+def bend_then_travel(step_ms: int) -> PoseSequence:
+    """The knee stays at 90 degrees on frames 4 to 6, and between 4 and 5 the foot moves by half a
+    trunk. Frame 4 is two steps before the top. The foot is fastest on frame 8 alone, so that
+    rounding does not choose between equal frames."""
+    bent = [(0, 4, -4, 4)] + [(0, 4, -6, 4)] * 2
+    start = [(0, 4, 0, 8)] * 3 + [(0, 4, -2, 6)]
+    end = [(0, 4, 0, 8), (3, 4, 6, 8), *[(7, 4, 14, 8)] * 5]
+    return on_a_grid([*start, *bent, *end], step_ms)
 
 
 def _marked_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bool]]:
@@ -469,6 +503,26 @@ def _marked_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bo
         ("fast_again_at_3_quarters_with_a_mark", fast_twice(4, 3, 3), "right", 1440, False),
         ("fast_again_at_2_thirds", fast_twice(3, 2, 3), "right", None, False),
         ("fast_again_after_a_shallow_bend", fast_twice(4, 3, 2), "right", None, False),
+        # P18-B3c: the top of the backswing is the deepest bend, not the last frame near it.
+        ("foot_flies_through_the_turn", _pose(flying_turn, _times(30)), "right", 1200, True),
+        (
+            "foot_flies_through_the_turn_at_60_fps",
+            _pose(flying_turn, _times(60)),
+            "right",
+            1200,
+            False,
+        ),
+        (
+            "foot_flies_through_the_turn_without_a_mark",
+            _pose(flying_turn, _times(30)),
+            "right",
+            None,
+            False,
+        ),
+        ("foot_flies_mark_while_bent", _pose(flying_turn, _times(60)), "right", 1117, False),
+        ("deepest_in_the_fast_part", _pose(turning_late, _times(30)), "right", 1250, False),
+        ("travels_exactly_100_ms_before_the_top", bend_then_travel(50), "right", 400, False),
+        ("travels_102_ms_before_the_top", bend_then_travel(51), "right", 408, False),
     ]
 
 
@@ -502,22 +556,24 @@ def python_cases() -> list[dict[str, Any]]:
                 "pose": pose.model_dump(mode="json"),
                 "dominant_foot": foot,
                 "contact_pts_ms": contact,
-                **{k: spec[k] for k in ("recorded_with", "guess_without_mark") if k in spec},
+                "recorded_with": RECORDED_WITH,
+                **{k: spec[k] for k in ("guess_without_mark",) if k in spec},
                 **_expected(pose, foot, contact, bool(spec.get("reliability")), config_of(spec)),
             }
         )
     return cases
 
 
-def licensed_cases(files: dict[str, Path]) -> list[dict[str, Any]]:
+def _licensed_pose(path: Path) -> PoseSequence:
+    data = json.loads(path.read_bytes())
+    if "clips" in data:
+        return PoseMotionResult.model_validate(data).clips[0].pose
+    return PoseSequence.model_validate(data)
+
+
+def licensed_cases(poses: dict[str, PoseSequence]) -> list[dict[str, Any]]:
     cases = []
-    for name, path in sorted(files.items()):
-        data = json.loads(path.read_bytes())
-        pose = (
-            PoseMotionResult.model_validate(data).clips[0].pose
-            if "clips" in data
-            else PoseSequence.model_validate(data)
-        )
+    for name, pose in sorted(poses.items()):
         foot: Side | None = "right" if "punt" in name else None
         cases.append(
             {
@@ -526,6 +582,7 @@ def licensed_cases(files: dict[str, Path]) -> list[dict[str, Any]]:
                 "pose": pose.model_dump(mode="json"),
                 "dominant_foot": foot,
                 "contact_pts_ms": None,
+                "recorded_with": RECORDED_WITH,
                 **_expected(pose, foot, None, True),
             }
         )
@@ -722,7 +779,7 @@ def median_document() -> dict[str, Any]:
     }
 
 
-def build(licensed: dict[str, Path]) -> dict[str, Any]:
+def build(licensed: dict[str, PoseSequence]) -> dict[str, Any]:
     return {
         "schema": SCHEMA,
         "cases": geometry_cases() + python_cases() + licensed_cases(licensed),
@@ -756,6 +813,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--licensed", action="append", default=[], metavar="NAME=FILE")
     parser.add_argument("--medians", action="store_true")
     parser.add_argument("--add", action="store_true")
+    parser.add_argument("--again", action="store_true")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     if args.medians:
         text = json.dumps(median_document(), separators=(",", ":")) + "\n"
@@ -767,7 +825,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         write(args.out, document)
         print(f"{len(added)} cases added, {args.out.stat().st_size} bytes")
         return 0
-    licensed = {name: Path(f) for name, _, f in (s.partition("=") for s in args.licensed)}
+    given = (s.partition("=") for s in args.licensed)
+    licensed = {name: _licensed_pose(Path(f)) for name, _, f in given}
+    if args.again:
+        licensed |= {
+            case["name"]: PoseSequence.model_validate(case["pose"])
+            for case in read(args.out)["cases"]
+            if case["kind"] == "licensed"
+        }
     document = build(licensed)
     write(args.out, document)
     print(f"{len(document['cases'])} cases, {args.out.stat().st_size} bytes")

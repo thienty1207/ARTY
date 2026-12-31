@@ -1,6 +1,7 @@
 """How far phase times and picture angles are from optical markers: kicks and other fast movements.
 
     uv run --offline --with "numpy==2.5.5" python -m tests.support.kick_eval DATA GROUP OUT
+    ... python -m tests.support.kick_eval DATA GROUP OUT --tops ["R1 deepest" ...]
 
 ``DATA`` is the folder with PP<nn>/c3d/trial<n>.c3d of Zenodo 3732988 (CC BY 4.0), ``GROUP`` is
 ``develop`` or ``kept_back``. All definitions, with their reasons, are in
@@ -9,6 +10,9 @@ markers, the reference moments are taken in space at 250 Hz by code that shares 
 ``app.modules.motion``, and the engine sees what a virtual camera would show, with an invented
 trunk. The moment of the strike is the fastest ankle, not a measured contact. The output holds
 numbers over the group only.
+
+With ``--tops`` the rules for the top of the backswing are compared on the same films, by the levels
+of prompt18-backswing-2-criteria.json. No rule named: version 1 and the engine as it is.
 """
 
 import hashlib
@@ -16,15 +20,18 @@ import json
 import re
 import struct
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from contextlib import contextmanager
+from dataclasses import dataclass, replace
+from functools import partial
 from itertools import pairwise, product
 from pathlib import Path
 from statistics import fmean, median
 from typing import Any
 
 import numpy as np
+from app.modules.motion import phases
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.geometry import angle_at, pixel_points
 from app.modules.motion.phases import METHOD, METHOD_VERSION, PHASES, PhaseConfig, kinematics
@@ -488,7 +495,7 @@ MOMENTS = {  # reference moment -> the engine's moment
     "knee_flexion_onset": ("onset_s", "onset_s"),
     "knee_flexion_onset_as_the_engine_says_it": ("onset_last_s", "onset_s"),
     "max_knee_flexion": ("top_s", "top_s"),
-    "max_knee_flexion_as_the_engine_says_it": ("top_last_s", "top_s"),
+    "max_knee_flexion_as_version_1_said_it": ("top_last_s", "top_s"),
     "ankle_slowed": ("settled_s", "settled_s"),
 }
 
@@ -782,6 +789,227 @@ def verdicts(result: dict[str, Any]) -> dict[str, dict[str, bool | None]]:
     return found
 
 
+# --- which rule finds the top of the backswing ---------------------------------------------------
+
+BACKSWING_CRITERIA = CRITERIA.with_name("prompt18-backswing-2-criteria.json")
+HARM_MS = 100.0
+NEAR_MARKS = (-2, -1, 0, 1, 2)
+
+
+@dataclass(frozen=True, slots=True)
+class TopRule:
+    """What differs between the rules that were tried; the defaults are kick_leg_speed 1."""
+
+    wait_ms: int = 0  # a foot that travels while the knee stays bent counts from here on back
+    plateau_deg: float = 5.0  # and for as long as the knee stays this near its deepest bend
+    deepest_before_burst: bool = False  # ask the deepest frame, not the last near it
+    report_deepest: bool = False
+
+
+VERSION_1 = "version 1"
+ENGINE = "engine"  # app.modules.motion as it is
+TOP_RULES = {
+    VERSION_1: TopRule(),
+    "A100": TopRule(wait_ms=100),
+    "A67": TopRule(wait_ms=67),
+    "K1": TopRule(plateau_deg=1.0),
+    "R1 last": TopRule(wait_ms=100, deepest_before_burst=True),
+    "R1 deepest": TopRule(wait_ms=100, deepest_before_burst=True, report_deepest=True),
+}
+
+
+def _travels_while_bent(
+    rule: TopRule, times: list[int | None], knee: Any, foot: Any, top: int, config: PhaseConfig
+) -> bool:
+    top_ms = times[top] or 0
+    smallest = float("inf")
+    for i in range(top, -1, -1):
+        t = times[i]
+        if t is None or not np.isfinite(knee[i]):
+            continue
+        smallest = min(smallest, float(knee[i]))
+        if knee[i] > smallest + rule.plateau_deg:
+            return False
+        moved = np.linalg.norm(foot[i] - foot[top])
+        if (rule.wait_ms == 0 or top_ms - t > rule.wait_ms) and moved > config.same_place:
+            return True
+    return False
+
+
+def marked_strike(
+    rule: TopRule,
+    times: list[int | None],
+    speed: Any,
+    knee: Any,
+    foot: Any,
+    mark_ms: int,
+    config: PhaseConfig,
+) -> tuple[int, int | None] | None:
+    """``phases._marked_strike`` as it was in version 1, with the parts that were tried."""
+    last = phases._last_turn(times, knee, mark_ms, config, highest=False)
+    exact = replace(config, knee_tolerance_deg=1e-6)
+    deepest = phases._last_turn(times, knee, mark_ms, exact, highest=False)
+    since = mark_ms - config.max_mark_offset_ms
+    if last is not None:
+        since = max(since, times[last] or 0)
+    window = phases._window(times, since, mark_ms + config.burst_gap_ms)
+    near = [i for i in window if np.isfinite(speed[i])]
+    if not near:
+        return None
+    quickest = max(near, key=lambda i: speed[i])
+    if speed[quickest] < config.max_walking_speed:
+        return None
+    bursts = phases._bursts(
+        times, speed, config.strong_ratio * speed[quickest], config.burst_gap_ms
+    )
+    burst = next(burst for burst in bursts if quickest in burst)
+    peak = max(burst, key=lambda i: speed[i])
+    peak_ms = times[peak] or 0
+    if abs(mark_ms - peak_ms) > config.max_mark_offset_ms:
+        return None
+    top = None
+    if last is not None and deepest is not None:
+        refused = (
+            knee[last] > config.max_backswing_knee_deg
+            or (deepest if rule.deepest_before_burst else last) >= burst[0]
+            or peak_ms - (times[last] or 0) > config.backswing_window_ms
+            or _travels_while_bent(rule, times, knee, foot, last, config)
+            or phases._goes_back(times, foot, last, peak, mark_ms, config)
+        )
+        top = None if refused else last
+    if top is None and phases._still_bending(times, knee, peak, len(times), config):
+        return None
+    if top is not None:
+        asked = {last, deepest} if rule.deepest_before_burst else {last}
+        if not all(phases._seen_to_turn(times, knee, i, config) for i in asked if i is not None):
+            top = None
+    return peak, top
+
+
+@contextmanager
+def top_rule(name: str) -> Iterator[None]:
+    """The engine with one of ``TOP_RULES`` in place of its own; ``ENGINE`` leaves it alone. The
+    engine reports the deepest frame of the bend it is given, most of these rules the last."""
+    own = phases._marked_strike, phases._bent_most
+    if name != ENGINE:
+        rule = TOP_RULES[name]
+        phases._marked_strike = partial(marked_strike, rule)
+        if not rule.report_deepest:
+            phases._bent_most = lambda times, knee_angles, last, config: last
+    try:
+        yield
+    finally:
+        phases._marked_strike, phases._bent_most = own
+
+
+def _tops_of_a_kick(
+    body: Body, trial: int, rules: Sequence[str], grid: Grid, values: Values
+) -> None:
+    truth = moments(body)
+    if not truth.clear:
+        return
+    put = values.setdefault
+    for view, fps, quarter in product(grid.views, grid.rates, grid.quarters):
+        camera = Camera.for_kick(body, truth, view)
+        seed = [trial, list(VIEWS).index(view), fps, quarter, 0]
+        shot = film(body, camera, Setting(fps, quarter, BASE_NOISE), seed)
+        case = f"{view} {fps} fps"
+        for rule, moved in product(rules, NEAR_MARKS):
+            with top_rule(rule):
+                seen = ask(shot, truth.strike_s, truth.side, moved)
+            given = "swing" in seen.phases
+            error = _in_ms(seen.top_s, truth.top_s) if given else None
+            if error is not None:
+                for where in ("all", case):
+                    put((rule, "harm", where), []).append(float(abs(error) > HARM_MS))
+            if moved:
+                continue
+            put((rule, "swing", case), []).append(float(given))
+            put((rule, "follow_through", case), []).append(float("follow_through" in seen.phases))
+            put((rule, "why_no_swing", case, seen.reason or "swing given"), []).append(1.0)
+            put((rule, "errors_ms", case), []).append(error)
+            if view != "front":
+                put((rule, "errors_ms", "side and diagonal"), []).append(error)
+
+
+def _tops_of_a_movement(
+    body: Body, trial: int, name: str, rules: Sequence[str], grid: Grid, values: Values
+) -> None:
+    side, at = fastest(body, against_hip=True)
+    put = values.setdefault
+    for view, fps, quarter in product(grid.views, grid.rates, grid.quarters):
+        seed = [trial, list(VIEWS).index(view), fps, quarter, 0]
+        camera = Camera.for_movement(body, at, side, view)
+        shot = film(body, camera, Setting(fps, quarter, BASE_NOISE), seed)
+        for rule, foot in product(rules, (side, None)):
+            with top_rule(rule):
+                seen = ask(shot, at / body.rate, foot, 0)
+            head = (rule, f"others_{'' if foot else 'no_'}foot_given", f"{name} {view} {fps} fps")
+            called = bool(seen.phases & {"swing", "follow_through"})
+            put((*head, "called_a_kick"), []).append(float(called))
+            put((*head, "with_a_swing"), []).append(float("swing" in seen.phases))
+
+
+def tops_of_one_person(bodies: dict[int, Body], rules: Sequence[str], grid: Grid) -> Values:
+    values: Values = {}
+    for trial, body in sorted(bodies.items()):
+        name = MOVEMENTS[(trial - 1) // 3]
+        if name == "kick":
+            _tops_of_a_kick(body, trial, rules, grid, values)
+        else:
+            _tops_of_a_movement(body, trial, name, rules, grid, values)
+    return values
+
+
+def _above(rule: dict[str, Any], old: dict[str, Any], what: str, share: str) -> float | None:
+    """The most by which one movement, view and rate is above version 1, in points."""
+    more = [
+        100 * (row[share]["mean"] - old[what][case][share]["mean"])
+        for case, row in rule.get(what, {}).items()
+        if row[share]["mean"] is not None and old[what][case][share]["mean"] is not None
+    ]
+    return round(max(more), 1) if more else None
+
+
+def backswing_levels(rule: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
+    """L1 to L5 of the criteria; None where fewer than 5 people count."""
+    swing = {case: row["mean"] for case, row in rule["swing"].items()}
+    before = {case: row["mean"] for case, row in old["swing"].items()}
+    sides = [share for case, share in swing.items() if case.startswith("side")]
+    others = [(s, before[case]) for case, s in swing.items() if not case.startswith("side")]
+    errors = [row["median_abs"]["median"] for row in rule["errors_ms"].values()]
+    known = [error for error in errors if error is not None]
+    harm = rule.get("harm", {}).get("all", {}).get("mean")
+    above = _above(rule, old, "others_no_foot_given", "called_a_kick")
+    return {
+        "L1": None if None in sides else min(sides) >= 0.8,
+        "L2": None if any(None in pair for pair in others) else all(s >= b for s, b in others),
+        "L3": max(known) <= 33 if known else None,
+        "L4": None if harm is None else harm <= 0.05,
+        "L5": None if above is None else above <= 5,
+        "points_above_version_1": {
+            f"{what}: {share}": _above(rule, old, what, share)
+            for what in ("others_no_foot_given", "others_foot_given")
+            for share in ("called_a_kick", "with_a_swing")
+        },
+    }
+
+
+def compare_tops(
+    people: Sequence[dict[int, Body]], rules: Sequence[str], grid: Grid, workers: int = 1
+) -> dict[str, Any]:
+    ask_all = partial(tops_of_one_person, rules=tuple(rules), grid=grid)
+    if workers == 1:
+        each = [ask_all(person) for person in people]
+    else:
+        with ProcessPoolExecutor(workers) as pool:
+            each = list(pool.map(ask_all, people))
+    result = over_the_group(each)
+    for rule in rules:
+        result[rule]["levels"] = backswing_levels(result[rule], result[VERSION_1])
+    return result
+
+
 def may_run(group: str, before: dict[str, Any], now: dict[str, Any]) -> None:
     """The kept-back people come once, after the others, with the same code and criteria."""
     if group not in ("develop", "kept_back"):
@@ -792,7 +1020,7 @@ def may_run(group: str, before: dict[str, Any], now: dict[str, Any]) -> None:
         return
     if "develop" not in before:
         raise SystemExit("the group to develop on comes first")
-    for name in ("code_sha256", "criteria_sha256"):
+    for name in now:
         if before["develop"][name] != now[name]:
             raise SystemExit(f"{name} is not the one of the group to develop on")
 
@@ -803,8 +1031,35 @@ def as_text(document: dict[str, Any]) -> str:
     return re.sub(r"\{[^{}]*\}", lambda m: " ".join(m.group().split()), text) + "\n"
 
 
+def main_backswing(folder: Path, group: str, out: Path, rules: Sequence[str]) -> None:
+    """Version 1 and the named rules (none named: the engine as it is) on the same films."""
+    source = allow("kicks", [folder])
+    document = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"groups": {}}
+    now = {
+        "criteria_sha256": hashlib.sha256(BACKSWING_CRITERIA.read_bytes()).hexdigest(),
+        "code_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "phases_sha256": hashlib.sha256(Path(phases.__file__).read_bytes()).hexdigest(),
+    }
+    may_run(group, document["groups"], now)
+    names = [path.name for path in folder.iterdir() if (path / "c3d").is_dir()]
+    people = [read_person(folder / name) for name in split(names, kept_back=group == "kept_back")]
+    result = compare_tops(people, (VERSION_1, *(rules or [ENGINE])), Grid(), workers=len(people))
+    document = {
+        "schema": "arty.backswing/2",
+        "source": f"{source['page']} ({source['license']})",
+        "criteria": f"tests/evidence/SPEC-003/phases/{BACKSWING_CRITERIA.name}",
+        "engine": f"{METHOD} {METHOD_VERSION}",
+        "rows": "mean and median over people of one number a person",
+        "groups": document["groups"],
+    }
+    document["groups"][group] = {**now, "people": len(people), "results": result}
+    out.write_text(as_text(document), encoding="utf-8", newline="\n")
+
+
 def main() -> None:
     folder, group, out = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
+    if sys.argv[4:5] == ["--tops"]:
+        return main_backswing(folder, group, out, sys.argv[5:])
     source = allow("kicks", [folder])
     document = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"groups": {}}
     now = {

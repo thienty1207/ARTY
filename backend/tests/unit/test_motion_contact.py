@@ -78,12 +78,15 @@ def test_a_mark_after_the_foot_has_settled_conflicts(after_settling: int) -> Non
 def test_a_mark_inside_the_swing_ends_it() -> None:
     _, motion = _shot(1500)
     phases = _phases(motion)
-    assert (phases["swing"].start_pts_ms, phases["swing"].end_pts_ms) == (1433, 1500)
+    # The knee is bent most at 1400; 1433 is only the last picture near it (version 1).
+    assert (phases["swing"].start_pts_ms, phases["swing"].end_pts_ms) == (1400, 1500)
     assert phases["follow_through"].start_pts_ms == 1500
 
 
 def test_a_swing_of_one_frame_is_not_observed() -> None:
-    _, motion = _shot(1450)
+    # 20 pictures a second: 1400, where the knee is bent most, is the only one up to the mark.
+    seq = synthetic.clip(synthetic.kick, fps=20)
+    motion = analyze_clip(seq, dominant_foot="right", contact_pts_ms=1420, config=GUESS)
     assert _unknown(motion, "swing") == "insufficient_coverage"
     assert _phases(motion)["follow_through"].status == "observed"
 

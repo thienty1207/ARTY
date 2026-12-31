@@ -125,7 +125,8 @@ def _angles(body: Body) -> dict[str, float]:
 
 @cache
 def continuous_truth(motion: Motion, seconds: float, foot: Side | None) -> Truth:
-    """Medians and phase boundaries by the definitions of ``kick_leg_speed`` v0, every 1 ms.
+    """Medians and phase boundaries by the definitions of ``kick_leg_speed`` v2, every 1 ms.
+    (Prompt 14 used v1, where the swing began at the last instant within 5 degrees of the turn.)
     ``foot`` None: a motion with no kick, or two, in which no phase should be found."""
     count = round(seconds * 1000)
     bodies = [motion(t / 1000) for t in range(count + 1)]
@@ -146,6 +147,7 @@ def continuous_truth(motion: Motion, seconds: float, foot: Side | None) -> Truth
         before = range(max(0, peak - CONFIG.backswing_window_ms), peak)
         deepest = min(knee[t] for t in before)
         top = max(t for t in before if knee[t] <= deepest + CONFIG.knee_tolerance_deg)
+        turn = max(t for t in before if knee[t] <= deepest + 1e-6)
         earlier = range(max(0, top - CONFIG.preparation_window_ms), top + 1)
         straight = max(knee[t] for t in earlier)
         onset = max(t for t in earlier if knee[t] >= straight - CONFIG.knee_tolerance_deg)
@@ -170,8 +172,8 @@ def continuous_truth(motion: Motion, seconds: float, foot: Side | None) -> Truth
         )
         phases = {
             "approach": (start, onset),
-            "preparation": (onset, top),
-            "swing": (top, peak),
+            "preparation": (onset, turn),
+            "swing": (turn, peak),
             "follow_through": (peak, settle),
         }
     values: dict[Key, float] = {}

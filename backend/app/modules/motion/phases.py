@@ -1,4 +1,4 @@
-"""``kick_leg_speed`` v1: experimental kick phases from kinematic events of one leg.
+"""``kick_leg_speed`` v2: experimental kick phases from kinematic events of one leg.
 
 This is a heuristic on 2D landmarks, not coach-validated. It does not detect the ball: contact
 is only what the user marks, otherwise unknown, and the swing/follow-through boundary is then the
@@ -28,10 +28,17 @@ stays as strict. (Version 0 called both ``no_kick_motion``, with a mark or witho
 
 The mark also says which movement is the kick. Its strike is the forward swing between the last knee
 bend before the mark and the mark; an earlier step is never taken instead, however fast or high.
-The top of the backswing is unknown when that bend is too shallow or hidden, when the foot goes back
-again before the mark (a step and a backswing), or when the foot travels while the knee angle stays
-the same (from the front). When nothing near the mark is faster than walking, or the foot only goes
-back there, the mark contradicts the motion as a whole and all four phases are unknown.
+When nothing near the mark is faster than walking, or the foot only goes back there, the mark
+contradicts the motion as a whole and all four phases are unknown.
+
+The top of the backswing is the frame where the knee is bent most. With a mark it is unknown when
+that bend is too shallow or hidden, when it lies in the fast part of the strike, when the foot goes
+back again before the mark (a step and a backswing), or when the foot travels while the knee angle
+stays the same for longer than ``max_turn_ms`` (from the front). In real kicks the foot flies
+through the turn: with markers on 11 people it had about 55 % of its top speed at the deepest bend.
+Version 1 asked the last frame within ``knee_tolerance_deg`` of it, where the foot is faster still,
+and refused most kicks seen from the side. A mark while the knee is still that bent remains a
+contradiction.
 
 Without a mark, a strike after which the knee bends again and the foot is as fast again may be a
 run-up step before the kick: the clip does not say which one is the kick, the reason is
@@ -111,7 +118,11 @@ class PhaseConfig:
     min_hip_separation: float = 0.15  # torso lengths between the hips to call an image side
     max_mark_offset_ms: int = 500  # a contact mark further from the fastest moment contradicts it
     max_top_gap_ms: int = 100  # the knee is known this shortly before and after the top, or no top
+    max_turn_ms: int = 100  # a foot that travels with a bent knee for longer: no time of the turn
     guess_without_mark: bool = False  # look for the kick in a clip without a contact mark
+
+
+_SAME_DEG = 1e-6  # equal knee angles, whatever the last digits of the arithmetic
 
 
 @dataclass(slots=True)
@@ -446,12 +457,14 @@ def _last_turn(
     *,
     highest: bool,
     since_ms: int = 0,
+    tolerance: float | None = None,
 ) -> int | None:
     """Going back in time from ``until_ms``: where the knee was last bent most (or least).
 
     The search ends where the knee comes back by ``min_flexion_change_deg``: what lies before is
     another movement. It also ends where the leg is out of sight for longer than ``max_step_ms``; an
-    extreme right after such a gap was not seen to be one, and is unknown.
+    extreme right after such a gap was not seen to be one, and is unknown. The answer is the last
+    frame within ``tolerance`` (``knee_tolerance_deg``) of the extreme.
     """
     sign = 1 if highest else -1
     seen: list[int] = []
@@ -469,22 +482,38 @@ def _last_turn(
             break
         seen.append(i)
         best, later = max(best, sign * values[i]), t
-    return _extreme(seen, values, config.knee_tolerance_deg, highest=highest)
+    if tolerance is None:
+        tolerance = config.knee_tolerance_deg
+    return _extreme(seen, values, tolerance, highest=highest)
+
+
+def _bent_most(times: list[int | None], knee_angles: Any, last: int, config: PhaseConfig) -> int:
+    """The frame of the deepest bend that ``last``, the last frame near it, belongs to."""
+    last_ms = times[last]
+    assert last_ms is not None  # noqa: S101
+    deepest = _last_turn(times, knee_angles, last_ms, config, highest=False, tolerance=_SAME_DEG)
+    return last if deepest is None else deepest
 
 
 def _moves_while_bent(
     times: list[int | None], knee_angles: Any, foot: Any, top: int, config: PhaseConfig
 ) -> bool:
-    """Whether the foot travels while the knee angle stays as it is at ``top``. From the front the
-    angle can stay the same into the strike; then it does not say when the foot turned round."""
+    """Whether the foot travels while the knee angle stays as it is at ``top`` for longer than
+    ``max_turn_ms``. From the front the angle can stay the same into the strike; then it does not
+    say when the foot turned round. A shorter stay says it well enough, however fast the foot is."""
+    top_ms = times[top]
+    assert top_ms is not None  # noqa: S101
     deepest = float("inf")
     for i in range(top, -1, -1):
-        if times[i] is None or not np.isfinite(knee_angles[i]):
+        t = times[i]
+        if t is None or not np.isfinite(knee_angles[i]):
             continue
         deepest = min(deepest, float(knee_angles[i]))
         if knee_angles[i] > deepest + config.knee_tolerance_deg:
             return False
-        if np.linalg.norm(foot[i] - foot[top]) > config.same_place:
+        if top_ms - t > config.max_turn_ms and (
+            np.linalg.norm(foot[i] - foot[top]) > config.same_place
+        ):
             return True
     return False
 
@@ -516,7 +545,8 @@ def _marked_strike(
     mark_ms: int,
     config: PhaseConfig,
 ) -> tuple[int, int | None] | None:
-    """The fastest frame of the strike that the mark points at, and the top of its backswing.
+    """The fastest frame of the strike that the mark points at, and the last frame in which the knee
+    is still about as bent as at the top of its backswing.
 
     The leg swings forward from its last knee bend to the ball, so what moves before that bend is an
     earlier step, however fast. ``None`` when nothing near the mark is faster than walking, or when
@@ -543,7 +573,7 @@ def _marked_strike(
         return None
     if top is not None and (
         knee_angles[top] > config.max_backswing_knee_deg
-        or top >= burst[0]
+        or _bent_most(times, knee_angles, top, config) >= burst[0]
         or peak_ms - (times[top] or 0) > config.backswing_window_ms
         or _moves_while_bent(times, knee_angles, foot, top, config)
         or _goes_back(times, foot, top, peak, mark_ms, config)
@@ -551,7 +581,10 @@ def _marked_strike(
         top = None
     if top is None and _still_bending(times, knee_angles, peak, len(times), config):
         return None  # the foot is going back at the mark: the strike comes later
-    if top is not None and not _seen_to_turn(times, knee_angles, top, config):
+    if top is not None and not all(
+        _seen_to_turn(times, knee_angles, i, config)
+        for i in (top, _bent_most(times, knee_angles, top, config))
+    ):
         top = None
     return peak, top
 
@@ -725,6 +758,7 @@ def segment(
     def at(i: int | None) -> int | None:
         return None if i is None else times[i]
 
+    turn = None if top is None else _bent_most(times, knee_angles, top, config)
     spans: list[tuple[PhaseId, int | None, int | None, str, str, str]] = [
         (
             "approach",
@@ -737,14 +771,14 @@ def segment(
         (
             "preparation",
             at(onset),
-            at(top),
+            at(turn),
             "knee_flexion_onset",
             "max_knee_flexion",
             "no_knee_flexion_observed",
         ),
         (
             "swing",
-            at(top),
+            at(turn),
             boundary_ms,
             "max_knee_flexion",
             boundary_event,
@@ -762,8 +796,8 @@ def segment(
     top_ms = at(top)
     settle_ms = at(settle)
     runs_on = _strikes_again(times, speed, knee_angles, peak, config, until=settle)
-    # A ball cannot be struck while the leg still swings back, long after that, nor after the foot
-    # has slowed.
+    # A ball cannot be struck while the leg still swings back or is still as bent (``top``), long
+    # after that, nor after the foot has slowed.
     mark_conflicts = contact_pts_ms is not None and (
         (top_ms is not None and contact_pts_ms <= top_ms)
         or (top_ms is not None and contact_pts_ms - top_ms > config.backswing_window_ms)

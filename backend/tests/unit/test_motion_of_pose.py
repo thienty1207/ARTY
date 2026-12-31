@@ -584,7 +584,7 @@ METADATA: dict[str, Edit] = {
     "the method of a metric": _phase_method(
         "swing", method="angle_2d_display_pixels", method_version=1),
     "a negative phase version": _phase_method("swing", method_version=-1),
-    "a phase version that does not exist yet": _phase_method("swing", method_version=2),
+    "a phase version that does not exist yet": _phase_method("swing", method_version=99),
 }  # fmt: skip
 
 
@@ -599,7 +599,7 @@ def test_a_method_the_engine_does_not_have_is_refused(change: Edit) -> None:
 def test_an_unknown_phase_names_a_real_method_too() -> None:
     data = _document(clip(standing), None)
     assert {(p["status"], p["method_version"]) for p in data["motion"]["phases"]} == {
-        ("unknown", 1)
+        ("unknown", 2)
     }
     data["motion"]["phases"][0]["method"] = "ball_detector"
     assert "unknown_metric" in _message(data)
