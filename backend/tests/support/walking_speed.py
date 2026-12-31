@@ -22,6 +22,8 @@ from typing import Any
 import numpy as np
 from app.tools.private_data import refuse_agent
 
+from tests.support import research_data
+
 MD5 = "6438a2afd60c71f6ec6b07fd0a0f60e2"
 ARCHIVE = f"02_markerbased_data.zip, MD5 {MD5} as published by Zenodo"
 LARGEST_FILE = 64 * 1024 * 1024
@@ -105,7 +107,8 @@ def measure(archive: Path) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    refuse_agent([Path(name) for name in sys.argv[1:]])
+    refuse_agent([Path(name) for name in sys.argv[2:]])
+    research_data.allow("treadmill", [Path(sys.argv[1])])
     check(Path(sys.argv[1]))
     result = {
         "schema": "arty.walking_speed/1",

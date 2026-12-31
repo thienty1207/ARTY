@@ -85,16 +85,39 @@ Theo đúng người: không tăng số lần nhầm người để đổi lấy
 | COMFI ([Zenodo 18163808](https://zenodo.org/records/18163808)) | CC BY 4.0 | không tìm thấy; còn thấy mặt | **loại**, không tải lại, không làm bằng chứng |
 | Máy chạy bộ ([Zenodo 19720803](https://zenodo.org/records/19720803)) | CC BY 4.0 | [bài báo](https://www.nature.com/articles/s41597-026-07862-4): phê duyệt đạo đức 2025A13, đồng ý bằng văn bản, gồm chia sẻ file ẩn danh | được dùng, chỉ vị trí điểm gắn |
 
+| Cú sút bóng ([Zenodo 3732988](https://zenodo.org/records/3732988)) | CC BY 4.0 | bài báo: phê duyệt đạo đức VCWE-2019-070R1, mọi người tham gia đồng ý bằng văn bản; không nói tới việc chia sẻ dữ liệu | được dùng, chỉ vị trí điểm gắn |
+| Synthlete ([Zenodo 25752537](https://zenodo.org/records/25752537)) | CC BY 4.0 | không có người thật: nhân vật dựng bằng máy | được dùng, cả video |
+
+**Sai thứ tự một lần.** Với bộ cú sút, giấy phép và sự đồng ý được đọc trước khi tải, nhưng dòng trong [sources.json](accuracy/sources.json) chỉ được ghi sau khi tải xong và trước khi mở file. Quy tắc đòi ghi trước khi tải; bộ Synthlete làm đúng thứ tự.
+
 Quy tắc chung ở [data-privacy](../../../docs/agents/data-privacy.md#bộ-dữ-liệu-nghiên-cứu-công-khai).
+
+### Công cụ đo độ chính xác của Prompt 17 (`accuracy_*`)
+
+QA kiểm độc lập bằng dữ liệu tự dựng, biết trước đáp án. **Đúng:** phép chiếu qua máy quay có méo ống kính (400 trường hợp ngẫu nhiên), góc trong ảnh và trong không gian, chỗ thiếu vẫn là thiếu. **Sai:**
+
+| Mã | Lỗi | Trạng thái |
+|---|---|---|
+| A-1 | Thiếu 5 trên 6 người mà vẫn báo "đạt" | REPRODUCED — OPEN |
+| A-2 | File chạm chỉ có 1 trên 40 video mà vẫn báo "đạt" | REPRODUCED — OPEN |
+| A-3 | Một người cũng ra khoảng tin cậy và "đạt" | REPRODUCED — OPEN |
+| A-4, A-5 | File "được đưa vào Git" và phần in ra màn hình còn số của nhóm dưới 5 người, và giá trị lớn nhất trên các người | REPRODUCED — OPEN |
+| A-6 | Không có gì chặn dữ liệu lạ hay file theo từng người nằm trong repo | FIXED AND VERIFIED: `research_data.py` |
+| A-7 | Mọi dữ liệu đưa vào đều được ghi nguồn là COMFI | không còn đường xảy ra: công cụ chỉ nhận bộ `comfi` |
+| A-8…A-11 | Lỗi nhỏ: làm tròn đúng mức, chia cho 0, thiếu dữ liệu thành "chưa đánh giá" | REPRODUCED — OPEN |
+
+COMFI đã bị loại nên các công cụ này **không chạy được nữa** (cổng từ chối) và không số nào của chúng là bằng chứng. Các lỗi còn mở vì vậy không ảnh hưởng tới kết quả nào; không sửa công cụ của một bộ dữ liệu đã bỏ. Công cụ mới của Prompt 18 không dùng lại phần kết luận và phần công bố của chúng.
+
+**Cổng dữ liệu** (`backend/tests/support/research_data.py`): chỉ mở bộ đã đăng ký là được phép, dữ liệu theo từng người phải nằm ngoài mọi repo, số công bố cần ít nhất 5 người và không có giá trị lớn nhất hay nhỏ nhất.
 
 ## Nghiệm thu
 
 | Điều kiện | Trạng thái |
 |---|---|
 | Tự kiểm Prompt 16 và 17 | đang làm |
-| Lịch sử Git và dữ liệu | đang làm |
-| W33, W34, W35 | đang làm |
-| P14-22, P17-24 | chưa |
+| Lịch sử Git và dữ liệu | đạt: 39 commit đã push (`8ffcec4`), CI xanh, 0 phiên bản cũ của các file bị bỏ trong những gì đã gửi |
+| W33, W34, W35 | FIXED AND VERIFIED (`694ccf8`, `8c8af23`): ảnh, thời điểm và người cùng một khung; mỗi lỗi đọc video có lời và cách xử lý riêng |
+| P14-22, P17-24 | đang làm: phiên bản 7 đạt trên cảnh vẽ (`7ffa622`), đang chạy trên 496 clip |
 | Góc khớp | chưa |
 | Giai đoạn và thời điểm | chưa |
 | VFR, xoay, thiếu dữ liệu | chưa |

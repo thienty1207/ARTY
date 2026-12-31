@@ -4,11 +4,14 @@
         --data DATA --work WORK --out FILE.json [--rows FILE.json] [--partial] [--workers N]
 
 The rules are ``tests/evidence/SPEC-003/accuracy/prompt17-accuracy-criteria.json``, written before
-any result. ``DATA`` is the dataset as unpacked, ``WORK/pose`` what ``accuracy_run`` wrote. Only
-numbers are read. ``--out`` says nothing about one person (:func:`published`) and may go into Git.
-``--rows`` holds sums and counts for each participant, movement, camera and model (``cells``,
-``moments``, ``walking``, ``windows``), from which :func:`levels` works. It is data about a person
-(docs/agents/data-privacy.md) and stays on this computer.
+any result. COMFI is excluded since 31/12/2026 (sources.json), so this does not run any more, and
+its verdicts and ``published`` are not to be reused: what an independent check found wrong in them
+is in tests/evidence/SPEC-003/prompt18-report.md. ``DATA`` is the dataset as unpacked, ``WORK/pose``
+what ``accuracy_run`` wrote. Only numbers are read. ``--out`` says nothing about one person
+(:func:`published`) and may go into Git. ``--rows`` holds sums and counts for each participant,
+movement, camera and model (``cells``, ``moments``, ``walking``, ``windows``), from which
+:func:`levels` works. It is data about a person (docs/agents/data-privacy.md) and stays on this
+computer.
 
 Definitions, all in degrees unless said otherwise:
 
@@ -54,6 +57,7 @@ from app.modules.pose.domain import PoseFrame, PoseSequence, frame_coverage
 from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
 from app.tools.private_data import refuse_agent
 
+from tests.support import research_data
 from tests.support.accuracy_run import KINDS, MOVEMENTS
 from tests.support.subject_clips import EVIDENCE
 
@@ -1247,7 +1251,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--partial", action="store_true", help="allow missing results")
     parser.add_argument("--workers", type=int)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    refuse_agent([path for path in (args.data, args.work, args.out, args.rows) if path])
+    refuse_agent([args.out])
+    research_data.allow("comfi", (args.data, args.work, args.rows))
     try:
         report = judge(args.data, args.work, partial=args.partial, workers=args.workers)
     except Incomplete as error:

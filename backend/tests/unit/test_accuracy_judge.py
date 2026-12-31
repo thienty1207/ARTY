@@ -20,6 +20,7 @@ from app.modules.motion.domain import TRUNK_LEAN
 from app.modules.pose.landmarks import INDEX
 
 from tests.support import accuracy_judge as judge
+from tests.support import research_data
 from tests.support.pose_synthetic import landmarks, sequence
 
 FRAMES = 160
@@ -686,6 +687,13 @@ def test_a_marker_that_was_lost_is_no_truth(world: World) -> None:
     assert counted["right_knee_angle"] == counted[TRUNK_LEAN] == FRAMES
 
 
+@pytest.fixture
+def registered(monkeypatch: pytest.MonkeyPatch) -> None:
+    """As if the dataset were allowed; that it is not is in test_research_data."""
+    monkeypatch.setattr(research_data, "source", lambda *_: {})
+
+
+@pytest.mark.usefixtures("registered")
 def test_the_levels_follow_from_the_file_alone(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -701,6 +709,7 @@ def test_the_levels_follow_from_the_file_alone(
     assert INDEX["left_hip"] == 23  # the truth is laid out as the landmarks of the engine
 
 
+@pytest.mark.usefixtures("registered")
 def test_what_may_go_into_git_says_nothing_about_one_person(world: World) -> None:
     world.make(absent=range(10))
     out = world.work / "all.json"

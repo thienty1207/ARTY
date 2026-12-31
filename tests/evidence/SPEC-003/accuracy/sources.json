@@ -17,7 +17,8 @@
    "size_bytes": 3641398195,
    "sha256_of_list": "ac525c34dc5f10fc18903ebecf847fc584c429dada03d46b536666ede33e2992",
    "list": "One line a file, sorted by path: '<sha256>  <path in the archives>', of the mp4, joint_center_positions.csv and calibration files used.",
-   "status": "excluded on 31/12/2026: no statement on the participants' consent or on ethics approval was found on the record or the site, and the paper (doi 10.1177/02783649261468361) could not be opened by our tools. Not downloaded again, no acceptance evidence."
+   "status": "excluded on 31/12/2026: no statement on the participants' consent or on ethics approval was found on the record or the site, and the paper (doi 10.1177/02783649261468361) could not be opened by our tools. Not downloaded again, no acceptance evidence.",
+   "use": "excluded"
   },
   {
    "id": "treadmill",
@@ -33,7 +34,64 @@
    "author": "Capital University of Physical Education and Sports",
    "doi": "10.5281/zenodo.19720803",
    "status": "allowed for research (owner's Prompt 18, section 8.1), marker positions only",
-   "article": "https://www.nature.com/articles/s41597-026-07862-4"
+   "article": "https://www.nature.com/articles/s41597-026-07862-4",
+   "use": "allowed"
+  },
+  {
+   "id": "kicks",
+   "use": "allowed",
+   "title": "Inertial sensors on the lower body in football movements, with optical markers (imuValidation)",
+   "page": "https://zenodo.org/records/3732988",
+   "doi": "10.5281/zenodo.3732988",
+   "author": "Wilmes and others, VU Amsterdam",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "file": "imuValidation.zip",
+   "size_bytes": 987390584,
+   "md5": "0c51ddfd91d8ec33ee9b9bf14036ebab",
+   "sha256": "d6d62c926533e9b82d41a1bf3b53c9a31af0546f5898e5f88cf762eac923cffb",
+   "used": "The marker files (C3D, 250 Hz) of accelerating and slowing runs, side-step cuts, 180 degree turns, jumps and kicks, and the readme. No video exists in it. The file on the participants is not opened.",
+   "people": "11 male adult amateur football players, by number. The article states ethics approval VCWE-2019-070R1 and that all participants gave their written consent.",
+   "limits": "The text on consent does not mention sharing of the data. Markers on pelvis, thigh, knee and ankle only: no shoulder, foot or ball, so no measured trunk and no measured moment of ball contact.",
+   "committed_derivatives": "Numbers over 5 participants or more, no smallest or largest one.",
+   "status": "allowed for research (owner's Prompt 18, section 8.1), marker positions only. The licence and the consent were read before the download on 31/12/2026; this entry was written after the download and before the file was opened."
+  },
+  {
+   "id": "synthlete",
+   "use": "allowed",
+   "title": "Synthlete benchmark v1: 156 synthetic sports videos with OpenSim joint angles as ground truth",
+   "page": "https://zenodo.org/records/25752537",
+   "doi": "10.5281/zenodo.25752537",
+   "author": "Delaplace, Theben, Theben (Synkro SRL)",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "files": {
+    "squat.zip": {
+     "size_bytes": 100366014,
+     "md5": "7b15ebef7d412d0d6ff9466f6a708054"
+    },
+    "running.zip": {
+     "size_bytes": 253692210,
+     "md5": "1df4de7bed376af50826f10c0caed39c"
+    },
+    "laboratory.zip": {
+     "size_bytes": 120188371,
+     "md5": "c5442c50fdebbb56cd8894ea4aade547"
+    },
+    "index.csv": {
+     "size_bytes": 11012,
+     "md5": "5ff3cfa11961bf2b83c57f526d117149"
+    },
+    "README.md": {
+     "size_bytes": 5377,
+     "md5": "13e106347ef01434995670f4395a82c7"
+    }
+   },
+   "used": "Videos and joint centres in the picture of running, squats and the laboratory with 8 cameras.",
+   "people": "None: every athlete is invented and rendered, so no consent is needed. The page says that the videos show no real person.",
+   "limits": "An avatar is not a person: no motion blur, lens distortion or phone compression, and the model may read a rendering better or worse than a real person. No kick in it. Its authors sell software of this kind and checked their truth themselves.",
+   "committed_derivatives": "Errors over the invented athletes.",
+   "status": "allowed: registered before the download on 31/12/2026"
   }
  ],
  "rights": "CC BY 4.0 covers the authors' copyright. It gives no permission from the people in the recordings: their privacy and publicity rights are outside the licence (section 2(b)(1)).",

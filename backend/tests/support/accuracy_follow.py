@@ -1,5 +1,7 @@
 """Does the selection prototype stay with a real person? Judged with the markers of COMFI.
 
+COMFI is excluded since 31/12/2026 (sources.json), so this does not run any more.
+
 The criteria are ``tests/evidence/SPEC-003/accuracy/prompt17-follow-criteria.json``, written before
 the prototype had run on any of these videos. From backend/, beside ``accuracy_run``:
 
@@ -26,6 +28,7 @@ import numpy as np
 from app.modules.pose.landmarks import INDEX
 from app.tools.private_data import refuse_agent
 
+from tests.support import research_data
 from tests.support.accuracy_judge import (
     CAMERAS,
     HEIGHT,
@@ -223,8 +226,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rows", type=Path, help="everything, by participant: not for Git")
     args = parser.parse_args(argv)
-    paths = (args.data, args.work, args.taps, args.out, args.rows)
-    refuse_agent([path for path in paths if path])
+    refuse_agent([args.out])
+    made = args.out if args.what == "taps" else None  # the taps are about single people
+    research_data.allow("comfi", (args.data, args.work, args.taps, args.rows, made))
     if args.what == "taps":
         report = taps(args.data)
     else:

@@ -1,5 +1,8 @@
 """Runs ARTY's pose extraction over the videos of COMFI, for ``accuracy_judge``.
 
+COMFI is excluded since 31/12/2026 (sources.json), so this does not run any more: see
+``research_data``.
+
 COMFI (Zenodo 18163808, CC BY 4.0) shows adults in a laboratory with their joint centres measured by
 markers. ``DATA`` holds ``videos*/<person>/<movement>/camera_<n>.mp4`` as its archives unpack. From
 backend/ on the host (Docker cannot mount every drive, so the code is copied into WORK):
@@ -31,8 +34,6 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-
-from app.tools.private_data import refuse_agent
 
 IMAGE = "arty-p3-dev:local"
 KINDS = ("lite", "full")
@@ -192,7 +193,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run(Path("/data"), Path("/models"), Path("/pose"), kinds, part, taps)
     if None in (args.data, args.work, args.models):
         parser.error("--data, --work and --models are needed")
-    refuse_agent([path for path in (args.data, args.work, args.models, args.taps) if path])
+    from tests.support import research_data  # not in the container, which has this file alone
+
+    research_data.allow("comfi", (args.data, args.work, args.taps))
     if not videos(args.data):
         parser.error("no videos of the three movements in --data")
     (args.work / "pose").mkdir(parents=True, exist_ok=True)

@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from app.tools.private_data import PRIVATE, PrivateDataError
 
-from tests.support import accuracy_run
+from tests.support import accuracy_run, research_data
 
 
 @pytest.fixture
@@ -38,6 +38,12 @@ def commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
 
     monkeypatch.setattr(accuracy_run.subprocess, "run", run)
     return seen
+
+
+@pytest.fixture(autouse=True)
+def registered(monkeypatch: pytest.MonkeyPatch) -> None:
+    """As if the dataset were allowed; that it is not is in test_research_data."""
+    monkeypatch.setattr(research_data, "source", lambda *_: {})
 
 
 def start(data: Path, tmp_path: Path, *more: str) -> int:
