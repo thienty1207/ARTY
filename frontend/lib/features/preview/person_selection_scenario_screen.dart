@@ -1,9 +1,12 @@
 import 'package:arty/features/person_selection/application/clip_frame_reader.dart';
+import 'package:arty/features/person_selection/domain/analysis_trial.dart';
 import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:arty/features/person_selection/presentation/choose_person_screen.dart';
 import 'package:arty/features/person_selection/presentation/contact_moment_screen.dart';
 import 'package:arty/features/person_selection/presentation/lost_track_screen.dart';
 import 'package:arty/features/person_selection/presentation/measuring_screen.dart';
+import 'package:arty/features/person_selection/presentation/nobody_screen.dart';
+import 'package:arty/features/person_selection/presentation/measuring_stopped_screen.dart';
 import 'package:arty/features/person_selection/presentation/opening_video_screen.dart';
 import 'package:arty/features/person_selection/presentation/person_selection_texts.dart';
 import 'package:arty/features/person_selection/presentation/unreadable_video_screen.dart';
@@ -15,7 +18,8 @@ import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One proposed screen in one synthetic state. Choosing, moving through the clip and "I can't
-/// tell" work; the buttons that would go on to another step do nothing.
+/// tell" work, and a frame that failed goes away when the slider moves; the buttons that would go
+/// on to another step do nothing.
 class PersonSelectionScenarioScreen extends StatefulWidget {
   const PersonSelectionScenarioScreen({
     super.key,
@@ -38,7 +42,8 @@ class _State extends State<PersonSelectionScenarioScreen> {
   static const _contactFrames = 90;
 
   late final List<DrawnFigure> _figures = switch (widget.scenario) {
-    PersonScenario.chooseSingle => previewOnePerson,
+    PersonScenario.chooseSingle ||
+    PersonScenario.chooseFrameFailed => previewOnePerson,
     PersonScenario.chooseReference => previewReferencePeople,
     _ => previewThreePeople,
   };
@@ -85,6 +90,9 @@ class _State extends State<PersonSelectionScenarioScreen> {
   };
 
   late bool _cantTell = widget.scenario == PersonScenario.contactCantTell;
+  late bool _failed =
+      widget.scenario == PersonScenario.chooseFrameFailed ||
+      widget.scenario == PersonScenario.contactFrameFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -93,18 +101,30 @@ class _State extends State<PersonSelectionScenarioScreen> {
       PersonScenario.chooseNone ||
       PersonScenario.chooseOne ||
       PersonScenario.chooseMissed ||
-      PersonScenario.chooseSingle => _choose(texts, VideoRole.personal, 3 / 4),
+      PersonScenario.chooseSingle ||
+      PersonScenario.chooseFrameFailed => _choose(
+        texts,
+        VideoRole.personal,
+        3 / 4,
+      ),
       PersonScenario.chooseReference => _choose(
         texts,
         VideoRole.reference,
         16 / 9,
       ),
       PersonScenario.contact ||
-      PersonScenario.contactCantTell => _contact(texts),
+      PersonScenario.contactCantTell ||
+      PersonScenario.contactFrameFailed => _contact(texts),
       PersonScenario.measuring => MeasuringScreen(
         texts: texts,
-        ownProgress: 0.62,
-        referenceProgress: 0.18,
+        own: const MeasuringClip(
+          phase: TrialPhase.measuring,
+          progress: (132, 480),
+          still: DrawnFrame(figures: previewStill),
+        ),
+        reference: const MeasuringClip(
+          still: DrawnFrame(figures: previewReferenceStill),
+        ),
         onCancel: () {},
         onBack: widget.onBack,
       ),
@@ -128,8 +148,45 @@ class _State extends State<PersonSelectionScenarioScreen> {
         role: VideoRole.reference,
         aspectRatio: 16 / 9,
       ),
-      PersonScenario.unreadableHdr => _unreadable(texts, UnreadableReason.hdr),
-      PersonScenario.unreadable => _unreadable(texts, UnreadableReason.other),
+      PersonScenario.opening => OpeningVideoScreen(
+        texts: texts,
+        role: VideoRole.personal,
+        onCancel: () {},
+        onBack: widget.onBack,
+      ),
+      PersonScenario.measuringAngles => MeasuringScreen(
+        texts: texts,
+        own: const MeasuringClip(
+          phase: TrialPhase.done,
+          progress: (480, 480),
+          still: DrawnFrame(figures: previewStill),
+        ),
+        reference: const MeasuringClip(
+          phase: TrialPhase.analysing,
+          progress: (240, 240),
+          still: DrawnFrame(figures: previewReferenceStill),
+        ),
+        onCancel: () {},
+        onBack: widget.onBack,
+      ),
+      PersonScenario.nobodyAtMoment => NobodyScreen(
+        texts: texts,
+        role: VideoRole.personal,
+        position: const Duration(milliseconds: 4200),
+        measured: const Duration(milliseconds: 3100),
+        total: const Duration(milliseconds: _chooseLengthMs),
+        onChooseAgain: () {},
+        onUseMeasured: () {},
+        onReplaceVideo: () {},
+        onBack: widget.onBack,
+      ),
+      PersonScenario.stoppedInBackground => MeasuringStoppedScreen(
+        texts: texts,
+        onMeasureAgain: () {},
+        onCancel: () {},
+        onBack: widget.onBack,
+      ),
+      _ => _unreadable(texts, widget.scenario.reason!),
     };
   }
 
@@ -143,6 +200,7 @@ class _State extends State<PersonSelectionScenarioScreen> {
     shown: _chooseShown,
     timeline: _chooseClip.timeline,
     selected: _chooseAt,
+    readFailed: _failed,
     aspectRatio: aspectRatio,
     choice: _choice,
     onChoose: (index) =>
@@ -151,6 +209,7 @@ class _State extends State<PersonSelectionScenarioScreen> {
     onFrameChanged: (index) => setState(() {
       if (index == _chooseAt) return;
       _chooseAt = index;
+      _failed = false;
       _chooseShown = _chooseClip.shownAt(index);
       _choice = _choice.moved();
     }),
@@ -164,10 +223,12 @@ class _State extends State<PersonSelectionScenarioScreen> {
     shown: _contactShown,
     timeline: _contactClip.timeline,
     selected: _contactAt,
+    readFailed: _failed,
     aspectRatio: 3 / 4,
     cantTell: _cantTell,
     onFrameChanged: (index) => setState(() {
       _contactAt = index;
+      _failed = false;
       _contactShown = _contactClip.shownAt(index);
     }),
     onThisMoment: () {},
@@ -191,6 +252,8 @@ class _State extends State<PersonSelectionScenarioScreen> {
     aspectRatio: aspectRatio,
     position: position,
     reason: reason,
+    measured: position,
+    total: const Duration(milliseconds: _chooseLengthMs),
     onChooseAgain: () {},
     onUseMeasured: () {},
     onBack: widget.onBack,
@@ -205,89 +268,4 @@ class _State extends State<PersonSelectionScenarioScreen> {
         onRetry: () {},
         onBack: widget.onBack,
       );
-}
-
-/// One state of reading a clip. A frame that failed goes away when the slider moves; the other
-/// buttons do nothing.
-class PersonReadScenarioScreen extends StatefulWidget {
-  const PersonReadScenarioScreen({
-    super.key,
-    required this.scenario,
-    required this.onBack,
-  });
-
-  final PersonReadScenario scenario;
-  final VoidCallback onBack;
-
-  @override
-  State<PersonReadScenarioScreen> createState() => _ReadState();
-}
-
-class _ReadState extends State<PersonReadScenarioScreen> {
-  late final DrawnClipReader _clip = DrawnClipReader(
-    sourceTimesUs: DrawnClipReader.evenTimes(90, 30),
-    figures: (_) => previewOnePerson,
-  );
-  int _at = 42;
-  bool _failed = true;
-
-  void _move(int index) => setState(() {
-    _at = index;
-    _failed = false;
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = previewPersonSelectionTexts(Localizations.localeOf(context));
-    final reason = widget.scenario.reason;
-    if (reason != null) {
-      return UnreadableVideoScreen(
-        texts: texts,
-        role: VideoRole.personal,
-        reason: reason,
-        onReplaceVideo: () {},
-        onRetry: () {},
-        onBack: widget.onBack,
-      );
-    }
-    return switch (widget.scenario) {
-      PersonReadScenario.chooseFrameFailed => ChoosePersonScreen(
-        texts: texts,
-        role: VideoRole.personal,
-        shown: _clip.shownAt(_at),
-        timeline: _clip.timeline,
-        selected: _at,
-        readFailed: _failed,
-        aspectRatio: 3 / 4,
-        choice: const PersonChoice(),
-        onChoose: (_) {},
-        onTapNobody: () {},
-        onFrameChanged: _move,
-        onConfirm: () {},
-        onBack: widget.onBack,
-      ),
-      PersonReadScenario.contactFrameFailed => ContactMomentScreen(
-        texts: texts,
-        role: VideoRole.personal,
-        shown: _clip.shownAt(_at),
-        timeline: _clip.timeline,
-        selected: _at,
-        readFailed: _failed,
-        aspectRatio: 3 / 4,
-        cantTell: false,
-        onFrameChanged: _move,
-        onThisMoment: () {},
-        onCantTell: () {},
-        onContinue: () {},
-        onPickAgain: () {},
-        onBack: widget.onBack,
-      ),
-      _ => OpeningVideoScreen(
-        texts: texts,
-        role: VideoRole.personal,
-        onCancel: () {},
-        onBack: widget.onBack,
-      ),
-    };
-  }
 }

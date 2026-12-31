@@ -7,31 +7,20 @@ import 'person_harness.dart';
 
 const _sizes = [
   Size(320, 568),
-  Size(568, 320),
+  Size(360, 640),
   Size(390, 844),
+  Size(430, 932),
+  Size(568, 320),
+  Size(844, 390),
   Size(1024, 768),
 ];
 
-Finder get _buttons =>
-    find.byWidgetPredicate((w) => w is FilledButton || w is OutlinedButton);
+Finder get _buttons => find.byWidgetPredicate(
+  (w) => w is FilledButton || w is OutlinedButton || w is TextButton,
+);
 
-const _scenarios = <Enum>[
-  ...PersonScenario.values,
-  ...PersonReadScenario.values,
-];
-
-Widget _screen(Enum scenario, Key key) => switch (scenario) {
-  final PersonScenario s => PersonSelectionScenarioScreen(
-    key: key,
-    scenario: s,
-    onBack: () {},
-  ),
-  _ => PersonReadScenarioScreen(
-    key: key,
-    scenario: scenario as PersonReadScenario,
-    onBack: () {},
-  ),
-};
+Widget _screen(PersonScenario scenario, Key key) =>
+    PersonSelectionScenarioScreen(key: key, scenario: scenario, onBack: () {});
 
 void main() {
   // An overflow anywhere fails the test by itself.
@@ -42,9 +31,9 @@ void main() {
             '${(textScale * 100).toInt()}%, $language: every state fits and '
             'its buttons can be reached', (tester) async {
           for (final brightness in Brightness.values) {
-            for (final scenario in _scenarios) {
+            for (final scenario in PersonScenario.values) {
               final why = '$scenario $brightness';
-              final opening = scenario == PersonReadScenario.opening;
+              final moving = scenario.moves;
               await pumpPersonScreen(
                 tester,
                 _screen(scenario, ValueKey((scenario, brightness))),
@@ -52,11 +41,11 @@ void main() {
                 textScale: textScale,
                 brightness: brightness,
                 locale: Locale(language),
-                settle: !opening,
+                settle: !moving,
               );
-              // Apart from the bar of an opening video, nothing moves by itself, so reduced
+              // Apart from a bar that runs until the work is done, nothing moves by itself, so reduced
               // motion has nothing to stop.
-              if (!opening) {
+              if (!moving) {
                 expect(tester.binding.transientCallbackCount, 0, reason: why);
               }
               final count = _buttons.evaluate().length;
@@ -64,7 +53,7 @@ void main() {
               for (var i = 0; i < count; i++) {
                 final button = _buttons.at(i);
                 await tester.ensureVisible(button);
-                await (opening ? tester.pump() : tester.pumpAndSettle());
+                await (moving ? tester.pump() : tester.pumpAndSettle());
                 final rect = tester.getRect(button);
                 expect(button.hitTestable(), findsOneWidget, reason: why);
                 expect(rect.height, greaterThanOrEqualTo(48), reason: why);
@@ -78,6 +67,41 @@ void main() {
     }
   }
 
+  testWidgets('a screen reader meets the buttons from top to bottom', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    for (final scenario in PersonScenario.values) {
+      await pumpPersonScreen(
+        tester,
+        _screen(scenario, ValueKey(scenario)),
+        size: const Size(390, 844),
+        settle: !scenario.moves,
+      );
+      final read = [
+        for (final node in tester.semantics.simulatedAccessibilityTraversal())
+          node.id,
+      ];
+      final seen =
+          [
+            for (var i = 0; i < _buttons.evaluate().length; i++)
+              (
+                at: tester.getTopLeft(_buttons.at(i)),
+                turn: read.indexOf(tester.getSemantics(_buttons.at(i)).id),
+              ),
+          ]..sort(
+            (a, b) =>
+                (a.at.dy - b.at.dy != 0 ? a.at.dy - b.at.dy : a.at.dx - b.at.dx)
+                    .sign
+                    .toInt(),
+          );
+      final turns = [for (final button in seen) button.turn];
+      expect(turns, everyElement(isNonNegative), reason: '$scenario');
+      expect(turns, orderedEquals([...turns]..sort()), reason: '$scenario');
+    }
+    semantics.dispose();
+  });
+
   testWidgets('a notch and a home indicator are left free', (tester) async {
     tester.view.padding = const FakeViewPadding(
       left: 59 * 3,
@@ -85,18 +109,18 @@ void main() {
       bottom: 21 * 3,
     );
     addTearDown(tester.view.resetPadding);
-    for (final scenario in _scenarios) {
-      final opening = scenario == PersonReadScenario.opening;
+    for (final scenario in PersonScenario.values) {
+      final moving = scenario.moves;
       await pumpPersonScreen(
         tester,
         _screen(scenario, ValueKey(scenario)),
         size: const Size(844, 390),
-        settle: !opening,
+        settle: !moving,
       );
       final count = _buttons.evaluate().length;
       for (var i = 0; i < count; i++) {
         await tester.ensureVisible(_buttons.at(i));
-        await (opening ? tester.pump() : tester.pumpAndSettle());
+        await (moving ? tester.pump() : tester.pumpAndSettle());
         final rect = tester.getRect(_buttons.at(i));
         expect(rect.left, greaterThanOrEqualTo(59), reason: '$scenario');
         expect(rect.right, lessThanOrEqualTo(844 - 59), reason: '$scenario');

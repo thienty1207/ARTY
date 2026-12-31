@@ -5,7 +5,8 @@ import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Proposed copy of the person selection screens, English and Vietnamese, word for word from
-/// tests/evidence/SPEC-003/ui/prompt17-person-screens.md. The names of people and videos are the
+/// tests/evidence/SPEC-003/ui/prompt17-person-screens.md and, for what changed afterwards,
+/// prompt18-person-screens.md beside it. The names of people and videos are the
 /// ones the page and the app already use.
 ///
 /// It lives in the preview, not in the ARB files, so that none of it reaches a release build.
@@ -139,6 +140,17 @@ PersonSelectionTexts previewPersonSelectionTexts(Locale locale) {
       'Chưa thấy ai ở đây. Thử chạm vào thân người, hoặc kéo sang lúc nhìn rõ hơn.',
     ),
     follow: t('Follow this person', 'Theo người này'),
+    confirmOneTitle: (role) => role == VideoRole.personal
+        ? t('Is this you?', 'Đây là bạn phải không?')
+        : t(
+            'Is this the player to compare with?',
+            'Đây là cầu thủ cần so sánh phải không?',
+          ),
+    confirmOneHint: t(
+      'Not this person? Move to another moment.',
+      'Không phải người này? Kéo sang lúc khác.',
+    ),
+    followOne: t('Yes, follow this person', 'Đúng, theo người này'),
     chosenLabel: (role) =>
         role == VideoRole.personal ? t('You', 'Bạn') : t('Idol', 'Thần tượng'),
     personName: (number) => t('Person $number', 'Người $number'),
@@ -147,6 +159,11 @@ PersonSelectionTexts previewPersonSelectionTexts(Locale locale) {
     previousFrame: t('Back one frame', 'Lùi một khung'),
     nextFrame: t('Forward one frame', 'Tiến một khung'),
     contactTitle: t('When the foot meets the ball', 'Lúc chân chạm bóng'),
+    contactRelies: t(
+      'ARTY relies on this mark and cannot check it: a wrong moment gives wrong phases.',
+      'ARTY tin theo mốc này và không tự kiểm tra được: chọn sai lúc thì các giai đoạn '
+          'cũng sai.',
+    ),
     thisMoment: t('This moment', 'Đúng lúc này'),
     cantTell: t("I can't tell", 'Không thấy rõ'),
     cantTellNote: t(
@@ -160,6 +177,16 @@ PersonSelectionTexts previewPersonSelectionTexts(Locale locale) {
       'Your video stays on this phone',
       'Video ở lại trên điện thoại của bạn',
     ),
+    measuringWaiting: t('Waiting its turn', 'Đang chờ tới lượt'),
+    measuringFollowing: t(
+      'Following the chosen person',
+      'Đang theo người đã chọn',
+    ),
+    measuringFrames: (done, total) =>
+        t('$done / $total frames', '$done / $total khung hình'),
+    measuringAngles: t('Working out the angles', 'Đang tính các góc'),
+    measuringDone: t('Done', 'Đã xong'),
+    measuringStopped: t('Stopped', 'Đã dừng'),
     cancel: t('Cancel', 'Hủy'),
     lostTitle: (role, number) => role == VideoRole.personal
         ? t(
@@ -190,6 +217,36 @@ PersonSelectionTexts previewPersonSelectionTexts(Locale locale) {
           ),
     chooseAgain: t('Choose again', 'Chọn lại'),
     useMeasured: t('Use what was measured', 'Chỉ dùng đoạn đã đo'),
+    measuredPart: (measured, total) => t(
+      '$measured of $total seconds measured',
+      'Đã đo $measured trên $total giây',
+    ),
+    nobodyTitle: (number) => t(
+      'No one to follow at $number s',
+      'Không thấy rõ người ở giây $number',
+    ),
+    nobodyAdvice: t(
+      'Choose again at a moment where the whole body is clear and no one stands close.',
+      'Hãy chọn lại ở lúc thấy rõ toàn thân và không có ai đứng sát bên.',
+    ),
+    stoppedTitle: t('Measuring stopped', 'Đã dừng đo'),
+    stoppedText: t(
+      'You left the app, so ARTY stopped. Your choices are still here.',
+      'Bạn đã rời ứng dụng nên ARTY dừng đo. Các lựa chọn của bạn vẫn còn.',
+    ),
+    measureAgain: t('Measure again', 'Đo lại'),
+    unreadableTitle: (reason) => switch (reason) {
+      UnreadableReason.nobodyFound => t(
+        'No one found in this video',
+        'Không thấy ai trong video này',
+      ),
+      UnreadableReason.lowQuality => t(
+        "The picture isn't clear enough",
+        'Hình chưa đủ rõ',
+      ),
+      UnreadableReason.appFault => t('ARTY ran into a problem', 'ARTY gặp lỗi'),
+      _ => t("This video can't be used", 'Video này chưa dùng được'),
+    },
     unreadableText: unreadable,
     replaceVideo: t('Replace video', 'Thay video'),
     retry: t('Try again', 'Thử lại'),

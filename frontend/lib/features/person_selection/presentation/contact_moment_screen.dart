@@ -119,15 +119,18 @@ class ContactMomentScreen extends StatelessWidget {
             ),
           ],
         ),
-      ],
-      actions: [
         if (readFailed)
           StepNote(
             texts.frameFailed,
             icon: Icons.error_outline,
             iconColor: ArtyColors.of(context).warning,
           ),
-        if (cantTell) StepNote(texts.cantTellNote, icon: Icons.info_outline),
+        StepNote(
+          cantTell ? texts.cantTellNote : texts.contactRelies,
+          icon: Icons.info_outline,
+        ),
+      ],
+      actions: [
         FilledButton(
           onPressed: cantTell ? onContinue : (loading ? null : onThisMoment),
           child: Text(

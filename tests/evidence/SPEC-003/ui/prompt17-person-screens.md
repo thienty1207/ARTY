@@ -2,6 +2,8 @@
 
 30/12/2026 · Prompt 17 · điều kiện 5 của [danh sách đóng SPEC-003](../prompt17-report.md#điều-kiện-đóng-spec-003) · [ADR-031](../../../../docs/DECISIONS.md#adr-031) phần (c) **chưa duyệt**. Trang này là đề xuất. Bản xem thử chỉ có trong gallery của bản debug, dùng hình vẽ; app thật chưa đổi.
 
+**Prompt 18:** bố cục, chữ mới và ảnh chụp mới ở [prompt18-person-screens.md](prompt18-person-screens.md); chỗ nào khác nhau thì theo trang đó.
+
 ## Vì sao cần
 
 Khi trong hình có người khác, app hôm nay có thể đo nhầm người mà không biết. Cách sửa đã đo được là người dùng chỉ ra một người, rồi ARTY theo đúng người đó ([số liệu](../subject/prompt17-selection.md)). Ba điều phép đo dạy cho giao diện:

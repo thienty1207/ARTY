@@ -27,6 +27,12 @@ void main() {
       expect(said.toSet(), hasLength(UnreadableReason.values.length));
       for (final sentence in [
         ...said,
+        for (final reason in UnreadableReason.values)
+          texts.unreadableTitle(reason),
+        texts.nobodyAdvice,
+        texts.stoppedText,
+        texts.measuringFollowing,
+        texts.contactRelies,
         texts.opening,
         texts.retry,
         texts.frameFailed,
@@ -84,6 +90,7 @@ void main() {
         locale: const Locale('vi'),
       );
       expect(find.text(texts.unreadableText(reason)), findsOneWidget);
+      expect(find.text(texts.unreadableTitle(reason)), findsOneWidget);
       expect(
         find.text('Thử lại'),
         reason.canRetry ? findsOneWidget : findsNothing,
@@ -127,8 +134,8 @@ void main() {
   });
 
   for (final (scenario, button) in [
-    (PersonReadScenario.chooseFrameFailed, 'Follow this person'),
-    (PersonReadScenario.contactFrameFailed, 'This moment'),
+    (PersonScenario.chooseFrameFailed, 'Yes, follow this person'),
+    (PersonScenario.contactFrameFailed, 'This moment'),
   ]) {
     testWidgets(
       '${scenario.name}: a short note, and another frame can be used',
@@ -136,7 +143,7 @@ void main() {
         final texts = previewPersonSelectionTexts(const Locale('en'));
         await pumpPersonScreen(
           tester,
-          PersonReadScenarioScreen(scenario: scenario, onBack: () {}),
+          PersonSelectionScenarioScreen(scenario: scenario, onBack: () {}),
         );
         expect(find.text(texts.frameFailed), findsOneWidget);
         expect(find.text(button), findsOneWidget);
@@ -148,11 +155,9 @@ void main() {
     );
   }
 
-  test('every reason but the two of the first gallery has a scenario', () {
-    expect(
-      {for (final scenario in PersonReadScenario.values) ?scenario.reason},
-      UnreadableReason.values.toSet()
-        ..removeAll([UnreadableReason.hdr, UnreadableReason.other]),
-    );
+  test('every reason has a scenario', () {
+    expect({
+      for (final scenario in PersonScenario.values) ?scenario.reason,
+    }, UnreadableReason.values.toSet());
   });
 }

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:arty/features/preview/person_selection_preview_texts.dart';
 import 'package:arty/features/preview/person_selection_scenarios.dart';
 import 'package:arty/features/preview/preview_routes.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +24,15 @@ const _titles = {
     'Lost track · reference video',
     'Unreadable · HDR',
     'Unreadable · general',
+    'Opening the video',
+    'Choose · a frame failed',
+    'Ball contact · a frame failed',
+    'Measuring · angles',
+    'No one to follow at a moment',
+    'Measuring stopped · app left',
+    'Unreadable · nobodyFound',
+    'Unreadable · lowQuality',
+    'Unreadable · appFault',
   ],
   'vi': [
     'Chọn người · chưa chọn ai',
@@ -38,6 +48,15 @@ const _titles = {
     'Mất dấu · video tham chiếu',
     'Không đọc được · HDR',
     'Không đọc được · chung',
+    'Đang mở video',
+    'Chọn người · lỗi một khung hình',
+    'Mốc chạm bóng · lỗi một khung hình',
+    'Đang đo · tính góc',
+    'Không thấy người ở một lúc',
+    'Đã dừng đo · rời ứng dụng',
+    'Không đọc được · nobodyFound',
+    'Không đọc được · lowQuality',
+    'Không đọc được · appFault',
   ],
 };
 
@@ -48,8 +67,7 @@ const _shows = {
       'ARTY will follow this person. Not right? Tap someone else.',
   PersonScenario.chooseMissed:
       'No one found here. Tap the body, or move to a clearer moment.',
-  PersonScenario.chooseSingle:
-      'ARTY will follow this person. Not right? Tap someone else.',
+  PersonScenario.chooseSingle: 'Is this you?',
   PersonScenario.chooseReference: 'Tap the player to compare with',
   PersonScenario.contact: 'When the foot meets the ball',
   PersonScenario.contactCantTell: "ARTY won't split this kick into phases.",
@@ -62,12 +80,35 @@ const _shows = {
       'in the camera and record again, or choose another video.',
   PersonScenario.unreadable:
       "ARTY can't read this video. Please choose another one.",
+  PersonScenario.opening: 'Opening the video…',
+  PersonScenario.chooseFrameFailed:
+      "That moment couldn't be shown. Move to another one.",
+  PersonScenario.contactFrameFailed:
+      "That moment couldn't be shown. Move to another one.",
+  PersonScenario.measuringAngles: 'Working out the angles',
+  PersonScenario.nobodyAtMoment: 'No one to follow at 4.2 s',
+  PersonScenario.stoppedInBackground: 'Measuring stopped',
 };
 
-Future<void> _open(WidgetTester tester, String location) async {
+/// [moving] for a screen with a bar that runs until the work is done: it never settles.
+Future<void> _open(
+  WidgetTester tester,
+  String location, {
+  bool moving = false,
+}) async {
   GoRouter.of(tester.element(find.byType(Scaffold).first)).go(location);
-  await tester.pumpAndSettle();
+  if (moving) {
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  } else {
+    await tester.pumpAndSettle();
+  }
 }
+
+/// The states that only differ by the reason show that reason's words.
+String _reasonText(PersonScenario scenario) =>
+    previewPersonSelectionTexts(const Locale('en'))
+        .unreadableText(scenario.reason!);
 
 void main() {
   for (final entry in _titles.entries) {
@@ -88,9 +129,14 @@ void main() {
   ) async {
     await pumpArty(tester);
     for (final scenario in PersonScenario.values) {
-      await _open(tester, previewPersonPath(scenario));
-      expect(find.text(_shows[scenario]!), findsOneWidget, reason: '$scenario');
+      await _open(tester, previewPersonPath(scenario), moving: scenario.moves);
+      expect(
+        find.text(_shows[scenario] ?? _reasonText(scenario)),
+        findsOneWidget,
+        reason: '$scenario',
+      );
     }
+    await _open(tester, previewPersonPath(PersonScenario.chooseNone));
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('Preview gallery'), findsOneWidget);

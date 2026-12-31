@@ -17,8 +17,40 @@ enum PersonScenario {
   lostAlike,
   lostHidden,
   lostReference,
-  unreadableHdr,
-  unreadable,
+  unreadableHdr(UnreadableReason.hdr),
+  unreadable(UnreadableReason.other),
+  opening,
+  chooseFrameFailed,
+  contactFrameFailed,
+  measuringAngles,
+  nobodyAtMoment,
+  stoppedInBackground,
+  unreadableTenBit(UnreadableReason.tenBit),
+  unreadableColours(UnreadableReason.colours),
+  unreadableFormat(UnreadableReason.format),
+  unreadableDamaged(UnreadableReason.damaged),
+  unreadableCutOff(UnreadableReason.cutOff),
+  unreadableDecoderBusy(UnreadableReason.decoderBusy),
+  unreadableTooSlow(UnreadableReason.tooSlow),
+  unreadableFileGone(UnreadableReason.fileGone),
+  unreadableNoPermission(UnreadableReason.noPermission),
+  unreadablePictureShape(UnreadableReason.pictureShape),
+  unreadableTooLarge(UnreadableReason.tooLarge),
+  unreadableTooLong(UnreadableReason.tooLong),
+  unreadableBadLength(UnreadableReason.badLength),
+  unreadableNotAVideo(UnreadableReason.notAVideo),
+  unreadableNoFrames(UnreadableReason.noFrames),
+  unreadableAppFault(UnreadableReason.appFault),
+  nobodyFound(UnreadableReason.nobodyFound),
+  lowQuality(UnreadableReason.lowQuality);
+
+  const PersonScenario([this.reason]);
+
+  /// Why the video cannot go on, for the states that say so.
+  final UnreadableReason? reason;
+
+  /// A bar runs until the work is done: the screen never comes to rest.
+  bool get moves => this == opening || this == measuringAngles;
 }
 
 /// Three people of different size; the third is small and far away.
@@ -41,6 +73,21 @@ const List<DrawnFigure> previewOnePerson = [
   DrawnFigure(
     FoundPerson(left: 0.32, top: 0.26, right: 0.64, bottom: 0.88),
     Kit.yellow,
+  ),
+];
+
+/// The chosen person alone, as the measuring screen shows him.
+const List<DrawnFigure> previewStill = [
+  DrawnFigure(
+    FoundPerson(left: 0.20, top: 0.22, right: 0.80, bottom: 0.96),
+    Kit.yellow,
+  ),
+];
+
+const List<DrawnFigure> previewReferenceStill = [
+  DrawnFigure(
+    FoundPerson(left: 0.20, top: 0.22, right: 0.80, bottom: 0.96),
+    Kit.red,
   ),
 ];
 
@@ -91,34 +138,3 @@ const List<DrawnFigure> previewHiddenPeople = [
     Kit.white,
   ),
 ];
-
-/// States of reading a clip: opening, one frame that failed, and why a video cannot go on. HDR and
-/// the general reason are [PersonScenario.unreadableHdr] and [PersonScenario.unreadable]. The
-/// gallery does not list these yet.
-enum PersonReadScenario {
-  opening,
-  chooseFrameFailed,
-  contactFrameFailed,
-  unreadableTenBit(UnreadableReason.tenBit),
-  unreadableColours(UnreadableReason.colours),
-  unreadableFormat(UnreadableReason.format),
-  unreadableDamaged(UnreadableReason.damaged),
-  unreadableCutOff(UnreadableReason.cutOff),
-  unreadableDecoderBusy(UnreadableReason.decoderBusy),
-  unreadableTooSlow(UnreadableReason.tooSlow),
-  unreadableFileGone(UnreadableReason.fileGone),
-  unreadableNoPermission(UnreadableReason.noPermission),
-  unreadablePictureShape(UnreadableReason.pictureShape),
-  unreadableTooLarge(UnreadableReason.tooLarge),
-  unreadableTooLong(UnreadableReason.tooLong),
-  unreadableBadLength(UnreadableReason.badLength),
-  unreadableNotAVideo(UnreadableReason.notAVideo),
-  unreadableNoFrames(UnreadableReason.noFrames),
-  unreadableAppFault(UnreadableReason.appFault),
-  nobodyFound(UnreadableReason.nobodyFound),
-  lowQuality(UnreadableReason.lowQuality);
-
-  const PersonReadScenario([this.reason]);
-
-  final UnreadableReason? reason;
-}

@@ -24,7 +24,6 @@ class OpeningVideoScreen extends StatelessWidget {
     title: texts.videoName(role),
     onBack: onBack,
     content: [
-      const SizedBox(height: Space.xl),
       Semantics(
         liveRegion: true,
         child: Text(

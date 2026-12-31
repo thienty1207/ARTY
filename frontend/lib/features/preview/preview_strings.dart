@@ -110,6 +110,29 @@ class PreviewStrings {
       'Unreadable · general',
       'Không đọc được · chung',
     ),
+    PersonScenario.opening => _t('Opening the video', 'Đang mở video'),
+    PersonScenario.chooseFrameFailed => _t(
+      'Choose · a frame failed',
+      'Chọn người · lỗi một khung hình',
+    ),
+    PersonScenario.contactFrameFailed => _t(
+      'Ball contact · a frame failed',
+      'Mốc chạm bóng · lỗi một khung hình',
+    ),
+    PersonScenario.measuringAngles => _t(
+      'Measuring · angles',
+      'Đang đo · tính góc',
+    ),
+    PersonScenario.nobodyAtMoment => _t(
+      'No one to follow at a moment',
+      'Không thấy người ở một lúc',
+    ),
+    PersonScenario.stoppedInBackground => _t(
+      'Measuring stopped · app left',
+      'Đã dừng đo · rời ứng dụng',
+    ),
+    // The other reasons go by their names: this list is for the team.
+    _ => '${_t('Unreadable', 'Không đọc được')} · ${s.reason!.name}',
   };
 
   String get sectionVideoInput =>

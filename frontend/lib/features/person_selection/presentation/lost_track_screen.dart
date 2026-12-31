@@ -16,6 +16,8 @@ class LostTrackScreen extends StatelessWidget {
     required this.aspectRatio,
     required this.position,
     required this.reason,
+    required this.measured,
+    required this.total,
     required this.onChooseAgain,
     required this.onUseMeasured,
     this.onBack,
@@ -29,6 +31,10 @@ class LostTrackScreen extends StatelessWidget {
   final double aspectRatio;
   final Duration position;
   final LostReason reason;
+
+  /// How much of the video was measured, of its whole length.
+  final Duration measured;
+  final Duration total;
   final VoidCallback onChooseAgain;
   final VoidCallback onUseMeasured;
   final VoidCallback? onBack;
@@ -63,6 +69,7 @@ class LostTrackScreen extends StatelessWidget {
         onPressed: onUseMeasured,
         child: Text(texts.useMeasured, textAlign: TextAlign.center),
       ),
+      MeasuredPart(texts: texts, measured: measured, total: total),
     ],
   );
 }

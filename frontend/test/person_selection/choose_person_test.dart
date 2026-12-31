@@ -79,6 +79,7 @@ bool _enabled(WidgetTester tester) =>
 
 const _chosenText =
     'ARTY will follow this person. Not right? Tap someone else.';
+const _oneHint = 'Not this person? Move to another moment.';
 const _nobodyText =
     'No one found here. Tap the body, or move to a clearer moment.';
 
@@ -151,23 +152,31 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('one person only is chosen beforehand, still to be confirmed', (
-    tester,
-  ) async {
-    await pumpPersonScreen(
-      tester,
-      const _Host(
-        people: [FoundPerson(left: 0.3, top: 0.2, right: 0.7, bottom: 0.9)],
-      ),
-    );
-    expect(find.text('You'), findsOneWidget);
-    expect(find.text(_chosenText), findsOneWidget);
-    expect(_enabled(tester), isTrue);
-    final host = tester.state<_HostState>(find.byType(_Host));
-    expect(host.confirmed, 0);
-    await tester.tap(find.text('Follow this person'));
-    expect(host.confirmed, 1);
-  });
+  for (final (role, question) in [
+    (VideoRole.personal, 'Is this you?'),
+    (VideoRole.reference, 'Is this the player to compare with?'),
+  ]) {
+    testWidgets('one person alone, ${role.name}: the question is whether this '
+        'is the one, and one tap confirms', (tester) async {
+      await pumpPersonScreen(
+        tester,
+        _Host(
+          role: role,
+          people: const [
+            FoundPerson(left: 0.3, top: 0.2, right: 0.7, bottom: 0.9),
+          ],
+        ),
+      );
+      expect(find.text(question), findsOneWidget);
+      expect(find.text(_oneHint), findsOneWidget);
+      // Nobody else to tap: no word of it.
+      expect(find.text(_chosenText), findsNothing);
+      final host = tester.state<_HostState>(find.byType(_Host));
+      expect(host.confirmed, 0);
+      await tester.tap(find.text('Yes, follow this person'));
+      expect(host.confirmed, 1);
+    });
+  }
 
   testWidgets('the reference video has its own title and label', (
     tester,

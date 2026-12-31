@@ -61,6 +61,8 @@ class ChoosePersonScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = ArtyColors.of(context);
     final chosen = choice.chosenIn(shown);
+    // Nobody to tell apart: the step is a yes or a no.
+    final alone = shown.people.length == 1;
     String time(FrameMoment at) =>
         texts.seconds(secondsNumber(texts, Duration(milliseconds: at.timeMs)));
     return PersonStepScaffold(
@@ -78,7 +80,9 @@ class ChoosePersonScreen extends StatelessWidget {
         onTapNobody: onTapNobody,
       ),
       content: [
-        StepHeading(texts.chooseTitle(role)),
+        StepHeading(
+          alone ? texts.confirmOneTitle(role) : texts.chooseTitle(role),
+        ),
         Semantics(
           container: true,
           label: texts.moment,
@@ -96,8 +100,6 @@ class ChoosePersonScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: tokens.textSecondary),
         ),
-      ],
-      actions: [
         if (readFailed)
           StepNote(
             texts.frameFailed,
@@ -112,13 +114,18 @@ class ChoosePersonScreen extends StatelessWidget {
           )
         else if (chosen != null)
           StepNote(
-            texts.chosenHint,
-            icon: Icons.check_circle_outline,
-            iconColor: tokens.success,
+            alone ? texts.confirmOneHint : texts.chosenHint,
+            icon: alone ? Icons.info_outline : Icons.check_circle_outline,
+            iconColor: alone ? null : tokens.success,
           ),
+      ],
+      actions: [
         FilledButton(
           onPressed: chosen == null || loading ? null : onConfirm,
-          child: Text(texts.follow, textAlign: TextAlign.center),
+          child: Text(
+            alone ? texts.followOne : texts.follow,
+            textAlign: TextAlign.center,
+          ),
         ),
       ],
     );

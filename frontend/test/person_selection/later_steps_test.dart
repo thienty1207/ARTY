@@ -1,3 +1,4 @@
+import 'package:arty/features/person_selection/domain/analysis_trial.dart';
 import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:arty/features/person_selection/presentation/contact_moment_screen.dart';
 import 'package:arty/features/person_selection/presentation/lost_track_screen.dart';
@@ -59,6 +60,10 @@ bool _on(WidgetTester tester, String tooltip) =>
         .onPressed !=
     null;
 
+const _relies =
+    'ARTY relies on this mark and cannot check it: a wrong moment gives wrong '
+    'phases.';
+
 const _cantTellNote = "ARTY won't split this kick into phases.";
 
 void main() {
@@ -82,6 +87,16 @@ void main() {
     await tester.pump();
     expect(find.text('2.93 s'), findsOneWidget);
     expect(_on(tester, 'Forward one frame'), isTrue);
+  });
+
+  testWidgets('the mark says what ARTY relies on, until "I can\'t tell"', (
+    tester,
+  ) async {
+    await pumpPersonScreen(tester, const _Contact(frame: 45));
+    expect(find.text(_relies), findsOneWidget);
+    await tester.tap(find.text("I can't tell"));
+    await tester.pumpAndSettle();
+    expect(find.text(_relies), findsNothing);
   });
 
   testWidgets('both answers reach the caller, and "I can\'t tell" says what '
@@ -144,7 +159,7 @@ void main() {
     expect(find.text('Đúng lúc này'), findsOneWidget);
   });
 
-  testWidgets('measuring shows the progress of both videos and can be '
+  testWidgets('measuring shows each video, what happens to it, and can be '
       'cancelled', (tester) async {
     final handle = tester.ensureSemantics();
     var cancelled = 0;
@@ -152,8 +167,12 @@ void main() {
       tester,
       MeasuringScreen(
         texts: previewPersonSelectionTexts(const Locale('en')),
-        ownProgress: 0.62,
-        referenceProgress: 0.18,
+        own: const MeasuringClip(
+          phase: TrialPhase.measuring,
+          progress: (132, 480),
+          still: ColoredBox(key: Key('own-still'), color: Colors.green),
+        ),
+        reference: const MeasuringClip(),
         onCancel: () => cancelled++,
       ),
     );
@@ -161,16 +180,72 @@ void main() {
     expect(find.text('Your video stays on this phone'), findsOneWidget);
     expect(find.text('Your video'), findsOneWidget);
     expect(find.text('Reference video'), findsOneWidget);
-    expect(find.text('62%'), findsOneWidget);
-    expect(find.text('18%'), findsOneWidget);
+    expect(find.text('Following the chosen person'), findsOneWidget);
+    expect(find.text('132 / 480 frames'), findsOneWidget);
+    expect(find.text('Waiting its turn'), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
+    expect(find.byKey(const Key('own-still')), findsOneWidget);
+    // The other video has no picture yet: a plain placeholder.
+    expect(find.byIcon(Icons.person_outline), findsOneWidget);
     expect(
-      tester.getSemantics(find.byType(LinearProgressIndicator).first).value,
-      '62%',
+      [
+        for (final bar in tester.widgetList<LinearProgressIndicator>(
+          find.byType(LinearProgressIndicator),
+        ))
+          bar.value,
+      ],
+      [132 / 480, 0],
     );
+    final heard = tester.getSemantics(
+      find.byType(LinearProgressIndicator).first,
+    );
+    expect(heard.label, 'Your video: Following the chosen person');
+    expect(heard.value, '132 / 480 frames');
+    expect(heard.flagsCollection.isLiveRegion, isTrue);
     await tester.tap(find.text('Cancel'));
     expect(cancelled, 1);
     handle.dispose();
   });
+
+  // What each phase of the trial says, and the bar it shows: a share only when one is known.
+  for (final (phase, progress, words, bar)
+      in <(TrialPhase, (int, int)?, String, double?)>[
+        (TrialPhase.ready, null, 'Waiting its turn', 0),
+        (TrialPhase.measuring, null, 'Following the chosen person', null),
+        (TrialPhase.measuring, (240, 480), 'Following the chosen person', 0.5),
+        (TrialPhase.analysing, (480, 480), 'Working out the angles', null),
+        (TrialPhase.done, (480, 480), 'Done', 1),
+        (TrialPhase.done, null, 'Done', 1),
+        (TrialPhase.lost, (120, 480), 'Stopped', 0.25),
+        (TrialPhase.nobody, (120, 480), 'Stopped', 0.25),
+        (TrialPhase.failed, null, 'Stopped', 0),
+        (TrialPhase.cancelled, (120, 480), 'Stopped', 0.25),
+      ]) {
+    testWidgets('measuring, ${phase.name}, $progress: "$words"', (
+      tester,
+    ) async {
+      await pumpPersonScreen(
+        tester,
+        MeasuringScreen(
+          texts: previewPersonSelectionTexts(const Locale('en')),
+          own: MeasuringClip(phase: phase, progress: progress),
+          onCancel: () {},
+        ),
+        settle: false,
+      );
+      expect(find.text(words), findsOneWidget);
+      expect(
+        tester
+            .widget<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .value,
+        bar,
+      );
+      // Only the video that is there has a card.
+      expect(find.text('Reference video'), findsNothing);
+    });
+  }
 
   // The page's words, for the user's own video and for the reference video.
   for (final (role, reason, locale, title, sentence) in [
@@ -230,6 +305,8 @@ void main() {
           aspectRatio: 1,
           position: const Duration(milliseconds: 4200),
           reason: reason,
+          measured: const Duration(milliseconds: 3100),
+          total: const Duration(seconds: 8),
           onChooseAgain: () => again++,
           onUseMeasured: () => measured++,
         ),
@@ -246,6 +323,18 @@ void main() {
       );
       expect(find.text(title), findsOneWidget);
       expect(find.text(sentence), findsOneWidget);
+      // How much the second button would keep, under it.
+      final kept = find.text(
+        locale == 'en'
+            ? '3.1 of 8.0 seconds measured'
+            : 'Đã đo 3,1 trên 8,0 giây',
+      );
+      expect(
+        tester.getTopLeft(kept).dy,
+        greaterThanOrEqualTo(
+          tester.getBottomLeft(find.byType(OutlinedButton)).dy,
+        ),
+      );
       await tester.tap(find.byType(FilledButton));
       await tester.tap(find.byType(OutlinedButton));
       expect((again, measured), (1, 1));

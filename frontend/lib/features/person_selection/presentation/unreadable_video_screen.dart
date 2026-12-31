@@ -28,18 +28,15 @@ class UnreadableVideoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = ArtyColors.of(context);
-    final text = Theme.of(context).textTheme;
     return PersonStepScaffold(
       title: texts.videoName(role),
       onBack: onBack,
       content: [
-        const SizedBox(height: Space.xl),
-        Icon(Icons.error_outline, size: 48, color: tokens.error),
-        const SizedBox(height: Space.l),
-        Text(
-          texts.unreadableText(reason),
-          textAlign: TextAlign.center,
-          style: text.bodyLarge,
+        StepMessage(
+          icon: Icons.error_outline,
+          iconColor: tokens.error,
+          title: texts.unreadableTitle(reason),
+          text: texts.unreadableText(reason),
         ),
       ],
       actions: [
