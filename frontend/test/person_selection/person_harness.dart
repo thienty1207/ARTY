@@ -12,6 +12,8 @@ Future<void> pumpPersonScreen(
   double textScale = 1,
   Brightness brightness = Brightness.light,
   Locale locale = const Locale('en'),
+  // False for a screen with a bar that moves until the work is done.
+  bool settle = true,
 }) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
@@ -30,5 +32,9 @@ Future<void> pumpPersonScreen(
       home: screen,
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(milliseconds: 300));
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 
 /// Every word the person selection screens show. The screens take it as a value, so that proposed
@@ -31,9 +32,11 @@ class PersonSelectionTexts {
     required this.lostHidden,
     required this.chooseAgain,
     required this.useMeasured,
-    required this.unreadableHdr,
-    required this.unreadableOther,
+    required this.unreadableText,
     required this.replaceVideo,
+    required this.retry,
+    required this.opening,
+    required this.frameFailed,
   });
 
   /// For numbers: decimal comma in Vietnamese, point in English.
@@ -69,7 +72,13 @@ class PersonSelectionTexts {
   final String Function(VideoRole role) lostHidden;
   final String chooseAgain;
   final String useMeasured;
-  final String unreadableHdr;
-  final String unreadableOther;
+
+  /// What happened and what to do about it.
+  final String Function(UnreadableReason reason) unreadableText;
   final String replaceVideo;
+  final String retry;
+  final String opening;
+
+  /// One frame could not be shown; the others still can.
+  final String frameFailed;
 }

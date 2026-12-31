@@ -18,6 +18,7 @@ class ContactMomentScreen extends StatelessWidget {
     required this.timeline,
     required this.selected,
     this.loading = false,
+    this.readFailed = false,
     required this.aspectRatio,
     required this.cantTell,
     required this.onFrameChanged,
@@ -42,6 +43,9 @@ class ContactMomentScreen extends StatelessWidget {
 
   /// The frame asked for has not arrived: nothing can be marked.
   final bool loading;
+
+  /// The last frame asked for could not be read; the one on screen is the one before.
+  final bool readFailed;
   final double aspectRatio;
 
   /// The user has answered "I can't tell".
@@ -117,6 +121,12 @@ class ContactMomentScreen extends StatelessWidget {
         ),
       ],
       actions: [
+        if (readFailed)
+          StepNote(
+            texts.frameFailed,
+            icon: Icons.error_outline,
+            iconColor: ArtyColors.of(context).warning,
+          ),
         if (cantTell) StepNote(texts.cantTellNote, icon: Icons.info_outline),
         FilledButton(
           onPressed: cantTell ? onContinue : (loading ? null : onThisMoment),

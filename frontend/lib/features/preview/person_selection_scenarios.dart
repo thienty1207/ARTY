@@ -91,3 +91,34 @@ const List<DrawnFigure> previewHiddenPeople = [
     Kit.white,
   ),
 ];
+
+/// States of reading a clip: opening, one frame that failed, and why a video cannot go on. HDR and
+/// the general reason are [PersonScenario.unreadableHdr] and [PersonScenario.unreadable]. The
+/// gallery does not list these yet.
+enum PersonReadScenario {
+  opening,
+  chooseFrameFailed,
+  contactFrameFailed,
+  unreadableTenBit(UnreadableReason.tenBit),
+  unreadableColours(UnreadableReason.colours),
+  unreadableFormat(UnreadableReason.format),
+  unreadableDamaged(UnreadableReason.damaged),
+  unreadableCutOff(UnreadableReason.cutOff),
+  unreadableDecoderBusy(UnreadableReason.decoderBusy),
+  unreadableTooSlow(UnreadableReason.tooSlow),
+  unreadableFileGone(UnreadableReason.fileGone),
+  unreadableNoPermission(UnreadableReason.noPermission),
+  unreadablePictureShape(UnreadableReason.pictureShape),
+  unreadableTooLarge(UnreadableReason.tooLarge),
+  unreadableTooLong(UnreadableReason.tooLong),
+  unreadableBadLength(UnreadableReason.badLength),
+  unreadableNotAVideo(UnreadableReason.notAVideo),
+  unreadableNoFrames(UnreadableReason.noFrames),
+  unreadableAppFault(UnreadableReason.appFault),
+  nobodyFound(UnreadableReason.nobodyFound),
+  lowQuality(UnreadableReason.lowQuality);
+
+  const PersonReadScenario([this.reason]);
+
+  final UnreadableReason? reason;
+}

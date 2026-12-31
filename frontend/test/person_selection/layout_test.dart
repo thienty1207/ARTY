@@ -15,6 +15,24 @@ const _sizes = [
 Finder get _buttons =>
     find.byWidgetPredicate((w) => w is FilledButton || w is OutlinedButton);
 
+const _scenarios = <Enum>[
+  ...PersonScenario.values,
+  ...PersonReadScenario.values,
+];
+
+Widget _screen(Enum scenario, Key key) => switch (scenario) {
+  final PersonScenario s => PersonSelectionScenarioScreen(
+    key: key,
+    scenario: s,
+    onBack: () {},
+  ),
+  _ => PersonReadScenarioScreen(
+    key: key,
+    scenario: scenario as PersonReadScenario,
+    onBack: () {},
+  ),
+};
+
 void main() {
   // An overflow anywhere fails the test by itself.
   for (final size in _sizes) {
@@ -24,28 +42,29 @@ void main() {
             '${(textScale * 100).toInt()}%, $language: every state fits and '
             'its buttons can be reached', (tester) async {
           for (final brightness in Brightness.values) {
-            for (final scenario in PersonScenario.values) {
+            for (final scenario in _scenarios) {
               final why = '$scenario $brightness';
+              final opening = scenario == PersonReadScenario.opening;
               await pumpPersonScreen(
                 tester,
-                PersonSelectionScenarioScreen(
-                  key: ValueKey((scenario, brightness)),
-                  scenario: scenario,
-                  onBack: () {},
-                ),
+                _screen(scenario, ValueKey((scenario, brightness))),
                 size: size,
                 textScale: textScale,
                 brightness: brightness,
                 locale: Locale(language),
+                settle: !opening,
               );
-              // Nothing moves by itself, so reduced motion has nothing to stop.
-              expect(tester.binding.transientCallbackCount, 0, reason: why);
+              // Apart from the bar of an opening video, nothing moves by itself, so reduced
+              // motion has nothing to stop.
+              if (!opening) {
+                expect(tester.binding.transientCallbackCount, 0, reason: why);
+              }
               final count = _buttons.evaluate().length;
               expect(count, greaterThan(0), reason: why);
               for (var i = 0; i < count; i++) {
                 final button = _buttons.at(i);
                 await tester.ensureVisible(button);
-                await tester.pumpAndSettle();
+                await (opening ? tester.pump() : tester.pumpAndSettle());
                 final rect = tester.getRect(button);
                 expect(button.hitTestable(), findsOneWidget, reason: why);
                 expect(rect.height, greaterThanOrEqualTo(48), reason: why);
@@ -66,20 +85,18 @@ void main() {
       bottom: 21 * 3,
     );
     addTearDown(tester.view.resetPadding);
-    for (final scenario in PersonScenario.values) {
+    for (final scenario in _scenarios) {
+      final opening = scenario == PersonReadScenario.opening;
       await pumpPersonScreen(
         tester,
-        PersonSelectionScenarioScreen(
-          key: ValueKey(scenario),
-          scenario: scenario,
-          onBack: () {},
-        ),
+        _screen(scenario, ValueKey(scenario)),
         size: const Size(844, 390),
+        settle: !opening,
       );
       final count = _buttons.evaluate().length;
       for (var i = 0; i < count; i++) {
         await tester.ensureVisible(_buttons.at(i));
-        await tester.pumpAndSettle();
+        await (opening ? tester.pump() : tester.pumpAndSettle());
         final rect = tester.getRect(_buttons.at(i));
         expect(rect.left, greaterThanOrEqualTo(59), reason: '$scenario');
         expect(rect.right, lessThanOrEqualTo(844 - 59), reason: '$scenario');

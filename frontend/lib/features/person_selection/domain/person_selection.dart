@@ -139,5 +139,122 @@ double _length(double x, double y) => math.sqrt(x * x + y * y);
 /// Why ARTY stopped being sure whom it follows.
 enum LostReason { alike, hidden }
 
-/// Why a video could not be read.
-enum UnreadableReason { hdr, other }
+/// Why a video, or one step about it, cannot go on. Reasons that need the same words and the same
+/// advice are one value. [nobodyFound] and [lowQuality] are not reading errors: the measuring step
+/// ends with them, and no code of the reader gives them.
+enum UnreadableReason {
+  hdr,
+  tenBit,
+  colours,
+  format,
+  damaged,
+  cutOff,
+  decoderBusy,
+  tooSlow,
+  fileGone,
+  noPermission,
+  pictureShape,
+  tooLarge,
+  tooLong,
+  badLength,
+  notAVideo,
+  noFrames,
+  appFault,
+  nobodyFound,
+  lowQuality,
+  other;
+
+  /// The same video may work on another try.
+  bool get canRetry => switch (this) {
+    damaged || decoderBusy || tooSlow || appFault => true,
+    _ => false,
+  };
+
+  /// Another video may work. Not for ARTY's own fault, which is not the video's.
+  bool get canReplace => this != appFault;
+}
+
+/// What a reader could prove beyond the code. It travels beside the code under these names; it is
+/// never read out of an error's free text.
+enum ReadCause {
+  tenBit,
+  hdrTransfer,
+  wideColour,
+  cutOff,
+  decoderUnavailable,
+  permission,
+}
+
+/// A reader could not read a clip or a frame of it.
+class ClipReadFailure implements Exception {
+  const ClipReadFailure(this.code, {this.cause});
+
+  /// The reader's stable error code, as sent.
+  final String code;
+  final ReadCause? cause;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ClipReadFailure && other.code == code && other.cause == cause;
+
+  @override
+  int get hashCode => Object.hash(code, cause);
+
+  @override
+  String toString() =>
+      'ClipReadFailure($code${cause == null ? '' : ', ${cause!.name}'})';
+}
+
+/// What to tell the user about [failure], or null when it is no error: the reading was cancelled.
+///
+/// A cause counts only with the code that can prove it. An unknown code is the general reason.
+UnreadableReason? unreadableReasonFor(ClipReadFailure failure) => switch ((
+  failure.code,
+  failure.cause,
+)) {
+  ('cancelled', _) => null,
+  ('file_missing' || 'not_a_video', ReadCause.permission) =>
+    UnreadableReason.noPermission,
+  ('file_missing', _) => UnreadableReason.fileGone,
+  (
+    'file_empty' ||
+        'not_a_video' ||
+        'no_video_track' ||
+        'unsupported_container',
+    _,
+  ) =>
+    UnreadableReason.notAVideo,
+  ('file_too_large', _) => UnreadableReason.tooLarge,
+  ('clip_too_long', _) => UnreadableReason.tooLong,
+  ('duration_invalid', _) => UnreadableReason.badLength,
+  ('decode_unsupported', ReadCause.tenBit) => UnreadableReason.tenBit,
+  ('decode_unsupported', ReadCause.decoderUnavailable) =>
+    UnreadableReason.decoderBusy,
+  ('decode_unsupported', _) => UnreadableReason.format,
+  ('unsupported_pixel_format', ReadCause.hdrTransfer) => UnreadableReason.hdr,
+  ('unsupported_pixel_format', _) => UnreadableReason.colours,
+  (
+    'unsupported_pixel_aspect' ||
+        'unsupported_rotation' ||
+        'unsupported_size_change',
+    _,
+  ) =>
+    UnreadableReason.pictureShape,
+  ('decode_failed', ReadCause.cutOff) => UnreadableReason.cutOff,
+  ('decode_failed', _) => UnreadableReason.damaged,
+  ('decode_stalled' || 'timeout', _) => UnreadableReason.tooSlow,
+  ('no_frames', _) => UnreadableReason.noFrames,
+  (
+    'convert_failed' ||
+        'converter_unknown' ||
+        'model_unknown' ||
+        'model_missing' ||
+        'model_size_mismatch' ||
+        'model_checksum_mismatch' ||
+        'model_load_failed' ||
+        'inference_failed',
+    _,
+  ) =>
+    UnreadableReason.appFault,
+  _ => UnreadableReason.other,
+};

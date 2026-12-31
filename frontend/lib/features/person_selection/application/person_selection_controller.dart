@@ -5,7 +5,8 @@ import 'package:arty/features/person_selection/domain/clip_timeline.dart';
 import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// How far the clip is read. [noFrames]: no frame has a usable time. [failed]: it did not open.
+/// How far the clip is read. [noFrames]: no frame has a usable time. [failed]: it did not open, or
+/// its first frame could not be read.
 enum ClipStatus { none, opening, ready, noFrames, failed }
 
 /// One clip on the person selection screens.
@@ -17,6 +18,7 @@ class PersonSelectionState {
     this.shown,
     this.loading = false,
     this.readFailed = false,
+    this.failure,
     this.choice = const PersonChoice(),
     this.person,
     this.contact,
@@ -35,6 +37,9 @@ class PersonSelectionState {
 
   /// The last frame asked for could not be read.
   final bool readFailed;
+
+  /// Why the clip, or the last frame asked for, could not be read; null when nothing failed.
+  final ClipReadFailure? failure;
   final PersonChoice choice;
 
   /// The confirmed person, or null.
@@ -51,6 +56,8 @@ class PersonSelectionState {
     ShownFrame? shown,
     bool? loading,
     bool? readFailed,
+    ClipReadFailure? failure,
+    bool clearFailure = false,
     PersonChoice? choice,
     PersonAnchor? person,
     FrameMoment? contact,
@@ -63,6 +70,7 @@ class PersonSelectionState {
     shown: shown ?? this.shown,
     loading: loading ?? this.loading,
     readFailed: readFailed ?? this.readFailed,
+    failure: clearFailure ? null : failure ?? this.failure,
     choice: choice ?? this.choice,
     person: person ?? this.person,
     contact: clearContact ? null : contact ?? this.contact,
@@ -113,17 +121,18 @@ class PersonSelectionController extends Notifier<PersonSelectionState> {
       loading: true,
     );
     if (old != null) unawaited(_close(old));
-    ClipTimeline? timeline;
+    ClipTimeline timeline;
     try {
       timeline = await reader.open();
-    } on Object {
-      // Never show raw exception text: it may carry a path.
-      timeline = null;
+    } on Object catch (error) {
+      if (_current(request)) state = _failed(_failureOf(error));
+      return;
     }
     if (!_current(request)) return;
-    if (timeline == null || timeline.isEmpty) {
-      state = PersonSelectionState(
-        status: timeline == null ? ClipStatus.failed : ClipStatus.noFrames,
+    if (timeline.isEmpty) {
+      state = const PersonSelectionState(
+        status: ClipStatus.noFrames,
+        failure: ClipReadFailure('no_frames'),
       );
       return;
     }
@@ -148,6 +157,7 @@ class PersonSelectionController extends Notifier<PersonSelectionState> {
       selected: target,
       loading: true,
       readFailed: false,
+      clearFailure: true,
       choice: state.choice.moved(),
     );
     await _read(target);
@@ -198,21 +208,28 @@ class PersonSelectionController extends Notifier<PersonSelectionState> {
     final reader = _reader!;
     final request = ++_request;
     ShownFrame? frame;
+    ClipReadFailure? failure;
     try {
       frame = await reader.frameAt(index);
-    } on Object {
-      frame = null;
+    } on Object catch (error) {
+      failure = _failureOf(error);
     }
     if (!_current(request)) return;
     if (frame == null || frame.moment != state.timeline.moments[index]) {
-      // What is selected is again what is on screen.
+      failure ??= const ClipReadFailure(_unknown);
       final shown = state.shown;
+      // With no frame yet there is nothing to stay on.
+      if (shown == null) {
+        state = _failed(failure);
+        return;
+      }
+      final error = unreadableReasonFor(failure) != null;
+      // What is selected is again what is on screen.
       state = state.copyWith(
-        selected: shown == null
-            ? 0
-            : state.timeline.moments.indexOf(shown.moment),
+        selected: state.timeline.moments.indexOf(shown.moment),
         loading: false,
-        readFailed: true,
+        readFailed: error,
+        failure: error ? failure : null,
       );
       return;
     }
@@ -223,6 +240,19 @@ class PersonSelectionController extends Notifier<PersonSelectionState> {
       choice: state.choice.moved(),
     );
   }
+
+  static const _unknown = 'unknown';
+
+  /// The reader's own failure, or one that says only that something failed: raw exception text is
+  /// never kept, it may carry a path.
+  static ClipReadFailure _failureOf(Object error) =>
+      error is ClipReadFailure ? error : const ClipReadFailure(_unknown);
+
+  /// The clip cannot be used. A cancelled reading is no error: nothing is open.
+  static PersonSelectionState _failed(ClipReadFailure failure) =>
+      unreadableReasonFor(failure) == null
+      ? const PersonSelectionState()
+      : PersonSelectionState(status: ClipStatus.failed, failure: failure);
 
   Future<void> _close(ClipFrameReader reader) async {
     try {

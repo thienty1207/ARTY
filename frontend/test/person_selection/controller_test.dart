@@ -230,6 +230,88 @@ void main() {
     expect(container.now.loading, isFalse);
   });
 
+  test('why a clip did not open is kept, and nothing of an unexpected error '
+      'but that it happened', () async {
+    Future<PersonSelectionState> openFailing(Object error) async {
+      final reader = _reader()..opening = Completer<ClipTimeline>();
+      final (container, controller) = _start();
+      final done = controller.open(reader);
+      reader.opening!.completeError(error);
+      await done;
+      return container.now;
+    }
+
+    const failure = ClipReadFailure(
+      'unsupported_pixel_format',
+      cause: ReadCause.hdrTransfer,
+    );
+    expect((await openFailing(failure)).failure, failure);
+    expect(
+      (await openFailing(StateError('/data/user/0/clip.mp4'))).failure,
+      const ClipReadFailure('unknown'),
+    );
+    final (container, controller) = _start();
+    await controller.open(_reader([null]));
+    expect(container.now.failure, const ClipReadFailure('no_frames'));
+  });
+
+  test('a cancelled opening is no error', () async {
+    final reader = _reader()..opening = Completer<ClipTimeline>();
+    final (container, controller) = _start();
+    final done = controller.open(reader);
+    reader.opening!.completeError(const ClipReadFailure('cancelled'));
+    await done;
+    expect(container.now.status, ClipStatus.none);
+    expect(container.now.loading, isFalse);
+    expect(container.now.failure, isNull);
+  });
+
+  test('a frame that cannot be read keeps its reason until another frame is '
+      'asked for', () async {
+    final reader = _reader();
+    final (container, controller) = await _opened(reader);
+    unawaited(controller.show(2));
+    await reader.fail(2, const ClipReadFailure('decode_stalled'));
+    expect(container.now.status, ClipStatus.ready);
+    expect(container.now.failure, const ClipReadFailure('decode_stalled'));
+    unawaited(controller.show(1));
+    expect(container.now.failure, isNull);
+    await reader.answer(1);
+    expect(container.now.failure, isNull);
+  });
+
+  test('a cancelled frame is no error: the one on screen stays', () async {
+    final reader = _reader();
+    final (container, controller) = await _opened(reader);
+    unawaited(controller.show(2));
+    await reader.fail(2, const ClipReadFailure('cancelled'));
+    expect(container.now.readFailed, isFalse);
+    expect(container.now.failure, isNull);
+    expect(container.now.loading, isFalse);
+    expect(container.now.selected, 0);
+  });
+
+  test('a first frame that cannot be read leaves nothing to choose on, so the '
+      'clip has failed; cancelled, it is no error', () async {
+    for (final (code, status) in [
+      ('decode_failed', ClipStatus.failed),
+      ('cancelled', ClipStatus.none),
+    ]) {
+      final reader = _reader();
+      final (container, controller) = _start();
+      unawaited(controller.open(reader));
+      await pumpEventQueue();
+      await reader.fail(0, ClipReadFailure(code));
+      expect(container.now.status, status, reason: code);
+      expect(container.now.loading, isFalse, reason: code);
+      expect(
+        container.now.failure,
+        status == ClipStatus.failed ? ClipReadFailure(code) : null,
+        reason: code,
+      );
+    }
+  });
+
   test(
     'a frame that cannot be read leaves the one on screen selected',
     () async {

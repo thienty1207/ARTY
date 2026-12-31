@@ -18,6 +18,7 @@ class ChoosePersonScreen extends StatelessWidget {
     required this.timeline,
     required this.selected,
     this.loading = false,
+    this.readFailed = false,
     required this.aspectRatio,
     required this.choice,
     required this.onChoose,
@@ -41,6 +42,9 @@ class ChoosePersonScreen extends StatelessWidget {
 
   /// The frame asked for has not arrived: nothing can be confirmed.
   final bool loading;
+
+  /// The last frame asked for could not be read; the one on screen is the one before.
+  final bool readFailed;
   final double aspectRatio;
   final PersonChoice choice;
 
@@ -94,6 +98,12 @@ class ChoosePersonScreen extends StatelessWidget {
         ),
       ],
       actions: [
+        if (readFailed)
+          StepNote(
+            texts.frameFailed,
+            icon: Icons.error_outline,
+            iconColor: ArtyColors.of(context).warning,
+          ),
         if (choice.missed)
           StepNote(
             texts.nobodyHint,

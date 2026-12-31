@@ -274,6 +274,7 @@ void main() {
           role: VideoRole.reference,
           reason: reason,
           onReplaceVideo: () => replaced++,
+          onRetry: () {},
         ),
       );
       // Which video it is, said once.

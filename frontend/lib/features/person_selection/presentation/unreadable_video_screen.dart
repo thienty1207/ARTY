@@ -5,7 +5,8 @@ import 'package:arty/features/person_selection/presentation/person_step_scaffold
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Step 5: which video could not be read, why, and what to do.
+/// Step 5: which video cannot go on, why, and what can be done: only the actions that may help for
+/// this [reason].
 class UnreadableVideoScreen extends StatelessWidget {
   const UnreadableVideoScreen({
     super.key,
@@ -13,6 +14,7 @@ class UnreadableVideoScreen extends StatelessWidget {
     required this.role,
     required this.reason,
     required this.onReplaceVideo,
+    required this.onRetry,
     this.onBack,
   });
 
@@ -20,6 +22,7 @@ class UnreadableVideoScreen extends StatelessWidget {
   final VideoRole role;
   final UnreadableReason reason;
   final VoidCallback onReplaceVideo;
+  final VoidCallback onRetry;
   final VoidCallback? onBack;
 
   @override
@@ -34,19 +37,30 @@ class UnreadableVideoScreen extends StatelessWidget {
         Icon(Icons.error_outline, size: 48, color: tokens.error),
         const SizedBox(height: Space.l),
         Text(
-          switch (reason) {
-            UnreadableReason.hdr => texts.unreadableHdr,
-            UnreadableReason.other => texts.unreadableOther,
-          },
+          texts.unreadableText(reason),
           textAlign: TextAlign.center,
           style: text.bodyLarge,
         ),
       ],
       actions: [
-        FilledButton(
-          onPressed: onReplaceVideo,
-          child: Text(texts.replaceVideo, textAlign: TextAlign.center),
-        ),
+        if (reason.canRetry)
+          FilledButton(
+            onPressed: onRetry,
+            child: Text(texts.retry, textAlign: TextAlign.center),
+          ),
+        if (reason.canRetry && reason.canReplace)
+          const SizedBox(height: Space.s),
+        if (reason.canReplace)
+          if (reason.canRetry)
+            OutlinedButton(
+              onPressed: onReplaceVideo,
+              child: Text(texts.replaceVideo, textAlign: TextAlign.center),
+            )
+          else
+            FilledButton(
+              onPressed: onReplaceVideo,
+              child: Text(texts.replaceVideo, textAlign: TextAlign.center),
+            ),
       ],
     );
   }

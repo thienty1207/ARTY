@@ -56,8 +56,8 @@ class ManualReader implements ClipFrameReader {
     await _takeIn();
   }
 
-  Future<void> fail(int index) async {
-    _take(index).completeError(StateError('cannot decode'));
+  Future<void> fail(int index, [Object? error]) async {
+    _take(index).completeError(error ?? StateError('cannot decode'));
     await _takeIn();
   }
 }
