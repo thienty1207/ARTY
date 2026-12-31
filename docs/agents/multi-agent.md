@@ -9,6 +9,7 @@ Mở `claude` tại thư mục ARTY là gặp ngay `arty-orchestrator`. Owner ch
 | Muốn | Làm |
 |---|---|
 | Bắt đầu | Tại thư mục ARTY chạy `claude`. Đầu màn hình hiện `@arty-orchestrator`. |
+| Bỏ qua phần lớn câu hỏi cấp quyền trong một phiên | Từ gốc ARTY chạy `claude --dangerously-skip-permissions`. Lệnh có thể sửa cả cấu hình và Git mà không hỏi. Anthropic [khuyến nghị môi trường cách ly](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode). Để trở về chế độ thông thường, thoát rồi mở phiên mới bằng `claude`. |
 | Giao việc | Nói mục tiêu bằng lời bình thường. Không cần chọn agent hay model. |
 | Chỉ định chuyên gia | Nhắc tên, ví dụ "nhờ `arty-qa-engineer` tái hiện lỗi này". |
 | Xem ai đang chạy, model và effort | `/tasks` khi chuyên gia đang chạy: `Enter` để xem chi tiết, `x` để dừng. `/model` và `/effort` cho phiên chính. |
@@ -112,7 +113,7 @@ Deploy, phát hành, chi phí, duyệt giao diện, đánh dấu SPEC `DONE`, ch
 | Không khởi động agent bằng workflow | `disableWorkflows` | ENFORCED theo tài liệu Claude Code; chưa thử ở runtime |
 | Phiên chính không gọi agent cá nhân hoặc agent của plugin | Hook | PARTIALLY ENFORCED |
 | Security không có shell và công cụ sửa file | Danh sách `tools` của agent | ENFORCED |
-| Không tắt được hệ thống quyền | `disableBypassPermissionsMode` | ENFORCED |
+| Gốc ARTY cho phép chọn chế độ khi mở phiên, cấu hình chung không tự bật bỏ qua quyền. Phiên mở từ `backend/` hoặc `frontend/` vẫn chặn chế độ này. | `disableBypassPermissionsMode` chỉ đặt ở hai thư mục con. Các quy tắc `deny`, hook và [AGENTS §9](../../AGENTS.md#9-dữ-liệu-người-thật) vẫn áp dụng. | Theo thư mục khởi động. Hook không cách ly được mọi lệnh shell. |
 | Năm công cụ ghi đã biết của Graphify, ở cả hai tên kết nối | Quy tắc chặn trong `.claude/settings.json` | ENFORCED |
 | Năm chuyên gia ngoài Backend không có PostgreSQL MCP | Danh sách `tools` | ENFORCED |
 | Orchestrator và agent con không rõ danh tính không dùng PostgreSQL MCP | Hook | PARTIALLY ENFORCED: tắt hook là hết |

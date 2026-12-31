@@ -131,11 +131,16 @@ test('the orchestrator knows every specialist, the packet and the closing steps'
   }
 });
 
-test('project settings: no bypass, no nesting, only the six specialists', () => {
+test('root permits an explicit CLI choice without enabling bypass or accepting its warning for anyone', () => {
+  assert.equal(Object.hasOwn(settings.permissions, 'disableBypassPermissionsMode'), false);
+  assert.equal(Object.hasOwn(settings.permissions, 'defaultMode'), false);
+  assert.equal(Object.hasOwn(settings, 'skipDangerousModePermissionPrompt'), false);
+  assert.equal(Object.hasOwn(settings, 'disableAllHooks'), false);
+});
+
+test('project settings: no nesting, only the six specialists', () => {
   const { permissions, env } = settings;
-  assert.equal(permissions.disableBypassPermissionsMode, 'disable');
   assert.equal(settings.disableWorkflows, true); // a workflow starts agents without the Agent tool, so no rule above would see it
-  assert.equal(permissions.defaultMode, undefined);
   assert.deepEqual(env, { CLAUDE_CODE_FORK_SUBAGENT: '0', CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: '1' });
   assert.equal(settings.modelSettings[OPUS].effortLevel, 'xhigh');
   for (const type of ['Explore', 'Plan', 'general-purpose', 'claude', 'fork']) assert.ok(permissions.deny.includes(`Agent(${type})`), type);
