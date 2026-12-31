@@ -241,7 +241,10 @@ void main() {
       await shot('result-${role.name}-details');
     }
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-    await tester.pump(const Duration(milliseconds: 800));
+    // The colours change over several frames, those of the buttons after those of the page.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     await shot('result-dark');
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
     await tester.pump(const Duration(milliseconds: 800));
