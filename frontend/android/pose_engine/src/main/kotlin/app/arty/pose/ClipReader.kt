@@ -57,6 +57,8 @@ fun quietly(step: String, block: () -> Unit) {
 /** ADR-023: a clip may be exactly this long. */
 const val MAX_DURATION_MS = 60_000L
 private const val MAX_SIZE_BYTES = 100_000_000L
+private const val MAX_FRAMES = 60 * 240 // as the Python reference: far above any phone frame rate
+private const val MAX_PIXELS = 8192L * 4320 // 8K, the largest that phones record
 private const val STALL_MS = 15_000L
 private val MP4_BRANDS = setOf( // as MediaProbeHandler (S002)
     "isom", "iso2", "iso3", "iso4", "iso5", "iso6", "mp41", "mp42", "avc1", "mmp4",
@@ -65,16 +67,19 @@ private val MP4_BRANDS = setOf( // as MediaProbeHandler (S002)
 private val QUICKTIME_FIRST_BOXES = setOf("moov", "mdat", "wide", "free", "skip", "pnot")
 
 private val MEDIA_BOXES = setOf("moov", "mdat", "moof")
+private val BOXES_AROUND_HANDLER = setOf("moov", "trak", "mdia") // one inside the other
 
 /**
  * A media box that declares more bytes than the file holds: a partial copy or download, which
- * MediaExtractor reads partway without any error (as `is_cut_off` of the Python reference).
+ * MediaExtractor reads partway without any error (as `is_cut_off` of the Python reference). [guard] is
+ * asked at every box: a file can hold millions, and reading one costs far more than asking.
  */
-private fun isCutOff(video: File): Boolean = RandomAccessFile(video, "r").use { file ->
+private fun isCutOff(video: File, guard: () -> Unit): Boolean = RandomAccessFile(video, "r").use { file ->
     val size = file.length()
     val header = ByteArray(16)
     var offset = 0L
     while (size - offset >= 8) {
+        guard()
         val available = minOf(header.size.toLong(), size - offset).toInt()
         file.seek(offset)
         file.readFully(header, 0, available)
@@ -98,13 +103,15 @@ private fun isCutOff(video: File): Boolean = RandomAccessFile(video, "r").use { 
 
 /**
  * Whether the MP4/QuickTime boxes declare a video track (a `hdlr` of type `vide`), readable or not:
- * MediaExtractor hides tracks of codecs it does not know (ProRes, Motion JPEG).
+ * MediaExtractor hides tracks of codecs it does not know (ProRes, Motion JPEG). [guard] as in [isCutOff].
+ * Not deeper than a handler lies: boxes nested without end would exhaust the stack.
  */
-private fun declaresVideo(video: File): Boolean = RandomAccessFile(video, "r").use { file ->
+private fun declaresVideo(video: File, guard: () -> Unit): Boolean = RandomAccessFile(video, "r").use { file ->
     val header = ByteArray(16)
-    fun search(from: Long, to: Long): Boolean {
+    fun search(from: Long, to: Long, depth: Int): Boolean {
         var offset = from
         while (to - offset >= 8) {
+            guard()
             file.seek(offset)
             file.readFully(header, 0, 8)
             var length = ByteBuffer.wrap(header, 0, 4).int.toLong() and 0xffffffffL
@@ -124,14 +131,16 @@ private fun declaresVideo(video: File): Boolean = RandomAccessFile(video, "r").u
                 file.seek(body + 8) // version and flags, then pre_defined (QuickTime: component type)
                 file.readFully(header, 0, 4)
                 if (String(header, 0, 4, Charsets.ISO_8859_1) == "vide") return true
-            } else if (type in setOf("moov", "trak", "mdia") && search(body, end)) {
+            } else if (depth < BOXES_AROUND_HANDLER.size && type in BOXES_AROUND_HANDLER &&
+                search(body, end, depth + 1)
+            ) {
                 return true
             }
             offset = end
         }
         return false
     }
-    search(0, file.length())
+    search(0, file.length(), 0)
 }
 
 /** A file the extractor cannot read: recognisably another container, or not a video at all. */
@@ -151,12 +160,19 @@ private fun squarePixels(format: MediaFormat): Boolean {
     return width <= 0 || height <= 0 || width == height
 }
 
+/** Before memory is asked for: what a file declares can be a gigabyte for each picture. */
+internal fun checkPictureSize(width: Int, height: Int) {
+    if (width.toLong() * height > MAX_PIXELS) throw SpikeError("decode_unsupported", "$width x $height pixels")
+}
+
 /** What the sequence parameter set says about the pictures; square 8-bit SDR when it says nothing. */
 private class StreamInfo(
     val aspect: Float = 1f,
     val bitDepth: Int = 8,
     val colorTransfer: Int = -1,
     val colorStandard: Int = -1,
+    val width: Int = 0,
+    val height: Int = 0,
 )
 
 /**
@@ -175,12 +191,16 @@ private fun streamInfo(format: MediaFormat, mime: String): StreamInfo {
                 if (mime == MediaFormat.MIMETYPE_VIDEO_AVC && type and 0x1f == 7) {
                     val sps = NalUnitUtil.parseSpsNalUnit(data, start, data.size)
                     val depth = 8 + maxOf(sps.bitDepthLumaMinus8, sps.bitDepthChromaMinus8)
-                    return StreamInfo(sps.pixelWidthHeightRatio, depth, sps.colorTransfer, sps.colorSpace)
+                    return StreamInfo(
+                        sps.pixelWidthHeightRatio, depth, sps.colorTransfer, sps.colorSpace, sps.width, sps.height,
+                    )
                 }
                 if (mime == MediaFormat.MIMETYPE_VIDEO_HEVC && type shr 1 and 0x3f == 33) {
                     val sps = NalUnitUtil.parseH265SpsNalUnit(data, start, data.size, null)
                     val depth = 8 + maxOf(sps.bitDepthLumaMinus8, sps.bitDepthChromaMinus8)
-                    return StreamInfo(sps.pixelWidthHeightRatio, depth, sps.colorTransfer, sps.colorSpace)
+                    return StreamInfo(
+                        sps.pixelWidthHeightRatio, depth, sps.colorTransfer, sps.colorSpace, sps.width, sps.height,
+                    )
                 }
             } catch (error: RuntimeException) {
                 throw SpikeError("decode_failed", "unreadable parameter set")
@@ -220,7 +240,8 @@ private fun firstVideoTrack(extractor: MediaExtractor): Int? = (0 until extracto
 
 /**
  * The presentation time of every frame of [video] in the order they are shown, as the container
- * states them; nothing is decoded. [guard] throws to stop.
+ * states them; nothing is decoded. A small file can declare millions: no more than [MAX_FRAMES] are
+ * kept. [guard] throws to stop.
  */
 fun sourceTimesUs(video: File, probe: Probe = Probe {}, guard: () -> Unit = {}): LongArray {
     val extractor = MediaExtractor()
@@ -231,6 +252,7 @@ fun sourceTimesUs(video: File, probe: Probe = Probe {}, guard: () -> Unit = {}):
         val times = ArrayList<Long>()
         while (extractor.sampleTrackIndex >= 0) {
             guard()
+            if (times.size >= MAX_FRAMES) throw SpikeError("too_many_frames", "more than $MAX_FRAMES")
             times.add(extractor.sampleTime)
             if (!extractor.advance()) break
         }
@@ -392,13 +414,14 @@ class ClipReader private constructor(
         /**
          * Checks [video] and starts its decoder. [eagerInput] gives the decoder every sample it has
          * room for without waiting; [decoderName] asks for one decoder of the device instead of the
-         * platform's choice.
+         * platform's choice. [guard] throws to stop.
          */
         fun open(
             video: File,
             probe: Probe = Probe {},
             eagerInput: Boolean = false,
             decoderName: String? = null,
+            guard: () -> Unit = {},
         ): ClipReader {
             if (isDenied(video)) throw SpikeError("file_missing", proven = ReadCause.PERMISSION)
             if (!video.isFile) throw SpikeError("file_missing")
@@ -415,14 +438,16 @@ class ClipReader private constructor(
                 } catch (error: IOException) {
                     throw unreadable(video, error.javaClass.simpleName)
                 }
+                probe.at("file.check")
                 val unknownCodec = { SpikeError("decode_unsupported", "a video track the device cannot read") }
                 if (extractor.trackCount == 0) {
-                    throw if (isMp4OrMov(video) && declaresVideo(video)) unknownCodec() else unreadable(video, "no readable track")
+                    val hidden = isMp4OrMov(video) && declaresVideo(video, guard)
+                    throw if (hidden) unknownCodec() else unreadable(video, "no readable track")
                 }
                 if (!isMp4OrMov(video)) throw SpikeError("unsupported_container")
                 val track = firstVideoTrack(extractor)
-                    ?: throw if (declaresVideo(video)) unknownCodec() else SpikeError("no_video_track")
-                if (isCutOff(video)) throw SpikeError("decode_failed", "the file is cut off", ReadCause.CUT_OFF)
+                    ?: throw if (declaresVideo(video, guard)) unknownCodec() else SpikeError("no_video_track")
+                if (isCutOff(video, guard)) throw SpikeError("decode_failed", "the file is cut off", ReadCause.CUT_OFF)
                 val source = metadata(video)
                 val format = extractor.getTrackFormat(track)
                 val mime = format.getString(MediaFormat.KEY_MIME)!!
@@ -472,6 +497,11 @@ class ClipReader private constructor(
                     else -> source.durationMs?.takeIf { it > 0 }?.let { it * 1000 }
                 }
                 if (declaredUs != null && declaredUs > MAX_DURATION_MS * 1000) throw SpikeError("clip_too_long")
+                // The box and the stream can differ, and the decoder follows the stream.
+                if (format.containsKey(MediaFormat.KEY_WIDTH) && format.containsKey(MediaFormat.KEY_HEIGHT)) {
+                    checkPictureSize(format.getInteger(MediaFormat.KEY_WIDTH), format.getInteger(MediaFormat.KEY_HEIGHT))
+                }
+                checkPictureSize(stream.width, stream.height)
                 format.setInteger(
                     MediaFormat.KEY_COLOR_FORMAT,
                     MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible,

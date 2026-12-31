@@ -64,7 +64,7 @@ OUTCOMES = frozenset({
     "decode_stalled", "decode_unsupported", "duration_invalid", "file_empty", "file_missing",
     "file_too_large", "inference_failed", "model_checksum_mismatch", "model_load_failed",
     "model_missing", "model_size_mismatch", "model_unknown", "no_frames", "no_video_track",
-    "not_a_video", "timeout", "unsupported_container", "unsupported_pixel_aspect",
+    "not_a_video", "timeout", "too_many_frames", "unsupported_container", "unsupported_pixel_aspect",
     "unsupported_pixel_format", "unsupported_rotation", "unsupported_size_change",
 })  # fmt: skip
 # PoseExtractor reads 8-bit pictures only: a 10-bit stream is refused before a decoder is made.

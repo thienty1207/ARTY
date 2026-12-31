@@ -21,6 +21,10 @@ class YuvPlanes(
     val width: Int,
     val height: Int,
 ) {
+    init {
+        checkPictureSize(width, height) // the decoder's own size: every buffer and bitmap is made for it
+    }
+
     companion object {
         fun of(image: Image): YuvPlanes {
             // The converters read 8-bit planes; a 10-bit (P010) buffer would turn into noise.

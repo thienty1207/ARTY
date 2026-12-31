@@ -32,7 +32,7 @@ internal class PoseSession(
     val isFollowing: Boolean get() = following != null
 
     /** Checks the whole clip and decodes its first frame. Nothing is held afterwards. */
-    fun open(guard: () -> Unit): OpenedClip = ClipReader.open(video, probe).use { reader ->
+    fun open(guard: () -> Unit): OpenedClip = ClipReader.open(video, probe, guard = guard).use { reader ->
         guard()
         val listed = sourceTimesUs(video, probe, guard)
         checkLength(listed, reader.declaredUs)
@@ -89,7 +89,7 @@ internal class PoseSession(
         fromStart: Boolean,
         guard: () -> Unit,
         use: (Bitmap) -> R,
-    ): R? = ClipReader.open(video, probe).use { reader ->
+    ): R? = ClipReader.open(video, probe, guard = guard).use { reader ->
         UprightPictures(converterName, reader.rotation).use { pictures ->
             if (!fromStart) reader.startNear(target)
             reader.next(guard, { it >= target }, pictures::of)
@@ -124,7 +124,7 @@ internal class PoseSession(
         stopFollowing()
         val used = hold(variant)
         guard()
-        val reader = ClipReader.open(video, probe)
+        val reader = ClipReader.open(video, probe, guard = guard)
         following = Following(reader, used.landmarker, UprightPictures(converterName, reader.rotation))
         return FollowingStarted(
             modelId = used.spec.getString("model_id"),

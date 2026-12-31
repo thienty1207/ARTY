@@ -18,6 +18,9 @@ import app.arty.pose.PoseSessionHost
 import app.arty.pose.Probe
 import app.arty.pose.SeenPoses
 import app.arty.pose.ShownPicture
+import app.arty.pose.SpikeError
+import app.arty.pose.YuvPlanes
+import app.arty.pose.sourceTimesUs
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import org.json.JSONObject
@@ -31,6 +34,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.nio.ByteBuffer
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -148,6 +152,8 @@ class PoseSessionTest {
         context.assets.open(name).use { input -> file.outputStream().use { input.copyTo(it) } }
         return file
     }
+
+    private fun made(name: String, bytes: ByteArray) = File(target.cacheDir, name).apply { writeBytes(bytes) }
 
     private fun clip(): File {
         assumeTrue("no videos were packed (-Party.spikeFixtures)", short.isNotEmpty())
@@ -618,6 +624,110 @@ class PoseSessionTest {
         }
     }
 
+    /** 14400 = 60 s at 240 pictures a second, the hard stop of the Python reference. */
+    @Test
+    fun aClipOfTheMostFramesIsListedAndOneMoreIsRefused() {
+        val most = made("most.mp4", madeVideo(samples = 14_400, timescale = 240))
+        val times = sourceTimesUs(most)
+        assertEquals(14_400, times.size)
+        assertEquals(0L, times.first())
+        assertEquals("14399 / 240 s", 59_995_833.0, times.last().toDouble(), 1.0)
+
+        val probe = Recorder()
+        val over = made("over.mp4", madeVideo(samples = 14_401, timescale = 241))
+        val refused = runCatching { sourceTimesUs(over, probe) }.exceptionOrNull()
+        assertEquals("too_many_frames", (refused as? SpikeError)?.code)
+        probe.assertReleased("one more")
+    }
+
+    @Test
+    fun aSmallFileThatDeclaresMillionsOfFramesIsRefusedQuickly() {
+        val video = made("millions.mp4", madeVideo(samples = 3_000_000, timescale = 60_000))
+        assertTrue("${video.length()} bytes", video.length() < 200_000)
+        val probe = Recorder()
+        val host = host(probe)
+        for (attempt in 1..2) {
+            val started = System.nanoTime()
+            assertRefused("attempt $attempt", "too_many_frames", host.open(video))
+            val ms = (System.nanoTime() - started) / 1_000_000
+            assertTrue("attempt $attempt took $ms ms", ms < 10_000)
+        }
+        probe.assertReleased("millions")
+    }
+
+    @Test
+    fun aPictureLargerThan8kIsRefusedBeforeADecoderIsMade() {
+        // The decoder is refused here in any case: only whether it was asked for matters.
+        fun decodersAskedFor(name: String, video: ByteArray): Int {
+            val probe = Recorder { event, _ -> if (event == "codec.create") throw RuntimeException("injected") }
+            assertRefused(name, "decode_unsupported", host(probe).open(made("size.mp4", video)))
+            probe.assertReleased(name)
+            return probe.count("codec.create")
+        }
+        assertEquals(1, decodersAskedFor("8192 x 4320", madeVideo(width = 8192, height = 4320)))
+        assertEquals(1, decodersAskedFor("4320 x 8192", madeVideo(width = 4320, height = 8192)))
+        assertEquals(0, decodersAskedFor("one row more", madeVideo(width = 8192, height = 4321)))
+        assertEquals(0, decodersAskedFor("the track", madeVideo(width = 16_384, height = 16_384)))
+        assertEquals(0, decodersAskedFor("only the stream", madeVideo(sps = SPS_16384_X_16384)))
+    }
+
+    /** Whatever the track said, no buffer or bitmap is made for a decoded picture above the limit. */
+    @Test
+    fun aDecodedPictureLargerThan8kIsRefused() {
+        fun code(width: Int, height: Int): String? {
+            val none = ByteBuffer.allocate(0)
+            val made = runCatching { YuvPlanes(none, width, none, none, width, 2, 0, 0, width, height) }
+            return made.exceptionOrNull()?.let { (it as? SpikeError)?.code ?: it.javaClass.simpleName }
+        }
+        assertNull(code(8192, 4320))
+        assertNull(code(4320, 8192))
+        assertEquals("decode_unsupported", code(8192, 4321))
+        assertEquals("the area does not fit an Int", "decode_unsupported", code(65_536, 65_536))
+    }
+
+    /** 100 MB of 8-byte boxes: with a video track one check reads them all, without one the other. */
+    @Test
+    fun cancellingIsHeardWhileAFileIsChecked() {
+        val ordinary = clip()
+        for ((case, start) in listOf("video" to madeVideo(), "sound only" to madeSound())) {
+            val video = made("tiny_boxes.mp4", start)
+            try {
+                val boxes = ByteArray(1_000_000) { i -> TINY_BOX[i % TINY_BOX.size] }
+                video.outputStream().use { out ->
+                    out.write(start)
+                    repeat(99) { out.write(boxes) }
+                }
+                val checking = CountDownLatch(1)
+                val probe = Recorder { event, _ -> if (event == "file.check") checking.countDown() }
+                val host = host(probe)
+                val open = start<OpenedClip> { host.open("a", video.path, it) }
+                assertTrue("$case: never checked", checking.await(60, TimeUnit.SECONDS))
+                Thread.sleep(300)
+                assertFalse("$case: the check was over before the cancel", open.isGiven)
+                val cancelled = System.nanoTime()
+                onMain { host.cancel("a") }
+                assertRefused(case, "cancelled", open.await())
+                val ms = (System.nanoTime() - cancelled) / 1_000_000
+                assertTrue("$case: heard after $ms ms", ms < 1_000)
+                assertEquals("$case: went on after the check", 0, probe.count("codec.create"))
+                host.open(ordinary).getOrThrow()
+                host.end()
+                probe.assertReleased(case)
+            } finally {
+                video.delete()
+            }
+        }
+    }
+
+    @Test
+    fun boxesNestedWithoutEndAreNoVideoTrack() {
+        val levels = 100_000
+        val nested = ByteBuffer.allocate(8 * levels)
+        for (level in 0 until levels) nested.putInt(8 * (levels - level)).put("moov".toByteArray())
+        assertRefused("sound only", "no_video_track", host().open(made("sound.mp4", madeSound())))
+        assertRefused("nested", "no_video_track", host().open(made("nested.mp4", madeSound() + nested.array())))
+    }
+
     /** One model, decoder or set of buffers left behind each time would be tens of megabytes. */
     @Test
     fun memoryIsGivenBack() {
@@ -650,6 +760,8 @@ class PoseSessionTest {
     }
 
     private companion object {
+        val TINY_BOX = byteArrayOf(0, 0, 0, 8) + "free".toByteArray()
+
         val PAIRS = listOf(
             "extractor.created" to "extractor.released",
             "codec.created" to "codec.released",
