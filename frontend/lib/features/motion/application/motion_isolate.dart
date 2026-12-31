@@ -8,6 +8,7 @@ import 'dart:isolate';
 
 import '../domain/motion_result.dart';
 import '../domain/pose_sequence.dart';
+import '../domain/reliability.dart';
 import 'analyze_motion.dart';
 
 /// One clip and the facts its analysis needs; sent to the worker isolate as is.
@@ -43,7 +44,13 @@ class MotionJob {
 /// Exactly two clips, one personal and one reference, are a session: they pass the same checks
 /// as [analyzeSession] before the first is analysed, and a dominant foot given with the reference
 /// clip is ignored, because the answer belongs to the user. Any other list is separate clips.
-Future<MotionJob> startMotionAnalysis(List<ClipRequest> clips) async {
+///
+/// With [reliableOnly] a value that the rules of `arty.reliability` do not support is unknown,
+/// with their reason (ADR-030). A value that stays is not thereby right.
+Future<MotionJob> startMotionAnalysis(
+  List<ClipRequest> clips, {
+  bool reliableOnly = false,
+}) async {
   final messages = ReceivePort();
   final exits = ReceivePort();
   final job = MotionJob._(Completer<List<ClipMotion>>(), Completer<void>());
@@ -73,7 +80,7 @@ Future<MotionJob> startMotionAnalysis(List<ClipRequest> clips) async {
   });
   job._isolate = await Isolate.spawn(
     _work,
-    (messages.sendPort, List<ClipRequest>.of(clips)),
+    (messages.sendPort, List<ClipRequest>.of(clips), reliableOnly),
     onExit: exits.sendPort,
     errorsAreFatal: true,
   );
@@ -83,20 +90,26 @@ Future<MotionJob> startMotionAnalysis(List<ClipRequest> clips) async {
   return job;
 }
 
-void _work((SendPort, List<ClipRequest>) message) {
-  final (port, clips) = message;
+void _work((SendPort, List<ClipRequest>, bool) message) {
+  final (port, clips, reliableOnly) = message;
   try {
+    final motions = _isSession(clips)
+        ? _session(clips)
+        : [
+            for (final clip in clips)
+              analyzeClip(
+                clip.pose,
+                dominantFoot: clip.dominantFoot,
+                contactPtsMs: clip.contactPtsMs,
+              ),
+          ];
     port.send(
-      _isSession(clips)
-          ? _session(clips)
-          : [
-              for (final clip in clips)
-                analyzeClip(
-                  clip.pose,
-                  dominantFoot: clip.dominantFoot,
-                  contactPtsMs: clip.contactPtsMs,
-                ),
-            ],
+      reliableOnly
+          ? [
+              for (final (i, motion) in motions.indexed)
+                gate(motion, assess(clips[i].pose, motion)),
+            ]
+          : motions,
     );
   } on MotionInputException catch (error) {
     port.send(error);

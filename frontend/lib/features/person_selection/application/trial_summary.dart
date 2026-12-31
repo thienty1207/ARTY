@@ -278,6 +278,9 @@ List<MethodUsed> _methods(ClipMeasurement measurement) {
   final method = measurement.selection['method'];
   final version = measurement.selection['method_version'];
   if (method is String && version is int) used[method] = version;
+  if (measurement.reliabilityRules.split('/') case [final name, final number]) {
+    used[name] = int.parse(number);
+  }
   return [for (final e in used.entries) (name: e.key, version: e.value)];
 }
 

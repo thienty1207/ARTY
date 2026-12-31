@@ -1,13 +1,16 @@
 // The two clips of one analysis in the trial: measured one after the other, each with its own
 // choices and result, and nothing that was cancelled or replaced comes back.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui' show AppLifecycleState;
 
 import 'package:arty/features/person_selection/application/analysis_trial_controller.dart';
 import 'package:arty/features/person_selection/domain/analysis_trial.dart';
+import 'package:arty/features/motion/application/analyze_motion.dart';
 import 'package:arty/features/motion/application/motion_isolate.dart';
 import 'package:arty/features/motion/domain/motion_result.dart';
 import 'package:arty/features/motion/domain/pose_sequence.dart';
+import 'package:arty/features/motion/domain/reliability.dart';
 import 'package:arty/features/motion/domain/selection/regions.dart';
 import 'package:arty/features/person_selection/application/pose_trial_providers.dart';
 import 'package:arty/features/person_selection/data/following.dart';
@@ -116,6 +119,35 @@ void main() {
       expect(state.clip(_personal)!.phase, TrialPhase.done);
     },
   );
+
+  test('a value that the evidence does not support is not given', () async {
+    const name = 'one_person_walks';
+    final api = FakePoseApi.recorded(name);
+    final (container, trial) = _trial(api);
+    final scene = loadSubjectCases().singleWhere((c) => c['name'] == name);
+    final mark = api.timesUs[api.timesUs.length ~/ 2] ~/ 1000;
+    trial.setClip(_personal, clipId: 'a', media: _media('a.mp4'));
+    for (final choice in objects(scene['choices']).map(choiceOf)) {
+      trial.choose(_personal, choice);
+    }
+    trial.setContactMoment(_personal, mark);
+    trial.setDominantFoot(DominantFoot.left);
+    await trial.measure();
+    final personal = _state(container).result.personal!;
+    final all = analyzeClip(
+      personal.sequence,
+      dominantFoot: Side.left,
+      contactPtsMs: mark,
+    );
+    final kept = jsonEncode(gate(all, assess(personal.sequence, all)).toJson());
+    expect(
+      kept,
+      isNot(jsonEncode(all.toJson())),
+      reason: 'something to refuse',
+    );
+    expect(jsonEncode(personal.motion.toJson()), kept);
+    expect(personal.reliabilityRules, reliabilityRulesVersion);
+  });
 
   test(
     'another contact or foot measures again without following again',

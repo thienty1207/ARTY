@@ -110,6 +110,7 @@ ClipMeasurement _clip({
   bool isPartial = false,
   List<String> states = const [],
 }) => ClipMeasurement(
+  reliabilityRules: 'arty.reliability/0',
   role: VideoRole.personal,
   sequence: _sequence(seen),
   motion: ClipMotion(
@@ -191,6 +192,7 @@ void main() {
       (name: _lean, version: 2),
       (name: 'kick_leg_speed', version: 3),
       (name: 'subject_select', version: 3),
+      (name: 'arty.reliability', version: 0),
     ]);
     final model = _template['model']! as Map<String, Object?>;
     expect(s.model!.id, model['model_id']);

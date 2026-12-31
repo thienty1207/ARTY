@@ -6,6 +6,7 @@ import 'package:arty/features/motion/application/analyze_motion.dart';
 import 'package:arty/features/motion/application/motion_isolate.dart';
 import 'package:arty/features/motion/domain/motion_result.dart';
 import 'package:arty/features/motion/domain/pose_sequence.dart';
+import 'package:arty/features/motion/domain/reliability.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'motion_cases.dart';
@@ -87,6 +88,35 @@ void main() {
     expect(jsonEncode([for (final r in results) r.toJson()]), baseline);
     await job.exited;
   });
+
+  test(
+    'asked for reliable values only, the isolate refuses the others',
+    () async {
+      final requests = [
+        ClipRequest(personal, dominantFoot: Side.right),
+        ClipRequest(reference),
+      ];
+      final motions = analyzeSession(
+        personal: personal,
+        reference: reference,
+        dominantFoot: Side.right,
+      );
+      final expected = [
+        for (final (i, clip) in [personal, reference].indexed)
+          gate(motions[i], assess(clip, motions[i])),
+      ];
+      final wanted = jsonEncode([for (final r in expected) r.toJson()]);
+      expect(
+        wanted,
+        isNot(baseline),
+        reason: 'the case must have such a value',
+      );
+      final job = await startMotionAnalysis(requests, reliableOnly: true);
+      final results = await job.result;
+      expect(jsonEncode([for (final r in results) r.toJson()]), wanted);
+      await job.exited;
+    },
+  );
 
   // Compared with the same three clips run to the end in an isolate (copying included), so that
   // the check holds on a slow or busy machine.

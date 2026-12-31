@@ -21,6 +21,7 @@ class ClipMeasurement {
     required this.contactPtsMs,
     required this.dominantFoot,
     required this.isPartial,
+    required this.reliabilityRules,
   });
 
   final VideoRole role;
@@ -36,6 +37,9 @@ class ClipMeasurement {
 
   /// He was lost before the end, and the user kept what had been measured.
   final bool isPartial;
+
+  /// The rules by which values without enough evidence are unknown in [motion].
+  final String reliabilityRules;
 
   /// The `arty.pose_motion` document of this clip alone.
   Map<String, Object?> get document => poseMotionDocument([(sequence, motion)]);

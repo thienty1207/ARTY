@@ -6,6 +6,7 @@ import 'package:arty/features/motion/application/analyze_motion.dart';
 import 'package:arty/features/motion/application/follow_clip.dart';
 import 'package:arty/features/motion/application/motion_isolate.dart';
 import 'package:arty/features/motion/domain/motion_result.dart';
+import 'package:arty/features/motion/domain/reliability.dart';
 import 'package:arty/features/motion/domain/selection/regions.dart';
 import 'package:arty/features/person_selection/application/clip_measurer.dart';
 import 'package:arty/features/person_selection/application/pose_trial_providers.dart';
@@ -223,6 +224,7 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
           contactPtsMs: contact,
           dominantFoot: foot,
           isPartial: isPartial,
+          reliabilityRules: reliabilityRulesVersion,
         ),
       );
     } on MotionCancelled {

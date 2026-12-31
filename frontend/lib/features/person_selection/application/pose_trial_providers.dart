@@ -40,5 +40,7 @@ final clipMeasurerProvider = Provider<ClipMeasurer?>((ref) {
 typedef MotionAnalyser = Future<MotionJob> Function(List<ClipRequest> clips);
 
 final motionAnalyserProvider = Provider<MotionAnalyser>(
-  (ref) => startMotionAnalysis,
+  // Values without enough evidence are not shown (ADR-030, allowed for the trial).
+  (ref) =>
+      (clips) => startMotionAnalysis(clips, reliableOnly: true),
 );
