@@ -28,10 +28,23 @@ Công cụ tìm thư mục này theo nơi đặt video, nên không có đườn
 |---|---|---|
 | Mã nguồn, tài liệu công khai | mọi file trong Git | Được |
 | Dữ liệu tổng hợp | `tests/fixtures/video/generated`, 13 mục tổng hợp | Được |
+| Bộ dữ liệu nghiên cứu công khai đủ điều kiện | vị trí điểm gắn có đồng ý bằng văn bản | [Có giới hạn](#bộ-dữ-liệu-nghiên-cứu-công-khai) |
 | Clip có giấy phép đã đăng ký | `lic-*` trong `dataset.json` | Được, theo giấy phép; khi gán nhãn thử thì thêm `--work-dir` là thư mục tạm |
 | Dữ liệu gốc của người thật | video, ảnh khung, giấy đồng ý, bảng nối mã | **Không** |
 | Dữ liệu dẫn xuất | pose, khung xương, góc, mốc thời gian, nhãn, kết quả engine, báo cáo từng clip | **Không.** Không có tên người nhưng vẫn là dữ liệu về một người |
 | Số tổng hợp | sai số trung bình của cả bộ | Được, sau khi Owner đọc và xác nhận không dòng nào nói về một người. Với 3–5 clip, "tổng hợp" có thể vẫn là một người |
+
+## Bộ dữ liệu nghiên cứu công khai
+
+Owner cho phép ngày 31/12/2026 (Prompt 18, mục 8.1): agent được tự chọn, tải và xử lý bộ dữ liệu nghiên cứu công khai đủ điều kiện. Đây là ngoại lệ có giới hạn, không áp dụng cho clip riêng hay các thư mục `arty-*`.
+
+1. **Trước khi tải:** ghi nguồn, phiên bản, checksum, giấy phép, phê duyệt đạo đức và sự đồng ý của người tham gia vào một file nguồn trong `tests/evidence/`. Thiếu bằng chứng về giấy phép **hoặc** về người tham gia thì không tải. Chỉ người lớn, không người nổi tiếng, không bộ cần tài khoản hay đơn xin.
+2. **Agent chỉ chạy công cụ và đọc số của cả nhóm.** Không mở ảnh, video, thông tin cá nhân, hay pose, nhãn, dòng số của một người; không nhận dạng, không so người này với người kia, không huấn luyện model.
+3. **Nơi để:** ngoài repo và ngoài thư mục đồng bộ, không dùng tên `arty-private`. Xong việc thì xóa bản tải về, pose và file trung gian, rồi ghi lại.
+4. **Được rời máy:** số tính trên ít nhất 5 người. Giá trị cao nhất hay thấp nhất là của một người nên không ghi. Không file gốc hay file theo từng người nào vào Git, CI, báo cáo hay nhà cung cấp.
+5. **Nghi ngờ về sự đồng ý:** dừng, đưa bộ đó khỏi bằng chứng nghiệm thu, ghi lý do. COMFI bị loại theo cách này.
+
+Mức giữ: POLICY ONLY, cộng phần công cụ tự từ chối.
 
 ## Các lớp đang có
 

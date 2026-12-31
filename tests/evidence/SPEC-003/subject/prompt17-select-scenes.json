@@ -1,6 +1,6 @@
 {
  "schema": "arty.selection_scenes_evidence/1",
- "now": "version 6, commit 740d4b0",
+ "now": "version 6, commit 8f44ae8",
  "runs": [
   {
    "schema": "arty.selection_scenes/1",

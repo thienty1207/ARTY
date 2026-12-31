@@ -1,6 +1,6 @@
 {
  "schema": "arty.accuracy_sources/1",
- "note": "Openly licensed research recordings with measured movement. Nothing of them is in Git or CI except numbers over several people; tables by participant or by video stay on the computer that made them. No picture was looked at. Personal details in their metadata were not opened.",
+ "note": "Openly licensed research recordings with measured movement. Nothing of them is in Git or CI except numbers over several people; no picture was looked at and personal details in their metadata were not opened. Since 31/12/2026 (Prompt 18) COMFI is excluded.",
  "sources": [
   {
    "id": "comfi",
@@ -10,13 +10,14 @@
    "license": "CC BY 4.0",
    "license_url": "https://creativecommons.org/licenses/by/4.0/",
    "used": "StraightWalking, Jumping and Squatting of 18 adults, cameras 0, 2, 4 and 6, joint_center_positions.csv, camera calibration",
-   "people": "Adult volunteers in a laboratory. The site says that the videos are anonymised while preserving facial cues. A statement on consent or ethics approval was not found on the record or the site.",
-   "committed_derivatives": "Numbers over the participants, by movement, camera and model. A row about fewer than 5 people gives only how many they are. The criteria name participants by the dataset's own numbers to say who was kept back or left out.",
+   "people": "Adult volunteers in a laboratory. The authors say that the videos are anonymised while preserving facial cues: a face that can be seen is not anonymous, and prompt17-accuracy-criteria.json says 'anonymised' only after them. A statement on consent or ethics approval was not found.",
+   "committed_derivatives": "The result files are not in Git. Reports of Prompt 17 quote numbers over 8 people or more. Criteria name participants by the dataset's own numbers to say who was kept back or left out.",
    "doi": "10.5281/zenodo.18163808",
    "files": 410,
    "size_bytes": 3641398195,
    "sha256_of_list": "ac525c34dc5f10fc18903ebecf847fc584c429dada03d46b536666ede33e2992",
-   "list": "One line a file, sorted by path: '<sha256>  <path in the archives>', of the mp4, joint_center_positions.csv and calibration files used."
+   "list": "One line a file, sorted by path: '<sha256>  <path in the archives>', of the mp4, joint_center_positions.csv and calibration files used.",
+   "status": "excluded on 31/12/2026: no statement on the participants' consent or on ethics approval was found on the record or the site, and the paper (doi 10.1177/02783649261468361) could not be opened by our tools. Not downloaded again, no acceptance evidence."
   },
   {
    "id": "treadmill",
@@ -27,10 +28,12 @@
    "used": "02_markerbased_data.zip (marker positions, no video)",
    "size_bytes": 654187990,
    "md5": "6438a2afd60c71f6ec6b07fd0a0f60e2",
-   "people": "The page says 21 male university students of physical education, on a treadmill and in four exercises, by number. A statement on consent or ethics approval was not found on the page. The participants' list was not opened.",
-   "committed_derivatives": "Speeds over the participants, by exercise: the median person, and the highest person without naming him.",
+   "people": "21 male university students of physical education, on a treadmill and in four exercises, by number. The article states approval No. 2025A13 of the Ethics Committee of Capital University of Physical Education and Sports and written informed consent of all participants, covering the use of de-identified data for research and the sharing of anonymised files through the public repository. The participants' list was not opened.",
+   "committed_derivatives": "Speeds over the participants, by exercise: the median person, and how many are above a limit.",
    "author": "Capital University of Physical Education and Sports",
-   "doi": "10.5281/zenodo.19720803"
+   "doi": "10.5281/zenodo.19720803",
+   "status": "allowed for research (owner's Prompt 18, section 8.1), marker positions only",
+   "article": "https://www.nature.com/articles/s41597-026-07862-4"
   }
  ],
  "rights": "CC BY 4.0 covers the authors' copyright. It gives no permission from the people in the recordings: their privacy and publicity rights are outside the licence (section 2(b)(1)).",

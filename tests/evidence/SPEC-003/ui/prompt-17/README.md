@@ -1,6 +1,6 @@
 # P17-MOB-1: proposed person-selection screens
 
-UI status: **PENDING OWNER REVIEW**. 30-31/12/2026, base `91e5bd1` plus uncommitted work, Flutter 3.50.3.
+UI status: **PENDING OWNER REVIEW**. 30-31/12/2026, base `21f505c` plus uncommitted work, Flutter 3.50.3.
 These screens exist only in the debug preview. No engine, model, camera, file or network is behind them,
 no app route leads to them, and the pictures are drawn figures.
 

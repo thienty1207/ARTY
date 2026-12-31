@@ -71,3 +71,8 @@ predictions/
 *.[wW][eE][bB][mM]
 *.[mM][kK][vV]
 *.[aA][vV][iI]
+
+# Results on a dataset without proof of the participants' consent: never published (prompt18-report.md)
+tests/evidence/SPEC-003/accuracy/prompt17-accuracy.json
+tests/evidence/SPEC-003/accuracy/prompt17-accuracy.md
+tests/evidence/SPEC-003/accuracy/prompt17-follow.json

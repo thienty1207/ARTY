@@ -92,15 +92,12 @@ def measure(archive: Path) -> dict[str, Any]:
                 raise ValueError(f"{name}: a marker is missing")
             for fps in (30, 60):
                 people[Path(name).stem, fps].append(window_peaks(rate, markers, fps))
-    out: dict[str, Any] = {}
+    out: dict[str, Any] = {}  # numbers over the group: an extreme would be one person's own
     for (movement, fps), windows in sorted(people.items()):
         medians = [float(np.median(one)) for one in windows]
         out.setdefault(movement, {})[f"{fps}_fps"] = {
             "people": len(windows),
             "median_person": round(float(np.median(medians)), 2),
-            "highest_person": round(max(medians), 2),
-            "highest_person_p95": round(max(float(np.percentile(w, 95)) for w in windows), 2),
-            "largest_window": round(max(max(w) for w in windows), 2),
             "people_above_6": sum(m > 6 for m in medians),
             "people_above_10": sum(m > 10 for m in medians),
         }

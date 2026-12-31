@@ -99,6 +99,8 @@ Giới hạn khi đọc bảng này: clip được ghép từ vài người bi�
 
 **Kết luận: cả ba bị bỏ, bản 3 được giữ.** Mục này ghi lại vì sao, để không ai thử lại đúng hướng đó.
 
+**COMFI bị loại khỏi nghiệm thu ngày 31/12/2026** (không có bằng chứng về sự đồng ý của người tham gia); các số trên bộ đó chỉ để hiểu lý do.
+
 **Lý do thử.** Bản 3 được thử trên 17 người thật của bộ dữ liệu COMFI: 136 video đi và nhảy, mỗi video chạm một lần, chấm bằng điểm gắn trên người ([tiêu chí](../accuracy/prompt17-follow-criteria.json), ghi trước). Nó không bám nhầm ai, nhưng chỉ đúng người ở 63 % số hình; mức đề ra là 80 %. Ở 49 video nó dừng vì "gặp người giống", và người đó chính là anh ta: model đặt mũi lệch 2,3–4 % chiều cao trong một hình (giới hạn 2,25 % ở 40 hình/giây), thân người ấy bị nhớ như người khác, hình kế tiếp gặp lại thì dừng.
 
 **Ba bản cùng một ý:** một thân người đúng chỗ, đúng tư thế, đúng áo mà chỉ mặt sai thì bỏ hình đó, chưa coi là người khác.
