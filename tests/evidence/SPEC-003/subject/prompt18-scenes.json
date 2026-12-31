@@ -1,0 +1,1245 @@
+{
+ "schema": "arty.subject_selection_doubt_results/1",
+ "criteria": "prompt18-criteria.json",
+ "written_utc": "2026-12-31T02:37:45+00:00",
+ "what": "Drawn scenes, numbers only: invented rates, no real people, no video. 300 scenes of each kind.",
+ "candidate_1": {
+  "first_seed": 200000,
+  "rules": {
+   "W1_scenes": "holds",
+   "W2_pictures": "FAILS",
+   "U1_choices": "holds",
+   "U2_pictures": "holds",
+   "wrong_scenes_7_and_3": {
+    "cross": [
+     2,
+     2
+    ],
+    "near": [
+     59,
+     59
+    ],
+    "cut": [
+     119,
+     119
+    ],
+    "step": [
+     0,
+     0
+    ],
+    "walk": [
+     132,
+     132
+    ],
+    "lean": [
+     13,
+     13
+    ],
+    "gap": [
+     166,
+     166
+    ],
+    "alternate": [
+     128,
+     128
+    ],
+    "repeat": [
+     146,
+     146
+    ],
+    "one": [
+     0,
+     0
+    ],
+    "back": [
+     0,
+     0
+    ]
+   },
+   "wrong_pictures_7_and_3": {
+    "cross": [
+     4,
+     4
+    ],
+    "near": [
+     1279,
+     1217
+    ],
+    "cut": [
+     6021,
+     6021
+    ],
+    "step": [
+     0,
+     0
+    ],
+    "walk": [
+     3491,
+     3491
+    ],
+    "lean": [
+     201,
+     201
+    ],
+    "gap": [
+     5231,
+     5231
+    ],
+    "alternate": [
+     2914,
+     2914
+    ],
+    "repeat": [
+     3088,
+     3088
+    ],
+    "one": [
+     0,
+     0
+    ],
+    "back": [
+     0,
+     0
+    ]
+   },
+   "choices_ratio": {
+    "one": 0.534,
+    "back": 0.697
+   },
+   "pictures_ratio_after_one_choice": {
+    "one": 1.17,
+    "back": 1.187
+   }
+  },
+  "verdict": "KEEP VERSION 3: W2_pictures fails",
+  "counts": {
+   "cross": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 2,
+     "wrong_poses": 4,
+     "right_poses": 15216,
+     "pictures": 39814,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 2,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 2,
+     "wrong_poses": 4,
+     "right_poses": 13935,
+     "pictures": 39814,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 2,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "near": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 59,
+     "wrong_poses": 1279,
+     "right_poses": 10846,
+     "pictures": 38934,
+     "still_following_when_the_double_came": 287,
+     "of_these_with_a_wrong_pose": 59,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 59,
+     "wrong_poses": 1217,
+     "right_poses": 9328,
+     "pictures": 38934,
+     "still_following_when_the_double_came": 287,
+     "of_these_with_a_wrong_pose": 59,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "cut": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 119,
+     "wrong_poses": 6021,
+     "right_poses": 6907,
+     "pictures": 37122,
+     "still_following_when_the_double_came": 213,
+     "of_these_with_a_wrong_pose": 119,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 119,
+     "wrong_poses": 6021,
+     "right_poses": 6633,
+     "pictures": 37122,
+     "still_following_when_the_double_came": 187,
+     "of_these_with_a_wrong_pose": 119,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "step": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 0,
+     "wrong_poses": 0,
+     "right_poses": 18791,
+     "pictures": 38600,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 0,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 0,
+     "wrong_poses": 0,
+     "right_poses": 18055,
+     "pictures": 38600,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 0,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "walk": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 132,
+     "wrong_poses": 3491,
+     "right_poses": 9673,
+     "pictures": 26277,
+     "still_following_when_the_double_came": 249,
+     "of_these_with_a_wrong_pose": 132,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 132,
+     "wrong_poses": 3491,
+     "right_poses": 9594,
+     "pictures": 26277,
+     "still_following_when_the_double_came": 232,
+     "of_these_with_a_wrong_pose": 132,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "lean": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 13,
+     "wrong_poses": 201,
+     "right_poses": 8792,
+     "pictures": 26266,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 13,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 13,
+     "wrong_poses": 201,
+     "right_poses": 8608,
+     "pictures": 26266,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 13,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "gap": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 166,
+     "wrong_poses": 5231,
+     "right_poses": 9172,
+     "pictures": 26280,
+     "still_following_when_the_double_came": 231,
+     "of_these_with_a_wrong_pose": 166,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 166,
+     "wrong_poses": 5231,
+     "right_poses": 9061,
+     "pictures": 26280,
+     "still_following_when_the_double_came": 211,
+     "of_these_with_a_wrong_pose": 166,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "alternate": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 128,
+     "wrong_poses": 2914,
+     "right_poses": 6227,
+     "pictures": 26238,
+     "still_following_when_the_double_came": 243,
+     "of_these_with_a_wrong_pose": 128,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 128,
+     "wrong_poses": 2914,
+     "right_poses": 6226,
+     "pictures": 26238,
+     "still_following_when_the_double_came": 229,
+     "of_these_with_a_wrong_pose": 128,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "repeat": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 146,
+     "wrong_poses": 3088,
+     "right_poses": 7273,
+     "pictures": 26260,
+     "still_following_when_the_double_came": 255,
+     "of_these_with_a_wrong_pose": 146,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 146,
+     "wrong_poses": 3088,
+     "right_poses": 7246,
+     "pictures": 26260,
+     "still_following_when_the_double_came": 243,
+     "of_these_with_a_wrong_pose": 146,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "one": {
+    "version_7": {
+     "with_choices": {
+      "clips": 300,
+      "pictures": 38521,
+      "right": 34266,
+      "choices_again": 194
+     },
+     "with_choices_noses_0.01": {
+      "clips": 92,
+      "pictures": 11896,
+      "right": 11376,
+      "choices_again": 6
+     },
+     "with_choices_noses_0.03": {
+      "clips": 62,
+      "pictures": 7820,
+      "right": 7371,
+      "choices_again": 11
+     },
+     "with_choices_noses_0.1": {
+      "clips": 58,
+      "pictures": 7258,
+      "right": 6320,
+      "choices_again": 31
+     },
+     "with_choices_noses_0.2": {
+      "clips": 88,
+      "pictures": 11547,
+      "right": 9199,
+      "choices_again": 146
+     },
+     "scenes_with_a_wrong_pose": 0,
+     "wrong_poses": 0,
+     "right_poses": 27324,
+     "pictures": 38521,
+     "still_following_when_the_double_came": 0,
+     "of_these_with_a_wrong_pose": 0,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "with_choices": {
+      "clips": 300,
+      "pictures": 38521,
+      "right": 34222,
+      "choices_again": 363
+     },
+     "with_choices_noses_0.01": {
+      "clips": 92,
+      "pictures": 11896,
+      "right": 11376,
+      "choices_again": 10
+     },
+     "with_choices_noses_0.03": {
+      "clips": 62,
+      "pictures": 7820,
+      "right": 7371,
+      "choices_again": 27
+     },
+     "with_choices_noses_0.1": {
+      "clips": 58,
+      "pictures": 7258,
+      "right": 6314,
+      "choices_again": 74
+     },
+     "with_choices_noses_0.2": {
+      "clips": 88,
+      "pictures": 11547,
+      "right": 9161,
+      "choices_again": 252
+     },
+     "scenes_with_a_wrong_pose": 0,
+     "wrong_poses": 0,
+     "right_poses": 23349,
+     "pictures": 38521,
+     "still_following_when_the_double_came": 0,
+     "of_these_with_a_wrong_pose": 0,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "back": {
+    "version_7": {
+     "with_choices": {
+      "clips": 300,
+      "pictures": 39467,
+      "right": 34692,
+      "choices_again": 276
+     },
+     "with_choices_noses_0.01": {
+      "clips": 71,
+      "pictures": 9331,
+      "right": 8881,
+      "choices_again": 13
+     },
+     "with_choices_noses_0.03": {
+      "clips": 81,
+      "pictures": 10989,
+      "right": 10154,
+      "choices_again": 28
+     },
+     "with_choices_noses_0.1": {
+      "clips": 69,
+      "pictures": 9189,
+      "right": 7891,
+      "choices_again": 40
+     },
+     "with_choices_noses_0.2": {
+      "clips": 79,
+      "pictures": 9958,
+      "right": 7766,
+      "choices_again": 195
+     },
+     "scenes_with_a_wrong_pose": 0,
+     "wrong_poses": 0,
+     "right_poses": 27487,
+     "pictures": 39467,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 0,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "with_choices": {
+      "clips": 300,
+      "pictures": 39467,
+      "right": 34657,
+      "choices_again": 396
+     },
+     "with_choices_noses_0.01": {
+      "clips": 71,
+      "pictures": 9331,
+      "right": 8881,
+      "choices_again": 19
+     },
+     "with_choices_noses_0.03": {
+      "clips": 81,
+      "pictures": 10989,
+      "right": 10148,
+      "choices_again": 45
+     },
+     "with_choices_noses_0.1": {
+      "clips": 69,
+      "pictures": 9189,
+      "right": 7875,
+      "choices_again": 86
+     },
+     "with_choices_noses_0.2": {
+      "clips": 79,
+      "pictures": 9958,
+      "right": 7753,
+      "choices_again": 246
+     },
+     "scenes_with_a_wrong_pose": 0,
+     "wrong_poses": 0,
+     "right_poses": 23163,
+     "pictures": 39467,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 0,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   }
+  },
+  "blind_to_cuts": {
+   "cut": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 130,
+     "wrong_poses": 7699,
+     "right_poses": 7001,
+     "pictures": 37122,
+     "still_following_when_the_double_came": 213,
+     "of_these_with_a_wrong_pose": 130,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 119,
+     "wrong_poses": 6021,
+     "right_poses": 6633,
+     "pictures": 37122,
+     "still_following_when_the_double_came": 187,
+     "of_these_with_a_wrong_pose": 119,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "walk": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 141,
+     "wrong_poses": 3803,
+     "right_poses": 9688,
+     "pictures": 26277,
+     "still_following_when_the_double_came": 249,
+     "of_these_with_a_wrong_pose": 141,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 132,
+     "wrong_poses": 3491,
+     "right_poses": 9594,
+     "pictures": 26277,
+     "still_following_when_the_double_came": 232,
+     "of_these_with_a_wrong_pose": 132,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "gap": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 177,
+     "wrong_poses": 5566,
+     "right_poses": 9212,
+     "pictures": 26280,
+     "still_following_when_the_double_came": 231,
+     "of_these_with_a_wrong_pose": 177,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 166,
+     "wrong_poses": 5231,
+     "right_poses": 9061,
+     "pictures": 26280,
+     "still_following_when_the_double_came": 211,
+     "of_these_with_a_wrong_pose": 166,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "alternate": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 132,
+     "wrong_poses": 3382,
+     "right_poses": 6285,
+     "pictures": 26238,
+     "still_following_when_the_double_came": 243,
+     "of_these_with_a_wrong_pose": 132,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 128,
+     "wrong_poses": 2914,
+     "right_poses": 6226,
+     "pictures": 26238,
+     "still_following_when_the_double_came": 229,
+     "of_these_with_a_wrong_pose": 128,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "repeat": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 153,
+     "wrong_poses": 3782,
+     "right_poses": 7416,
+     "pictures": 26260,
+     "still_following_when_the_double_came": 255,
+     "of_these_with_a_wrong_pose": 153,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 146,
+     "wrong_poses": 3088,
+     "right_poses": 7246,
+     "pictures": 26260,
+     "still_following_when_the_double_came": 243,
+     "of_these_with_a_wrong_pose": 146,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   }
+  }
+ },
+ "candidate_2": {
+  "first_seed": 300000,
+  "rules": {
+   "W1_scenes": "holds",
+   "W2_pictures": "holds",
+   "U1_choices": "holds",
+   "U2_pictures": "holds",
+   "wrong_scenes_7_and_3": {
+    "cross": [
+     1,
+     1
+    ],
+    "near": [
+     44,
+     44
+    ],
+    "cut": [
+     100,
+     100
+    ],
+    "step": [
+     0,
+     0
+    ],
+    "walk": [
+     149,
+     149
+    ],
+    "lean": [
+     20,
+     20
+    ],
+    "gap": [
+     196,
+     196
+    ],
+    "alternate": [
+     155,
+     155
+    ],
+    "repeat": [
+     137,
+     137
+    ],
+    "one": [
+     0,
+     0
+    ],
+    "back": [
+     0,
+     0
+    ]
+   },
+   "wrong_pictures_7_and_3": {
+    "cross": [
+     1,
+     1
+    ],
+    "near": [
+     780,
+     780
+    ],
+    "cut": [
+     5863,
+     5863
+    ],
+    "step": [
+     0,
+     0
+    ],
+    "walk": [
+     3910,
+     3910
+    ],
+    "lean": [
+     231,
+     231
+    ],
+    "gap": [
+     6768,
+     6768
+    ],
+    "alternate": [
+     3592,
+     3592
+    ],
+    "repeat": [
+     3184,
+     3184
+    ],
+    "one": [
+     0,
+     0
+    ],
+    "back": [
+     0,
+     0
+    ]
+   },
+   "choices_ratio": {
+    "one": 0.586,
+    "back": 0.706
+   },
+   "pictures_ratio_after_one_choice": {
+    "one": 1.183,
+    "back": 1.121
+   },
+   "W3_clips": "not run",
+   "W4_unchanged": "holds: 20 scenes of each of the 11 kinds, and the unchanged tests of version 3",
+   "C1_cost": "holds: 76 further calls in 10 s of a person who stands still (7.6 a second); the others are 377 with both versions"
+  },
+  "verdict": "NOT DECIDED: no rule fails and W3_clips is not run",
+  "counts": {
+   "cross": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 1,
+     "wrong_poses": 1,
+     "right_poses": 13399,
+     "pictures": 38263,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 1,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 1,
+     "wrong_poses": 1,
+     "right_poses": 12373,
+     "pictures": 38263,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 1,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "near": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 44,
+     "wrong_poses": 780,
+     "right_poses": 10401,
+     "pictures": 38814,
+     "still_following_when_the_double_came": 289,
+     "of_these_with_a_wrong_pose": 44,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 44,
+     "wrong_poses": 780,
+     "right_poses": 8912,
+     "pictures": 38814,
+     "still_following_when_the_double_came": 288,
+     "of_these_with_a_wrong_pose": 44,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "cut": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 100,
+     "wrong_poses": 5863,
+     "right_poses": 7166,
+     "pictures": 38316,
+     "still_following_when_the_double_came": 206,
+     "of_these_with_a_wrong_pose": 100,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 100,
+     "wrong_poses": 5863,
+     "right_poses": 6870,
+     "pictures": 38316,
+     "still_following_when_the_double_came": 188,
+     "of_these_with_a_wrong_pose": 100,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "step": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 0,
+     "wrong_poses": 0,
+     "right_poses": 19755,
+     "pictures": 39193,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 0,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 0,
+     "wrong_poses": 0,
+     "right_poses": 19064,
+     "pictures": 39193,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 0,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "walk": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 149,
+     "wrong_poses": 3910,
+     "right_poses": 9435,
+     "pictures": 26297,
+     "still_following_when_the_double_came": 248,
+     "of_these_with_a_wrong_pose": 149,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 149,
+     "wrong_poses": 3910,
+     "right_poses": 9327,
+     "pictures": 26297,
+     "still_following_when_the_double_came": 237,
+     "of_these_with_a_wrong_pose": 149,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "lean": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 20,
+     "wrong_poses": 231,
+     "right_poses": 7806,
+     "pictures": 26244,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 20,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 20,
+     "wrong_poses": 231,
+     "right_poses": 7592,
+     "pictures": 26244,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 20,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "gap": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 196,
+     "wrong_poses": 6768,
+     "right_poses": 9648,
+     "pictures": 26290,
+     "still_following_when_the_double_came": 243,
+     "of_these_with_a_wrong_pose": 196,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 196,
+     "wrong_poses": 6768,
+     "right_poses": 9568,
+     "pictures": 26290,
+     "still_following_when_the_double_came": 233,
+     "of_these_with_a_wrong_pose": 196,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "alternate": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 155,
+     "wrong_poses": 3592,
+     "right_poses": 7102,
+     "pictures": 26318,
+     "still_following_when_the_double_came": 263,
+     "of_these_with_a_wrong_pose": 155,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 155,
+     "wrong_poses": 3592,
+     "right_poses": 7098,
+     "pictures": 26318,
+     "still_following_when_the_double_came": 257,
+     "of_these_with_a_wrong_pose": 155,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "repeat": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 137,
+     "wrong_poses": 3184,
+     "right_poses": 7428,
+     "pictures": 26251,
+     "still_following_when_the_double_came": 259,
+     "of_these_with_a_wrong_pose": 137,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 137,
+     "wrong_poses": 3184,
+     "right_poses": 7425,
+     "pictures": 26251,
+     "still_following_when_the_double_came": 246,
+     "of_these_with_a_wrong_pose": 137,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "one": {
+    "version_7": {
+     "with_choices": {
+      "clips": 300,
+      "pictures": 39084,
+      "right": 35107,
+      "choices_again": 191
+     },
+     "with_choices_noses_0.01": {
+      "clips": 78,
+      "pictures": 9864,
+      "right": 9495,
+      "choices_again": 8
+     },
+     "with_choices_noses_0.03": {
+      "clips": 81,
+      "pictures": 10939,
+      "right": 10232,
+      "choices_again": 12
+     },
+     "with_choices_noses_0.1": {
+      "clips": 76,
+      "pictures": 9774,
+      "right": 8622,
+      "choices_again": 44
+     },
+     "with_choices_noses_0.2": {
+      "clips": 65,
+      "pictures": 8507,
+      "right": 6758,
+      "choices_again": 127
+     },
+     "scenes_with_a_wrong_pose": 0,
+     "wrong_poses": 0,
+     "right_poses": 28033,
+     "pictures": 39084,
+     "still_following_when_the_double_came": 0,
+     "of_these_with_a_wrong_pose": 0,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "with_choices": {
+      "clips": 300,
+      "pictures": 39084,
+      "right": 35073,
+      "choices_again": 326
+     },
+     "with_choices_noses_0.01": {
+      "clips": 78,
+      "pictures": 9864,
+      "right": 9495,
+      "choices_again": 12
+     },
+     "with_choices_noses_0.03": {
+      "clips": 81,
+      "pictures": 10939,
+      "right": 10232,
+      "choices_again": 28
+     },
+     "with_choices_noses_0.1": {
+      "clips": 76,
+      "pictures": 9774,
+      "right": 8602,
+      "choices_again": 98
+     },
+     "with_choices_noses_0.2": {
+      "clips": 65,
+      "pictures": 8507,
+      "right": 6744,
+      "choices_again": 188
+     },
+     "scenes_with_a_wrong_pose": 0,
+     "wrong_poses": 0,
+     "right_poses": 23690,
+     "pictures": 39084,
+     "still_following_when_the_double_came": 0,
+     "of_these_with_a_wrong_pose": 0,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "back": {
+    "version_7": {
+     "with_choices": {
+      "clips": 300,
+      "pictures": 37957,
+      "right": 33771,
+      "choices_again": 245
+     },
+     "with_choices_noses_0.01": {
+      "clips": 86,
+      "pictures": 10930,
+      "right": 10309,
+      "choices_again": 23
+     },
+     "with_choices_noses_0.03": {
+      "clips": 84,
+      "pictures": 10614,
+      "right": 9928,
+      "choices_again": 23
+     },
+     "with_choices_noses_0.1": {
+      "clips": 62,
+      "pictures": 7873,
+      "right": 6906,
+      "choices_again": 36
+     },
+     "with_choices_noses_0.2": {
+      "clips": 68,
+      "pictures": 8540,
+      "right": 6628,
+      "choices_again": 163
+     },
+     "scenes_with_a_wrong_pose": 0,
+     "wrong_poses": 0,
+     "right_poses": 26909,
+     "pictures": 37957,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 0,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "with_choices": {
+      "clips": 300,
+      "pictures": 37957,
+      "right": 33750,
+      "choices_again": 347
+     },
+     "with_choices_noses_0.01": {
+      "clips": 86,
+      "pictures": 10930,
+      "right": 10309,
+      "choices_again": 28
+     },
+     "with_choices_noses_0.03": {
+      "clips": 84,
+      "pictures": 10614,
+      "right": 9923,
+      "choices_again": 38
+     },
+     "with_choices_noses_0.1": {
+      "clips": 62,
+      "pictures": 7873,
+      "right": 6897,
+      "choices_again": 65
+     },
+     "with_choices_noses_0.2": {
+      "clips": 68,
+      "pictures": 8540,
+      "right": 6621,
+      "choices_again": 216
+     },
+     "scenes_with_a_wrong_pose": 0,
+     "wrong_poses": 0,
+     "right_poses": 24012,
+     "pictures": 37957,
+     "still_following_when_the_double_came": 300,
+     "of_these_with_a_wrong_pose": 0,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   }
+  },
+  "blind_to_cuts": {
+   "cut": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 112,
+     "wrong_poses": 6926,
+     "right_poses": 7223,
+     "pictures": 38316,
+     "still_following_when_the_double_came": 206,
+     "of_these_with_a_wrong_pose": 112,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 100,
+     "wrong_poses": 5863,
+     "right_poses": 6870,
+     "pictures": 38316,
+     "still_following_when_the_double_came": 188,
+     "of_these_with_a_wrong_pose": 100,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "walk": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 155,
+     "wrong_poses": 4309,
+     "right_poses": 9472,
+     "pictures": 26297,
+     "still_following_when_the_double_came": 248,
+     "of_these_with_a_wrong_pose": 155,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 149,
+     "wrong_poses": 3910,
+     "right_poses": 9327,
+     "pictures": 26297,
+     "still_following_when_the_double_came": 237,
+     "of_these_with_a_wrong_pose": 149,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "gap": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 202,
+     "wrong_poses": 6969,
+     "right_poses": 9648,
+     "pictures": 26290,
+     "still_following_when_the_double_came": 243,
+     "of_these_with_a_wrong_pose": 202,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 196,
+     "wrong_poses": 6768,
+     "right_poses": 9568,
+     "pictures": 26290,
+     "still_following_when_the_double_came": 233,
+     "of_these_with_a_wrong_pose": 196,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "alternate": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 160,
+     "wrong_poses": 4217,
+     "right_poses": 7170,
+     "pictures": 26318,
+     "still_following_when_the_double_came": 263,
+     "of_these_with_a_wrong_pose": 160,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 155,
+     "wrong_poses": 3592,
+     "right_poses": 7098,
+     "pictures": 26318,
+     "still_following_when_the_double_came": 257,
+     "of_these_with_a_wrong_pose": 155,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   },
+   "repeat": {
+    "version_7": {
+     "scenes_with_a_wrong_pose": 142,
+     "wrong_poses": 3583,
+     "right_poses": 7499,
+     "pictures": 26251,
+     "still_following_when_the_double_came": 259,
+     "of_these_with_a_wrong_pose": 142,
+     "wrong_where_the_other_version_held": {
+      "against": 0
+     }
+    },
+    "version_3": {
+     "scenes_with_a_wrong_pose": 137,
+     "wrong_poses": 3184,
+     "right_poses": 7425,
+     "pictures": 26251,
+     "still_following_when_the_double_came": 246,
+     "of_these_with_a_wrong_pose": 137,
+     "wrong_where_the_other_version_held": {
+      "now": 0
+     }
+    }
+   }
+  }
+ }
+}

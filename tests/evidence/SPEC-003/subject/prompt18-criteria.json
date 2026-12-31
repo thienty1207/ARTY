@@ -1,0 +1,114 @@
+{
+ "schema": "arty.subject_selection_doubt_criteria/1",
+ "task": "P18-C1 (P17-24)",
+ "written_utc": "2026-12-31T02:25:20+00:00",
+ "written": "Before any seed from 200000 on was played and before any clip was run with version 7.",
+ "question": "Does the selection stop needlessly with met_somebody_alike less often when nobody else is in the clip, without giving out the wrong person more often than version 3?",
+ "baseline": {
+  "version": 3,
+  "file": "backend/app/tools/subject_select.py at 8ffcec4",
+  "same_as": "the changed file without `alone`: seeds 9000-9899 give the counts of both files alike (cross 3, near 157, cut 301 scenes with a wrong pose)"
+ },
+ "candidate": {
+  "version": 7,
+  "number": "1 of at most 2",
+  "files_sha256_lf": {
+   "backend/app/tools/subject_select.py": "8ee921ea690668a7b096fcfbd1e32da433cff4945444e6a8a753d54dbd8728e8",
+   "backend/tests/support/select_scenes.py": "104fb3a6b60a276ce0f253ba4fb41fbaeb36a3d0ba7246962452e29b6fd8a74a"
+  },
+  "rule": "A body refused in his place is a doubt when nobody else was ever seen who could be there, no cut was noticed since the choice, the next face is within 0.015 body lengths of the median of his last 5 and the posture change is at most 0.06. From there poses are held back. At the end, or at the next choice, they are given out up to the first picture in which somebody else could have been in his place (seen before or after, 2.2 body lengths a second); all are taken back when somebody could have been in his place before the doubt. Two looks beside him every 250 ms."
+ },
+ "development_seen": {
+  "seeds": "100000-100199 (one and back: 100000-100099)",
+  "changed_after_seeing_them": [
+   "the usual-face guard",
+   "a cut anywhere since the choice goes back to version 3",
+   "places before the doubt count too"
+  ],
+  "known_from_them": "Scenes wrong: equal to version 3 in every kind with cuts noticed. Wrong pictures: equal except near, 718 against 603, from two scenes in which version 3 follows the double from its second picture on and stops by luck. So W2 may well fail; it was kept because the task says not more often anywhere. With no cut noticed, 5 to 8 more scenes of 200 are wrong in cut, walk, gap, alternate and repeat. Needed choices: one 36 against 79, back 98 against 139. Right pictures after one choice: one 10687 against 8988, back 8565 against 7364."
+ },
+ "invented": "The share of misplaced noses (0.01 to 0.2 in step, one and back; 0 to 0.4 in the others), how often somebody is not reported, the chance 0.5, 0.8 or 1.0 that a look beside him shows who stands there, and how often a cut is noticed. The counts compare versions; they are no error rates and say nothing about real people.",
+ "sets": {
+  "scenes": {
+   "first_seed": 200000,
+   "scenes_of_each_kind": 300,
+   "kinds": [
+    "cross",
+    "near",
+    "cut",
+    "step",
+    "walk",
+    "lean",
+    "gap",
+    "alternate",
+    "repeat",
+    "one",
+    "back"
+   ],
+   "cuts_seen": 1.0,
+   "command": "uv run --offline --with \"numpy==2.5.5\" python -m tests.support.select_scenes --alone --scenes 300 --first 200000 --kinds KINDS --cuts-seen 1.0 --out FILE"
+  },
+  "blind": {
+   "like": "scenes",
+   "kinds": [
+    "cut",
+    "walk",
+    "gap",
+    "alternate",
+    "repeat"
+   ],
+   "cuts_seen": 0.0
+  },
+  "clips": "final17, p15 and confirm of prompt17-criteria.json, drawn again; select_run --alone; judged by select_judge17 without a change. A picture that was taken back has no pose and its step says lost, so it counts as withheld."
+ },
+ "rules": {
+  "W1_scenes": "Every kind, cuts noticed: no scene in which version 7 gives out a wrong pose and version 3 none.",
+  "W2_pictures": "Every kind, cuts noticed: wrong pictures of version 7 at most those of version 3 on the same scenes.",
+  "W3_clips": "Clips: S1_nobody_else of prompt17-criteria.json holds (0 wrong accepted clips), and wrong pictures of version 7 at most those of version 3.",
+  "W4_unchanged": "Nobody doubted, or everything taken back: trace and poses identical to version 3 (tests/unit/test_select_scenes.py); the tests of version 3 pass unchanged.",
+  "U1_choices": "Needed further choices: one at most 0.6 of version 3, back at most 0.75.",
+  "U2_pictures": "Pictures given out after a single choice, right ones: one and back each at least 1.1 times those of version 3.",
+  "C1_cost": "At 30 pictures a second: at most 8 further model calls per second of video, and no more of the others than version 3."
+ },
+ "reported_without_a_level": [
+  "blind: what it costs when the picture test misses a cut (it misses a jump cut of the same camera at the same place, a slow fade, a cut while the camera moves fast)",
+  "each share of misplaced noses on its own",
+  "speed and accuracy on real people: NOT EVALUATED"
+ ],
+ "verdicts": {
+  "PROPOSE": "Every rule holds. The blind counts are then a condition to name: edited videos.",
+  "KEEP VERSION 3": "Any W rule fails, or U1, U2 or C1 fails. The default of the code is version 3 in every case.",
+  "NOT DECIDED": "No rule fails and one is not run."
+ },
+ "amendments": [
+  {
+   "written_utc": "2026-12-31T02:35:16+00:00",
+   "why": "Candidate 1 was played on seeds 200000-200299 and fails W2_pictures (near 1279 wrong pictures against 1217; W1, U1, U2 hold). The rules and levels above stay as they are.",
+   "candidate": {
+    "version": 7,
+    "number": "2 of at most 2, the last one",
+    "files_sha256_lf": {
+     "backend/app/tools/subject_select.py": "c5b61ec6d8592ebf7ce0e9549509a0329ce14be287a1886f22fb24045987cffc",
+     "backend/tests/support/select_scenes.py": "104fb3a6b60a276ce0f253ba4fb41fbaeb36a3d0ba7246962452e29b6fd8a74a"
+    },
+    "rule": "Candidate 1 with one more reason to take everything back: before the doubt the confirmed way holds a step more than 0.03 body lengths longer than his median speed over the five steps before or after it explains. That may have been a change of person. It can only take back more than candidate 1."
+   },
+   "development_seen": "Seeds 110000-111499 of near: in all 18 scenes with more wrong pictures than version 3 the double replaces him right after the first picture, 0.05 to 0.23 body lengths away. The scenes put a double there by construction, so this rule fits them; whether people swap like that in videos is unknown. 0.03 and 0.04 did equally well there. one and back on 110000-110199: choices 115 against 203 and 184 against 265.",
+   "not_modelled": "Positions of the drawn trunks carry no noise, only noses do. Real landmarks jitter, and steps longer than 0.03 body lengths by jitter would only send the clip back to version 3: less gain, not more wrong pictures. The clips have to show it.",
+   "scenes": {
+    "first_seed": 300000,
+    "scenes_of_each_kind": 300,
+    "kinds": "as above",
+    "cuts_seen": 1.0,
+    "blind": "the same five kinds, cuts_seen 0.0"
+   }
+  },
+  {
+   "written_utc": "2026-12-31T02:39:46+00:00",
+   "why": "Found in the orchestrator's check: the list of looks grew for the whole clip without `alone`, and bodies were kept after close(). Memory only: no rule, limit or answer changed. Written before any clip was run with version 7.",
+   "files_sha256_lf": {
+    "backend/app/tools/subject_select.py": "166743a74649d86f5fc4f46f9b5e5ec47f7a40ba237ace96b3b4a0d2433d71f7"
+   }
+  }
+ ]
+}

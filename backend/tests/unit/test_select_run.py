@@ -13,6 +13,8 @@ from typing import Any
 import pytest
 from app.modules.pose import extract, model_files
 from app.modules.pose.adapters import mediapipe_pose
+from app.modules.pose.domain import DecoderInfo, ModelRef
+from app.modules.pose.ports import DecodedFrame, RawLandmark
 from app.tools import subject_select
 from app.tools.subject_select import Selection
 
@@ -130,6 +132,74 @@ def test_a_run_of_r_has_its_own_folder_and_warms_up_with_one_choice(
     assert [p.relative_to(work / "results").as_posix() for p in work.rglob("aa11.json")] == [
         "lite/R/aa11.json"
     ]
+
+
+def test_only_d_and_r_are_opened_as_version_7(opened: list[Any]) -> None:
+    for variant in ("C", "D0"):
+        select_run.run_clip(Path("clip.mp4"), ONE, variant, None, Path("model"), alone=True)
+    assert all("alone" not in how for _, how in opened)
+    subject = select_run._open("R", None, None, Path("model"), True)  # pyright: ignore[reportPrivateUsage]
+    assert isinstance(subject, Subject)
+    assert opened[-1][1] == {"fixed": False, "torso": True, "alone": True}
+
+
+def test_a_result_of_version_7_holds_what_is_known_after_the_last_picture(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Four pictures: followed, let go of a doubt later (released), taken back, taken back."""
+    body = [RawLandmark(0.5, 0.2 + i / 100, 0.0, 0.9, 0.9) for i in range(33)]
+
+    class Doubts:
+        model = ModelRef(
+            model_id="fake",
+            variant="lite",
+            version="1",
+            runtime="fake",
+            sha256="0" * 64,
+            runtime_version="1",
+        )
+        num_poses = 2
+
+        def __init__(self) -> None:
+            self.stage_ms: dict[str, float] = {}
+            self.trace: list[Any] = []
+
+        def detect(self, _: Any, now: int) -> Any:
+            return [body] if now == 0 else []
+
+        def finish(self) -> subject_select.Settled:
+            return subject_select.Settled(released={33: body}, taken_back=(67, 100))
+
+        def close(self) -> None: ...
+
+    class Video:
+        decoder = DecoderInfo(
+            name="fake",
+            version="1",
+            codec="h264",
+            rotation_degrees=0,
+            coded_width=100,
+            coded_height=200,
+        )
+        display_size = (100, 200)
+
+        def __init__(self, _: Path) -> None: ...
+
+        def frames(self) -> Any:
+            return (DecodedFrame(at, None) for at in (7, 40, 74, 107))
+
+        def close(self) -> None: ...
+
+    made = types.ModuleType("app.modules.pose.adapters.pyav_source")
+    made.__dict__["PyAVFrameSource"] = Video
+    monkeypatch.setitem(sys.modules, made.__name__, made)
+    monkeypatch.setattr(subject_select, "open_subject", lambda *_, **__: Doubts())
+    result = select_run.run_clip(Path("clip.mp4"), ONE, "D", None, Path("model"), alone=True)
+    frames = result["pose"]["frames"]
+    assert [one["status"] for one in frames] == ["pose", "pose", "no_pose", "no_pose"]
+    assert [one["source_pts_ms"] for one in frames] == [7, 40, 74, 107]
+    assert result["pose"]["coverage"]["frames_with_one_pose"] == 2
+    assert result["alone"] is True
 
 
 def test_r_is_a_variant_that_can_be_asked_for(

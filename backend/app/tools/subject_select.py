@@ -15,6 +15,11 @@ earlier pose never fills in. Everybody else who is seen is remembered as long as
 come into the chosen one's place. When a body can be either of the two, it is over until the user
 chooses again: from then on nobody can say who is who.
 
+With ``alone`` it is version 7 (P18-C1, tests/evidence/SPEC-003/subject/prompt18-criteria.json). A
+body that was refused in his own place and never seen beside him is then a doubt, not yet a person:
+he is followed on, but the poses are held back, and ``finish`` releases them up to the first
+picture in which anybody else who was seen in the clip could have been in his place.
+
 What it can never say: that the chosen person is the right one. A wrong choice is followed too.
 """
 
@@ -22,12 +27,14 @@ import importlib
 import importlib.metadata as metadata
 import math
 import time
+from bisect import bisect_left, bisect_right
 from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
 from copy import copy
 from dataclasses import dataclass, field
 from itertools import pairwise
 from pathlib import Path
+from statistics import median
 from typing import Annotated, Any, Literal, NamedTuple, Protocol, Self
 
 from pydantic import Field, Strict, model_validator
@@ -101,6 +108,21 @@ of the ears to the nose. ``POSTURE``: head, trunk, elbows, wrists, knees and ank
 that the one leg that kicks does not count for much."""
 TWICE = 0.05
 """Body lengths, about 9 cm: two trunks this close are one person that the model reports twice."""
+
+ASIDE_MS = 250
+ASIDE = 1.5
+"""Version 7 looks left and right of him every 250 ms, 1.5 body lengths far: whoever comes at
+``TOP_SPEED`` needs 680 ms for that, so there are two looks at least at everybody who comes."""
+ASIDE_LEAST = 0.2
+"""Body lengths: a narrower strip at the edge of the picture shows nobody."""
+FACES = 5
+"""His usual face is the middle one of the last five confirmed: two of them may be misplaced."""
+JUMP, STEPS = 0.03, 5
+"""Body lengths, about 5 cm, that one step may be longer than his speed in the five steps before or
+after it explains. A longer one may have been a change of person."""
+CUT_LEAST, CUT_TIMES, CUT_BEFORE = 10.0, 3.0, 8
+"""The picture has suddenly changed when the mean difference from the one before (0 to 255) is at
+least 10 and at least 3 times the median of the last 8. Chosen, not measured on videos."""
 
 
 # ---- what the user says --------------------------------------------------------------------------
@@ -247,6 +269,14 @@ def _changed(before: Body, now: Body) -> tuple[float, float]:
         )
     face = by_part.pop("face", 0.0)
     return face, sum(by_part.values()) / PARTS_OF_A_POSTURE
+
+
+def _face(body: Body) -> Point | None:
+    """From the middle of the ears to the nose, in body lengths."""
+    if "face" not in body.shape:
+        return None
+    x, y = body.shape["face"][0]
+    return x / body.measured.height, y / body.measured.height
 
 
 def _same_posture(before: Body, now: Body) -> bool:
@@ -482,13 +512,136 @@ class TorsoPatch:
         )
 
 
+# ---- is there anybody else? ----------------------------------------------------------------------
+
+
+class Sighting(NamedTuple):
+    measured: Readable
+    in_his_shirt: bool
+
+
+def _in_reach(a: Readable, b: Readable) -> bool:
+    """Somebody else, seen as one of the two, may have been the other, before or after."""
+    before, now = (a, b) if a.pts_ms <= b.pts_ms else (b, a)
+    seconds = (now.pts_ms - before.pts_ms) / 1000
+    far = RIVAL_MARGIN * (PLACE_FLOOR + TOP_SPEED * seconds)
+    return _move(before, now).distance <= far and _same_size(before, now)
+
+
+def _has_jumped(way: Sequence[Readable]) -> bool:
+    steps = [(_move(a, b).distance, (b.pts_ms - a.pts_ms) / 1000) for a, b in pairwise(way)]
+    speeds = [distance / seconds for distance, seconds in steps]
+    for i, (distance, seconds) in enumerate(steps):
+        around = (speeds[max(0, i - STEPS) : i], speeds[i + 1 : i + 1 + STEPS])
+        usual = max((median(some) for some in around if some), default=0.0)
+        if distance > JUMP + usual * seconds:
+            return True
+    return False
+
+
+class Company:
+    """Everybody else who was seen since the choice, however long ago. Each row is one person as
+    far as anybody can tell: a sighting joins the nearest row that reaches it."""
+
+    def __init__(self) -> None:
+        self._rows: list[list[Sighting]] = []
+
+    def see(self, seen: Sequence[Sighting]) -> None:
+        """The people of one look: no two of them are the same."""
+        rows, left = list(self._rows), list(seen)
+        while left:
+            near = [
+                (_move(row[-1].measured, one.measured).distance, i, j)
+                for i, row in enumerate(rows)
+                for j, one in enumerate(left)
+                if _in_reach(row[-1].measured, one.measured)
+            ]
+            if near:
+                _, i, j = min(near)
+                rows.pop(i).append(left.pop(j))
+            else:
+                self._rows.append([left.pop()])
+
+    def could_be(self, him: Readable) -> bool:
+        """Somebody could have been there then: he gets there from where he was seen last before,
+        and from there to where he was seen next."""
+        for row in self._rows:
+            if sum(one.in_his_shirt for one in row) + 1 < ALIKE * (len(row) + 1):
+                continue
+            before = bisect_right(row, him.pts_ms, key=lambda one: one.measured.pts_ms)
+            after = bisect_left(row, him.pts_ms, key=lambda one: one.measured.pts_ms)
+            nearest = row[max(0, before - 1) : before] + row[after : after + 1]
+            if all(_in_reach(one.measured, him) for one in nearest):
+                return True
+        return False
+
+
+class CutTest(Protocol):
+    def changed(self, image: Any) -> bool:
+        """The whole picture is suddenly another one. Asked once for every picture, in order."""
+        ...
+
+
+class PictureCut:
+    """Points on a grid, compared with those of the picture before. It misses a cut between two
+    pictures of the same place from the same camera (only the person changes), a slow fade, and a
+    cut while the camera moves fast. A flash or a jerk counts as a cut, which is the safe side."""
+
+    ROWS, COLUMNS = 36, 64
+
+    def __init__(self) -> None:
+        self._numpy: Any = importlib.import_module("numpy")
+        self._last: Any = None
+        self._differences: list[float] = []
+
+    def changed(self, image: Any) -> bool:
+        np = self._numpy
+        rows = np.linspace(0, image.shape[0] - 1, self.ROWS).astype(int)
+        columns = np.linspace(0, image.shape[1] - 1, self.COLUMNS).astype(int)
+        now = image[rows[:, None], columns].astype(float)
+        last, self._last = self._last, now
+        if last is None:
+            return False
+        difference = float(abs(now - last).mean())
+        usual = median(self._differences) if self._differences else 0.0
+        self._differences = [*self._differences, difference][-CUT_BEFORE:]
+        return difference >= max(CUT_LEAST, CUT_TIMES * usual)
+
+
+class Alone(NamedTuple):
+    """What version 7 needs besides: ``model`` looks beside him and may be the one that follows
+    him; ``cuts`` tells whether somebody can have come without walking in."""
+
+    model: PoseEstimator
+    cuts: CutTest
+
+
+class Held(NamedTuple):
+    """A pose that is not given out yet; ``step`` is its place in the trace."""
+
+    step: int
+    measured: Readable
+    pose: list[RawLandmark]
+
+
+class Settled(NamedTuple):
+    """What the end of the clip says about the provisional pictures, by their time."""
+
+    released: Mapping[int, list[RawLandmark]]
+    taken_back: tuple[int, ...]
+
+
 # ---- following -----------------------------------------------------------------------------------
 
-type State = Literal["before_selection", "not_started", "following", "unsure", "lost"]
+type State = Literal[
+    "before_selection", "not_started", "following", "provisional", "unsure", "lost"
+]
 NOBODY, SEVERAL = "nobody_there", "more_than_one_there"
 LOST = f"not_seen_for_{LIMITS.max_gap_ms}_ms"
 MET = "met_somebody_alike"
 """A body was seen that may be the chosen one and may be somebody else who looks like him."""
+DOUBT = "is_anybody_else_here"
+"""Version 7: a body was refused in his place. The pose is held back until ``finish``."""
 
 
 class Step(NamedTuple):
@@ -515,6 +668,7 @@ class SelectedSubject:
         *,
         fixed: PoseEstimator | None = None,
         torso: TorsoTest | None = None,
+        alone: Alone | None = None,
     ) -> None:
         self._choices = [selection] if isinstance(selection, Selection) else list(selection)
         times = [choice.time_ms for choice in self._choices]
@@ -522,6 +676,8 @@ class SelectedSubject:
             raise ValueError("there must be a choice, and each must be later than the one before")
         if fixed and len(times) > 1:
             raise ValueError("the model of a fixed region remembers: it takes one choice only")
+        if fixed and alone:
+            raise ValueError("a fixed region has no doubts to settle")
         self._start_model = model
         self._fixed = fixed
         self._unworn = torso  # nothing remembered yet: each choice gets its own copy
@@ -531,7 +687,26 @@ class SelectedSubject:
         self._looked_round: int | None = None
         self._fixed_region: Region | None = None
         self._ended: tuple[State, str] | None = None
+        self._alone = alone
+        self._company = Company()
+        self._looks: list[list[Body]] = []
+        """What each look at this picture showed."""
+        self._looked_aside: int | None = None
+        self._faces: list[Point] = []
+        self._places: list[Readable] = []
+        """Where he was in every confirmed picture since the choice, up to the doubt."""
+        self._cuts: list[int] = []
+        """Since the choice. After one, version 3 decides: a cut brings somebody without a way."""
+        self._doubted: int | None = None
+        """The place in the trace of the first picture that is provisional."""
+        self._refuted = False
+        """The doubt was no misplaced nose after all: nothing after it is released."""
+        self._held: list[Held] = []
+        self._released: dict[int, list[RawLandmark]] = {}
+        self._taken_back: list[int] = []
         self.trace: list[Step] = []
+        """While the state is ``provisional`` it is not final: ``finish`` or the next choice makes
+        it ``following``, or ``lost`` from the first picture that is taken back."""
         self.stage_ms = {"crop": 0.0, "inference": 0.0, "torso": 0.0}
 
     @property
@@ -550,13 +725,36 @@ class SelectedSubject:
         finally:
             if self._fixed:
                 self._fixed.close()
+            if self._alone and self._alone.model is not self._start_model:
+                self._alone.model.close()
+
+    def finish(self) -> Settled:
+        """After the last picture and before ``close``: what became of the provisional ones."""
+        self._settle()
+        return Settled(self._released, tuple(self._taken_back))
 
     def detect(self, image: Any, timestamp_ms: int) -> list[list[RawLandmark]]:
         size = (int(image.shape[1]), int(image.shape[0]))
+        self._looks = []
+        if not self._alone:
+            return self._answer(image, timestamp_ms, size)
+        if self._alone.cuts.changed(image):
+            self._cuts.append(timestamp_ms)
+        poses = self._answer(image, timestamp_ms, size)
+        self._look_for_company(self._alone.model, image, timestamp_ms, size)
+        if self._doubted is None or not poses:
+            return poses
+        assert self._him is not None  # noqa: S101 - there is a pose, so he is followed
+        self._held.append(Held(len(self.trace) - 1, self._him.body.measured, poses[0]))
+        self.trace[-1] = self.trace[-1]._replace(state="provisional", reason=DOUBT)
+        return []
+
+    def _answer(self, image: Any, timestamp_ms: int, size: Size) -> list[list[RawLandmark]]:
         choice = None
         while self._choices and self._choices[0].time_ms <= timestamp_ms:
             choice = self._choices.pop(0)
         if choice:
+            self._settle()
             unworn = self._unworn
             self._end("not_started", "no_frame_at_that_time")
             if timestamp_ms == choice.time_ms:
@@ -579,9 +777,43 @@ class SelectedSubject:
         """Nobody is looked for any more: his shirt, his body and the others are forgotten."""
         self._ended = state, reason
         self._fixed_region = None
+        if reason == "closed":
+            self._held, self._doubted, self._looks = [], None, []
+            self._company, self._faces, self._places = Company(), [], []
+            self._released, self._taken_back = {}, []
         self._him, self._others, self._torso, self._looked_round = None, [], None, None
         if not self._choices:
             self._unworn = None
+
+    def _settle(self) -> None:
+        """Release what was held back up to the first picture that somebody else could be in; from
+        there on it ends as version 3 does."""
+        if self._doubted is not None:
+            first = self._trace_from_doubt_on()
+            good = [one for one in self._held if first is None or one.step < first]
+            for one in good:
+                self._released[one.measured.pts_ms] = one.pose
+                self.trace[one.step] = self.trace[one.step]._replace(state="following", reason=None)
+            self._taken_back += [one.measured.pts_ms for one in self._held[len(good) :]]
+            if first is not None:
+                region = self.trace[first].region
+                for i in range(first, len(self.trace)):
+                    self.trace[i] = Step(self.trace[i].pts_ms, "lost", MET, region)
+                    region = None
+        self._company, self._looked_aside, self._cuts = Company(), None, []
+        self._faces, self._places = [], []
+        self._doubted, self._refuted, self._held = None, False, []
+
+    def _trace_from_doubt_on(self) -> int | None:
+        """Where in the trace somebody else could first be in his place, if anywhere."""
+        swapped = _has_jumped(self._places) or any(map(self._company.could_be, self._places))
+        if self._refuted or swapped:
+            return self._doubted  # who may have come before the doubt may be the one followed
+        cut = next(iter(self._cuts), math.inf)
+        for number, one in enumerate(self._held):
+            if one.measured.pts_ms >= cut or self._company.could_be(one.measured):
+                return one.step if number else self._doubted
+        return None
 
     def _start(self, choice: Selection, image: Any, ts: int, size: Size) -> list[list[RawLandmark]]:
         found: list[Body] = []
@@ -590,6 +822,7 @@ class SelectedSubject:
         for region in _start_regions(choice, size):
             poses = self._look(self._start_model, image, region, ts, size)
             bodies = [body for pose in poses if (body := _body(pose, ts, size))]
+            self._looks.append(_once_each(bodies))
             chosen = [body for body in bodies if _is_chosen(body, choice, size)]
             several = several or len(chosen) > 1
             found += chosen
@@ -602,6 +835,7 @@ class SelectedSubject:
             self._end("not_started", SEVERAL)
             return self._say(ts, "not_started", SEVERAL)
         self._ended = None
+        self._cuts = []
         if self._fixed:
             margin = MAX_MARGIN * best.measured.height
             self._fixed_region = Region.around(best.edges, margin, size)
@@ -632,7 +866,7 @@ class SelectedSubject:
             if him.distance(body) > LIMITS.jump_floor and all(_apart(body, near) for near in bodies)
         ]
         fits = [body for body in bodies if him.goes_on(body)]
-        if not (fits or rivals) and self.trace[-1].state == "following":
+        if not (fits or rivals) and self.trace[-1].state in ("following", "provisional"):
             # From one frame to the next a camera may jerk, if there is nobody to take him for.
             fits = [
                 body
@@ -665,9 +899,65 @@ class SelectedSubject:
                     if self._is_there(other, body, found)
                 ][:1]
             if not any(self._is_there(other, body, found) for body in rest):
+                if self._is_a_doubt(other, him, found):
+                    if self._doubted is None:
+                        self._doubted = len(self.trace)
+                    continue
+                self._refuted = not other.elsewhere
                 self._end("lost", MET)
                 return self._say(ts, "lost", MET, region)
         return self._confirm(him, image, found, region, rest)
+
+    def _is_a_doubt(self, other: Track, him: Track, found: Body) -> bool:
+        """The other one was only ever seen in his place, and this body has his usual face and his
+        posture: so far that was he, misplaced by the model. A double keeps a face of his own."""
+        if not self._alone or other.elsewhere or self._company.could_be(found.measured):
+            return False
+        if self._cuts:
+            return False
+        face = _face(found)
+        if face is None or not self._faces:
+            return False
+        usual = median(x for x, _ in self._faces), median(y for _, y in self._faces)
+        posture = _changed(him.body, found)[1]
+        return math.dist(face, usual) <= FACE[0] and posture <= POSTURE[0]
+
+    def _look_for_company(self, model: PoseEstimator, image: Any, ts: int, size: Size) -> None:
+        """Remember everybody whom this picture shows beside him, and look left and right of him."""
+        if self._him is None:
+            return
+        him = self._him.body
+        for bodies in self._looks:
+            self._notice(image, bodies, him, TWICE)
+        if self._looked_aside is not None and ts - self._looked_aside < ASIDE_MS:
+            return
+        self._looked_aside = ts
+        tall, (left, top, right, bottom) = him.measured.height, him.edges
+        top, bottom = top - CONTEXT * tall, bottom + CONTEXT * tall
+        for start, end in ((left - ASIDE * tall, left), (right, right + ASIDE * tall)):
+            if min(end, size[0]) - max(start, 0) < ASIDE_LEAST * tall:
+                continue
+            region = Region.around((start, top, end, bottom), 0, size)
+            poses = self._look(model, image, region, ts, size)
+            seen = _once_each([body for pose in poses if (body := _body(pose, ts, size))])
+            self._notice(image, seen, him, LIMITS.jump_floor)
+
+    def _notice(self, image: Any, bodies: Sequence[Body], him: Body, apart: float) -> None:
+        """Of one look: whoever is not he. ``apart`` is for a look that shows him too; without him
+        a body has to be where he cannot be."""
+        assert self._him is not None  # noqa: S101 - as in _look_for_company()
+        near = sorted(bodies, key=self._him.distance)
+        if near and him.measured.pts_ms != near[0].measured.pts_ms:
+            # He is not confirmed in this picture: the nearest may be he, if he can be there.
+            first = near.pop(0)
+            if self._him.distance(first) > LIMITS.jump_floor and not self._him.reaches(first):
+                near.append(first)
+        elif near and self._him.distance(near[0]) > TWICE:
+            apart = LIMITS.jump_floor
+        others = [body for body in near if self._him.distance(body) > apart]
+        self._company.see(
+            [Sighting(body.measured, self._in_his_shirt(image, body)) for body in others]
+        )
 
     def _is_there(self, other: Track, body: Body, found: Body) -> bool:
         """The other one is seen beside the chosen one, where that one cannot be."""
@@ -678,7 +968,9 @@ class SelectedSubject:
 
     def _bodies(self, image: Any, region: Region, ts: int, size: Size) -> list[Body]:
         poses = self._look(self._start_model, image, region, ts, size)
-        return _once_each([body for pose in poses if (body := _body(pose, ts, size))])
+        bodies = _once_each([body for pose in poses if (body := _body(pose, ts, size))])
+        self._looks.append(bodies)
+        return bodies
 
     def _close_look(self, track: Track, image: Any, ts: int, size: Size) -> list[Body]:
         margin = CONTEXT * track.body.measured.height
@@ -731,6 +1023,10 @@ class SelectedSubject:
         others: Sequence[Body],
     ) -> list[list[RawLandmark]]:
         him.see(body)
+        if face := _face(body):
+            self._faces = [*self._faces, face][-FACES:]
+        if self._alone and self._doubted is None:
+            self._places.append(body.measured)
         if not self._fixed:
             if self._torso:
                 with self._timed("torso"):
@@ -833,6 +1129,7 @@ def open_subject(
     *,
     fixed: bool,
     torso: bool,
+    alone: bool = False,
 ) -> SelectedSubject:
     model = ImagePoseEstimator(spec, path)
     try:
@@ -841,6 +1138,7 @@ def open_subject(
             model,
             fixed=MediaPipePoseEstimator(spec, path) if fixed else None,
             torso=TorsoPatch() if torso and not fixed else None,
+            alone=Alone(model, PictureCut()) if alone else None,
         )
     except BaseException:
         model.close()
