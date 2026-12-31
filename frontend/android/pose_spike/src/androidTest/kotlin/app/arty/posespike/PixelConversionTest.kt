@@ -3,6 +3,13 @@ package app.arty.posespike
 import android.graphics.Bitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.arty.pose.ColorMatrix
+import app.arty.pose.FrameConverter
+import app.arty.pose.KotlinConverter
+import app.arty.pose.Libyuv
+import app.arty.pose.LibyuvConverter
+import app.arty.pose.SpikeError
+import app.arty.pose.YuvPlanes
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals

@@ -1,4 +1,4 @@
-# The pose spike's JNI bridge to libyuv (SPEC-003, ADR-028). Built only with -Party.poseSpike=true.
+# The pose engine's JNI bridge to libyuv (SPEC-003, ADR-028).
 cmake_minimum_required(VERSION 3.22.1)
 project(arty_yuv LANGUAGES C CXX)
 

@@ -25,7 +25,13 @@ plugins {
 
 include(":app")
 
-// SPEC-003 / ADR-010 native pose spike (instrumentation tests only). Never part of app builds.
-if (providers.gradleProperty("arty.poseSpike").orNull == "true") {
+// SPEC-003 / ADR-033: the native pose engine is opt-in, so no build needs libyuv or the models
+// unless it is asked for. -Party.poseTrial=true includes the engine; -Party.poseSpike=true also
+// includes the spike (ADR-010), its instrumentation tests, which are never part of app builds.
+val poseSpike = providers.gradleProperty("arty.poseSpike").orNull == "true"
+if (poseSpike || providers.gradleProperty("arty.poseTrial").orNull == "true") {
+    include(":pose_engine")
+}
+if (poseSpike) {
     include(":pose_spike")
 }

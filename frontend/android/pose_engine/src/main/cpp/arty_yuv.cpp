@@ -1,5 +1,5 @@
-// JNI bridge from the SPEC-003 pose spike to libyuv (ADR-028). Test code only: this library is
-// built only with -Party.poseSpike=true and is in no app build.
+// JNI bridge from the pose engine (SPEC-003, ADR-033) to libyuv (ADR-028). Only builds with
+// -Party.poseSpike=true or -Party.poseTrial=true contain it.
 //
 // The output is an ARGB_8888 bitmap, whose bytes in memory are R, G, B, A. libyuv calls that order
 // ABGR, so U and V are passed swapped with the mirrored (Yvu) matrix, exactly as libyuv's own
@@ -140,12 +140,12 @@ class Pixels {
 
 extern "C" {
 
-JNIEXPORT jint JNICALL Java_app_arty_posespike_Libyuv_version(JNIEnv*, jobject) {
+JNIEXPORT jint JNICALL Java_app_arty_pose_Libyuv_version(JNIEnv*, jobject) {
   return LIBYUV_VERSION;
 }
 
 // The SIMD instruction sets libyuv may use on this CPU.
-JNIEXPORT jstring JNICALL Java_app_arty_posespike_Libyuv_cpu(JNIEnv* env, jobject) {
+JNIEXPORT jstring JNICALL Java_app_arty_pose_Libyuv_cpu(JNIEnv* env, jobject) {
   std::string names;
   const auto add = [&names](int flag, const char* name) {
     if (libyuv::TestCpuFlag(flag)) names.append(names.empty() ? "" : " ").append(name);
@@ -163,7 +163,7 @@ JNIEXPORT jstring JNICALL Java_app_arty_posespike_Libyuv_cpu(JNIEnv* env, jobjec
 }
 
 // Converts without rotation. Returns the chroma layout, or a negative error.
-JNIEXPORT jint JNICALL Java_app_arty_posespike_Libyuv_android420ToBitmap(
+JNIEXPORT jint JNICALL Java_app_arty_pose_Libyuv_android420ToBitmap(
     JNIEnv* env, jobject, jobject y, jint y_stride, jobject u, jobject v, jint uv_stride,
     jint uv_step, jint crop_left, jint crop_top, jint width, jint height, jint matrix,
     jobject bitmap) {
@@ -186,7 +186,7 @@ JNIEXPORT jint JNICALL Java_app_arty_posespike_Libyuv_android420ToBitmap(
 
 // Rotates the cropped planes clockwise into a tightly packed I420 buffer (Y, then U, then V) of the
 // rotated size. Returns the chroma layout, or a negative error.
-JNIEXPORT jint JNICALL Java_app_arty_posespike_Libyuv_android420ToI420Rotated(
+JNIEXPORT jint JNICALL Java_app_arty_pose_Libyuv_android420ToI420Rotated(
     JNIEnv* env, jobject, jobject y, jint y_stride, jobject u, jobject v, jint uv_stride,
     jint uv_step, jint crop_left, jint crop_top, jint width, jint height, jint rotation,
     jobject i420) {
@@ -213,7 +213,7 @@ JNIEXPORT jint JNICALL Java_app_arty_posespike_Libyuv_android420ToI420Rotated(
 }
 
 // Converts a tightly packed I420 buffer, as the rotation above writes it. Returns 0 or an error.
-JNIEXPORT jint JNICALL Java_app_arty_posespike_Libyuv_i420ToBitmap(
+JNIEXPORT jint JNICALL Java_app_arty_pose_Libyuv_i420ToBitmap(
     JNIEnv* env, jobject, jobject i420, jint width, jint height, jint matrix, jobject bitmap) {
   if (width <= 0 || height <= 0) return kBadArgument;
   const int chroma_width = (width + 1) / 2;

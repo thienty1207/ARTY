@@ -2,15 +2,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- ADR-010, unless -Party.spikeBackend=true: without the CCT backend registration
-         datatransport refuses new events instead of queueing them (Prompt 12 report). -->
+    <!-- -Party.spikeBackend=true: the upload backend as MediaPipe's dependencies declare it, which
+         pose_engine's manifest removes (ADR-010). Only to compare against. -->
     <application>
         <service
             android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
             android:exported="false">
             <meta-data
                 android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
-                tools:node="remove" />
+                android:value="cct"
+                tools:node="replace" />
         </service>
     </application>
 </manifest>

@@ -1,4 +1,4 @@
-package app.arty.posespike
+package app.arty.pose
 
 import android.graphics.Bitmap
 import android.graphics.ImageFormat
@@ -25,7 +25,10 @@ class YuvPlanes(
         fun of(image: Image): YuvPlanes {
             // The converters read 8-bit planes; a 10-bit (P010) buffer would turn into noise.
             if (image.format != ImageFormat.YUV_420_888) {
-                throw SpikeError("unsupported_pixel_format", "format ${image.format}")
+                throw SpikeError(
+                    "unsupported_pixel_format", "format ${image.format}",
+                    ReadCause.TEN_BIT.takeIf { image.format == ImageFormat.YCBCR_P010 },
+                )
             }
             val (y, u, v) = image.planes
             if (y.pixelStride != 1 || u.rowStride != v.rowStride || u.pixelStride != v.pixelStride) {
@@ -59,12 +62,12 @@ enum class ColorMatrix {
         fun of(format: MediaFormat): ColorMatrix {
             fun has(key: String, value: Int) = format.containsKey(key) && format.getInteger(key) == value
             if (has(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT2020)) {
-                throw SpikeError("unsupported_pixel_format", "BT.2020 colours")
+                throw SpikeError("unsupported_pixel_format", "BT.2020 colours", ReadCause.WIDE_COLOUR)
             }
             if (format.containsKey(MediaFormat.KEY_COLOR_TRANSFER) &&
                 isHdr(format.getInteger(MediaFormat.KEY_COLOR_TRANSFER))
             ) {
-                throw SpikeError("unsupported_pixel_format", "HDR transfer")
+                throw SpikeError("unsupported_pixel_format", "HDR transfer", ReadCause.HDR_TRANSFER)
             }
             val full = has(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_FULL)
             return if (has(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)) {
@@ -108,7 +111,7 @@ abstract class FrameConverter(val width: Int, val height: Int, val rotation: Int
     abstract fun upright(frame: YuvPlanes, matrix: ColorMatrix): Bitmap
 
     /** Frees the reused bitmap; the converter is not used after this. */
-    fun close() = bitmap.recycle()
+    open fun close() = bitmap.recycle()
 
     companion object {
         /** "kotlin" or "libyuv"; Kotlin, visibly, when the native library cannot be loaded. */
@@ -215,7 +218,7 @@ object Libyuv {
         System.loadLibrary("arty_yuv")
         true
     } catch (error: UnsatisfiedLinkError) {
-        Log.w("pose_spike", "libyuv bridge not loaded: ${error.javaClass.simpleName}")
+        Log.w("arty_pose", "libyuv bridge not loaded: ${error.javaClass.simpleName}")
         false
     }
 
@@ -298,6 +301,11 @@ class LibyuvConverter(
         return bitmap
     }
 
+    override fun close() {
+        fallback?.close()
+        super.close()
+    }
+
     private fun checked(result: Int): Int {
         if (result < 0) throw SpikeError("convert_failed", "libyuv bridge $result")
         return result
@@ -305,5 +313,38 @@ class LibyuvConverter(
 
     private companion object {
         val LAYOUTS = listOf("I420", "NV21", "NV12", "other")
+    }
+}
+
+/** Decoded frames as upright bitmaps of one size, always in the same buffers. */
+class UprightPictures(
+    private val converterName: String,
+    private val rotation: Int,
+    private val times: ConversionTimes = ConversionTimes(),
+) : AutoCloseable {
+    var converter: FrameConverter? = null
+        private set
+
+    /** The code that converted the last picture: "libyuv" or "kotlin". */
+    var lastImplementation = ""
+        private set
+
+    /** The bitmap is overwritten by the next call. */
+    fun of(image: Image, matrix: ColorMatrix): Bitmap {
+        val planes = YuvPlanes.of(image)
+        val used = converter
+            ?: FrameConverter.create(converterName, planes.width, planes.height, rotation, times).also { converter = it }
+        // One picture size per clip: landmarks are normalised to it.
+        if (planes.width != used.width || planes.height != used.height) {
+            throw SpikeError("unsupported_size_change")
+        }
+        val before = used.fallbackFrames
+        return used.upright(planes, matrix).also {
+            lastImplementation = if (used.fallbackFrames > before) "kotlin" else used.implementation
+        }
+    }
+
+    override fun close() {
+        converter?.close()
     }
 }

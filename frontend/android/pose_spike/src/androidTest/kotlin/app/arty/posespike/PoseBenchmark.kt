@@ -4,6 +4,7 @@ import android.os.Debug
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.arty.pose.SpikeError
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
