@@ -10,6 +10,12 @@ the host (Docker cannot mount every drive, so code and videos are copied into WO
     uv run --offline --with "numpy==2.5.5" python -m tests.support.angle_eval judge
         --data DATA --work WORK --part develop --out OUT.json [--clips CLIPS.json]
 
+    uv run --offline --with "numpy==2.5.5" python -m tests.support.angle_eval correct
+        --data DATA --work WORK --part develop --out OUT.json
+
+``correct`` (amendment P18-B2) fits and compares corrections on develop, each athlete judged by
+numbers from the others; with ``--part kept_back`` it only applies the written choice, once.
+
 ``run`` starts one container without a network. It sees the videos of the chosen part, the models
 and the code, all read only, and WORK/pose; never the joints or the cameras. One result a video:
 WORK/pose/<lite|full>/<clip>[@<camera>].json.gz. A result that is there is not made again.
@@ -436,14 +442,29 @@ def _check(video: Video, count: int, sequence: PoseSequence) -> None:
             raise Mismatch(f"picture {at} has the time {frame.pts_ms} ms")
 
 
-def compare(video: Video, truth: Truth, sequence: PoseSequence | None) -> Compared:
+@dataclass(slots=True)
+class Measured:
+    """What ARTY makes of one video, before any truth is beside it."""
+
+    values: dict[str, Any]
+    signals: dict[str, dict[str, Any]]
+    points: Any
+    times: Any
+    """Milliseconds; NaN where the picture has no time."""
+    in_window: Any
+    kept: dict[str, Any]
+    parts: list[Row]
+    """The engine's median of each angle in each window."""
+
+
+def measure(video: Video, count: int, sequence: PoseSequence | None) -> Measured:
     """``None``: the engine made no pose of this video, so every value is missing."""
     from tests.support.accuracy_judge import windows
 
-    count = len(truth.points)
     nothing = np.full(count, np.nan)
+    times = nothing
     values = dict.fromkeys(ANGLES, nothing)
-    found = {metric: dict.fromkeys(SIGNALS, nothing) for metric in ANGLES}
+    found: dict[str, dict[str, Any]] = {m: {name: nothing for name in SIGNALS} for m in ANGLES}
     points = np.full((count, LANDMARK_COUNT, 2), np.nan)
     in_window = np.full(count, sequence is None)
     kept = {metric: np.zeros(count, dtype=bool) for metric in ANGLES}
@@ -454,6 +475,7 @@ def compare(video: Video, truth: Truth, sequence: PoseSequence | None) -> Compar
         values = {s.metric_id: np.array(s.values, dtype=float) for s in motion.series}
         found = signals(sequence, values)
         points = pixel_points(sequence)
+        times = np.array([frame.pts_ms for frame in sequence.frames], dtype=float)
         for inside, window in windows(sequence):
             here = slice(inside.start, inside.stop)
             in_window[here] = True
@@ -467,20 +489,33 @@ def compare(video: Video, truth: Truth, sequence: PoseSequence | None) -> Compar
                 if one.phase_id or one.statistic != "median" or one.metric_id not in ANGLES:
                     continue
                 metric = one.metric_id
-                true = truth.angles[metric][here]
-                enough = 2 * int(np.isfinite(true).sum()) >= len(true)
                 kept[metric][here] = fine.get(metric, False)
                 parts.append(
                     {
                         "metric": metric,
-                        "at": (inside.start + inside.stop) // 2,
-                        "true": _middle(metric, true) if enough else math.nan,
+                        "inside": here,
                         "ours": math.nan if one.value is None else one.value,
                         "kept": fine.get(metric, False),
                     }
                 )
+    return Measured(values, found, points, times, in_window, kept, parts)
 
-    told, exchanged = exchange(truth, points)
+
+def compare(video: Video, truth: Truth, sequence: PoseSequence | None) -> Compared:
+    return beside(video, truth, measure(video, len(truth.points), sequence))
+
+
+def beside(
+    video: Video, truth: Truth, ours: Measured, instead: dict[str, Any] | None = None
+) -> Compared:
+    """``instead``: corrected angles, used where the engine gives a value."""
+    count = len(truth.points)
+    found, kept, in_window = ours.signals, ours.kept, ours.in_window
+    values = ours.values | {
+        metric: np.where(np.isfinite(ours.values[metric]), new, np.nan)
+        for metric, new in (instead or {}).items()
+    }
+    told, exchanged = exchange(truth, ours.points)
     legs = {
         "left": np.where(truth.near == 0, "front_back", np.where(truth.near > 0, "near", "far")),
         "right": np.where(truth.near == 0, "front_back", np.where(truth.near < 0, "near", "far")),
@@ -515,6 +550,8 @@ def compare(video: Video, truth: Truth, sequence: PoseSequence | None) -> Compar
             | {
                 "error": ahead(metric, _difference(values[metric], true), everything),
                 "judged": np.isfinite(true),
+                "ours": values[metric],
+                "true": true,
                 "outside_error": np.where(
                     np.isfinite(true), np.nan, _difference(values[metric], whole)
                 ),
@@ -529,14 +566,21 @@ def compare(video: Video, truth: Truth, sequence: PoseSequence | None) -> Compar
             }
         )  # fmt: skip
     summaries: list[Table] = []
-    for part in parts:
-        at = np.array([part["at"]])
-        error = np.array([_difference(part["ours"], part["true"])])
+    for part in ours.parts:
+        metric, here = part["metric"], part["inside"]
+        at = np.array([(here.start + here.stop) // 2])
+        true = truth.angles[metric][here]
+        enough = 2 * int(np.isfinite(true).sum()) >= len(true)
+        middle = _middle(metric, true) if enough else math.nan
+        value = part["ours"]
+        if instead is not None and metric in instead and math.isfinite(value):
+            value = _middle(metric, values[metric][here])
+        error = np.array([_difference(value, middle)])
         summaries.append(
-            about(part["metric"], at)
+            about(metric, at)
             | {
-                "error": ahead(part["metric"], error, at),
-                "judged": np.array([math.isfinite(part["true"])]),
+                "error": ahead(metric, error, at),
+                "judged": np.array([math.isfinite(middle)]),
                 "in_window": np.array([True]),
                 "kept": np.array([part["kept"]]),
                 "weight": np.array([1.5]),
@@ -553,6 +597,98 @@ def join(tables: Sequence[Table]) -> Table:
 
 def only(table: Table, mask: Any) -> Table:
     return {name: column[mask] for name, column in table.items()}
+
+
+# ---- the corrections (amendment P18-B2) ----------------------------------------------------------
+
+FORMS = ("corner", "corner_median", "offset")
+"""From the simplest on."""
+CORNERS = {
+    f"{side}_{angle}_angle": tuple(f"{side}_{joint}" for joint in joints)
+    for angle, joints in (("knee", ("hip", "knee", "ankle")), ("hip", ("shoulder", "hip", "knee")))
+    for side in SIDES
+}
+"""End, corner, end of each corrected angle."""
+OFFSETS = {
+    "knee_along": ("knee", "thigh"), "knee_ahead": ("knee", "thigh"),
+    "hip_along": ("hip", "thigh"), "hip_ahead": ("hip", "thigh"),
+    "shoulder_ahead": ("shoulder", "trunk"),
+}  # fmt: skip
+
+
+def _corner(points: Any, metric: str, c: float) -> Any:
+    a, corner, b = (points[:, INDEX[name]] for name in CORNERS[metric])
+    return angle_at(a, corner + c * (corner - midpoint(a, b)), b)
+
+
+def _calm(values: Any, times: Any) -> Any:
+    """The median over the pictures within a thirtieth of a second, if half of them have a value."""
+    calm = values.copy()
+    for at in np.flatnonzero(np.isfinite(values)):
+        near = values[np.abs(times - times[at]) <= STEP_MS + 1]
+        known = near[np.isfinite(near)]
+        if len(known):
+            calm[at] = np.median(known) if 2 * len(known) >= len(near) else np.nan
+    return calm
+
+
+def _frame(points: Any) -> tuple[dict[str, tuple[Any, Any]], float, float]:
+    """For each side's thigh and trunk the direction along it (down) and ahead of it; the length of
+    the leg; and how surely the knees bend to one side (0 to 1)."""
+
+    def joint(name: str) -> Any:
+        return points[:, INDEX[name]]
+
+    def longest(a: str, b: str) -> float:
+        long = np.concatenate(
+            [np.linalg.norm(joint(f"{s}_{a}") - joint(f"{s}_{b}"), axis=1) for s in SIDES]
+        )
+        known = long[np.isfinite(long)]
+        return float(np.percentile(known, 95)) if known.size else math.nan
+
+    turns: list[Any] = []
+    for side in SIDES:
+        thigh = joint(f"{side}_knee") - joint(f"{side}_hip")
+        shank = joint(f"{side}_ankle") - joint(f"{side}_knee")
+        turns.append(thigh[:, 0] * shank[:, 1] - thigh[:, 1] * shank[:, 0])
+    turn = np.concatenate(turns)
+    size = float(np.nansum(np.abs(turn)))
+    sure = float(np.nansum(turn)) / size if size else 0.0
+    facing = 1.0 if sure >= 0 else -1.0
+
+    frame: dict[str, tuple[Any, Any]] = {}
+    for side in SIDES:
+        for limb, top, bottom in (("thigh", "hip", "knee"), ("trunk", "shoulder", "hip")):
+            along = joint(f"{side}_{bottom}") - joint(f"{side}_{top}")
+            with np.errstate(invalid="ignore", divide="ignore"):
+                along = along / np.linalg.norm(along, axis=1, keepdims=True)
+            frame[f"{side}_{limb}"] = along, facing * np.stack([along[:, 1], -along[:, 0]], 1)
+    return frame, longest("hip", "knee") + longest("knee", "ankle"), abs(sure)
+
+
+def _offset(points: Any, numbers: dict[str, float]) -> Any:
+    frame, length, sure = _frame(points)
+    moved = points.copy()
+    for name, (joint, limb) in OFFSETS.items():
+        ahead = name.endswith("_ahead")
+        for side in SIDES:
+            direction = frame[f"{side}_{limb}"][int(ahead)]
+            far = numbers[name] * length * (sure if ahead else 1)
+            moved[:, INDEX[f"{side}_{joint}"]] += far * direction
+    return moved
+
+
+def corrected(points: Any, times: Any, form: str, numbers: dict[str, float]) -> dict[str, Any]:
+    """The knee and hip angles after a correction, from ARTY's landmarks and their times alone."""
+    if form == "offset":
+        moved = metric_arrays(_offset(points, numbers))
+        return {metric: moved[metric] for metric in CORNERS}
+    if form not in FORMS:
+        raise ValueError(f"no correction {form}")
+    values = {metric: _corner(points, metric, numbers[ANGLES[metric]]) for metric in CORNERS}
+    if form == "corner_median":
+        values = {metric: _calm(value, times) for metric, value in values.items()}
+    return values
 
 
 # ---- the measures --------------------------------------------------------------------------------
@@ -709,6 +845,213 @@ def gates(
         full = measures(ranked_table | {"error": kept})
         detailed.append({"gate": row["gate"]} | full | {"level": level(full, levels)})
     return singles, detailed
+
+
+# ---- fitting and choosing a correction -----------------------------------------------------------
+
+
+@dataclass(slots=True)
+class Case:
+    video: Video
+    truth: Truth
+    ours: Measured
+
+
+CORNER_GRID = tuple(round(0.01 * i, 2) for i in range(61))
+SURE = 0.6
+"""The knees bend clearly to one side; below it the clip is no source for an offset."""
+BETTER = 0.02
+"""Less than this share of wrong values is no reason to take more than the simplest."""
+HARM = 1.0
+Numbers = dict[str, float]
+
+
+def _athletes(cases: Sequence[Case]) -> list[str]:
+    return sorted({case.video.athlete for case in cases})
+
+
+def _fit_corner(cases: Sequence[Case]) -> dict[str | None, Numbers]:
+    people = _athletes(cases)
+    fits: dict[str | None, Numbers] = {who: {} for who in (None, *people)}
+    for angle in ("knee", "hip"):
+        total = np.zeros((len(people), len(CORNER_GRID)))
+        weight = np.zeros(len(people))
+        for case in cases:
+            who = people.index(case.video.athlete)
+            for metric in (metric for metric in CORNERS if ANGLES[metric] == angle):
+                true = case.truth.angles[metric]
+                known = np.isfinite(true) & np.isfinite(case.ours.values[metric])
+                if not known.any():
+                    continue
+                points = case.ours.points[known]
+                for at, c in enumerate(CORNER_GRID):
+                    off = np.abs(_corner(points, metric, c) - true[known])
+                    total[who, at] += off.sum() / case.video.fps
+                weight[who] += known.sum() / case.video.fps
+        mean = total / weight[:, None]
+        for who in fits:
+            others = [i for i, name in enumerate(people) if name != who and weight[i]]
+            fits[who][angle] = CORNER_GRID[int(np.argmin(mean[others].mean(axis=0)))]
+    return fits
+
+
+def _middle_weighed(values: Any, weights: Any) -> float:
+    order = np.argsort(values, kind="stable")
+    run = np.cumsum(weights[order])
+    return float(values[order][np.searchsorted(run, run[-1] / 2)])
+
+
+def _fit_offset(cases: Sequence[Case]) -> dict[str | None, Numbers]:
+    people = _athletes(cases)
+    seen: dict[str, dict[str, list[Any]]] = {n: {who: [] for who in people} for n in OFFSETS}
+    for case in cases:
+        frame, length, sure = _frame(case.ours.points)
+        if sure < SURE:
+            continue
+        for name, (joint, limb) in OFFSETS.items():
+            ahead = name.endswith("_ahead")
+            for side in SIDES:
+                at = INDEX[f"{side}_{joint}"]
+                off = case.truth.points[:, at] - case.ours.points[:, at]
+                part = (off * frame[f"{side}_{limb}"][int(ahead)]).sum(axis=1)
+                part = part / length / (sure if ahead else 1)
+                part = part[np.isfinite(part)]
+                seen[name][case.video.athlete].append((part, np.full(len(part), case.video.fps)))
+    fits: dict[str | None, Numbers] = {who: {} for who in (None, *people)}
+    for name, by_person in seen.items():
+        ready: dict[str, tuple[Any, Any]] = {}
+        for who, parts in by_person.items():
+            if parts and sum(len(part) for part, _ in parts):
+                weight = np.concatenate([1 / fps for _, fps in parts])
+                ready[who] = np.concatenate([p for p, _ in parts]), weight / weight.sum()
+        for who in fits:
+            others = [found for name_of, found in ready.items() if name_of != who]
+            values, weights = (np.concatenate(column) for column in zip(*others, strict=True))
+            fits[who][name] = round(_middle_weighed(values, weights), 6)
+    return fits
+
+
+def fitted(cases: Sequence[Case], form: str) -> dict[str | None, Numbers]:
+    """Athlete -> the numbers from all the others; ``None`` -> from everybody."""
+    return _fit_offset(cases) if form == "offset" else _fit_corner(cases)
+
+
+Gate = list[list[Any]]
+"""[[signal, value], ...]: all of them must hold. Empty: no gate."""
+
+
+def _passes(table: Table, gate: Gate, grid: dict[str, Any]) -> Any:
+    keep = np.ones(len(table["error"]), dtype=bool)
+    for name, value in gate:
+        with np.errstate(invalid="ignore"):
+            column = table[name]
+            keep &= column >= value if grid[name]["keep"] == "at_least" else column <= value
+    return keep
+
+
+class Gates:
+    """One gate for both sports, on top of what is kept today; ``without`` an athlete is quick."""
+
+    def __init__(self, table: Table, grid: dict[str, Any], levels: dict[str, float]) -> None:
+        table = only(table, table["judged"] & table["in_window"])
+        self.levels = levels
+        self.people, person = np.unique(table["athlete"], return_inverse=True)
+        cell = person * 2 + (table["sport"] == SPORTS[1])
+        size, weight = np.abs(table["error"]), table["weight"]
+        given = np.isfinite(size) & table["kept"]
+        size = np.where(given, size, 0)
+
+        def by_cell(numbers: Any) -> Any:
+            return np.bincount(cell, numbers, 2 * len(self.people)).reshape(-1, 2)
+
+        self.all = by_cell(weight)
+        limits = [[name, value] for name, rule in grid.items() for value in rule["values"]]
+        passes = [_passes(table, [limit], grid) & given for limit in limits]
+        self.gates: list[Gate] = [[], *([limit] for limit in limits)]
+        masks = [given, *passes]
+        for a, b in combinations(range(len(limits)), 2):
+            if limits[a][0] != limits[b][0]:
+                self.gates.append([limits[a], limits[b]])
+                masks.append(passes[a] & passes[b])
+        columns = (weight, weight * size, weight * (size > WRONG))
+        self.sums = np.array([[by_cell(mask * column) for column in columns] for mask in masks])
+
+    def without(self, athlete: str | None) -> Gate:
+        others = self.people != athlete
+        kept, off, wrong = np.moveaxis(self.sums[:, :, others].sum(axis=2), 1, 0)
+        everything = self.all[others].sum(axis=0)
+        there = everything > 0
+        kept, off, wrong = kept[:, there], off[:, there], wrong[:, there]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            coverage = (kept / everything[there]).min(axis=1)
+            mae, share = (off / kept).max(axis=1), (wrong / kept).max(axis=1)
+        enough = coverage >= self.levels["least_coverage"]
+        good = (
+            enough
+            & (mae <= self.levels["mae_degrees"])
+            & (share <= self.levels["over_10_share"])
+        )  # fmt: skip
+        if good.any():
+            order = np.lexsort((share, -coverage))
+            return self.gates[next(at for at in order if good[at])]
+        if not enough.any():
+            return []
+        order = np.lexsort((-coverage, share))
+        return self.gates[next(at for at in order if enough[at])]
+
+
+def gate_without(
+    table: Table, grid: dict[str, Any], levels: dict[str, float], athlete: str | None
+) -> Gate:
+    return Gates(table, grid, levels).without(athlete)
+
+
+def choose(options: Sequence[Row]) -> Row:
+    """The rule of the amendment. ``options`` starts with no correction and no gate."""
+
+    def beats(new: Row, old: Row) -> bool:
+        if new["cells_within"] != old["cells_within"]:
+            return new["cells_within"] > old["cells_within"]
+        return new["mean_over_10"] <= old["mean_over_10"] - BETTER + 1e-9
+
+    nothing = options[0]
+    best: Row | None = None
+    for form in FORMS:
+        for one in options:
+            if one["form"] != form or one["gate"] or one["harm"]:
+                continue
+            if nothing["mean_over_10"] - one["mean_over_10"] < BETTER - 1e-9:
+                continue
+            if best is None or beats(one, best):
+                best = one
+    best = best or nothing
+    for one in options:
+        if one["form"] == best["form"] and one["gate"] and beats(one, best):
+            return one
+    return best
+
+
+def changes(cases: Iterable[tuple[Case, dict[str, Any]]]) -> Table:
+    """One row for each leg's knee and hip in a clip: how far the angle goes from its 5th to its
+    95th percentile, ours minus true, over the pictures that have both."""
+    rows: list[tuple[str, str, str, float, float]] = []
+    for case, values in cases:
+        for metric in CORNERS:
+            ours, true = values[metric], case.truth.angles[metric]
+            both = np.isfinite(ours) & np.isfinite(true)
+            if both.sum() < 30:
+                continue
+            goes = [float(np.ptp(np.percentile(one[both], [5, 95]))) for one in (ours, true)]
+            video = case.video
+            turned = float(case.ours.signals[metric]["turned"][0])  # one value for the whole clip
+            rows.append((video.sport, video.athlete, ANGLES[metric], goes[0] - goes[1], turned))
+    if not rows:
+        return {}
+    names = ("sport", "athlete", "angle", "error", "turned")
+    table = {
+        name: np.array(column) for name, column in zip(names, zip(*rows, strict=True), strict=True)
+    }
+    return table | {"weight": np.ones(len(rows)), "judged": np.ones(len(rows), dtype=bool)}
 
 
 # ---- the report ----------------------------------------------------------------------------------
@@ -929,6 +1272,328 @@ def judge(
     return report, clips
 
 
+# ---- the report on the corrections ---------------------------------------------------------------
+
+
+def load(data: Path, work: Path, part: str, kind: str) -> list[Case]:
+    cases: list[Case] = []
+    for video in chosen(data, part):
+        file = work / "pose" / kind / f"{video.name}.json.gz"
+        if not file.is_file():
+            raise SystemExit(f"{kind}: no pose of {video.name}; nothing is judged on a part of it")
+        pose = json.loads(gzip.decompress(file.read_bytes()))["pose"]
+        sequence = None if pose is None else PoseSequence.model_validate(pose)
+        truth = read_truth(data, video)
+        cases.append(Case(video, truth, measure(video, len(truth.points), sequence)))
+    return cases
+
+
+FEW = (
+    "coverage", "bias", "mae", "mae_high", "p95", "over_10", "over_10_high", "values", "athletes",
+    "worst_athlete_mae",
+)  # fmt: skip
+
+
+def _short_row(table: Table, levels: dict[str, float]) -> Row:
+    row = measures(table)
+    return {name: row[name] for name in FEW} | {"level": level(row, levels)}
+
+
+def _kept(table: Table, keep: Any) -> Table:
+    """What reliability.py keeps today and ``keep`` too; the rest is a missing value."""
+    table = only(table, table["in_window"])
+    keep = keep[table.pop("row")] if "row" in table else True
+    return table | {"error": np.where(table["kept"] & keep, table["error"], np.nan)}
+
+
+def _cells(table: Table, levels: dict[str, float], angles: Sequence[str]) -> list[Row]:
+    return [
+        {"sport": sport, "angle": angle}
+        | _short_row(only(table, (table["sport"] == sport) & (table["angle"] == angle)), levels)
+        for sport in SPORTS
+        for angle in angles
+    ]
+
+
+def _told_view(table: Table, edges: Sequence[float]) -> Any:
+    names = np.array(["side", "slightly_turned", "half_turned", "front_or_back", "not_told"])
+    known = np.isfinite(table["turned"])
+    at = np.searchsorted(edges, np.where(known, table["turned"], 0), side="right") - 1
+    return names[np.where(known, np.clip(at, 0, 3), 4)]
+
+
+def without_front(table: Table, edges: Sequence[float]) -> Table:
+    """From the front or back a leg bends towards the camera and its angle jumps."""
+    return only(table, ~np.isin(_told_view(table, edges), ("front_or_back", "not_told")))
+
+
+def _conditions(
+    table: Table, levels: dict[str, float], edges: Sequence[float], angles: Sequence[str]
+) -> list[Row]:
+    """Where the levels hold, by what the app itself can tell."""
+    view = _told_view(table, edges)
+    leg = np.where(table["farther"] == 1, "far", np.where(table["farther"] == 0, "near", "both"))
+    leg = np.where(view == "front_or_back", "both", leg)
+    rows: list[Row] = []
+    for sport in SPORTS:
+        for angle in angles:
+            here = (table["sport"] == sport) & (table["angle"] == angle)
+            for a, b in sorted(set(zip(view[here].tolist(), leg[here].tolist(), strict=True))):
+                cell = _short_row(only(table, here & (view == a) & (leg == b)), levels)
+                for bound in ("mae_high", "over_10_high", "worst_athlete_mae"):
+                    del cell[bound]  # ``level`` has used them
+                rows.append({"sport": sport, "angle": angle, "view_told": a, "leg_told": b} | cell)
+    return rows
+
+
+def _harms(before: Table, after: Table) -> list[Row]:
+    """Where a bias is small or absent: the error without and with the correction."""
+    bent = 180 - before["true"]
+    front = (before["view"] < FRONT) | (before["view"] > 180 - FRONT)
+    places = [
+        (f"{sport} {angle} below 20", (before["sport"] == sport) & (bent < 20), angle)
+        for sport in SPORTS
+        for angle in ("knee", "hip")
+    ]
+    places += [(f"{angle} from the front or back", front, angle) for angle in ("knee", "hip")]
+    rows: list[Row] = []
+    for name, mask, angle in places:
+        mask = mask & (before["angle"] == angle)
+        old, new = (measures(only(table, mask)) for table in (before, after))
+        rows.append(
+            {"where": name, "values": old["values"], "athletes": old["athletes"]}
+            | {"before_mae": old["mae"], "after_mae": new["mae"]}
+            | {"before_bias": old["bias"], "after_bias": new["bias"]}
+        )
+    return rows
+
+
+def places(cases: Sequence[Case]) -> list[Row]:
+    """Where each landmark lies from the true joint: medians in per cent of the body's height, along
+    the thigh (+ towards the knee) and ahead of it; seen from 40 to 140 degrees."""
+    columns: dict[str, list[Any]] = {}
+    for case in cases:
+        truth, ours = case.truth, case.ours.points
+        size = truth.size * truth.height
+        for side in SIDES:
+            thigh = truth.points[:, INDEX[f"{side}_knee"]] - truth.points[:, INDEX[f"{side}_hip"]]
+            along = thigh / np.linalg.norm(thigh, axis=1, keepdims=True)
+            ahead = np.sign(truth.ahead)[:, None] * np.stack([along[:, 1], -along[:, 0]], 1)
+            near = truth.near if side == "left" else -truth.near
+            row = {
+                "sport": np.full(len(size), case.video.sport),
+                "leg": np.where(near > 0, "near", "far"),
+                "view": truth.view,
+                "bent": 180 - truth.angles[f"{side}_knee_angle"],
+                "error": case.ours.values[f"{side}_knee_angle"]
+                - truth.angles[f"{side}_knee_angle"],
+            }
+            for joint in ("hip", "knee", "ankle"):
+                at = INDEX[f"{side}_{joint}"]
+                off = 100 * (ours[:, at] - truth.points[:, at]) / size[:, None]
+                row[f"{joint}_along"] = (off * along).sum(axis=1)
+                row[f"{joint}_ahead"] = (off * ahead).sum(axis=1)
+            for name, column in row.items():
+                columns.setdefault(name, []).append(column)
+    table = {name: np.concatenate(column) for name, column in columns.items()}
+    table = only(
+        table, (table["view"] >= 40) & (table["view"] <= 140) & np.isfinite(table["error"])
+    )
+    table["bend"] = bin_names(np.minimum(table["bent"], 139), (0, 20, 40, 60, 80, 100, 140))
+    rows: list[Row] = []
+    for sport in SPORTS:
+        for by in ("leg", "bend"):
+            for name in np.unique(table[by][table["sport"] == sport]):
+                here = only(table, (table["sport"] == sport) & (table[by] == name))
+                numbers = {
+                    key: _short(np.median(here[key]), 1)
+                    for key in here
+                    if key == "error" or key.endswith(("_along", "_ahead"))
+                }
+                rows.append({"sport": sport, by: str(name), "pictures": len(here["bent"])})
+                rows[-1] |= numbers
+    return rows
+
+
+def _tables(
+    cases: Sequence[Case], form: str | None, fits: dict[str | None, Numbers], held_out: bool
+) -> tuple[Table, Table, Table]:
+    """Pictures, windows and changes with a correction; ``held_out``: each athlete's numbers come
+    from the others."""
+    frames: list[Table] = []
+    summaries: list[Table] = []
+    goes: list[tuple[Case, dict[str, Any]]] = []
+    for case in cases:
+        new = None
+        if form is not None:
+            numbers = fits[case.video.athlete if held_out else None]
+            new = corrected(case.ours.points, case.ours.times, form, numbers)
+        found = beside(case.video, case.truth, case.ours, new)
+        frames.append(found.frames)
+        if found.summaries:
+            summaries.append(found.summaries)
+        count = len(case.truth.points)
+        at = {metric: slice(i * count, (i + 1) * count) for i, metric in enumerate(ANGLES)}
+        goes.append((case, {metric: found.frames["ours"][at[metric]] for metric in CORNERS}))
+    return join(frames), join(summaries), changes(goes)
+
+
+def _keep(table: Table, gates_of: dict[str, dict[str, Gate]], grid: dict[str, Any]) -> Any:
+    """``gates_of[angle][athlete]``; an angle without an entry has no gate."""
+    keep = np.ones(len(table["error"]), dtype=bool)
+    for angle, by_person in gates_of.items():
+        for who, gate in by_person.items():
+            here = np.flatnonzero((table["angle"] == angle) & (table["athlete"] == who))
+            keep[here] = _passes(only(table, here), gate, grid)
+    return keep
+
+
+def _variant(
+    tables: tuple[Table, Table, Table], gates_of: dict[str, dict[str, Gate]], told: dict[str, Any]
+) -> Row:
+    """A gate drops single pictures, so with one there is nothing new on windows and changes."""
+    levels, edges = told["levels"], told["amendments"][0]["turned_bins"]
+    frames, summaries, goes = tables
+    keep = _keep(frames, gates_of, told["gates"])
+    kept = _kept(frames | {"row": np.arange(len(frames["error"]))}, keep)
+    row: Row = {"gate": bool(gates_of), "frames": _cells(kept, levels, ("knee", "hip", "trunk"))}
+    if not gates_of:
+        row["summaries"] = _cells(_kept(summaries, None), levels, ("knee", "hip", "trunk"))
+        row["change"] = _cells(goes, levels, ("knee", "hip"))
+        row["change_without_front"] = _cells(without_front(goes, edges), levels, ("knee", "hip"))
+    row["conditions"] = _conditions(kept, levels, edges, ("knee", "hip"))
+    return row
+
+
+def _within(cells: Iterable[Row]) -> int:
+    return sum(cell["level"] in ("met", "met_not_certain") for cell in cells)
+
+
+def correct_develop(data: Path, work: Path, kinds: Sequence[str]) -> dict[str, Any]:
+    """Every candidate with and without a gate, each athlete judged by numbers from the others."""
+    told = criteria()
+    levels, grid = told["levels"], told["gates"]
+    models: dict[str, Any] = {}
+    options: dict[tuple[str | None, bool], Row] = {
+        (form, gate): {"form": form, "gate": gate, "cells_within": 0, "over": [], "harm": []}
+        for form in (None, *FORMS)
+        for gate in (False, True)
+    }
+    for kind in kinds:
+        cases = load(data, work, "develop", kind)
+        about: Row = {"places": places(cases), "variants": [], "numbers": {}, "gates": {}}
+        models[kind] = about
+        before = _tables(cases, None, {}, held_out=True)
+        for form in (None, *FORMS):
+            tables = before
+            if form is not None:
+                fits = fitted(cases, form)
+                apart = [numbers for who, numbers in fits.items() if who is not None]
+                about["numbers"][form] = {
+                    name: {
+                        "all": value,
+                        "least": min(one[name] for one in apart),
+                        "most": max(one[name] for one in apart),
+                    }
+                    for name, value in fits[None].items()
+                }
+                tables = _tables(cases, form, fits, held_out=True)
+            harms = _harms(before[0], tables[0]) if form else []
+            bad = [
+                row["where"]
+                for row in harms
+                if row["values"] and row["after_mae"] > row["before_mae"] + HARM
+            ]
+            finders = {
+                angle: Gates(only(tables[0], tables[0]["angle"] == angle), grid, levels)
+                for angle in ("knee", "hip")
+            }
+            about["gates"][form or "none"] = {a: one.without(None) for a, one in finders.items()}
+            for gate in (False, True):
+                gates_of = {
+                    angle: {who: one.without(who) for who in _athletes(cases)}
+                    for angle, one in finders.items()
+                }
+                row = _variant(tables, gates_of if gate else {}, told)
+                about["variants"].append({"form": form} | row | ({} if gate else {"harm": harms}))
+                cells = [cell for cell in row["frames"] if cell["angle"] != "trunk"]
+                option = options[form, gate]
+                option["cells_within"] += _within(cells)
+                option["over"] += [cell["over_10"] for cell in cells]
+                option["harm"] += [f"{kind}: {where}" for where in bad]
+    rows: list[Row] = []
+    for option in options.values():
+        over = option.pop("over")
+        rows.append(option | {"mean_over_10": round(sum(over) / len(over), 4)})
+    best = choose(rows)
+    for about in models.values():  # by condition only what the choice changes
+        for row in about["variants"]:
+            if (row["form"], row["gate"]) != (None, False) and row["form"] != best["form"]:
+                del row["conditions"]
+    choice: dict[str, Any] = {
+        "form": best["form"],
+        "numbers": {
+            kind: {name: one["all"] for name, one in about["numbers"].get(best["form"], {}).items()}
+            for kind, about in models.items()
+        },
+        "gates": {
+            kind: about["gates"][best["form"] or "none"] if best["gate"] else {}
+            for kind, about in models.items()
+        },
+    }
+    return {"judged": "leave one athlete out", "options": rows, "choice": choice, "models": models}
+
+
+def correct_kept_back(data: Path, work: Path, kinds: Sequence[str]) -> dict[str, Any]:
+    """The written choice beside today's values. Nothing is fitted or chosen here."""
+    told = criteria()
+    choice = told["amendments"][0]["choice"]
+    if choice is None:
+        raise SystemExit("the criteria name no choice yet: kept_back stays closed")
+    if set(kinds) != set(KINDS):
+        raise SystemExit("kept_back is judged once, so with every model")
+    models: dict[str, Any] = {}
+    for kind in kinds:
+        cases = load(data, work, "kept_back", kind)
+        before = _tables(cases, None, {}, held_out=False)
+        after = _tables(cases, choice["form"], {None: choice["numbers"][kind]}, held_out=False)
+        people = _athletes(cases)
+        gates_of: dict[str, dict[str, Gate]] = {
+            angle: {who: gate for who in people} for angle, gate in choice["gates"][kind].items()
+        }
+        models[kind] = {
+            "variants": [
+                {"form": form}
+                | _variant(tables, gate, told)
+                | ({"harm": _harms(before[0], tables[0])} if form and not gate else {})
+                for form, gate, tables in (
+                    (None, {}, before),
+                    (choice["form"], {}, after),
+                    *([(choice["form"], gates_of, after)] if gates_of else []),
+                )
+            ]
+        }
+    return {"judged": "once, with the choice of the criteria", "choice": choice, "models": models}
+
+
+def show_corrections(report: dict[str, Any]) -> str:
+    out = [str(option) for option in report.get("options", ())]
+    out.append(f"choice {json.dumps(report['choice'])}")
+    for kind, about in report["models"].items():
+        for form, numbers in about.get("numbers", {}).items():
+            out.append(f"{kind} {form} {json.dumps(numbers)}")
+        for variant in about["variants"]:
+            name = f"{kind} {variant['form'] or 'today'}{' + gate' if variant['gate'] else ''}"
+            for table in ("frames", "summaries", "change", "change_without_front"):
+                out += [
+                    f"{name} | {table} {cell['sport']} {cell['angle']} "
+                    + " ".join(f"{key}={cell[key]}" for key in FEW[:7])
+                    + f" {cell['level']}"
+                    for cell in variant.get(table, ())
+                ]
+    return "\n".join(out)
+
+
 def show(report: dict[str, Any]) -> str:
     """The rows that decide, for the console."""
 
@@ -1050,7 +1715,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("step", choices=("run", "judge", "inside"))
+    parser.add_argument("step", choices=("run", "judge", "correct", "inside"))
     parser.add_argument("--data", type=Path)
     parser.add_argument("--work", type=Path)
     parser.add_argument("--models", type=Path)
@@ -1082,6 +1747,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_container(args, chosen(args.data, args.part))
     if args.out is None:
         parser.error("--out is needed")
+    if args.step == "correct":
+        whole: dict[str, Any] = {
+            "schema": "arty.angle_corrections/1",
+            "source": "synthlete: rendered athletes, not real people",
+            "error": "ARTY's angle minus the angle of the true joints in the same picture, degrees",
+            "shares": "coverage and over_10 are shares from 0 to 1; null: nothing to measure",
+            "places": "medians, degrees and % of the body's height; along: from hip to knee",
+        }
+        if args.out.is_file():
+            whole |= json.loads(args.out.read_text(encoding="utf-8"))
+        if args.part == "kept_back" and whole.get("kept_back"):
+            parser.error("kept_back has been judged; it is judged once")
+        find = correct_develop if args.part == "develop" else correct_kept_back
+        found = find(args.data, args.work, kinds)
+        digest = hashlib.sha256(CRITERIA.read_bytes()).hexdigest()
+        whole[args.part] = {"criteria_sha256": digest} | found
+        args.out.write_text(json.dumps(whole, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(show_corrections(found))
+        return 0
     report, clips = judge(args.data, args.work, args.part, kinds)
     args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     if args.clips is not None:

@@ -566,3 +566,332 @@ def test_the_part_kept_back_gets_no_table_of_gates(small: Path, tmp_path: Path) 
     call = ["judge", "--data", str(small), "--work", str(tmp_path), "--out", str(out)]
     assert tool.main([*call, "--part", "kept_back"]) == 0
     assert "gates" not in json.loads(out.read_text(encoding="utf-8"))
+
+
+# ---- corrections (amendment P18-B2) --------------------------------------------------------------
+
+
+def leg(flexion: float, facing: int = 1, hip: float = 0.0, scale: float = 1.0) -> Any:
+    """One picture: an upright trunk, a thigh and shank of 100 pixels each, the thigh swung ahead by
+    ``hip`` degrees and the knee bent by ``flexion``; facing 1 is to the right of the picture."""
+    points = np.full((33, 2), np.nan)
+    thigh, shank = math.radians(hip), math.radians(hip - flexion)
+    at, up = np.array([400.0, 300.0]), np.array([0, -120 * scale])
+    for side in ("left", "right"):
+        points[INDEX[f"{side}_shoulder"]] = at + up
+        points[INDEX[f"{side}_hip"]] = at
+        knee = at + scale * 100 * np.array([facing * math.sin(thigh), math.cos(thigh)])
+        points[INDEX[f"{side}_knee"]] = knee
+        points[INDEX[f"{side}_ankle"]] = knee + scale * 100 * np.array(
+            [facing * math.sin(shank), math.cos(shank)]
+        )
+    return points
+
+
+def times(count: int, fps: float = 30) -> Any:
+    return np.array([round(1000 * i / fps) for i in range(count)], dtype=float)
+
+
+@pytest.mark.parametrize("facing", [1, -1])
+@pytest.mark.parametrize("scale", [1.0, 0.4])
+def test_the_corner_of_a_bent_limb_moves_out_of_the_bend(facing: int, scale: float) -> None:
+    # Two equal limbs: the tangent of half the flexion grows by 1 + c, whatever the size or side.
+    points = np.stack([leg(90, facing, scale=scale), leg(0, facing, scale=scale)])
+    found = tool.corrected(points, times(2), "corner", {"knee": 0.5, "hip": 0.0})
+    expected = 180 - 2 * math.degrees(math.atan(1.5))  # 67.38
+    assert found["left_knee_angle"] == pytest.approx([expected, 180], abs=1e-4)
+    assert found["left_hip_angle"] == pytest.approx([180, 180], abs=1e-4)
+
+
+def test_the_corner_of_the_hip_uses_its_own_number() -> None:
+    points = leg(0, hip=60)[None]
+    found = tool.corrected(points, times(1), "corner", {"knee": 0.5, "hip": 0.0})
+    assert found["right_hip_angle"] == pytest.approx([120], abs=1e-4)
+    # Seen from the hip: shoulder (0, -120), knee (86.60, 50), their middle (43.30, -35). With
+    # c = 0.2 the hip goes to (-8.66, 7): shoulder (8.66, -127), knee (95.26, 43) from there.
+    to_shoulder, to_knee = math.atan2(-127, 8.66), math.atan2(43, 95.26)
+    found = tool.corrected(points, times(1), "corner", {"knee": 0.0, "hip": 0.2})
+    assert found["right_hip_angle"] == pytest.approx(
+        [math.degrees(to_knee - to_shoulder)], abs=0.01
+    )
+
+
+def test_the_median_takes_out_one_wrong_picture_and_fills_no_gap() -> None:
+    points = np.stack([leg(40)] * 9)
+    points[3] = leg(100)
+    points[6, INDEX["left_ankle"]] = np.nan
+    zero = {"knee": 0.0, "hip": 0.0}
+    alone = tool.corrected(points, times(9), "corner", zero)["left_knee_angle"]
+    calm = tool.corrected(points, times(9), "corner_median", zero)["left_knee_angle"]
+    assert alone[3] == pytest.approx(80) and calm[3] == pytest.approx(140)
+    assert np.isnan(calm).tolist() == [i == 6 for i in range(9)]
+
+
+def test_the_median_looks_a_thirtieth_of_a_second_to_either_side() -> None:
+    points = np.stack([leg(40)] * 9)
+    points[3:5] = leg(100)
+    zero = {"knee": 0.0, "hip": 0.0}
+    at_30 = tool.corrected(points, times(9), "corner_median", zero)["left_knee_angle"]
+    at_60 = tool.corrected(points, times(9, 60), "corner_median", zero)["left_knee_angle"]
+    assert at_30[3] == pytest.approx(80)  # two of three pictures
+    assert at_60[3] == pytest.approx(140)  # two of five
+
+
+OFFSET = {"knee_along": 0.05, "knee_ahead": 0.03, "hip_along": -0.02, "hip_ahead": -0.04,
+          "shoulder_ahead": -0.02}  # fmt: skip
+
+
+@pytest.mark.parametrize("facing", [1, -1])
+def test_an_offset_moves_each_landmark_in_the_frame_of_the_leg(facing: int) -> None:
+    points = np.stack([leg(90, facing)] * 3)
+    found = tool.corrected(points, times(3), "offset", OFFSET)
+    # Leg length 200. The thigh hangs down, the shank points back: hip (0,0) -> (-8,-4), knee
+    # (0,100) -> (6,110), ankle (-100,100) stays, shoulder (0,-120) -> (-4,-120), x is ahead.
+    thigh = math.degrees(math.atan2(-14, -114))
+    shank = math.degrees(math.atan2(-106, -10))
+    assert found["left_knee_angle"] == pytest.approx([abs(thigh - shank)] * 3, abs=1e-3)
+    up, down = math.degrees(math.atan2(4, -116)), math.degrees(math.atan2(14, 114))
+    assert found["left_hip_angle"] == pytest.approx([up - down] * 3, abs=1e-3)
+
+
+def test_an_offset_ahead_does_nothing_where_the_knees_bend_to_both_sides() -> None:
+    points = np.stack([leg(30, 1), leg(30, -1)])
+    found = tool.corrected(points, times(2), "offset", OFFSET | {"knee_along": 0, "hip_along": 0})
+    assert found["left_knee_angle"] == pytest.approx([150, 150], abs=1e-4)
+
+
+def test_no_correction_makes_a_value_out_of_nothing() -> None:
+    points = np.full((4, 33, 2), np.nan)
+    for form, numbers in (("corner", {"knee": 0.2, "hip": 0.2}), ("offset", OFFSET)):
+        found = tool.corrected(points, times(4), form, numbers)
+        assert all(np.isnan(values).all() for values in found.values())
+        assert TRUNK_LEAN not in found
+
+
+def case(athlete: str, points: Any, true: Any, sport: str = "running", fps: float = 30) -> Any:
+    """A clip with ARTY's landmarks and the true joints, both given as points."""
+    count = len(points)
+    video = tool.Video(
+        name=f"{sport}_{athlete}", clip=f"{sport}_{athlete}", camera=None, sport=sport, fps=fps,
+        pictures=count, height=1.8, fit="", athlete=athlete, family="random",
+    )  # fmt: skip
+    truth = tool.Truth(
+        points=true, angles=tool.metric_arrays(true), everywhere=tool.metric_arrays(true),
+        space=tool.metric_arrays(true), ahead=np.ones(count), view=np.full(count, 90.0),
+        near=np.ones(count), size=np.full(count, 0.6), height=720,
+    )  # fmt: skip
+    yes = np.ones(count, dtype=bool)
+    ours = tool.Measured(
+        values=tool.metric_arrays(points),
+        signals={m: {name: np.ones(count) for name in tool.SIGNALS} for m in tool.ANGLES},
+        points=points, times=times(count, fps), in_window=yes,
+        kept=dict.fromkeys(tool.ANGLES, yes), parts=[],
+    )  # fmt: skip
+    return tool.Case(video, truth, ours)
+
+
+def cut_corner(c: float) -> Any:
+    """Legs whose knee landmark lies so far inside the bend that ``c`` puts it back."""
+    true = np.stack([leg(bend) for bend in range(20, 100, 2)])
+    ours = true.copy()
+    for side in ("left", "right"):
+        hip, knee, ankle = (INDEX[f"{side}_{joint}"] for joint in ("hip", "knee", "ankle"))
+        middle = (true[:, hip] + true[:, ankle]) / 2
+        ours[:, knee] = middle + (true[:, knee] - middle) / (1 + c)
+    return ours, true
+
+
+def test_the_corner_is_fitted_without_the_athlete_it_is_used_for() -> None:
+    cases = [case(name, *cut_corner(c)) for name, c in (("a", 0.2), ("b", 0.2), ("c", 0.5))]
+    fits = tool.fitted(cases, "corner")
+    assert fits["c"]["knee"] == pytest.approx(0.2)  # c's own 0.5 is not seen
+    assert fits[None]["knee"] == pytest.approx(0.2)
+    assert set(fits) == {None, "a", "b", "c"}
+
+
+def test_an_athlete_with_many_clips_counts_once() -> None:
+    many = [case("a", *cut_corner(0.4)) for _ in range(5)]
+    few = [case(name, *cut_corner(0.1)) for name in ("b", "c")]
+    assert tool.fitted(many + few, "corner")[None]["knee"] == pytest.approx(0.1)
+
+
+def test_the_offset_is_where_the_joints_lie_from_the_landmarks() -> None:
+    ours = np.stack([leg(50)] * 40)
+    moved = ours.copy()
+    for side in ("left", "right"):  # of 200 pixels: down the thigh is +y, ahead is +x
+        moved[:, INDEX[f"{side}_knee"]] += [6, 10]
+        moved[:, INDEX[f"{side}_hip"]] += [-8, -4]
+        moved[:, INDEX[f"{side}_shoulder"]] += [-4, 3]
+    found = tool.fitted([case(name, ours, moved) for name in "ab"], "offset")
+    assert found["a"] == pytest.approx(OFFSET, abs=1e-6)
+
+
+def gate_table(rows: list[tuple[str, str, float, float]]) -> Any:
+    """sport, athlete, error, visibility"""
+    sport, athletes, error, visibility = zip(*rows, strict=True)
+    n = len(rows)
+    return {
+        "sport": np.array(sport), "athlete": np.array(athletes), "error": np.array(error),
+        "visibility": np.array(visibility), "weight": np.ones(n), "judged": np.ones(n, dtype=bool),
+        "in_window": np.ones(n, dtype=bool), "kept": np.ones(n, dtype=bool),
+    }  # fmt: skip
+
+
+GRID = {"visibility": {"keep": "at_least", "values": [0.5, 0.9]}}
+
+
+def test_one_gate_must_keep_half_in_each_sport() -> None:
+    rows = [("running", a, 1.0, 0.95) for a in "ab"] * 6 + [("running", "a", 30.0, 0.6)] * 2
+    rows += [("squat", s, 1.0, 0.95) for s in "cd"] * 6
+    levels = tool.criteria()["levels"]
+    assert tool.gate_without(gate_table(rows), GRID, levels, None) == [["visibility", 0.9]]
+    # Now 0.9 would leave a squat with a third: no gate may do that.
+    rows += [("squat", s, 1.0, 0.6) for s in "cd"] * 12
+    assert tool.gate_without(gate_table(rows), GRID, levels, None) == []
+
+
+def test_a_gate_is_chosen_without_the_athlete_it_is_used_for() -> None:
+    rows = [("running", a, 1.0, v) for a in "ab" for v in (0.95, 0.95, 0.6)]
+    rows += [("squat", a, 1.0, v) for a in "cd" for v in (0.95, 0.95, 0.6)]
+    rows += [("running", "e", 40.0, 0.6)]
+    levels = tool.criteria()["levels"]
+    assert tool.gate_without(gate_table(rows), GRID, levels, None) == [["visibility", 0.9]]
+    assert tool.gate_without(gate_table(rows), GRID, levels, "e") == []
+
+
+def option(form: str | None, gate: bool, met: int, wrong: float, harm: bool = False) -> Any:
+    return {"form": form, "gate": gate, "cells_within": met, "mean_over_10": wrong,
+            "harm": ["x"] if harm else []}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("others", "expected"),
+    [
+        ([option("corner", False, 0, 0.11)], (None, False)),  # 0.01 better is not better
+        ([option("corner", False, 0, 0.09)], ("corner", False)),
+        ([option("corner", False, 0, 0.09), option("offset", False, 0, 0.08)], ("corner", False)),
+        ([option("corner", False, 0, 0.09), option("offset", False, 0, 0.07)], ("offset", False)),
+        ([option("corner", False, 0, 0.09), option("offset", False, 1, 0.1)], ("offset", False)),
+        ([option("corner", False, 3, 0.02, harm=True)], (None, False)),
+        ([option("corner", False, 0, 0.09), option("corner", True, 0, 0.06)], ("corner", True)),
+        ([option("corner", False, 0, 0.09), option("corner", True, 0, 0.08)], ("corner", False)),
+    ],
+)
+def test_the_simplest_correction_wins_unless_another_is_clearly_better(
+    others: list[Any], expected: tuple[str | None, bool]
+) -> None:
+    found = tool.choose([option(None, False, 0, 0.12), *others])
+    assert (found["form"], found["gate"]) == expected
+
+
+def test_a_constant_bias_does_not_touch_the_change_of_an_angle() -> None:
+    true = np.stack([leg(bend) for bend in range(20, 100, 2)])
+    ours = np.stack([leg(bend - 8) for bend in range(20, 100, 2)])
+    one = case("a", ours, true)
+    table = tool.changes([(one, one.ours.values)])
+    knee = table["error"][table["angle"] == "knee"]
+    assert knee == pytest.approx([0, 0], abs=1e-6)
+    half = np.stack([leg(bend / 2) for bend in range(20, 100, 2)])
+    one = case("a", half, true)
+    table = tool.changes([(one, one.ours.values)])
+    # 5th to 95th percentile of 20, 22 .. 98 is 0.9 * 78 = 70.2; half of it is lost.
+    assert table["error"][table["angle"] == "knee"] == pytest.approx([-35.1] * 2, abs=1e-6)
+
+
+def test_changes_are_also_given_without_the_clips_that_look_like_front_or_back() -> None:
+    true = np.stack([leg(bend) for bend in range(20, 100, 2)])
+    pair: list[Any] = []
+    for name, turned, ours in (("a", 0.1, true), ("b", 0.6, true[::-1] * [0.1, 1])):
+        one = case(name, ours, true)
+        for signals in one.ours.signals.values():
+            signals["turned"] = np.full(len(true), turned)
+        pair.append((one, one.ours.values))
+    everything = tool.changes(pair)
+    assert set(everything["athlete"]) == {"a", "b"}
+    side = tool.without_front(everything, [0, 0.22, 0.33, 0.47, 9])
+    assert set(side["athlete"]) == {"a"}
+    assert side["error"] == pytest.approx([0] * 4, abs=1e-9)
+
+
+@pytest.fixture
+def moved(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[list[str], dict[str, Any]]:
+    """Four athletes who run and squat; both models put the knee 30 % of the thigh too high."""
+    data, work = tmp_path / "synth", tmp_path / "work"
+    for number in range(4):
+        for sport in tool.SPORTS:
+            poses = [athlete(20, 120 + i, 150 - i) for i in range(FRAMES)]
+            body = f"1.{number + 5},20,0"
+            write_clip(data, f"{sport}_random_0{number}", poses, body=body, sport=sport)
+    videos = tool.listed(data)
+    parts = tool.split(videos)
+    named = {p: [v.name for v in videos if parts[v.athlete] == p] for p in tool.PARTS}
+
+    def higher(body: dict[str, Any], _: int) -> None:
+        for side in ("left", "right"):
+            hip, knee = np.array(body[f"{side}_hip"]), np.array(body[f"{side}_knee"])
+            body[f"{side}_knee"] = tuple(knee + 0.3 * (hip - knee))
+
+    for video in videos:
+        pose = pose_of(tool.read_truth(data, video), change=higher)
+        result = {"pose": pose.model_dump(mode="json"), "error": None}
+        for kind in tool.KINDS:
+            target = work / "pose" / kind / f"{video.name}.json.gz"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(gzip.compress(json.dumps(result).encode()))
+    told = json.loads(json.dumps(tool.criteria() | {"split": named}))
+    told["amendments"][0]["choice"] = None
+    monkeypatch.setattr(tool, "criteria", lambda: told)
+    out = tmp_path / "out.json"
+    call = ["correct", "--data", str(data), "--work", str(work), "--out", str(out)]
+    return call, told
+
+
+def cells_of(variant: dict[str, Any], angle: str) -> list[dict[str, Any]]:
+    return [cell for cell in variant["frames"] if cell["angle"] == angle]
+
+
+def test_a_knee_that_sits_too_high_is_found_and_moved_back(moved: Any) -> None:
+    call, _ = moved
+    assert tool.main([*call, "--part", "develop"]) == 0
+    found = json.loads(Path(call[-1]).read_text(encoding="utf-8"))["develop"]
+    assert found["choice"]["form"] == "corner"  # all forms repair it: the simplest one
+    for kind in tool.KINDS:
+        assert set(found["choice"]["numbers"][kind])
+        variants = {(v["form"], v["gate"]): v for v in found["models"][kind]["variants"]}
+        assert len(variants) == 2 * (1 + len(tool.FORMS))
+        before = cells_of(variants[None, False], "knee")
+        after = cells_of(variants["offset", False], "knee")
+        assert len(before) == len(after) == 2
+        for old, new in zip(before, after, strict=True):
+            assert old["over_10"] > 0.02 and abs(new["bias"]) < 0.5 and new["mae"] < 0.5
+        trunks = [cells_of(v, "trunk") for v in variants.values() if not v["gate"]]
+        assert all(trunk == trunks[0] for trunk in trunks)
+        assert all(("summaries" in v) == (not v["gate"]) for v in variants.values())
+        detailed = {key for key, v in variants.items() if "conditions" in v}
+        assert detailed == {(None, False)} | {(found["choice"]["form"], g) for g in (False, True)}
+
+
+def test_the_part_kept_back_is_closed_without_a_choice_and_opened_once(moved: Any) -> None:
+    call, told = moved
+    out = Path(call[-1])
+    with pytest.raises(SystemExit, match="no choice"):
+        tool.main([*call, "--part", "kept_back"])
+    assert not out.is_file()
+    assert tool.main([*call, "--part", "develop"]) == 0
+    develop = json.loads(out.read_text(encoding="utf-8"))["develop"]
+    told["amendments"][0]["choice"] = develop["choice"]
+    with pytest.raises(SystemExit):  # half of the choice would use up the only look
+        tool.main([*call, "--part", "kept_back", "--kinds", "lite"])
+    assert tool.main([*call, "--part", "kept_back"]) == 0
+    whole = json.loads(out.read_text(encoding="utf-8"))
+    assert whole["develop"] == develop
+    assert whole["kept_back"]["choice"] == develop["choice"]
+    assert "options" not in whole["kept_back"]
+    for about in whole["kept_back"]["models"].values():
+        old, new = about["variants"][0], about["variants"][1]
+        assert old["form"] is None and new["form"] == develop["choice"]["form"]
+        assert abs(cells_of(new, "knee")[0]["bias"]) < cells_of(old, "knee")[0]["bias"]
+    before = out.read_bytes()
+    with pytest.raises(SystemExit):
+        tool.main([*call, "--part", "kept_back"])
+    assert out.read_bytes() == before

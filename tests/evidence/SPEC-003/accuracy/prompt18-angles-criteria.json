@@ -266,5 +266,122 @@
    "farther": "1 when the model's z puts this leg's hip behind the other one over the clip."
   },
   "rule": "All single gates and all pairs of two signals are tried on develop, for each model, sport (and both) and angle. The best are those within the levels that keep the most; without one, the least wrong among those that keep half. Trying hundreds of gates flatters the best one, which is why kept_back decides."
- }
+ },
+ "amendments": [
+  {
+   "id": "P18-B2",
+   "written": "31/12/2026, before any correction had been tried.",
+   "seen_before_writing": "The develop results of both models without a correction (errors, gates), and on develop where each landmark lies against the true joint by view, flexion and leg, and that no landmark is late. Nothing of kept_back.",
+   "unchanged": "The split, the truth, the errors, the levels, the gate signals and their values.",
+   "why": "On develop ARTY's knee lies inside the bend: by about 0-1 % of the body's height when the leg is nearly straight and 2-5 % when it is bent far, so the knee looks straighter than it is. The hip lies ahead of its joint, more so when the hip is bent.",
+   "candidates": {
+    "corner": {
+     "parameters": 2,
+     "what": "The landmark at the corner of an angle (the knee; the hip) is moved away from the middle between the angle's two ends, by c times its distance to that middle. Nothing moves when the limb is straight; no facing, view or size is needed. One c for the knee angle and one for the hip angle; each angle moves only its own corner. The trunk is not touched.",
+     "fit": "c from 0 to 0.6 in steps of 0.01, least mean absolute error of the angle; every athlete counts the same, both sports together."
+    },
+    "corner_median": {
+     "parameters": 2,
+     "what": "corner with the same c, then the median of the angle over all pictures within a thirtieth of a second on either side (3 pictures at 30 a second, 5 at 60), if at least half of them have a value. A picture without a value stays without one.",
+     "fit": "None beyond corner."
+    },
+    "offset": {
+     "parameters": 5,
+     "what": "Hip and knee are moved by a constant along the thigh and at a right angle to it, the shoulder at a right angle to the trunk, in lengths of the leg (95th percentile in the clip of thigh plus that of the shank, either side). Ahead is the side to which the knees bend: the sign of the summed turn from thigh to shank over the clip; what is moved ahead is multiplied by how consistent that turn is (summed turn over summed size of the turns), so little is moved in front views. For the knee and hip angle; the trunk is not touched.",
+     "fit": "Median of true joint minus landmark in that frame, every athlete weighing the same, both sports together, from clips whose turn is consistent to 0.6 or more. The angles are not fitted."
+    }
+   },
+   "fitted": "One set for each model. Never by clip, sport, view or kept_back. A number on develop is leave-one-athlete-out: the parameters, and the gate, for an athlete come from the other athletes. The parameters to use afterwards are fitted on all of develop.",
+   "gate": "Each candidate alone and with one gate for each model and angle, on top of what reliability.py keeps today: one or two of the signals above. It must keep half of the values in each sport. Among gates within the levels in both sports the one whose worse sport keeps the most; without one, the one whose worse sport has the least share above 10 degrees.",
+   "decides": {
+    "cells": "kept_today on frames, over all views: knee and hip in running and squat, two models: 8 cells. The same form for both models.",
+    "order": "1. The most cells within the levels (met or met_not_certain). 2. Then the least share above 10 degrees, as the mean of the cells; a candidate later in the list corner, corner_median, offset is taken only if it is lower by 0.02 or more than the simpler one. Whether the gate is used is decided in the same way: without one, unless more cells are within the levels or the share falls by 0.02 or more.",
+    "no_harm": "Ruled out if, with either model, the mean absolute error over all given values grows by more than 1 degree in one of: true knee or hip flexion below 20 degrees (each angle and sport), front and back views (within 20 degrees; each angle), and must leave the trunk as it is.",
+    "none": "If no candidate lowers the mean share above 10 degrees by 0.02 or more, no correction is chosen."
+   },
+   "also_reported": {
+    "summaries": "The median of the corrected angle over the windows of 1.5 s.",
+    "change": "For each leg of a clip: 95th minus 5th percentile of the angle, over the pictures that have both values; ours minus true, for clips with 30 such pictures or more. A constant bias does not touch it.",
+    "conditions": "Sport, near or far leg as ARTY's own z tells it, and the view as ARTY's own signal turned tells it: 0-0.22 side, 0.22-0.33 slightly turned, 0.33-0.47 half turned, 0.47 and more front or back."
+   },
+   "turned_bins": [
+    0,
+    0.22,
+    0.33,
+    0.47,
+    9
+   ],
+   "kept_back": "Judged once, by both models, with the choice and the parameters written below under choice; every cell is reported, whatever it says.",
+   "cannot_show": "Learned from rendered bodies. Whether real people's joints lie in the same place against MediaPipe's landmarks is not known from this, so it is no reason alone to change the engine.",
+   "choice": {
+    "written": "31/12/2026, after develop and before any pose of kept_back existed.",
+    "criteria_sha256_before_the_choice": "b0242215524ee6bfb29368b8cf965a1cd219d2f1a6585b15c18780ecf9b7a3f6",
+    "why": "By the rule above: no option brings a cell within the levels, so the mean share above 10 degrees decides: today 0.2200, corner 0.1523, corner_median 0.1467, offset 0.1237, offset with a gate 0.0793. offset is lower than corner by 0.0286 and the gate lowers it by 0.0444. No harm by the rule.",
+    "within_the_levels": "0 of 8 cells on develop. This is the best of the three, not a solution.",
+    "form": "offset",
+    "numbers": {
+     "lite": {
+      "knee_along": 0.03081,
+      "knee_ahead": 0.008585,
+      "hip_along": -0.01044,
+      "hip_ahead": -0.019665,
+      "shoulder_ahead": -0.029131
+     },
+     "full": {
+      "knee_along": 0.025804,
+      "knee_ahead": 0.010498,
+      "hip_along": -0.008734,
+      "hip_ahead": -0.022756,
+      "shoulder_ahead": -0.031313
+     }
+    },
+    "gates": {
+     "lite": {
+      "knee": [
+       [
+        "limb_length",
+        0.8
+       ],
+       [
+        "legs_apart",
+        0.1
+       ]
+      ],
+      "hip": [
+       [
+        "limb_length",
+        0.8
+       ],
+       [
+        "depth_tilt",
+        60
+       ]
+      ]
+     },
+     "full": {
+      "knee": [
+       [
+        "limb_length",
+        0.7
+       ],
+       [
+        "jitter",
+        8
+       ]
+      ],
+      "hip": [
+       [
+        "visibility",
+        0.9
+       ],
+       [
+        "limb_length",
+        0.7
+       ]
+      ]
+     }
+    }
+   }
+  }
+ ]
 }
