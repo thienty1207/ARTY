@@ -1,0 +1,270 @@
+{
+ "schema": "arty.angle_criteria/1",
+ "written_before_results": true,
+ "written": "31/12/2026, before any of these videos had been run through a model and before any angle was computed from the joints. Seen: the index, the folders and shapes, the joints of the first picture of three clips, and that every camera gives the published pixels.",
+ "question": "How far are ARTY's knee, hip and trunk angles, taken from video by the app's own model, from the known joints of rendered athletes, and do the values that ARTY keeps meet the owner's targets?",
+ "status": "Research thresholds after ADR-030. Not approved by a coach. An avatar is not a person: these numbers do not say how accurate ARTY is on real people, and there is no kick in the data.",
+ "data": {
+  "source": "synthlete in sources.json",
+  "used": "Every running and squat clip, and the running, treadmill and squat clips of the laboratory with all 8 cameras: 100 videos, 52 athletes.",
+  "left_out": "Cycling, also the two cycling clips of the laboratory: ARTY does not analyse it. No other clip is left out; a video that cannot be compared is named with its reason, and one without a pose counts as missing values."
+ },
+ "truth": {
+  "picture_angle": "The published joint centres in pixels, put through ARTY's own definition of each angle (metrics.metric_arrays): knee = hip-knee-ankle, hip = shoulder-hip-knee, trunk = lean of the middle of the hips to the middle of the shoulders from the picture's vertical. This is what ARTY tries to measure. Where a joint of an angle lies outside the picture there is no truth for it.",
+  "space_angle": "The same joints in space; for the trunk, its lean ahead in the plane of ahead and up. Within 20 degrees of straight ahead or behind no lean ahead is seen, so there is none to compare.",
+  "definition_is_part_of_the_error": "A joint centre inside the body and the model's landmark are not the same point. That difference is in the error and is not corrected."
+ },
+ "error": {
+  "value": "ARTY minus picture_angle in degrees, the short way round, for one angle on one picture. Knee and hip: + is straighter than true. Trunk: + is further ahead than true (in front and back views: further to the right of the picture).",
+  "wrong": "An error of more than 10 degrees.",
+  "pictures": "Picture n of the pose is compared with picture n of the truth. A pose with another number of pictures, or with a time off by more than half a picture, is not compared. A shift of the pose against the truth of up to 3 pictures is looked for and reported, never corrected.",
+  "missing": "A picture with truth and without a value counts against the coverage. A value where there is no truth is counted apart."
+ },
+ "split": {
+  "rule": "height/bmi/figure of index.csv tells the athlete. Athletes are put in the order of sport, kind of clip (its name without numbers) and SHA-256 of that text, and take turns: develop, kept_back. All clips and cameras of an athlete are on one side.",
+  "use": "Gates are looked for on develop only. kept_back is judged once, with a gate written down before that.",
+  "develop": [
+   "lab_running_02@back",
+   "lab_running_02@back_left",
+   "lab_running_02@back_right",
+   "lab_running_02@front",
+   "lab_running_02@front_left",
+   "lab_running_02@front_right",
+   "lab_running_02@left",
+   "lab_running_02@right",
+   "lab_squat_barbell_01@back",
+   "lab_squat_barbell_01@back_left",
+   "lab_squat_barbell_01@back_right",
+   "lab_squat_barbell_01@front",
+   "lab_squat_barbell_01@front_left",
+   "lab_squat_barbell_01@front_right",
+   "lab_squat_barbell_01@left",
+   "lab_squat_barbell_01@right",
+   "lab_treadmill_01@back",
+   "lab_treadmill_01@back_left",
+   "lab_treadmill_01@back_right",
+   "lab_treadmill_01@front",
+   "lab_treadmill_01@front_left",
+   "lab_treadmill_01@front_right",
+   "lab_treadmill_01@left",
+   "lab_treadmill_01@right",
+   "running_clothes_02_loose",
+   "running_clothes_02_tight",
+   "running_more_01",
+   "running_more_03",
+   "running_more_06",
+   "running_random_01",
+   "running_random_03",
+   "running_random_06",
+   "running_random_10",
+   "running_random_11",
+   "running_random_12",
+   "running_random_14",
+   "running_view_01_45",
+   "running_view_01_60",
+   "running_view_01_90",
+   "squat_barbell_01",
+   "squat_barbell_more_01",
+   "squat_clothes_02_loose",
+   "squat_clothes_02_tight",
+   "squat_clothes_03_loose",
+   "squat_clothes_03_tight",
+   "squat_overhead_01",
+   "squat_overhead_02",
+   "squat_single_leg_02",
+   "squat_single_leg_03",
+   "squat_two_legs_02",
+   "squat_two_legs_more_02",
+   "squat_view_02_30",
+   "squat_view_02_50",
+   "squat_view_02_70"
+  ],
+  "kept_back": [
+   "lab_running_01@back",
+   "lab_running_01@back_left",
+   "lab_running_01@back_right",
+   "lab_running_01@front",
+   "lab_running_01@front_left",
+   "lab_running_01@front_right",
+   "lab_running_01@left",
+   "lab_running_01@right",
+   "lab_squat_01@back",
+   "lab_squat_01@back_left",
+   "lab_squat_01@back_right",
+   "lab_squat_01@front",
+   "lab_squat_01@front_left",
+   "lab_squat_01@front_right",
+   "lab_squat_01@left",
+   "lab_squat_01@right",
+   "running_clothes_01_loose",
+   "running_clothes_01_tight",
+   "running_more_02",
+   "running_more_04",
+   "running_more_05",
+   "running_random_02",
+   "running_random_04",
+   "running_random_05",
+   "running_random_07",
+   "running_random_08",
+   "running_random_09",
+   "running_random_13",
+   "running_view_02_45",
+   "running_view_02_60",
+   "running_view_02_90",
+   "squat_barbell_02",
+   "squat_barbell_03",
+   "squat_barbell_more_02",
+   "squat_clothes_01_loose",
+   "squat_clothes_01_tight",
+   "squat_overhead_03",
+   "squat_overhead_more_01",
+   "squat_single_leg_01",
+   "squat_single_leg_more_01",
+   "squat_two_legs_01",
+   "squat_two_legs_03",
+   "squat_two_legs_more_01",
+   "squat_view_01_30",
+   "squat_view_01_50",
+   "squat_view_01_70"
+  ]
+ },
+ "measures": {
+  "weight": "Each value weighs the time it stands for, so 60 pictures a second do not count twice.",
+  "list": "Signed bias, mean absolute error (mae), 95th percentile of the absolute error (p95), share of the values above 10 degrees (over_10), coverage = time with a value / time with truth, worst athlete, athletes without any value.",
+  "uncertainty": "mae_high and over_10_high: upper end of the 95 % interval when athletes are drawn again (2000 times). A p95 of 10 or less is the same as an over_10 of 5 % or less, so it has no interval of its own.",
+  "values_of": {
+   "given": "Every angle that the engine puts in its series for the clip.",
+   "kept_today": "reliability.py judges medians, not pictures. frames: the values in those whole windows of 1.5 s whose median it keeps. summaries: the median of ARTY over the window against the median of the true angle; the window needs truth on half of its pictures. Clips shorter than 1.5 s have no window."
+  },
+  "cuts": "By sport and angle: view (degrees around the athlete, 0 front, 90 side, 180 back), near or far leg, both together, height of the athlete in the picture, one camera or laboratory, tight or loose clothes, each knee and hip. The near leg is the one on the camera's side; within 20 degrees of front or back neither is.",
+  "exchanged": "Told where all knees and ankles are there and the true legs are apart by a quarter of the trunk; exchanged when ARTY's knees and ankles lie less than half as far from the other legs as from their own."
+ },
+ "levels": {
+  "mae_degrees": 5.0,
+  "p95_degrees": 10.0,
+  "over_10_share": 0.02,
+  "least_coverage": 0.5,
+  "least_athletes": 5,
+  "least_judged": 30
+ },
+ "levels_are": {
+  "from": "mae, p95 and over_10 are the owner's (Prompt 18). least_coverage makes 'not by refusing nearly everything' a number; it is the engine's own MIN_COVERAGE and a research value.",
+  "met": "All of them hold, and mae_high and over_10_high are within the levels too.",
+  "met_not_certain": "All of them hold, but an interval reaches beyond.",
+  "not_met": "One of them does not hold.",
+  "too_little_data": "Fewer than 5 athletes or 30 values to judge.",
+  "decides": "By sport and angle, for kept_today over all views. The cuts explain; a view or a leg that meets the levels where the whole does not is a finding for a gate, not a pass.",
+  "incomplete": "While a video is missing or could not be compared, nothing is decided."
+ },
+ "bins": {
+  "view_degrees": [
+   0,
+   20,
+   40,
+   55,
+   65,
+   80,
+   100,
+   160,
+   180
+  ],
+  "size_share_of_picture": [
+   0,
+   0.45,
+   0.6,
+   0.75,
+   2
+  ]
+ },
+ "gates": {
+  "visibility": {
+   "keep": "at_least",
+   "values": [
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ]
+  },
+  "limb_length": {
+   "keep": "at_least",
+   "values": [
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+   ]
+  },
+  "depth_tilt": {
+   "keep": "at_most",
+   "values": [
+    15,
+    25,
+    35,
+    45,
+    60
+   ]
+  },
+  "body_size": {
+   "keep": "at_least",
+   "values": [
+    0.1,
+    0.13,
+    0.16,
+    0.19
+   ]
+  },
+  "turned": {
+   "keep": "at_most",
+   "values": [
+    0.15,
+    0.25,
+    0.35,
+    0.45
+   ]
+  },
+  "jitter": {
+   "keep": "at_most",
+   "values": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    12
+   ]
+  },
+  "legs_apart": {
+   "keep": "at_least",
+   "values": [
+    0.1,
+    0.2,
+    0.3,
+    0.5
+   ]
+  },
+  "farther": {
+   "keep": "at_most",
+   "values": [
+    0
+   ]
+  }
+ },
+ "gates_are": {
+  "signals": {
+   "visibility": "Lowest visibility of the angle's landmarks.",
+   "limb_length": "Shortest of the angle's limbs in the picture beside the longest (95th percentile in the clip, either side) of the same limb.",
+   "depth_tilt": "Largest slant of the angle's limbs out of the picture by the model's own z, in degrees.",
+   "body_size": "Median length of the trunk in the clip, as a share of the picture's height.",
+   "turned": "Median width of hips and shoulders beside the length of the trunk: small from the side.",
+   "jitter": "Distance of a value from the middle of its neighbours a thirtieth of a second away, in degrees.",
+   "legs_apart": "Smaller of the distances between the knees and between the ankles, in lengths of the trunk.",
+   "farther": "1 when the model's z puts this leg's hip behind the other one over the clip."
+  },
+  "rule": "All single gates and all pairs of two signals are tried on develop, for each model, sport (and both) and angle. The best are those within the levels that keep the most; without one, the least wrong among those that keep half. Trying hundreds of gates flatters the best one, which is why kept_back decides."
+ }
+}

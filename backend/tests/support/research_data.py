@@ -10,6 +10,7 @@ It keeps a mistake from happening. It is no lock against intent.
 
 import json
 import math
+import os
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from statistics import fmean, median
@@ -17,7 +18,11 @@ from typing import Any
 
 from app.tools.private_data import refuse_agent
 
-REGISTER = Path(__file__).resolve().parents[3] / "tests/evidence/SPEC-003/accuracy/sources.json"
+EVIDENCE = Path(
+    os.environ.get("ARTY_EVIDENCE", Path(__file__).resolve().parents[3] / "tests/evidence/SPEC-003")
+)
+"""Where the test containers mount it, or the checkout's own."""
+REGISTER = EVIDENCE / "accuracy/sources.json"
 LEAST_PEOPLE = 5
 
 

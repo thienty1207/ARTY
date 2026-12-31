@@ -39,11 +39,9 @@ from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX
 
 from tests.support.pose_synthetic import landmarks, sequence
-from tests.support.research_data import allow, over_people
+from tests.support.research_data import EVIDENCE, allow, over_people
 
-CRITERIA = Path(__file__).resolve().parents[3] / (
-    "tests/evidence/SPEC-003/phases/prompt18-kicks-criteria.json"
-)
+CRITERIA = EVIDENCE / "phases/prompt18-kicks-criteria.json"
 INTEL = 84
 MARKERS = tuple(
     ["LASIS", "RASIS", "LPSIS", "RPSIS"]
