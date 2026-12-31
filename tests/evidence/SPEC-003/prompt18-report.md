@@ -110,6 +110,47 @@ COMFI đã bị loại nên các công cụ này **không chạy được nữa*
 
 **Cổng dữ liệu** (`backend/tests/support/research_data.py`): chỉ mở bộ đã đăng ký là được phép, dữ liệu theo từng người phải nằm ngoài mọi repo, số công bố cần ít nhất 5 người và không có giá trị lớn nhất hay nhỏ nhất.
 
+## 18B — Độ chính xác
+
+### Góc khớp: chưa đạt
+
+Đo trên nhân vật dựng bằng máy (biết khớp thật), chấm một lần trên 26 nhân vật chưa dùng để chỉnh. [Trang đầy đủ](accuracy/prompt18-angles.md).
+
+| Bản Full | MAE (≤ 5°) | P95 (≤ 10°) | Sai hơn 10° (≤ 2 %) | Còn giữ |
+|---|---:|---:|---:|---:|
+| Gối khi chạy, hiện nay | 11,0° | 28,3° | 35,4 % | |
+| Gối khi chạy, sửa và lọc | 3,7° | 9,3° | 4,2 % | 54 % |
+| Hông khi chạy, sửa và lọc | 4,4° | 12,2° | 7,1 % | 57 % |
+| Nghiêng thân khi chạy, không sửa | 1,8° | 4,0° | 0,8 % | |
+
+- **Nguyên nhân:** mô hình pose đặt điểm gối lệch lên phía đùi, càng gập càng lệch, và đặt điểm hông lệch ra trước. Đây là sai lệch của mô hình, không phải của phép tính góc.
+- **Chưa đưa cách sửa vào engine.** Nó học từ nhân vật dựng bằng máy, chưa có gì cho thấy nó đúng với người thật, và bộ này không có cú đá nào.
+- **P17-09 và 5 lỗi đã biết (xfail): EXPECTED LIMITATION.**
+
+### Giai đoạn của cú sút
+
+Engine `kick_leg_speed` phiên bản 2, ở cả Python và Dart. Đo trên marker quang học của 11 cầu thủ. [Trang đầy đủ](phases/prompt18-kicks.md).
+
+- Có pha vung chân khi quay từ bên cạnh: 43 % → 86 % (30 hình/giây) và 8 % → 86 % (60 hình/giây), trên 6 người giữ lại. Sáu người này đã được xem ba lần, nên đây không còn là phép kiểm độc lập hoàn toàn.
+- **Giá phải trả:** khi người dùng đánh dấu vào một đoạn không có cú sút, engine báo nhầm pha nhiều hơn, tới 73 %. App phải nói rõ điều này ở màn hình chọn thời điểm.
+- **NOT EVALUATED:** thời điểm chạm bóng đo được, hình thật với mô hình pose thật, quay từ phía trước (vẫn thường không có pha vung chân).
+
+## 18C — Theo đúng người
+
+450 lượt clip ghép từ cảnh có giấy phép, trên máy tính. [Trang đầy đủ](subject/prompt18-clips.md).
+
+| Trên 426 lượt | Baseline | Bản 3 (được chọn) | Bản 3 và người dùng chọn lại |
+|---|---:|---:|---:|
+| Được nhận, đúng người | 96 | 322 | 367 |
+| Được nhận, **nhầm người** | 92 | **0** | **0** |
+| Đúng người mà bị từ chối | 56 | 84 | 46 |
+| Số lần chọn lại mỗi clip | | | 0,32 |
+
+- **Phiên bản 7 bị loại:** cho kết quả giống hệt phiên bản 3 ở cả 450 lượt mà chậm hơn khoảng 12 %.
+- **P17-24: REPRODUCED — OPEN.** 10 trên 146 clip một người vẫn dừng không cần thiết. Ở 9 clip, mô hình pose báo thêm một thân người không có thật ở gần người được chọn.
+- **P14-22:** trên máy tính không còn ca nào nhận nhầm. Trong app, phần theo người chỉ có sau cờ tắt sẵn; điện thoại thật chưa chạy.
+- Phần theo người viết bằng Dart cho kết quả bằng bản Python ở 51 ca, 3.223 lần gọi.
+
 ## Nghiệm thu
 
 | Điều kiện | Trạng thái |
@@ -117,14 +158,14 @@ COMFI đã bị loại nên các công cụ này **không chạy được nữa*
 | Tự kiểm Prompt 16 và 17 | đang làm |
 | Lịch sử Git và dữ liệu | đạt: 39 commit đã push (`8ffcec4`), CI xanh, 0 phiên bản cũ của các file bị bỏ trong những gì đã gửi |
 | W33, W34, W35 | FIXED AND VERIFIED (`694ccf8`, `8c8af23`): ảnh, thời điểm và người cùng một khung; mỗi lỗi đọc video có lời và cách xử lý riêng |
-| P14-22, P17-24 | đang làm: phiên bản 7 đạt trên cảnh vẽ (`7ffa622`), đang chạy trên 496 clip |
-| Góc khớp | chưa |
-| Giai đoạn và thời điểm | chưa |
+| P14-22, P17-24 | P14-22: hết nhận nhầm trên máy tính, điện thoại NOT RUN. P17-24: REPRODUCED — OPEN, đã tìm ra nguyên nhân ([18C](#18c--theo-đúng-người)) |
+| Góc khớp | **không đạt**: còn 4–10 % số góc sai hơn 10° sau khi sửa thử ([18B](#góc-khớp-chưa-đạt)) |
+| Giai đoạn và thời điểm | đạt một phần: mức L1–L5 đạt trên marker; thời điểm chạm bóng NOT EVALUATED |
 | VFR, xoay, thiếu dữ liệu | chưa |
 | Python và Dart trùng nhau | chưa |
 | Độ tin cậy | chưa |
-| Nhiều người trong hình | chưa |
-| Giao diện | chưa |
+| Nhiều người trong hình | 0 lần nhận nhầm trên clip ghép; video thật NOT EVALUATED |
+| Giao diện | bảy màn hình đã xong trong bản xem thử, 14 ảnh ([trang](ui/prompt18-person-screens.md)); **chờ Owner duyệt** |
 | Nối native vào app | chưa |
 | Số liệu MediaPipe gửi đi | chưa |
 | Điện thoại Android thật | chưa |
