@@ -10,8 +10,9 @@ import 'package:material_ui/material_ui.dart';
 /// prompt18-person-screens.md beside it. The names of people and videos are the
 /// ones the page and the app already use.
 ///
-/// It lives in the preview, not in the ARB files, so that none of it reaches a release build.
-PersonSelectionTexts previewPersonSelectionTexts(Locale locale) {
+/// It lives here, not in the ARB files, because it is not approved. Only the preview and the
+/// flow of the trial ask for it, and neither exists in a release build.
+PersonSelectionTexts proposedPersonSelectionTexts(Locale locale) {
   final vi = locale.languageCode == 'vi';
   String t(String en, String viText) => vi ? viText : en;
   String video(VideoRole role) => role == VideoRole.personal
@@ -187,6 +188,14 @@ PersonSelectionTexts previewPersonSelectionTexts(Locale locale) {
   };
 
   return PersonSelectionTexts(
+    trialEntryAction: t(
+      'Try measuring (trial)',
+      'Thử đo chuyển động (bản thử)',
+    ),
+    trialEntryNote: t(
+      'This is a trial. Your videos stay on this phone.',
+      'Đây là bản thử. Video không rời khỏi điện thoại này.',
+    ),
     localeName: vi ? 'vi' : 'en',
     videoName: video,
     chooseTitle: (role) => role == VideoRole.personal

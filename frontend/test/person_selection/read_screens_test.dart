@@ -1,7 +1,7 @@
 import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:arty/features/person_selection/presentation/opening_video_screen.dart';
 import 'package:arty/features/person_selection/presentation/unreadable_video_screen.dart';
-import 'package:arty/features/preview/person_selection_preview_texts.dart';
+import 'package:arty/features/person_selection/presentation/proposed_texts.dart';
 import 'package:arty/features/preview/person_selection_scenario_screen.dart';
 import 'package:arty/features/preview/person_selection_scenarios.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
@@ -19,7 +19,7 @@ final _jargon = RegExp(
 void main() {
   for (final language in ['en', 'vi']) {
     test('every reason has its own plain words in $language', () {
-      final texts = previewPersonSelectionTexts(Locale(language));
+      final texts = proposedPersonSelectionTexts(Locale(language));
       final said = [
         for (final reason in UnreadableReason.values)
           texts.unreadableText(reason),
@@ -45,7 +45,7 @@ void main() {
 
   test('a video that is 10-bit and not HDR is not called HDR', () {
     for (final language in ['en', 'vi']) {
-      final texts = previewPersonSelectionTexts(Locale(language));
+      final texts = proposedPersonSelectionTexts(Locale(language));
       for (final reason in [
         UnreadableReason.tenBit,
         UnreadableReason.colours,
@@ -57,8 +57,8 @@ void main() {
   });
 
   test('the two languages say different words for every reason', () {
-    final en = previewPersonSelectionTexts(const Locale('en'));
-    final vi = previewPersonSelectionTexts(const Locale('vi'));
+    final en = proposedPersonSelectionTexts(const Locale('en'));
+    final vi = proposedPersonSelectionTexts(const Locale('vi'));
     for (final reason in UnreadableReason.values) {
       expect(vi.unreadableText(reason), isNot(en.unreadableText(reason)));
     }
@@ -66,7 +66,7 @@ void main() {
 
   test('too long and too large name the limits the app already applies', () {
     for (final language in ['en', 'vi']) {
-      final texts = previewPersonSelectionTexts(Locale(language));
+      final texts = proposedPersonSelectionTexts(Locale(language));
       expect(texts.unreadableText(UnreadableReason.tooLong), contains('60'));
       expect(texts.unreadableText(UnreadableReason.tooLarge), contains('100'));
     }
@@ -77,7 +77,7 @@ void main() {
         'that can help', (tester) async {
       var replaced = 0;
       var retried = 0;
-      final texts = previewPersonSelectionTexts(const Locale('vi'));
+      final texts = proposedPersonSelectionTexts(const Locale('vi'));
       await pumpPersonScreen(
         tester,
         UnreadableVideoScreen(
@@ -114,7 +114,7 @@ void main() {
     await pumpPersonScreen(
       tester,
       OpeningVideoScreen(
-        texts: previewPersonSelectionTexts(const Locale('en')),
+        texts: proposedPersonSelectionTexts(const Locale('en')),
         role: VideoRole.reference,
         onCancel: () => cancelled++,
       ),
@@ -140,7 +140,7 @@ void main() {
     testWidgets(
       '${scenario.name}: a short note, and another frame can be used',
       (tester) async {
-        final texts = previewPersonSelectionTexts(const Locale('en'));
+        final texts = proposedPersonSelectionTexts(const Locale('en'));
         await pumpPersonScreen(
           tester,
           PersonSelectionScenarioScreen(scenario: scenario, onBack: () {}),

@@ -1,3 +1,5 @@
+import 'package:arty/core/pose_trial.dart';
+import 'package:arty/features/person_selection/presentation/trial_flow_screen.dart';
 import 'package:arty/features/shell/app_tab.dart';
 import 'package:arty/features/video_input/application/video_input_controller.dart';
 import 'package:arty/features/video_input/application/video_input_providers.dart';
@@ -34,7 +36,7 @@ class _VideoInputScreenState extends ConsumerState<VideoInputScreen> {
     final controller = ref.read(videoInputControllerProvider.notifier);
     // Opened from a tab, Back returns there. Opened by its address alone, it leads to Analyze.
     final alone = !(ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
-    return VideoInputView(
+    final view = VideoInputView(
       state: state,
       history: ref.watch(flowHistoryProvider),
       onExit: alone ? () => context.go(AppTab.analyze.path) : null,
@@ -52,5 +54,6 @@ class _VideoInputScreenState extends ConsumerState<VideoInputScreen> {
         prepare: controller.prepare,
       ),
     );
+    return kTrialCanExist ? TrialKeeper(child: view) : view;
   }
 }

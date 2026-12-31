@@ -1,5 +1,7 @@
+import 'package:arty/core/pose_trial.dart';
 import 'package:arty/core/theme/app_theme.dart';
 import 'package:arty/features/analyze/analyze_screen.dart';
+import 'package:arty/features/person_selection/presentation/trial_flow_screen.dart';
 import 'package:arty/features/preview/preview_entry.dart';
 import 'package:arty/features/profile/profile_screen.dart';
 import 'package:arty/features/progress/progress_screen.dart';
@@ -13,11 +15,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-final routerProvider = Provider<GoRouter>((ref) => buildRouter());
+final routerProvider = Provider<GoRouter>(
+  (ref) =>
+      buildRouter(poseTrial: kTrialCanExist && ref.watch(poseTrialProvider)),
+);
 
 /// Two levels. The five tabs live in one shell with its bottom bar, each with its own
 /// navigator; feature screens are top-level routes, so they cover the shell and its bar.
-GoRouter buildRouter({String initialLocation = '/'}) {
+GoRouter buildRouter({String initialLocation = '/', bool poseTrial = false}) {
   return GoRouter(
     initialLocation: initialLocation,
     routes: [
@@ -41,6 +46,8 @@ GoRouter buildRouter({String initialLocation = '/'}) {
         path: kVideoInputPath,
         builder: (context, state) => const VideoInputScreen(),
       ),
+      // The trial of the pose engine (ADR-033); not in a release build.
+      if (kTrialCanExist && poseTrial) poseTrialRoute(),
       // Debug builds only; an empty list in release (see preview_entry.dart).
       ...previewRoutes(),
     ],

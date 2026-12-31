@@ -27,6 +27,7 @@ class DrawnClipReader implements ClipFrameReader {
       moment: moment,
       people: [for (final figure in drawn) figure.box],
       picture: DrawnFrame(figures: drawn, kick: kick?.call(moment)),
+      aspectRatio: 3 / 4,
     );
   }
 

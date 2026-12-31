@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:arty/features/preview/person_selection_preview_texts.dart';
+import 'package:arty/features/person_selection/presentation/proposed_texts.dart';
 import 'package:arty/features/preview/person_selection_scenarios.dart';
 import 'package:arty/features/preview/preview_routes.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,7 +120,7 @@ Future<void> _open(
 
 /// The states that only differ by the reason show that reason's words.
 String _reasonText(PersonScenario scenario) =>
-    previewPersonSelectionTexts(const Locale('en'))
+    proposedPersonSelectionTexts(const Locale('en'))
         .unreadableText(scenario.reason!);
 
 void main() {
@@ -182,15 +182,28 @@ void main() {
     expect(find.text('Page not found'), findsOneWidget);
   });
 
-  // ADR-031 part (c) is not approved: nothing but the debug preview may lead to these screens,
-  // and the preview is compiled out of a release (preview_entry.dart).
-  test('only the preview imports the person selection screens', () {
+  // ADR-031 part (c) is not approved: only the debug preview may lead to these screens, and the
+  // one flow of the trial (ADR-033). Both are compiled out of a release.
+  test('only the preview imports the person selection screens, and the router '
+      'and the video input the flow of the trial', () {
+    const trialDoors = {
+      'lib/core/router/app_router.dart',
+      'lib/features/video_input/presentation/video_input_screen.dart',
+      'lib/features/video_input/presentation/confirm_step.dart',
+    };
+    const flow =
+        'features/person_selection/presentation/trial_flow_screen.dart';
     final importers = <String>[];
     for (final file in Directory('lib').listSync(recursive: true)) {
       if (file is! File || !file.path.endsWith('.dart')) continue;
       final path = file.path.replaceAll(r'\', '/');
       if (path.startsWith('lib/features/person_selection/')) continue;
-      final source = file.readAsStringSync();
+      var source = file.readAsStringSync();
+      if (trialDoors.contains(path)) {
+        // Behind the constant a release folds to false, and nothing else of the feature.
+        expect(source, contains('kTrialCanExist'), reason: path);
+        source = source.replaceAll(flow, '');
+      }
       if (source.contains('features/person_selection/') ||
           source.contains('features/preview/person_selection_')) {
         importers.add(path);

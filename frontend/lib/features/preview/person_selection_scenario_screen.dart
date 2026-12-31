@@ -13,7 +13,7 @@ import 'package:arty/features/person_selection/presentation/trial_result_screen.
 import 'package:arty/features/person_selection/presentation/unreadable_video_screen.dart';
 import 'package:arty/features/preview/person_selection_fake_reader.dart';
 import 'package:arty/features/preview/person_selection_figures.dart';
-import 'package:arty/features/preview/person_selection_preview_texts.dart';
+import 'package:arty/features/person_selection/presentation/proposed_texts.dart';
 import 'package:arty/features/preview/person_selection_results.dart';
 import 'package:arty/features/preview/person_selection_scenarios.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
@@ -98,7 +98,7 @@ class _State extends State<PersonSelectionScenarioScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final texts = previewPersonSelectionTexts(Localizations.localeOf(context));
+    final texts = proposedPersonSelectionTexts(Localizations.localeOf(context));
     return switch (widget.scenario) {
       PersonScenario.chooseNone ||
       PersonScenario.chooseOne ||

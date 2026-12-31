@@ -82,6 +82,7 @@ class SessionFrameReader implements ClipFrameReader {
     return ShownFrame(
       moment: moment,
       people: peopleIn(shown.seen, _size, moment.timeMs),
+      aspectRatio: _size.width / _size.height,
       picture: Image.memory(
         shown.jpeg,
         fit: BoxFit.fill,

@@ -1,4 +1,6 @@
+import 'package:arty/core/pose_trial.dart';
 import 'package:arty/core/theme/app_theme.dart';
+import 'package:arty/features/person_selection/presentation/trial_flow_screen.dart';
 import 'package:arty/features/video_input/application/video_input_state.dart';
 import 'package:arty/features/video_input/domain/quality_answers.dart';
 import 'package:arty/features/video_input/domain/video_input_limits.dart';
@@ -461,6 +463,8 @@ class _ReadyPanel extends StatelessWidget {
                   Text(texts.l10n.viReadyTitle, style: text.titleMedium),
                   const SizedBox(height: Space.xs),
                   Text(texts.l10n.viReadyBody, style: text.bodyMedium),
+                  // Nothing unless the trial is on, and not in a release at all.
+                  if (kTrialCanExist) const TrialEntry(),
                 ],
               ),
             ),

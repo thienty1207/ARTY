@@ -68,8 +68,9 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
     state = state.withClip(role, null);
   }
 
-  /// Follow [choice] from its moment on. Choices of that moment and later are replaced.
-  void choose(VideoRole role, SubjectChoice choice) {
+  /// Follow [choice] from its moment on. Choices of that moment and later are replaced, or with
+  /// [replaceAll] every choice.
+  void choose(VideoRole role, SubjectChoice choice, {bool replaceAll = false}) {
     final clip = state.clip(role);
     if (clip == null) return;
     _drop(role);
@@ -81,7 +82,7 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
         contactPtsMs: clip.contactPtsMs,
         choices: List.unmodifiable([
           for (final c in clip.choices)
-            if (c.timeMs < choice.timeMs) c,
+            if (!replaceAll && c.timeMs < choice.timeMs) c,
           choice,
         ]),
       ),
@@ -112,6 +113,18 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
   /// Measures every clip that has a choice and no result, one after the other. A clip that
   /// waits for the user (lost, nobody there) is left as it is.
   Future<void> measure() => _start(VideoRole.values);
+
+  /// Measures the clip of [role] alone, if it has a choice and no result.
+  Future<void> measureClip(VideoRole role) => _start([role]);
+
+  /// Stops the work and forgets both clips: the user has left.
+  void clear() {
+    if (!ref.mounted) return;
+    _run = null;
+    _busy = null;
+    _stop?.call();
+    state = const AnalysisTrialState();
+  }
 
   /// Measures the clip up to where the person was lost.
   Future<void> keepMeasuredPart(VideoRole role) async {

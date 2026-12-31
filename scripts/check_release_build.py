@@ -41,6 +41,7 @@ DEBUG_ONLY_MARKERS = (
     "preview-session",  # S002 synthetic Video Input session id (video_input_scenarios)
     "Video input (SPEC-002)",  # S002 gallery section
     "Tap yourself in the video",  # S003 screens that wait for the owner's approval
+    "Try measuring (trial)",  # S003 the way into the trial (ADR-033)
     "Weak-foot finishing",  # sample training session
     "Cone weave at pace",  # sample drill
     "Sample Player",  # sample profile

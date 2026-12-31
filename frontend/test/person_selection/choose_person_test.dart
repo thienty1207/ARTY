@@ -2,7 +2,7 @@ import 'package:arty/features/person_selection/application/clip_frame_reader.dar
 import 'package:arty/features/person_selection/domain/clip_timeline.dart';
 import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:arty/features/person_selection/presentation/choose_person_screen.dart';
-import 'package:arty/features/preview/person_selection_preview_texts.dart';
+import 'package:arty/features/person_selection/presentation/proposed_texts.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,11 +38,12 @@ class _HostState extends State<_Host> {
     moment: timeline.moments[1],
     people: widget.people,
     picture: const ColoredBox(color: Colors.transparent),
+    aspectRatio: 3 / 4,
   );
 
   @override
   Widget build(BuildContext context) => ChoosePersonScreen(
-    texts: previewPersonSelectionTexts(const Locale('en')),
+    texts: proposedPersonSelectionTexts(const Locale('en')),
     role: widget.role,
     shown: shown,
     timeline: timeline,

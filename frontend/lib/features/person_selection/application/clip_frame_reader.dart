@@ -12,11 +12,15 @@ class ShownFrame extends FramePeople {
     required super.moment,
     required super.people,
     required this.picture,
+    required this.aspectRatio,
   });
 
   /// What draws this frame, upright (a texture or a small decoded image). No raw frame is held
   /// in the app's state.
   final Widget picture;
+
+  /// Width over height of the upright picture.
+  final double aspectRatio;
 }
 
 /// Reads one clip. Whoever it is handed to closes it, once; a new clip means a new reader.

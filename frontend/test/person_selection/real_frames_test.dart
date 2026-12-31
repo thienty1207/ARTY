@@ -4,7 +4,7 @@ import 'package:arty/features/person_selection/application/person_selection_cont
 import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:arty/features/person_selection/presentation/choose_person_screen.dart';
 import 'package:arty/features/person_selection/presentation/contact_moment_screen.dart';
-import 'package:arty/features/preview/person_selection_preview_texts.dart';
+import 'package:arty/features/person_selection/presentation/proposed_texts.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +33,7 @@ class _Connected extends ConsumerWidget {
     final controller = ref.read(personSelectionControllerProvider.notifier);
     final shown = state.shown;
     if (shown == null) return const SizedBox();
-    final texts = previewPersonSelectionTexts(locale);
+    final texts = proposedPersonSelectionTexts(locale);
     if (contact) {
       return ContactMomentScreen(
         texts: texts,

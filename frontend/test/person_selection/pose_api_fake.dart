@@ -81,6 +81,16 @@ class FakePoseApi extends Fake implements PoseSessionHostApi {
   final List<List<PixelRegion>> looked = [];
   int _next = 0;
 
+  /// The frame from which nobody is seen while following, or null. A shown frame still has him.
+  int? goneFrom;
+
+  /// Clips at these paths cannot be read while they are followed.
+  final Set<String> badPaths = {};
+  final Map<String, String> _paths = {};
+
+  /// The bytes of a shown picture.
+  Uint8List picture = somePicture;
+
   Future<void> _call(String name, String id) async {
     log.add('$name $id');
     final gate = gates[name];
@@ -95,6 +105,7 @@ class FakePoseApi extends Fake implements PoseSessionHostApi {
   @override
   Future<OpenedClip> open(String sessionId, String path) async {
     await _call('open', sessionId);
+    _paths[sessionId] = path;
     return OpenedClip(
       width: width,
       height: height,
@@ -114,7 +125,8 @@ class FakePoseApi extends Fake implements PoseSessionHostApi {
   ) async {
     await _call('showFrame', sessionId);
     return ShownPicture(
-      jpeg: somePicture,
+      // A buffer of its own for every frame, as over the channel.
+      jpeg: Uint8List.fromList(picture),
       width: width,
       height: height,
       sourceTimeUs: otherTimesUs[index] ?? timesUs[index],
@@ -145,6 +157,9 @@ class FakePoseApi extends Fake implements PoseSessionHostApi {
   @override
   Future<NextFrame?> next(String sessionId) async {
     await _call('next', sessionId);
+    if (badPaths.contains(_paths[sessionId])) {
+      throw PlatformException(code: 'decode_failed');
+    }
     if (_next >= (frames ?? timesUs.length)) return null;
     final index = _next++;
     if (_scene case final scene?) {
@@ -177,7 +192,10 @@ class FakePoseApi extends Fake implements PoseSessionHostApi {
           SeenPoses(poses: [for (final pose in answer) pose.values]),
       ];
     }
-    return [for (final _ in regions) SeenPoses(poses: poses)];
+    final gone = goneFrom != null && _next - 1 >= goneFrom!;
+    return [
+      for (final _ in regions) SeenPoses(poses: gone ? <Float64List>[] : poses),
+    ];
   }
 
   @override

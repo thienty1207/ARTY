@@ -2,7 +2,7 @@ import 'package:arty/features/person_selection/domain/person_selection.dart';
 import 'package:arty/features/person_selection/presentation/measuring_stopped_screen.dart';
 import 'package:arty/features/person_selection/presentation/nobody_screen.dart';
 import 'package:arty/features/person_selection/presentation/unreadable_video_screen.dart';
-import 'package:arty/features/preview/person_selection_preview_texts.dart';
+import 'package:arty/features/person_selection/presentation/proposed_texts.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +21,7 @@ void main() {
       tester,
     ) async {
       final handle = tester.ensureSemantics();
-      final texts = previewPersonSelectionTexts(const Locale('en'));
+      final texts = proposedPersonSelectionTexts(const Locale('en'));
       await pumpPersonScreen(
         tester,
         UnreadableVideoScreen(
@@ -51,7 +51,7 @@ void main() {
     await pumpPersonScreen(
       tester,
       NobodyScreen(
-        texts: previewPersonSelectionTexts(const Locale('en')),
+        texts: proposedPersonSelectionTexts(const Locale('en')),
         role: VideoRole.reference,
         position: const Duration(milliseconds: 4200),
         measured: const Duration(milliseconds: 4200),
@@ -85,7 +85,7 @@ void main() {
     await pumpPersonScreen(
       tester,
       NobodyScreen(
-        texts: previewPersonSelectionTexts(const Locale('vi')),
+        texts: proposedPersonSelectionTexts(const Locale('vi')),
         role: VideoRole.personal,
         position: const Duration(milliseconds: 4200),
         onChooseAgain: () {},
@@ -105,7 +105,7 @@ void main() {
     await pumpPersonScreen(
       tester,
       MeasuringStoppedScreen(
-        texts: previewPersonSelectionTexts(const Locale('en')),
+        texts: proposedPersonSelectionTexts(const Locale('en')),
         onMeasureAgain: () => again++,
         onCancel: () => cancelled++,
       ),

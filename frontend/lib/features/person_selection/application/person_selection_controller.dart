@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:arty/features/person_selection/application/clip_frame_reader.dart';
 import 'package:arty/features/person_selection/domain/clip_timeline.dart';
@@ -109,8 +110,14 @@ class PersonSelectionController extends Notifier<PersonSelectionState> {
     return const PersonSelectionState();
   }
 
-  /// Takes over [reader] and shows its first frame.
-  Future<void> open(ClipFrameReader reader) async {
+  /// Takes over [reader] and shows its first frame, or the frame at [atTimeMs], with what the
+  /// user had already answered there ([choice], [cantTell]).
+  Future<void> open(
+    ClipFrameReader reader, {
+    int? atTimeMs,
+    PersonChoice choice = const PersonChoice(),
+    bool cantTell = false,
+  }) async {
     if (!_alive) return _close(reader);
     if (identical(reader, _reader)) return;
     final old = _reader;
@@ -136,12 +143,32 @@ class PersonSelectionController extends Notifier<PersonSelectionState> {
       );
       return;
     }
+    final start = atTimeMs == null ? 0 : _indexAt(timeline, atTimeMs);
     state = PersonSelectionState(
       status: ClipStatus.ready,
       timeline: timeline,
+      selected: start,
       loading: true,
+      choice: choice,
+      cantTell: cantTell,
     );
-    await _read(0);
+    await _read(start);
+  }
+
+  /// Asks for the last frame at or before [timeMs], or the first one.
+  Future<void> showTime(int timeMs) => show(_indexAt(state.timeline, timeMs));
+
+  static int _indexAt(ClipTimeline timeline, int timeMs) =>
+      math.max(0, timeline.moments.lastIndexWhere((m) => m.timeMs <= timeMs));
+
+  /// Closes the reader and forgets the clip; an answer still to come is dropped.
+  void close() {
+    if (!_alive) return;
+    ++_request;
+    final reader = _reader;
+    _reader = null;
+    state = const PersonSelectionState();
+    if (reader != null) unawaited(_close(reader));
   }
 
   /// Asks for the frame at [index] of the timeline.

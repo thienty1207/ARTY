@@ -8,6 +8,8 @@ import 'package:arty/features/video_input/domain/video_role.dart';
 /// tests/evidence/SPEC-003/ui/prompt17-person-screens.md, changed by prompt18-person-screens.md.
 class PersonSelectionTexts {
   const PersonSelectionTexts({
+    required this.trialEntryAction,
+    required this.trialEntryNote,
     required this.localeName,
     required this.videoName,
     required this.chooseTitle,
@@ -92,6 +94,10 @@ class PersonSelectionTexts {
   });
 
   /// For numbers: decimal comma in Vietnamese, point in English.
+  /// The way into the trial from the video input, and what is said under it.
+  final String trialEntryAction;
+  final String trialEntryNote;
+
   final String localeName;
   final String Function(VideoRole role) videoName;
   final String Function(VideoRole role) chooseTitle;

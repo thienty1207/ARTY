@@ -5,7 +5,7 @@ import 'package:arty/features/person_selection/presentation/lost_track_screen.da
 import 'package:arty/features/person_selection/presentation/measuring_screen.dart';
 import 'package:arty/features/person_selection/presentation/unreadable_video_screen.dart';
 import 'package:arty/features/preview/person_selection_fake_reader.dart';
-import 'package:arty/features/preview/person_selection_preview_texts.dart';
+import 'package:arty/features/person_selection/presentation/proposed_texts.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,7 +34,7 @@ class _ContactState extends State<_Contact> {
 
   @override
   Widget build(BuildContext context) => ContactMomentScreen(
-    texts: previewPersonSelectionTexts(widget.locale),
+    texts: proposedPersonSelectionTexts(widget.locale),
     role: VideoRole.personal,
     shown: clip.shownAt(frame),
     timeline: clip.timeline,
@@ -166,7 +166,7 @@ void main() {
     await pumpPersonScreen(
       tester,
       MeasuringScreen(
-        texts: previewPersonSelectionTexts(const Locale('en')),
+        texts: proposedPersonSelectionTexts(const Locale('en')),
         own: const MeasuringClip(
           phase: TrialPhase.measuring,
           progress: (132, 480),
@@ -227,7 +227,7 @@ void main() {
       await pumpPersonScreen(
         tester,
         MeasuringScreen(
-          texts: previewPersonSelectionTexts(const Locale('en')),
+          texts: proposedPersonSelectionTexts(const Locale('en')),
           own: MeasuringClip(phase: phase, progress: progress),
           onCancel: () {},
         ),
@@ -299,7 +299,7 @@ void main() {
       await pumpPersonScreen(
         tester,
         LostTrackScreen(
-          texts: previewPersonSelectionTexts(Locale(locale)),
+          texts: proposedPersonSelectionTexts(Locale(locale)),
           role: role,
           frame: const ColoredBox(color: Colors.transparent),
           aspectRatio: 1,
@@ -359,7 +359,7 @@ void main() {
       await pumpPersonScreen(
         tester,
         UnreadableVideoScreen(
-          texts: previewPersonSelectionTexts(const Locale('en')),
+          texts: proposedPersonSelectionTexts(const Locale('en')),
           role: VideoRole.reference,
           reason: reason,
           onReplaceVideo: () => replaced++,

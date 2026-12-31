@@ -43,6 +43,7 @@ class ManualReader implements ClipFrameReader {
     moment: timeline.moments[index],
     people: people(index),
     picture: const ColoredBox(color: Colors.transparent),
+    aspectRatio: 3 / 4,
   );
 
   Completer<ShownFrame> _take(int index) {

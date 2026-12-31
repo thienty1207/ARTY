@@ -2,7 +2,7 @@
 // Sizes, targets, focus order and page fill are tested with its preview states.
 import 'package:arty/features/person_selection/application/trial_summary.dart';
 import 'package:arty/features/person_selection/presentation/trial_result_screen.dart';
-import 'package:arty/features/preview/person_selection_preview_texts.dart';
+import 'package:arty/features/person_selection/presentation/proposed_texts.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,7 +79,7 @@ Future<void> _pump(
 }) => pumpPersonScreen(
   tester,
   TrialResultScreen(
-    texts: previewPersonSelectionTexts(const Locale('en')),
+    texts: proposedPersonSelectionTexts(const Locale('en')),
     summary: summary,
     onChooseAgain: onChooseAgain ?? (_) {},
     onDone: onDone ?? () {},
