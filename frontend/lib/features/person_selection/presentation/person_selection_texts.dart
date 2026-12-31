@@ -10,6 +10,7 @@ class PersonSelectionTexts {
   const PersonSelectionTexts({
     required this.trialEntryAction,
     required this.trialEntryNote,
+    required this.trialReadyBody,
     required this.localeName,
     required this.videoName,
     required this.chooseTitle,
@@ -98,6 +99,9 @@ class PersonSelectionTexts {
   /// The way into the trial from the video input, and what is said under it.
   final String trialEntryAction;
   final String trialEntryNote;
+
+  /// What the video input says of two ready videos where the trial can measure them.
+  final String trialReadyBody;
 
   final String localeName;
   final String Function(VideoRole role) videoName;

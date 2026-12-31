@@ -31,6 +31,22 @@ class FrameBox extends StatelessWidget {
   );
 }
 
+/// The part of a picture, in shares of it, that is drawn as a person's, on a frame or on a
+/// still. The box of a person spans the points of his body, and the highest of them is at the
+/// eyes: more is left above the box, for the head, and a little at the other sides.
+///
+/// For drawing only. What a tap hits and the choice handed on are the box itself.
+Rect framedArea(FoundPerson person) {
+  final width = person.right - person.left;
+  final height = person.bottom - person.top;
+  return Rect.fromLTRB(
+    math.max(0, person.left - 0.08 * width),
+    math.max(0, person.top - 0.15 * height),
+    math.min(1, person.right + 0.08 * width),
+    math.min(1, person.bottom + 0.04 * height),
+  );
+}
+
 /// A frame with an outline around each person found, to choose one of them.
 ///
 /// The chosen one differs by a thicker unbroken line, a name and darkness around him, not by
@@ -75,7 +91,9 @@ class PersonPicture extends StatelessWidget {
             CustomPaint(painter: _Outlines(people, chosen)),
             if (chosen != null)
               CustomSingleChildLayout(
-                delegate: _LabelPlace(_boxOf(people[chosen], size)),
+                delegate: _LabelPlace(
+                  _scaled(framedArea(people[chosen]), size),
+                ),
                 child: _Label(chosenLabel),
               ),
             for (var i = 0; i < people.length; i++)
@@ -111,11 +129,16 @@ class PersonPicture extends StatelessWidget {
   );
 }
 
-Rect _boxOf(FoundPerson person, Size size) => Rect.fromLTRB(
-  person.left * size.width,
-  person.top * size.height,
-  person.right * size.width,
-  person.bottom * size.height,
+Rect _boxOf(FoundPerson person, Size size) => _scaled(
+  Rect.fromLTRB(person.left, person.top, person.right, person.bottom),
+  size,
+);
+
+Rect _scaled(Rect shares, Size size) => Rect.fromLTRB(
+  shares.left * size.width,
+  shares.top * size.height,
+  shares.right * size.width,
+  shares.bottom * size.height,
 );
 
 /// The area a screen reader can touch: the body, never under 48 dp a side, kept inside the frame.
@@ -134,6 +157,9 @@ Rect _target(Rect body, Size frame) {
 /// is corrected, so the others must still be made out; line and label carry the choice.
 const double _aroundChosen = 0.4;
 
+/// The widest line, the dark edge under the chosen one.
+const double _widestLine = 7;
+
 /// The lines go on a picture of any colour, so they use the dark theme's light and dark values in
 /// both themes: a dark edge under every line keeps it visible.
 class _Outlines extends CustomPainter {
@@ -145,8 +171,10 @@ class _Outlines extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const tokens = ArtyColors.dark;
+    // Held inside the picture with the whole of its line.
+    final inside = (Offset.zero & size).deflate(_widestLine / 2);
     RRect outline(int i) => RRect.fromRectAndRadius(
-      _boxOf(people[i], size).inflate(Space.xs),
+      _scaled(framedArea(people[i]), size).inflate(Space.xs).intersect(inside),
       const Radius.circular(Space.s),
     );
     Paint line(Color color, double width) => Paint()
@@ -180,7 +208,7 @@ class _Outlines extends CustomPainter {
       }
     }
     if (chosen != null) {
-      canvas.drawRRect(outline(chosen), line(tokens.background, 7));
+      canvas.drawRRect(outline(chosen), line(tokens.background, _widestLine));
       canvas.drawRRect(outline(chosen), line(tokens.accent, 4));
     }
   }

@@ -211,6 +211,13 @@ class TrialFlowController extends Notifier<TrialFlowState> {
 
   AnalysisTrialState get _measured => ref.read(analysisTrialProvider);
 
+  /// The consent is gone: the work stops, and the choices, stills, poses and results of both
+  /// videos are forgotten.
+  void forget() {
+    _trial.clear();
+    state = const TrialFlowState();
+  }
+
   /// The two videos as the video input holds them now. The same two go on where they were;
   /// another file for one of them starts that one again.
   void takeClips(

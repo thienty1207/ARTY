@@ -20,6 +20,7 @@ import 'package:arty/features/person_selection/presentation/measuring_screen.dar
 import 'package:arty/features/person_selection/presentation/measuring_stopped_screen.dart';
 import 'package:arty/features/person_selection/presentation/nobody_screen.dart';
 import 'package:arty/features/person_selection/presentation/opening_video_screen.dart';
+import 'package:arty/features/person_selection/presentation/person_picture.dart';
 import 'package:arty/features/person_selection/presentation/person_selection_texts.dart';
 import 'package:arty/features/person_selection/presentation/proposed_texts.dart';
 import 'package:arty/features/person_selection/presentation/trial_licences.dart';
@@ -27,6 +28,7 @@ import 'package:arty/features/person_selection/presentation/trial_result_screen.
 import 'package:arty/features/person_selection/presentation/unreadable_video_screen.dart';
 import 'package:arty/features/video_input/application/video_input_controller.dart';
 import 'package:arty/features/video_input/domain/video_clip.dart';
+import 'package:arty/features/video_input/domain/video_manifest.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -56,9 +58,36 @@ class TrialKeeper extends ConsumerWidget {
     if (ref.watch(poseTrialProvider)) {
       addTrialLicences();
       ref.listen(trialFlowProvider, (_, _) {});
+      // SPEC-002: the consent is for the pair on the screen. Once it is gone, because it was
+      // unticked or a video was added, removed or replaced, nothing measured stays.
+      ref.listen(
+        videoInputControllerProvider.select(
+          (s) => s.session.processingConsentAt,
+        ),
+        (_, consent) {
+          if (consent == null) ref.read(trialFlowProvider.notifier).forget();
+        },
+      );
     }
     return child;
   }
+}
+
+/// What the panel says of two ready videos: [otherwise], which tells that there is no
+/// analysis, only with the trial off.
+class TrialReadyBody extends ConsumerWidget {
+  const TrialReadyBody({super.key, required this.otherwise});
+
+  final String otherwise;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Text(
+    ref.watch(poseTrialProvider)
+        ? proposedPersonSelectionTexts(Localizations.localeOf(context))
+              .trialReadyBody
+        : otherwise,
+    style: Theme.of(context).textTheme.bodyMedium,
+  );
 }
 
 /// The way in, on the panel that says both videos are ready. Nothing with the trial off.
@@ -133,18 +162,39 @@ class _TrialFlowScreenState extends ConsumerState<TrialFlowScreen> {
   void _begin() {
     if (!mounted) return;
     final input = ref.read(videoInputControllerProvider);
+    // Only from the state the button is offered in (SPEC-002): no blocker, so both rights,
+    // both roles and the consent for this pair are in force, and the two videos are prepared.
+    // Its address alone opens nothing.
+    if (!input.isReady || input.manifest?.status != ManifestStatus.ready) {
+      return context.go(_videoInputPath);
+    }
     final clips = <VideoRole, (String, LocalMediaRef)>{};
     for (final role in VideoRole.values) {
       final clip = input.slot(role).clip;
       final media = clip?.media;
-      // Opened by its address, with no two videos behind it.
       if (media == null) return context.go(_videoInputPath);
       clips[role] = (clip!.id, media);
     }
     _flow.takeClips(clips, foot: input.session.dominantFoot);
-    ref.listenManual(analysisTrialProvider, (_, _) => _sync());
+    ref.listenManual(analysisTrialProvider, (_, trial) {
+      // Emptied under this screen: the consent was withdrawn.
+      if (trial.personal == null && trial.reference == null) return _abandon();
+      _sync();
+    });
     setState(() => _ready = true);
     _sync();
+  }
+
+  /// Closes what is open and leaves: there is nothing left to show.
+  void _abandon() {
+    if (!_ready || !mounted) return;
+    setState(() => _ready = false);
+    _resume = null;
+    if (_reading != null) {
+      _reading = null;
+      _selection.close();
+    }
+    _leave();
   }
 
   /// Opens, moves or closes the reader, so that it is what the step shows.
@@ -455,23 +505,17 @@ class _StillState extends State<_Still> {
     builder: (context, box) {
       // In units of the picture's height.
       final width = widget.still.aspectRatio;
-      final person = widget.still.box;
-      var high =
-          1.1 *
-          math.max(
-            person.bottom - person.top,
-            (person.right - person.left) * width * 4 / 3,
-          );
+      final area = framedArea(widget.still.box);
+      var high = math.max(area.height, area.width * width * 4 / 3);
       high = math.min(high, math.min(1, width * 4 / 3));
       final wide = high * 3 / 4;
-      final left = ((person.left + person.right) / 2 * width - wide / 2).clamp(
+      final left = (area.center.dx * width - wide / 2).clamp(
         0.0,
         math.max(0.0, width - wide),
       );
-      final top = ((person.top + person.bottom) / 2 - high / 2).clamp(
-        0.0,
-        math.max(0.0, 1 - high),
-      );
+      // Where all of him does not fit, his head stays.
+      final top = (area.height > high ? area.top : area.center.dy - high / 2)
+          .clamp(0.0, math.max(0.0, 1 - high));
       final unit = box.maxWidth / wide;
       return ClipRect(
         child: Stack(

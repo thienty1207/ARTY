@@ -462,8 +462,12 @@ class _ReadyPanel extends StatelessWidget {
                 children: [
                   Text(texts.l10n.viReadyTitle, style: text.titleMedium),
                   const SizedBox(height: Space.xs),
-                  Text(texts.l10n.viReadyBody, style: text.bodyMedium),
-                  // Nothing unless the trial is on, and not in a release at all.
+                  // The trial says something else here, and offers its way in below.
+                  // Neither does anything unless it is on, and a release has neither.
+                  if (kTrialCanExist)
+                    TrialReadyBody(otherwise: texts.l10n.viReadyBody)
+                  else
+                    Text(texts.l10n.viReadyBody, style: text.bodyMedium),
                   if (kTrialCanExist) const TrialEntry(),
                 ],
               ),

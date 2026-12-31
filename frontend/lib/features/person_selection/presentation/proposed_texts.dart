@@ -193,8 +193,18 @@ PersonSelectionTexts proposedPersonSelectionTexts(Locale locale) {
       'Thử đo chuyển động (bản thử)',
     ),
     trialEntryNote: t(
-      'This is a trial. Your videos stay on this phone.',
-      'Đây là bản thử. Video không rời khỏi điện thoại này.',
+      'This is a trial. ARTY finds the points of the body in both videos on '
+          'this phone. Nothing is sent. ARTY forgets them when you leave the '
+          'videos.',
+      'Đây là bản thử. ARTY tìm các điểm trên cơ thể trong cả hai video ngay '
+          'trên điện thoại này. Không có gì được gửi đi. ARTY quên các điểm '
+          'này khi bạn rời phần video.',
+    ),
+    trialReadyBody: t(
+      'Both clips are checked and prepared on this phone. Nothing was '
+          'uploaded.',
+      'Cả hai clip đã được kiểm tra và chuẩn bị trên điện thoại này. Không có '
+          'gì được tải lên.',
     ),
     localeName: vi ? 'vi' : 'en',
     videoName: video,

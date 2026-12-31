@@ -2,6 +2,7 @@
 // itself: the real video input, router and screens, over the fake native session.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:arty/app.dart';
 import 'package:arty/features/motion/application/analyze_motion.dart';
@@ -9,6 +10,7 @@ import 'package:arty/features/motion/application/motion_isolate.dart';
 import 'package:arty/features/motion/domain/motion_result.dart';
 import 'package:arty/features/person_selection/application/analysis_trial_controller.dart';
 import 'package:arty/features/person_selection/application/pose_trial_providers.dart';
+import 'package:arty/features/person_selection/application/trial_flow_controller.dart';
 import 'package:arty/features/person_selection/data/following.dart';
 import 'package:arty/features/person_selection/data/pose_session.dart';
 import 'package:arty/features/person_selection/data/session_clip_measurer.dart';
@@ -28,7 +30,9 @@ import 'package:arty/features/video_input/application/video_input_providers.dart
 import 'package:arty/features/video_input/domain/quality_answers.dart';
 import 'package:arty/features/video_input/domain/video_clip.dart';
 import 'package:arty/features/video_input/presentation/clip_player.dart';
+import 'package:arty/features/video_input/presentation/video_input_screen.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
+import 'package:arty/features/video_input/domain/video_validation.dart';
 import 'package:arty/features/video_input/domain/video_session.dart';
 import 'package:arty/features/preview/video_input_fakes.dart';
 import 'package:flutter/services.dart';
@@ -94,9 +98,15 @@ class _Analysed implements MotionJob {
 }
 
 class _World {
-  _World({this.trial = true});
+  _World({this.trial = true, this.lost});
 
   final bool trial;
+
+  /// A pick Android hands back after it had killed the activity.
+  final Picked? lost;
+
+  /// The next pick cannot be read.
+  bool pickFails = false;
 
   /// Four seconds at 25 frames a second.
   final api = FakePoseApi(
@@ -109,12 +119,15 @@ class _World {
     return [
       videoPickerProvider.overrideWithValue(
         FakeVideoPicker(
-          onPick: (role) async => Picked(
-            LocalMediaRef(
-              path: '/cache/${role.name}_${_files++}.mp4',
-              ownedByArty: true,
-            ),
-          ),
+          lost: lost,
+          onPick: (role) async => pickFails
+              ? const PickFailed(RejectionReason.accessDenied)
+              : Picked(
+                  LocalMediaRef(
+                    path: '/cache/${role.name}_${_files++}.mp4',
+                    ownedByArty: true,
+                  ),
+                ),
         ),
       ),
       mediaProbeProvider.overrideWithValue(
@@ -250,6 +263,15 @@ Future<void> _resume(WidgetTester tester) async {
 
 ProviderContainer _container(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(ArtyApp)));
+
+/// Nothing of either video is left in the trial: no choice, answer, still or result.
+void _expectForgotten(ProviderContainer container) {
+  final trial = container.read(analysisTrialProvider);
+  expect(trial.personal, isNull);
+  expect(trial.reference, isNull);
+  expect(trial.isRunning, isFalse);
+  expect(container.read(trialFlowProvider).answers, isEmpty);
+}
 
 /// Back from the result to the video input.
 Future<void> _done(WidgetTester tester) async {
@@ -404,15 +426,15 @@ void main() {
     world.expectAllClosed();
   });
 
-  testWidgets('unreadable: replaced in the video input, the other video keeps '
-      'its choice and result', (tester) async {
+  testWidgets('unreadable: replaced in the video input, which withdraws the '
+      'consent, and nothing of the other video is kept', (tester) async {
     final world = _World();
     await _enter(tester, world);
     world.api.badPaths.add('/cache/personal_0.mp4');
     await _bothVideos(tester);
     final container = _container(tester);
-    final kept = container.read(analysisTrialProvider).result.reference;
-    expect(kept, isNotNull);
+    final measured = container.read(analysisTrialProvider).result.reference;
+    expect(measured, isNotNull);
     await _tap(tester, find.text(_texts.replaceVideo));
     expect(find.text('Videos ready'), findsOneWidget);
     world.expectAllClosed();
@@ -420,6 +442,7 @@ void main() {
     final input = container.read(videoInputControllerProvider.notifier);
     await input.remove(_personal);
     await _settle(tester);
+    _expectForgotten(container);
     await input.pick(_personal, rightsAcknowledged: true);
     await _settle(tester);
     for (final question in Question.values) {
@@ -434,18 +457,90 @@ void main() {
     await _tap(tester, find.text('Prepare for analysis'));
     expect(find.text('Videos ready'), findsOneWidget);
 
-    final opened = world.api.calls('open').length;
     await _tap(tester, _entry);
-    _expectChoose(tester, _personal);
-    await _person(tester);
-    await _moment(tester);
+    await _bothVideos(tester);
     final summary = _screen<TrialResultScreen>(tester).summary;
     expect(summary.personal, isNotNull);
-    expect(container.read(analysisTrialProvider).result.reference, same(kept));
-    // One reader for the new video, one session to measure it.
-    expect(world.api.calls('open'), hasLength(opened + 2));
+    expect(
+      container.read(analysisTrialProvider).result.reference,
+      isNot(same(measured)),
+    );
     await _done(tester);
     world.expectAllClosed();
+  });
+
+  testWidgets('unticking the consent forgets what was measured at once, and '
+      'a new consent starts from the beginning', (tester) async {
+    final world = _World();
+    await _enter(tester, world);
+    await _bothVideos(tester);
+    final container = _container(tester);
+    await _done(tester);
+    expect(container.read(analysisTrialProvider).result.personal, isNotNull);
+
+    await _tap(tester, find.byType(SwitchListTile));
+    _expectForgotten(container);
+
+    await _tap(tester, find.byType(SwitchListTile));
+    await _tap(tester, find.text('Prepare for analysis'));
+    await _tap(tester, _entry);
+    await _bothVideos(tester);
+    expect(find.byType(TrialResultScreen), findsOneWidget);
+    await _done(tester);
+    world.expectAllClosed();
+  });
+
+  testWidgets('consent withdrawn while measuring stops the work, closes what '
+      'is open and leaves the trial', (tester) async {
+    final world = _World();
+    await _enter(tester, world);
+    final gate = world.api.gates['next'] = Completer<void>();
+    await _bothVideos(tester);
+    expect(find.byType(MeasuringScreen), findsOneWidget);
+    final container = _container(tester);
+
+    container
+        .read(videoInputControllerProvider.notifier)
+        .setProcessingConsent(false);
+    await _settle(tester);
+    _expectForgotten(container);
+    expect(find.byType(MeasuringScreen), findsNothing);
+    expect(find.byType(SwitchListTile), findsOneWidget);
+
+    world.api.gates.remove('next');
+    gate.complete();
+    await _settle(tester);
+    _expectForgotten(container);
+    world.expectAllClosed();
+  });
+
+  testWidgets('the still of a chosen person holds his head', (tester) async {
+    final world = _World();
+    await _enter(tester, world);
+    world.api.gates['next'] = Completer<void>();
+    await _bothVideos(tester);
+    final container = _container(tester);
+    for (final role in VideoRole.values) {
+      final box = container.read(trialFlowProvider).answersOf(role).still!.box;
+      final image = find
+          .descendant(
+            of: find.byType(MeasuringScreen),
+            matching: find.byType(Image),
+          )
+          .at(role.index);
+      final whole = tester.getRect(image);
+      final window = tester.getRect(
+        find.ancestor(of: image, matching: find.byType(ClipRect)).first,
+      );
+      // Where the window starts, in heights of the picture: above the eyes by an eighth of
+      // the box, or at the top of the picture.
+      expect(
+        (window.top - whole.top) / whole.height,
+        lessThanOrEqualTo(
+          math.max(0, box.top - (box.bottom - box.top) / 8) + 0.001,
+        ),
+      );
+    }
   });
 
   testWidgets('cancel while measuring returns to the choices, and it can be '
@@ -658,11 +753,45 @@ void main() {
     await _reachReady(tester, world);
     expect(_entry, findsNothing);
     expect(find.text(_texts.trialEntryNote), findsNothing);
+    // The panel reads as it did before there was a trial.
+    expect(find.textContaining('Analysis is not available'), findsOneWidget);
     tester.element(find.text('Videos ready')).go(_trialPath);
     await _settle(tester);
     expect(find.text('Page not found'), findsOneWidget);
     expect(world.api.log, isEmpty);
   });
+
+  for (final (locale, note, ready) in [
+    (
+      const Locale('en'),
+      'This is a trial. ARTY finds the points of the body in both videos on '
+          'this phone. Nothing is sent. ARTY forgets them when you leave the '
+          'videos.',
+      'Both clips are checked and prepared on this phone. Nothing was '
+          'uploaded.',
+    ),
+    (
+      const Locale('vi'),
+      'Đây là bản thử. ARTY tìm các điểm trên cơ thể trong cả hai video ngay '
+          'trên điện thoại này. Không có gì được gửi đi. ARTY quên các điểm '
+          'này khi bạn rời phần video.',
+      'Cả hai clip đã được kiểm tra và chuẩn bị trên điện thoại này. Không có '
+          'gì được tải lên.',
+    ),
+  ]) {
+    testWidgets('the ready panel says what the trial does and does not say '
+        'that there is no analysis, $locale', (tester) async {
+      final world = _World();
+      await _reachReady(tester, world);
+      tester.platformDispatcher.localesTestValue = [locale];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await _settle(tester);
+      expect(find.text(note), findsOneWidget);
+      expect(find.text(ready), findsOneWidget);
+      expect(find.textContaining('Analysis is not available'), findsNothing);
+      expect(find.textContaining('chưa có bước phân tích'), findsNothing);
+    });
+  }
 
   testWidgets('the address of the trial without two videos leads to the video '
       'input', (tester) async {
@@ -672,6 +801,80 @@ void main() {
     await _settle(tester);
     expect(find.text('Choose video'), findsWidgets);
     expect(world.api.log, isEmpty);
+  });
+
+  /// The trial's route asked for by its address, with two videos behind it that are not
+  /// prepared: nothing is opened and nothing is taken.
+  Future<void> expectRefused(WidgetTester tester, _World world) async {
+    final container = _container(tester);
+    final input = container.read(videoInputControllerProvider);
+    expect(input.personal.clip?.media, isNotNull);
+    expect(input.reference.clip?.media, isNotNull);
+    tester.element(find.byType(Scaffold).first).go(_trialPath);
+    await _settle(tester);
+    expect(world.api.log, isEmpty);
+    expect(find.byType(ChoosePersonScreen), findsNothing);
+    expect(find.byType(OpeningVideoScreen), findsNothing);
+    expect(find.byType(VideoInputScreen), findsOneWidget);
+    _expectForgotten(container);
+  }
+
+  for (final (lacking, undo)
+      in <
+        (
+          String,
+          Future<void> Function(WidgetTester, _World, VideoInputController),
+        )
+      >[
+        (
+          'the consent',
+          (tester, world, input) async {
+            input.setProcessingConsent(false);
+          },
+        ),
+        (
+          'the preparing',
+          (tester, world, input) async {
+            input.setDominantFoot(DominantFoot.left);
+          },
+        ),
+        (
+          'the choice about a replacement that failed',
+          (tester, world, input) async {
+            world.pickFails = true;
+            await input.pick(_personal, rightsAcknowledged: true);
+          },
+        ),
+      ]) {
+    testWidgets('the address of the trial without $lacking opens no session', (
+      tester,
+    ) async {
+      final world = _World();
+      await _reachReady(tester, world);
+      final input = _container(tester)
+          .read(videoInputControllerProvider.notifier);
+      await undo(tester, world, input);
+      await _settle(tester);
+      await expectRefused(tester, world);
+    });
+  }
+
+  testWidgets('the address of the trial with a video whose role and rights are '
+      'not confirmed opens no session', (tester) async {
+    final world = _World(
+      lost: const Picked(
+        LocalMediaRef(path: '/cache/lost.mp4', ownedByArty: true),
+      ),
+    );
+    await pumpArty(tester, overrides: world.overrides);
+    await openVideoInput(tester);
+    await _settle(tester);
+    final input = _container(tester)
+        .read(videoInputControllerProvider.notifier);
+    await input.pick(_reference, rightsAcknowledged: true);
+    input.setProcessingConsent(true);
+    await _settle(tester);
+    await expectRefused(tester, world);
   });
 
   for (final (size, scale, locale) in [
