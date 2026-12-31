@@ -1,4 +1,4 @@
-/// `kick_leg_speed` v1: experimental kick phases from the kinematic events of one leg, the same
+/// `kick_leg_speed` v2: experimental kick phases from the kinematic events of one leg, the same
 /// heuristic as `backend/app/modules/motion/phases.py` (see its documentation). Not coach
 /// validated; contact is only what the user marks; phases are never split into equal parts.
 ///
@@ -13,6 +13,13 @@
 /// The mark also says which movement is the kick: its strike is the forward swing between the last
 /// knee bend before the mark and the mark, never an earlier step. When no strike is near the mark,
 /// it contradicts the motion as a whole and all four phases are unknown.
+///
+/// The top of the backswing is the frame where the knee is bent most. With a mark it is unknown when
+/// that bend is too shallow or hidden, when it lies in the fast part of the strike, when the foot goes
+/// back again before the mark, or when the foot travels while the knee angle stays the same for longer
+/// than [PhaseConfig.maxTurnMs] (from the front). In real kicks the foot flies through the turn, so its
+/// speed there says nothing against it. A mark while the knee is still within
+/// [PhaseConfig.kneeToleranceDeg] of that bend contradicts the motion.
 ///
 /// Without a mark there are no phases (`contact_not_marked`, or a reason that says more): the clip
 /// alone does not say which movement is the kick. With [PhaseConfig.guessWithoutMark] the rules look
@@ -41,7 +48,7 @@ import 'pose_landmarks.dart';
 import 'pose_sequence.dart';
 
 const phaseMethod = 'kick_leg_speed';
-const phaseMethodVersion = 1;
+const phaseMethodVersion = 2;
 
 /// Experimental values chosen by hand for the spike; none of them is validated.
 class PhaseConfig {
@@ -74,6 +81,7 @@ class PhaseConfig {
     this.minHipSeparation = 0.15,
     this.maxMarkOffsetMs = 500,
     this.maxTopGapMs = 100,
+    this.maxTurnMs = 100,
     this.guessWithoutMark = false,
   });
 
@@ -114,9 +122,16 @@ class PhaseConfig {
   /// unknown.
   final int maxTopGapMs;
 
+  /// A foot that travels with a bent knee for longer than this gives no time of the turn.
+  final int maxTurnMs;
+
   /// Look for the kick in a clip without a contact mark. The app does not.
   final bool guessWithoutMark;
 }
+
+/// Equal knee angles. Landmarks have five decimals, which moves the angle of a small leg by up to about
+/// 0.04 degrees: of two frames that are as bent, rounding alone must not choose one.
+const _sameDeg = 0.05;
 
 class Kinematics {
   Kinematics({
@@ -574,7 +589,8 @@ bool _stillBending(
 ///
 /// The search ends where the knee comes back by `minFlexionChangeDeg`: what lies before is another
 /// movement. It also ends where the leg is out of sight for longer than `maxStepMs`; an extreme
-/// right after such a gap was not seen to be one, and is unknown.
+/// right after such a gap was not seen to be one, and is unknown. The answer is the last frame within
+/// [tolerance] (`kneeToleranceDeg`) of the extreme.
 int? _lastTurn(
   List<int?> times,
   Float64List values,
@@ -582,6 +598,7 @@ int? _lastTurn(
   PhaseConfig config, {
   required bool highest,
   int sinceMs = 0,
+  double? tolerance,
 }) {
   final sign = highest ? 1.0 : -1.0;
   final seen = <int>[];
@@ -602,10 +619,27 @@ int? _lastTurn(
   return _extreme(
     seen.reversed,
     values,
-    config.kneeToleranceDeg,
+    tolerance ?? config.kneeToleranceDeg,
     highest: highest,
   );
 }
+
+/// The frame of the deepest bend that [last], the last frame near it, belongs to.
+int _bentMost(
+  List<int?> times,
+  Float64List knee,
+  int last,
+  PhaseConfig config,
+) =>
+    _lastTurn(
+      times,
+      knee,
+      times[last]!,
+      config,
+      highest: false,
+      tolerance: _sameDeg,
+    ) ??
+    last;
 
 /// An ankle from the hip of its leg, in torso lengths.
 class _Foot {
@@ -623,8 +657,9 @@ class _Foot {
   }
 }
 
-/// Whether the foot travels while the knee angle stays as it is at [top]. From the front the angle
-/// can stay the same into the strike; then it does not say when the foot turned round.
+/// Whether the foot travels while the knee angle stays as it is at [top] for longer than
+/// `maxTurnMs`. From the front the angle can stay the same into the strike; then it does not say when
+/// the foot turned round. A shorter stay says it well enough, however fast the foot is.
 bool _movesWhileBent(
   List<int?> times,
   Float64List knee,
@@ -632,12 +667,17 @@ bool _movesWhileBent(
   int top,
   PhaseConfig config,
 ) {
+  final topMs = times[top]!;
   var deepest = double.infinity;
   for (var i = top; i >= 0; i--) {
-    if (times[i] == null || !knee[i].isFinite) continue;
+    final t = times[i];
+    if (t == null || !knee[i].isFinite) continue;
     deepest = math.min(deepest, knee[i]);
     if (knee[i] > deepest + config.kneeToleranceDeg) return false;
-    if (foot.distance(i, top) > config.samePlace) return true;
+    if (topMs - t > config.maxTurnMs &&
+        foot.distance(i, top) > config.samePlace) {
+      return true;
+    }
   }
   return false;
 }
@@ -669,7 +709,8 @@ bool _goesBack(
   return false;
 }
 
-/// The fastest frame of the strike that the mark points at, and the top of its backswing.
+/// The fastest frame of the strike that the mark points at, and the last frame in which the knee is
+/// still about as bent as at the top of its backswing.
 ///
 /// The leg swings forward from its last knee bend to the ball, so what moves before that bend is an
 /// earlier step, however fast. Null when nothing near the mark is faster than walking, or when the
@@ -706,7 +747,7 @@ bool _goesBack(
   if ((markMs - peakMs).abs() > config.maxMarkOffsetMs) return null;
   if (top != null &&
       (knee[top] > config.maxBackswingKneeDeg ||
-          top >= burst.first ||
+          _bentMost(times, knee, top, config) >= burst.first ||
           peakMs - times[top]! > config.backswingWindowMs ||
           _movesWhileBent(times, knee, foot, top, config) ||
           _goesBack(times, foot, top, peak, markMs, config))) {
@@ -715,7 +756,16 @@ bool _goesBack(
   if (top == null && _stillBending(times, knee, peak, times.length, config)) {
     return null; // the foot is going back at the mark: the strike comes later
   }
-  if (top != null && !_seenToTurn(times, knee, top, config)) top = null;
+  if (top != null &&
+      !(_seenToTurn(times, knee, top, config) &&
+          _seenToTurn(
+            times,
+            knee,
+            _bentMost(times, knee, top, config),
+            config,
+          ))) {
+    top = null;
+  }
   return (peak, top);
 }
 
@@ -960,6 +1010,7 @@ List<PhaseInterval> segment(
 
   int? at(int? i) => i == null ? null : times[i];
 
+  final turn = top == null ? null : _bentMost(times, kneeAngles, top, config);
   final spans = <(PhaseId, int?, int?, String, String, String)>[
     (
       PhaseId.approach,
@@ -972,14 +1023,14 @@ List<PhaseInterval> segment(
     (
       PhaseId.preparation,
       at(onset),
-      at(top),
+      at(turn),
       'knee_flexion_onset',
       'max_knee_flexion',
       'no_knee_flexion_observed',
     ),
     (
       PhaseId.swing,
-      at(top),
+      at(turn),
       boundaryMs,
       'max_knee_flexion',
       boundaryEvent,
@@ -1004,8 +1055,8 @@ List<PhaseInterval> segment(
     config,
     until: settle,
   );
-  // A ball cannot be struck while the leg still swings back, long after that, nor after the foot
-  // has slowed.
+  // A ball cannot be struck while the leg still swings back or is still as bent ([top]), long after
+  // that, nor after the foot has slowed.
   final markConflicts =
       contactPtsMs != null &&
       ((topMs != null && contactPtsMs <= topMs) ||

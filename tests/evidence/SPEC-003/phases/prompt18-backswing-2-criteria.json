@@ -31,5 +31,13 @@
   "by": "the orchestrator",
   "why": "the mark is the user's statement that the ball was struck there. The engine cannot check it, and the app has to say so. The harm that matters is a wrong turn in a real kick: L4 is new for that"
  },
- "second_look": "whatever comes out, the final engine is run once on the 6 people kept back, with L1 to L5 stated for them too. They were seen once before with version 1, so this is a second look, not a new independent test. No choice is made on them"
+ "second_look": "whatever comes out, the final engine is run once on the 6 people kept back, with L1 to L5 stated for them too. They were seen once before with version 1, so this is a second look, not a new independent test. No choice is made on them",
+ "amendments": [
+  {
+   "written_utc": "2026-12-31T04:05:40+00:00",
+   "by": "the orchestrator, before the numbers were made again",
+   "what": "'deepest' takes frames within 0.05 degrees of the smallest angle as equal, instead of 0.000001. Every level stays as it is",
+   "why": "the property test of the Dart engine (moving and scaling a clip changes no phase) failed on two synthetic cases with two equally bent frames: rounding landmarks to five decimals chose the other frame. The size comes from that rounding, not from any result of the markers. The people kept back are therefore counted a third time with the same rule"
+  }
+ ]
 }

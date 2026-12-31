@@ -6,9 +6,9 @@
  "rows": "mean and median over people of one number a person",
  "groups": {
   "develop": {
-   "criteria_sha256": "c2b6e6a279b2ebfe97041e2ec43d39a42bb4679d2b04ca9e827ebe21d03da7f6",
-   "code_sha256": "9b3cf3c3eb92b4fc9267af9b4c5433d91efa57e522b5134c97c983104d49c71a",
-   "phases_sha256": "832d490936ea2ad4e5ea1622c7ea45d452b7dbd209e5a5d45272b18654fafa30",
+   "criteria_sha256": "1f2fb740c26aefd1be8fe5682ce495693e0737f05a0870cb12e03b9a909da1a9",
+   "code_sha256": "ae6ee8c047626ed6a05fbcdc3b4f7f7fabf9210c9031d9b8165a85aa64614903",
+   "phases_sha256": "54d388963f9254dd6d6fd822d796002129208710def83262aeac9d813b52d355",
    "people": 5,
    "results": {
     "R1 deepest": {
@@ -20,9 +20,9 @@
        "share_given": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 }
       },
       "diagonal 60 fps": {
-       "median": { "people": 5, "without_a_value": 0, "mean": -27.8, "median": -24.3 },
-       "median_abs": { "people": 5, "without_a_value": 0, "mean": 27.8, "median": 24.3 },
-       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 47.5, "median": 40.3 },
+       "median": { "people": 5, "without_a_value": 0, "mean": -27.3, "median": -23.5 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 27.3, "median": 23.5 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 44.4, "median": 39.5 },
        "share_given": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 }
       },
       "front 30 fps": {
@@ -52,7 +52,7 @@
       "side and diagonal": {
        "median": { "people": 5, "without_a_value": 0, "mean": -15.2, "median": -11.0 },
        "median_abs": { "people": 5, "without_a_value": 0, "mean": 16.3, "median": 11.7 },
-       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 39.8, "median": 37.0 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 38.7, "median": 34.0 },
        "share_given": { "people": 5, "without_a_value": 0, "mean": 0.94, "median": 0.958 }
       }
      },
@@ -682,9 +682,9 @@
        "share_given": { "people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0 }
       },
       "diagonal 60 fps": {
-       "median": { "people": 5, "without_a_value": 0, "mean": -27.8, "median": -24.3 },
-       "median_abs": { "people": 5, "without_a_value": 0, "mean": 27.8, "median": 24.3 },
-       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 47.5, "median": 40.3 },
+       "median": { "people": 5, "without_a_value": 0, "mean": -27.3, "median": -23.5 },
+       "median_abs": { "people": 5, "without_a_value": 0, "mean": 27.3, "median": 23.5 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 44.4, "median": 39.5 },
        "share_given": { "people": 5, "without_a_value": 0, "mean": 0.983, "median": 1.0 }
       },
       "front 30 fps": {
@@ -714,7 +714,7 @@
       "side and diagonal": {
        "median": { "people": 5, "without_a_value": 0, "mean": -15.2, "median": -11.0 },
        "median_abs": { "people": 5, "without_a_value": 0, "mean": 16.3, "median": 11.7 },
-       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 39.8, "median": 37.0 },
+       "p90_abs_within_a_person": { "people": 5, "without_a_value": 0, "mean": 38.7, "median": 34.0 },
        "share_given": { "people": 5, "without_a_value": 0, "mean": 0.94, "median": 0.958 }
       }
      },
@@ -1338,9 +1338,9 @@
    }
   },
   "kept_back": {
-   "criteria_sha256": "c2b6e6a279b2ebfe97041e2ec43d39a42bb4679d2b04ca9e827ebe21d03da7f6",
-   "code_sha256": "9b3cf3c3eb92b4fc9267af9b4c5433d91efa57e522b5134c97c983104d49c71a",
-   "phases_sha256": "832d490936ea2ad4e5ea1622c7ea45d452b7dbd209e5a5d45272b18654fafa30",
+   "criteria_sha256": "1f2fb740c26aefd1be8fe5682ce495693e0737f05a0870cb12e03b9a909da1a9",
+   "code_sha256": "ae6ee8c047626ed6a05fbcdc3b4f7f7fabf9210c9031d9b8165a85aa64614903",
+   "phases_sha256": "54d388963f9254dd6d6fd822d796002129208710def83262aeac9d813b52d355",
    "people": 6,
    "results": {
     "engine": {
@@ -1370,20 +1370,20 @@
        "share_given": { "people": 6, "without_a_value": 0, "mean": 0.542, "median": 0.458 }
       },
       "side 30 fps": {
-       "median": { "people": 6, "without_a_value": 0, "mean": 0.6, "median": 1.1 },
+       "median": { "people": 6, "without_a_value": 0, "mean": 0.9, "median": 1.1 },
        "median_abs": { "people": 6, "without_a_value": 0, "mean": 8.1, "median": 8.4 },
-       "p90_abs_within_a_person": { "people": 6, "without_a_value": 0, "mean": 15.5, "median": 15.3 },
+       "p90_abs_within_a_person": { "people": 6, "without_a_value": 0, "mean": 15.9, "median": 15.5 },
        "share_given": { "people": 6, "without_a_value": 0, "mean": 0.861, "median": 0.917 }
       },
       "side 60 fps": {
-       "median": { "people": 6, "without_a_value": 0, "mean": 1.1, "median": 1.7 },
-       "median_abs": { "people": 6, "without_a_value": 0, "mean": 7.1, "median": 6.3 },
+       "median": { "people": 6, "without_a_value": 0, "mean": 1.6, "median": 2.8 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 7.3, "median": 6.8 },
        "p90_abs_within_a_person": { "people": 6, "without_a_value": 0, "mean": 14.0, "median": 13.9 },
        "share_given": { "people": 6, "without_a_value": 0, "mean": 0.861, "median": 0.875 }
       },
       "side and diagonal": {
-       "median": { "people": 6, "without_a_value": 0, "mean": -14.8, "median": -14.9 },
-       "median_abs": { "people": 6, "without_a_value": 0, "mean": 16.4, "median": 15.9 },
+       "median": { "people": 6, "without_a_value": 0, "mean": -14.6, "median": -14.5 },
+       "median_abs": { "people": 6, "without_a_value": 0, "mean": 16.8, "median": 17.1 },
        "p90_abs_within_a_person": { "people": 6, "without_a_value": 0, "mean": 39.9, "median": 38.2 },
        "share_given": { "people": 6, "without_a_value": 0, "mean": 0.892, "median": 0.927 }
       }
@@ -1424,11 +1424,11 @@
       },
       "cut_90 side 30 fps": {
        "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.722, "median": 0.708 },
-       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.333, "median": 0.292 }
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.319, "median": 0.25 }
       },
       "cut_90 side 60 fps": {
        "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.819, "median": 0.875 },
-       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.347, "median": 0.292 }
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.333, "median": 0.292 }
       },
       "jump diagonal 30 fps": {
        "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.083, "median": 0.0 },
@@ -1472,11 +1472,11 @@
       },
       "run_faster side 30 fps": {
        "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.819, "median": 0.875 },
-       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.375, "median": 0.417 }
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.361, "median": 0.417 }
       },
       "run_faster side 60 fps": {
        "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.875, "median": 0.917 },
-       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.375, "median": 0.375 }
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.361, "median": 0.375 }
       },
       "run_slower diagonal 30 fps": {
        "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.681, "median": 0.708 },
@@ -1523,8 +1523,8 @@
        "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.153, "median": 0.083 }
       },
       "turn_180 side 60 fps": {
-       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.444, "median": 0.417 },
-       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.208, "median": 0.208 }
+       "called_a_kick": { "people": 6, "without_a_value": 0, "mean": 0.458, "median": 0.458 },
+       "with_a_swing": { "people": 6, "without_a_value": 0, "mean": 0.208, "median": 0.167 }
       }
      },
      "others_no_foot_given": {
@@ -1671,7 +1671,7 @@
       "L3": true,
       "L4": true,
       "L5": true,
-      "points_above_version_1": { "others_no_foot_given: called_a_kick": 1.4, "others_no_foot_given: with_a_swing": 6.9, "others_foot_given: called_a_kick": 5.5, "others_foot_given: with_a_swing": 33.3 }
+      "points_above_version_1": { "others_no_foot_given: called_a_kick": 1.4, "others_no_foot_given: with_a_swing": 6.9, "others_foot_given: called_a_kick": 5.5, "others_foot_given: with_a_swing": 31.9 }
      }
     },
     "version 1": {

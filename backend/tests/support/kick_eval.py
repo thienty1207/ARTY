@@ -847,7 +847,7 @@ def marked_strike(
 ) -> tuple[int, int | None] | None:
     """``phases._marked_strike`` as it was in version 1, with the parts that were tried."""
     last = phases._last_turn(times, knee, mark_ms, config, highest=False)
-    exact = replace(config, knee_tolerance_deg=1e-6)
+    exact = replace(config, knee_tolerance_deg=phases._SAME_DEG)
     deepest = phases._last_turn(times, knee, mark_ms, exact, highest=False)
     since = mark_ms - config.max_mark_offset_ms
     if last is not None:

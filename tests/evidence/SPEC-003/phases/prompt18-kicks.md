@@ -60,6 +60,7 @@ Bảng trên là phép thử tìm nguyên nhân, không phải giá trị đề 
 | L4. Đỉnh lệch quá 100 ms, cả khi đánh dấu lệch 1–2 hình (≤ 5 %) | 0 → 0 % | 0 → 0 % | đạt / đạt |
 | L5. Động tác khác bị gọi là cú sút, không cho biết chân (tăng ≤ 5 điểm) | +0 điểm | +1,4 điểm | đạt / đạt |
 
+- **Hai hình gập gần bằng nhau** (lệch dưới 0,05°) được coi là bằng nhau. Bản đầu chỉ coi là bằng khi trùng tới 0,000001°, và chỉ việc làm tròn số trong file đã đổi được khung (test tính chất của engine Dart bắt được). Sau khi sửa, cả hai nhóm được tính lại bằng mã cuối: mọi mức vẫn đạt, sai số trung vị đổi không quá 1,2 ms. Với 6 người giữ lại đó là lần thứ ba, không lựa chọn nào dựa vào họ.
 - **Cái giá, không đặt mức:** cho biết chân mà đánh dấu nhầm một lần chạy, đổi hướng, quay người hay nhảy thì engine đưa ra pha vung chân nhiều hơn, tới **+37 điểm** (6 người: +33) ở trường hợp tăng nhiều nhất. Tỉ lệ cao nhất là 73 % (6 người: 65 %). Dấu là lời của người dùng rằng bóng được sút ở đó. Engine không kiểm tra được điều này, nên app phải nói rõ.
 - **Mức cũ cho mục trên (+5 điểm) do orchestrator bỏ** ngày 31/12/2026, trước khi chạy lượt này, vì lý do vừa nêu.
 - **Hình được báo là đỉnh:** hình gập nhất có sai số 11,7 ms, hình cuối trong 5° là 14,5 ms (5 người, bên cạnh và chéo gộp lại). Chênh lệch nhỏ hơn một hình. Riêng góc chéo thì hình cuối tốt hơn (15–22 ms so với 24–27 ms). Trên 6 người không so hai cách này.

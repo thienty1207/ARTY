@@ -122,7 +122,9 @@ class PhaseConfig:
     guess_without_mark: bool = False  # look for the kick in a clip without a contact mark
 
 
-_SAME_DEG = 1e-6  # equal knee angles, whatever the last digits of the arithmetic
+_SAME_DEG = 0.05
+"""Equal knee angles. Landmarks have five decimals, which moves the angle of a small leg by up to
+about 0.04 degrees: of two frames that are as bent, rounding alone must not choose one."""
 
 
 @dataclass(slots=True)
