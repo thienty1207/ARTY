@@ -248,4 +248,4 @@ Tính bằng `scripts/agent_usage.py` từ đầu phiên, trước khi viết b�
 | Tốc độ | **không đạt** mốc 90 s cho clip 60 s trên emulator |
 | Điện thoại Android thật | **BLOCKED**: không có máy |
 | Kiểm lại toàn bộ, bảo mật | đạt: hai lượt QA, ba lượt Security, mọi lỗi tìm được đã sửa hoặc ghi điều kiện |
-| GitHub và CI | CI của commit mã cuối: đang chạy khi viết dòng này. |
+| GitHub và CI | đạt: CI của `5e29224` (toàn bộ mã): [xanh cả ba phần](https://github.com/thienty1207/ARTY/actions/runs/52990939246); commit sau đó chỉ sửa tài liệu. |
