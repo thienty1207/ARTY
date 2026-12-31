@@ -94,6 +94,15 @@ class FakeClipFiles implements ClipFiles {
 
   @override
   Future<void> sweepStale() async => sweeps++;
+
+  /// One entry for each sweep of the picker's copies: what the session held when it asked.
+  final List<Set<String>> copySweeps = [];
+
+  @override
+  Future<void> sweepStaleCopies({
+    required Iterable<String> Function() held,
+    required bool Function() pickerBusy,
+  }) async => copySweeps.add(held().toSet());
 }
 
 /// Metadata for a healthy synthetic clip, with overrides for the cases a test cares about.

@@ -21,8 +21,10 @@ final RegExp _thumbnailName = RegExp(r'^thumb_[A-Za-z0-9-]+\.jpg$');
 /// directory), the real location of its folder (symbolic links and junctions resolved) is inside
 /// a folder ARTY owns, and, for ARTY's own thumbnails, its name is `thumb_<id>.jpg` in ARTY's
 /// thumbnail folder. It never empties a folder, never deletes recursively and never touches a
-/// path because of its age alone: the age only narrows which of ARTY's own thumbnails are
-/// leftovers of an earlier run.
+/// path because of its age alone: the age only narrows which of ARTY's own thumbnails, and which
+/// of the picker's copies, are leftovers of an earlier run. A leftover copy also has the shape
+/// `isPickerCopy`, is the only thing in its folder when it has a folder of its own, and is not a
+/// file this session was handed.
 ///
 /// On the web the resources are object URLs (the picked file and its preview frame); they are
 /// revoked through [BlobUrlOwner], which refuses URLs ARTY did not adopt.
@@ -41,7 +43,8 @@ class ArtyClipFiles implements ClipFiles {
   final Future<String> Function() thumbnailDirectory;
   final DateTime Function() clock;
 
-  /// A thumbnail older than this, with no clip holding it, is a leftover of an earlier run.
+  /// A thumbnail or picker copy older than this, with no clip holding it, is a leftover of an
+  /// earlier run.
   final Duration staleAfter;
 
   /// Is this file shaped like a copy `image_picker` made (see [isImagePickerCopy])? Being inside
@@ -103,6 +106,67 @@ class ArtyClipFiles implements ClipFiles {
     }
   }
 
+  @override
+  Future<void> sweepStaleCopies({
+    required Iterable<String> Function() held,
+    required bool Function() pickerBusy,
+  }) async {
+    if (kIsWeb) return;
+    try {
+      final cutoff = clock().subtract(staleAfter);
+      // Asked with no `await` before the deletion starts, so the answer cannot go out of date.
+      bool stays(String path) =>
+          File(path).lastModifiedSync().isAfter(cutoff) ||
+          pickerBusy() ||
+          held().any(
+            (other) =>
+                File(other).existsSync() &&
+                FileSystemEntity.identicalSync(path, other),
+          );
+      final roots = await ownedRoots();
+      for (final root in roots) {
+        final canonicalRoot = await _canonical(Directory(root));
+        if (canonicalRoot == null) continue;
+        await for (final entity in Directory(
+          canonicalRoot,
+        ).list(followLinks: false)) {
+          try {
+            final path = await _copyAt(canonicalRoot, entity.path);
+            if (path == null) continue;
+            await _deleteWithin(
+              roots,
+              path,
+              requirePickerShape: true,
+              unless: stays,
+            );
+          } on Object {
+            // This one stays; the next is still looked at.
+          }
+        }
+      }
+    } on Object {
+      // Housekeeping only, as above.
+    }
+  }
+
+  /// The one file that an entry of [root] may stand for: the entry itself, or the only thing in a
+  /// folder that the picker named. A folder with more in it is not the picker's alone, and no
+  /// folder below the first level is opened.
+  Future<String?> _copyAt(String root, String path) async {
+    switch (FileSystemEntity.typeSync(path, followLinks: false)) {
+      case FileSystemEntityType.file:
+        return path;
+      case FileSystemEntityType.directory when _isUuidChildOf(root, path):
+        final inside = await Directory(path)
+            .list(followLinks: false)
+            .take(2)
+            .toList();
+        return inside.length == 1 ? inside.single.path : null;
+      default:
+        return null;
+    }
+  }
+
   Future<void> _deleteThumbnail(ThumbnailRef? thumbnail) async {
     final path = thumbnail?.filePath;
     if (path == null) return;
@@ -111,11 +175,13 @@ class ArtyClipFiles implements ClipFiles {
     await _deleteWithin([await thumbnailDirectory()], path);
   }
 
-  /// Deletes [path] if it is a regular file whose real folder is inside one of [roots].
+  /// Deletes [path] if it is a regular file whose real folder is inside one of [roots], and
+  /// [unless] does not keep it.
   Future<void> _deleteWithin(
     List<String> roots,
     String path, {
     bool requirePickerShape = false,
+    bool Function(String path)? unless,
   }) async {
     if (FileSystemEntity.typeSync(path, followLinks: false) !=
         FileSystemEntityType.file) {
@@ -127,7 +193,9 @@ class ArtyClipFiles implements ClipFiles {
     final root = await _rootContaining(roots, parent, name);
     if (root == null) return;
     if (requirePickerShape && !isPickerCopy(root, parent, name)) return;
-    await _deleteQuietly('$parent${Platform.pathSeparator}$name');
+    final real = '$parent${Platform.pathSeparator}$name';
+    if (unless != null && unless(real)) return;
+    await _deleteQuietly(real);
     if (requirePickerShape) await _removeEmptyPickerFolder(root, parent);
   }
 

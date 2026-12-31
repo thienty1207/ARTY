@@ -1,4 +1,4 @@
-import 'dart:io' show Directory, FileSystemException;
+import 'dart:io' show Directory, FileSystemException, Platform;
 
 import 'package:arty/features/video_input/application/video_ports.dart';
 import 'package:arty/features/video_input/data/blob_url_owner.dart';
@@ -90,8 +90,10 @@ class ImagePickerVideoPicker implements VideoPicker {
 /// Folders whose files ARTY may delete: the app temporary directory and, on iOS, the process
 /// temporary directory (`NSTemporaryDirectory()`), where the iOS picker writes its copy while
 /// `path_provider` reports the Caches folder. The iOS part is unverified (no Mac available).
+///
+/// Nowhere else: on a computer, where the tests run, every program shares the temporary folder.
 Future<List<String>> artyOwnedRoots() async {
-  if (kIsWeb) return const [];
+  if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return const [];
   return [
     (await getTemporaryDirectory()).path,
     if (defaultTargetPlatform == TargetPlatform.iOS) Directory.systemTemp.path,

@@ -90,6 +90,15 @@ abstract interface class ClipFiles {
   /// ARTY's thumbnail folder, only at `thumb_<id>.jpg` regular files, only when older than a few
   /// minutes. Never touches the user's videos or the picker's copies.
   Future<void> sweepStale();
+
+  /// Removes the picker's copies that an earlier run left behind (the app was swiped away, crashed
+  /// or was killed). Ask only after [VideoPicker.recoverLostPick] has answered. [held] names every
+  /// file this session was handed; [pickerBusy] is true while another one may be on its way. Both
+  /// are asked again before each deletion.
+  Future<void> sweepStaleCopies({
+    required Iterable<String> Function() held,
+    required bool Function() pickerBusy,
+  });
 }
 
 /// How the owner of a task withdraws it. Pure Dart: the same token reaches the platform adapter,

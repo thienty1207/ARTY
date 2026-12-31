@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:arty/features/preview/video_input_fakes.dart';
@@ -5,6 +6,8 @@ import 'package:arty/features/video_input/application/video_input_controller.dar
 import 'package:arty/features/video_input/application/video_input_providers.dart';
 import 'package:arty/features/video_input/application/video_input_state.dart';
 import 'package:arty/features/video_input/application/video_ports.dart';
+import 'package:arty/features/video_input/data/arty_clip_files.dart';
+import 'package:arty/features/video_input/domain/video_clip.dart';
 import 'package:arty/features/video_input/domain/quality_answers.dart';
 import 'package:arty/features/video_input/domain/video_manifest.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
@@ -436,6 +439,79 @@ void main() {
     );
   });
 
+  group('copies an earlier run left', () {
+    ProviderContainer session(VideoPicker picker, {ClipFiles? files}) {
+      final container = ProviderContainer(
+        overrides: [
+          videoPickerProvider.overrideWithValue(picker),
+          mediaProbeProvider.overrideWithValue(w.probe),
+          clipFilesProvider.overrideWithValue(files ?? w.files),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(videoInputControllerProvider, (_, _) {});
+      return container;
+    }
+
+    test('are swept only after the picker has said what it kept', () async {
+      final answer = Completer<Picked?>();
+      final recovery = session(_SlowRecoveryPicker(answer.future))
+          .read(videoInputControllerProvider.notifier)
+          .recoverLostPick();
+      await pumpEventQueue();
+      expect(w.files.copySweeps, isEmpty);
+
+      answer.complete(Picked(media('lost')));
+      await pumpEventQueue();
+      expect(w.files.copySweeps, [
+        {media('lost').path},
+      ]);
+      w.probes.single.$3.complete(good());
+      await recovery;
+    });
+
+    test('are swept when nothing was lost, and when asking failed', () async {
+      await w.controller.recoverLostPick();
+      expect(w.files.copySweeps, [<String>{}]);
+      await session(_ThrowingRecoveryPicker())
+          .read(videoInputControllerProvider.notifier)
+          .recoverLostPick();
+      expect(w.files.copySweeps, hasLength(2));
+    });
+
+    test('the one handed back stays, the one left behind goes', () async {
+      final base = Directory.systemTemp.createTempSync('arty_sweep_test');
+      addTearDown(() => base.deleteSync(recursive: true));
+      File copy(int n) =>
+          File('${base.path}/cccccccc-1111-4111-8111-00000000000$n/v.mp4')
+            ..createSync(recursive: true)
+            ..writeAsBytesSync([7])
+            ..setLastModifiedSync(DateTime(2000));
+      final lost = copy(1);
+      final left = copy(2);
+      final picker = FakeVideoPicker(
+        onPick: (_) async => const PickCancelled(),
+        lost: Picked(
+          LocalMediaRef(path: lost.path, ownedByArty: true, sizeBytes: 1),
+        ),
+      );
+      final recovery = session(
+        picker,
+        files: ArtyClipFiles(
+          ownedRoots: () async => [base.path],
+          thumbnailDirectory: () async => '${base.path}/thumbs',
+        ),
+      ).read(videoInputControllerProvider.notifier).recoverLostPick();
+      for (var i = 0; i < 200 && left.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(left.existsSync(), isFalse);
+      expect(lost.existsSync(), isTrue);
+      w.probes.single.$3.complete(good());
+      await recovery;
+    });
+  });
+
   group('a picker that fails while recovering', () {
     test('does not throw and leaves the slots empty', () async {
       final bad = _ThrowingRecoveryPicker();
@@ -478,6 +554,16 @@ void main() {
       },
     );
   });
+}
+
+class _SlowRecoveryPicker extends FakeVideoPicker {
+  _SlowRecoveryPicker(this.answer)
+    : super(onPick: (_) async => const PickCancelled());
+
+  final Future<Picked?> answer;
+
+  @override
+  Future<Picked?> recoverLostPick() => answer;
 }
 
 class _ThrowingRecoveryPicker extends FakeVideoPicker {

@@ -35,6 +35,8 @@ enum Question { singlePerson, fullBody, lighting }
 ///    prepared in between.
 ///  * Only files inside ARTY's temporary directory are ever deleted (see [ClipFiles]), and a file
 ///    that another held clip still points at is not deleted.
+///  * Copies that an earlier run left are swept once the picker has said what it kept for this
+///    one ([recoverLostPick]); a file this session was handed is never one of them.
 ///  * The state is auto-disposed with the screen: leaving ends the session and cleans up.
 final videoInputControllerProvider =
     NotifierProvider.autoDispose<VideoInputController, VideoInputState>(
@@ -64,6 +66,9 @@ class VideoInputController extends Notifier<VideoInputState> {
 
   /// Clips currently held, so that the session can clean up after the notifier is gone.
   final Map<VideoRole, VideoClip> _held = {};
+
+  /// Every file the picker has handed to this session.
+  final Set<String> _handed = {};
 
   @override
   VideoInputState build() {
@@ -138,6 +143,7 @@ class VideoInputController extends Notifier<VideoInputState> {
       // Never show raw exception text: it may carry a path.
       outcome = const PickFailed(RejectionReason.accessDenied);
     }
+    if (outcome is Picked) _handed.add(outcome.media.path);
     if (!_alive || _generation[role] != generation) {
       if (outcome is Picked) await _releaseMedia(outcome.media);
       return;
@@ -170,8 +176,11 @@ class VideoInputController extends Notifier<VideoInputState> {
     try {
       picked = await _picker.recoverLostPick();
     } on Object {
-      return; // nothing to recover, or the file is gone: not an error for the user
+      picked = null; // the file is gone: not an error for the user
     }
+    if (picked != null) _handed.add(picked.media.path);
+    // Only now: until the picker has answered, a copy of an earlier run may be the lost pick.
+    unawaited(_sweepCopies());
     if (picked == null) return;
     VideoRole? target;
     if (_alive) {
@@ -194,6 +203,16 @@ class VideoInputController extends Notifier<VideoInputState> {
     );
     await _admit(target, generation, picked.media, null);
   }
+
+  Future<void> _sweepCopies() => _files.sweepStaleCopies(
+    held: () => _handed,
+    // A session that has ended knows nothing about the files of the one after it.
+    pickerBusy: () =>
+        !_alive ||
+        VideoRole.values.any(
+          (role) => state.slot(role).activity == SlotActivity.picking,
+        ),
+  );
 
   /// The user said which video a recovered pick is, and confirmed the rights for it. It moves
   /// to that slot when that slot is free.

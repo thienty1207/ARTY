@@ -2,11 +2,14 @@ import 'dart:io';
 
 import 'package:arty/features/video_input/data/arty_clip_files.dart';
 import 'package:arty/features/video_input/data/blob_url_owner.dart';
+import 'package:arty/features/video_input/data/image_picker_video_picker.dart';
 import 'package:arty/features/video_input/domain/video_clip.dart';
 import 'package:arty/features/video_input/domain/video_metadata.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
 import 'package:arty/features/video_input/domain/video_validation.dart';
 import 'package:arty/features/video_input/domain/video_input_limits.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Real files in a real temporary folder (synthetic bytes only). Nothing here touches the user's
@@ -33,6 +36,24 @@ void main() {
   });
   tearDown(() => base.deleteSync(recursive: true));
 
+  // On a computer the temporary folder is shared by every program: a test must not sweep it.
+  test('ARTY owns no folder outside Android and iOS', () async {
+    final messenger =
+        TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    messenger.setMockMethodCallHandler(
+      channel,
+      (_) async => Directory.systemTemp.path,
+    );
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(channel, null);
+      debugDefaultTargetPlatformOverride = null;
+    });
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      debugDefaultTargetPlatformOverride = platform;
+      expect(await artyOwnedRoots(), isEmpty, reason: '$platform');
+    }
+  });
   File make(String path, {int bytes = 16}) => File(path)
     ..createSync(recursive: true)
     ..writeAsBytesSync(List.filled(bytes, 7));
@@ -235,6 +256,20 @@ void main() {
       },
     );
 
+    test('the sweep of old copies never goes through a link', () async {
+      final foreign = make('${outside.path}/important.mp4')
+        ..setLastModifiedSync(now.subtract(const Duration(days: 9)));
+      if (!linkDir(
+        '${cache.path}/aaaaaaaa-1111-4111-8111-000000000004',
+        outside.path,
+      )) {
+        markTestSkipped('this machine cannot create directory links');
+        return;
+      }
+      await files.sweepStaleCopies(held: () => [], pickerBusy: () => false);
+      expect(foreign.existsSync(), isTrue);
+    });
+
     test('a symbolic link to a file is never followed or deleted', () async {
       final foreign = make('${outside.path}/important.mp4');
       final link =
@@ -307,6 +342,106 @@ void main() {
     test('a missing thumbnail folder is not an error', () async {
       thumbs.deleteSync();
       await files.sweepStale();
+    });
+  });
+
+  group('copies an earlier run left', () {
+    const u = 'aaaaaaaa-1111-4111-8111-000000000003';
+    String uuid(int n) => 'bbbbbbbb-1111-4111-8111-00000000000$n';
+
+    File aged(String path, [Duration age = const Duration(hours: 3)]) =>
+        make(path)..setLastModifiedSync(now.subtract(age));
+
+    Future<void> sweep({
+      List<String> held = const [],
+      bool Function()? pickerBusy,
+      ArtyClipFiles? using,
+    }) => (using ?? files).sweepStaleCopies(
+      held: () => held,
+      pickerBusy: pickerBusy ?? () => false,
+    );
+
+    test('an old copy goes, and its empty folder with it', () async {
+      final android = aged('${cache.path}/$u/clip.mp4');
+      final ios = aged('${cache.path}/image_picker_9F2A-clip.mov');
+      await sweep();
+      expect(android.existsSync(), isFalse);
+      expect(Directory('${cache.path}/$u').existsSync(), isFalse);
+      expect(ios.existsSync(), isFalse);
+      expect(cache.existsSync(), isTrue);
+    });
+
+    test('a young copy stays: it may be in use', () async {
+      final young = aged(
+        '${cache.path}/$u/clip.mp4',
+        const Duration(minutes: 9),
+      );
+      await sweep();
+      expect(young.existsSync(), isTrue);
+    });
+
+    test('a copy this session was handed stays, however old', () async {
+      final mine = aged('${cache.path}/$u/clip.mp4');
+      final left = aged('${cache.path}/${uuid(1)}/clip.mp4');
+      await sweep(held: [mine.path]);
+      expect(mine.existsSync(), isTrue);
+      expect(left.existsSync(), isFalse);
+    });
+
+    test('nothing goes while the picker may be bringing a file', () async {
+      final old = aged('${cache.path}/$u/clip.mp4');
+      await sweep(pickerBusy: () => true);
+      expect(old.existsSync(), isTrue);
+    });
+
+    test('what is not shaped like a picker copy stays', () async {
+      final loose = aged('${cache.path}/holiday.mp4');
+      final named = aged('${cache.path}/not-a-uuid/clip.mp4');
+      final deep = aged('${cache.path}/$u/inner/clip.mp4');
+      final thumb = aged('${thumbs.path}/thumb_c1.jpg');
+      final away = aged('${outside.path}/$u/clip.mp4');
+      await sweep();
+      for (final file in [loose, named, deep, thumb, away]) {
+        expect(file.existsSync(), isTrue, reason: file.path);
+      }
+    });
+
+    test(
+      'a folder with a second file is not the picker\'s alone: all of it stays',
+      () async {
+        final copy = aged('${cache.path}/$u/clip.mp4');
+        final stranger = aged('${cache.path}/$u/notes.bin');
+        await sweep();
+        expect(copy.existsSync(), isTrue);
+        expect(stranger.existsSync(), isTrue);
+      },
+    );
+
+    test('an error on one file does not stop the next', () async {
+      var asked = 0;
+      final failing = ArtyClipFiles(
+        ownedRoots: () async => [cache.path],
+        thumbnailDirectory: () async => thumbs.path,
+        clock: () => now,
+        isPickerCopy: (root, parent, name) {
+          if (asked++ == 0) throw const FileSystemException('locked');
+          return isImagePickerCopy(root, parent, name);
+        },
+      );
+      final copies = [
+        for (var n = 1; n <= 3; n++) aged('${cache.path}/${uuid(n)}/clip.mp4'),
+      ];
+      await sweep(using: failing);
+      expect(copies.where((f) => f.existsSync()), hasLength(1));
+    });
+
+    test('a folder ARTY cannot list or find is not an error', () async {
+      final gone = ArtyClipFiles(
+        ownedRoots: () async => ['${base.path}/nowhere'],
+        thumbnailDirectory: () async => thumbs.path,
+        clock: () => now,
+      );
+      await sweep(using: gone);
     });
   });
 
