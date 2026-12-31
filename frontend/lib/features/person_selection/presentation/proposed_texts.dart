@@ -413,6 +413,7 @@ PersonSelectionTexts proposedPersonSelectionTexts(Locale locale) {
       'Không thấy cú đá nào ở đây. Lúc đánh dấu có thể chưa đúng.',
     ),
     details: t('Details', 'Chi tiết'),
+    licences: t('Licences', 'Giấy phép'),
     poseModel: (model) => t('Pose model: $model', 'Mô hình dáng người: $model'),
     poseRuntime: (runtime) => t('Engine: $runtime', 'Bộ máy chạy: $runtime'),
     methodUsed: (name, version) =>

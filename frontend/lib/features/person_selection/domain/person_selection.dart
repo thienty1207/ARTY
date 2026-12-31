@@ -226,6 +226,9 @@ UnreadableReason? unreadableReasonFor(ClipReadFailure failure) => switch ((
     UnreadableReason.notAVideo,
   ('file_too_large', _) => UnreadableReason.tooLarge,
   ('clip_too_long', _) => UnreadableReason.tooLong,
+  // More frames than the length limit holds at any normal rate: recording with the camera's
+  // standard settings is what helps, and "too long" might not be true.
+  ('too_many_frames', _) => UnreadableReason.format,
   ('duration_invalid', _) => UnreadableReason.badLength,
   ('decode_unsupported', ReadCause.tenBit) => UnreadableReason.tenBit,
   ('decode_unsupported', ReadCause.decoderUnavailable) =>

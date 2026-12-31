@@ -87,6 +87,7 @@ class PersonSelectionTexts {
     required this.missingReason,
     required this.markMayBeWrong,
     required this.details,
+    required this.licences,
     required this.poseModel,
     required this.poseRuntime,
     required this.methodUsed,
@@ -201,6 +202,7 @@ class PersonSelectionTexts {
   final String Function(MissingReason reason) missingReason;
   final String markMayBeWrong;
   final String details;
+  final String licences;
   final String Function(String model) poseModel;
   final String Function(String runtime) poseRuntime;
   final String Function(String name, int version) methodUsed;

@@ -4,6 +4,7 @@ import 'package:arty/features/person_selection/application/trial_summary.dart';
 import 'package:arty/features/person_selection/presentation/trial_result_screen.dart';
 import 'package:arty/features/person_selection/presentation/proposed_texts.dart';
 import 'package:arty/features/video_input/domain/video_role.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -215,4 +216,38 @@ void main() {
     expect(other.dy, own.dy);
     expect(other.dx, greaterThan(own.dx));
   });
+  for (final (language, details, licences) in [
+    ('en', 'Details', 'Licences'),
+    ('vi', 'Chi tiết', 'Giấy phép'),
+  ]) {
+    testWidgets('$language: the licences open from Details, on a small phone '
+        'with large text', (tester) async {
+      LicenseRegistry.reset();
+      await pumpPersonScreen(
+        tester,
+        TrialResultScreen(
+          texts: proposedPersonSelectionTexts(Locale(language)),
+          summary: const TrialSummary(personal: _measured),
+          onChooseAgain: (_) {},
+          onDone: () {},
+        ),
+        size: const Size(320, 568),
+        textScale: 2,
+        locale: Locale(language),
+      );
+      expect(find.text(licences), findsNothing);
+      await tester.ensureVisible(find.text(details));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(details));
+      await tester.pumpAndSettle();
+      final button = find.text(licences);
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      expect(button.hitTestable(), findsOneWidget);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.byType(LicensePage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

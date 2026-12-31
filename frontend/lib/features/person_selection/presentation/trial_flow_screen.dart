@@ -22,6 +22,7 @@ import 'package:arty/features/person_selection/presentation/nobody_screen.dart';
 import 'package:arty/features/person_selection/presentation/opening_video_screen.dart';
 import 'package:arty/features/person_selection/presentation/person_selection_texts.dart';
 import 'package:arty/features/person_selection/presentation/proposed_texts.dart';
+import 'package:arty/features/person_selection/presentation/trial_licences.dart';
 import 'package:arty/features/person_selection/presentation/trial_result_screen.dart';
 import 'package:arty/features/person_selection/presentation/unreadable_video_screen.dart';
 import 'package:arty/features/video_input/application/video_input_controller.dart';
@@ -53,6 +54,7 @@ class TrialKeeper extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(poseTrialProvider)) {
+      addTrialLicences();
       ref.listen(trialFlowProvider, (_, _) {});
     }
     return child;

@@ -277,7 +277,7 @@ class _DetailsState extends State<_Details> {
             ),
           ),
         ),
-        if (_open)
+        if (_open) ...[
           for (final line in [
             if (model != null) ...[
               texts.poseModel('${model.id} ${model.variant} ${model.version}'),
@@ -287,6 +287,15 @@ class _DetailsState extends State<_Details> {
               texts.methodUsed(method.name, method.version),
           ])
             Text(line, style: Theme.of(context).textTheme.bodySmall),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () =>
+                  showLicensePage(context: context, applicationName: 'ARTY'),
+              child: Text(texts.licences),
+            ),
+          ),
+        ],
       ],
     );
   }

@@ -26,6 +26,8 @@ const _table = <(String, ReadCause?, UnreadableReason?)>[
   ('unsupported_rotation', null, UnreadableReason.pictureShape),
   ('unsupported_size_change', null, UnreadableReason.pictureShape),
   ('clip_too_long', null, UnreadableReason.tooLong),
+  // Within the length limit, only an unusual frame rate gives this many frames.
+  ('too_many_frames', null, UnreadableReason.format),
   ('duration_invalid', null, UnreadableReason.badLength),
   ('no_frames', null, UnreadableReason.noFrames),
   ('decode_failed', null, UnreadableReason.damaged),
