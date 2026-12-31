@@ -38,7 +38,7 @@ Theo dõi chạy ở luồng nền như trong app. Clip dựng hình một ngư�
 
 ## Hai việc sửa sau khi đo
 
-1. **Mất người là báo ngay.** Clip lặp 60 giây mất người sau 3 giây từng chạy tới hết: 39,6 s. Nay dừng giải mã khi không còn lần chọn nào về sau: **9,8 s**. Danh sách khung vẫn đủ 1.800.
+1. **Mất người là báo ngay.** Clip lặp 60 giây mất người sau 3 giây từng chạy tới hết: 39,6 s. Nay dừng giải mã khi không còn lần chọn nào về sau: **9,8 s**. Danh sách khung vẫn đủ 1.800. QA so với cách giải mã hết trên 600 clip dựng: kết quả trùng nhau. Khác một chỗ: clip hỏng **sau** đoạn mất người nay báo là mất người, không báo là clip hỏng.
 2. **Màn hình đo.** App vẽ lại khi tiến độ đổi: 12,6 s so với 10,7 s khi không có màn hình, luồng giao diện nghẽn lâu nhất 30 ms. Nếu có hình động chạy liên tục thì 37 s, chậm 3,5 lần, vì emulator vẽ bằng CPU. **Đừng thêm hình động vào màn hình đo** khi chưa đo trên điện thoại.
 
 ## Rust

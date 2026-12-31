@@ -101,9 +101,10 @@ Graphify chỉ thấy những gì đã push lên GitHub. CI chỉ có file trong
 Bản thử xử lý video ngay trên điện thoại và không gửi gì đi, nhưng bản debug mở nhiều cửa hơn bản phát hành. Security soát ngày 31/12/2026: được dùng với các điều kiện này.
 
 - Chỉ dùng video **của chính Owner**, trên điện thoại của Owner. Người khác, kể cả đồng đội trong hình, phải theo [danh sách ở trên](#trước-clip-người-thật-đầu-tiên).
-- Cài xong thì **tắt gỡ lỗi USB và rút cáp trước khi mở video thật đầu tiên**. Khi còn cắm và còn bật, mọi công cụ trên máy tính đọc được dữ liệu của bản debug.
+- Điện thoại chạy **Android 13 trở lên**. Bản cũ hơn vẫn hiện hình video ở danh sách ứng dụng gần đây.
+- Cài xong thì **tắt gỡ lỗi USB và gỡ lỗi qua Wi-Fi, rồi rút cáp, trước khi mở video thật đầu tiên**. Khi còn bật, mọi công cụ trên máy tính đọc được dữ liệu của bản debug.
 - Không agent nào chạy `adb` hay bài kiểm tích hợp trên điện thoại đó. Công cụ kiểm của repo chỉ nhận emulator.
-- App chép video vào vùng riêng của nó và xóa khi rời phần video. Nếu app bị tắt ngang, bản chép còn đó tới lần mở phần video kế tiếp: mở lại phần đó, hoặc xóa dữ liệu của app.
+- App chép video vào vùng riêng của nó và xóa khi rời phần video. Nếu app bị tắt ngang, bản chép còn lại: mở lại phần video **sau ít nhất 10 phút** (bản mới hơn được giữ), hoặc xóa dữ liệu của app.
 - Xong đợt thử thì gỡ app.
 
 **Trước một bản phát hành có phần này:** tắt sao lưu của Android (`allowBackup`), xóa bản chép sót ngay khi mở app, soát thông báo bản quyền của các thư viện nằm trong MediaPipe.

@@ -84,7 +84,6 @@ Theo đúng người: không tăng số lần nhầm người để đổi lấy
 |---|---|---|---|
 | COMFI ([Zenodo 18163808](https://zenodo.org/records/18163808)) | CC BY 4.0 | không tìm thấy; còn thấy mặt | **loại**, không tải lại, không làm bằng chứng |
 | Máy chạy bộ ([Zenodo 19720803](https://zenodo.org/records/19720803)) | CC BY 4.0 | [bài báo](https://www.nature.com/articles/s41597-026-07862-4): phê duyệt đạo đức 2025A13, đồng ý bằng văn bản, gồm chia sẻ file ẩn danh | được dùng, chỉ vị trí điểm gắn |
-
 | Cú sút bóng ([Zenodo 3732988](https://zenodo.org/records/3732988)) | CC BY 4.0 | bài báo: phê duyệt đạo đức VCWE-2019-070R1, mọi người tham gia đồng ý bằng văn bản; không nói tới việc chia sẻ dữ liệu | được dùng, chỉ vị trí điểm gắn |
 | Synthlete ([Zenodo 25752537](https://zenodo.org/records/25752537)) | CC BY 4.0 | không có người thật: nhân vật dựng bằng máy | được dùng, cả video |
 
@@ -147,27 +146,92 @@ Engine `kick_leg_speed` phiên bản 2, ở cả Python và Dart. Đo trên mark
 | Số lần chọn lại mỗi clip | | | 0,32 |
 
 - **Phiên bản 7 bị loại:** cho kết quả giống hệt phiên bản 3 ở cả 450 lượt mà chậm hơn khoảng 12 %.
-- **P17-24: REPRODUCED — OPEN.** 10 trên 146 clip một người vẫn dừng không cần thiết. Ở 9 clip, mô hình pose báo thêm một thân người không có thật ở gần người được chọn.
+- **P17-24: REPRODUCED — OPEN, đã nhẹ đi.** 10 trên 146 clip một người vẫn dừng không cần thiết. Ở 9 clip, mô hình pose báo thêm một thân người không có thật ở gần người được chọn. Lúc bắt đầu, app nay hỏi lại bằng khung người đã hiện: gỡ được 44 trên 48 lần từ chối oan, 0 lần bắt sang người khác trên 28 lượt thử hại ([số đo](subject/prompt18-box.md)). Đang theo mà gặp thân thừa thì vẫn dừng.
 - **P14-22:** trên máy tính không còn ca nào nhận nhầm. Trong app, phần theo người chỉ có sau cờ tắt sẵn; điện thoại thật chưa chạy.
 - Phần theo người viết bằng Dart cho kết quả bằng bản Python ở 51 ca, 3.223 lần gọi.
+
+## 18D — Bản thử trong app
+
+Hai video được đo ngay trên Android, sau **hai cờ tắt sẵn** ([ADR-033](../../../docs/DECISIONS.md#adr-033)). Bản phát hành không có đường vào, không có mô hình. Ảnh thật: [trang giao diện](ui/prompt18-person-screens.md#ảnh-chạy-thật-trên-android).
+
+Tám ca trọn luồng trên emulator, mô hình thật, clip dựng hình, bản dựng từ `fbef802`. Mỗi ca kiểm luôn số phiên native mở và đóng bằng nhau.
+
+| Ca | Kết quả | Kiểm điều gì |
+|---|---|---|
+| main | PASS | Chọn hai video, đồng ý, chọn người, chạm bóng, đo, kết quả |
+| pause | PASS | Rời app khi đang đo: dừng, giữ lựa chọn, đo lại được |
+| back | PASS | Quay lại giữa chừng rồi vào tiếp |
+| cancel | PASS | Hủy, native đóng xong sau khoảng 1,3 s (bản debug) |
+| unreadable | PASS | Một video hỏng: thay riêng nó, video kia còn |
+| consent | PASS | Rút đồng ý: không còn lựa chọn, ảnh hay kết quả nào |
+| far | PASS | Người ở xa: kết quả hoặc lời giải thích đúng |
+| twice | PASS | Đo hai lần liền nhau |
+
+**Lỗi thấy nhờ chạy thật, đều đã sửa:**
+
+| Lỗi | Sửa |
+|---|---|
+| Thay video hay rút đồng ý mà kết quả cũ còn (QA P18-F1, Security S1) | `7ef13e2` |
+| Clip một người dừng ngay khung đầu (P17-24) | `50b9027` |
+| Mất người sớm mà vẫn giải mã hết clip: 40 s chờ vô ích | `f8359b9` |
+| Khung người cắt mất đầu; ảnh video hiện ở danh sách ứng dụng gần đây | `7ef13e2` |
+| App bị tắt ngang thì bản chép video còn lại | `fb31877` |
+
+**Không đạt đủ ý của đề bài:** thay một video thì phải đồng ý và chọn người lại cho **cả hai**, vì SPEC-002 gắn sự đồng ý với đúng cặp video. Video còn lại không mất.
+
+**iOS:** cờ không có tác dụng, chưa có phần native.
+
+## 18E — Hiệu năng và sẵn sàng cho thiết bị
+
+[Trang đầy đủ](benchmarks/prompt18-trial.md). Trên emulator, một giây video mất khoảng hai giây để đo.
+
+| | |
+|---|---|
+| Clip 5 / 10 / 30 / 60 s | 10,8 / 20,0 / 59,2 / 121,3 s; mốc cơ bản 90 s cho clip 60 s: **không đạt** |
+| Mỗi khung 66 ms | mô hình pose 73 %, giải mã 17 %, màu áo 7 %, Dart 3 % |
+| Bộ nhớ | đỉnh 431 MB, đóng xong về khoảng 328 MB |
+| Hủy | 38 đến 72 ms |
+| Kênh gọi | khoảng 4 %, cận trên 7 % |
+| **Rust** | **KEEP CURRENT STACK** |
+
+**Điện thoại thật: BLOCKED**, không có máy nào nối vào. APK cho máy ARM64 dựng được và đạt kiểm tra. Điều kiện để cài: [data-privacy](../../../docs/agents/data-privacy.md#điện-thoại-dùng-bản-thử-của-spec-003).
+
+### Kiểm độc lập
+
+**Security, ba lượt chỉ đọc:** bàn giao được, **kèm điều kiện**. Không thấy đường nào để hình hay số đo rời điện thoại.
+
+| Mã | Vấn đề | Trạng thái |
+|---|---|---|
+| S1 | Rút đồng ý hay thay video mà lựa chọn và kết quả còn | FIXED AND VERIFIED (`7ef13e2`) |
+| S2 | Lời ở nút vào chưa nói app tìm điểm trên cơ thể | FIXED; Owner duyệt chữ |
+| S3 | Bản debug đọc được qua USB và Wi-Fi | điều kiện cho [điện thoại thử](../../../docs/agents/data-privacy.md#điện-thoại-dùng-bản-thử-của-spec-003) |
+| S4 | Hình video ở danh sách ứng dụng gần đây | FIXED AND VERIFIED từ Android 13 (ảnh `10`, `11`); bản cũ hơn chưa che |
+| S5 | App bị tắt ngang thì bản chép video còn lại | được dọn ở lần mở phần video sau 10 phút |
+| S6, S7 | Sao lưu của Android; thông báo bản quyền trong MediaPipe | trước khi phát hành |
+| N1 | Tư thế của lần đo cuối còn trong bộ nhớ sau khi rời | FIXED AND VERIFIED |
+| N4 | Rút đồng ý đúng lúc trang đang đóng thì đóng luôn phần video | FIXED AND VERIFIED |
+
+**QA, hai lượt:** viết bài kiểm trọn luồng trên emulator (tìm ra P18-F1, đã sửa), rồi 31 test tấn công ba quy tắc mới: quên sạch khi mất đồng ý, hỏi lại đúng một lần cho mỗi lần chọn, báo mất người ngay. Mười ba lần cố tình phá mã đều bị test bắt.
 
 ## Nghiệm thu
 
 | Điều kiện | Trạng thái |
 |---|---|
-| Tự kiểm Prompt 16 và 17 | đang làm |
+| Tự kiểm Prompt 16 và 17 | đạt: năm lỗi biết trước là EXPECTED LIMITATION; W33 đến W35 đã sửa; công cụ `accuracy_*` sai và không còn chạy được |
 | Lịch sử Git và dữ liệu | đạt: 39 commit đã push (`8ffcec4`), CI xanh, 0 phiên bản cũ của các file bị bỏ trong những gì đã gửi |
 | W33, W34, W35 | FIXED AND VERIFIED (`694ccf8`, `8c8af23`): ảnh, thời điểm và người cùng một khung; mỗi lỗi đọc video có lời và cách xử lý riêng |
-| P14-22, P17-24 | P14-22: hết nhận nhầm trên máy tính, điện thoại NOT RUN. P17-24: REPRODUCED — OPEN, đã tìm ra nguyên nhân ([18C](#18c--theo-đúng-người)) |
+| P14-22, P17-24 | P14-22: hết nhận nhầm trên máy tính, điện thoại NOT RUN. P17-24: REPRODUCED — OPEN, nhẹ đi ([18C](#18c--theo-đúng-người)) |
+| Phép tính góc | đạt: sai trung bình 0,002° trên dữ liệu tổng hợp |
 | Góc khớp | **không đạt**: còn 4–10 % số góc sai hơn 10° sau khi sửa thử ([18B](#góc-khớp-chưa-đạt)) |
 | Giai đoạn và thời điểm | đạt một phần: mức L1–L5 đạt trên marker; thời điểm chạm bóng NOT EVALUATED |
-| VFR, xoay, thiếu dữ liệu | chưa |
-| Python và Dart trùng nhau | chưa |
-| Độ tin cậy | chưa |
+| VFR, xoay, thiếu dữ liệu | đạt trên emulator: nhịp khung không đều, xoay 90°, mất người, người xa; số thiếu hiện lý do |
+| Python và Dart trùng nhau | đạt: 49.232 góc lệch 0,0°; theo người 1.668 khung, 3.223 lượt gọi trùng hết |
+| Độ tin cậy | dùng trong bản thử với ngưỡng thử nghiệm; HLV **chưa duyệt** ([ADR-030](../../../docs/DECISIONS.md#adr-030)) |
 | Nhiều người trong hình | 0 lần nhận nhầm trên clip ghép; video thật NOT EVALUATED |
-| Giao diện | bảy màn hình đã xong trong bản xem thử, 14 ảnh ([trang](ui/prompt18-person-screens.md)); **chờ Owner duyệt** |
-| Nối native vào app | chưa |
-| Số liệu MediaPipe gửi đi | chưa |
-| Điện thoại Android thật | chưa |
-| Kiểm lại toàn bộ, bảo mật | chưa |
-| GitHub và CI | chưa |
+| Giao diện | chạy trong app sau cờ, có ảnh thật ([trang](ui/prompt18-person-screens.md)); **chờ Owner duyệt** |
+| Nối native vào app | đạt trên emulator, sau cờ tắt sẵn; điện thoại thật NOT RUN; iOS chưa có |
+| Số liệu MediaPipe gửi đi | đạt: không APK nào đăng ký đường gửi (`scripts/check_android_apk.py`); bản phát hành không có quyền Internet |
+| Tốc độ | **không đạt** mốc 90 s cho clip 60 s trên emulator |
+| Điện thoại Android thật | **BLOCKED**: không có máy |
+| Kiểm lại toàn bộ, bảo mật | đạt: hai lượt QA, ba lượt Security, mọi lỗi tìm được đã sửa hoặc ghi điều kiện |
+| GitHub và CI | @@CI@@ |
