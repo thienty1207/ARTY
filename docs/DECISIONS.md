@@ -386,7 +386,7 @@ Supersedes:
 | (b) trên video người thật | Chưa: cần dữ liệu hợp lệ, sự đồng ý phù hợp và [quy trình bảo vệ dữ liệu](agents/data-privacy.md) được xác nhận |
 | Prototype phương án 3, đứng riêng, ngoài app và pipeline | **Được duyệt** |
 | Phương án 2 làm lớp kiểm tra hỗ trợ; hướng dẫn quay theo phương án 1 | **Được duyệt** |
-| (c) Giao diện chọn người trong app và hợp đồng của app | **Chưa duyệt** |
+| (c) Giao diện chọn người trong app và hợp đồng của app | **Được làm trong bản thử của SPEC-003**, sau cờ tắt sẵn (Owner, 31/12/2026, Prompt 18; cách nối: [ADR-033](#adr-033)). Chưa duyệt cho bản phát hành: còn cần đo trên video người thật có nhãn và có sự đồng ý, và Owner xem giao diện chạy thật |
 
 **Context.** Khi có người khác to hơn trong hình, MediaPipe thường chỉ trả về một người, và đó có thể không phải người sút. Engine hiện chỉ biết "một người" hay "nhiều người", nên vẫn đưa ra số đo của người kia. Trên clip ghép (dữ liệu mô phỏng, từ ba cảnh có giấy phép), Lite bám người khác gần như suốt clip ở 11/56 clip; engine đưa ra số đo ở cả 11. Bản kiểm tra thử nghiệm `arty.subject_check` v0 chỉ chặn được 1: một dãy tư thế liền mạch không cho biết đó là ai ([số liệu](../tests/evidence/SPEC-003/subject/prompt15-subject.md)). Bộ dữ liệu cũng chưa có nhãn nào nói ai là người sút, nên chưa đo được tỷ lệ bám nhầm trên video thật.
 
@@ -470,3 +470,31 @@ Không phương án nào dùng nhận dạng khuôn mặt hay xác định danh 
 **Trigger to revisit.** Claude Code có sandbox cho Windows; chuyển sang WSL2 hoặc Linux; pilot có người gán nhãn làm trên máy riêng.
 
 **Supersedes.** Nothing.
+
+## ADR-033
+
+**Áp dụng cho bản thử · 31/12/2026 · Owner cho nối vào app sau cờ tắt sẵn và giao quyết định kỹ thuật cho `arty-orchestrator` (Prompt 18). Chưa duyệt cho bản phát hành. Related: S003, [ADR-010](#adr-010), [ADR-028](#adr-028), [ADR-029](#adr-029), [ADR-031](#adr-031).**
+
+**Context.** App có màn hình chọn người và engine Dart nhưng chưa có đường nào từ video tới tư thế. Bộ trích Android nằm trong module thử nghiệm `pose_spike`; phép theo người chỉ có bản Python. Phép theo người quyết định vùng nhìn của khung sau dựa trên tư thế vừa thấy, nên mỗi khung có một hoặc vài lượt hỏi model.
+
+**Options.**
+
+1. Viết phép theo người bằng Kotlin, cạnh bộ giải mã. Ít lượt qua kênh nhất; iOS phải viết lại bằng Swift, thành ba bản phải khớp nhau với Python.
+2. **Viết phép theo người bằng Dart; native chỉ giải mã, chạy model trên vùng được yêu cầu và trả số.** Một bản dùng cho cả Android và iOS, thử được bằng `flutter test`, khớp với Python qua ca dùng chung như ADR-029. Thêm vài lượt gọi kênh mỗi khung.
+3. Gửi khung hình sang Dart. Vi phạm AGENTS mục 2.
+
+**Decision.** Phương án 2.
+
+- **Kênh** (Pigeon, có kiểu): mở clip, danh sách thời điểm thật của từng khung, lấy khung kế tiếp, nhìn một vùng (trả landmark), lấy lưới màu nhỏ của phần thân (vài trăm số, chỉ trong bộ nhớ, theo [giới hạn](agents/data-privacy.md)), ảnh xem trước đã nén của **một** khung cho màn hình chọn, hủy, đóng. Không gửi khung thô hay Base64.
+- **Cùng một khung:** ảnh, thời điểm và người trong một câu trả lời; danh sách thời điểm lấy theo đúng quy tắc của bộ trích.
+- **Cờ:** hai lớp, đều tắt sẵn. Gradle `-Party.poseTrial=true` mới đưa module native, model và libyuv vào bản dựng; Dart `ARTY_POSE_TRIAL` mới mở đường vào màn hình. Bản phát hành dựng với cờ này thì dừng với lỗi. CI và người không có model vẫn dựng app như cũ.
+- **MediaPipe:** module thử bỏ đăng ký `CctBackendFactory` ngay từ đầu (ADR-010).
+- **Kết quả:** `arty.pose_motion` v1, không đổi hợp đồng. Màn hình kết quả chỉ dành cho bản thử, ghi rõ là số thử nghiệm.
+
+**Consequences.** Hai bản của phép theo người (Python, Dart) phải đổi cùng nhau. Độ trễ của kênh phải được đo; nếu trên 5 % tổng thời gian thì xem lại phương án 1. iOS chưa có native, nên cờ không có tác dụng ở đó.
+
+**Validation / rollback.** Ca dùng chung cho phép theo người, test hủy và vòng đời trên emulator, kiểm bản release không chứa module. Rollback: bỏ module và hai cờ; app không có dữ liệu cần chuyển.
+
+**Trigger to revisit.** Đo trên điện thoại thật; làm iOS; quyết định đưa vào bản phát hành.
+
+**Supersedes.** Nothing. ADR-029 vẫn đúng cho bản phát hành: engine chưa nối vào pipeline mặc định.
