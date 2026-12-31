@@ -1,8 +1,8 @@
 # Prompt 18: góc gối và góc hông lệch bao nhiêu, sửa được không
 
-Ngày 31/12/2026. Trạng thái: đã chọn cách sửa trên phần dữ liệu để chỉnh; **chưa chấm trên phần để dành**.
+Ngày 31/12/2026. Trạng thái: cách sửa được chọn trên phần để chỉnh, ghi vào Git (`51d38fd`), rồi chấm **một lần** trên phần để dành.
 
-**Kết luận:** cách sửa tốt nhất giảm số góc sai nhiều từ 22 % xuống 8 %, nhưng chưa góc gối hay góc hông nào đạt mức đã đặt ra. Góc nghiêng thân đạt sẵn, không cần sửa. Chưa đổi gì trong ứng dụng.
+**Kết luận: chưa đạt mục tiêu.** Trên người chưa từng dùng để chỉnh, cách sửa kèm lọc đưa góc gối của bản Full về sai trung bình 3,7–3,8° và P95 9,3–9,4°, tức đạt hai trong ba mức. Còn 4 % số góc sai hơn 10°, trong khi mức là 2 %. Góc hông và bản Lite còn xa hơn. Nghiêng thân đạt khi chạy, không đạt khi squat. **Chưa đổi gì trong ứng dụng.**
 
 ## Đo thế nào
 
@@ -53,7 +53,31 @@ Sau khi sửa và lọc, sai trung bình của Full là 3,9° tới 4,3°; của
 
 ## Chấm trên phần để dành
 
-> **CHỜ SỐ:** chấm một lần, cả hai bản, với cách sửa đã ghi. Kết quả thế nào cũng ghi vào đây.
+Chấm một lần ngày 31/12/2026: 26 người khác, 46 video, 11.233 hình. Tỉ lệ góc sai hơn 10° (mức cần đạt: 2 %):
+
+| Bản | Góc | Hiện nay | Sửa | Sửa và lọc | Còn giữ |
+|---|---|---|---|---|---|
+| Lite | Gối, chạy | 41,5 % | 22,9 % | 12,0 % | 39 % |
+| Lite | Hông, chạy | 15,4 % | 12,4 % | 10,5 % | 70 % |
+| Lite | Gối, squat | 24,0 % | 13,2 % | 4,5 % | 50 % |
+| Lite | Hông, squat | 25,8 % | 21,9 % | 14,5 % | 59 % |
+| Full | Gối, chạy | 35,4 % | 13,3 % | 4,2 % | 54 % |
+| Full | Hông, chạy | 13,3 % | 9,0 % | 7,1 % | 57 % |
+| Full | Gối, squat | 19,1 % | 7,9 % | 3,8 % | 68 % |
+| Full | Hông, squat | 22,5 % | 14,6 % | 9,6 % | 60 % |
+
+| Bản Full, sửa và lọc | Sai trung bình (≤ 5°) | P95 (≤ 10°) | Sai hơn 10° (≤ 2 %) |
+|---|---|---|---|
+| Gối, chạy | 3,7° | 9,3° | 4,2 %, chưa đạt |
+| Gối, squat | 3,8° | 9,4° | 3,8 %, chưa đạt |
+| Hông, chạy | 4,4° | 12,2° | 7,1 %, chưa đạt |
+| Hông, squat | 5,3° | 11,7° | 9,6 %, chưa đạt |
+| Nghiêng thân, chạy (không sửa) | 1,8° | 4,0° | 0,8 %, đạt nhưng chưa chắc |
+| Nghiêng thân, squat (không sửa) | 2,3° | 9,1° | 4,2 %, chưa đạt |
+
+- Cách sửa có tác dụng như trên phần để chỉnh, nên không phải do khớp quá vào 26 người đầu.
+- Lite giữ lại chỉ 39 % góc gối khi chạy, thấp hơn mức tối thiểu 50 %.
+- Nghiêng thân khi squat không đạt ở đây dù đạt trên phần để chỉnh. Vì vậy bảng "có thể hứa" phía trên chỉ còn đúng cho **nghiêng thân khi chạy**.
 
 ## Điều chưa biết
 

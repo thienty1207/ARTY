@@ -52,6 +52,6 @@ Phần trăm khung hình thấy được người cần theo. **Đúng / nhầm 
 
 ## Còn mở
 
-- **P17-24:** dừng không cần thiết khi chỉ có một người: 10 trên 146 clip một người. Nguyên nhân từng clip chưa tìm.
+- **P17-24:** dừng không cần thiết khi chỉ có một người: 10 trên 146 clip một người. **Nguyên nhân (31/12, chạy lại từng clip và ghi điều kiện từ chối):** ở 9 trên 10 clip, mô hình pose báo thêm một thân người ở gần người được chọn. Engine không phân biệt được thân thừa đó với người thật khác, nên không dám nói "không có ai khác". Ở clip còn lại, phiên bản 7 có nhận là nghi vấn nhưng cuối cùng cũng không trả lại tư thế nào. Muốn sửa phải lọc được thân thừa mà không bỏ sót người thật đứng cạnh; chưa có cách đã kiểm chứng.
 - **P14-22:** trên máy tính, phép theo người chặn mọi ca nhận nhầm trong bộ này. Trên điện thoại chưa chạy.
 - Video thật nhiều người, đồng phục đội bóng thật: **NOT EVALUATED**.
