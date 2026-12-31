@@ -1,0 +1,416 @@
+{
+ "schema": "arty.backswing/1",
+ "criteria": "tests/evidence/SPEC-003/phases/prompt18-backswing-criteria.json",
+ "criteria_sha256": "2d638daf681cc29e20f7ae1a570e2808610e84be0f1ff8af7824cde4dc9e2705",
+ "decision": "No candidate meets every level. The engine stays at kick_leg_speed 1. The 6 people kept back were not run again",
+ "people": "5 of develop, 14 clear kicks at most and 75 other movements; numbers over people as in prompt18-kicks.json",
+ "how": "tests.support.kick_eval of commit 6e464c4 with noise 0.01 only; _moves_while_bent was replaced in memory by a script that is not in the repository. A100 and A67: a frame counts only when times[top] - times[i] is more than 100 or 67 ms. K1: the old rule with knee_tolerance_deg 1. The noise is drawn anew, so 'now' differs a little from prompt18-kicks.json",
+ "motion_tests": "run for A100 only: 1228 passed, 5 xfailed as before. null: not run",
+ "candidates": {
+  "now": {
+   "kicks": {
+    "diagonal 30 fps": { "people": 5, "with_a_swing": 1.0, "with_a_follow_through": 1.0, "turn_error_ms_median": -22.0, "turn_error_ms_median_abs": 22.0 },
+    "diagonal 60 fps": { "people": 5, "with_a_swing": 0.983, "with_a_follow_through": 1.0, "turn_error_ms_median": -15.2, "turn_error_ms_median_abs": 15.2 },
+    "front 30 fps": { "people": 5, "with_a_swing": 0.233, "with_a_follow_through": 1.0, "turn_error_ms_median": null, "turn_error_ms_median_abs": null },
+    "front 60 fps": { "people": 5, "with_a_swing": 0.425, "with_a_follow_through": 0.983, "turn_error_ms_median": -19.8, "turn_error_ms_median_abs": 25.7 },
+    "side 30 fps": { "people": 5, "with_a_swing": 0.533, "with_a_follow_through": 1.0, "turn_error_ms_median": -1.5, "turn_error_ms_median_abs": 6.7 },
+    "side 60 fps": { "people": 5, "with_a_swing": 0.175, "with_a_follow_through": 1.0, "turn_error_ms_median": null, "turn_error_ms_median_abs": null }
+   },
+   "other_movements": {
+    "foot given": {
+     "cut_90": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.35, "with_a_swing": 0.233 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.583, "with_a_swing": 0.483 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.117, "with_a_swing": 0.1 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.333, "with_a_swing": 0.233 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.717, "with_a_swing": 0.1 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.65, "with_a_swing": 0.05 }
+     },
+     "jump": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.083, "with_a_swing": 0.067 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.0 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.15, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.133, "with_a_swing": 0.017 }
+     },
+     "run_faster": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.45, "with_a_swing": 0.4 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.65, "with_a_swing": 0.367 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.467, "with_a_swing": 0.367 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.5, "with_a_swing": 0.283 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.7, "with_a_swing": 0.05 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.7, "with_a_swing": 0.05 }
+     },
+     "run_slower": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.817, "with_a_swing": 0.55 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.85, "with_a_swing": 0.55 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.25, "with_a_swing": 0.2 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.533, "with_a_swing": 0.45 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.833, "with_a_swing": 0.1 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.817, "with_a_swing": 0.067 }
+     },
+     "turn_180": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.267, "with_a_swing": 0.133 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.367, "with_a_swing": 0.117 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.183, "with_a_swing": 0.133 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.167, "with_a_swing": 0.1 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.433, "with_a_swing": 0.05 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.433, "with_a_swing": 0.067 }
+     }
+    },
+    "no foot given": {
+     "cut_90": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.067, "with_a_swing": 0.017 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.0 }
+     },
+     "jump": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 }
+     },
+     "run_faster": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.067, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.15, "with_a_swing": 0.05 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.017 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.0 }
+     },
+     "run_slower": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.083, "with_a_swing": 0.067 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.033 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.183, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.067, "with_a_swing": 0.0 }
+     },
+     "turn_180": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.067 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.083 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.033, "with_a_swing": 0.033 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.2, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.0 }
+     }
+    }
+   },
+   "largest_turn_error_ms_with_a_moved_mark": 48.2
+  },
+  "A100": {
+   "kicks": {
+    "diagonal 30 fps": { "people": 5, "with_a_swing": 1.0, "with_a_follow_through": 1.0, "turn_error_ms_median": -22.0, "turn_error_ms_median_abs": 22.0 },
+    "diagonal 60 fps": { "people": 5, "with_a_swing": 0.983, "with_a_follow_through": 1.0, "turn_error_ms_median": -15.2, "turn_error_ms_median_abs": 15.2 },
+    "front 30 fps": { "people": 5, "with_a_swing": 0.25, "with_a_follow_through": 1.0, "turn_error_ms_median": -24.0, "turn_error_ms_median_abs": 24.0 },
+    "front 60 fps": { "people": 5, "with_a_swing": 0.425, "with_a_follow_through": 0.983, "turn_error_ms_median": -19.8, "turn_error_ms_median_abs": 25.7 },
+    "side 30 fps": { "people": 5, "with_a_swing": 0.708, "with_a_follow_through": 1.0, "turn_error_ms_median": 5.0, "turn_error_ms_median_abs": 8.0 },
+    "side 60 fps": { "people": 5, "with_a_swing": 0.692, "with_a_follow_through": 1.0, "turn_error_ms_median": 10.2, "turn_error_ms_median_abs": 10.2 }
+   },
+   "other_movements": {
+    "foot given": {
+     "cut_90": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.35, "with_a_swing": 0.233 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.583, "with_a_swing": 0.5 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.117, "with_a_swing": 0.1 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.333, "with_a_swing": 0.233 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.717, "with_a_swing": 0.183 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.65, "with_a_swing": 0.117 }
+     },
+     "jump": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.083, "with_a_swing": 0.067 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.0 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.15, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.133, "with_a_swing": 0.017 }
+     },
+     "run_faster": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.45, "with_a_swing": 0.417 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.65, "with_a_swing": 0.4 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.467, "with_a_swing": 0.417 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.5, "with_a_swing": 0.333 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.7, "with_a_swing": 0.067 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.75, "with_a_swing": 0.15 }
+     },
+     "run_slower": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.817, "with_a_swing": 0.55 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.85, "with_a_swing": 0.633 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.25, "with_a_swing": 0.2 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.533, "with_a_swing": 0.45 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.883, "with_a_swing": 0.183 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.817, "with_a_swing": 0.15 }
+     },
+     "turn_180": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.267, "with_a_swing": 0.133 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.367, "with_a_swing": 0.117 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.183, "with_a_swing": 0.133 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.167, "with_a_swing": 0.1 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.433, "with_a_swing": 0.05 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.433, "with_a_swing": 0.067 }
+     }
+    },
+    "no foot given": {
+     "cut_90": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.067, "with_a_swing": 0.017 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.033 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.0 }
+     },
+     "jump": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 }
+     },
+     "run_faster": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.067, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.15, "with_a_swing": 0.083 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.033 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.0 }
+     },
+     "run_slower": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.083, "with_a_swing": 0.067 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.033 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.183, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.067, "with_a_swing": 0.0 }
+     },
+     "turn_180": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.067 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.083 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.033, "with_a_swing": 0.033 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.2, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.0 }
+     }
+    }
+   },
+   "largest_turn_error_ms_with_a_moved_mark": 48.2,
+   "most_points_above_now_in_other_movements": { "called_a_kick": 5.0, "with_a_swing": 10.0 },
+   "levels_met": { "swing_from_the_side": false, "swing_elsewhere": true, "time_of_the_turn": true, "moved_mark": true, "other_movements_called_a_kick": true, "other_movements_with_a_swing": false, "motion_tests": true }
+  },
+  "A67": {
+   "kicks": {
+    "diagonal 30 fps": { "people": 5, "with_a_swing": 1.0, "with_a_follow_through": 1.0, "turn_error_ms_median": -22.0, "turn_error_ms_median_abs": 22.0 },
+    "diagonal 60 fps": { "people": 5, "with_a_swing": 0.983, "with_a_follow_through": 1.0, "turn_error_ms_median": -15.2, "turn_error_ms_median_abs": 15.2 },
+    "front 30 fps": { "people": 5, "with_a_swing": 0.25, "with_a_follow_through": 1.0, "turn_error_ms_median": -24.0, "turn_error_ms_median_abs": 24.0 },
+    "front 60 fps": { "people": 5, "with_a_swing": 0.425, "with_a_follow_through": 0.983, "turn_error_ms_median": -19.8, "turn_error_ms_median_abs": 25.7 },
+    "side 30 fps": { "people": 5, "with_a_swing": 0.708, "with_a_follow_through": 1.0, "turn_error_ms_median": 5.0, "turn_error_ms_median_abs": 8.0 },
+    "side 60 fps": { "people": 5, "with_a_swing": 0.692, "with_a_follow_through": 1.0, "turn_error_ms_median": 10.2, "turn_error_ms_median_abs": 10.2 }
+   },
+   "other_movements": {
+    "foot given": {
+     "cut_90": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.35, "with_a_swing": 0.233 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.583, "with_a_swing": 0.483 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.117, "with_a_swing": 0.1 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.333, "with_a_swing": 0.233 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.717, "with_a_swing": 0.183 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.65, "with_a_swing": 0.1 }
+     },
+     "jump": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.083, "with_a_swing": 0.067 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.0 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.15, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.133, "with_a_swing": 0.017 }
+     },
+     "run_faster": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.45, "with_a_swing": 0.417 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.65, "with_a_swing": 0.4 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.467, "with_a_swing": 0.417 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.5, "with_a_swing": 0.317 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.7, "with_a_swing": 0.067 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.75, "with_a_swing": 0.15 }
+     },
+     "run_slower": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.817, "with_a_swing": 0.55 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.85, "with_a_swing": 0.633 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.25, "with_a_swing": 0.2 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.533, "with_a_swing": 0.45 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.883, "with_a_swing": 0.183 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.817, "with_a_swing": 0.15 }
+     },
+     "turn_180": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.267, "with_a_swing": 0.133 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.367, "with_a_swing": 0.117 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.183, "with_a_swing": 0.133 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.167, "with_a_swing": 0.1 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.433, "with_a_swing": 0.05 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.433, "with_a_swing": 0.067 }
+     }
+    },
+    "no foot given": {
+     "cut_90": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.067, "with_a_swing": 0.017 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.033 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.0 }
+     },
+     "jump": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 }
+     },
+     "run_faster": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.067, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.15, "with_a_swing": 0.083 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.033 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.0 }
+     },
+     "run_slower": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.083, "with_a_swing": 0.067 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.033 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.183, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.067, "with_a_swing": 0.0 }
+     },
+     "turn_180": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.067 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.083 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.033, "with_a_swing": 0.033 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.2, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.0 }
+     }
+    }
+   },
+   "largest_turn_error_ms_with_a_moved_mark": 48.2,
+   "most_points_above_now_in_other_movements": { "called_a_kick": 5.0, "with_a_swing": 10.0 },
+   "levels_met": { "swing_from_the_side": false, "swing_elsewhere": true, "time_of_the_turn": true, "moved_mark": true, "other_movements_called_a_kick": true, "other_movements_with_a_swing": false, "motion_tests": null }
+  },
+  "K1": {
+   "kicks": {
+    "diagonal 30 fps": { "people": 5, "with_a_swing": 1.0, "with_a_follow_through": 1.0, "turn_error_ms_median": -22.0, "turn_error_ms_median_abs": 22.0 },
+    "diagonal 60 fps": { "people": 5, "with_a_swing": 0.983, "with_a_follow_through": 1.0, "turn_error_ms_median": -15.2, "turn_error_ms_median_abs": 15.2 },
+    "front 30 fps": { "people": 5, "with_a_swing": 0.25, "with_a_follow_through": 1.0, "turn_error_ms_median": -24.0, "turn_error_ms_median_abs": 24.0 },
+    "front 60 fps": { "people": 5, "with_a_swing": 0.425, "with_a_follow_through": 0.983, "turn_error_ms_median": -19.8, "turn_error_ms_median_abs": 25.7 },
+    "side 30 fps": { "people": 5, "with_a_swing": 0.633, "with_a_follow_through": 1.0, "turn_error_ms_median": 1.5, "turn_error_ms_median_abs": 6.8 },
+    "side 60 fps": { "people": 5, "with_a_swing": 0.375, "with_a_follow_through": 1.0, "turn_error_ms_median": 11.0, "turn_error_ms_median_abs": 11.0 }
+   },
+   "other_movements": {
+    "foot given": {
+     "cut_90": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.35, "with_a_swing": 0.233 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.583, "with_a_swing": 0.5 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.117, "with_a_swing": 0.1 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.333, "with_a_swing": 0.233 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.717, "with_a_swing": 0.167 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.667, "with_a_swing": 0.1 }
+     },
+     "jump": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.083, "with_a_swing": 0.067 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.0 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.15, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.133, "with_a_swing": 0.017 }
+     },
+     "run_faster": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.45, "with_a_swing": 0.4 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.65, "with_a_swing": 0.383 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.467, "with_a_swing": 0.4 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.5, "with_a_swing": 0.3 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.7, "with_a_swing": 0.067 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.733, "with_a_swing": 0.117 }
+     },
+     "run_slower": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.817, "with_a_swing": 0.55 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.85, "with_a_swing": 0.617 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.25, "with_a_swing": 0.2 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.533, "with_a_swing": 0.45 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.867, "with_a_swing": 0.133 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.817, "with_a_swing": 0.117 }
+     },
+     "turn_180": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.267, "with_a_swing": 0.133 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.367, "with_a_swing": 0.117 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.183, "with_a_swing": 0.133 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.167, "with_a_swing": 0.1 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.433, "with_a_swing": 0.05 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.433, "with_a_swing": 0.067 }
+     }
+    },
+    "no foot given": {
+     "cut_90": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.067, "with_a_swing": 0.017 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.033 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.0 }
+     },
+     "jump": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 }
+     },
+     "run_faster": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.067, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.15, "with_a_swing": 0.067 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.033 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.0 }
+     },
+     "run_slower": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.0, "with_a_swing": 0.0 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.017, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.083, "with_a_swing": 0.067 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.033 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.183, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.067, "with_a_swing": 0.0 }
+     },
+     "turn_180": {
+      "diagonal 30 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.067 },
+      "diagonal 60 fps": { "people": 5, "called_a_kick": 0.05, "with_a_swing": 0.017 },
+      "front 30 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.083 },
+      "front 60 fps": { "people": 5, "called_a_kick": 0.033, "with_a_swing": 0.033 },
+      "side 30 fps": { "people": 5, "called_a_kick": 0.2, "with_a_swing": 0.0 },
+      "side 60 fps": { "people": 5, "called_a_kick": 0.1, "with_a_swing": 0.0 }
+     }
+    }
+   },
+   "largest_turn_error_ms_with_a_moved_mark": 48.2,
+   "most_points_above_now_in_other_movements": { "called_a_kick": 3.4, "with_a_swing": 6.7 },
+   "levels_met": { "swing_from_the_side": false, "swing_elsewhere": true, "time_of_the_turn": true, "moved_mark": true, "other_movements_called_a_kick": true, "other_movements_with_a_swing": false, "motion_tests": null }
+  }
+ },
+ "what_refuses_the_rest": {
+  "how": "A100 in place, mark at the strike, 4 first pictures a clip: share of the clear kicks for which a condition of _marked_strike holds (mean over 5 people)",
+  "rows": {
+   "side 30 fps": { "with_a_swing": 0.71, "top_inside_the_burst": 0.29, "of_these_the_deepest_frame_is_before_the_burst": 0.17, "moves_while_bent_as_now": 0.42, "goes_back": 0.0 },
+   "side 60 fps": { "with_a_swing": 0.69, "top_inside_the_burst": 0.31, "of_these_the_deepest_frame_is_before_the_burst": 0.23, "moves_while_bent_as_now": 0.81, "goes_back": 0.0 },
+   "front 30 fps": { "with_a_swing": 0.25, "top_inside_the_burst": 0.27, "of_these_the_deepest_frame_is_before_the_burst": 0.0, "moves_while_bent_as_now": 0.03, "goes_back": 0.52 },
+   "front 60 fps": { "with_a_swing": 0.42, "top_inside_the_burst": 0.2, "of_these_the_deepest_frame_is_before_the_burst": 0.0, "moves_while_bent_as_now": 0.05, "goes_back": 0.41 }
+  },
+  "meaning": "From the side the rest is refused by one condition, top >= burst[0]: the top is the last frame within 5 degrees of the deepest bend, and there the ankle already has about 77 % of its top speed, more than the 70 % (strong_ratio) at which the burst begins. In 17 and 23 points of the kicks the deepest frame itself lies before the burst. Comparing that frame would give at most 88 and 92 %. That is an upper bound by counting: it was not run, and its effect on other movements is not known",
+  "not_shown": "A100 refused nothing in the kicks of these 5 people, so they do not say whether 100 ms is a good limit; only the synthetic front views do"
+ }
+}

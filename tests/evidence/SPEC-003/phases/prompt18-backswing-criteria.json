@@ -1,0 +1,25 @@
+{
+ "schema": "arty.backswing_criteria/1",
+ "version": 1,
+ "written": "2026-12-31, before any candidate was run. Known at that time: prompt18-kicks.json, and that on the 5 people of develop the rule _moves_while_bent refuses most backswings seen from the side",
+ "question": "When is the time of the turn too uncertain to name a top of the backswing?",
+ "now": "kick_leg_speed 1: a top is refused when the foot was more than same_place (0.25 torso lengths) away from where it is at the top, in any frame of the plateau. The plateau is the run of frames before the top in which the knee stays within knee_tolerance_deg (5) of its deepest bend",
+ "candidates": {
+  "A100": "the same, but only frames more than 100 ms before the top count. 100 ms is not a new number: max_top_gap_ms already says that a top is known when the knee is seen within 100 ms of it",
+  "A67": "the same with 67 ms, two pictures at 30 fps",
+  "K1": "the distance rule as now, with a plateau of 1 degree instead of 5 (for this rule only)"
+ },
+ "why_not_time_alone": "a leg that rests at the top has a long plateau too, but the foot stays where it is and the end of the rest is the turn. So the distance stays part of the rule",
+ "order": "A100, A67, K1; the first that meets every level on the 5 people of develop and passes every motion test is taken. The 6 people kept back take no part in the choice",
+ "conditions": "definitions, cameras, noise 0.01, base trunk, foot given and group numbers as in prompt18-kicks-criteria.json",
+ "levels": {
+  "swing_from_the_side": "a swing in 80 % of the clear kicks or more, at 30 and at 60 fps",
+  "swing_elsewhere": "diagonal and front: not less than now, at 30 and at 60 fps",
+  "time_of_the_turn": "median error against the deepest knee bend in space at most 33 ms in every view and rate where 5 people have a value",
+  "moved_mark": "with the mark 1, 2, 3 or 5 pictures off, the median error of the turn stays at most 67 ms where 5 people have a value",
+  "other_movements_called_a_kick": "swing or follow-through: at most 5 points above now for every movement, view and rate, foot given and not given",
+  "other_movements_with_a_swing": "the same for the swing alone. Harder than the packet asks: a follow-through that is already given would hide a new swing",
+  "motion_tests": "every test of backend/tests/unit/test_motion_*.py that was there before passes unchanged, except what names the version of the method"
+ },
+ "second_look": "at the end the final engine is run once on the 6 people kept back. They were seen before with version 1, so this is a second look, not a new independent test"
+}

@@ -30,7 +30,10 @@
 
 ## Điều cần xem lại trong engine (số của 5 người đầu, chưa sửa gì)
 
-Quay từ bên cạnh, pha vung chân bị từ chối với lý do `no_backswing_observed`. Quy tắc gây ra là `_moves_while_bent`: nó bỏ đỉnh gập gối nếu bàn chân đi quá 0,25 thân người khi góc gối còn trong 5°. Ở cú sút thật, lúc gối gập nhất cổ chân đã chạy khoảng 55 % tốc độ lớn nhất, nên quy tắc này loại cả cú sút đúng.
+Quay từ bên cạnh, pha vung chân bị từ chối với lý do `no_backswing_observed`. Có **hai** quy tắc gây ra (bản đầu của trang này chỉ nêu quy tắc thứ nhất):
+
+1. `_moves_while_bent` bỏ đỉnh gập gối nếu bàn chân đi quá 0,25 thân người khi góc gối còn trong 5°. Ở cú sút thật, lúc gối gập nhất cổ chân đã đạt khoảng 55 % tốc độ lớn nhất.
+2. `top >= burst[0]` bỏ đỉnh nằm trong đoạn chân đi nhanh (từ 70 % tốc độ lớn nhất). Engine lấy hình cuối cùng còn trong 5°, lúc đó cổ chân đã đạt khoảng 77 %.
 
 | Thử trên 5 người, góc bên cạnh | 30 hình/giây | 60 hình/giây |
 | --- | --- | --- |
@@ -38,7 +41,9 @@ Quay từ bên cạnh, pha vung chân bị từ chối với lý do `no_backswin
 | Tắt `same_place` (tắt luôn `_goes_back`) | 73 % | 65 % |
 | `knee_tolerance_deg` 1 thay vì 5 | 85 % | 83 % |
 
-Đây là phép thử tìm nguyên nhân, không phải giá trị đề xuất. Chưa đo các thay đổi này làm tăng bao nhiêu lần báo nhầm ở động tác khác, và 6 người giữ lại đã dùng hết cho lần kiểm này.
+**Đã thử sửa quy tắc 1 bằng ba cách trên 5 người này: không cách nào đạt 80 %** (cao nhất 71 % ở 30 và 69 % ở 60 hình/giây), nên engine giữ nguyên. Số liệu: [prompt18-backswing.json](prompt18-backswing.json).
+
+Bảng trên là phép thử tìm nguyên nhân, không phải giá trị đề xuất. Chưa đo các thay đổi này làm tăng bao nhiêu lần báo nhầm ở động tác khác, và 6 người giữ lại đã dùng hết cho lần kiểm này.
 
 ## Trang này không nói lên điều gì
 
