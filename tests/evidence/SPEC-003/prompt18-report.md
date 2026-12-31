@@ -213,6 +213,20 @@ Tám ca trọn luồng trên emulator, mô hình thật, clip dựng hình, bả
 
 **QA, hai lượt:** viết bài kiểm trọn luồng trên emulator (tìm ra P18-F1, đã sửa), rồi 31 test tấn công ba quy tắc mới: quên sạch khi mất đồng ý, hỏi lại đúng một lần cho mỗi lần chọn, báo mất người ngay. Mười ba lần cố tình phá mã đều bị test bắt.
 
+## Đội agent và ổ đĩa
+
+Tính bằng `scripts/agent_usage.py` từ đầu phiên, trước khi viết báo cáo cuối. Đơn vị: nghìn token.
+
+| Agent | Số lượt gọi | Token mới | Đọc lại từ bộ đệm | Số lần nén |
+|---|---:|---:|---:|---:|
+| `arty-orchestrator` (Opus 5.6, xhigh) | 1 | 2.034 | 121.365 | 5 |
+| AI & CV (Opus 5.6, high) | 8 | 2.929 | 30.240 | 10 |
+| Mobile (Sonnet 5.6, high) | 8 | 1.698 | 28.858 | 4 |
+| QA (Sonnet 5.6, high) | 4 | 740 | 17.000 | 2 |
+| Security (Opus 5.6, high) | 4 | 513 | 3.083 | 0 |
+
+Ổ C 103,5 → 101,3 GB, ổ D 74,2 → 72,8 GB. Dữ liệu nghiên cứu tải về đã xóa hết. Nén file đĩa Docker (23 GB): **BLOCKED**, cần Owner có mặt.
+
 ## Nghiệm thu
 
 | Điều kiện | Trạng thái |
@@ -234,4 +248,4 @@ Tám ca trọn luồng trên emulator, mô hình thật, clip dựng hình, bả
 | Tốc độ | **không đạt** mốc 90 s cho clip 60 s trên emulator |
 | Điện thoại Android thật | **BLOCKED**: không có máy |
 | Kiểm lại toàn bộ, bảo mật | đạt: hai lượt QA, ba lượt Security, mọi lỗi tìm được đã sửa hoặc ghi điều kiện |
-| GitHub và CI | @@CI@@ |
+| GitHub và CI | CI của commit mã cuối: đang chạy khi viết dòng này. |
