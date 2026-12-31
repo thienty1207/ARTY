@@ -367,6 +367,8 @@ Supersedes:
 
 **Đề xuất.** (2) trước khi hiện số cho người dùng, ngưỡng do HLV/Owner duyệt trên video có nhãn. Chưa áp vào pipeline mặc định; hợp đồng v1 không đổi.
 
+**Bản thử (Owner, 31/12/2026).** Màn hình kết quả của [ADR-033](#adr-033) dùng `arty.reliability` v0 với ngưỡng thử nghiệm: số không đạt thì ghi lý do thay cho số. Đây chưa phải ngưỡng HLV đã duyệt, nên ADR này vẫn Proposed.
+
 **Consequences.** Trên pose thật đã lưu, khoảng một nửa giá trị thành `unknown`, chênh lệch lớn nhất giữa pipeline giảm từ 77° còn 11°. Giá trị giữ lại chưa chắc đúng.
 
 **Trigger to revisit.** Có video có nhãn; đổi model hay bộ đổi màu; HLV đặt ngưỡng.
@@ -492,6 +494,8 @@ Không phương án nào dùng nhận dạng khuôn mặt hay xác định danh 
 - **Kết quả:** `arty.pose_motion` v1, không đổi hợp đồng. Màn hình kết quả chỉ dành cho bản thử, ghi rõ là số thử nghiệm.
 
 **Consequences.** Hai bản của phép theo người (Python, Dart) phải đổi cùng nhau. Độ trễ của kênh phải được đo; nếu trên 5 % tổng thời gian thì xem lại phương án 1. iOS chưa có native, nên cờ không có tác dụng ở đó.
+
+**Đo ngày 31/12/2026, emulator.** Kênh chiếm khoảng 4 %, cận trên 7 %; mô hình pose 73 % ([số đo](../tests/evidence/SPEC-003/benchmarks/prompt18-trial.md)). Đã xem lại phương án 1: lợi nhiều nhất 7 %, đổi lấy bản thứ ba phải khớp. Giữ phương án 2; đo lại trên điện thoại thật.
 
 **Validation / rollback.** Ca dùng chung cho phép theo người, test hủy và vòng đời trên emulator, kiểm bản release không chứa module. Rollback: bỏ module và hai cờ; app không có dữ liệu cần chuyển.
 

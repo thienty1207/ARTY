@@ -1,6 +1,6 @@
 # Màn hình chọn người: bố cục và chữ sau Prompt 18
 
-31/12/2026 · P18-D2b · tiếp [đề xuất Prompt 17](prompt17-person-screens.md) · **Chờ Owner duyệt** (PENDING OWNER REVIEW). Chỉ có trong gallery bản debug, dùng hình vẽ; app thật chưa nối tới các màn hình này.
+31/12/2026 · P18-D2b · tiếp [đề xuất Prompt 17](prompt17-person-screens.md) · **Chờ Owner duyệt** (PENDING OWNER REVIEW). Từ cuối ngày 31/12 các màn hình này đã chạy trong app, sau cờ tắt sẵn ([ảnh thật trên Android](#ảnh-chạy-thật-trên-android)); mười tám ảnh ở hai mục dưới là bản xem thử dùng hình vẽ.
 
 ## Đã đổi
 
@@ -48,9 +48,9 @@ Chưa thử trên điện thoại thật và chưa nghe bằng trình đọc mà
 
 ## Màn kết quả bản thử (P18-D3a)
 
-Trạng thái: **CHỜ OWNER DUYỆT**. Màn này mới có trong bản xem thử; chưa nối vào app (route, nút vào và l10n thuộc gói sau).
+Trạng thái: **CHỜ OWNER DUYỆT**. Đã nối vào app sau cờ tắt sẵn. Chữ mới chưa vào file dịch của app cho tới khi Owner duyệt.
 
-Một thẻ cho mỗi video, điện thoại cầm dọc xếp trên dưới, trang rộng xếp cạnh nhau. Không so hai video, không màu tốt xấu, không điểm, không lời khuyên. Số thiếu được nói bằng chữ kèm lý do, không hiện 0. Phiên bản mô hình, bộ máy và cách đo nằm trong "Chi tiết", mặc định đóng. Góc là số bộ máy đọc được, chưa lọc theo cổng độ tin cậy (ADR-030 còn đề xuất).
+Một thẻ cho mỗi video, điện thoại cầm dọc xếp trên dưới, trang rộng xếp cạnh nhau. Không so hai video, không màu tốt xấu, không điểm, không lời khuyên. Số thiếu được nói bằng chữ kèm lý do, không hiện 0. Phiên bản mô hình, bộ máy và cách đo nằm trong "Chi tiết", mặc định đóng. Góc nào không qua cổng độ tin cậy thử nghiệm (`arty.reliability` v0, ADR-030) thì hiện lý do thay cho số.
 
 | Chỗ | Tiếng Việt | English |
 |---|---|---|
@@ -69,3 +69,28 @@ Một thẻ cho mỗi video, điện thoại cầm dọc xếp trên dưới, tr
 Ảnh (dữ liệu bịa, bản xem thử thật, Playwright Chromium trên laptop): `15` cả hai video, sáng; `16` một video đo một phần, tối, đã cuộn tới thẻ đó; `17` thiếu nhiều số, sáng; `18` tablet 1024×768. Trang dài hơn màn hình điện thoại nên ảnh chỉ thấy một phần; duyệt bằng cách cuộn trong bản xem thử, bốn mục "Kết quả · …" (`/#/__preview/person/resultBoth`, `resultPartial`, `resultOneMissing`, `resultManyMissing`).
 
 Test bố cục chạy bốn trạng thái này ở bảy cỡ, chữ 100 % và 200 %, hai ngôn ngữ, sáng và tối. Riêng thứ tự đọc của trình đọc màn hình chạy chúng ở trang cao 390×3000 để mọi nút đều có trên trang. Chưa thử trên điện thoại thật, chưa nghe bằng trình đọc màn hình.
+
+## Ảnh chạy thật trên Android
+
+Trạng thái: **CHỜ OWNER DUYỆT**. 11 ảnh trong [prompt-18-android/](prompt-18-android/), chụp từ app thật trên emulator Android 37 (1080×2400, thu còn một nửa), mô hình pose thật, nền sáng và tối. Người chạy trong hình là **nhân vật dựng bằng máy** từ Synthlete ([Zenodo 25752537](https://zenodo.org/records/25752537), CC BY 4.0, đã cắt và nén lại); không có người thật. Nút tròn góc trên phải chỉ có trong bản debug.
+
+| Ảnh | Cho thấy |
+|---|---|
+| `01` | Nút vào bản thử và câu nói rõ app làm gì, ở bước Xác nhận |
+| `02`, `03` | Người duy nhất được chọn sẵn, cả đầu nằm trong khung; chọn lúc chạm bóng |
+| `04` | Đang đo hai video |
+| `05`, `06` | Kết quả nền sáng, và nền tối đã mở "Chi tiết" với phần giấy phép |
+| `07`, `08` | Dừng vì rời app; video không đọc được |
+| `09` | Người ở xa |
+| `10`, `11` | Danh sách ứng dụng gần đây: bật bản thử thì để trống, tắt thì như thường |
+
+**Chữ sửa sau khi Security soát:**
+
+| Chỗ | Tiếng Việt | English |
+|---|---|---|
+| Dưới nút vào | Đây là bản thử. ARTY tìm các điểm trên cơ thể trong cả hai video ngay trên điện thoại này. Không có gì được gửi đi. ARTY quên các điểm này khi bạn rời phần video. | This is a trial. ARTY finds the points of the body in both videos on this phone. Nothing is sent. ARTY forgets them when you leave the videos. |
+| Thẻ sẵn sàng | Cả hai clip đã được kiểm tra và chuẩn bị trên điện thoại này. Không có gì được tải lên. | Both clips are checked and prepared on this phone. Nothing was uploaded. |
+
+**Một điều cần biết khi duyệt:** thay một video thì sự đồng ý cho cả cặp hết hiệu lực (quy tắc của SPEC-002). Video còn lại vẫn ở đó, nhưng phải đồng ý và chọn người lại cho cả hai.
+
+**Thấy ở phần đã duyệt, không sửa:** bước Xác nhận của SPEC-002 ghi `8.0 giây`; tiếng Việt viết `8,0 giây`.

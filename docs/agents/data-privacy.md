@@ -96,6 +96,18 @@ Graphify chỉ thấy những gì đã push lên GitHub. CI chỉ có file trong
 - [ ] Thử xóa một clip ở [mọi chỗ trong hướng dẫn](../../tests/fixtures/football/PILOT-GUIDE.md#khi-có-người-rút-lại-đồng-ý).
 - [ ] Chạy lại [phép đo runtime](#kiểm-thử-lại) trên bản Claude Code đang dùng.
 
+## Điện thoại dùng bản thử của SPEC-003
+
+Bản thử xử lý video ngay trên điện thoại và không gửi gì đi, nhưng bản debug mở nhiều cửa hơn bản phát hành. Security soát ngày 31/12/2026: được dùng với các điều kiện này.
+
+- Chỉ dùng video **của chính Owner**, trên điện thoại của Owner. Người khác, kể cả đồng đội trong hình, phải theo [danh sách ở trên](#trước-clip-người-thật-đầu-tiên).
+- Cài xong thì **tắt gỡ lỗi USB và rút cáp trước khi mở video thật đầu tiên**. Khi còn cắm và còn bật, mọi công cụ trên máy tính đọc được dữ liệu của bản debug.
+- Không agent nào chạy `adb` hay bài kiểm tích hợp trên điện thoại đó. Công cụ kiểm của repo chỉ nhận emulator.
+- App chép video vào vùng riêng của nó và xóa khi rời phần video. Nếu app bị tắt ngang, bản chép còn đó tới lần mở phần video kế tiếp: mở lại phần đó, hoặc xóa dữ liệu của app.
+- Xong đợt thử thì gỡ app.
+
+**Trước một bản phát hành có phần này:** tắt sao lưu của Android (`allowBackup`), xóa bản chép sót ngay khi mở app, soát thông báo bản quyền của các thư viện nằm trong MediaPipe.
+
 ## Danh mục dữ liệu
 
 Cột cuối là phần không lớp nào trong repo chặn.
@@ -103,6 +115,7 @@ Cột cuối là phần không lớp nào trong repo chặn.
 | Dữ liệu | Nơi công cụ để | Chưa được che |
 |---|---|---|
 | Video gốc | `arty-private\clips` | bản trên điện thoại, thẻ nhớ, Downloads |
+| Bản chép video trong bản thử trên điện thoại | vùng riêng của app, xóa khi rời phần video | còn lại khi app bị tắt ngang; bản debug đọc được qua USB; bản sao lưu của Android |
 | Clip đã cắt, khung xương chồng hình | `arty-private` (công cụ từ chối nơi khác) | |
 | Ảnh từng khung | `arty-private\labels\<mã>\clip` | ảnh thu nhỏ của Explorer |
 | Nháp, bản xuất, điểm khớp | `arty-private\labels\<mã>\<người gán>` | hai người gán dùng chung một tài khoản thì mở được file của nhau |

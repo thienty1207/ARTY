@@ -1,0 +1,94 @@
+{
+ "schema": "arty.choice_by_box/1",
+ "date": "2026-12-31",
+ "model": "pose_landmarker_full 1.4.0",
+ "selection": "subject_select 3",
+ "where": "computer, container without network",
+ "criteria": [
+  {
+   "schema": "arty.choice_by_box_criteria/1",
+   "written": "2026-12-31, before the first run",
+   "question": "The app shows one person and hands the middle of his box to the follower, which then may answer 'more than one there'. Is it better to hand on the box itself, a choice the follower already knows?",
+   "clips": "every single-camera clip of Synthlete kept on this machine: running, squat and laboratory (rendered, one athlete each, no real person); model Full, as in the trial; selection version 3 unchanged",
+   "moments": "8 evenly spaced frames of each clip; counted are those where the whole picture shows exactly one person, whom the app then chooses by itself",
+   "following": "from the first frame to the end of each clip, both ways",
+   "adopt_box_if_all": {
+    "start_refusals": "at most half as many moments refused as with the point",
+    "same_person": "in every start by box the body followed overlaps the shown box by at least 0.5 (intersection over union)",
+    "following": "not more clips lost than with the point, and the share of frames with the person not lower by more than 1 percentage point",
+    "others_in_the_picture": "no clip with the wrong person among the registered scenes chosen by box in the runs of 31/12 (450 runs, half of them by box)"
+   },
+   "otherwise": "the app keeps the point"
+  },
+  {
+   "schema": "arty.choice_by_box_criteria/1",
+   "written": "2026-12-31, after the result of the first question and before any run of this one; the harm part was made larger, also before any run, because only 4 of the 230 scenes fall under it",
+   "first_question": "the box instead of the point: not adopted. 4 clips lost instead of 1, against its rule",
+   "question": "Keep the point. Only when the follower answers 'more than one there' to it, ask once more with the box of the person the app showed. Clips that start with the point stay exactly as they are",
+   "harm": {
+    "clips": "all 450 registered scenes of 31/12 (composed from licensed footage), 4 evenly spaced moments of each; at each moment every person whom the whole picture shows is chosen in turn, by the middle of his box as the app does",
+    "counted": "choices that the point refuses with 'more_than_one_there' and the box then starts",
+    "rule": "0 starts on somebody else: the body followed overlaps the box of the chosen person by at least 0.5, and overlaps it more than the box of any other person shown"
+   },
+   "use": {
+    "clips": "the laboratory views of Synthlete, not run before: 8 moments of every view; counted are moments with exactly one person shown",
+    "rule": "at least half of the moments that the point refuses start with the box, on the body shown (overlap at least 0.5)"
+   },
+   "adopt_if": "both rules hold and at least 5 moments were refused by the point; with fewer the answer is NOT EVALUATED and nothing changes"
+  }
+ ],
+ "question_1_box_instead_of_point": {
+  "point": {
+   "moments": 460,
+   "refused": 27,
+   "least_overlap_with_shown_box": 0.678,
+   "starts_below_overlap_0.5": 0,
+   "clips_followed": 57,
+   "not_started": 4,
+   "lost": 1,
+   "frames": 16776,
+   "frames_with_person": 14823
+  },
+  "box": {
+   "moments": 460,
+   "refused": 6,
+   "least_overlap_with_shown_box": 0.669,
+   "starts_below_overlap_0.5": 0,
+   "clips_followed": 57,
+   "not_started": 1,
+   "lost": 4,
+   "frames": 16776,
+   "frames_with_person": 15387
+  },
+  "verdict": "not adopted: more clips lost than with the point"
+ },
+ "question_2_box_only_after_more_than_one_there": {
+  "use_laboratory_views": {
+   "clips": 56,
+   "choices": 413,
+   "refused_by_point": 48,
+   "then_started_by_box": 44,
+   "with_others_shown": 0,
+   "least_overlap_with_chosen_box": 0.827,
+   "on_somebody_else": 0,
+   "still_refused": 4,
+   "started_by_point": 365,
+   "point_starts_nearer_to_another_person": 0,
+   "point_starts_below_overlap_0.5": 2
+  },
+  "harm_registered_scenes": {
+   "clips": 450,
+   "choices": 1083,
+   "refused_by_point": 58,
+   "then_started_by_box": 28,
+   "with_others_shown": 6,
+   "least_overlap_with_chosen_box": 0.522,
+   "on_somebody_else": 0,
+   "still_refused": 30,
+   "started_by_point": 1025,
+   "point_starts_nearer_to_another_person": 0,
+   "point_starts_below_overlap_0.5": 3
+  },
+  "verdict": "adopted: both rules hold"
+ }
+}
