@@ -536,11 +536,18 @@ void main() {
         }
       }
 
-      report['ui_while_measuring_in_background'] = await _uiFrames(
-        tester,
-        platform,
-        input,
-      );
+      // A frame when the progress changed, as in the app, then a frame at every vsync.
+      for (final (name, everyFrame) in const [
+        ('ui_of_the_app_while_measuring', false),
+        ('ui_while_measuring_in_background', true),
+      ]) {
+        report[name] = await _uiFrames(
+          tester,
+          platform,
+          input,
+          everyFrame: everyFrame,
+        );
+      }
       report['complete'] = true;
       input.write(report);
       expect(failures, isEmpty);
@@ -552,8 +559,9 @@ void main() {
 Future<Map<String, Object?>> _uiFrames(
   WidgetTester tester,
   BinaryMessenger platform,
-  TrialInput input,
-) async {
+  TrialInput input, {
+  required bool everyFrame,
+}) async {
   final clip = input.config['cancel_clip'] as String;
   final path = input.clip(clip).path;
   final sessions = PoseSessions(PoseSessionHostApi());
@@ -579,17 +587,22 @@ Future<Map<String, Object?>> _uiFrames(
             ),
           ),
           // Keeps a frame coming at every vsync, so that a blocked UI thread shows.
-          const Align(
-            alignment: Alignment.bottomRight,
-            child: CircularProgressIndicator(),
-          ),
+          if (everyFrame)
+            const Align(
+              alignment: Alignment.bottomRight,
+              child: CircularProgressIndicator(),
+            ),
         ],
       ),
     ),
   );
   final binding = tester.binding as LiveTestWidgetsFlutterBinding;
   final policy = binding.framePolicy;
-  binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+  // The test binding asks for a frame at every vsync, which the app does not: there one is drawn when
+  // the progress changed. Under this policy only the engine is asked, below.
+  binding.framePolicy = everyFrame
+      ? LiveTestWidgetsFlutterBindingFramePolicy.fullyLive
+      : LiveTestWidgetsFlutterBindingFramePolicy.benchmark;
   final timings = <FrameTiming>[];
   void take(List<FrameTiming> more) => timings.addAll(more);
   await Future<void>.delayed(const Duration(seconds: 2));
@@ -616,7 +629,10 @@ Future<Map<String, Object?>> _uiFrames(
             ),
           ],
         ),
-        onProgress: (done, total) => progress.value = (done, total),
+        onProgress: (done, total) {
+          progress.value = (done, total);
+          if (!everyFrame) binding.platformDispatcher.scheduleFrame();
+        },
       )
       .outcome;
   final took = Timeline.now - from;
