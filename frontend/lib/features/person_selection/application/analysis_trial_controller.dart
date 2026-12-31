@@ -169,6 +169,16 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
 
   bool _isCurrent(Object run, VideoRole role) => run == _run && _busy == role;
 
+  /// The answer of work that [stop] ends. Work that is done is let go: it holds the poses.
+  Future<T> _until<T>(Future<T> answer, {required void Function() stop}) async {
+    _stop = stop;
+    try {
+      return await answer;
+    } finally {
+      if (identical(_stop, stop)) _stop = null;
+    }
+  }
+
   Future<void> _measureClip(
     ClipMeasurer measurer,
     VideoRole role,
@@ -195,8 +205,7 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
           if (_isCurrent(run, role)) _update(role, progress: (done, total));
         },
       );
-      _stop = job.cancel;
-      outcome = await job.outcome;
+      outcome = await _until(job.outcome, stop: job.cancel);
       if (!_isCurrent(run, role)) return;
       _update(role, outcome: outcome);
     }
@@ -233,9 +242,8 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
       ClipRequest(followed.sequence, dominantFoot: foot, contactPtsMs: contact),
     ]);
     if (!_isCurrent(run, role)) return job.cancel();
-    _stop = job.cancel;
     try {
-      final [motion] = await job.result;
+      final [motion] = await _until(job.result, stop: job.cancel);
       if (!_isCurrent(run, role)) return;
       _update(
         role,

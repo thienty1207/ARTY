@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:ui' show AppLifecycleState;
 
 import 'package:arty/features/person_selection/application/analysis_trial_controller.dart';
+import 'package:arty/features/person_selection/application/clip_measurer.dart';
 import 'package:arty/features/person_selection/domain/analysis_trial.dart';
 import 'package:arty/features/motion/application/analyze_motion.dart';
 import 'package:arty/features/motion/application/motion_isolate.dart';
@@ -47,6 +48,55 @@ class _FailedAnalysis implements MotionJob {
 
   @override
   void cancel() {}
+}
+
+/// Work that is counted when it is stopped, done or not.
+class _CountedJob extends MeasuringJob {
+  _CountedJob(this.stopped);
+
+  final void Function() stopped;
+
+  @override
+  void cancel() {
+    stopped();
+    super.cancel();
+  }
+}
+
+class _CountedAnalysis implements MotionJob {
+  _CountedAnalysis(this._inner, this.stopped);
+
+  final MotionJob _inner;
+  final void Function() stopped;
+
+  @override
+  Future<List<ClipMotion>> get result => _inner.result;
+
+  @override
+  Future<void> get exited => _inner.exited;
+
+  @override
+  void cancel() {
+    stopped();
+    _inner.cancel();
+  }
+}
+
+class _CountedMeasurer implements ClipMeasurer {
+  _CountedMeasurer(this._inner, this.stopped);
+
+  final ClipMeasurer _inner;
+  final void Function() stopped;
+
+  @override
+  MeasuringJob measure(
+    MeasureRequest request, {
+    void Function(int done, int total)? onProgress,
+  }) {
+    final job = _CountedJob(stopped);
+    _inner.measure(request, onProgress: onProgress).outcome.then(job.finish);
+    return job;
+  }
 }
 
 (ProviderContainer, AnalysisTrialController) _trial(
@@ -119,6 +169,40 @@ void main() {
       expect(state.clip(_personal)!.phase, TrialPhase.done);
     },
   );
+
+  test('work that is done is let go: what stops it holds the poses', () async {
+    for (final gone in [null, 1]) {
+      var stops = 0;
+      final api = FakePoseApi(timesUs: [for (var i = 0; i < 30; i++) i * 40000])
+        ..goneFrom = gone;
+      final container = ProviderContainer(
+        overrides: [
+          motionAnalyserProvider.overrideWithValue(
+            (requests) async => _CountedAnalysis(
+              await startMotionAnalysis(requests),
+              () => stops++,
+            ),
+          ),
+          clipMeasurerProvider.overrideWithValue(
+            _CountedMeasurer(
+              SessionClipMeasurer(PoseSessions(api), FollowingHere(api)),
+              () => stops++,
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final trial = container.read(analysisTrialProvider.notifier);
+      _setBoth(trial);
+      await trial.measure();
+      expect(
+        _state(container).clip(_reference)!.phase,
+        gone == null ? TrialPhase.done : TrialPhase.lost,
+      );
+      trial.clear();
+      expect(stops, 0, reason: 'nobody seen from frame $gone on');
+    }
+  });
 
   test('a value that the evidence does not support is not given', () async {
     const name = 'one_person_walks';

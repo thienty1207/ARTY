@@ -530,6 +530,26 @@ void main() {
     world.expectAllClosed();
   });
 
+  testWidgets('consent withdrawn while the finished trial still slides away '
+      'leaves the video input open', (tester) async {
+    final world = _World();
+    await _enter(tester, world);
+    await _bothVideos(tester);
+    final container = _container(tester);
+    await tester.tap(find.text(_texts.done));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(TrialResultScreen), findsOneWidget);
+    container
+        .read(videoInputControllerProvider.notifier)
+        .setProcessingConsent(false);
+    await _settle(tester);
+    _expectForgotten(container);
+    expect(find.byType(TrialResultScreen), findsNothing);
+    expect(find.byType(SwitchListTile), findsOneWidget);
+    world.expectAllClosed();
+  });
+
   testWidgets('the still of a chosen person holds his head', (tester) async {
     final world = _World();
     await _enter(tester, world);

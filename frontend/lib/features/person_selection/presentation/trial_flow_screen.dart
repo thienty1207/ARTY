@@ -194,7 +194,8 @@ class _TrialFlowScreenState extends ConsumerState<TrialFlowScreen> {
       _reading = null;
       _selection.close();
     }
-    _leave();
+    // Already on its way out: another step back would close the video input.
+    if (ModalRoute.of(context)?.isCurrent ?? true) _leave();
   }
 
   /// Opens, moves or closes the reader, so that it is what the step shows.
