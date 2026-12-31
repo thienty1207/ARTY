@@ -241,6 +241,8 @@ UnreadableReason? unreadableReasonFor(ClipReadFailure failure) => switch ((
   ) =>
     UnreadableReason.pictureShape,
   ('decode_failed', ReadCause.cutOff) => UnreadableReason.cutOff,
+  ('decode_failed', ReadCause.decoderUnavailable) =>
+    UnreadableReason.decoderBusy,
   ('decode_failed', _) => UnreadableReason.damaged,
   ('decode_stalled' || 'timeout', _) => UnreadableReason.tooSlow,
   ('no_frames', _) => UnreadableReason.noFrames,

@@ -44,20 +44,27 @@ void main() {
     }
   });
 
-  test(
-    'nothing in the app uses the engine yet (ADR-029: no UI, no pipeline)',
-    () {
-      final users = [
-        for (final file in _dartFiles('lib'))
-          if (!file.path
-              .replaceAll('\\', '/')
-              .startsWith('lib/features/motion/'))
-            if (_imports(file).any(
-              (i) => i.contains('features/motion') || i.contains('motion/'),
-            ))
-              file.path,
-      ];
-      expect(users, isEmpty);
-    },
-  );
+  test('only the trial behind its flag uses the engine, and no screen does (ADR-033)', () {
+    const trial = 'lib/features/person_selection/';
+    final users = [
+      for (final file in _dartFiles('lib'))
+        if (file.path.replaceAll('\\', '/') case final path
+            when !path.startsWith('lib/features/motion/'))
+          if (_imports(
+            file,
+          ).any((i) => i.contains('features/motion') || i.contains('motion/')))
+            path,
+    ];
+    expect(users, isNotEmpty);
+    expect(
+      users.where(
+        (path) => ![
+          'application/',
+          'data/',
+          'domain/',
+        ].any((layer) => path.startsWith('$trial$layer')),
+      ),
+      isEmpty,
+    );
+  });
 }

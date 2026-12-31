@@ -1,0 +1,310 @@
+/// Measures the two clips of the trial, one after the other.
+library;
+
+import 'package:arty/features/person_selection/domain/analysis_trial.dart';
+import 'package:arty/features/motion/application/analyze_motion.dart';
+import 'package:arty/features/motion/application/follow_clip.dart';
+import 'package:arty/features/motion/application/motion_isolate.dart';
+import 'package:arty/features/motion/domain/motion_result.dart';
+import 'package:arty/features/motion/domain/selection/regions.dart';
+import 'package:arty/features/person_selection/application/clip_measurer.dart';
+import 'package:arty/features/person_selection/application/pose_trial_providers.dart';
+import 'package:arty/features/person_selection/domain/clip_measurement.dart';
+import 'package:arty/features/person_selection/domain/person_selection.dart';
+import 'package:arty/features/video_input/domain/video_clip.dart';
+import 'package:arty/features/video_input/domain/video_role.dart';
+import 'package:arty/features/video_input/domain/video_session.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final analysisTrialProvider =
+    NotifierProvider<AnalysisTrialController, AnalysisTrialState>(
+      AnalysisTrialController.new,
+    );
+
+class AnalysisTrialController extends Notifier<AnalysisTrialState> {
+  ClipMeasurer? _measurer;
+
+  /// The run under way. A cancel or a new run makes the answers of the old one stale.
+  Object? _run;
+
+  /// The clip whose work is under way, and what stops that work.
+  VideoRole? _busy;
+  void Function()? _stop;
+
+  @override
+  AnalysisTrialState build() {
+    _measurer = ref.watch(clipMeasurerProvider);
+    if (_measurer != null) {
+      final lifecycle = AppLifecycleListener(
+        onHide: () => _halt(inBackground: true),
+      );
+      ref.onDispose(lifecycle.dispose);
+    }
+    ref.onDispose(() {
+      _run = null;
+      _busy = null;
+      _stop?.call();
+    });
+    return const AnalysisTrialState();
+  }
+
+  /// Gives the clip of [role]; another clip than before starts afresh. The other role keeps
+  /// its choices and result.
+  void setClip(
+    VideoRole role, {
+    required String clipId,
+    required LocalMediaRef media,
+  }) {
+    final old = state.clip(role);
+    if (old?.clipId == clipId && old?.media.path == media.path) return;
+    _drop(role);
+    state = state.withClip(role, TrialClip(clipId: clipId, media: media));
+  }
+
+  void removeClip(VideoRole role) {
+    _drop(role);
+    state = state.withClip(role, null);
+  }
+
+  /// Follow [choice] from its moment on. Choices of that moment and later are replaced.
+  void choose(VideoRole role, SubjectChoice choice) {
+    final clip = state.clip(role);
+    if (clip == null) return;
+    _drop(role);
+    state = state.withClip(
+      role,
+      TrialClip(
+        clipId: clip.clipId,
+        media: clip.media,
+        contactPtsMs: clip.contactPtsMs,
+        choices: List.unmodifiable([
+          for (final c in clip.choices)
+            if (c.timeMs < choice.timeMs) c,
+          choice,
+        ]),
+      ),
+    );
+  }
+
+  /// The moment of ball contact as the user marked it, or null.
+  void setContactMoment(VideoRole role, int? ptsMs) {
+    final clip = state.clip(role);
+    if (clip == null || clip.contactPtsMs == ptsMs) return;
+    _outdate(role, contactPtsMs: ptsMs);
+  }
+
+  void setDominantFoot(DominantFoot? foot) {
+    final side = switch (foot) {
+      DominantFoot.left => Side.left,
+      DominantFoot.right => Side.right,
+      null => null,
+    };
+    if (state.dominantFoot == side) return;
+    state = state.withDominantFoot(side);
+    final clip = state.personal;
+    if (clip != null) {
+      _outdate(VideoRole.personal, contactPtsMs: clip.contactPtsMs);
+    }
+  }
+
+  /// Measures every clip that has a choice and no result, one after the other. A clip that
+  /// waits for the user (lost, nobody there) is left as it is.
+  Future<void> measure() => _start(VideoRole.values);
+
+  /// Measures the clip up to where the person was lost.
+  Future<void> keepMeasuredPart(VideoRole role) async {
+    final clip = state.clip(role);
+    if (state.isRunning || clip == null || _keptOf(clip.outcome) == null) {
+      return;
+    }
+    _update(role, keepsPart: true);
+    await _start([role]);
+  }
+
+  void cancel() => _halt(inBackground: false);
+
+  Future<void> _start(List<VideoRole> roles) async {
+    final measurer = _measurer;
+    if (measurer == null || state.isRunning) return;
+    final run = _run = Object();
+    state = state.withRun(isRunning: true);
+    for (final role in roles) {
+      if (run != _run) return;
+      await _measureClip(measurer, role, run);
+    }
+    if (run != _run) return;
+    _run = null;
+    state = state.withRun(isRunning: false);
+  }
+
+  bool _isCurrent(Object run, VideoRole role) => run == _run && _busy == role;
+
+  Future<void> _measureClip(
+    ClipMeasurer measurer,
+    VideoRole role,
+    Object run,
+  ) async {
+    final clip = state.clip(role);
+    if (clip == null || clip.choices.isEmpty || clip.measurement != null) {
+      return;
+    }
+    _busy = role;
+    var outcome = clip.outcome;
+    if (outcome == null || outcome is ClipFailed || outcome is ClipCancelled) {
+      _update(role, phase: TrialPhase.measuring, clearFollowing: true);
+      if (!_isCurrent(run, role)) return;
+      final job = measurer.measure(
+        MeasureRequest(
+          path: clip.media.path,
+          clipId: clip.clipId,
+          role: role,
+          choices: clip.choices,
+        ),
+        onProgress: (done, total) {
+          if (_isCurrent(run, role)) _update(role, progress: (done, total));
+        },
+      );
+      _stop = job.cancel;
+      outcome = await job.outcome;
+      if (!_isCurrent(run, role)) return;
+      _update(role, outcome: outcome);
+    }
+    final keepsPart = state.clip(role)!.keepsPart;
+    final followed = outcome is ClipComplete
+        ? outcome.followed
+        : (keepsPart ? _keptOf(outcome) : null);
+    if (followed != null) {
+      await _analyse(role, run, followed, isPartial: outcome is! ClipComplete);
+    } else {
+      _update(
+        role,
+        phase: switch (outcome) {
+          ClipLost() => TrialPhase.lost,
+          ClipNobody() => TrialPhase.nobody,
+          ClipCancelled() => TrialPhase.cancelled,
+          _ => TrialPhase.failed,
+        },
+      );
+    }
+  }
+
+  Future<void> _analyse(
+    VideoRole role,
+    Object run,
+    FollowedClip followed, {
+    required bool isPartial,
+  }) async {
+    _update(role, phase: TrialPhase.analysing);
+    if (!_isCurrent(run, role)) return;
+    final contact = state.clip(role)!.contactPtsMs;
+    final foot = role == VideoRole.personal ? state.dominantFoot : null;
+    final job = await startMotionAnalysis([
+      ClipRequest(followed.sequence, dominantFoot: foot, contactPtsMs: contact),
+    ]);
+    if (!_isCurrent(run, role)) return job.cancel();
+    _stop = job.cancel;
+    try {
+      final [motion] = await job.result;
+      if (!_isCurrent(run, role)) return;
+      _update(
+        role,
+        phase: TrialPhase.done,
+        measurement: ClipMeasurement(
+          role: role,
+          sequence: followed.sequence,
+          motion: motion,
+          selection: followed.selection,
+          contactPtsMs: contact,
+          dominantFoot: foot,
+          isPartial: isPartial,
+        ),
+      );
+    } on MotionCancelled {
+      return;
+    } on MotionInputException catch (error) {
+      if (!_isCurrent(run, role)) return;
+      _update(
+        role,
+        phase: TrialPhase.failed,
+        outcome: ClipFailed(ClipReadFailure(error.code)),
+      );
+    }
+  }
+
+  void _halt({required bool inBackground}) {
+    if (!state.isRunning) return;
+    final role = _busy;
+    _run = null;
+    _busy = null;
+    _stop?.call();
+    if (role != null) {
+      final phase = state.clip(role)?.phase;
+      if (phase == TrialPhase.measuring || phase == TrialPhase.analysing) {
+        _update(role, phase: TrialPhase.cancelled);
+      }
+    }
+    state = state.withRun(isRunning: false, stoppedInBackground: inBackground);
+  }
+
+  /// Stops the work on [role], so that its late answer changes nothing. A run goes on with
+  /// the next clip.
+  void _drop(VideoRole role) {
+    if (_busy != role) return;
+    _busy = null;
+    _stop?.call();
+  }
+
+  /// The contact or foot changed: the followed frames stay, the result does not.
+  void _outdate(VideoRole role, {required int? contactPtsMs}) {
+    final clip = state.clip(role)!;
+    if (clip.phase == TrialPhase.analysing) _drop(role);
+    final outdated =
+        clip.phase == TrialPhase.done || clip.phase == TrialPhase.analysing;
+    state = state.withClip(
+      role,
+      TrialClip(
+        clipId: clip.clipId,
+        media: clip.media,
+        choices: clip.choices,
+        contactPtsMs: contactPtsMs,
+        phase: outdated ? TrialPhase.ready : clip.phase,
+        progress: clip.progress,
+        outcome: clip.outcome,
+        keepsPart: clip.keepsPart,
+      ),
+    );
+  }
+
+  void _update(
+    VideoRole role, {
+    TrialPhase? phase,
+    (int, int)? progress,
+    ClipOutcome? outcome,
+    bool? keepsPart,
+    ClipMeasurement? measurement,
+    bool clearFollowing = false,
+  }) {
+    final clip = state.clip(role)!;
+    state = state.withClip(
+      role,
+      TrialClip(
+        clipId: clip.clipId,
+        media: clip.media,
+        choices: clip.choices,
+        contactPtsMs: clip.contactPtsMs,
+        phase: phase ?? clip.phase,
+        progress: clearFollowing ? null : progress ?? clip.progress,
+        outcome: clearFollowing ? null : outcome ?? clip.outcome,
+        keepsPart: keepsPart ?? clip.keepsPart,
+        measurement: measurement ?? clip.measurement,
+      ),
+    );
+  }
+}
+
+FollowedClip? _keptOf(ClipOutcome? outcome) => switch (outcome) {
+  ClipLost(:final kept) => kept,
+  ClipNobody(:final kept) => kept,
+  _ => null,
+};

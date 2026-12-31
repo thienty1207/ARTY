@@ -30,6 +30,7 @@ const _table = <(String, ReadCause?, UnreadableReason?)>[
   ('no_frames', null, UnreadableReason.noFrames),
   ('decode_failed', null, UnreadableReason.damaged),
   ('decode_failed', ReadCause.cutOff, UnreadableReason.cutOff),
+  ('decode_failed', ReadCause.decoderUnavailable, UnreadableReason.decoderBusy),
   ('decode_stalled', null, UnreadableReason.tooSlow),
   ('timeout', null, UnreadableReason.tooSlow),
   ('convert_failed', null, UnreadableReason.appFault),
