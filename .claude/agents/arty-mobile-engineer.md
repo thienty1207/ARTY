@@ -33,6 +33,7 @@ The packet names the files; these are the outer limits.
 - `frontend/**`
 - `tests/evidence/**`
 - Not: `frontend/lib/features/motion/**`
+- Not: `frontend/android/pose_engine/**`
 - Not: `frontend/android/pose_spike/**`
 
 ## Workflow

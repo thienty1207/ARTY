@@ -807,8 +807,12 @@ class BuildingAPlan(unittest.TestCase):
                     bench.measure(argparse.Namespace(**values))
 
     def test_the_outcomes_are_those_pose_extractor_can_produce(self) -> None:
-        source = ROOT / "frontend/android/pose_spike/src/androidTest/kotlin/app/arty/posespike"
-        code = (source / "PoseExtractor.kt").read_text(encoding="utf-8")
+        # The extractor, and what it uses of the engine; PoseSession.kt is Dart's way in.
+        android = ROOT / "frontend/android"
+        engine = android / "pose_engine/src/main/kotlin/app/arty/pose"
+        extractor = android / "pose_spike/src/androidTest/kotlin/app/arty/posespike/PoseExtractor.kt"
+        used = [engine / f"{name}.kt" for name in ("ClipReader", "FrameConverter", "PoseModels")]
+        code = "".join(file.read_text(encoding="utf-8") for file in (extractor, *used))
         found = re.findall(r'SpikeError\((?:if \(\w+\) )?"(\w+)"(?: else "(\w+)")?', code)
         codes = {name for pair in found for name in pair if name}
         self.assertEqual(bench.OUTCOMES, {"ok", *codes})

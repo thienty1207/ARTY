@@ -37,6 +37,7 @@ The packet names the files; these are the outer limits.
 - `backend/app/tools/**`
 - `backend/tests/**`
 - `frontend/lib/features/motion/**`
+- `frontend/android/pose_engine/**`
 - `frontend/android/pose_spike/**`
 - `frontend/test/motion/**`
 - `frontend/tool/motion_*`

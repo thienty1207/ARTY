@@ -239,6 +239,8 @@ test('each specialist edits its own files', () => {
     ['arty-mobile-engineer', 'frontend/lib/features/home/home_page.dart', true],
     ['arty-mobile-engineer', 'frontend/lib/features/motion/domain/angles.dart', false],
     ['arty-mobile-engineer', 'frontend/android/pose_spike/src/main/Main.kt', false],
+    ['arty-mobile-engineer', 'frontend/android/pose_engine/src/main/kotlin/app/arty/pose/PoseSession.kt', false],
+    ['arty-ai-vision-engineer', 'frontend/android/pose_engine/src/main/kotlin/app/arty/pose/PoseSession.kt', true],
     ['arty-mobile-engineer', 'backend/app/main.py', false],
     ['arty-ai-vision-engineer', 'frontend/lib/features/motion/domain/angles.dart', true],
     ['arty-ai-vision-engineer', 'backend/app/modules/pose/extract.py', true],

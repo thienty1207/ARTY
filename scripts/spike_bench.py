@@ -57,10 +57,11 @@ PLAN_SCHEMA_V1 = "arty.spike_bench.plan/1"
 PLAN_SCHEMA = "arty.spike_bench.plan/2"
 LABELS = ("debug", "release")
 MODELS = ("lite", "full")  # the variants of pose/model_registry.json
-# "ok" and every code PoseExtractor.kt can refuse or fail with; a test reads them from its source.
+# "ok" and every code PoseExtractor.kt and the engine under it can refuse or fail with; a test
+# reads them from the sources.
 OUTCOMES = frozenset({
-    "ok", "cancelled", "clip_too_long", "convert_failed", "decode_failed", "decode_stalled",
-    "decode_unsupported", "duration_invalid", "file_empty", "file_missing", "file_too_large",
+    "ok", "cancelled", "clip_too_long", "convert_failed", "converter_unknown", "decode_failed",
+    "decode_stalled", "decode_unsupported", "duration_invalid", "file_empty", "file_missing", "file_too_large",
     "inference_failed", "model_checksum_mismatch", "model_load_failed", "model_missing",
     "model_size_mismatch", "model_unknown", "no_frames", "no_video_track", "not_a_video",
     "timeout", "unsupported_container", "unsupported_pixel_aspect", "unsupported_pixel_format",

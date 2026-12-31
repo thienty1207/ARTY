@@ -13,7 +13,9 @@ export const REPOSITORY = 'thienty1207/ARTY';
 const ORCHESTRATOR = 'arty-orchestrator';
 const BACKEND = 'arty-backend-engineer';
 const AI_MODULES = ['backend/app/modules/pose/**', 'backend/app/modules/motion/**', 'backend/app/modules/analysis/**'];
-const DART_MOTION = ['frontend/lib/features/motion/**', 'frontend/android/pose_spike/**'];
+const DART_MOTION = [
+  'frontend/lib/features/motion/**', 'frontend/android/pose_engine/**', 'frontend/android/pose_spike/**',
+];
 
 // The widest set of files each specialist may edit; the work packet names the actual files inside it. Each
 // agent file shows its own list to the model, and the test keeps the two equal.
