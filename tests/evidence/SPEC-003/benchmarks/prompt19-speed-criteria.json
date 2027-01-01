@@ -1,0 +1,30 @@
+{
+ "schema": "arty.speed_criteria/1",
+ "written": "2027-01-01, before any of these changes existed",
+ "question": "Can the trial follow a clip faster without answering anything differently?",
+ "baseline": {
+  "code": "the commit that adds this file: correctness of Prompt 19, speed of Prompt 18",
+  "known": "60 s clip 121.3 s; a frame 66 ms: model 48.3, waiting for the next frame 11.0, colours 4.6, Dart 2.2 (prompt18-trial.md)",
+  "correction": "prompt18-trial.md says two regions a frame. The recorded times say one region on three frames of four (median 41 ms) and two on the fourth, every 125 ms (P95 88 ms)"
+ },
+ "changes": {
+  "S1": "the colours of one person in one frame are asked for once, not once to compare and once to remember",
+  "S2": "the next frame is decoded and turned upright while the model looks at the held one",
+  "S3": "the two regions of a frame that has two are looked at by two models at once"
+ },
+ "not_tried_and_why": {
+  "fewer wide looks (adaptive regions)": "the wide look every 125 ms is what notices another person before he reaches the chosen one. Fewer of them is a risk of the wrong person; S3 takes most of its cost away instead",
+  "skipping frames (adaptive sampling)": "the kicks measured at 30 and at 60 frames a second are already in phases/prompt19-kicks.md: from the front 30 loses more kicks (88.9 against 94.4 %). Halving the frames of a 30 a second clip would be worse still, and a coverage that counts skipped frames would say more than was seen",
+  "GPU delegate": "no device; an emulator has none. Official documentation only"
+ },
+ "accept_each_when": {
+  "same_answers": "on every clip of the benchmark the followed clip (every frame, landmark, state, reason) is the same text as the baseline's, compared by SHA-256, in every run",
+  "faster": "the whole time of the 10 s and the 30 s clip is at least 3 % shorter than that of the step before, as the median of 3 runs each, and no run of the new one is slower than the slowest of the old one",
+  "memory": "the peak is at most 120 MB above the baseline's and comes back after closing as before",
+  "cancel": "every cancel is answered within 150 ms, also while a frame is decoded ahead; the native sessions opened and closed are equal",
+  "errors": "a clip that breaks in the middle, a lost person and a later choice end with the same outcome and at the same frame as before",
+  "otherwise": "the change is taken out again, and the numbers stay in the report"
+ },
+ "targets": {"clip_60_s_at_30": {"base": 90, "stretch": 60, "unit": "s", "environment": "the same emulator as Prompt 18"}},
+ "says_nothing_about": ["telephones with ARM64", "heat and battery", "GPU"]
+}
