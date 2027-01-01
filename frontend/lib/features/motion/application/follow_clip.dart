@@ -2,7 +2,7 @@
 /// the engine measures. The rules for the times, the landmarks and the coverage are those of
 /// `extract_pose` in backend/app/modules/pose/extract.py.
 ///
-/// Not connected to the native side yet: that needs a [FrameEyes] over the bridge (ADR-033).
+/// The native side is behind [FrameEyes]; only the trial has one, over the bridge (ADR-033).
 library;
 
 import '../domain/numbers.dart';

@@ -25,6 +25,30 @@
   "errors": "a clip that breaks in the middle, a lost person and a later choice end with the same outcome and at the same frame as before",
   "otherwise": "the change is taken out again, and the numbers stay in the report"
  },
- "targets": {"clip_60_s_at_30": {"base": 90, "stretch": 60, "unit": "s", "environment": "the same emulator as Prompt 18"}},
- "says_nothing_about": ["telephones with ARM64", "heat and battery", "GPU"]
+ "targets": {
+  "clip_60_s_at_30": {
+   "base": 90,
+   "stretch": 60,
+   "unit": "s",
+   "environment": "the same emulator as Prompt 18"
+  }
+ },
+ "says_nothing_about": [
+  "telephones with ARM64",
+  "heat and battery",
+  "GPU"
+ ],
+ "after_the_first_three": {
+  "written": "2027-01-01, after S1, S2 and S3 were measured and refused, before S4 existed",
+  "why": "the model alone needs 48 ms of the 66 of a frame: 87 s for a 60 s clip. Without looking at fewer frames 90 s cannot be reached here. The reason against skipping frames (kicks at 30 against 60 a second) does not hold for frames far from the mark, where no kick is measured",
+  "S4": "frames away from the mark are looked at less often. Every frame is still decoded and keeps its own time. A frame is skipped only when it lies more than 3000 ms before or 1500 ms after the mark, the next look is then at most 67 ms after the last one, he was followed surely on the last look, and nobody chose on it. So a clip of 30 pictures a second has 15 looks a second there, one of 60 also 15, one of 24 or 25 is looked at as now. Without a mark the whole clip counts as away from it",
+  "accept_when": {
+   "kick": "synthetic kicks, walks and runs in clips of 10 s and more, at 24, 25, 30, 50, 60 pictures a second and uneven times: the kicking leg, the check of the mark, preparation, swing, follow-through and every value at the mark are equal to those of all frames; the approach starts at most 67 ms elsewhere and its medians differ by at most 1 degree",
+   "right_person": "the 426 clips of subject/prompt19-w39.md, the whole clip at the lower rate, with choosing again: no wrong person (0 now), the right one accepted in at least 363 (367 now), at most 0.35 choices again a clip (0.32 now), and in no group of the table more than 2 points fewer pictures with the right person, counted over the pictures looked at",
+   "honest": "the document says how many frames were decoded, looked at and skipped. A skipped frame is no observation: no landmarks, no interpolation, and no share of pictures counts it as seen. The contract says so under a new name, never silently",
+   "faster": "the 60 s clip in at most 90 s as the median of 3 runs on the emulator of Prompt 18, and the 10 s and 30 s clips at least 3 % shorter",
+   "memory_cancel_errors": "as above",
+   "otherwise": "it is not taken, and the numbers stay in the report. Nothing is tuned on these clips: one rule, one run"
+  }
+ }
 }

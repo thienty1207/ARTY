@@ -1,0 +1,675 @@
+diff --git a/frontend/android/pose_engine/src/main/kotlin/app/arty/pose/ClipReader.kt b/frontend/android/pose_engine/src/main/kotlin/app/arty/pose/ClipReader.kt
+index cc2577f..ef2dae0 100644
+--- a/frontend/android/pose_engine/src/main/kotlin/app/arty/pose/ClipReader.kt
++++ b/frontend/android/pose_engine/src/main/kotlin/app/arty/pose/ClipReader.kt
+@@ -275 +275 @@ class DecodedFrame<T : Any>(val picture: T, val timeUs: Long)
+- * next frame comes out, so whoever asks sets the pace. One thread uses it.
++ * next frame comes out, so whoever asks sets the pace. One thread at a time uses it.
+diff --git a/frontend/android/pose_engine/src/main/kotlin/app/arty/pose/FrameConverter.kt b/frontend/android/pose_engine/src/main/kotlin/app/arty/pose/FrameConverter.kt
+index 0419d97..ae2c3ea 100644
+--- a/frontend/android/pose_engine/src/main/kotlin/app/arty/pose/FrameConverter.kt
++++ b/frontend/android/pose_engine/src/main/kotlin/app/arty/pose/FrameConverter.kt
+@@ -323 +323,4 @@ class LibyuvConverter(
+-/** Decoded frames as upright bitmaps of one size, always in the same buffers. */
++/**
++ * Decoded frames as upright bitmaps of one size, always in the same [buffers], which take turns: with
++ * two, the picture before the last one is overwritten and the last one is not.
++ */
+@@ -327,0 +331 @@ class UprightPictures(
++    private val buffers: Int = 1,
+@@ -329,2 +333,5 @@ class UprightPictures(
+-    var converter: FrameConverter? = null
+-        private set
++    private val converters = ArrayList<FrameConverter>(buffers)
++    private var turn = 0
++
++    /** The first one; every other has the same sizes and the same code. */
++    val converter: FrameConverter? get() = converters.firstOrNull()
+@@ -336 +343 @@ class UprightPictures(
+-    /** The bitmap is overwritten by the next call. */
++    /** The bitmap is overwritten when its turn comes again: with one buffer, by the next call. */
+@@ -339,2 +345,0 @@ class UprightPictures(
+-        val used = converter
+-            ?: FrameConverter.create(converterName, planes.width, planes.height, rotation, times).also { converter = it }
+@@ -342,2 +347,2 @@ class UprightPictures(
+-        if (planes.width != used.width || planes.height != used.height) {
+-            throw SpikeError("unsupported_size_change")
++        converter?.let {
++            if (planes.width != it.width || planes.height != it.height) throw SpikeError("unsupported_size_change")
+@@ -344,0 +350,4 @@ class UprightPictures(
++        val used = converters.getOrNull(turn)
++            ?: FrameConverter.create(converterName, planes.width, planes.height, rotation, times)
++                .also { converters += it }
++        turn = (turn + 1) % buffers
+@@ -352 +361 @@ class UprightPictures(
+-        converter?.close()
++        converters.forEach { it.close() }
+diff --git a/frontend/android/pose_engine/src/main/kotlin/app/arty/pose/PoseSession.kt b/frontend/android/pose_engine/src/main/kotlin/app/arty/pose/PoseSession.kt
+index c6349e8..f7bcb50 100644
+--- a/frontend/android/pose_engine/src/main/kotlin/app/arty/pose/PoseSession.kt
++++ b/frontend/android/pose_engine/src/main/kotlin/app/arty/pose/PoseSession.kt
+@@ -10,0 +11,7 @@ import java.io.File
++import java.util.concurrent.Callable
++import java.util.concurrent.ExecutionException
++import java.util.concurrent.ExecutorService
++import java.util.concurrent.Executors
++import java.util.concurrent.Future
++import java.util.concurrent.TimeUnit
++import java.util.concurrent.TimeoutException
+@@ -17,0 +25,3 @@ private const val VALUES_PER_LANDMARK = 5
++/** How long a call waits for the decoder before it asks its guard again, as the decoder itself does. */
++private const val WAIT_MS = 10L
++
+@@ -20 +30,3 @@ private const val VALUES_PER_LANDMARK = 5
+- * and never whom to follow (ADR-033). One thread uses it; every `guard` throws to stop a call.
++ * and never whom to follow (ADR-033). One thread uses it; every `guard` throws to stop a call. While a
++ * clip is followed, a second thread decodes the frame after the held one ([Following]), and a third looks
++ * at one of two regions ([SecondModel]).
+@@ -29,0 +42,4 @@ internal class PoseSession(
++
++    /** Another of the same variant as [model], from the first look at more than one region on. */
++    private var second: SecondModel? = null
++    private var oneModelOnly = false
+@@ -128 +144 @@ internal class PoseSession(
+-        following = Following(reader, used.landmarker, UprightPictures(converterName, reader.rotation))
++        following = Following(reader, used.landmarker, UprightPictures(converterName, reader.rotation, buffers = 2))
+@@ -142,2 +158 @@ internal class PoseSession(
+-        now.held = null // its buffer is about to be used again
+-        val frame = now.reader.next(guard, convert = now.pictures::of)
++        val frame = now.advance(guard)
+@@ -148,2 +162,0 @@ internal class PoseSession(
+-        now.held = frame.picture
+-        now.index++
+@@ -154 +167 @@ internal class PoseSession(
+-            converter = now.pictures.lastImplementation,
++            converter = frame.converter,
+@@ -163 +176,33 @@ internal class PoseSession(
+-        regions.map { region ->
++        val other = if (regions.size == 1) null else secondModel(guard)
++        if (other == null) {
++            return@whileFollowing regions.map {
++                guard()
++                detect(now.landmarker, bitmap, it)
++            }
++        }
++        lookTogether(now.landmarker, other, bitmap, regions, guard)
++    }
++
++    /** Null when this device does not load a second one. It only saves time, so one is enough then. */
++    private fun secondModel(guard: () -> Unit): SecondModel? {
++        second?.let { return it }
++        if (oneModelOnly) return null
++        guard()
++        return try {
++            SecondModel(load(model!!.variant)).also { second = it }
++        } catch (error: SpikeError) {
++            if (error.code != "model_load_failed") throw error
++            oneModelOnly = true
++            null
++        }
++    }
++
++    /** Every other region with the second model, at the same time. Ends when neither is looking any more. */
++    private fun lookTogether(
++        first: PoseLandmarker,
++        other: SecondModel,
++        bitmap: Bitmap,
++        regions: List<PixelRegion>,
++        guard: () -> Unit,
++    ): List<SeenPoses> {
++        fun everyOther(from: Int, landmarker: PoseLandmarker) = (from until regions.size step 2).map {
+@@ -165 +210,8 @@ internal class PoseSession(
+-            detect(now.landmarker, bitmap, region)
++            detect(landmarker, bitmap, regions[it])
++        }
++        val theirs = other.thread.submit(Callable { everyOther(1, other.landmarker) })
++        val mine = try {
++            everyOther(0, first)
++        } catch (error: Throwable) {
++            runCatching { theirs.get() } // the picture is still looked at until then
++            throw error
+@@ -166,0 +219,2 @@ internal class PoseSession(
++        val both = listOf(mine, resultOf { theirs.get() })
++        return regions.indices.map { both[it % 2][it / 2] }
+@@ -247 +301,4 @@ internal class PoseSession(
+-    /** The held model when it is [variant]; during a following with the other one, a second for once. */
++    /**
++     * The held model when it is [variant]; during a following with the other one, one for once. Never more
++     * than two are loaded: that one takes the place of the second.
++     */
+@@ -249,0 +307 @@ internal class PoseSession(
++        dropSecond()
+@@ -269,0 +328 @@ internal class PoseSession(
++        dropSecond()
+@@ -273,0 +333,5 @@ internal class PoseSession(
++    private fun dropSecond() {
++        second?.close()
++        second = null
++    }
++
+@@ -285,0 +350,20 @@ internal class PoseSession(
++    /** With the thread that looks with it. */
++    private class SecondModel(private val model: Model) : AutoCloseable {
++        val landmarker: PoseLandmarker get() = model.landmarker
++        val thread: ExecutorService = Executors.newSingleThreadExecutor { Thread(it, "arty-pose-look") }
++
++        override fun close() {
++            endOf(thread)
++            model.close()
++        }
++    }
++
++    /** An upright picture, its time and the code that converted it. */
++    private class Frame(val picture: Bitmap, val timeUs: Long, val converter: String)
++
++    /**
++     * The held frame and, from the first one on, the frame after it: a thread of its own decodes that one
++     * and turns it upright in the other of two buffers. It starts a frame only when one is handed out, so
++     * it is never more than one ahead and never writes to the held one. Only that thread uses [reader]
++     * and [pictures], until [close] has seen it end.
++     */
+@@ -287 +371 @@ internal class PoseSession(
+-        val reader: ClipReader,
++        private val reader: ClipReader,
+@@ -289 +373 @@ internal class PoseSession(
+-        val pictures: UprightPictures,
++        private val pictures: UprightPictures,
+@@ -290,0 +375,6 @@ internal class PoseSession(
++        private val decoding = Executors.newSingleThreadExecutor { Thread(it, "arty-pose-ahead") }
++        private var ahead: Future<Frame?>? = null
++
++        @Volatile
++        private var stopped = false
++
+@@ -291,0 +382 @@ internal class PoseSession(
++            private set
+@@ -292,0 +384,29 @@ internal class PoseSession(
++            private set
++
++        /** The next frame, now held, or null after the last. What its decoding threw is thrown here. */
++        fun advance(guard: () -> Unit): Frame? {
++            held = null // its buffer is the next to be written to
++            val frame = finished(ahead ?: read(), guard) ?: return null
++            held = frame.picture
++            index++
++            ahead = read()
++            return frame
++        }
++
++        private fun read(): Future<Frame?> = decoding.submit(
++            Callable {
++                reader.next({ if (stopped) throw SpikeError("cancelled") }, convert = pictures::of)
++                    ?.let { Frame(it.picture, it.timeUs, pictures.lastImplementation) }
++            },
++        )
++
++        private fun finished(reading: Future<Frame?>, guard: () -> Unit): Frame? {
++            while (true) {
++                guard()
++                try {
++                    return resultOf { reading.get(WAIT_MS, TimeUnit.MILLISECONDS) }
++                } catch (waiting: TimeoutException) {
++                    continue
++                }
++            }
++        }
+@@ -295,0 +416,2 @@ internal class PoseSession(
++            stopped = true
++            endOf(decoding)
+@@ -299,0 +422,15 @@ internal class PoseSession(
++
++    private companion object {
++        /** What another thread's work threw is thrown here as it was. */
++        fun <T> resultOf(get: () -> T): T = try {
++            get()
++        } catch (error: ExecutionException) {
++            throw error.cause ?: error
++        }
++
++        /** Returns when the last task of [thread] has ended: what it used may be released then. */
++        fun endOf(thread: ExecutorService) {
++            thread.shutdown()
++            while (!thread.awaitTermination(1, TimeUnit.SECONDS)) continue
++        }
++    }
+diff --git a/frontend/android/pose_spike/src/androidTest/kotlin/app/arty/posespike/PoseSessionTest.kt b/frontend/android/pose_spike/src/androidTest/kotlin/app/arty/posespike/PoseSessionTest.kt
+index 1528d15..5ca64c4 100644
+--- a/frontend/android/pose_spike/src/androidTest/kotlin/app/arty/posespike/PoseSessionTest.kt
++++ b/frontend/android/pose_spike/src/androidTest/kotlin/app/arty/posespike/PoseSessionTest.kt
+@@ -61 +61 @@ class PoseSessionTest {
+-    /** Counts every event; [on] may throw, or hold the worker. */
++    /** Counts every event of every thread; [on] may throw, or hold the thread it is called on. */
+@@ -66,2 +66,5 @@ class PoseSessionTest {
+-            events.add(event)
+-            on(event, count(event))
++            val nth = synchronized(events) {
++                events.add(event)
++                count(event)
++            }
++            on(event, nth)
+@@ -74,0 +78,7 @@ class PoseSessionTest {
++
++        /** Until [event] has happened [times] times; whether it stays so is for the caller to say. */
++        fun await(event: String, times: Int) {
++            val until = System.nanoTime() + 60_000_000_000
++            while (count(event) < times && System.nanoTime() < until) Thread.sleep(5)
++            assertEquals(event, times, count(event))
++        }
+@@ -77 +87 @@ class PoseSessionTest {
+-    /** Holds the worker at the [nth] of [event] until [release]. */
++    /** Holds the thread that comes to the [nth] of [event] until [release]. */
+@@ -412 +422,3 @@ class PoseSessionTest {
+-        for ((event, nth) in listOf("image.get" to 5, "detect" to 3)) { // open takes the first image
++        // Open takes the first image. Of four regions each model looks at two: while the first look is
++        // held, the other model does its two, and the one after the held look must not begin.
++        for ((event, nth, started) in listOf(Triple("image.get", 5, 5), Triple("detect", 1, 3))) {
+@@ -428,0 +441 @@ class PoseSessionTest {
++            gate.probe.await(event, started)
+@@ -433 +446 @@ class PoseSessionTest {
+-            assertEquals("$event: nothing more was started", nth, gate.probe.count(event))
++            assertEquals("$event: nothing more was started", started, gate.probe.count(event))
+@@ -441,0 +455,193 @@ class PoseSessionTest {
++    /** Every picture is compared with one converted here, after the one behind it was decoded. */
++    @Test
++    fun theHeldPictureIsNotTouchedWhileTheNextIsDecoded() {
++        assumeTrue(short.isNotEmpty())
++        var changes = 0
++        for (name in short) {
++            val probe = Recorder()
++            val host = host(probe)
++            val video = copy(name)
++            val clip = host.open(video).getOrThrow()
++            val before = probe.count("image.closed")
++            host.follow().getOrThrow()
++            Thread.sleep(100)
++            assertEquals("$name: decoded before it was asked for", before, probe.count("image.closed"))
++            val xy = IntArray(3200) { i ->
++                val at = i / 2
++                if (i % 2 == 0) at % 40 * clip.width.toInt() / 40 else at / 40 * clip.height.toInt() / 40
++            }
++            val compared = minOf(12, clip.sourceTimesUs.size - 1) // one more follows the last of them
++            val pictures = HashSet<List<Byte>>()
++            var converter: FrameConverter? = null
++            var index = 0
++            PoseExtractor(context, registry, "libyuv").forEachFrame(video) { planes, matrix, rotation ->
++                if (index < compared) {
++                    val used = converter
++                        ?: FrameConverter.create("libyuv", planes.width, planes.height, rotation).also { converter = it }
++                    val picture = used.upright(planes, matrix)
++                    val frame = host.step().getOrThrow()!!
++                    assertEquals("$name: time", clip.sourceTimesUs[index], frame.sourceTimeUs)
++                    index++
++                    probe.await("image.closed", before + index + 1)
++                    Thread.sleep(50)
++                    assertEquals("$name: one ahead and no more", before + index + 1, probe.count("image.closed"))
++                    val expected = ByteArray(xy.size / 2 * 3) { i ->
++                        (picture.getPixel(xy[i / 3 * 2], xy[i / 3 * 2 + 1]) shr (16 - 8 * (i % 3))).toByte()
++                    }
++                    assertArrayEquals("$name ${frame.index}", expected, host.rgb(*xy).getOrThrow())
++                    pictures.add(expected.toList())
++                }
++            }
++            converter?.close()
++            changes += pictures.size - 1
++            host.end()
++            probe.assertReleased(name)
++        }
++        assertTrue("no picture differs from the one before, so nothing was shown", changes > 0)
++    }
++
++    @Test
++    fun aFrameThatCannotBeReadEndsTheFollowingAtItsOwnPlace() {
++        val video = clip()
++        for ((event, code) in listOf("image.get" to "decode_failed", "convert" to "convert_failed")) {
++            // Opening takes the first, so this is the third frame.
++            val probe = Recorder { name, n -> if (name == event && n == 4) throw IllegalStateException("injected") }
++            val host = host(probe)
++            val clip = host.open(video).getOrThrow()
++            host.follow().getOrThrow()
++            host.step().getOrThrow()
++            assertEquals("$event: the one before", 1L, host.step().getOrThrow()!!.index)
++            probe.await("output.released", 4) // it has been thrown, and nobody has asked yet
++            Thread.sleep(50)
++            assertEquals(1, host.see(clip.whole()).getOrThrow().size)
++            assertEquals(3, host.rgb(0, 0).getOrThrow().size)
++            assertRefused(event, code, host.step())
++            assertRefused("$event ends it", "not_following", host.step())
++            host.follow().getOrThrow()
++            assertEquals("$event: from the start", 0L, host.step().getOrThrow()!!.index)
++            host.end()
++            probe.assertReleased(event)
++        }
++    }
++
++    @Test
++    fun cancellingOrClosingWaitsForTheFrameThatIsDecodedAhead() {
++        val video = clip()
++        for (event in listOf("image.get", "convert")) {
++            for (closing in listOf(false, true)) {
++                val case = "$event, closing $closing"
++                val gate = Gate(event, 3) // the opening, the first frame, the one after it
++                val host = host(gate.probe)
++                host.open(video).getOrThrow()
++                host.follow().getOrThrow()
++                assertEquals(case, 0L, host.step().getOrThrow()!!.index)
++                gate.await()
++                assertEquals("$case: the held one is there", 3, host.rgb(0, 0).getOrThrow().size)
++                val released = gate.probe.count("codec.released")
++                val closed = Answer<Unit>()
++                onMain { if (closing) host.close("a", closed::give) else host.cancel("a") }
++                val after = start<NextFrame?> { host.next("a", it) }
++                Thread.sleep(200)
++                assertEquals("$case: released in use", released, gate.probe.count("codec.released"))
++                assertFalse("$case: answered too early", closed.isGiven || after.isGiven)
++                val let = System.nanoTime()
++                gate.release()
++                assertRefused(case, if (closing) "not_open" else "not_following", after.await())
++                val ms = (System.nanoTime() - let) / 1_000_000
++                assertTrue("$case: over after $ms ms", ms < 2_000)
++                if (closing) closed.await().getOrThrow() else host.end()
++                assertEquals("$case: went on", 3, gate.probe.count(event))
++                gate.probe.assertReleased(case)
++            }
++        }
++    }
++
++    @Test
++    fun severalRegionsAreSeenAsOneAfterTheOther() {
++        var most = 0
++        lateinit var probe: Recorder
++        probe = Recorder { event, _ ->
++            val loaded = probe.count("model.created") - probe.count("model.released")
++            if (event == "model.created") most = maxOf(most, loaded)
++        }
++        val host = host(probe)
++        val clip = host.open(clip()).getOrThrow()
++        val (w, h) = clip.width to clip.height
++        val regions = listOf(
++            clip.whole(), PixelRegion(0, 0, w / 2, h), PixelRegion(w / 10, h / 20, w * 8 / 10, h * 9 / 10),
++            PixelRegion(w / 2, 0, w / 2, h),
++        )
++        var poses = 0
++        fun compare(case: String) {
++            val alone = regions.map { host.see(it).getOrThrow().single() }
++            poses += alone.sumOf { it.poses.size }
++            for (asked in listOf(listOf(0, 1), listOf(2, 0, 1), listOf(0, 1, 2, 3), listOf(3, 2, 1, 0))) {
++                val seen = host.see(*asked.map { regions[it] }.toTypedArray()).getOrThrow()
++                assertEquals("$case $asked", asked.size, seen.size)
++                asked.zip(seen).forEach { (i, one) -> assertSamePoses("$case $asked: region $i", alone[i], one) }
++            }
++        }
++        host.follow().getOrThrow()
++        host.step().getOrThrow()
++        host.see(clip.whole()).getOrThrow()
++        assertEquals("one region needs one model", 1, probe.count("model.created"))
++        for (index in 0 until 5) {
++            compare("frame $index")
++            host.step().getOrThrow()!!
++        }
++        assertEquals("made once", 2, probe.count("model.created"))
++        host.follow().getOrThrow()
++        host.step().getOrThrow()
++        compare("followed again")
++        assertEquals("kept for the clip", 2, probe.count("model.created"))
++
++        start<ShownPicture> { host.showFrame("a", 0, 100, "full", it) }.await().getOrThrow()
++        compare("after a picture with the other variant")
++        assertEquals("the other variant, and the second one again", 4, probe.count("model.created"))
++        assertEquals("loaded at the same time", 2, most)
++        assertTrue("no pose was compared", poses > 0)
++        host.end()
++        probe.assertReleased("several regions")
++    }
++
++    @Test
++    fun aDeviceThatRefusesASecondModelLooksWithOne() {
++        lateinit var probe: Recorder
++        probe = Recorder { name, n -> if (name == "model.create" && n > 1) throw RuntimeException("injected") }
++        val host = host(probe)
++        val clip = host.open(clip()).getOrThrow()
++        val regions = listOf(clip.whole(), PixelRegion(0, 0, clip.width / 2, clip.height), clip.whole())
++        host.follow().getOrThrow()
++        host.step().getOrThrow()
++        repeat(2) {
++            val seen = host.see(*regions.toTypedArray()).getOrThrow()
++            seen.zip(regions).forEachIndexed { i, (one, region) ->
++                assertSamePoses("region $i", host.see(region).getOrThrow().single(), one)
++            }
++        }
++        assertEquals("asked for once, refused once", 2, probe.count("model.create"))
++        host.end()
++        probe.assertReleased("one model")
++    }
++
++    @Test
++    fun anErrorWithEitherModelEndsTheLook() {
++        val video = clip()
++        // Either of the two looks may be the first to begin, so that either model may be the one that fails.
++        for (round in 1..6) {
++            val nth = round % 2 + 1
++            val probe = Recorder { name, n -> if (name == "detect" && n == nth) throw IllegalStateException("injected") }
++            val host = host(probe)
++            val clip = host.open(video).getOrThrow()
++            host.follow().getOrThrow()
++            host.step().getOrThrow()
++            assertRefused("round $round", "inference_failed", host.see(clip.whole(), clip.whole()))
++            assertRefused("round $round ends it", "not_following", host.step())
++            host.follow().getOrThrow()
++            host.step().getOrThrow()
++            assertEquals(2, host.see(clip.whole(), clip.whole()).getOrThrow().size)
++            host.end()
++            probe.assertReleased("round $round")
++        }
++    }
++
+diff --git a/frontend/lib/features/motion/domain/selection/pictures.dart b/frontend/lib/features/motion/domain/selection/pictures.dart
+index 8a9de54..ac51802 100644
+--- a/frontend/lib/features/motion/domain/selection/pictures.dart
++++ b/frontend/lib/features/motion/domain/selection/pictures.dart
+@@ -46,0 +47,2 @@ class TorsoPatch {
++  static final _unshifted = _shifts.length * _shifts.length ~/ 2;
++
+@@ -64,0 +67,4 @@ class TorsoPatch {
++  /// The patches of the bodies of one frame, by the body itself: its colours cannot change while
++  /// that frame is held, only what is worn can.
++  final Map<Readable, List<_Patch>> _seen = Map.identity();
++
+@@ -81 +87,3 @@ class TorsoPatch {
+-    final now = _Patch(await _eyes.colours(_positions(body, 0, 0)));
++    final now =
++        _seen[body]?[_unshifted] ??
++        _Patch(await _eyes.colours(_positions(body, 0, 0)));
+@@ -85 +92,0 @@ class TorsoPatch {
+-  /// Every shifted patch is asked for at once: one call to the native side instead of 26.
+@@ -87,11 +94,2 @@ class TorsoPatch {
+-    final colours = await _eyes.colours(
+-      Int32List.fromList([
+-        for (final right in _shifts)
+-          for (final down in _shifts) ..._positions(body, right, down),
+-      ]),
+-    );
+-    final patches = [
+-      for (var at = 0; at < colours.length; at += _values)
+-        _Patch(Uint8List.sublistView(colours, at, at + _values)),
+-    ];
+-    final now = patches[patches.length ~/ 2]; // not shifted
++    final patches = await _patches(body);
++    final now = patches[_unshifted];
+@@ -109,0 +108,16 @@ class TorsoPatch {
++
++  /// Every shifted patch is asked for at once, and once for each body of each frame.
++  Future<List<_Patch>> _patches(Readable body) async {
++    if (_seen[body] case final patches?) return patches;
++    final colours = await _eyes.colours(
++      Int32List.fromList([
++        for (final right in _shifts)
++          for (final down in _shifts) ..._positions(body, right, down),
++      ]),
++    );
++    if (_seen.keys.firstOrNull?.ptsMs != body.ptsMs) _seen.clear();
++    return _seen[body] = [
++      for (var at = 0; at < colours.length; at += _values)
++        _Patch(Uint8List.sublistView(colours, at, at + _values)),
++    ];
++  }
+diff --git a/frontend/test/motion/subject_cases.dart b/frontend/test/motion/subject_cases.dart
+index 790016f..5cff8b8 100644
+--- a/frontend/test/motion/subject_cases.dart
++++ b/frontend/test/motion/subject_cases.dart
+@@ -69 +69,3 @@ class UnexpectedCall implements Exception {
+-/// colours that Python asked for between them come after it.
++/// colours that Python asked for between them come after it. Python also asks again for colours that
++/// it has seen in the same frame; the app does not (TorsoPatch), so such a call is passed over, but
++/// only when everything it asks for was answered by one call before it, with the same colours.
+@@ -82,0 +85,3 @@ class RecordedEyes implements FrameEyes {
++
++  /// What each call for colours of this frame was answered: the colour by position.
++  final List<Map<(int, int), int>> _answered = [];
+@@ -87 +92,4 @@ class RecordedEyes implements FrameEyes {
+-  void show(Json frame) => _left = [...objects(frame['calls'])];
++  void show(Json frame) {
++    _left = [...objects(frame['calls'])];
++    _answered.clear();
++  }
+@@ -90 +98,29 @@ class RecordedEyes implements FrameEyes {
+-  List<String> get unasked => [for (final call in _left) _kind(call)];
++  List<String> get unasked {
++    _passOver();
++    return [for (final call in _left) _kind(call)];
++  }
++
++  void _passOver() {
++    while (_left.isNotEmpty && !_left.first.containsKey('look')) {
++      final again = _coloursOf(_left.first);
++      final isKnown = _answered.any(
++        (one) => again.entries.every((e) => one[e.key] == e.value),
++      );
++      if (!isKnown) return;
++      _left.removeAt(0);
++    }
++  }
++
++  static Map<(int, int), int> _coloursOf(Json call) {
++    final xy = _positionsOf(call);
++    return {
++      for (final (i, one) in (call['rgb']! as String).codeUnits.indexed)
++        xy[i]: one - 48,
++    };
++  }
++
++  static List<(int, int)> _positionsOf(Json call) => [
++    for (final grid in (call['at']! as List<Object?>).cast<List<Object?>>())
++      for (final y in integers(grid[1]))
++        for (final x in integers(grid[0])) (x, y),
++  ];
+@@ -99,0 +136 @@ class RecordedEyes implements FrameEyes {
++    _passOver();
+@@ -121,0 +159 @@ class RecordedEyes implements FrameEyes {
++    _passOver();
+@@ -128,10 +166,4 @@ class RecordedEyes implements FrameEyes {
+-    var i = 0;
+-    for (final grid in (call['at']! as List<Object?>).cast<List<Object?>>()) {
+-      final [columns, rows] = [integers(grid[0]), integers(grid[1])];
+-      for (final y in rows) {
+-        for (final x in columns) {
+-          if (i + 1 >= xy.length || xy[i] != x || xy[i + 1] != y) {
+-            throw UnexpectedCall('position ${i ~/ 2} is not ($x, $y)');
+-          }
+-          i += 2;
+-        }
++    final positions = _positionsOf(call);
++    for (final (i, (x, y)) in positions.indexed) {
++      if (2 * i + 1 >= xy.length || xy[2 * i] != x || xy[2 * i + 1] != y) {
++        throw UnexpectedCall('position $i is not ($x, $y)');
+@@ -140 +172,4 @@ class RecordedEyes implements FrameEyes {
+-    if (i != xy.length) throw UnexpectedCall('${xy.length ~/ 2} positions');
++    if (2 * positions.length != xy.length) {
++      throw UnexpectedCall('${xy.length ~/ 2} positions');
++    }
++    _answered.add(_coloursOf(call));
+diff --git a/frontend/test/motion/subject_units_test.dart b/frontend/test/motion/subject_units_test.dart
+index 63647c5..59b7eba 100644
+--- a/frontend/test/motion/subject_units_test.dart
++++ b/frontend/test/motion/subject_units_test.dart
+@@ -24,0 +25,3 @@ class _Picture implements FrameEyes {
++  /// The questions about colours.
++  int asked = 0;
++
+@@ -32,3 +35,6 @@ class _Picture implements FrameEyes {
+-  Future<Uint8List> colours(Int32List xy) async => Uint8List.fromList([
+-    for (var i = 0; i < xy.length; i += 2) ...paint(xy[i], xy[i + 1]),
+-  ]);
++  Future<Uint8List> colours(Int32List xy) async {
++    asked++;
++    return Uint8List.fromList([
++      for (var i = 0; i < xy.length; i += 2) ...paint(xy[i], xy[i + 1]),
++    ]);
++  }
+@@ -40,2 +46,3 @@ List<int> Function(int, int) _plain(int grey) =>
+-/// 1000 pixels from the neck to the feet, with the middle of the torso in the middle.
+-const _body = bodies.Readable(0, (x: 500, y: 500), [], 1000);
++/// 1000 pixels from the neck to the feet, with the middle of the torso in the middle. Every call is
++/// a body of its own, as every frame gives.
++bodies.Readable _body() => bodies.Readable(0, (x: 500, y: 500), const [], 1000);
+@@ -245 +252 @@ void main() {
+-      await torso.remember(_body);
++      await torso.remember(_body());
+@@ -247 +254 @@ void main() {
+-      return torso.isSame(_body);
++      return torso.isSame(_body());
+@@ -282 +289 @@ void main() {
+-      expect(await torso.isSame(_body), isFalse);
++      expect(await torso.isSame(_body()), isFalse);
+@@ -285 +292 @@ void main() {
+-        await torso.remember(_body);
++        await torso.remember(_body());
+@@ -288 +295 @@ void main() {
+-      expect(await torso.isSame(_body), isTrue);
++      expect(await torso.isSame(_body()), isTrue);
+@@ -290 +297 @@ void main() {
+-      await torso.remember(_body);
++      await torso.remember(_body());
+@@ -292 +299,42 @@ void main() {
+-      expect(await torso.isSame(_body), isFalse);
++      expect(await torso.isSame(_body()), isFalse);
++    });
++
++    test('is asked for once for one body, and anew for another', () async {
++      // The one who asks anew each time gets the same answers: he has a new body for each question.
++      final picture = _Picture(halves(500)), again = _Picture(halves(500));
++      final torso = TorsoPatch(picture, _size);
++      final anew = TorsoPatch(again, _size);
++      var (calls, callsAnew) = (0, 0);
++      for (final (paint, same, kept) in [
++        (halves(500), false, true), // nobody is remembered yet
++        (halves(560), true, false),
++        (halves(500, turned: true), false, false),
++        (_plain(85), false, true),
++        (halves(500), true, true),
++      ]) {
++        picture.paint = again.paint = paint;
++        final body = _body();
++        expect(await torso.isSame(body), same);
++        expect(await anew.isSame(_body()), same);
++        if (kept) {
++          await torso.remember(body);
++          await anew.remember(_body());
++          callsAnew++;
++        }
++        // What is remembered counts at once, although the colours are not asked for again.
++        final after = await torso.isSame(body);
++        expect(after, await anew.isSame(_body()));
++        expect(after, same || kept);
++        callsAnew += 2;
++        expect(picture.asked, ++calls);
++        expect(again.asked, callsAnew);
++      }
++    });
++
++    test('is asked for where he stands when only that is needed', () async {
++      final picture = _Picture(halves(500));
++      final torso = TorsoPatch(picture, _size);
++      final body = _body();
++      await torso.remember(body);
++      expect(await torso.isSame(body), isTrue);
++      expect(picture.asked, 2); // the places beside it were not among the first

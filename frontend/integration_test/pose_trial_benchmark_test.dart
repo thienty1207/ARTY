@@ -197,7 +197,9 @@ void main() {
         'method':
             'the app session, following and analysis code; each message of the '
             'bridge timed where it is sent; RSS sampled every 100 ms; CPU time '
-            'from /proc/self/stat at $ticks ticks a second; nearest rank P95',
+            'from /proc/self/stat at $ticks ticks a second; nearest rank P95; '
+            'answers_sha256 is the SHA-256 of the outcome and the whole '
+            'followed clip with its coordinates as kept, to five decimals',
         'runs': runs,
         'cancels': cancels,
         'failures': failures,
@@ -218,7 +220,7 @@ void main() {
       };
 
       /// The reader of the choose step, then the measuring, then the analysis: one run.
-      Future<(Map<String, Object?>, _Chosen?)> once(
+      Future<(Map<String, Object?>, _Chosen?, ClipOutcome?)> once(
         _Bench bench,
         String clip,
         String variant,
@@ -287,7 +289,7 @@ void main() {
           final readerUs = clock.elapsedMicroseconds;
           if (choice == null) {
             row['ended'] = 'nobody_on_the_sampled_frames';
-            return (row, null);
+            return (row, null, null);
           }
 
           final started = Timeline.now;
@@ -417,7 +419,7 @@ void main() {
                         allCalls /
                         allFrames,
                 };
-          return (row, choice);
+          return (row, choice, outcome);
         } finally {
           sampler.cancel();
           row['cpu_ms'] = (_cpuTicks() - cpu) * 1000 ~/ ticks;
@@ -439,7 +441,17 @@ void main() {
         String order,
       ) async {
         try {
-          final (row, choice) = await once(bench, clip, variant, way, order);
+          final (row, choice, outcome) = await once(
+            bench,
+            clip,
+            variant,
+            way,
+            order,
+          );
+          // After everything that is measured.
+          row['answers_sha256'] = outcome == null
+              ? null
+              : answersSha256(outcome);
           runs.add(row);
           input.write(report);
           // ignore: avoid_print

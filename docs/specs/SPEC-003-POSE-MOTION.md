@@ -16,14 +16,14 @@ Giải mã, trích xuất pose, tính góc và phân đoạn kỹ thuật cho c�
 Ngoài phạm vi: chức năng thuộc SPEC khác và các phase sau; không mở rộng nếu chưa có ADR được duyệt.
 
 ## 2. Input / output và hợp đồng
-Input: clip manifest; output: versioned PoseSequence, MetricObservation, PhaseInterval, coverage; native MediaPipe hoặc Python reference worker, timestamp ms theo PTS. Hợp đồng kết quả là `arty.pose_motion` v1: [schema](../../tests/contract/pose_motion.v1.schema.json), [ví dụ](../../tests/contract/pose_motion.v1.example.json).
+Input: clip manifest; output: versioned PoseSequence, MetricObservation, PhaseInterval, coverage; native MediaPipe hoặc Python reference worker, timestamp ms theo PTS. Hợp đồng kết quả là `arty.pose_motion` v2: [schema](../../tests/contract/pose_motion.v2.schema.json), [ví dụ](../../tests/contract/pose_motion.v2.example.json). V2 thêm câu trả lời chuyển động có ủng hộ mốc chạm bóng không ([ADR-034](../DECISIONS.md#adr-034), đề xuất); tài liệu v1 vẫn đọc được.
 
 `PoseSequence` phải nhất quán với khung của chính nó (chỉ số, thời điểm tăng dần từ 0, coverage đếm lại được); cả engine Python lẫn Dart từ chối tài liệu tự mâu thuẫn. Khung mà model đặt hông cao hơn vai mang lý do `upside_down` và không được đo, nên một tư thế vượt quá phương ngang (ngả người móc bóng, bay người) cũng trả unknown.
 
 Áp dụng quy ước ID, version, error envelope, timestamp, ownership và quota tại [ARCHITECTURE](../ARCHITECTURE.md). API mới phải có OpenAPI; local engine phải có schema fixture. Không tạo endpoint công khai nếu chỉ cần module nội bộ.
 
 ## 3. Quy tắc triển khai
-- [ADR-010](../DECISIONS.md#adr-010): Owner chọn phương án C (hybrid, ưu tiên trên máy) ngày 24/12/2026. Điều kiện phát hành còn mở (thiết bị thật, telemetry, HEVC 10-bit, video có nhãn, độ ổn định của pose) phải đạt trước khi đưa pipeline vào app; spike chỉ dùng dữ liệu tổng hợp hoặc có quyền. Bản đổi màu libyuv chỉ ở spike ([ADR-028](../DECISIONS.md#adr-028)).
+- [ADR-010](../DECISIONS.md#adr-010): Owner chọn phương án C (hybrid, ưu tiên trên máy) ngày 24/12/2026. Điều kiện phát hành còn mở (thiết bị thật, telemetry, HEVC 10-bit, video có nhãn, độ ổn định của pose) phải đạt trước khi đưa pipeline vào app; spike chỉ dùng dữ liệu tổng hợp hoặc có quyền. Bản đổi màu libyuv ([ADR-028](../DECISIONS.md#adr-028)) chỉ có trong bản thử của [ADR-033](../DECISIONS.md#adr-033), mặc định tắt.
 - Trong lần so sánh này, dùng MediaPipe cho pose và NumPy cho tính góc ở bản Python. Chuyển kết quả thư viện sang schema ARTY ở mục 2. Ghi riêng thời gian giải mã, chạy model và tính chỉ số trên cùng clip theo [ADR-022](../DECISIONS.md#adr-022).
 - Chỉ một người; không tự gán danh tính cầu thủ. Đọc frame tuần tự, giữ timestamp gốc; không mặc định FPS cố định.
 - 33 landmark, visibility/presence, hệ tọa độ, orientation; chuẩn hóa kích thước/chân thuận, không biến 2D thành số đo vật lý.
@@ -31,7 +31,7 @@ Input: clip manifest; output: versioned PoseSequence, MetricObservation, PhaseIn
 - So sánh Lite/Full trên thiết bị thật; confidence thấp => null/unknown.
 - Video 10-bit trả `decode_unsupported`, video HDR hay BT.2020 trả `unsupported_pixel_format`, trước khi tạo bộ giải mã hay model; không đưa dữ liệu 10-bit qua đường 8-bit, không chặn HEVC 8-bit. Mọi tài nguyên được giải phóng đúng một lần kể cả khi lỗi; quá hạn sau khung cuối vẫn là `timeout`.
 - Quy tắc độ tin cậy `arty.reliability` v0 và đánh giá làm mượt landmark là thử nghiệm ([ADR-030](../DECISIONS.md#adr-030), đề xuất): chưa đổi pipeline mặc định, chưa hiện số cho người dùng.
-- Engine Dart trong `frontend/lib/features/motion` ([ADR-029](../DECISIONS.md#adr-029)) phải khớp bản Python trên [bộ ca dùng chung](../../tests/contract/motion_cases.v1.json.gz) (S003-T01: góc lệch ≤ 0,1°, còn lại trùng); chưa nối vào app.
+- Engine Dart trong `frontend/lib/features/motion` ([ADR-029](../DECISIONS.md#adr-029)) phải khớp bản Python trên [bộ ca dùng chung](../../tests/contract/motion_cases.v1.json.gz) (S003-T01: góc lệch ≤ 0,1°, còn lại trùng). App chỉ gọi nó trong bản thử [ADR-033](../DECISIONS.md#adr-033): hai cờ bật lúc build, mặc định tắt, không có trong bản phát hành.
 - Đánh giá độ chính xác theo [bộ dữ liệu bóng đá](../../tests/fixtures/football/README.md): đáp án chỉ từ bộ sinh tổng hợp hoặc người; chưa có nhãn thì ghi `NOT EVALUATED`.
 - Bộ trích pose và tính chỉ số nhận một clip đơn lẻ, không giả định luôn có cặp cá nhân–tham chiếu, để [S028](SPEC-028-DRILL-ASSESSMENT-RETRY.md) tái dùng cho lần thực hiện bài tập qua S004/S005. Đầu ra giữ nguyên schema ở mục 2.
 

@@ -15,7 +15,7 @@ Theo dõi chạy ở luồng nền như trong app. Clip dựng hình một ngư�
 | 30 s (900) | 0,7 s | 1,2 s | 59,2 s | 0,15 s |
 | 60 s (1.800) | 1,1 s | 1,7 s | 121,3 s | 0,37 s |
 
-- **Vì sao chậm hơn Prompt 14** (77 đến 82 s cho 60 s): Prompt 14 nhìn cả khung một lần. Bản thử nhìn hai vùng mỗi khung để giữ đúng người.
+- **Vì sao chậm hơn Prompt 14** (77 đến 82 s cho 60 s): Prompt 14 nhìn cả khung một lần. Bản thử nhìn hai vùng mỗi khung để giữ đúng người. *(Đính chính 01/01/2027: không phải khung nào cũng hai vùng. Theo thời gian đã ghi, ba trên bốn khung chỉ có một vùng; khung thứ tư, cứ 125 ms, có thêm một vùng rộng để thấy người khác đi tới. Các con số trong bảng không đổi.)*
 - **Bản Lite** không nhanh hơn rõ ở đây: 5 s mất 10,5 s, 10 s mất 20,6 s. Không đáng đổi.
 - **Clip khác:** nhịp khung không đều (VFR), xoay 90°, HEVC 8-bit, hai người, một cú đá ngắn, người chạy xa đều chạy tới kết quả hoặc tới câu trả lời đúng "mất người".
 

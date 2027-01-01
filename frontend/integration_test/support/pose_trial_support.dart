@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:arty/app.dart';
+import 'package:arty/features/motion/application/follow_clip.dart';
 import 'package:arty/features/person_selection/application/analysis_trial_controller.dart';
 import 'package:arty/features/person_selection/application/person_selection_controller.dart';
 import 'package:arty/features/person_selection/application/pose_trial_providers.dart';
@@ -14,6 +15,7 @@ import 'package:arty/features/person_selection/application/trial_flow_controller
 import 'package:arty/features/person_selection/data/pose_session.dart';
 import 'package:arty/features/motion/domain/selection/regions.dart';
 import 'package:arty/features/person_selection/domain/clip_measurement.dart';
+import 'package:arty/features/person_selection/domain/clip_timeline.dart';
 import 'package:arty/features/person_selection/presentation/choose_person_screen.dart';
 import 'package:arty/features/person_selection/presentation/contact_moment_screen.dart';
 import 'package:arty/features/person_selection/presentation/person_selection_texts.dart';
@@ -472,3 +474,173 @@ Future<void> leaveFlow(WidgetTester tester) async {
   }
   throw TestFailure('Back did not leave the video input: ${textsOnScreen()}');
 }
+
+/// What a clip was answered with, as one SHA-256: two builds that agree on it followed the clip
+/// alike. The text is the outcome, its frame and reason, and the whole followed clip (every frame,
+/// landmark, state, reason and region) as JSON, whose doubles are the shortest text that gives the
+/// same bits back. The name of the run is left out. Only the hash may go into a report.
+String answersSha256(ClipOutcome outcome) {
+  final (
+    String ended,
+    FrameMoment? at,
+    String? reason,
+    FollowedClip? clip,
+  ) = switch (outcome) {
+    ClipComplete(:final followed) => ('complete', null, null, followed),
+    ClipLost(:final at, :final reason, :final kept) => (
+      'lost',
+      at,
+      reason.name,
+      kept,
+    ),
+    ClipNobody(:final at, :final reason, :final kept) => (
+      'nobody',
+      at,
+      reason.name,
+      kept,
+    ),
+    ClipFailed(:final failure) => (
+      'failed',
+      null,
+      '${failure.code} ${failure.cause?.name}',
+      null,
+    ),
+    ClipCancelled() => ('cancelled', null, null, null),
+  };
+  return sha256Of(
+    jsonEncode({
+      'ended': ended,
+      'at': at == null ? null : [at.frameIndex, at.timeMs],
+      'reason': reason,
+      'sequence': clip == null
+          ? null
+          : (<String, Object?>{...clip.sequence.toJson()}..remove('clip_id')),
+      'selection': clip?.selection,
+    }),
+  );
+}
+
+/// SHA-256 of [text] in UTF-8 (FIPS 180-4). By hand, because the project has no hash of its own in
+/// Dart; test/motion/trial_answers_hash_test.dart checks it.
+String sha256Of(String text) {
+  final bytes = utf8.encode(text);
+  final padded = Uint8List((bytes.length + 9 + 63) ~/ 64 * 64)
+    ..setAll(0, bytes)
+    ..[bytes.length] = 0x80;
+  final data = ByteData.sublistView(padded)
+    ..setUint64(padded.length - 8, bytes.length * 8);
+  int turn(int x, int by) => (x >>> by) | (x << (32 - by)) & 0xffffffff;
+  final state = Uint32List.fromList(_sha256Start);
+  final w = Uint32List(64);
+  for (var block = 0; block < padded.length; block += 64) {
+    for (var i = 0; i < 16; i++) {
+      w[i] = data.getUint32(block + 4 * i);
+    }
+    for (var i = 16; i < 64; i++) {
+      final a = w[i - 15], b = w[i - 2];
+      w[i] =
+          w[i - 16] +
+          (turn(a, 7) ^ turn(a, 18) ^ (a >>> 3)) +
+          w[i - 7] +
+          (turn(b, 17) ^ turn(b, 19) ^ (b >>> 10));
+    }
+    var [a, b, c, d, e, f, g, h] = state;
+    for (var i = 0; i < 64; i++) {
+      final one =
+          h +
+          (turn(e, 6) ^ turn(e, 11) ^ turn(e, 25)) +
+          ((e & f) ^ (~e & g)) +
+          _sha256Rounds[i] +
+          w[i];
+      final two =
+          (turn(a, 2) ^ turn(a, 13) ^ turn(a, 22)) +
+          ((a & b) ^ (a & c) ^ (b & c));
+      (h, g, f, e) = (g, f, e, (d + one) & 0xffffffff);
+      (d, c, b, a) = (c, b, a, (one + two) & 0xffffffff);
+    }
+    for (final (i, value) in [a, b, c, d, e, f, g, h].indexed) {
+      state[i] += value; // a Uint32List keeps the low 32 bits
+    }
+  }
+  return [for (final v in state) v.toRadixString(16).padLeft(8, '0')].join();
+}
+
+/// The first 32 bits of the fractions of the square roots of the first 8 primes.
+const _sha256Start = [
+  0x6a09e667,
+  0xbb67ae85,
+  0x3c6ef372,
+  0xa54ff53a,
+  0x510e527f,
+  0x9b05688c,
+  0x1f83d9ab,
+  0x5be0cd19,
+];
+
+/// The same of the cube roots of the first 64 primes.
+const _sha256Rounds = [
+  0x428a2f98,
+  0x71374491,
+  0xb5c0fbcf,
+  0xe9b5dba5,
+  0x3956c25b,
+  0x59f111f1,
+  0x923f82a4,
+  0xab1c5ed5,
+  0xd807aa98,
+  0x12835b01,
+  0x243185be,
+  0x550c7dc3,
+  0x72be5d74,
+  0x80deb1fe,
+  0x9bdc06a7,
+  0xc19bf174,
+  0xe49b69c1,
+  0xefbe4786,
+  0x0fc19dc6,
+  0x240ca1cc,
+  0x2de92c6f,
+  0x4a7484aa,
+  0x5cb0a9dc,
+  0x76f988da,
+  0x983e5152,
+  0xa831c66d,
+  0xb00327c8,
+  0xbf597fc7,
+  0xc6e00bf3,
+  0xd5a79147,
+  0x06ca6351,
+  0x14292967,
+  0x27b70a85,
+  0x2e1b2138,
+  0x4d2c6dfc,
+  0x53380d13,
+  0x650a7354,
+  0x766a0abb,
+  0x81c2c92e,
+  0x92722c85,
+  0xa2bfe8a1,
+  0xa81a664b,
+  0xc24b8b70,
+  0xc76c51a3,
+  0xd192e819,
+  0xd6990624,
+  0xf40e3585,
+  0x106aa070,
+  0x19a4c116,
+  0x1e376c08,
+  0x2748774c,
+  0x34b0bcb5,
+  0x391c0cb3,
+  0x4ed8aa4a,
+  0x5b9cca4f,
+  0x682e6ff3,
+  0x748f82ee,
+  0x78a5636f,
+  0x84c87814,
+  0x8cc70208,
+  0x90befffa,
+  0xa4506ceb,
+  0xbef9a3f7,
+  0xc67178f2,
+];
