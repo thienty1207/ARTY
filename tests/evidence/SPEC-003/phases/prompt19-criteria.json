@@ -1,0 +1,120 @@
+{
+ "schema": "arty.kick_criteria_register/1",
+ "version": 1,
+ "written": "2027-01-01, before any candidate of Prompt 19 was written or run. Known at that time: every number of prompt18-kicks.json, prompt18-backswing.json and prompt18-backswing-2.json, and W36 to W39 reproduced on synthetic clips",
+ "decided_by": "the orchestrator; the details under 'candidates' are completed by the engineer before the candidate is run",
+ "why": "W38: the second round of Prompt 18 dropped the level on other movements when the foot is given, and the share of wrongly called kicks rose by up to 37 points. The register below holds every level that was ever set for this question and still applies. A benchmark that leaves one out, or one of its cases, does not pass",
+ "people": {
+  "develop": "the 5 people of prompt18-kicks-criteria.json. Candidates are chosen on them only",
+  "kept_back": "the other 6. They were run three times in Prompt 18, so they are NOT an independent holdout any more. They are run once, after the choice, and the result is called a check on seen people",
+  "independent_holdout": "none exists. Nothing here may be called independently validated"
+ },
+ "conditions": "definitions, cameras, invented trunk, noise 0.01, 4 first pictures a clip, and numbers over the group as in prompt18-kicks-criteria.json; the mark is right unless a level says otherwise",
+ "foot": {
+  "none": "no dominant foot given",
+  "same": "dominant foot is the leg that kicks; for other movements the leg with the faster ankle",
+  "other": "dominant foot is the other leg (W36)"
+ },
+ "cases": {
+  "movement": ["run_faster", "run_slower", "turn_180", "cut_90", "jump"],
+  "view": ["side", "diagonal", "front"],
+  "fps": [30, 60],
+  "foot": ["none", "same", "other"]
+ },
+ "register": {
+  "FP-ABS": {
+   "from": "prompt18-kicks-criteria.json, levels.not_a_kick",
+   "level": "other movements with a swing or a follow-through: at most 10 % in every movement, view, fps and foot",
+   "cases": ["movement", "view", "fps", "foot"]
+  },
+  "FP-REG-KICK": {
+   "from": "prompt18-backswing-criteria.json, levels.other_movements_called_a_kick (dropped in round 2, restored: W38)",
+   "level": "the same share is at most 5 points above version 1 of the method under the same foot",
+   "cases": ["movement", "view", "fps", "foot"]
+  },
+  "FP-REG-SWING": {
+   "from": "prompt18-backswing-criteria.json, levels.other_movements_with_a_swing (dropped in round 2, restored: W38)",
+   "level": "the share with a swing alone is at most 5 points above version 1 under the same foot",
+   "cases": ["movement", "view", "fps", "foot"]
+  },
+  "SIDE-RIGHT": {
+   "from": "prompt18-kicks-criteria.json, levels.kicking_side",
+   "level": "clear kicks: the right leg in 95 % or more, unknown counts as not right",
+   "cases": ["view", "fps", "foot"]
+  },
+  "SIDE-WRONG": {
+   "from": "new in Prompt 19 (W36)",
+   "level": "clear kicks, marks at -2, -1, 0, 1 and 2 pictures: the wrong leg in 0 %",
+   "cases": ["view", "fps", "foot"]
+  },
+  "FOOT-MISMATCH": {
+   "from": "new in Prompt 19 (W36)",
+   "level": "clear kicks: the share with a swing under foot 'other' is at most 5 points below the share under foot 'same'",
+   "cases": ["view", "fps"]
+  },
+  "L1": {
+   "from": "prompt18-backswing-2-criteria.json, levels.L1",
+   "level": "side: a swing in at least 80 % of the clear kicks",
+   "cases": ["fps", "foot"]
+  },
+  "L2": {
+   "from": "prompt18-backswing-2-criteria.json, levels.L2",
+   "level": "diagonal and front: the share with a swing under foot 'same' is not below version 1",
+   "cases": ["view without side", "fps"]
+  },
+  "L3": {
+   "from": "prompt18-backswing-2-criteria.json, levels.L3",
+   "level": "the median absolute error of the turn is at most 33 ms where 5 people have a value",
+   "cases": ["view", "fps"]
+  },
+  "L4": {
+   "from": "prompt18-backswing-2-criteria.json, levels.L4",
+   "level": "of the real kicks with a swing, at most 5 % have a turn more than 100 ms from the deepest bend in space; marks at -2 to 2 pictures, all views and rates in one number",
+   "cases": []
+  },
+  "L5": {
+   "from": "prompt18-backswing-2-criteria.json, levels.L5",
+   "level": "part of FP-REG-KICK with foot 'none'; kept under its own name so that it cannot be lost",
+   "cases": ["movement", "view", "fps"]
+  },
+  "L6": {
+   "from": "prompt18-backswing-2-criteria.json, levels.L6",
+   "level": "every earlier test of backend/tests/unit/test_motion_*.py passes; a changed expectation is explained one by one",
+   "cases": []
+  },
+  "MARK-ELSEWHERE": {
+   "from": "new in Prompt 19 (W37)",
+   "level": "kick clips with the mark on the fastest moment of an ankle that lies at least 500 ms before the strike: a swing or a follow-through in at most 10 %",
+   "cases": ["view", "fps"]
+  },
+  "FN": {
+   "from": "new in Prompt 19, so that a low share of answers cannot pass as accuracy",
+   "level": "clear kicks without a swing and without a follow-through: at most 10 % from the side and diagonally; from the front the share is reported without a level",
+   "cases": ["view", "fps", "foot"]
+  }
+ },
+ "every_report_gives": "false positives, false negatives, the share with each phase (coverage), the share of unknown with its reasons, and the number of people and clips, for version 1, version 2 (the app in Prompt 18) and the candidate",
+ "verdict": {
+  "a case without a number": "fewer than 5 people: 'not_enough_people', which is not a pass",
+  "a level or case that is missing": "the whole benchmark is 'incomplete', which is not a pass",
+  "pass": "every level in every case"
+ },
+ "order_of_weight": "SIDE-WRONG, FP-ABS, FP-REG-KICK, FP-REG-SWING, MARK-ELSEWHERE, L4, SIDE-RIGHT, FOOT-MISMATCH, L3, L1, FN, L2. If no candidate passes everything, the one is taken whose first failure comes latest in this order, and every failure is reported as FAIL. Refusing a real kick is the smaller harm",
+ "candidates": {
+  "at_most": 3,
+  "K1": {
+   "idea": "the kicking leg comes from the movement near the mark: the ankle that is there at least side_ratio (1.5, unchanged) times as fast as the other one. The dominant foot is recorded and decides nothing. Without that evidence the leg is unknown",
+   "exactly": "to be written by the engineer before the first run"
+  },
+  "K2": {
+   "idea": "K1, and the strike must not be one beat of a rhythm: a movement of either leg that is about as fast shortly before it is gait, not a kick",
+   "exactly": "to be written by the engineer before the first run; only if K1 fails"
+  },
+  "K3": {
+   "idea": "open; only if K2 fails and the reason is known. After that nothing more is tried",
+   "exactly": ""
+  }
+ },
+ "not_evaluated": ["real pictures and a real pose model", "measured ball contact", "children, women, professionals", "walking and standing (synthetic clips only, in the unit tests)"],
+ "amendments": []
+}

@@ -36,6 +36,8 @@
 | ADR-030 | Proposed | [Evidence rules before a number is shown (`arty.reliability` v0)](#adr-030) | Per-phase values differ by tens of degrees between converters and models; needs coach/owner approval. |
 | ADR-031 | Proposed; steps (a) and (b) approved in part | [The user points out who performs the action](#adr-031) | Owner approval 28/12/2026 (Prompt 16): labels, measuring tools and a stand-alone prototype. Step (c), the app's interface and contract, is not approved. Version 3 of the prototype followed nobody else on 442 drawn clips, also when two people dress alike (30/12/2026); on real video with several people it is not evaluated. |
 | ADR-032 | Option B chosen; not implemented, not verified | [Operating-system isolation for real people's data](#adr-032) | What the repository can do stops mistakes, not a program that runs as the same Windows user. Owner chose a separate Windows account on 28/12/2026, to be set up when the pilot starts. |
+| ADR-033 | Applied to the trial; not approved for release | [The pose trial inside the app, behind two flags](#adr-033) | Native decodes and runs the model, Dart follows the person. Off by default; a release build with the flag stops with an error. |
+| ADR-034 | Proposed; applied to the trial | [The kicking leg and the contact are judged by the movement (`arty.pose_motion` v2)](#adr-034) | W36 and W37: the dominant foot decided which leg was measured, and a mark without a kick still gave angles. |
 
 ## ADR-004 — MVP backend review
 
@@ -502,3 +504,32 @@ Không phương án nào dùng nhận dạng khuôn mặt hay xác định danh 
 **Trigger to revisit.** Đo trên điện thoại thật; làm iOS; quyết định đưa vào bản phát hành.
 
 **Supersedes.** Nothing. ADR-029 vẫn đúng cho bản phát hành: engine chưa nối vào pipeline mặc định.
+
+## ADR-034
+
+**Proposed, áp dụng cho bản thử · 01/01/2027 · Owner giao sửa W36 và W37 (Prompt 19), quyết định kỹ thuật của `arty-orchestrator`. Chưa duyệt cho bản phát hành. Related: S003, S002, [ADR-029](#adr-029), [ADR-030](#adr-030), [ADR-033](#adr-033).**
+
+**Context.** Hợp đồng v1 buộc chân được đo bằng đúng chân thuận khi người dùng đã trả lời câu hỏi đó. Người thuận chân trái mà sút bằng chân phải thì app ghi góc của chân trụ dưới tên "chân đá" (176° thay cho 145° trên clip tổng hợp), dù engine đã thấy chân kia nhanh hơn. Tương tự, đánh dấu vào một đoạn đi bộ thì engine nói không có cú đá mà vẫn đưa góc "lúc chạm bóng".
+
+**Options.**
+
+1. Chỉ đổi lời trên màn hình. Số sai vẫn nằm trong kết quả và các SPEC sau sẽ đọc nó.
+2. Giữ chân thuận làm mặc định, chỉ ẩn số khi có mâu thuẫn. Khi chuyển động không rõ thì vẫn đoán theo chân thuận.
+3. **Chân đá lấy từ chuyển động quanh mốc. Chân thuận chỉ được ghi lại. Không đủ bằng chứng thì không có chân đá.** Mỗi mốc có thêm câu trả lời "chuyển động có ủng hộ mốc này không".
+4. Như 3, và hỏi người dùng chân nào đá khi không rõ.
+
+**Decision.** Phương án 3.
+
+- **`kicking_side` (v2).** `side` là chân mà chuyển động quanh mốc cho thấy đã đá, `source` là `motion_inference`; không rõ thì cả hai là `null` và có `reason`. `dominant_foot` giữ nguyên nghĩa của SPEC-002 và không quyết định gì. `image_side` vẫn là vị trí trong ảnh. Nguồn `user_dominant_foot` chỉ còn trong tài liệu v1.
+- **`contact` (v2).** Thêm `motion_check`: `supported` khi tìm được pha vung chân hoặc pha theo đà của chính cú đá tại mốc, `not_supported` khi không, kèm `motion_reason`; `null` khi không có mốc. `supported` nghĩa là "chuyển động quanh mốc giống một cú đá", **không** phải "đã thấy bóng được chạm".
+- **Góc tại mốc.** `at_mark` vẫn là góc hình học đọc ở khung người dùng chọn. `arty.reliability/1` bỏ giá trị đó khi `motion_check` không phải `supported`. Mọi nơi dùng số (màn hình, và sau này là so sánh, chấm điểm, nhận xét) chỉ đọc kết quả đã qua bước này.
+- **Phiên bản.** Engine ghi `schema_version` 2 và `kick_leg_speed` 3. Tài liệu v1 vẫn đọc được theo đúng luật cũ; file schema v1 không đổi.
+- **Không hỏi thêm người dùng.** Trên marker của 11 người, quay từ bên cạnh và chéo thì chuyển động luôn cho biết chân đá, không lần nào sai; từ phía trước còn khoảng 7 % không rõ, và ở góc đó góc khớp vốn không đọc được. Một câu hỏi thêm không đổi được gì đáng kể.
+
+**Consequences.** Nhiều clip hơn nhận câu trả lời "không rõ" thay cho một con số. Bản đọc v1 cũ từ chối tài liệu v2; chưa có bản nào đã phát hành. Python và Dart phải đổi cùng nhau, ca dùng chung ghi lại.
+
+**Validation / rollback.** Tiêu chí viết trước ở [prompt19-criteria.json](../tests/evidence/SPEC-003/phases/prompt19-criteria.json). Rollback: trả `kick_leg_speed` về 2 và ghi lại ca dùng chung; không có dữ liệu cần chuyển.
+
+**Trigger to revisit.** Có cú sút thật kèm thời điểm chạm bóng; có theo bóng (S020); người dùng thật hay gặp "không rõ chân".
+
+**Supersedes.** Phần v1 của hợp đồng nói chân được đo là chân thuận.

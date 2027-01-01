@@ -54,7 +54,7 @@
    "people": "11 male adult amateur football players, by number. The article states ethics approval VCWE-2019-070R1 and that all participants gave their written consent.",
    "limits": "The text on consent does not mention sharing of the data. Markers on pelvis, thigh, knee and ankle only: no shoulder, foot or ball, so no measured trunk and no measured moment of ball contact.",
    "committed_derivatives": "Numbers over 5 participants or more, no smallest or largest one.",
-   "status": "allowed for research (owner's Prompt 18, section 8.1), marker positions only. The licence and the consent were read before the download on 31/12/2026; this entry was written after the download and before the file was opened."
+   "status": "allowed for research (owner's Prompt 18, section 8.1), marker positions only. The licence and the consent were read before the download on 31/12/2026; this entry was written after the download and before the file was opened. Deleted on 31/12/2026. Downloaded again on 01/01/2027 for Prompt 19 (owner's section 19C.4); this line was written first."
   },
   {
    "id": "synthlete",
@@ -91,7 +91,7 @@
    "people": "None: every athlete is invented and rendered, so no consent is needed. The page says that the videos show no real person.",
    "limits": "An avatar is not a person: no motion blur, lens distortion or phone compression, and the model may read a rendering better or worse than a real person. No kick in it. Its authors sell software of this kind and checked their truth themselves.",
    "committed_derivatives": "Errors over the invented athletes.",
-   "status": "allowed: registered before the download on 31/12/2026"
+   "status": "allowed: registered before the download on 31/12/2026. Deleted that day. Downloaded again on 01/01/2027 for Prompt 19 (owner's section 19C.4); this line was written first"
   }
  ],
  "rights": "CC BY 4.0 covers the authors' copyright. It gives no permission from the people in the recordings: their privacy and publicity rights are outside the licence (section 2(b)(1)).",
