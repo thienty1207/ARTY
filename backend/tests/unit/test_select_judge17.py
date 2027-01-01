@@ -675,8 +675,17 @@ def trace(states: str) -> list[dict[str, Any]]:
     ]
 
 
+def stamp(variant: str, version: int = 7, **model: str) -> dict[str, Any]:
+    """What `select_run` writes about the maker of a result, with made-up checksums."""
+    method: dict[str, Any] = {"name": "subject_select", "version": version, "code_sha256": "c" * 64}
+    if variant == "A":
+        method = {"name": "whole_picture", "version": None, "code_sha256": None}
+    return {"method": method, "model": {"variant": "lite", "sha256": "d" * 64} | model}
+
+
 def result(work: Path, folder: str, variant: str, opaque: str, states: str) -> None:
     content = {
+        "made_by": stamp(variant),
         "pose": made_pose().model_dump(mode="json"),
         "trace": trace(states),
         "timings_ms": {"total": 60.0},

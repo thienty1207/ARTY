@@ -260,6 +260,7 @@ def record_of(
     role, angles = record["role"], record["angles"]
     record["clip"] = clip_of(record["states"], role, record["one"], record["measured"])
     record["colour"] = planned.colour
+    record["times_ms"] = [row["time_ms"] for row in rows]
     record["wrong_measured"] = sum(
         letter in "ona" and angle == "1" for letter, angle in zip(role, angles, strict=True)
     )
@@ -268,6 +269,47 @@ def record_of(
         letter == "u" and angle == "1" for letter, angle in zip(role, angles, strict=True)
     )
     return record
+
+
+# ---- what made the results ---------------------------------------------------------------------
+
+UNSTAMPED = (
+    "names no method version: it was made before a result named what made it, and nobody may "
+    "guess it. Run the clips again into a new results folder."
+)
+
+
+def made_by(works: Sequence[Path], folders: Iterable[str]) -> dict[str, Any]:
+    """The one method and model behind every result of these folders; refuses a mix, and a result
+    that names none (W39). A file that cannot be read is listed by the judge as a failed clip."""
+    found: dict[str, dict[str, str]] = {"method": {}, "whole_picture": {}, "model": {}}
+    for work, folder, variant in ((w, f, v) for w in works for f in folders for v in VARIANTS):
+        for path in sorted((work / folder / "lite" / variant).glob("*.json")):
+            try:
+                content = judge.read_json(path)
+            except ValueError:
+                continue
+            where = f"{folder}/lite/{variant}/{path.name}"
+            try:
+                stamp = content["made_by"]
+                method, model = stamp["method"], stamp["model"]
+                whole = method["name"] == "whole_picture"
+                named = whole or (type(method["version"]) is int and bool(method["code_sha256"]))
+                named = named and whole == (variant == "A") and bool(model["sha256"])
+            except KeyError, TypeError:
+                method, model, whole, named = None, None, False, False
+            if not named:
+                raise select_work.WorkError(f"{where} {UNSTAMPED}")
+            kind = "whole_picture" if whole else "method"
+            found[kind].setdefault(json.dumps(method, sort_keys=True), where)
+            found["model"].setdefault(json.dumps(model, sort_keys=True), where)
+    for kind, seen in found.items():
+        if len(seen) > 1:
+            told = "; ".join(f"{where}: {text[:90]}" for text, where in seen.items())
+            raise select_work.WorkError(f"results of more than one {kind} are mixed: {told}")
+    if not found["model"]:
+        raise select_work.WorkError("there is no result that names what made it")
+    return {kind: json.loads(next(iter(seen))) if seen else None for kind, seen in found.items()}
 
 
 # ---- the simulated user chooses again ------------------------------------------------------------
@@ -350,6 +392,7 @@ def again(work: Path, folder: str, number: int) -> dict[str, int]:
         names = {o: n for n, o in judge.read_json(closed / "names.json").items()}
         planned = {p.item.name: p.item for p in plan(SETS)}
         ledger = optional(closed / LEDGER)
+        made_by([work], dict.fromkeys([folder, *(f for read in ledger.values() for f in read)]))
         eyes = user_eyes(work)
         counts = {"got": 0, "without": 0, "did_not_stop": 0, "failed": 0, "had_one": 0}
         made: dict[str, Any] = {}
@@ -965,8 +1008,11 @@ def drawn_with(works: Sequence[Path]) -> list[str]:
 def summarize(
     works: Sequence[Path], sets: Sequence[str], results: str, results_r: Sequence[str]
 ) -> tuple[dict[str, Any], list[Record]]:
+    folders = [select_work.result_folder(name) for name in (results, *results_r)]
+    maker = made_by(works, folders)  # before the judging
     entries, records, r_run = judge_works(works, sets, results, results_r)
     summary = {
+        "made_by": maker,
         "schema": "arty.selection_judgement/2",
         "criteria_sha256": subject_clips.sha256_of_text(select_clips.LATER),
         "prompt16c_criteria_sha256": subject_clips.sha256_of_text(select_clips.CRITERIA),
@@ -1032,10 +1078,21 @@ def _detail(name: str, rule: dict[str, Any]) -> str:
     return ""
 
 
+def made_line(maker: dict[str, Any]) -> list[str]:
+    method, model = maker["method"], maker["model"]
+    ran = (
+        f"{method['name']} version {method['version']}, code {method['code_sha256'][:16]}"
+        if method
+        else "the whole picture only"
+    )
+    return [f"made by {ran}; model {model['variant']}", f"model sha256 {model['sha256']}"]
+
+
 def table(summary: dict[str, Any]) -> str:
     """At most 100 columns."""
     lines = [
         f"SELECTION, schema 2, Lite; criteria sha256 {summary['criteria_sha256'][:16]}",
+        *(made_line(summary["made_by"]) if summary.get("made_by") else []),
         *textwrap.wrap(
             f"sets: {' '.join(summary['sets'])}; R: {'run' if summary['R_run'] else 'not run'}; "
             f"rounds: {' '.join(summary['results'])}",

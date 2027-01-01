@@ -8,6 +8,7 @@ import sys
 import types
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -368,7 +369,11 @@ def in_container(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[[s
 
         module("app.modules.pose.adapters.pyav_source", PyAVFrameSource=Source)
         module("app.tools.pose_spike", network_reachable=lambda: False, memory_kb=lambda _: 0)
-        monkeypatch.setattr(model_files, "resolve_model", lambda *_: (None, tmp_path))
+        monkeypatch.setattr(
+            model_files,
+            "resolve_model",
+            lambda *_: (SimpleNamespace(variant="lite", sha256="0" * 64), tmp_path),
+        )
         monkeypatch.setattr(select_run, "_open", broken)
         chosen = {"aa11": {"time_ms": 0, "point": [0.5, 0.5]}}
         (tmp_path / "selections.json").write_text(json.dumps(chosen), encoding="utf-8")

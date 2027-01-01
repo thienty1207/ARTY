@@ -8,6 +8,7 @@ import sys
 import types
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -115,7 +116,11 @@ def test_a_list_that_says_nothing_or_goes_back_in_time_is_not_run(
 @pytest.fixture
 def folders(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[[Any], Path]:
     def make(chosen: Any) -> Path:
-        monkeypatch.setattr(model_files, "resolve_model", lambda *_: (None, tmp_path))
+        monkeypatch.setattr(
+            model_files,
+            "resolve_model",
+            lambda *_: (SimpleNamespace(variant="lite", sha256="0" * 64), tmp_path),
+        )
         (tmp_path / "selections.json").write_text(json.dumps({"aa11": chosen}), encoding="utf-8")
         (tmp_path / "results").mkdir()
         return tmp_path
@@ -209,3 +214,19 @@ def test_r_is_a_variant_that_can_be_asked_for(
     monkeypatch.setattr(select_run, "run", lambda *given: asked.append(list(given[3])) or 0)
     assert select_run.main(["--inside", "--variants", "D,R"]) == 0
     assert asked == [["D", "R"]]
+
+
+def test_every_result_of_a_run_names_its_maker_and_another_maker_cannot_resume_it(
+    opened: list[Any], folders: Callable[[Any], Path]
+) -> None:
+    work = folders(TWO)
+    assert select_run.run(work, work, work / "results", ["R"], "lite") == 0
+    out = work / "results" / "lite" / "R" / "aa11.json"
+    first = json.loads(out.read_text(encoding="utf-8"))["made_by"]
+    assert (first["method"]["version"], first["model"]) == (
+        3,
+        {"variant": "lite", "sha256": "0" * 64},
+    )
+    assert select_run.run(work, work, work / "results", ["R"], "lite") == 0  # the same maker
+    with pytest.raises(SystemExit, match="new --results folder"):
+        select_run.run(work, work, work / "results", ["R"], "lite", alone=True)

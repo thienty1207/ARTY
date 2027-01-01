@@ -24,7 +24,9 @@ torso.
 """
 
 import argparse
+import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -104,6 +106,31 @@ def _selection(chosen: dict[str, Any]) -> Any:
     if "box" in chosen:
         given["box"] = dict(zip(("left", "top", "right", "bottom"), chosen["box"], strict=True))
     return Selection.model_validate(given)
+
+
+def made_by(variant: str, alone: bool, spec: Any) -> dict[str, Any]:
+    """What a result says made it, so that the numbers of one version are never reported as
+    another's (W39). The version is read from the words of the module that runs here, and its
+    checksum tells two states of one version apart. A asks no method: only the model made it."""
+    method: dict[str, Any] = {"name": "whole_picture", "version": None, "code_sha256": None}
+    if variant != "A":
+        from app.tools import subject_select
+
+        words = (
+            r"With ``alone`` it is version (\d+)"
+            if alone and variant in ("D", "R")  # the only ones that `alone` changes
+            else r"This is version (\d+)"
+        )
+        found = re.search(words, subject_select.__doc__ or "")
+        if found is None:
+            raise SystemExit("app.tools.subject_select no longer says which version it is")
+        code = Path(str(subject_select.__file__)).read_bytes().replace(b"\r\n", b"\n")
+        method = {
+            "name": "subject_select",
+            "version": int(found[1]),
+            "code_sha256": hashlib.sha256(code).hexdigest(),
+        }
+    return {"method": method, "model": {"variant": spec.variant, "sha256": spec.sha256}}
 
 
 def run_clip(
@@ -192,14 +219,21 @@ def run(
         for kind, (spec, model) in files.items():
             for variant in (*names[first:], *names[:first]):
                 out = results / kind / variant / f"{name}.json"
+                stamp = made_by(variant, alone, spec)
                 if out.is_file():
+                    if json.loads(out.read_text(encoding="utf-8")).get("made_by") != stamp:
+                        raise SystemExit(
+                            f"{variant}/{out.name}: the result there names something else, or "
+                            "nothing, as its maker: run into a new --results folder"
+                        )
                     continue
                 video = clips / "videos" / f"{name}.mp4"
                 if not warm:
                     for each in files.values():
                         run_clip(video, selections[name], "C", *each)  # loads both ways of asking
                     warm = True
-                _write(out, run_clip(video, selections[name], variant, spec, model, alone))
+                result = run_clip(video, selections[name], variant, spec, model, alone)
+                _write(out, result | {"made_by": stamp})
         print(f"{number + 1}/{len(selections)}", flush=True)
     log(event="end", peak_rss_kb=memory_kb("VmHWM"))
     return 0
