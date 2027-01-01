@@ -50,5 +50,15 @@
    "memory_cancel_errors": "as above",
    "otherwise": "it is not taken, and the numbers stay in the report. Nothing is tuned on these clips: one rule, one run"
   }
+ },
+ "the_screen": {
+  "written": "2027-01-02, before S5 existed",
+  "why": "the measuring screen is drawn again for every frame followed: the 5 s clip takes 13.1 to 13.8 s with it and 10.6 to 11.3 s without, three rounds each (prompt19-trial-emulator.json)",
+  "S5": "the progress on the screen changes at most four times a second, and always for the first and the last frame. Nothing else of the following or the analysis changes",
+  "accept_when": {
+   "faster": "two videos from the last answer to the result in the real app, profile build, three runs each of 2 x 5 s, 2 x 10 s and 2 x 30 s: the median at least 3 % shorter in each, and the slowest run with it faster than the fastest without",
+   "same": "the eight flow cases pass, and the progress still moves, reaches the last frame and never goes back",
+   "otherwise": "it is taken out"
+  }
  }
 }
