@@ -7,6 +7,9 @@ when the test asks, keeps the report, pictures and logs in --out, and removes th
     uv run --no-project python tests/e2e/pose_trial_android.py function \
         --apk <apk> --device emulator-5554 --clips <folder> [--clips <folder>] --out <folder>
 
+`pair --pair OWN IDOL` times one way through the app, from the last answer to the result, with a
+profile APK of the function test.
+
 The exit code is 0 only when the test passed AND the report it left is complete.
 """
 
@@ -52,6 +55,7 @@ CANCEL_CLIP = LONG[0]
 TESTS = {
     "function": ("pose_trial_test.dart", "debug", RENDERED),
     "benchmark": ("pose_trial_benchmark_test.dart", "profile", LONG + REAL + RENDERED),
+    "pair": ("pose_trial_test.dart", "profile", LONG + RENDERED),
 }
 CASES = ["pause", "main", "back", "cancel", "unreadable", "consent", "far", "twice"]
 PICTURES = [
@@ -149,6 +153,10 @@ def problems(
         found += [f"case did not pass: {c}" for c in asked if not cases.get(c, {}).get("passed")]
         needed = [p for p in PICTURES if p.split("-")[1] in asked]
         found += [f"picture missing: {p}" for p in needed if p not in pictures]
+    elif kind == "pair":
+        pair = report.get("cases", {}).get("pair", {})
+        if not pair.get("passed") or not pair.get("answer_to_result_ms"):
+            found.append("the two videos were not timed to the result")
     else:
         if report.get("complete") is not True:
             found.append("the measurement did not finish")
@@ -257,15 +265,22 @@ def main() -> int:
     parser.add_argument(
         "--cases", nargs="+", choices=CASES, help="function: some of the cases, each run its own"
     )
+    parser.add_argument(
+        "--pair", nargs=2, metavar=("OWN", "IDOL"), choices=LONG + RENDERED, help="pair: the clips"
+    )
     args = parser.parse_args()
     if args.cases and args.test != "function":
         parser.error("--cases takes cases of the function test")
+    if (args.pair is None) == (args.test == "pair"):
+        parser.error("--pair names the two clips of the pair test, and only of that")
 
     target, mode, names = TESTS[args.test]
     if args.only:
         if args.test != "benchmark" or not set(args.only) <= set(names):
             parser.error("--only takes clip names of the benchmark")
         names = [n for n in names if n in args.only]
+    if args.pair:
+        names = [n for n in names if n in args.pair]
     clips = find_clips(names, args.clips)
     facts = {name: facts_of(path) for name, path in clips.items()}
     apk = args.apk.resolve(strict=True)
@@ -288,7 +303,8 @@ def main() -> int:
         "clips": facts,
         "order": names,
         "variants": args.variants,
-        "cases": args.cases,
+        "cases": ["pair"] if args.pair else args.cases,
+        "pair": args.pair,
         "subset": bool(args.only or args.cases) or sorted(args.variants) != ["full", "lite"],
         "cancel_clip": CANCEL_CLIP if CANCEL_CLIP in names else names[0],
         "clock_ticks_per_second": int(device.shell("getconf", "CLK_TCK")),

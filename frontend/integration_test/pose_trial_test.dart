@@ -4,6 +4,9 @@
 /// Debug APK with `-Party.poseTrial=true` and `--dart-define=ARTY_POSE_TRIAL=true`, run by
 /// `tests/e2e/pose_trial_android.py function`, which copies the rendered clips (no real person, so
 /// pictures may be taken) and brings the app to the background when this test asks for it.
+///
+/// `pose_trial_android.py pair` runs the case of that name alone, from a profile APK: how long the
+/// user waits for two videos.
 library;
 
 import 'package:arty/core/pose_trial.dart';
@@ -56,11 +59,16 @@ void main() {
       tester,
     ) async {
       final asked = input.config['cases'] as List?;
-      if (asked != null && !asked.contains(name.split(':').first)) {
+      final pair = name.startsWith('pair:');
+      if (asked == null ? pair : !asked.contains(name.split(':').first)) {
         return markTestSkipped('not one of the cases asked for');
       }
       expect(isPoseTrial, isTrue, reason: 'APK built without the trial');
-      expect(kDebugMode, isTrue, reason: 'this is the debug build test');
+      expect(
+        pair ? kProfileMode : kDebugMode,
+        isTrue,
+        reason: 'the wrong build for this case',
+      );
       var surface = false;
       Future<void> shot(String picture) async {
         // Once per test: the binding gives the surface back when the test ends.
@@ -80,8 +88,8 @@ void main() {
         ...facts,
       };
       input.write({
-        'test': 'function',
-        'build_mode': 'debug',
+        'test': pair ? 'pair' : 'function',
+        'build_mode': kDebugMode ? 'debug' : 'profile',
         'device': input.config['device'],
         'app_commit': const String.fromEnvironment('ARTY_COMMIT'),
         'subset': input.config['subset'],
@@ -272,6 +280,33 @@ void main() {
     await leaveFlow(tester);
     await expectNoSessionLeft(tester, api);
     return {...sessions(api), 'screen': shown};
+  });
+
+  // No picture: it would be taken while the clock runs.
+  trialCase('pair: from the last answer to the result of two videos', (
+    tester,
+    _,
+  ) async {
+    final [own, idol] = (input.config['pair'] as List).cast<String>();
+    final (api, _) = await toTrial(tester, own: own, idol: idol);
+    await answerBoth(tester);
+    final waited = Stopwatch()..start();
+    final outcome = await waitForOutcome(tester);
+    expect(outcome, isA<TrialFinished>(), reason: textsOnScreen());
+    await pumpUntil(
+      tester,
+      () => shows(find.byType(TrialResultScreen)),
+      'the result screen',
+    );
+    waited.stop();
+    _expectFrames(outcome as TrialFinished, own, idol);
+    await expectNoSessionLeft(tester, api);
+    return {
+      ...sessions(api),
+      'personal': own,
+      'reference': idol,
+      'answer_to_result_ms': waited.elapsedMilliseconds,
+    };
   });
 
   trialCase('back: one step back at each step', (tester, shot) async {

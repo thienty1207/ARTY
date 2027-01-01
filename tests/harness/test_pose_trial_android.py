@@ -134,7 +134,22 @@ class Verdict(unittest.TestCase):
     def test_every_case_of_the_dart_test_is_one_the_runner_asks_for(self):
         source = (ROOT / "frontend/integration_test/pose_trial_test.dart").read_text("utf-8")
         names = [part.split(":")[0] for part in source.split("trialCase('")[1:]]
-        self.assertEqual(sorted(names), sorted(runner.CASES))
+        # `pair` is a test of its own, from another build.
+        self.assertEqual(sorted(names), sorted([*runner.CASES, "pair"]))
+
+    def test_two_videos_pass_only_with_their_time(self):
+        timed = {"passed": True, "answer_to_result_ms": 1}
+        report = {"test": "pair", "build_mode": "profile", "cases": {"pair": timed}}
+        self.assertEqual(runner.problems("pair", report, 0, [], ["pair"]), [])
+        for name, change, code in [
+            ("drive failed", {}, 1),
+            ("the debug build", {"build_mode": "debug"}, 0),
+            ("no time", {"cases": {"pair": {"passed": True}}}, 0),
+            ("did not pass", {"cases": {"pair": timed | {"passed": False}}}, 0),
+            ("did not run", {"cases": {}}, 0),
+        ]:
+            with self.subTest(name):
+                self.assertTrue(runner.problems("pair", report | change, code, [], ["pair"]))
 
 
 class Clips(unittest.TestCase):
