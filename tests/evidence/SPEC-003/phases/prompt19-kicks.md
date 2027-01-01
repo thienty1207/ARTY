@@ -86,6 +86,29 @@ Còn lại: nếu mắt cá mất dấu dưới 0,2 giây rồi hiện lại, m�
 1. **Lỗi của phép đo.** Ở Prompt 18, hai mức so với bản 1 bị bỏ ra giữa chừng, nên báo cáo không cho thấy chúng. Đã sửa: mọi mức nằm trong một danh sách cố định, và chương trình chấm không cho kết quả đạt nếu thiếu mức nào.
 2. **Chất lượng của thuật toán.** Là các con số trên trang này: tốt hơn rõ, nhưng chưa đạt hết.
 
+## Ma trận phase 19B
+
+"Người đo marker" là 11 người ở trên. "Hình dựng" là tư thế tính bằng công thức, chạy tự động ở mỗi lần CI. Một ô PASS ở hình dựng chỉ nói phép tính đúng, không nói về video thật.
+
+| Điều kiện | Người đo marker | Hình dựng (tệp kiểm thử) |
+|---|---|---|
+| 30 và 60 hình/giây | có, số ở trên | PASS |
+| 24, 25, 50 hình/giây | NOT RUN | PASS (`test_motion_kick_evidence`, `test_motion_kicking_leg`) |
+| Nhịp hình không đều | NOT RUN | PASS (như trên, bốn dãy thời gian) |
+| Khung ngang, dọc, vuông, nhỏ | một khung 16:9 | PASS, cùng câu trả lời (`test_the_shape_of_the_picture_changes_nothing`, thêm trong đợt này) |
+| Video xoay 90/180/270° | không có video | PASS ở bước đọc video (`test_pyav_source`, `PoseSessionTest`): khung hình được dựng đứng trước khi đo |
+| Quay ngang, chếch, từ trước | có, số ở trên | PASS (`test_motion_kick_views`, 0 tới 90°) |
+| Chân trái, chân phải | theo người | PASS: clip lật gương cho chân lật gương, góc gối y hệt |
+| Khai sai chân thuận | có: kết quả không đổi | PASS |
+| Dấu lệch khỏi cú đá | nhóm 6 người: 0 % thành cú đá | PASS: không tên chân, không góc tại dấu |
+| Mất mắt cá gần lúc chạm bóng | có: 0 lần gọi nhầm trong 31.896 | PASS (`test_motion_lost_ankle`) |
+| Nhiều lần nhanh trong một clip | bước chạy ngay trước cú đá, có ở mọi người | PASS (`two_kicks`, `quick_step_then_kick`): dấu chọn cú đá |
+| Clip rất ngắn, bắt đầu hoặc kết thúc sát cú đá | một phần, xem SIDE-RIGHT | PASS: không đủ hình thì trả "chưa rõ" |
+| Chỉ thấy một phần cơ thể | NOT RUN | PASS (`test_hidden_legs_give_no_phases`): "chưa rõ" |
+| Video thật có bóng | **NOT RUN**: không có dữ liệu đủ điều kiện | |
+
+Dấu lệch một khung hình làm góc gối đổi bao nhiêu: [prompt19-accuracy](../accuracy/prompt19-accuracy.md).
+
 ## Chưa đánh giá
 
 Video thật và mô hình nhận dáng người thật; thời điểm chạm bóng đo được; trẻ em, phụ nữ, cầu thủ chuyên nghiệp; đi bộ và đứng yên (chỉ thử bằng hình dựng).

@@ -162,6 +162,25 @@ def test_what_is_not_a_kick_names_no_leg_and_shows_nothing_at_the_mark(
 
 
 @pytest.mark.parametrize("name", [*KICKS, *NOT_KICKS])
+def test_the_shape_of_the_picture_changes_nothing(name: str) -> None:
+    """The same body on a landscape, an upright, a square and a small upright picture."""
+    body, times = {**KICKS, **NOT_KICKS}[name], at_rate(30, 2.5)
+    answers: set[tuple[tuple[object, ...], ...]] = set()
+    for width, height, scale in ((1280, 720, 1), (720, 1280, 1), (1080, 1080, 1), (360, 640, 0.5)):
+        seen = [
+            {
+                joint: (((x - 640) * 0.5 + 360) * scale, (y * 0.5 + 200) * scale)
+                for joint, (x, y) in body(t / 1000).items()
+            }
+            for t in times
+        ]
+        people = [[synthetic.landmarks(points, width, height)] for points in seen]
+        sequence = synthetic.sequence(people, times, width=width, height=height)
+        answers.add(tuple(answer(check(sequence, mark)) for mark in (400, 1350, 1600, 1850)))
+    assert len(answers) == 1
+
+
+@pytest.mark.parametrize("name", [*KICKS, *NOT_KICKS])
 def test_moving_every_time_by_the_same_amount_changes_nothing(name: str) -> None:
     sequence = recording({**KICKS, **NOT_KICKS}[name], at_rate(30, 2.5))
     frames = [
