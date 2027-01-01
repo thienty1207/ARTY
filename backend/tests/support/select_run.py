@@ -13,7 +13,9 @@ it exists. ``D0`` is D without the torso test. ``R`` is D with a user who choose
 selections.json may hold a list of choices in time order, which R is given whole and every other
 variant only the first of. ``--alone`` runs D and R as version 7: a result then holds what is known
 after the last picture, so a pose that was taken back is not in it and its step says ``lost``. Give
-such a run its own ``--results`` folder.
+such a run its own ``--results`` folder. ``--fewer-looks`` runs D, D0 and R by the rule of
+``sampling`` (S4) as in a clip without a mark: a result then holds only the pictures that were
+looked at, says which those were under ``looks``, and its maker says that the rate was lowered.
 
 One result a clip: WORK/results/<lite|full>/<variant>/<name>.json. A result that is there is not
 made again. The variants of one clip follow each other, each clip starting with the next one, so
@@ -36,10 +38,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from tests.support import select_work
+from tests.support import sampling, select_work
 
 IMAGE = "arty-p3-dev:local"
 VARIANTS = ("A", "C", "D", "D0", "R")
+FOLLOWING = ("D", "D0", "R")
+"""The variants that say of every picture whether he was followed, which ``--fewer-looks`` asks."""
 
 
 # ---- in the container ----------------------------------------------------------------------------
@@ -108,7 +112,7 @@ def _selection(chosen: dict[str, Any]) -> Any:
     return Selection.model_validate(given)
 
 
-def made_by(variant: str, alone: bool, spec: Any) -> dict[str, Any]:
+def made_by(variant: str, alone: bool, spec: Any, fewer_looks: bool = False) -> dict[str, Any]:
     """What a result says made it, so that the numbers of one version are never reported as
     another's (W39). The version is read from the words of the module that runs here, and its
     checksum tells two states of one version apart. A asks no method: only the model made it."""
@@ -129,6 +133,7 @@ def made_by(variant: str, alone: bool, spec: Any) -> dict[str, Any]:
             "name": "subject_select",
             "version": int(found[1]),
             "code_sha256": hashlib.sha256(code).hexdigest(),
+            **({"rate": sampling.stamp()} if fewer_looks else {}),
         }
     return {"method": method, "model": {"variant": spec.variant, "sha256": spec.sha256}}
 
@@ -140,6 +145,7 @@ def run_clip(
     spec: Any,
     model: Path,
     alone: bool = False,
+    fewer_looks: bool = False,
 ) -> Any:
     from app.modules.pose.adapters.pyav_source import PyAVFrameSource
     from app.modules.pose.extract import extract_pose
@@ -150,6 +156,8 @@ def run_clip(
     at = [one["time_ms"] for one in choices]
     if not choices or at != sorted(at):
         raise ValueError("a clip has at least one choice, and its choices go forward in time")
+    if fewer_looks and variant not in FOLLOWING:
+        raise ValueError(f"fewer looks need a variant of {', '.join(FOLLOWING)}")
     selection: Any = _selection(choices[0])
     if variant == "R" and isinstance(chosen, list):
         selection = [_selection(one) for one in chosen]
@@ -161,8 +169,9 @@ def run_clip(
         settles = alone and variant in ("D", "R")
         asked: Any = _Keeps(estimator) if settles else estimator
         clip: Any = {"clip_id": "single", "role": "single", "source_kind": "python_reference"}
+        shown: Any = sampling.FewerLooks(source, estimator, at) if fewer_looks else source
         loaded = time.perf_counter()
-        pose, times = extract_pose(**clip, source=source, estimator=asked)
+        pose, times = extract_pose(**clip, source=shown, estimator=asked)
         settled = estimator.finish() if settles else None
         total = (time.perf_counter() - loaded) * 1000
         if settled is not None and settled.released:
@@ -192,12 +201,19 @@ def run_clip(
         "trace": trace,
         "timings_ms": {k: round(v, 3) for k, v in {**spent, "total": total}.items()},
         **({"alone": True} if settles else {}),
+        **({"looks": shown.looks()} if fewer_looks else {}),
         "error": None,
     }
 
 
 def run(
-    clips: Path, models: Path, results: Path, names: Sequence[str], kinds: str, alone: bool = False
+    clips: Path,
+    models: Path,
+    results: Path,
+    names: Sequence[str],
+    kinds: str,
+    alone: bool = False,
+    fewer_looks: bool = False,
 ) -> int:
     from app.modules.pose.model_files import resolve_model
     from app.tools.pose_spike import memory_kb, network_reachable
@@ -212,14 +228,15 @@ def run(
 
     selections = json.loads((clips / "selections.json").read_text(encoding="utf-8"))
     files = {kind: resolve_model(kind, models) for kind in kinds.split(",")}
-    log(event="start", clips=len(selections), models=kinds, variants=names, alone=alone)
+    rate = {"fewer_looks": True} if fewer_looks else {}
+    log(event="start", clips=len(selections), models=kinds, variants=names, alone=alone, **rate)
     warm = False
     for number, name in enumerate(sorted(selections)):
         first = number % len(names)
         for kind, (spec, model) in files.items():
             for variant in (*names[first:], *names[:first]):
                 out = results / kind / variant / f"{name}.json"
-                stamp = made_by(variant, alone, spec)
+                stamp = made_by(variant, alone, spec, fewer_looks)
                 if out.is_file():
                     if json.loads(out.read_text(encoding="utf-8")).get("made_by") != stamp:
                         raise SystemExit(
@@ -232,7 +249,7 @@ def run(
                     for each in files.values():
                         run_clip(video, selections[name], "C", *each)  # loads both ways of asking
                     warm = True
-                result = run_clip(video, selections[name], variant, spec, model, alone)
+                result = run_clip(video, selections[name], variant, spec, model, alone, fewer_looks)
                 _write(out, result | {"made_by": stamp})
         print(f"{number + 1}/{len(selections)}", flush=True)
     log(event="end", peak_rss_kb=memory_kb("VmHWM"))
@@ -249,13 +266,19 @@ def prepare_code(work: Path) -> None:
     shutil.copytree(backend / "app", code / "app", ignore=shutil.ignore_patterns("__pycache__"))
     here = code / "tests" / "support"
     here.mkdir(parents=True)
-    for name in ("select_run.py", "select_work.py", "select_perf.py"):
+    for name in ("select_run.py", "select_work.py", "select_perf.py", "sampling.py"):
         shutil.copy2(Path(__file__).with_name(name), here / name)
     select_work.snapshot(work, code / "open")
 
 
 def run_container(
-    work: Path, variants: str, models: str, results: str, memory: str, alone: bool = False
+    work: Path,
+    variants: str,
+    models: str,
+    results: str,
+    memory: str,
+    alone: bool = False,
+    fewer_looks: bool = False,
 ) -> int:
     prepare_code(work)
     (work / results).mkdir(exist_ok=True)
@@ -270,6 +293,7 @@ def run_container(
         "-w", "/src", "--entrypoint", "python", IMAGE, "-m", "tests.support.select_run",
         "--inside", "--variants", variants, "--models", models,
         *(["--alone"] if alone else []),
+        *(["--fewer-looks"] if fewer_looks else []),
     ]  # fmt: skip
     return subprocess.run(command, check=False).returncode  # noqa: S603 - fixed arguments
 
@@ -284,12 +308,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--results", default="results")
     parser.add_argument("--memory", default="2g")
     parser.add_argument("--alone", action="store_true", help="D and R as version 7")
+    parser.add_argument("--fewer-looks", action="store_true", help="D, D0 and R by the rule of S4")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     names = args.variants.split(",")
     if not names or not set(names) <= set(VARIANTS):
         parser.error(f"--variants are of {', '.join(VARIANTS)}")
+    if args.fewer_looks and not set(names) <= set(FOLLOWING):
+        parser.error(f"--fewer-looks is for {', '.join(FOLLOWING)}")
+    how = (args.alone, *([True] if args.fewer_looks else []))
     if args.inside:
-        return run(Path("/open"), Path("/models"), Path("/results"), names, args.models, args.alone)
+        return run(Path("/open"), Path("/models"), Path("/results"), names, args.models, *how)
     try:
         folder = select_work.result_folder(args.results)
         select_work.check(args.work, ("run", "open", "models", folder))
@@ -300,7 +328,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     work = args.work.resolve()
     try:
         with select_work.claim(work):
-            return run_container(work, args.variants, args.models, folder, args.memory, args.alone)
+            return run_container(work, args.variants, args.models, folder, args.memory, *how)
     except select_work.WorkError as error:
         parser.error(str(error))
 

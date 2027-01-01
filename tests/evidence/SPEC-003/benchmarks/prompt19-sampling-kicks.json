@@ -1,0 +1,15 @@
+{
+ "schema": "arty.sampling_kicks/1",
+ "question": "S4 of prompt19-speed-criteria.json, part \"kick\": synthetic clips of 12 s, all frames against those S4 looks at",
+ "tool": "python -m tests.support.sampling_kicks (backend/)",
+ "rates": {
+  "24": { "compared": 288, "looked_at_share": 1.0, "mark_supported": 109, "engine_differs_near_the_mark": 0, "approach_start_moved_over_67_ms": 0, "approach_median_moved_over_1_degree": 0, "largest_approach_change_degrees": 0.0, "shown_differs_near_the_mark": 0 },
+  "25": { "compared": 288, "looked_at_share": 1.0, "mark_supported": 112, "engine_differs_near_the_mark": 0, "approach_start_moved_over_67_ms": 0, "approach_median_moved_over_1_degree": 0, "largest_approach_change_degrees": 0.0, "shown_differs_near_the_mark": 0 },
+  "30": { "compared": 288, "looked_at_share": 0.69, "mark_supported": 97, "engine_differs_near_the_mark": 0, "approach_start_moved_over_67_ms": 0, "approach_median_moved_over_1_degree": 16, "largest_approach_change_degrees": 4.697000000000003, "shown_differs_near_the_mark": 91 },
+  "50": { "compared": 288, "looked_at_share": 0.586, "mark_supported": 114, "engine_differs_near_the_mark": 0, "approach_start_moved_over_67_ms": 2, "approach_median_moved_over_1_degree": 16, "largest_approach_change_degrees": 6.700999999999993, "shown_differs_near_the_mark": 114 },
+  "60": { "compared": 288, "looked_at_share": 0.533, "mark_supported": 122, "engine_differs_near_the_mark": 1, "approach_start_moved_over_67_ms": 4, "approach_median_moved_over_1_degree": 12, "largest_approach_change_degrees": 8.009999999999991, "shown_differs_near_the_mark": 117 },
+  "uneven": { "compared": 288, "looked_at_share": 0.762, "mark_supported": 120, "engine_differs_near_the_mark": 0, "approach_start_moved_over_67_ms": 0, "approach_median_moved_over_1_degree": 8, "largest_approach_change_degrees": 2.9099999999999966, "shown_differs_near_the_mark": 116 }
+ },
+ "rule": { "rule": "fewer_looks_away_from_the_mark", "gap_ms": 67, "code_sha256": "b2f43b2d3728f7406cb1f0d0c718e04e42872bc8601e29a8ba5a85a3eba142ec" },
+ "all": { "compared": 1728, "mark_supported": 674, "engine_differs_near_the_mark": 1, "approach_start_moved_over_67_ms": 6, "approach_median_moved_over_1_degree": 52, "shown_differs_near_the_mark": 438 }
+}

@@ -7,11 +7,14 @@ From backend/ (WORK was made by ``select_clips``, FOLDER by ``select_run --resul
       --work WORK --results FOLDER --number 2|3
   uv run --offline --with "numpy==2.5.5" python -m tests.support.select_judge17 judge \
       --work WORK [--work WORK2] --set final17 p15 confirm --results FOLDER \
-      [--results-r FOLDER2 FOLDER3] --out FILE [--evidence FILE]
+      [--results-r FOLDER2 FOLDER3] --out FILE [--evidence FILE] [--variants R]
 
 FOLDER is round 1 (A, D, maybe R), FOLDER2 the run of R after ``again --number 2``, FOLDER3 the run
 after ``again --number 3``. ``again`` writes down in WORK/closed which folder it read for which
 choice, so that R is never taken from a run that was made before the choice existed.
+
+A result of ``select_run --fewer-looks`` is judged on the pictures that it looked at; its record
+says how many were decoded and looked at. ``--variants`` is for a run that has not all three.
 
 No output is ever replaced. A rule is ``holds`` (True), FAILS (False) or not run (None): it is not
 run when a set or a result that it needs is not there, unless what is there already breaks it.
@@ -32,7 +35,7 @@ from app.modules.pose.landmarks import INDEX
 from app.tools import performer as method2
 from app.tools.private_data import is_protected
 
-from tests.support import select_clips, select_work, subject_clips
+from tests.support import sampling, select_clips, select_work, subject_clips
 from tests.support import select_judge as judge
 from tests.support.subject_clips import Rect, Reference
 
@@ -231,8 +234,12 @@ def record_of(
     if any(p["who"] == "performer" and p.get("flipped") for row in rows for p in row["people"]):
         raise select_work.WorkError("a flipped performer: the joints are not defined for it")
     pose, engine, reasons, timings = None, None, {}, None
+    decoded = len(rows)
     if path is not None:
         pose, failed, reasons, timings = judge.read_result(path)
+    fewer = path is not None and pose is not None and "looks" in (content := judge.read_json(path))
+    if fewer:
+        rows = _seen_rows(content, rows, path)
     if pose is not None:
         failed = judge.usable_result(pose, rows, item, "lite") or None
     if pose is not None and failed is None:
@@ -261,6 +268,8 @@ def record_of(
     record["clip"] = clip_of(record["states"], role, record["one"], record["measured"])
     record["colour"] = planned.colour
     record["times_ms"] = [row["time_ms"] for row in rows]
+    if fewer:
+        record |= {"decoded": decoded, "looked_at": len(rows)}
     record["wrong_measured"] = sum(
         letter in "ona" and angle == "1" for letter, angle in zip(role, angles, strict=True)
     )
@@ -324,6 +333,16 @@ def trace_of(path: Path) -> list[dict[str, Any]] | None:
     if not trace:
         raise select_work.WorkError(f"a result without a trace: {path.parent.name}/{path.name}")
     return trace
+
+
+def _seen_rows(
+    content: dict[str, Any], rows: Sequence[dict[str, Any]], path: Path
+) -> Sequence[dict[str, Any]]:
+    """The rows of the pictures that this result is about."""
+    try:
+        return sampling.rows_of(content, rows)
+    except ValueError as error:
+        raise select_work.WorkError(f"{path.name}: {error}") from None
 
 
 def stopped_at(trace: Sequence[dict[str, Any]], rows: Sequence[dict[str, Any]]) -> int | None:
@@ -422,7 +441,7 @@ def again(work: Path, folder: str, number: int) -> dict[str, int]:
                 counts["failed"] += 1
                 continue
             rows = judge.read_json(closed / "truth" / f"{name}.json")
-            stopped = stopped_at(trace, rows)
+            stopped = stopped_at(trace, _seen_rows(judge.read_json(path), rows, path))
             if stopped is None:
                 counts["did_not_stop"] += 1
                 continue
@@ -463,7 +482,8 @@ def r_result(
         content = judge.read_result(path)
         if content[1] is None and given < select_clips.CHOICES:
             trace = trace_of(path)
-            stopped = None if trace is None else stopped_at(trace, rows)
+            shown = _seen_rows(judge.read_json(path), rows, path)
+            stopped = None if trace is None else stopped_at(trace, shown)
             if stopped is not None and select_clips.next_choice(
                 rows, stopped, name, choices, canvas, *eyes
             ):
@@ -476,7 +496,11 @@ def r_result(
 
 
 def judge_works(
-    works: Sequence[Path], sets: Sequence[str], results: str, results_r: Sequence[str] = ()
+    works: Sequence[Path],
+    sets: Sequence[str],
+    results: str,
+    results_r: Sequence[str] = (),
+    variants: Sequence[str] = VARIANTS,
 ) -> tuple[list[dict[str, Any]], list[Record], bool]:
     """Every planned clip with what became of it, the records, and whether R was run."""
     rounds = [select_work.result_folder(name) for name in (results, *results_r)]
@@ -532,7 +556,7 @@ def judge_works(
             cache[work] = (judge.seen_of(work, "lite", old), user_eyes(work))
         seen, eyes = cache[work]
         foot = old["sources"][item.performer]["foot"]
-        for variant in VARIANTS:
+        for variant in variants:
             failed = None
             path: Path | None = work / results / "lite" / variant / f"{opaque}.json"
             if variant == "R":
@@ -1006,11 +1030,15 @@ def drawn_with(works: Sequence[Path]) -> list[str]:
 
 
 def summarize(
-    works: Sequence[Path], sets: Sequence[str], results: str, results_r: Sequence[str]
+    works: Sequence[Path],
+    sets: Sequence[str],
+    results: str,
+    results_r: Sequence[str],
+    variants: Sequence[str] = VARIANTS,
 ) -> tuple[dict[str, Any], list[Record]]:
     folders = [select_work.result_folder(name) for name in (results, *results_r)]
     maker = made_by(works, folders)  # before the judging
-    entries, records, r_run = judge_works(works, sets, results, results_r)
+    entries, records, r_run = judge_works(works, sets, results, results_r, variants)
     summary = {
         "made_by": maker,
         "schema": "arty.selection_judgement/2",
@@ -1085,6 +1113,8 @@ def made_line(maker: dict[str, Any]) -> list[str]:
         if method
         else "the whole picture only"
     )
+    if method and "rate" in method:
+        ran += ", FEWER LOOKS"
     return [f"made by {ran}; model {model['variant']}", f"model sha256 {model['sha256']}"]
 
 
@@ -1156,6 +1186,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     two.add_argument("--results-r", nargs="+", default=[])
     two.add_argument("--out", type=Path, required=True)
     two.add_argument("--evidence", type=Path)
+    two.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS))
     args = parser.parse_args(argv)
     try:
         if args.command == "again":
@@ -1170,7 +1201,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if any(is_protected(path) for path in (*args.work, *outputs)):
             parser.error("this is for clips that the repository draws, not for a protected folder")
         select_work.new_outputs(outputs)  # before the judging
-        summary, records = summarize(args.work, args.sets, args.results, args.results_r)
+        summary, records = summarize(
+            args.work, args.sets, args.results, args.results_r, args.variants
+        )
         select_work.write_new(args.out, json.dumps(summary | {"records": records}, indent=1))
         if args.evidence:
             select_work.write_new(args.evidence, judge.written_short(evidence(summary, records)))

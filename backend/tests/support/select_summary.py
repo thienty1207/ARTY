@@ -6,7 +6,9 @@
 It refuses records that name no method version, records of more than one method or model, and a
 version other than the one the caller says he reports (W39). The clips in which the choice is put
 off, falls on nobody or falls on the wrong person on purpose are not in the table; they are listed
-with that reason, as are the clips without a judged result. Standard library only.
+with that reason, as are the clips without a judged result. Records of ``select_run --fewer-looks``
+need ``--fewer-looks`` here too, and every row of them says so: shares count the pictures looked at,
+and the time of a picture is that of a decoded one. Standard library only.
 """
 
 import argparse
@@ -37,6 +39,11 @@ DEFINITIONS = {
     "somebody is; long when the frames without reach more than 500 ms",
     "ms_per_frame_median": "the median over the clips of the clip's time over its frames",
     "knee_abs_diff_median": "degrees, each knee of each frame that has both angles",
+}
+FEWER_LOOKS = {
+    "frames": "the shares and losses count only the pictures that were looked at; a skipped one is "
+    "no observation",
+    "ms_per_frame_median": "the median over the clips of the clip's time over its decoded frames",
 }
 FOLLOWED = {"c": "correct", "o": "wrong", "n": "wrong", "w": "wrong"}
 UNFOLLOWED = {"l": "lost", "u": "undecided", "s": "undecided"}
@@ -76,7 +83,10 @@ def row(records: Sequence[dict[str, Any]], variant: str) -> dict[str, Any]:
         knees += [v for pair in record["diffs"]["knee"] if pair for v in pair if v is not None]
     visible = sum(seen.values())
     long = [back for r in records for length, back in losses(r) if length > LONG_MS]
-    spent = [r["total_ms"] / r["frames"] for r in records if r["total_ms"] is not None]
+    spent = [
+        r["total_ms"] / r.get("decoded", r["frames"]) for r in records if r["total_ms"] is not None
+    ]
+    looks = {k: sum(r[k] for r in records if k in r) for k in ("decoded", "looked_at")}
     clips = [r["clip"] for r in records]
     return {
         "clips": len(records),
@@ -98,10 +108,13 @@ def row(records: Sequence[dict[str, Any]], variant: str) -> dict[str, Any]:
         "ms_per_frame_median": round(median(spent), 1) if spent else None,
         "knee_abs_diff_median": round(median(knees), 2) if knees else None,
         "knee_n": len(knees),
+        **(looks if any("looked_at" in r for r in records) else {}),
     }
 
 
-def summarize(judged: Sequence[dict[str, Any]], version: int) -> dict[str, Any]:
+def summarize(
+    judged: Sequence[dict[str, Any]], version: int, fewer_looks: bool = False
+) -> dict[str, Any]:
     """``judged``: the contents of one or more files that `select_judge17 judge` wrote."""
     for content in judged:
         named: dict[str, Any] = content.get("made_by") or {}
@@ -116,6 +129,12 @@ def summarize(judged: Sequence[dict[str, Any]], version: int) -> dict[str, Any]:
     if maker["method"]["version"] != version:
         raise select_work.WorkError(
             f"these records are of version {maker['method']['version']}, not of version {version}"
+        )
+    if ("rate" in maker["method"]) != fewer_looks:
+        raise select_work.WorkError(
+            "these records are of fewer looks: say --fewer-looks"
+            if not fewer_looks
+            else "these records are of every picture, not of fewer looks"
         )
     planned: dict[tuple[str, str], dict[str, Any]] = {}
     records: dict[tuple[str, str, str], dict[str, Any]] = {}
@@ -151,6 +170,7 @@ def summarize(judged: Sequence[dict[str, Any]], version: int) -> dict[str, Any]:
     runs: dict[str, dict[str, Any]] = {}
     for variant in variants:
         label = variant if variant == "A" else f"v{version} {variant}"
+        label += " fewer looks" if fewer_looks else ""
         runs[label] = {}
         for title in GROUPS:
             mine: list[dict[str, Any]] = []
@@ -176,7 +196,7 @@ def summarize(judged: Sequence[dict[str, Any]], version: int) -> dict[str, Any]:
         },
         "clips_per_group": per_group,
         "complete": not failed,
-        "definitions": DEFINITIONS,
+        "definitions": DEFINITIONS | (FEWER_LOOKS if fewer_looks else {}),
         "runs": runs,
         "without_result": failed,
         "left_out": left_out,
@@ -192,7 +212,8 @@ def told(table: dict[str, Any]) -> str:
     method, model = table["made_by"]["method"], table["made_by"]["model"]
     counts = table["clips"]
     lines = [
-        f"{method['name']} version {method['version']}, code {method['code_sha256'][:16]}",
+        f"{method['name']} version {method['version']}, code {method['code_sha256'][:16]}"
+        + (", FEWER LOOKS" if "rate" in method else ""),
         f"model {model['variant']} sha256 {model['sha256']}",
         ", ".join(f"{name} {n}" for name, n in counts.items()),
         ", ".join(f"{group} {n}" for group, n in table["clips_per_group"].items()),
@@ -200,7 +221,14 @@ def told(table: dict[str, Any]) -> str:
     for label, groups in table["runs"].items():
         for title, found in groups.items():
             shown = ("clips", "accepted_right", "accepted_wrong", "correct", "lost", "never_back")
-            lines.append(f"{label:6}{title:20}" + " ".join(f"{k}={found[k]}" for k in shown))
+            if "looked_at" in found:
+                shown += ("choices_again_per_clip", "decoded", "looked_at")
+            lines.append(
+                f"{label:6}"
+                + " " * (len(label) > 6)
+                + f"{title:20}"
+                + " ".join(f"{k}={found[k]}" for k in shown)
+            )
     if not table["complete"]:
         lines.append(f"INCOMPLETE: {len(table['without_result'])} results missing or unreadable")
     return "\n".join(lines) + "\n"
@@ -211,13 +239,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--records", type=Path, nargs="+", required=True)
     parser.add_argument("--version", type=int, required=True, help="the version being reported")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--fewer-looks", action="store_true", help="the rate was lowered (S4)")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     if any(is_protected(path) for path in (*args.records, args.out)):
         parser.error("this is for clips that the repository draws, not for a protected folder")
     try:
         select_work.new_outputs([args.out])
         judged = [json.loads(path.read_text(encoding="utf-8")) for path in args.records]
-        table = summarize(judged, args.version)
+        table = summarize(judged, args.version, args.fewer_looks)
         select_work.write_new(args.out, json.dumps(table, indent=1))
     except select_work.WorkError as error:
         parser.error(str(error))
