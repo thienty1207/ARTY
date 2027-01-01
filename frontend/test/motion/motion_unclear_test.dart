@@ -19,8 +19,14 @@ void main() {
 
   for (final foot in [Side.right, null]) {
     test('the licensed kick, foot ${foot?.name}', () {
-      final plain = analyzeClip(kick, dominantFoot: foot);
-      expect({for (final p in plain.phases) p.reason}, {'unclear_kick_motion'});
+      // Without a mark the movement is only asked when guessing is switched on (ADR-034).
+      for (final (config, reason) in const [
+        (PhaseConfig(), 'contact_not_marked'),
+        (PhaseConfig(guessWithoutMark: true), 'unclear_kick_motion'),
+      ]) {
+        final plain = analyzeClip(kick, dominantFoot: foot, config: config);
+        expect({for (final p in plain.phases) p.reason}, {reason});
+      }
 
       final marked = analyzeClip(kick, dominantFoot: foot, contactPtsMs: 367);
       expect(marked.kickingSide.side, Side.right);

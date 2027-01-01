@@ -1,11 +1,17 @@
-/// `kick_leg_speed` v2: experimental kick phases from the kinematic events of one leg, the same
+/// `kick_leg_speed` v3: experimental kick phases from the kinematic events of one leg, the same
 /// heuristic as `backend/app/modules/motion/phases.py` (see its documentation). Not coach
 /// validated; contact is only what the user marks; phases are never split into equal parts.
 ///
+/// Which leg kicked is read from the movement around the contact mark (version 3, ADR-034): see
+/// [kickingSide]. The dominant foot is recorded and decides nothing; versions 0 to 2 measured the
+/// foot the user had named, also when the other one kicked (W36). Where the movement does not show
+/// one leg, there is no kicking leg and no phase. [contactCheck] says whether the movement supports
+/// the mark (W37): it looked like a kick there, not that a ball was seen to be struck.
+///
 /// When the ankle moves faster than in walking but not as fast as a kick seen from the side, the
 /// clip alone does not say whether there is a kick (`unclear_kick_motion`): a view from the front,
-/// a low frame rate or a hidden ankle can all cause it. With the user's contact mark near the leg's
-/// fastest moment the phases are looked for.
+/// a low frame rate or a hidden ankle can all cause it. The user's mark says that there is a kick,
+/// so near a mark an ankle faster than in walking is enough.
 ///
 /// A strike comes after the deepest knee bend: a burst from which the knee bends on is the foot
 /// going back, and a deepest bend inside the strike's burst is not the top of a backswing.
@@ -21,15 +27,16 @@
 /// speed there says nothing against it. A mark while the knee is still within
 /// [PhaseConfig.kneeToleranceDeg] of that bend contradicts the motion.
 ///
-/// Without a mark there are no phases (`contact_not_marked`, or a reason that says more): the clip
-/// alone does not say which movement is the kick. With [PhaseConfig.guessWithoutMark] the rules look
+/// Without a mark there is neither a leg nor a phase (`contact_not_marked`): the clip alone does not
+/// say which movement is the kick. With [PhaseConfig.guessWithoutMark] the rules look
 /// for it all the same, as an experiment for tests and measurements. There, a strike after which the
 /// knee bends again and the foot is as fast again may be a run-up step before the kick: that is
 /// unclear. Known limits of the guess: it takes a run-up step for the kick when the step is much
-/// faster, when the kick has a nearly straight knee, when the strike is hidden or dropped, and when
-/// the foot is as fast as in the strike before the knee is bent most; and it can start the swing at
-/// a deeper knee bend of the step before. It needs an observed backswing for the follow-through. A
-/// strike in which the other foot goes along is unclear.
+/// faster, when the kick has a nearly straight knee, when the strike is hidden or dropped (unless
+/// both legs ran about as fast: then there is no leg), and when the foot is as fast as in the strike
+/// before the knee is bent most; and it can start the swing at a deeper knee bend of the step
+/// before. It needs an observed backswing for the follow-through. A strike in which the other foot
+/// goes along is unclear.
 ///
 /// The top of the backswing is unknown when the knee angle is not known shortly before it and after
 /// it: the leg may have gone further back out of sight. The same holds for the start of the bend.
@@ -48,7 +55,9 @@ import 'pose_landmarks.dart';
 import 'pose_sequence.dart';
 
 const phaseMethod = 'kick_leg_speed';
-const phaseMethodVersion = 2;
+const phaseMethodVersion = 3;
+
+const _markConflict = 'contact_mark_conflicts_with_motion';
 
 /// Experimental values chosen by hand for the spike; none of them is validated.
 class PhaseConfig {
@@ -80,6 +89,10 @@ class PhaseConfig {
     this.spikeRatio = 0.35,
     this.minHipSeparation = 0.15,
     this.maxMarkOffsetMs = 500,
+    this.minLeadMs = 200,
+    this.edgeLeadMs = 300,
+    this.edgeTailMs = 150,
+    this.edgeSideRatio = 2.0,
     this.maxTopGapMs = 100,
     this.maxTurnMs = 100,
     this.guessWithoutMark = false,
@@ -117,6 +130,16 @@ class PhaseConfig {
   final double spikeRatio;
   final double minHipSeparation;
   final int maxMarkOffsetMs;
+
+  /// A clip that starts later than this before the strike cannot show whether the other leg just
+  /// took a step as fast. Set on the 5 adults to develop on.
+  final int minLeadMs;
+
+  /// Nearer to the start or the end of the clip than this, a step of the other leg may be cut off:
+  /// then the leg must be [edgeSideRatio] times as fast, not [sideRatio]. Set on the same 5 adults.
+  final int edgeLeadMs;
+  final int edgeTailMs;
+  final double edgeSideRatio;
 
   /// The knee angle is known this shortly before and after the top of the backswing, or the top is
   /// unknown.
@@ -294,30 +317,104 @@ String? inputProblem(PoseSequence sequence, PhaseConfig config) {
 double _clipPeak(Kinematics moves) =>
     moves.ankleSpeed.values.map(peakOf).reduce(math.max);
 
-/// As fast as a kick seen from the side; or, when no leg of the clip is, faster than in walking
-/// with the leg's fastest moment near the user's contact mark.
-bool _mayBeKicking(
-  Kinematics moves,
-  Side side,
-  int? contactPtsMs,
-  PhaseConfig config,
-) {
-  final speed = moves.ankleSpeed[side]!;
-  final peak = peakOf(speed);
-  if (contactPtsMs == null || _clipPeak(moves) >= config.minPeakSpeed) {
-    return peak >= config.minPeakSpeed;
-  }
-  if (peak < config.maxWalkingSpeed) return false;
-  final peakMs = moves.times[speed.indexOf(peak)]; // the first of equal maxima
-  return peakMs != null &&
-      (contactPtsMs - peakMs).abs() <= config.maxMarkOffsetMs;
-}
-
 String _noKick(Kinematics moves, PhaseConfig config) =>
     _clipPeak(moves) >= config.maxWalkingSpeed
     ? 'unclear_kick_motion'
     : 'no_kick_motion';
 
+/// Whether the speed of this ankle is known from [since] to [until], as far as the clip goes,
+/// without a stretch longer than [PhaseConfig.maxStepMs].
+bool _seen(
+  Kinematics moves,
+  Side side,
+  int since,
+  int until,
+  PhaseConfig config,
+) {
+  final clip = moves.times.nonNulls;
+  final speed = moves.ankleSpeed[side]!;
+  final edges = [
+    math.max(since, clip.first),
+    for (final i in _window(moves.times, since, until))
+      if (speed[i].isFinite) moves.times[i]!,
+    math.min(until, clip.last),
+  ];
+  for (var k = 1; k < edges.length; k++) {
+    if (edges[k] - edges[k - 1] > config.maxStepMs) return false;
+  }
+  return true;
+}
+
+/// The leg that the movement around the mark shows to have kicked, or why none does.
+///
+/// The faster leg is the one with the fastest ankle within [PhaseConfig.maxMarkOffsetMs] of the
+/// mark. The other one is compared as far before and after that moment: a movement about as fast
+/// shortly before or after is the beat of a run, not a run-up to a kick or a leg that stands. A leg
+/// that was not seen is no evidence for the other one, and neither is a clip that shows less than
+/// [PhaseConfig.minLeadMs] before the strike. Near an edge of the clip, where a step may be cut off,
+/// the leg must be [PhaseConfig.edgeSideRatio] times as fast.
+(Side?, String?) _legAtMark(Kinematics moves, int markMs, PhaseConfig config) {
+  final times = moves.times;
+  final reach = config.maxMarkOffsetMs;
+  final near = (markMs - reach, markMs + reach);
+  bool seen(Side leg, (int, int) window) =>
+      _seen(moves, leg, window.$1, window.$2, config);
+
+  // The fastest moment; of equal speeds the last frame, and on the same frame the left leg.
+  (double, int, Side)? strike;
+  for (final side in Side.values) {
+    final speed = moves.ankleSpeed[side]!;
+    for (final i in _window(times, near.$1, near.$2)) {
+      if (!speed[i].isFinite) continue;
+      if (strike == null ||
+          speed[i] > strike.$1 ||
+          (speed[i] == strike.$1 && i > strike.$2)) {
+        strike = (speed[i], i, side);
+      }
+    }
+  }
+  if (strike == null || strike.$1 < config.maxWalkingSpeed) {
+    if (!Side.values.every((leg) => seen(leg, near))) {
+      return (null, 'leg_not_seen_near_mark');
+    }
+    if (_clipPeak(moves) >= config.minPeakSpeed) {
+      return (null, _markConflict); // the kick is somewhere else
+    }
+    return (null, _noKick(moves, config));
+  }
+  final (fastest, at, side) = strike;
+  final strikeMs = times[at]!;
+  final leadMs = strikeMs - times.nonNulls.first;
+  final tailMs = times.nonNulls.last - strikeMs;
+  final around = (strikeMs - reach, strikeMs + reach);
+  final other = side.other;
+  if (leadMs < config.minLeadMs || !seen(other, near) || !seen(other, around)) {
+    return (null, 'leg_not_seen_near_mark');
+  }
+  final atEdge = leadMs < config.edgeLeadMs || tailMs < config.edgeTailMs;
+  final ratio = atEdge ? config.edgeSideRatio : config.sideRatio;
+  final otherSpeed = moves.ankleSpeed[other]!;
+  final theirs = peakOf([
+    for (final i in _window(times, around.$1, around.$2)) otherSpeed[i],
+  ]);
+  if (fastest < ratio * theirs) return (null, 'kicking_side_ambiguous');
+  return (side, null);
+}
+
+/// The guess without a mark: the leg whose ankle is clearly the fastest of the whole clip.
+(Side?, String?) _legOfClip(Kinematics moves, PhaseConfig config) {
+  final left = peakOf(moves.ankleSpeed[Side.left]!);
+  final right = peakOf(moves.ankleSpeed[Side.right]!);
+  final fastest = math.max(left, right);
+  if (fastest < config.minPeakSpeed) return (null, _noKick(moves, config));
+  if (fastest < config.sideRatio * math.min(left, right)) {
+    return (null, 'kicking_side_ambiguous');
+  }
+  return (left > right ? Side.left : Side.right, null);
+}
+
+/// The leg that kicked, from the movement alone. [dominantFoot] is recorded and decides nothing:
+/// whoever is left-footed may have kicked with the right (W36, ADR-034).
 KickingSide kickingSide(
   Kinematics moves,
   Points points,
@@ -326,45 +423,17 @@ KickingSide kickingSide(
   String? refused,
   int? contactPtsMs,
 ]) {
-  var side = dominantFoot;
-  String? source = dominantFoot != null ? 'user_dominant_foot' : null;
-  String? reason;
-  if (refused != null) {
-    // Nothing is inferred from a clip that cannot be read.
-    return KickingSide(
-      dominantFoot: dominantFoot,
-      side: side,
-      source: source,
-      imageSide: null,
-      reason: refused,
-    );
-  }
-  if (side != null) {
-    final mine = peakOf(moves.ankleSpeed[side]!);
-    final theirs = peakOf(moves.ankleSpeed[side.other]!);
-    if (_mayBeKicking(moves, side.other, contactPtsMs, config) &&
-        theirs >= config.sideRatio * mine) {
-      reason = 'other_leg_moves_faster';
-    }
-  } else {
-    final left = peakOf(moves.ankleSpeed[Side.left]!);
-    final right = peakOf(moves.ankleSpeed[Side.right]!);
-    final fastest = math.max(left, right);
-    final slower = math.min(left, right);
-    final faster = left > right ? Side.left : Side.right;
-    if (!_mayBeKicking(moves, faster, contactPtsMs, config)) {
-      reason = _noKick(moves, config);
-    } else if (fastest < config.sideRatio * slower) {
-      reason = 'kicking_side_ambiguous';
-    } else {
-      side = faster;
-      source = 'motion_inference';
-    }
-  }
+  final (Side? side, String? reason) = switch (contactPtsMs) {
+    _ when refused != null => (null, refused),
+    null when !config.guessWithoutMark => (null, 'contact_not_marked'),
+    _ when moves.torso == null => (null, 'landmarks_unusable'),
+    null => _legOfClip(moves, config),
+    final mark => _legAtMark(moves, mark, config),
+  };
   return KickingSide(
     dominantFoot: dominantFoot,
     side: side,
-    source: source,
+    source: side == null ? null : motionInference,
     imageSide: side == null
         ? null
         : _imageSide(points, side, moves.torso, config),
@@ -913,7 +982,7 @@ List<PhaseInterval> segment(
   if (refused != null) return _allUnknown(clip, refused);
   if (moves.torso == null) return _allUnknown(clip, 'landmarks_unusable');
   final leg = side.side;
-  if (leg == null || side.reason != null) {
+  if (leg == null) {
     return _allUnknown(clip, side.reason ?? 'kicking_side_unknown');
   }
   final points = moves.points;
@@ -942,9 +1011,6 @@ List<PhaseInterval> segment(
     return _allUnknown(clip, 'insufficient_coverage');
   }
   final speed = moves.ankleSpeed[leg]!;
-  if (!_mayBeKicking(moves, leg, contactPtsMs, config)) {
-    return _allUnknown(clip, _noKick(moves, config));
-  }
   final times = moves.times;
   final foot = _Foot(Float64List(n), Float64List(n));
   for (var i = 0; i < n; i++) {
@@ -974,10 +1040,7 @@ List<PhaseInterval> segment(
   }
   if (contactPtsMs != null && marked == null) {
     // No strike is near the mark: nothing says which movement is the kick.
-    return _allUnknown(clip, 'contact_mark_conflicts_with_motion');
-  }
-  if (contactPtsMs == null && !config.guessWithoutMark) {
-    return _allUnknown(clip, 'contact_not_marked');
+    return _allUnknown(clip, _markConflict);
   }
   final peakMs = times[peak]!;
 
@@ -1075,9 +1138,7 @@ List<PhaseInterval> segment(
     }
     if (byMark &&
         (markConflicts || (start != null && end != null && start >= end))) {
-      result.add(
-        _unknownPhase(clip, phase, 'contact_mark_conflicts_with_motion'),
-      );
+      result.add(_unknownPhase(clip, phase, _markConflict));
       continue;
     }
     if (start == null || end == null || start >= end) {
@@ -1116,4 +1177,27 @@ List<PhaseInterval> segment(
     );
   }
   return result;
+}
+
+/// The mark, and whether the movement around it looks like a kick: its swing or its follow-through
+/// was found. Otherwise the reason that says most.
+ContactMark contactCheck(
+  KickingSide side,
+  List<PhaseInterval> phases,
+  int? contactPtsMs,
+) {
+  if (contactPtsMs == null) return const ContactMark(null);
+  final swing = phases.firstWhere((p) => p.phaseId == PhaseId.swing);
+  final after = phases.firstWhere((p) => p.phaseId == PhaseId.followThrough);
+  if (swing.observed || after.observed) {
+    return ContactMark(contactPtsMs, motionCheck: markSupported);
+  }
+  final against = [swing.reason, after.reason].contains(_markConflict)
+      ? _markConflict
+      : null;
+  return ContactMark(
+    contactPtsMs,
+    motionCheck: markNotSupported,
+    motionReason: side.reason ?? against ?? after.reason ?? swing.reason,
+  );
 }

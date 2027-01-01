@@ -21,7 +21,7 @@ const _guess = PhaseConfig(guessWithoutMark: true);
 const _recordedWith = {
   'angle_2d_display_pixels': 1,
   'trunk_lean_image_plane': 2,
-  'kick_leg_speed': 2,
+  'kick_leg_speed': 3,
 };
 
 void main() {
@@ -40,7 +40,7 @@ void main() {
 
   test('the shared file is the expected format', () {
     expect(document['schema'], 'arty.motion_cases/1');
-    expect(casesOf(document, 'cases').length, greaterThanOrEqualTo(114));
+    expect(casesOf(document, 'cases').length, greaterThanOrEqualTo(137));
   });
 
   for (final shared in casesOf(document, 'cases')) {

@@ -1,7 +1,9 @@
-/// `arty.reliability` v0: experimental rules for which summary values the evidence supports,
+/// `arty.reliability` v1: experimental rules for which summary values the evidence supports,
 /// the same as `backend/app/modules/motion/reliability.py`. Not part of the analysis: [assess]
 /// judges, [gate] returns a copy with the unreliable values unknown. A kept value is not thereby
-/// right; the signals only show thin or unsteady evidence.
+/// right; the signals only show thin or unsteady evidence. Version 1 also refuses the values at a
+/// contact mark that the movement does not support, or that nobody checked (W37, ADR-034).
+/// Everything that shows, compares or judges numbers reads the gated result.
 library;
 
 import 'dart:math' as math;
@@ -14,7 +16,7 @@ import 'numbers.dart';
 import 'phases.dart';
 import 'pose_sequence.dart';
 
-const reliabilityRulesVersion = 'arty.reliability/0';
+const reliabilityRulesVersion = 'arty.reliability/1';
 const _probes = 4;
 
 /// The same fixed table of signs as the Python rules: the probe is reproducible without a
@@ -243,7 +245,11 @@ List<Verdict> assess(
     final shift = shifts[observationKey(observation)];
     final jittery =
         variability != null && variability > rules.maxVariabilityDegrees;
+    final contact = motion.contact;
     final reasons = [
+      if (observation.statistic == 'at_mark' &&
+          contact.motionCheck != markSupported)
+        contact.motionReason ?? 'contact_not_checked',
       // In a short window a second person can swap the body being measured.
       if (short &&
           scope.any(

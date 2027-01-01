@@ -3,7 +3,7 @@
 /// latched and checked at the same steps as the Python reference, and once more right before a
 /// result is returned: a cancelled analysis publishes nothing.
 ///
-/// Not connected to any screen (SPEC-003 spike, ADR-029).
+/// Experimental (SPEC-003, ADR-029): the app uses it only in the trial behind a flag (ADR-033).
 library;
 
 import '../domain/geometry.dart';
@@ -41,7 +41,9 @@ class MotionCancellation {
 }
 
 /// [onStep] runs right before each cancellation check ("start", "metrics", "kicking_side",
-/// "phases", "observations"), so that a test can cancel there.
+/// "phases", "observations"), so that a test can cancel there. The values at a mark are the angles of
+/// that frame, whether or not it is on a kick: whoever uses numbers reads the result of `gate`
+/// (reliability.dart). [dominantFoot] is recorded, no more.
 ClipMotion analyzeClip(
   PoseSequence sequence, {
   Side? dominantFoot,
@@ -85,7 +87,7 @@ ClipMotion analyzeClip(
   return ClipMotion(
     clipId: sequence.clipId,
     kickingSide: side,
-    contact: ContactMark(contactPtsMs),
+    contact: contactCheck(side, phases, contactPtsMs),
     // No value from a clip that cannot be read as one person.
     series: refused == null
         ? series
@@ -178,7 +180,33 @@ void _checkPair(PoseSequence pose, ClipMotion motion) {
   _checkMark(pose, motion.contact.ptsMs);
 }
 
-/// The `arty.pose_motion` v1 document of one analysed clip or of a session. What the Python
+/// What version 2 of the document can say (ADR-034): the leg comes from the movement alone or is
+/// unknown with a reason, and a mark is checked, in agreement with the phases.
+void _checkSaid(ClipMotion motion) {
+  bool given(String? reason) => reason != null && reason.isNotEmpty;
+  final side = motion.kickingSide;
+  final sideFits = side.side == null
+      ? side.source == null && side.imageSide == null && given(side.reason)
+      : side.source == motionInference && side.reason == null;
+  if (!sideFits) throw MotionInputException('side_inconsistent');
+  final contact = motion.contact;
+  final swung = motion.phases.any(
+    (p) =>
+        p.observed &&
+        (p.phaseId == PhaseId.swing || p.phaseId == PhaseId.followThrough),
+  );
+  final expected = contact.ptsMs == null
+      ? null
+      : swung
+      ? markSupported
+      : markNotSupported;
+  if (contact.motionCheck != expected ||
+      (expected == markNotSupported) != given(contact.motionReason)) {
+    throw MotionInputException('contact_inconsistent');
+  }
+}
+
+/// The `arty.pose_motion` v2 document of one analysed clip or of a session. What the Python
 /// reader of the document refuses is not written.
 Map<String, Object?> poseMotionDocument(
   List<(PoseSequence, ClipMotion)> clips, {
@@ -186,11 +214,12 @@ Map<String, Object?> poseMotionDocument(
 }) {
   for (final (pose, motion) in clips) {
     _checkPair(pose, motion);
+    _checkSaid(motion);
   }
   if (clips.length != 1) _checkSession([for (final (pose, _) in clips) pose]);
   return {
     'contract': 'arty.pose_motion',
-    'schema_version': 1,
+    'schema_version': 2,
     'session_id': sessionId,
     'skill': 'shooting_basic',
     'clips': [

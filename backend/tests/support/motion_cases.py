@@ -415,6 +415,7 @@ def _as_in_the_app_specs() -> list[dict[str, Any]]:
         ("mark_on_the_kick_after_it", quick, "right", 1352, False, False),
         ("bend_starts_out_of_sight", late, "right", 1600, False, False),
         *_kicking_leg_specs(),
+        *_edge_specs(),
     ]  # fmt: skip
     return [
         {"name": name, "pose": pose, "foot": foot, "contact": mark, "reliability": judged,
@@ -432,17 +433,22 @@ def standing_leg_swings_early(t: float) -> Body:
     return side_view(200, (0.0, 175.0), (130 * up, 176 - 130 * bend))
 
 
-def kick_after_a_step_of_the_other_leg(gap_ms: int) -> Callable[[float], Body]:
+def kick_after_a_step_of_the_other_leg(
+    gap_ms: int, swing_deg: float = 55
+) -> Callable[[float], Body]:
     """The shot, whose foot is fastest at about 1600 ms. The left thigh swings forward by 55 degrees
-    in 200 ms, fastest ``gap_ms`` before that: 0.96 rad x pi / 0.4 s x 210/150 torso lengths, about
-    10.6 torso lengths a second. That is more than the shot's (about 13) over ``side_ratio``."""
+    in 200 ms, fastest ``gap_ms`` before that (after it when negative): 0.96 rad x pi / 0.4 s x
+    210/150 torso lengths, about 10.6 torso lengths a second. That is more than the shot's (about
+    13) over ``side_ratio``."""
     middle = 1.6 - gap_ms / 1000
 
     def body(t: float) -> Body:
         shot = kick(t)
-        swing = 55 * smooth(t, middle - 0.1, middle + 0.1)
+        swing = swing_deg * smooth(t, middle - 0.1, middle + 0.1)
         rest = smooth(t, middle - 0.35, middle - 0.1) + smooth(t, middle + 0.1, middle + 0.35)
-        step = side_view(shot["left_hip"][0] + 4, (0.0, 176.0), (swing - 27.5 * rest, 170.0))
+        step = side_view(
+            shot["left_hip"][0] + 4, (0.0, 176.0), (swing - swing_deg / 2 * rest, 170.0)
+        )
         return shot | {name: step[name] for name in ("left_knee", "left_ankle")}
 
     return body
@@ -459,6 +465,40 @@ def running_in_place(hz: float) -> Callable[[float], Body]:
         return side_view(400, leg(phase), leg(phase + math.pi))
 
     return body
+
+
+def _cut_around_the_strike(lead_ms: int, tail_ms: int, swing_deg: float) -> PoseSequence:
+    """The shot from ``lead_ms`` before its fastest moment to ``tail_ms`` after it, a frame every
+    10 ms. The other leg takes its step where the clip still shows it: 200 ms after the strike when
+    the clip starts late, 250 ms before it when it ends early. 39 degrees are 0.55 of the speed of
+    the strike, 28 are 0.4."""
+    motion = kick_after_a_step_of_the_other_leg(-200 if lead_ms < tail_ms else 250, swing_deg)
+    start_s = (1600 - lead_ms) / 1000
+    return _pose(lambda t: motion(start_s + t), range(0, lead_ms + tail_ms + 1, 10))
+
+
+def _edge_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bool, bool]]:
+    """ADR-034: near an edge of the clip a step of the other leg may be cut off. Then the kicking
+    leg must be 2 times as fast, not 1.5, and with less than 200 ms before the strike there is no
+    leg at all."""
+    cuts = {
+        "starts_150_ms_before": (150, 600),
+        "starts_250_ms_before": (250, 600),
+        "ends_100_ms_after": (700, 100),
+        "ends_170_ms_after": (700, 170),
+    }
+    return [
+        (
+            f"{name}_the_strike_other_leg_{percent}",
+            _cut_around_the_strike(lead, tail, swing),
+            None,
+            lead,
+            False,
+            False,
+        )
+        for name, (lead, tail) in cuts.items()
+        for percent, swing in ((55, 39), (40, 28))
+    ]
 
 
 def _kicking_leg_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bool, bool]]:

@@ -1,4 +1,4 @@
-/// MetricObservation and PhaseInterval v1, the engine's output, serialised exactly like the
+/// MetricObservation and PhaseInterval, the engine's output, serialised exactly like the
 /// Python reference. Missing evidence is null with a reason, never 0. Angles are 2D angles in
 /// the image plane of one camera: not anatomical joint angles, not speeds, and no score.
 library;
@@ -23,6 +23,13 @@ enum PhaseId {
 
 const measured = 'measured';
 const unknown = 'unknown';
+
+/// [ContactMark.motionCheck]
+const markSupported = 'supported';
+const markNotSupported = 'not_supported';
+
+/// The only [KickingSide.source] since version 2 of the document (ADR-034).
+const motionInference = 'motion_inference';
 
 class Coverage {
   const Coverage(this.numerator, this.denominator, this.ratio);
@@ -65,6 +72,9 @@ class MetricSeries {
   };
 }
 
+/// One value of one metric in one scope. `at_mark` is the angle of the frame that the user chose and
+/// does not say that a ball was struck there: readers use the gated result (reliability.dart), which
+/// refuses it when [ContactMark.motionCheck] is not [markSupported].
 class MetricObservation {
   const MetricObservation({
     required this.metricId,
@@ -187,15 +197,25 @@ class PhaseInterval {
   };
 }
 
+/// The frame that the user chose as the contact, kept as given.
 class ContactMark {
-  const ContactMark(this.ptsMs);
+  const ContactMark(this.ptsMs, {this.motionCheck, this.motionReason});
 
   /// The user's mark; ARTY does not detect the ball.
   final int? ptsMs;
 
+  /// [markSupported] or [markNotSupported]: whether the movement around the mark looks like a kick,
+  /// not whether a ball was seen to be struck. Null without a mark, or when nobody checked.
+  final String? motionCheck;
+
+  /// Why the movement does not support the mark; null otherwise.
+  final String? motionReason;
+
   Map<String, Object?> toJson() => {
     'status': ptsMs == null ? unknown : 'user_marked',
     'pts_ms': ptsMs,
+    'motion_check': motionCheck,
+    'motion_reason': motionReason,
   };
 }
 
@@ -208,10 +228,12 @@ class KickingSide {
     required this.reason,
   });
 
-  /// The owner's answer for this clip; a reference clip never inherits the user's foot.
+  /// The owner's answer for this clip, recorded as given; a reference clip never inherits the
+  /// user's foot. It does not decide [side].
   final Side? dominantFoot;
 
-  /// The leg whose motion is segmented (anatomical, as the model names it).
+  /// The leg whose motion is segmented (anatomical, as the model names it): the one that the
+  /// movement shows to have kicked. Null, with a [reason], when it does not show one.
   final Side? side;
   final String? source;
 
