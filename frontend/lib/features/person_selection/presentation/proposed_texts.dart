@@ -148,17 +148,21 @@ PersonSelectionTexts proposedPersonSelectionTexts(Locale locale) {
       'Both legs moved much the same.',
       'Hai chân chuyển động gần như nhau.',
     ),
+    MissingReason.legsNotSeen => t(
+      'Around the marked moment both legs were not seen long enough, or the video starts too close to it.',
+      'Quanh lúc đánh dấu không thấy đủ cả hai chân, hoặc video bắt đầu quá sát lúc đó.',
+    ),
     MissingReason.noKickSeen => t(
-      'No kick could be seen.',
-      'Không thấy cú đá.',
+      'No movement could clearly be seen as a kick.',
+      'Không thấy rõ chuyển động nào giống cú đá.',
     ),
     MissingReason.markDoesNotFit => t(
       'The marked moment does not fit the movement.',
       'Lúc đã đánh dấu không khớp với chuyển động.',
     ),
     MissingReason.severalKicks => t(
-      'More than one kick was seen.',
-      'Thấy nhiều hơn một cú đá.',
+      'Several fast movements look alike, so it is not known which one is the kick.',
+      'Có nhiều đoạn chuyển động nhanh giống nhau, nên không biết đoạn nào là cú đá.',
     ),
     MissingReason.movementNotSeen => t(
       'This movement was not seen.',
@@ -358,8 +362,14 @@ PersonSelectionTexts proposedPersonSelectionTexts(Locale locale) {
       'How often the person was seen is not known.',
       'Không rõ người này hiện trong bao nhiêu khung hình.',
     ),
-    contactAt: (time) =>
-        t('Ball contact marked at $time', 'Lúc chạm bóng đã đánh dấu: $time'),
+    contactAt: (time) => t(
+      'You marked ball contact at $time',
+      'Bạn đánh dấu lúc chạm bóng ở $time',
+    ),
+    contactSupported: t(
+      'The movement around this moment looks like a kick. ARTY does not see the ball.',
+      'Chuyển động quanh lúc này giống một cú đá. ARTY không nhận ra quả bóng.',
+    ),
     contactNotMarked: t(
       'Ball contact was not marked.',
       'Chưa đánh dấu lúc chạm bóng.',
@@ -369,11 +379,20 @@ PersonSelectionTexts proposedPersonSelectionTexts(Locale locale) {
       BodySide.right => t('Kicking leg: right', 'Chân đá: phải'),
     },
     kickingLegUnknown: t('Kicking leg: not known', 'Chân đá: chưa xác định'),
-    otherLegFaster: t(
-      'The other leg moved faster than this one.',
-      'Chân kia chuyển động nhanh hơn chân này.',
+    otherFootThanNamed: (kicked) => switch (kicked) {
+      BodySide.left => t(
+        'You chose right as your dominant foot. In this video the left leg kicked.',
+        'Bạn đã chọn chân thuận là chân phải. Trong video này, chân đá là chân trái.',
+      ),
+      BodySide.right => t(
+        'You chose left as your dominant foot. In this video the right leg kicked.',
+        'Bạn đã chọn chân thuận là chân trái. Trong video này, chân đá là chân phải.',
+      ),
+    },
+    anglesAtContact: t(
+      'Angles at the frame you marked',
+      'Góc tại khung hình bạn đánh dấu',
     ),
-    anglesAtContact: t('Angles at ball contact', 'Góc lúc chạm bóng'),
     kneeName: t('Knee of the kicking leg', 'Gối chân đá'),
     hipName: t('Hip of the kicking leg', 'Hông chân đá'),
     trunkName: t('Trunk lean', 'Độ nghiêng thân'),
@@ -419,8 +438,8 @@ PersonSelectionTexts proposedPersonSelectionTexts(Locale locale) {
     ),
     missingReason: missing,
     markMayBeWrong: t(
-      'No kick could be seen here. The marked moment may be wrong.',
-      'Không thấy cú đá nào ở đây. Lúc đánh dấu có thể chưa đúng.',
+      'No kick could be made out at the marked moment. The mark may be wrong.',
+      'Không nhận ra được cú đá tại lúc bạn đánh dấu. Có thể lúc đánh dấu chưa đúng.',
     ),
     details: t('Details', 'Chi tiết'),
     licences: t('Licences', 'Giấy phép'),

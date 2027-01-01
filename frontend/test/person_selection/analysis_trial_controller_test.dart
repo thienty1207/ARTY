@@ -2,10 +2,13 @@
 // choices and result, and nothing that was cancelled or replaced comes back.
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ui' show AppLifecycleState;
+import 'dart:typed_data';
 
 import 'package:arty/features/person_selection/application/analysis_trial_controller.dart';
 import 'package:arty/features/person_selection/application/clip_measurer.dart';
+import 'package:arty/features/person_selection/application/trial_summary.dart';
+import 'package:arty/features/person_selection/presentation/proposed_texts.dart';
+import 'package:arty/features/person_selection/presentation/trial_result_screen.dart';
 import 'package:arty/features/person_selection/domain/analysis_trial.dart';
 import 'package:arty/features/motion/application/analyze_motion.dart';
 import 'package:arty/features/motion/application/motion_isolate.dart';
@@ -25,8 +28,11 @@ import 'package:arty/features/video_input/domain/video_session.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../motion/motion_cases.dart';
 import '../motion/subject_cases.dart';
+import 'person_harness.dart';
 import 'pose_api_fake.dart';
 
 const _personal = VideoRole.personal;
@@ -158,14 +164,21 @@ void main() {
         (Side.left, null),
       );
       expect(personal.motion.contact.ptsMs, 80);
-      expect(personal.motion.kickingSide.side, Side.left);
+      // The foot is recorded and names no leg: somebody standing kicked with neither (ADR-034).
+      expect(
+        (
+          personal.motion.kickingSide.dominantFoot,
+          personal.motion.kickingSide.side,
+        ),
+        (Side.left, null),
+      );
       expect(personal.isPartial, isFalse);
       expect(personal.selection['method'], 'subject_select');
       expect(personal.selection['method_version'], 3);
       expect(personal.selection['choices'], hasLength(1));
       expect(personal.selection['frames'], hasLength(4));
       expect(personal.document['contract'], 'arty.pose_motion');
-      expect(personal.document['schema_version'], 1);
+      expect(personal.document['schema_version'], 2);
       expect(state.clip(_personal)!.phase, TrialPhase.done);
     },
   );
@@ -203,6 +216,81 @@ void main() {
       expect(stops, 0, reason: 'nobody seen from frame $gone on');
     }
   });
+
+  testWidgets(
+    'a right-footed kick of a user who named the left foot reaches the '
+    'screen as the right leg and its knee',
+    (tester) async {
+      // The shared synthetic kick: a right leg, struck at 1600 ms, its knee then at 145 degrees
+      // (175 - 105 + 100 * 0.75).
+      final kick = casesOf(
+        loadMotionCases(),
+        'cases',
+      ).singleWhere((c) => c['name'] == 'foot_left_kick_right');
+      final pose = kick['pose']! as Map<String, Object?>;
+      final frames = casesOf(pose, 'frames');
+      final poses = [
+        for (final frame in frames)
+          Float64List.fromList([
+            for (final landmark in frame['landmarks']! as List<Object?>)
+              for (final value in landmark! as List<Object?>)
+                (value as num?)?.toDouble() ?? double.nan,
+          ]),
+      ];
+      final api = FakePoseApi(
+        width: pose['display_width']! as int,
+        height: pose['display_height']! as int,
+        timesUs: [for (final f in frames) (f['pts_ms']! as int) * 1000],
+        poses: [poses.first],
+      );
+      api.seenIn = (_) => [poses[api.calls('next').length - 1]];
+      final (container, trial) = _trial(api);
+      // Where the hips are in the first frame.
+      final first = poses.first;
+      trial.setClip(_personal, clipId: 'kick', media: _media('kick.mp4'));
+      trial.choose(
+        _personal,
+        PointChoice(
+          0,
+          x: (first[5 * 23] + first[5 * 24]) / 2,
+          y: (first[5 * 23 + 1] + first[5 * 24 + 1]) / 2,
+        ),
+      );
+      trial.setContactMoment(_personal, kick['contact_pts_ms']! as int);
+      trial.setDominantFoot(DominantFoot.left);
+      await tester.runAsync(trial.measure);
+
+      await pumpPersonScreen(
+        tester,
+        TrialResultScreen(
+          texts: proposedPersonSelectionTexts(const Locale('en')),
+          summary: summariseTrial(_state(container).result),
+          onChooseAgain: (_) {},
+          onDone: () {},
+        ),
+        size: const Size(390, 2400),
+      );
+      expect(find.text('Kicking leg: right'), findsOneWidget);
+      expect(
+        find.text(
+          'You chose left as your dominant foot. In this video the right leg '
+          'kicked.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                w.properties.label == 'Knee of the kicking leg',
+          ),
+          matching: find.text('145°'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   test('a value that the evidence does not support is not given', () async {
     const name = 'one_person_walks';

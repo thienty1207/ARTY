@@ -96,7 +96,6 @@ final _referencePartial = ClipSummary(
   markedAt: _ms(2100),
   kickingLeg: BodySide.left,
   legMissing: null,
-  otherLegFaster: true,
   phases: _phases(from: 1400, runUp: false),
   knee: const AngleReading.degrees(133),
   hip: const AngleReading.missing(MissingReason.bodyNotSeen),
@@ -105,51 +104,84 @@ final _referencePartial = ClipSummary(
   model: _model,
 );
 
-ClipSummary _nothingAtTheMark(VideoRole role) => ClipSummary(
-  role: role,
+/// The user named the left foot, and the right leg kicked.
+final _otherFoot = ClipSummary(
+  role: VideoRole.personal,
   isPartial: false,
-  measured: _ms(6000),
-  total: _ms(6000),
-  framesWithPerson: role == VideoRole.personal ? 41 : null,
-  frames: role == VideoRole.personal ? 180 : null,
-  markedAt: role == VideoRole.personal ? _ms(1870) : null,
-  kickingLeg: null,
-  legMissing: MissingReason.noKickSeen,
-  phases: [
-    for (final phase in TrialPhaseName.values)
-      PhaseReading(
-        phase,
-        missing: role == VideoRole.personal
-            ? MissingReason.noKickSeen
-            : MissingReason.notMarked,
-      ),
-  ],
-  knee: AngleReading.missing(
-    role == VideoRole.personal
-        ? MissingReason.legUnknown
-        : MissingReason.notMarked,
-  ),
-  hip: AngleReading.missing(
-    role == VideoRole.personal
-        ? MissingReason.legUnknown
-        : MissingReason.notMarked,
-  ),
-  trunk: AngleReading.missing(
-    role == VideoRole.personal
-        ? MissingReason.noFrameAtMoment
-        : MissingReason.notMarked,
-  ),
+  measured: _own.measured,
+  total: _own.total,
+  framesWithPerson: _own.framesWithPerson,
+  frames: _own.frames,
+  markedAt: _own.markedAt,
+  kickingLeg: BodySide.right,
+  legMissing: null,
+  otherFootThanNamed: true,
+  phases: _own.phases,
+  knee: _own.knee,
+  hip: _own.hip,
+  trunk: _own.trunk,
   methods: _methods,
   model: _model,
 );
 
+/// The reference with "can't tell" as its marked moment.
+final _referenceUnmarked = ClipSummary(
+  role: VideoRole.reference,
+  isPartial: false,
+  measured: _reference.measured,
+  total: _reference.total,
+  framesWithPerson: _reference.framesWithPerson,
+  frames: _reference.frames,
+  markedAt: null,
+  kickingLeg: null,
+  legMissing: MissingReason.notMarked,
+  phases: [
+    for (final phase in TrialPhaseName.values)
+      PhaseReading(phase, missing: MissingReason.notMarked),
+  ],
+  knee: const AngleReading.missing(MissingReason.notMarked),
+  hip: const AngleReading.missing(MissingReason.notMarked),
+  trunk: const AngleReading.missing(MissingReason.notMarked),
+  methods: _methods,
+  model: _model,
+);
+
+/// A mark that the movement does not support: no leg and no value at it. The user's video is of
+/// somebody walking; the reference is marked away from its kick.
+ClipSummary _nothingAtTheMark(VideoRole role) {
+  final own = role == VideoRole.personal;
+  final reason = own ? MissingReason.noKickSeen : MissingReason.markDoesNotFit;
+  return ClipSummary(
+    role: role,
+    isPartial: false,
+    measured: _ms(6000),
+    total: _ms(6000),
+    framesWithPerson: own ? 41 : null,
+    frames: own ? 180 : null,
+    markedAt: _ms(1870),
+    kickingLeg: null,
+    legMissing: reason,
+    phases: [
+      for (final phase in TrialPhaseName.values)
+        PhaseReading(phase, missing: reason),
+    ],
+    knee: AngleReading.missing(reason),
+    hip: AngleReading.missing(reason),
+    trunk: AngleReading.missing(reason),
+    methods: _methods,
+    model: _model,
+  );
+}
+
 /// What the result screen shows in [scenario].
 TrialSummary previewTrialResult(PersonScenario scenario) => switch (scenario) {
   PersonScenario.resultPartial => TrialSummary(
-    personal: _own,
+    personal: _otherFoot,
     reference: _referencePartial,
   ),
-  PersonScenario.resultOneMissing => TrialSummary(reference: _reference),
+  PersonScenario.resultOneMissing => TrialSummary(
+    reference: _referenceUnmarked,
+  ),
   PersonScenario.resultManyMissing => TrialSummary(
     personal: _nothingAtTheMark(VideoRole.personal),
     reference: _nothingAtTheMark(VideoRole.reference),

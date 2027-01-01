@@ -10,6 +10,7 @@ import 'package:arty/core/pose_trial.dart';
 import 'package:arty/features/person_selection/application/analysis_trial_controller.dart';
 import 'package:arty/features/person_selection/application/person_selection_controller.dart';
 import 'package:arty/features/person_selection/application/trial_flow_controller.dart';
+import 'package:arty/features/person_selection/application/trial_summary.dart';
 import 'package:arty/features/person_selection/domain/analysis_trial.dart';
 import 'package:arty/features/person_selection/presentation/choose_person_screen.dart';
 import 'package:arty/features/person_selection/presentation/lost_track_screen.dart';
@@ -222,6 +223,18 @@ void main() {
       );
       // The screen names the model.
       final card = _card(role);
+      // The user's mark is at 0.00 s, on somebody running, and the reference has none: no leg, no
+      // angle, and the reason of each.
+      Finder onCard(Finder finder) =>
+          find.descendant(of: card, matching: finder);
+      expect(onCard(find.text(texts.kickingLegUnknown)), findsOneWidget);
+      expect(onCard(find.textContaining('°')), findsNothing);
+      expect(
+        (shown[role.name]! as Map<String, String>)['angles'],
+        role == VideoRole.reference
+            ? texts.notMeasuredBecause(MissingReason.notMarked)
+            : isNot(texts.notMeasuredBecause(MissingReason.notMarked)),
+      );
       await tap(
         tester,
         find.descendant(of: card, matching: find.text(texts.details)),
@@ -620,14 +633,24 @@ Future<Map<String, String>> _expectHonestCard(
   const notMeasured = r'Không đo được\. \S.*';
   const lean =
       r'0°, thẳng đứng trên ảnh|Nghiêng [1-9]\d*° sang (trái|phải) ảnh';
-  for (final (name, number) in [
+  final angles = [
     (texts.kneeName, r'\d{1,3}°'),
     (texts.hipName, r'\d{1,3}°'),
     (texts.trunkName, lean),
-  ]) {
-    final value = valueOf(name);
-    expect(value, matches(RegExp('^(?:$number|$notMeasured)\$')), reason: name);
-    shown[name] = value!;
+  ];
+  if (angles.every((angle) => valueOf(angle.$1) == null)) {
+    // All three missing for one reason are said once.
+    shown['angles'] = all.singleWhere(RegExp('^$notMeasured\$').hasMatch);
+  } else {
+    for (final (name, number) in angles) {
+      final value = valueOf(name);
+      expect(
+        value,
+        matches(RegExp('^(?:$number|$notMeasured)\$')),
+        reason: name,
+      );
+      shown[name] = value!;
+    }
   }
 
   const notFound = r'^Không tìm được\. \S.*';

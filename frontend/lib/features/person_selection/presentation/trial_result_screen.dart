@@ -157,6 +157,12 @@ class _ClipCard extends StatelessWidget {
     final legMissing = clip.legMissing;
     final reasons = {for (final p in clip.phases) p.missing};
     final phasesMissingAlike = reasons.length == 1 ? reasons.single : null;
+    final angleReasons = {
+      for (final angle in [clip.knee, clip.hip, clip.trunk]) angle.missing,
+    };
+    final anglesMissingAlike = angleReasons.length == 1
+        ? angleReasons.single
+        : null;
 
     return [
       if (clip.isPartial) note(texts.partlyMeasured),
@@ -178,15 +184,25 @@ class _ClipCard extends StatelessWidget {
             ? texts.contactNotMarked
             : texts.contactAt(texts.seconds(seconds(markedAt))),
       ),
+      // A leg is named only for a mark that the movement supports.
+      if (markedAt != null && leg != null) note(texts.contactSupported),
       words(leg == null ? texts.kickingLegUnknown : texts.kickingLeg(leg)),
-      // "Not known" alone says as much as "the kicking leg is not known".
-      if (legMissing != null && legMissing != MissingReason.legUnknown)
+      // "Not known" alone says as much as "the kicking leg is not known", and a missing mark has
+      // just been said.
+      if (legMissing != null &&
+          legMissing != MissingReason.legUnknown &&
+          legMissing != MissingReason.notMarked)
         words(texts.missingReason(legMissing)),
-      if (clip.otherLegFaster) note(texts.otherLegFaster),
+      if (leg != null && clip.otherFootThanNamed)
+        note(texts.otherFootThanNamed(leg)),
       _section(context, texts.anglesAtContact),
-      _angle(context, texts.kneeName, clip.knee),
-      _angle(context, texts.hipName, clip.hip),
-      _angle(context, texts.trunkName, clip.trunk, lean: true),
+      if (anglesMissingAlike != null)
+        words(texts.notMeasuredBecause(anglesMissingAlike))
+      else ...[
+        _angle(context, texts.kneeName, clip.knee),
+        _angle(context, texts.hipName, clip.hip),
+        _angle(context, texts.trunkName, clip.trunk, lean: true),
+      ],
       _section(context, texts.phasesTitle),
       if (clip.markMayBeWrong) note(texts.markMayBeWrong),
       if (phasesMissingAlike != null)

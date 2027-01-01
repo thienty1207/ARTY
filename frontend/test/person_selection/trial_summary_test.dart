@@ -109,20 +109,31 @@ ClipMeasurement _clip({
   List<PhaseInterval>? phases,
   bool isPartial = false,
   List<String> states = const [],
+  String? unsupported,
+  Side? named,
+  VideoRole role = VideoRole.personal,
 }) => ClipMeasurement(
   reliabilityRules: 'arty.reliability/0',
-  role: VideoRole.personal,
+  role: role,
   sequence: _sequence(seen),
   motion: ClipMotion(
     clipId: 'a',
     kickingSide: KickingSide(
-      dominantFoot: null,
+      dominantFoot: named,
       side: side,
       source: null,
       imageSide: null,
       reason: sideReason,
     ),
-    contact: ContactMark(contact),
+    contact: ContactMark(
+      contact,
+      motionCheck: contact == null
+          ? null
+          : unsupported == null
+          ? markSupported
+          : markNotSupported,
+      motionReason: contact == null ? null : unsupported,
+    ),
     series: const [],
     observations:
         observations ??
@@ -153,7 +164,7 @@ ClipMeasurement _clip({
     ],
   },
   contactPtsMs: contact,
-  dominantFoot: null,
+  dominantFoot: named,
   isPartial: isPartial,
 );
 
@@ -174,7 +185,7 @@ void main() {
     expect((s.framesWithPerson, s.frames), (3, 4));
     expect(s.markedAt, _ms(2000));
     expect((s.kickingLeg, s.legMissing), (BodySide.left, null));
-    expect(s.otherLegFaster, isFalse);
+    expect(s.otherFootThanNamed, isFalse);
     // Those of the kicking leg, the left one; the lean is positive to the right of the picture.
     expect(_angles(s), [(152, null), (120, null), (-12, null)]);
     expect(
@@ -218,11 +229,19 @@ void main() {
     ]);
   });
 
-  test('a clip without a marked moment has no value at the mark', () {
+  test('no mark: no leg is named and nothing is read at the mark', () {
     final s = summariseClip(
-      _clip(contact: null, phases: _noPhases('contact_not_marked')),
+      _clip(
+        contact: null,
+        side: null,
+        sideReason: 'contact_not_marked',
+        named: Side.left,
+        phases: _noPhases('contact_not_marked'),
+      ),
     );
     expect(s.markedAt, isNull);
+    expect((s.kickingLeg, s.legMissing), (null, MissingReason.notMarked));
+    expect(s.otherFootThanNamed, isFalse);
     expect(_angles(s), [
       (null, MissingReason.notMarked),
       (null, MissingReason.notMarked),
@@ -234,46 +253,107 @@ void main() {
     expect(s.markMayBeWrong, isFalse);
   });
 
-  test(
-    'without a kick to see, the leg is unknown and the mark may be wrong',
-    () {
+  // The engine's reason for the mark, and what the screen is told. The observations of these clips
+  // still carry values, so nothing of them may come through.
+  for (final (name, code, reason) in [
+    ('walking', 'no_kick_motion', MissingReason.noKickSeen),
+    (
+      'mark elsewhere',
+      'contact_mark_conflicts_with_motion',
+      MissingReason.markDoesNotFit,
+    ),
+    ('several movements', 'multiple_actions', MissingReason.severalKicks),
+    ('both legs alike', 'kicking_side_ambiguous', MissingReason.legsAlike),
+    ('leg not seen', 'leg_not_seen_near_mark', MissingReason.legsNotSeen),
+  ]) {
+    test('$name: no leg, no angle, and the reason of the mark', () {
       final s = summariseClip(
         _clip(
           side: null,
-          sideReason: 'no_kick_motion',
-          phases: _noPhases('no_kick_motion'),
+          sideReason: code,
+          unsupported: code,
+          named: Side.left,
+          phases: _noPhases(code),
         ),
       );
-      expect((s.kickingLeg, s.legMissing), (null, MissingReason.noKickSeen));
-      expect(_angles(s), [
-        (null, MissingReason.legUnknown),
-        (null, MissingReason.legUnknown),
-        (-12, null),
-      ]);
-      expect(s.markMayBeWrong, isTrue);
-    },
-  );
+      expect((s.kickingLeg, s.legMissing), (null, reason));
+      expect(_angles(s), List.filled(3, (null, reason)));
+      expect(s.otherFootThanNamed, isFalse);
+      expect(s.markedAt, _ms(2000));
+      expect(s.markMayBeWrong, reason != MissingReason.legsNotSeen);
+    });
+  }
 
-  test('a clip that could not be read as one person says so for the leg', () {
+  test('a leg of an unsupported mark is not named', () {
+    final s = summariseClip(
+      _clip(unsupported: 'no_motion_after_peak', named: Side.right),
+    );
+    expect((s.kickingLeg, s.legMissing), (null, MissingReason.movementNotSeen));
+    expect(_angles(s), List.filled(3, (null, MissingReason.movementNotSeen)));
+    expect(s.otherFootThanNamed, isFalse);
+  });
+
+  test('no phase of a kick is timed for a mark that the movement does not '
+      'support', () {
+    final s = summariseClip(
+      _clip(
+        unsupported: 'contact_mark_conflicts_with_motion',
+        phases: [
+          _phase(PhaseId.approach, 0, 1000),
+          _phase(PhaseId.preparation, 1000, 1500),
+          _phase(
+            PhaseId.swing,
+            null,
+            null,
+            'contact_mark_conflicts_with_motion',
+          ),
+          _phase(PhaseId.followThrough, null, null, 'no_motion_after_peak'),
+        ],
+      ),
+    );
+    expect([
+      for (final p in s.phases) (p.start, p.end, p.missing),
+    ], List.filled(4, (null, null, MissingReason.markDoesNotFit)));
+  });
+
+  test('a clip that could not be read as one person keeps that reason', () {
     final s = summariseClip(
       _clip(
         side: null,
         sideReason: 'multiple_people',
-        observations: [
-          _atMark(_knee, null, 'multiple_people'),
-          _atMark(_lean, null, 'multiple_people'),
-        ],
+        unsupported: 'multiple_people',
         phases: _noPhases('multiple_people'),
       ),
     );
+    expect(s.legMissing, MissingReason.severalPeople);
     expect(_angles(s), List.filled(3, (null, MissingReason.severalPeople)));
+
+    final unmarked = summariseClip(
+      _clip(
+        contact: null,
+        side: null,
+        sideReason: 'multiple_people',
+        phases: _noPhases('multiple_people'),
+      ),
+    );
+    expect(unmarked.legMissing, MissingReason.severalPeople);
   });
 
-  test('a faster other leg is told along with the leg', () {
-    final s = summariseClip(_clip(sideReason: 'other_leg_moves_faster'));
-    expect((s.kickingLeg, s.otherLegFaster), (BodySide.left, true));
+  test('the other leg than the named foot kicked: both are told', () {
+    final s = summariseClip(_clip(side: Side.right, named: Side.left));
+    expect((s.kickingLeg, s.otherFootThanNamed), (BodySide.right, true));
+    expect(s.knee.degrees, 90);
   });
 
+  test('the named leg kicked: nothing more to tell', () {
+    final s = summariseClip(_clip(named: Side.left));
+    expect((s.kickingLeg, s.otherFootThanNamed), (BodySide.left, false));
+  });
+
+  test('the reference clip has no named foot', () {
+    final s = summariseClip(_clip(role: VideoRole.reference, side: Side.right));
+    expect((s.kickingLeg, s.otherFootThanNamed), (BodySide.right, false));
+  });
   test('a partial clip says how far it was measured', () {
     final s = summariseClip(
       _clip(

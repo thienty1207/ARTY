@@ -18,6 +18,7 @@ enum MissingReason {
   bodyNotSeen,
   legUnknown,
   legsAlike,
+  legsNotSeen,
   noKickSeen,
   markDoesNotFit,
   severalKicks,
@@ -70,7 +71,7 @@ class ClipSummary {
     required this.markedAt,
     required this.kickingLeg,
     required this.legMissing,
-    this.otherLegFaster = false,
+    this.otherFootThanNamed = false,
     required this.phases,
     required this.knee,
     required this.hip,
@@ -95,13 +96,14 @@ class ClipSummary {
   /// The moment of ball contact, as the user marked it.
   final Duration? markedAt;
 
+  /// Named only when the movement around the marked moment looks like a kick (ADR-034).
   final BodySide? kickingLeg;
 
-  /// Why the kicking leg is not known.
+  /// Why no leg is named, and why nothing is read at the mark.
   final MissingReason? legMissing;
 
-  /// The leg named by the user's foot moved less than the other one.
-  final bool otherLegFaster;
+  /// The user named a foot for this clip, and the other leg kicked.
+  final bool otherFootThanNamed;
 
   final List<PhaseReading> phases;
 
@@ -115,14 +117,16 @@ class ClipSummary {
   final List<MethodUsed> methods;
   final ModelUsed? model;
 
-  /// The user marked a moment, but no kick was seen there to split into phases.
+  /// The user marked a moment, but no one kick could be made out there.
   bool get markMayBeWrong =>
       markedAt != null &&
-      phases.any(
-        (p) =>
-            p.missing == MissingReason.noKickSeen ||
-            p.missing == MissingReason.markDoesNotFit,
-      );
+      switch (legMissing) {
+        MissingReason.noKickSeen ||
+        MissingReason.markDoesNotFit ||
+        MissingReason.legsAlike ||
+        MissingReason.severalKicks => true,
+        _ => false,
+      };
 }
 
 /// Each clip on its own; nothing is compared.
@@ -152,25 +156,26 @@ ClipSummary summariseClip(ClipMeasurement measurement) {
       : null;
   final coverage = sequence.coverage;
   final hasFrames = coverage.framesDecoded > 0;
-  final side = motion.kickingSide.side;
+  final contact = motion.contact;
+  // A leg and the values at the mark are told only for a mark that the movement supports.
+  final side = contact.motionCheck == markSupported
+      ? motion.kickingSide.side
+      : null;
   final legMissing = side != null
       ? null
-      : _reasonOf(motion.kickingSide.reason ?? 'kicking_side_unknown');
+      : _reasonOf(
+          contact.motionReason ??
+              motion.kickingSide.reason ??
+              (measurement.contactPtsMs == null
+                  ? 'contact_not_marked'
+                  : 'kicking_side_unknown'),
+        );
 
   AngleReading angle(String? metricId) {
     if (measurement.contactPtsMs == null) {
       return const AngleReading.missing(MissingReason.notMarked);
     }
-    if (metricId == null) {
-      // A clip that could not be read at all says why; otherwise it is the leg that is unknown.
-      return AngleReading.missing(switch (legMissing) {
-        MissingReason.severalPeople ||
-        MissingReason.nobodySeen ||
-        MissingReason.noFrameTimes ||
-        MissingReason.tooLittleSeen => legMissing!,
-        _ => MissingReason.legUnknown,
-      });
-    }
+    if (legMissing != null) return AngleReading.missing(legMissing);
     for (final o in motion.observations) {
       if (o.statistic != 'at_mark' || o.metricId != metricId) continue;
       final value = o.value;
@@ -198,8 +203,11 @@ ClipSummary summariseClip(ClipMeasurement measurement) {
       null => null,
     },
     legMissing: legMissing,
-    otherLegFaster: motion.kickingSide.reason == 'other_leg_moves_faster',
-    phases: [for (final id in PhaseId.values) _phase(motion, id)],
+    otherFootThanNamed:
+        side != null &&
+        measurement.dominantFoot != null &&
+        measurement.dominantFoot != side,
+    phases: [for (final id in PhaseId.values) _phase(motion, id, legMissing)],
     knee: angle(side == null ? null : '${side.name}_knee_angle'),
     hip: angle(side == null ? null : '${side.name}_hip_angle'),
     trunk: angle('trunk_lean_image_plane'),
@@ -222,13 +230,16 @@ Duration? _lostAt(Map<String, Object?> selection) {
   return ms is int ? Duration(milliseconds: ms) : null;
 }
 
-PhaseReading _phase(ClipMotion motion, PhaseId id) {
+/// [noKick] says why there is no kick at the mark: then no time is told as a phase of one, although
+/// the engine may have timed the movement before it.
+PhaseReading _phase(ClipMotion motion, PhaseId id, MissingReason? noKick) {
   final name = switch (id) {
     PhaseId.approach => TrialPhaseName.approach,
     PhaseId.preparation => TrialPhaseName.preparation,
     PhaseId.swing => TrialPhaseName.swing,
     PhaseId.followThrough => TrialPhaseName.followThrough,
   };
+  if (noKick != null) return PhaseReading(name, missing: noKick);
   for (final phase in motion.phases) {
     if (phase.phaseId != id) continue;
     final start = phase.startPtsMs;
@@ -254,6 +265,7 @@ MissingReason _reasonOf(String? code) => switch (code) {
   'no_kick_motion' || 'unclear_kick_motion' => MissingReason.noKickSeen,
   'contact_mark_conflicts_with_motion' => MissingReason.markDoesNotFit,
   'multiple_actions' => MissingReason.severalKicks,
+  'leg_not_seen_near_mark' => MissingReason.legsNotSeen,
   'no_approach_motion_observed' ||
   'no_knee_flexion_observed' ||
   'no_backswing_observed' ||
