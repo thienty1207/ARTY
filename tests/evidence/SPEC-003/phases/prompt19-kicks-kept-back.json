@@ -3,7 +3,7 @@
  "source": "https://zenodo.org/records/3732988 (CC BY 4.0)",
  "register": "tests/evidence/SPEC-003/phases/prompt19-criteria.json",
  "engine": "kick_leg_speed 3",
- "candidate": "K3",
+ "candidate": "K3, repaired (W40, W41)",
  "group": "kept_back",
  "what_this_is": "a check on people seen before, not an independent test",
  "people": 6,
@@ -11,8 +11,30 @@
  "other_movements": 90,
  "register_sha256": "c55fbe6a3332ff1a8fc79c81c2c6957e9437a7937c68c3ea62db4f9b9436c686",
  "code_sha256": "700ac719cf830b6ee7be7b310e71821e1d7472732c581fac6b7c31b97fe0ae3a",
- "phases_sha256": "43bada84c1f62014f3df493640a181775c516b6e3dc7907af4100daec1cce9cc",
- "earlier_candidates": {},
+ "phases_sha256": "44ac68065707cc10ed2124ab3deae30e99694eca7837dbbb78c18f50ea190c03",
+ "earlier_candidates": {
+  "K3": {
+   "phases_sha256": "43bada84c1f62014f3df493640a181775c516b6e3dc7907af4100daec1cce9cc",
+   "verdict": "fail",
+   "failed_levels": ["FP-REG-KICK", "FP-REG-SWING", "SIDE-RIGHT", "L2"],
+   "levels": {
+    "FP-ABS": {"verdict": "pass", "cases": 90, "failed": 0, "failed_values": []},
+    "FP-REG-KICK": {"verdict": "fail", "cases": 90, "failed": 6, "failed_values": [0.0694, 0.0694, 0.0833, 0.0694, 0.0694, 0.0972]},
+    "FP-REG-SWING": {"verdict": "fail", "cases": 90, "failed": 6, "failed_values": [0.0556, 0.0556, 0.0694, 0.0556, 0.0694, 0.0556]},
+    "SIDE-RIGHT": {"verdict": "fail", "cases": 18, "failed": 9, "failed_values": [0.9444, 0.9444, 0.9444, 0.8889, 0.8889, 0.8889, 0.9444, 0.9444, 0.9444]},
+    "SIDE-WRONG": {"verdict": "pass", "cases": 90, "failed": 0, "failed_values": []},
+    "FOOT-MISMATCH": {"verdict": "pass", "cases": 6, "failed": 0, "failed_values": []},
+    "L1": {"verdict": "pass", "cases": 6, "failed": 0, "failed_values": []},
+    "L2": {"verdict": "fail", "cases": 4, "failed": 1, "failed_values": [0.9028]},
+    "L3": {"verdict": "pass", "cases": 6, "failed": 0, "failed_values": []},
+    "L4": {"verdict": "pass", "cases": 1, "failed": 0, "failed_values": []},
+    "L5": {"verdict": "pass", "cases": 30, "failed": 0, "failed_values": []},
+    "L6": {"verdict": "pass", "cases": 1, "failed": 0, "failed_values": []},
+    "MARK-ELSEWHERE": {"verdict": "pass", "cases": 6, "failed": 0, "failed_values": []},
+    "FN": {"verdict": "pass", "cases": 18, "failed": 0, "failed_values": []}
+   }
+  }
+ },
  "report": {
   "schema": "arty.kick_levels_report/1",
   "verdict": "fail",
@@ -504,7 +526,7 @@
     "verdict": "pass",
     "cases": [
      {
-      "passed": 1428,
+      "passed": 1536,
       "failed": 0,
       "expected_failures_as_before": 3,
       "changed_expectations": [
@@ -2140,7 +2162,7 @@
    {"set": "kicks", "view": "front", "fps": 60, "foot": "other", "mark": 2, "clips": 72, "side_wrong": {"people": 6, "without_a_value": 0, "mean": 0.0, "median": 0.0}}
   ],
   "earlier_tests": {
-   "passed": 1428,
+   "passed": 1536,
    "failed": 0,
    "expected_failures_as_before": 3,
    "changed_expectations": [

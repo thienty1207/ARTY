@@ -7,8 +7,9 @@ Câu hỏi: khi người dùng đánh dấu một khoảnh khắc, ARTY có nh�
 ## Đã thử thế nào
 
 - Dữ liệu công khai của 11 người lớn, đo bằng điểm gắn trên người rồi dựng thành hình xương, nhìn từ bên cạnh, chéo và phía trước, 30 và 60 hình/giây. Không phải video thật.
-- 5 người để xây dựng quy tắc (15 cú sút, 75 động tác khác). 6 người để riêng (18 cú sút, 90 động tác khác), chạy đúng một lần.
+- 5 người để xây dựng quy tắc (15 cú sút, 75 động tác khác). 6 người để riêng (18 cú sút, 90 động tác khác), chỉ chạy sau khi đã chọn xong quy tắc.
 - 6 người này đã được xem ở Prompt 18. Đây là **lần kiểm tra lại trên người đã gặp**, không phải phép thử độc lập.
+- **Đã chạy lại cả hai nhóm** sau khi sửa một lỗi do QA tìm ra (W40, W41): khi mắt cá của chân sút bị mất dấu đúng lúc sút, máy có thể gọi nhầm chân kia. Không mức nào và không ngưỡng nào đổi. Mọi con số trên trang này giống hệt lần đầu. Vì vậy lần chạy lại chỉ cho thấy phần sửa không làm hỏng gì ở đây; lỗi đã hết hay chưa được thử riêng ở mục "Khi mắt cá bị mất dấu".
 
 ## Nhầm động tác khác thành cú sút (%, trường hợp xấu nhất)
 
@@ -51,12 +52,34 @@ Nếu khai khác chân sút, bản 1 và 2 từ chối **mọi** cú sút; K3 ch
 | L2 | chéo/trước: thấy vung chân không kém bản 1 | PASS | **FAIL** 1/4 (90,3 so với 93,1) |
 | MARK-ELSEWHERE | đánh dấu sai chỗ thì không có cú sút | không đủ người (4, cần 5) | PASS (0 %) |
 
-**Vì sao FAIL.** Hai mức FP-REG chỉ trượt khi khai khác chân, gần như đều ở động tác nhảy: bản 1 được 0 % vì nó từ chối tất cả, kể cả cú sút thật. SIDE-RIGHT và L2: K3 từ chối cú sút khi đoạn phim bắt đầu dưới 0,2 giây trước cú sút; từ phía trước, bản 1 và 2 cũng chỉ đạt 88,9 % khi không khai chân.
+**Vì sao FAIL.** Hai mức FP-REG chỉ trượt khi khai khác chân, gần như đều ở động tác nhảy: bản 1 được 0 % vì nó từ chối tất cả, kể cả cú sút thật. Với SIDE-RIGHT và L2, tệp số liệu cho biết lý do máy từ chối nêu tên chân (% cú sút của 6 người):
+
+| Góc nhìn, hình/giây | Không nêu chân | Lý do máy ghi |
+|---|---|---|
+| Bên cạnh, 60 | 5,6 | không thấy đủ chân quanh cú sút: 5,6 |
+| Chéo, 60 (L2) | 2,8 | như trên: 2,8, đúng bằng phần kém bản 1 |
+| Phía trước, 30 | 11,1 | không mắt cá nào đủ nhanh: 8,3; hai chân nhanh gần bằng nhau: 2,8 |
+| Phía trước, 60 | 5,6 | không mắt cá nào đủ nhanh: 2,8; hai chân nhanh gần bằng nhau: 2,8 |
+
+"Không thấy đủ chân" gộp hai trường hợp: đoạn phim bắt đầu dưới 0,2 giây trước cú sút, hoặc chân kia bị mất dấu. Chúng tôi **đoán** là trường hợp đầu; tệp số liệu không tách hai trường hợp nên chưa chứng minh được. Từ phía trước, bản 1 và 2 cũng chỉ đạt 88,9 % (30 hình/giây) và 94,4 % (60 hình/giây) khi không khai chân.
 
 ## Ba quy tắc đã thử (trên 5 người)
 
 - **K1**, chân sút lấy từ chuyển động: nhầm tới 35 %. **K2**, thêm "ngay trước đó chân kia không được nhanh gần bằng": tới 15 %. **K3**, thêm "gần mép đoạn phim phải nhanh gấp đôi": tới 8,3 %.
 - Bốn con số mới của K2 và K3 được đặt trên 5 người, nên kết quả của 5 người lạc quan hơn thực tế.
+
+## Khi mắt cá bị mất dấu (sau khi sửa W40)
+
+Thử trên 15 cú sút của 5 người, xóa mắt cá của chân trụ ở từng chỗ trong 0,5 giây quanh cú sút. Cú sút thật bị từ chối (trung bình của 5 người, trước / sau khi sửa):
+
+| Số hình mất liền nhau | 30 hình/giây | 60 hình/giây |
+|---|---|---|
+| 1 | 0,07 % / 0,10 % | 0 % / 0 % |
+| 3 | 0,03 % / 1,07 % | 0 % / 0 % |
+
+Xóa mắt cá của **chân sút** rồi cắt phim ngay sau đó: gọi nhầm chân 29 lần trong 31.896 lần thử trước khi sửa, 0 lần sau khi sửa. Trên hình dựng, 140 lần trước và 0 lần sau. Các số ở mục này do một chương trình thử riêng tính, không nằm trong hai tệp số liệu.
+
+Còn lại: nếu mắt cá mất dấu dưới 0,2 giây rồi hiện lại, máy chỉ biết tốc độ **trung bình** lúc mất dấu. Một bước chạy của chân kia nhanh hơn 1,5 lần tốc độ đó vẫn có thể bị gọi nhầm; chưa gặp lần nào khi thử.
 
 ## Hai chuyện khác nhau (W38)
 

@@ -116,5 +116,13 @@
   }
  },
  "not_evaluated": ["real pictures and a real pose model", "measured ball contact", "children, women, professionals", "walking and standing (synthetic clips only, in the unit tests)"],
- "amendments": []
+ "amendments": [
+  {
+   "written_utc": "2027-01-01T13:16:09+00:00",
+   "by": "the engineer, by order of the orchestrator, before the two groups were run again",
+   "what": "K3 (4), the words 'the other leg was seen' are made exact; no level, no case and no value of K1 to K3 changes. An ankle is seen in a picture when it and its hip have a place. In each of the two windows: (a) an ankle seen in no picture of the clip is not known. (b) When it is lost and comes back, at most max_step_ms (200 ms) after it was last seen, the way between the two places over that time, in torso lengths per second, is a speed it at least had, and counts in the ratio like a seen speed. (c) When it comes back later than that, or is missing where the clip begins or ends, less than burst_gap_ms (100 ms) of the window may be without it; otherwise it is not known. (d) Two pictures more than 200 ms apart with none in between: as before at most 200 ms of the window, and the way between them counts as if made in 200 ms; the same way is counted in (c) when less than 100 ms are missing. Not known means no leg, leg_not_seen_near_mark. When nothing seen near the mark reaches 6 but a way of (b) does, the reason is leg_not_seen_near_mark too",
+   "why": "a fault found by QA (W40, W41), not a fourth candidate: up to 200 ms without a speed passed as seen, so a clip that ends just after the strike with the kicking ankle lost in its last pictures named the leg of the step before it, and an ankle seen in no picture of a clip of 200 ms or less passed as well. Both limits are values the engine had",
+   "known_before": "every number of the first run of K3 on both groups. On develop only, in group numbers, with pictures of one ankle taken away: the repaired rule, the old one, and the same rule with 100 ms in (b), which was dropped because three lost pictures at 30 a second then refuse every kick. (d) was added after that, because an earlier unit test (pictures missing until 2300 ms) asks for its kick"
+  }
+ ]
 }
