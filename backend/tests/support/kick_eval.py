@@ -1,7 +1,13 @@
 """How far phase times and picture angles are from optical markers: kicks and other fast movements.
 
-    uv run --offline --with "numpy==2.5.5" python -m tests.support.kick_eval DATA GROUP OUT
+    uv run --locked --extra worker python -m tests.support.kick_eval DATA GROUP OUT
+        --candidate K1 --tests TESTS.json [--earlier OUT.json ...] [--develop OUT.json]
+    ... python -m tests.support.kick_eval DATA GROUP OUT --phases
     ... python -m tests.support.kick_eval DATA GROUP OUT --tops ["R1 deepest" ...]
+
+The first form answers every level of tests/evidence/SPEC-003/phases/prompt19-criteria.json for
+version 1, version 2 and the engine as it is, and judges it with ``kick_levels``. ``TESTS.json`` is
+its ``earlier_tests``. The other two are the runs of Prompt 18.
 
 ``DATA`` is the folder with PP<nn>/c3d/trial<n>.c3d of Zenodo 3732988 (CC BY 4.0), ``GROUP`` is
 ``develop`` or ``kept_back``. All definitions, with their reasons, are in
@@ -15,6 +21,7 @@ With ``--tops`` the rules for the top of the backswing are compared on the same 
 of prompt18-backswing-2-criteria.json. No rule named: version 1 and the engine as it is.
 """
 
+import argparse
 import hashlib
 import json
 import re
@@ -28,16 +35,17 @@ from functools import partial
 from itertools import pairwise, product
 from pathlib import Path
 from statistics import fmean, median
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
-from app.modules.motion import phases
-from app.modules.motion.analyze import analyze_clip
+from app.modules.motion import analyze, phases
+from app.modules.motion.domain import KickingSide, PhaseInterval
 from app.modules.motion.geometry import angle_at, pixel_points
 from app.modules.motion.phases import METHOD, METHOD_VERSION, PHASES, PhaseConfig, kinematics
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX
 
+from tests.support.kick_levels import KEYS, MARKS, VERSIONS, judge
 from tests.support.pose_synthetic import landmarks, sequence
 from tests.support.research_data import EVIDENCE, allow, over_people
 
@@ -458,7 +466,9 @@ def ask(
         return Seen(None, None, frozenset(), "mark_outside_clip", None, None, None, None)
     mark = shot.pose.frames[at].pts_ms
     given: Any = foot
-    motion = analyze_clip(shot.pose, dominant_foot=given, contact_pts_ms=mark, config=config)
+    motion = analyze.analyze_clip(
+        shot.pose, dominant_foot=given, contact_pts_ms=mark, config=config
+    )
     phases = {phase.phase_id: phase for phase in motion.phases if phase.status == "observed"}
     reasons = {phase.phase_id: phase.reason for phase in motion.phases}
 
@@ -1054,7 +1064,323 @@ def main_backswing(folder: Path, group: str, out: Path, rules: Sequence[str]) ->
     out.write_text(as_text(document), encoding="utf-8", newline="\n")
 
 
+# --- every level of the register -----------------------------------------------------------------
+
+REGISTER = CRITERIA.with_name("prompt19-criteria.json")
+VERSION_2 = "version 2"  # the app in Prompt 18
+CANDIDATE = "candidate"  # app.modules.motion as it is
+FEET = ("none", "same", "other")
+ELSEWHERE_S = 0.5
+MOST_WORKERS = 4
+
+
+def _may_be_kicking(
+    moves: phases.Kinematics, side: Any, contact_pts_ms: int | None, config: PhaseConfig
+) -> bool:
+    """Versions 1 and 2: fast enough anywhere in the clip; in an unclear clip, near the mark."""
+    speed = moves.ankle_speed[side]
+    peak = phases._peak(speed)
+    if contact_pts_ms is None or phases._clip_peak(moves) >= config.min_peak_speed:
+        return peak >= config.min_peak_speed
+    if peak < config.max_walking_speed:
+        return False
+    peak_ms = moves.times[int(np.nanargmax(speed))]
+    return peak_ms is not None and abs(contact_pts_ms - peak_ms) <= config.max_mark_offset_ms
+
+
+def _old_kicking_side(
+    moves: phases.Kinematics,
+    points: Any,
+    dominant_foot: Any,
+    config: PhaseConfig,
+    refused: str | None = None,
+    contact_pts_ms: int | None = None,
+) -> KickingSide:
+    """Versions 1 and 2: the dominant foot is the leg, and without one the leg that is clearly
+    faster in the whole clip."""
+    side, reason = dominant_foot, refused
+    source: Any = "user_dominant_foot" if dominant_foot else None
+    image_side = None
+    if refused is None:
+        peaks = {name: phases._peak(speed) for name, speed in moves.ankle_speed.items()}
+        if side is not None:
+            other = phases._other(side)
+            kicking = _may_be_kicking(moves, other, contact_pts_ms, config)
+            if kicking and peaks[other] >= config.side_ratio * peaks[side]:
+                reason = "other_leg_moves_faster"
+        else:
+            faster = "left" if peaks["left"] > peaks["right"] else "right"
+            if not _may_be_kicking(moves, faster, contact_pts_ms, config):
+                reason = phases._no_kick(moves, config)
+            elif peaks[faster] < config.side_ratio * min(peaks.values()):
+                reason = "kicking_side_ambiguous"
+            else:
+                side, source = faster, "motion_inference"
+        if side is not None:
+            image_side = phases._image_side(points, side, moves.torso, config)
+    return KickingSide(
+        dominant_foot=dominant_foot, side=side, source=source, image_side=image_side, reason=reason
+    )
+
+
+def _old_segment(
+    pose: PoseSequence,
+    side: KickingSide,
+    moves: phases.Kinematics,
+    contact_pts_ms: int | None,
+    config: PhaseConfig,
+    refused: str | None = None,
+) -> list[PhaseInterval]:
+    """Versions 1 and 2 asked here too whether the leg may be kicking; the phase rules after that
+    are the engine's. They come first because the leg's coverage is asked before its speed."""
+    found = phases.segment(pose, side, moves, contact_pts_ms, config, refused)
+    told = {phase.reason for phase in found}
+    if refused is not None or moves.torso is None or side.side is None:
+        return found
+    if side.reason is not None:
+        return phases._all_unknown(pose.clip_id, side.reason)
+    joints = [moves.points[:, INDEX[f"{side.side}_{name}"], 0] for name in ("hip", "knee", "ankle")]
+    seen = np.isfinite(joints).all(axis=0).sum()
+    if seen < config.min_leg_ratio * len(pose.frames):
+        return found
+    if not _may_be_kicking(moves, side.side, contact_pts_ms, config):
+        return phases._all_unknown(pose.clip_id, phases._no_kick(moves, config))
+    settled = len(told) == 1 and told <= {"multiple_actions", "unclear_kick_motion"}
+    if contact_pts_ms is None and not config.guess_without_mark and not settled:
+        return phases._all_unknown(pose.clip_id, "contact_not_marked")
+    return found
+
+
+@contextmanager
+def as_version(version: str) -> Iterator[None]:
+    """The engine as version 1 or 2 of the method; ``CANDIDATE`` leaves it alone."""
+    if version == CANDIDATE:
+        yield
+        return
+    own = analyze.kicking_side, analyze.segment
+    analyze.kicking_side, analyze.segment = _old_kicking_side, _old_segment
+    try:
+        with top_rule({VERSION_1: VERSION_1, VERSION_2: ENGINE}[version]):
+            yield
+    finally:
+        analyze.kicking_side, analyze.segment = own
+
+
+def fast_before(body: Body, strike_s: float) -> float | None:
+    """Seconds: the fastest moment of an ankle at least ``ELSEWHERE_S`` before the strike (W37)."""
+    until = int(np.floor((strike_s - ELSEWHERE_S) * body.rate + 1e-9)) + 1
+    if until < 2:
+        return None
+    best: tuple[float, int] | None = None
+    for side in SIDES:
+        path = body.joints[f"{side}_ankle"] - body.joints[f"{side}_hip"]
+        speed = np.linalg.norm(_local_cubic(path, body.rate)[1], axis=1)[:until]
+        if np.isfinite(speed).any():
+            at = int(np.nanargmax(speed))
+            best = max(best or (0.0, 0), (float(speed[at]), at))
+    return None if best is None else best[1] / body.rate
+
+
+def _feet(side: str) -> dict[str, str | None]:
+    return {"none": None, "same": side, "other": "left" if side == "right" else "right"}
+
+
+def _films(body: Body, camera: Any, trial: int, grid: Grid) -> Iterator[tuple[str, int, Film]]:
+    for view, fps, quarter in product(grid.views, grid.rates, grid.quarters):
+        seed = [trial, list(VIEWS).index(view), fps, quarter, 0]
+        yield view, fps, film(body, camera(view), Setting(fps, quarter, BASE_NOISE), seed)
+
+
+def _kick_levels(body: Body, trial: int, grid: Grid, values: Values) -> None:
+    truth = moments(body)
+    if not truth.clear:
+        return
+    elsewhere = fast_before(body, truth.strike_s)
+    put = values.setdefault
+    for view, fps, shot in _films(body, partial(Camera.for_kick, body, truth), trial, grid):
+        for version, (foot, given) in product(VERSIONS, _feet(truth.side).items()):
+            if elsewhere is not None:
+                with as_version(version):
+                    seen = ask(shot, elsewhere, given, 0)
+                called = bool(seen.phases & {"swing", "follow_through"})
+                head = (version, "mark_elsewhere", view, fps, foot)
+                put((*head, "called_a_kick"), []).append(float(called))
+            for mark in MARKS:
+                with as_version(version):
+                    seen = ask(shot, truth.strike_s, given, mark)
+                swing = "swing" in seen.phases
+                error = _in_ms(seen.top_s, truth.top_s) if swing else None
+                far = None if error is None else float(abs(error) > HARM_MS)
+                put((version, "kicks_pooled", foot, "turn_far"), []).append(far)
+                head = (version, "kicks", view, fps, foot, mark)
+                wrong = seen.side not in (None, truth.side)
+                put((*head, "side_wrong"), []).append(float(wrong))
+                if mark:
+                    continue
+                put((*head, "side_right"), []).append(float(seen.side == truth.side))
+                put((*head, "side_unknown"), []).append(float(seen.side is None))
+                neither = not seen.phases & {"swing", "follow_through"}
+                put((*head, "neither"), []).append(float(neither))
+                size = None if error is None else abs(error)
+                put((*head, "error_ms"), []).append(size)
+                for phase in PHASES:
+                    put((*head, phase), []).append(float(phase in seen.phases))
+                put((*head, "why_no_swing", seen.reason or ""), []).append(1.0)
+
+
+def _movement_levels(body: Body, trial: int, name: str, grid: Grid, values: Values) -> None:
+    side, at = fastest(body, against_hip=True)
+    put = values.setdefault
+    for view, fps, shot in _films(body, partial(Camera.for_movement, body, at, side), trial, grid):
+        for version, (foot, given) in product(VERSIONS, _feet(side).items()):
+            with as_version(version):
+                seen = ask(shot, at / body.rate, given, 0)
+            head = (version, "other_movements", name, view, fps, foot)
+            called = bool(seen.phases & {"swing", "follow_through"})
+            put((*head, "called_a_kick"), []).append(float(called))
+            put((*head, "with_a_swing"), []).append(float("swing" in seen.phases))
+            put((*head, "why_no_swing", seen.reason or ""), []).append(1.0)
+
+
+def levels_of_one_person(bodies: dict[int, Body], grid: Grid) -> Values:
+    """It stays in memory."""
+    values: Values = {}
+    for trial, body in sorted(bodies.items()):
+        name = MOVEMENTS[(trial - 1) // 3]
+        if name == "kick":
+            _kick_levels(body, trial, grid, values)
+        else:
+            _movement_levels(body, trial, name, grid, values)
+    return values
+
+
+def level_rows(people: Sequence[Values]) -> dict[str, list[dict[str, Any]]]:
+    """The numbers over the group, in the shape that ``kick_levels.judge`` reads."""
+    rows: dict[tuple[Any, ...], dict[str, Any]] = {}
+    for key in dict.fromkeys(key for one in people for key in one):
+        where = key[1]
+        size = 2 + len(KEYS[where])
+        case, (quantity, *reason) = key[2:size], key[size:]
+        row = rows.setdefault(
+            key[:size], {"set": where, **dict(zip(KEYS[where], case, strict=True)), "clips": 0}
+        )
+        each = [one.get(key, []) for one in people]
+        if quantity == "why_no_swing":
+            totals = [
+                sum(len(v) for k, v in one.items() if k[: size + 1] == key[:-1]) for one in people
+            ]
+            share = over_people(
+                [len(v) / n if n else None for v, n in zip(each, totals, strict=True)], 6
+            )
+            why = row.setdefault(quantity, {})
+            if reason != [""]:  # with a swing there is nothing to explain
+                why[reason[0]] = share["mean"]
+            continue
+        row["clips"] = max(row["clips"], sum(len(v) for v in each))
+        whole = median if quantity == "error_ms" else fmean
+        row[quantity] = over_people([whole(k) if (k := _known(v)) else None for v in each], 6)
+    return {v: [row for key, row in rows.items() if key[0] == v] for v in VERSIONS}
+
+
+def measure_levels(
+    people: Sequence[dict[int, Body]], grid: Grid | None = None, workers: int = 1
+) -> dict[str, list[dict[str, Any]]]:
+    grids = [grid or Grid()] * len(people)
+    if workers == 1:
+        return level_rows([levels_of_one_person(*job) for job in zip(people, grids, strict=True)])
+    with ProcessPoolExecutor(workers) as pool:
+        return level_rows(list(pool.map(levels_of_one_person, people, grids)))
+
+
+def in_short(document: dict[str, Any]) -> dict[str, Any]:
+    """An earlier candidate: each level with its worst value and how many cases missed it."""
+    levels = {}
+    for name, level in document["report"]["levels"].items():
+        missed = [case for case in level["cases"] if case.get("verdict") == "fail"]
+        levels[name] = {
+            "verdict": level["verdict"],
+            "cases": len(level["cases"]),
+            "failed": len(missed),
+            "failed_values": [round(case["value"], 4) for case in missed if "value" in case],
+        }
+    return {
+        "phases_sha256": document["phases_sha256"],
+        "verdict": document["report"]["verdict"],
+        "failed_levels": document["report"]["failed_levels"],
+        "levels": levels,
+    }
+
+
+def compact(value: Any, depth: int = 0) -> str:
+    """JSON with what fits on a line on one line."""
+    text = json.dumps(value)
+    if len(text) <= 700 or not isinstance(value, dict | list):
+        return text
+    pad, end = " " * (depth + 1), " " * depth
+    if isinstance(value, dict):
+        items = cast("dict[str, Any]", value).items()
+        inside = [f"{pad}{json.dumps(k)}: {compact(v, depth + 1)}" for k, v in items]
+        return "{\n" + ",\n".join(inside) + f"\n{end}}}"
+    inside = [pad + compact(v, depth + 1) for v in cast("list[Any]", value)]
+    return "[\n" + ",\n".join(inside) + f"\n{end}]"
+
+
+def main_levels(argv: Sequence[str]) -> None:
+    parser = argparse.ArgumentParser(prog="kick_eval")
+    parser.add_argument("data", type=Path)
+    parser.add_argument("group", choices=("develop", "kept_back"))
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--candidate", required=True)
+    parser.add_argument("--tests", type=Path, required=True)
+    parser.add_argument("--earlier", type=Path, nargs="*", default=[])
+    parser.add_argument("--develop", type=Path)
+    args = parser.parse_args(argv)
+    source = allow("kicks", [args.data])
+    if args.out.exists():
+        raise SystemExit(f"{args.out.name} is there: a run is never written over")
+    register = json.loads(REGISTER.read_text(encoding="utf-8"))
+    demanded = {name: register[name] for name in ("people", "foot", "cases", "register")}
+    now = {
+        "register_sha256": hashlib.sha256(json.dumps(demanded).encode()).hexdigest(),
+        "code_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "phases_sha256": hashlib.sha256(Path(phases.__file__).read_bytes()).hexdigest(),
+    }
+    first = args.develop and json.loads(args.develop.read_text(encoding="utf-8"))
+    may_run(args.group, {"develop": first} if first else {}, now)
+    names = [path.name for path in args.data.iterdir() if (path / "c3d").is_dir()]
+    back = args.group == "kept_back"
+    people = [read_person(args.data / name) for name in split(names, kept_back=back)]
+    results: dict[str, Any] = measure_levels(people, workers=min(MOST_WORKERS, len(people)))
+    results["earlier_tests"] = json.loads(args.tests.read_text(encoding="utf-8"))
+    report = judge(register, results)
+    document = {
+        "schema": "arty.kick_levels/1",
+        "source": f"{source['page']} ({source['license']})",
+        "register": f"tests/evidence/SPEC-003/phases/{REGISTER.name}",
+        "engine": f"{METHOD} {METHOD_VERSION}",
+        "candidate": args.candidate,
+        "group": args.group,
+        "what_this_is": "a check on people seen before, not an independent test"
+        if back
+        else "the people on whom the candidates were chosen",
+        "people": len(people),
+        "kicks": sum(trial >= 16 for one in people for trial in one),
+        "other_movements": sum(trial < 16 for one in people for trial in one),
+        **now,
+        "earlier_candidates": {
+            (one := json.loads(path.read_text(encoding="utf-8")))["candidate"]: in_short(one)
+            for path in args.earlier
+        },
+        "report": report,
+        "results": results,
+    }
+    args.out.write_text(compact(document) + "\n", encoding="utf-8", newline="\n")
+    print(f"{report['verdict']}; not passed: {', '.join(report['failed_levels']) or 'none'}")
+
+
 def main() -> None:
+    if sys.argv[4:5] not in (["--tops"], ["--phases"]):
+        return main_levels(sys.argv[1:])
     folder, group, out = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
     if sys.argv[4:5] == ["--tops"]:
         return main_backswing(folder, group, out, sys.argv[5:])

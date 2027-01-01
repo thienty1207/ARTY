@@ -18,6 +18,7 @@ from app.modules.motion.analyze import analyze_clip
 
 from tests.support import kick_eval as judge
 from tests.support import motion_cases
+from tests.support import pose_synthetic as synthetic
 
 Frames = list[list[tuple[float, float, float, float]]]  # [frame][point] = x, y, z, fourth word
 
@@ -598,3 +599,226 @@ def test_the_shared_cases_tell_version_1_from_the_engine() -> None:
         "foot_flies_mark_while_bent",
         "travels_exactly_100_ms_before_the_top",
     }
+
+
+# --- every level of the register: versions 1 and 2 as they were, and the candidate ---------------
+
+OLD_ENGINE_CLIPS: dict[str, tuple[Callable[[], Any], int]] = {
+    "right kick": (lambda: synthetic.clip(synthetic.kick), 1600),
+    "left kick": (lambda: synthetic.clip(synthetic.mirrored(synthetic.kick)), 1600),
+    "mark elsewhere": (lambda: synthetic.clip(synthetic.kick), 300),
+    "foot flies": (lambda: synthetic.clip(motion_cases.flying_turn, fps=60), 1200),
+    "running": (lambda: synthetic.clip(motion_cases.running_in_place(2.0)), 900),
+    "8 against 6": (lambda: synthetic.stepped(4, 3), 1000),
+    "6 against 10": (lambda: synthetic.stepped(3, 5), 1000),
+    "8 against 10": (lambda: synthetic.stepped(4, 5), 1000),
+    "6, mark 501 ms after": (lambda: synthetic.stepped(3, 2), 1376),
+}
+"""A clip and its mark."""
+
+# (leg, start of the swing or why there is none) without a foot, with the right and with the left
+# one: what the phases.py of each version answered, run from Git (1: 42e3915^, 2: 0141b9e).
+OLD_ENGINE_ANSWERS = {
+    ("right kick", "version 1"): (
+        ("right", 1433),
+        ("right", 1433),
+        (None, "other_leg_moves_faster"),
+    ),
+    ("right kick", "version 2"): (
+        ("right", 1400),
+        ("right", 1400),
+        (None, "other_leg_moves_faster"),
+    ),
+    ("left kick", "version 1"): (("left", 1433), (None, "other_leg_moves_faster"), ("left", 1433)),
+    ("left kick", "version 2"): (("left", 1400), (None, "other_leg_moves_faster"), ("left", 1400)),
+    ("mark elsewhere", "version 1"): (
+        ("right", "contact_mark_conflicts_with_motion"),
+        ("right", "contact_mark_conflicts_with_motion"),
+        (None, "other_leg_moves_faster"),
+    ),
+    ("mark elsewhere", "version 2"): (
+        ("right", "contact_mark_conflicts_with_motion"),
+        ("right", "contact_mark_conflicts_with_motion"),
+        (None, "other_leg_moves_faster"),
+    ),
+    ("foot flies", "version 1"): (
+        ("right", "no_backswing_observed"),
+        ("right", "no_backswing_observed"),
+        (None, "other_leg_moves_faster"),
+    ),
+    ("foot flies", "version 2"): (
+        ("right", 1100),
+        ("right", 1100),
+        (None, "other_leg_moves_faster"),
+    ),
+    ("running", "version 1"): (
+        (None, "kicking_side_ambiguous"),
+        ("right", "multiple_actions"),
+        ("left", "multiple_actions"),
+    ),
+    ("running", "version 2"): (
+        (None, "kicking_side_ambiguous"),
+        ("right", "multiple_actions"),
+        ("left", "multiple_actions"),
+    ),
+    ("8 against 6", "version 1"): (
+        (None, "kicking_side_ambiguous"),
+        ("right", "contact_mark_conflicts_with_motion"),
+        ("left", "contact_mark_conflicts_with_motion"),
+    ),
+    ("8 against 6", "version 2"): (
+        (None, "kicking_side_ambiguous"),
+        ("right", "contact_mark_conflicts_with_motion"),
+        ("left", "contact_mark_conflicts_with_motion"),
+    ),
+    ("6 against 10", "version 1"): (
+        ("left", "contact_mark_conflicts_with_motion"),
+        (None, "other_leg_moves_faster"),
+        ("left", "contact_mark_conflicts_with_motion"),
+    ),
+    ("6 against 10", "version 2"): (
+        ("left", "contact_mark_conflicts_with_motion"),
+        (None, "other_leg_moves_faster"),
+        ("left", "contact_mark_conflicts_with_motion"),
+    ),
+    ("8 against 10", "version 1"): (
+        (None, "kicking_side_ambiguous"),
+        ("right", "unclear_kick_motion"),
+        ("left", "contact_mark_conflicts_with_motion"),
+    ),
+    ("8 against 10", "version 2"): (
+        (None, "kicking_side_ambiguous"),
+        ("right", "unclear_kick_motion"),
+        ("left", "contact_mark_conflicts_with_motion"),
+    ),
+    ("6, mark 501 ms after", "version 1"): (
+        (None, "unclear_kick_motion"),
+        ("right", "unclear_kick_motion"),
+        ("left", "unclear_kick_motion"),
+    ),
+    ("6, mark 501 ms after", "version 2"): (
+        (None, "unclear_kick_motion"),
+        ("right", "unclear_kick_motion"),
+        ("left", "unclear_kick_motion"),
+    ),
+}
+
+
+@pytest.mark.parametrize(("name", "version"), OLD_ENGINE_ANSWERS)
+def test_the_old_versions_answer_as_their_engines_did(name: str, version: str) -> None:
+    build, mark = OLD_ENGINE_CLIPS[name]
+    answers = []
+    for foot in (None, "right", "left"):
+        with judge.as_version(version):
+            motion = judge.analyze.analyze_clip(build(), dominant_foot=foot, contact_pts_ms=mark)
+        side = None if motion.kicking_side.reason else motion.kicking_side.side
+        swing = next(p for p in motion.phases if p.phase_id == "swing")
+        answers.append((side, swing.start_pts_ms or swing.reason))
+    assert tuple(answers) == OLD_ENGINE_ANSWERS[name, version]
+
+
+def test_the_engine_is_put_back_after_an_old_version() -> None:
+    own = judge.analyze.kicking_side, judge.analyze.segment, judge.phases._marked_strike
+    with pytest.raises(RuntimeError), judge.as_version("version 1"):
+        raise RuntimeError
+    assert own == (judge.analyze.kicking_side, judge.analyze.segment, judge.phases._marked_strike)
+
+
+def test_the_moment_elsewhere_is_the_fastest_one_half_a_second_before_the_strike() -> None:
+    """The made-up knee starts to bend at 1.0 s, faster and faster until 1.2 s, so up to half a
+    second before the strike the last sample is the fastest."""
+    body = judge.body_of(made_up()[0], 250.0)
+    strike = judge.moments(body).strike_s
+    assert 1.5 < strike < 1.7
+    found = judge.fast_before(body, strike)
+    assert found is not None
+    assert 0.5 <= strike - found <= 0.504 + 1e-9
+    assert judge.fast_before(body, 0.5) is None  # one sample is no movement
+
+
+def mirrored_body(body: judge.Body) -> judge.Body:
+    """The same movement in a mirror: left is right, and y goes the other way."""
+    swap = {"left": "right", "right": "left"}
+    across = np.array([1.0, -1.0, 1.0])
+    joints = {
+        f"{swap[side]}_{joint}": path * across
+        for (side, joint), path in ((name.split("_"), p) for name, p in body.joints.items())
+    }
+    return judge.Body(
+        body.rate, joints, body.pelvis_up * across, body.pelvis_front * across, body.leg
+    )
+
+
+@pytest.mark.parametrize("version", ["version 1", "version 2", "candidate"])
+@pytest.mark.parametrize("view", ["side", "diagonal", "front"])
+def test_a_left_footed_kick_gives_the_mirrored_answers(view: str, version: str) -> None:
+    right = judge.body_of(made_up()[0], 250.0)
+    left = mirrored_body(right)
+    of_right, of_left = judge.moments(right), judge.moments(left)
+    assert (of_right.side, of_left.side) == ("right", "left")
+    assert of_left.strike_s == pytest.approx(of_right.strike_s)
+    setting = judge.Setting(60, 1, 0.0)  # without noise, which is not mirrored
+    films = [
+        judge.film(body, judge.Camera.for_kick(body, truth, view), setting, 0)
+        for body, truth in ((right, of_right), (left, of_left))
+    ]
+    swap = {"left": "right", "right": "left", None: None}
+    sides = set()
+    for foot in (None, "right", "left"):
+        for moved in (-2, 0, 2):
+            with judge.as_version(version):
+                one = judge.ask(films[0], of_right.strike_s, foot, moved)
+                two = judge.ask(films[1], of_left.strike_s, swap[foot], moved)
+            sides.add(one.side)
+            assert judge.replace(two, side=swap[two.side]) == one
+    assert "right" in sides
+
+
+def test_the_rows_answer_what_the_register_asks_of_every_version() -> None:
+    people = [{16: person()[16], 1: person()[1]}] * 5
+    rows = judge.measure_levels(people, SMALL)
+    assert set(rows) == {"version 1", "version 2", "candidate"}
+
+    def row(version: str, **case: Any) -> dict[str, Any]:
+        (found,) = [r for r in rows[version] if all(r.get(k) == v for k, v in case.items())]
+        return found
+
+    clear = {"set": "kicks", "view": "side", "fps": 60, "mark": 0}
+    everybody = {"people": 5, "without_a_value": 0, "mean": 1.0, "median": 1.0}
+    nobody = everybody | {"mean": 0.0, "median": 0.0}
+    for version in rows:
+        assert row(version, **clear, foot="same")["swing"] == everybody
+        assert row(version, **clear, foot="same")["clips"] == 10  # 5 people, 2 first pictures
+        assert row(version, **clear, foot="same")["why_no_swing"] == {}
+        calm = row(version, set="other_movements", movement="run_faster", foot="same")
+        assert (calm["called_a_kick"], calm["with_a_swing"]) == (nobody, nobody)
+        assert sum(calm["why_no_swing"].values()) == pytest.approx(1)
+        assert row(version, set="kicks_pooled", foot="same")["clips"] == 50  # and 5 marks
+        elsewhere = row(version, set="mark_elsewhere", foot="same")
+        assert (elsewhere["clips"], elsewhere["called_a_kick"]["people"]) == (10, 5)
+    # W36: whoever names the other foot gets no swing of an old version, and one of the candidate.
+    assert row("version 2", **clear, foot="other")["swing"] == nobody
+    assert row("candidate", **clear, foot="other")["swing"] == everybody
+    assert row("candidate", **clear, foot="other")["side_wrong"] == nobody
+    late = {v: row(v, **clear, foot="same")["error_ms"]["median"] for v in rows}
+    assert late["version 2"] < 17 < late["version 1"]
+
+    register = judge.json.loads(judge.REGISTER.read_text(encoding="utf-8"))
+    report = judge.judge(
+        register, rows | {"earlier_tests": {"passed": 1, "failed": 0, "changed_expectations": []}}
+    )
+    side_60 = [
+        case
+        for level in report["levels"].values()
+        for case in level["cases"]
+        if {"view": "side", "fps": 60}.items() <= case.get("case", {}).items()
+        and case["case"].get("movement", "run_faster") == "run_faster"
+    ]
+    assert len(side_60) > 20
+    assert "missing" not in {case["verdict"] for case in side_60}
+
+
+def test_compact_json_is_the_same_json() -> None:
+    value = {"a": [{"b": None, "c": "x" * 400}, {"b": 1.5, "c": "y" * 400}], "d": {}, "e": "\n"}
+    assert judge.json.loads(judge.compact(value)) == value
+    assert len(judge.compact(value).splitlines()) == 8
