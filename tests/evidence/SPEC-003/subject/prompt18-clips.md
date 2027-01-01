@@ -2,6 +2,8 @@
 
 **Kết luận.** Theo người bằng cách chọn trước không nhận nhầm ai ở mọi nhóm clip. **Phiên bản 7 không cải thiện gì trên hình thật**, nên bản thử trong app giữ **phiên bản 3**. P17-24 vẫn mở.
 
+> **Đính chính 01/01/2027 (W39).** Cột "Có chọn lại khi mất" ở trang này được đo bằng **phiên bản 7**, không phải phiên bản 3 mà app dùng. Chạy lại với đúng phiên bản 3 cho cùng số clip được nhận (367/426) và cùng tỉ lệ khung hình. Dòng "Mất dấu quá 500 ms" không lặp lại được chính xác và không nên dùng nữa. Xem [prompt19-w39.md](prompt19-w39.md).
+
 Tiêu chí viết trước khi chạy: [prompt18-criteria.json](prompt18-criteria.json) (W3) và [prompt17-criteria.json](prompt17-criteria.json) (S1–S8). Số đầy đủ: [prompt18-clips.json](prompt18-clips.json). Chạy ngày 31/12/2026, mô hình Lite, 450 lượt clip đã đăng ký giấy phép, máy tính (không phải điện thoại).
 
 **Đây là clip ghép từ cảnh có giấy phép,** không phải trận đấu thật. Các tỉ lệ dưới đây so sánh các phiên bản với nhau, không phải tỉ lệ đúng ngoài đời.

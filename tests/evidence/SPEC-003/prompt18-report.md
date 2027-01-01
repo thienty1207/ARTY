@@ -138,6 +138,8 @@ Engine `kick_leg_speed` phiên bản 2, ở cả Python và Dart. Đo trên mark
 
 450 lượt clip ghép từ cảnh có giấy phép, trên máy tính. [Trang đầy đủ](subject/prompt18-clips.md).
 
+> **Đính chính 01/01/2027 (W39).** Cột cuối được đo bằng bản 7. Chạy lại với đúng bản 3: vẫn 367/426 và 0 lần nhận nhầm. Xem [prompt19-w39.md](subject/prompt19-w39.md).
+
 | Trên 426 lượt | Baseline | Bản 3 (được chọn) | Bản 3 và người dùng chọn lại |
 |---|---:|---:|---:|
 | Được nhận, đúng người | 96 | 322 | 367 |
