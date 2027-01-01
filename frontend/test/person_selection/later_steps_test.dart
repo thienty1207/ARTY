@@ -61,8 +61,8 @@ bool _on(WidgetTester tester, String tooltip) =>
     null;
 
 const _relies =
-    'ARTY relies on this mark and cannot check it: a wrong moment gives wrong '
-    'phases.';
+    'ARTY relies on this mark. It only checks that the movement around it looks '
+    'like a kick: a wrong moment gives wrong angles and phases.';
 
 const _cantTellNote = "ARTY won't split this kick into phases.";
 

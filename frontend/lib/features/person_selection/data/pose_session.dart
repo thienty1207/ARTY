@@ -14,6 +14,10 @@ const _cancelled = ClipReadFailure('cancelled');
 /// carry a path.
 ClipReadFailure readFailureOf(Object error) => switch (error) {
   ClipReadFailure() => error,
+  // Pigeon's own code for "nobody answers": this build or this platform has no native engine.
+  PlatformException(code: 'channel-error') => const ClipReadFailure(
+    'engine_missing',
+  ),
   PlatformException(:final code, :final details) => ClipReadFailure(
     code,
     cause: ReadCause.values.asNameMap()[details],

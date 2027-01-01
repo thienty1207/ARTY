@@ -273,8 +273,8 @@ void main() {
       expect(find.text('Kicking leg: right'), findsOneWidget);
       expect(
         find.text(
-          'You chose left as your dominant foot. In this video the right leg '
-          'kicked.',
+          'You chose left as your dominant foot. In this video ARTY sees the '
+          'right leg kicking.',
         ),
         findsOneWidget,
       );

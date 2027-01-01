@@ -35,6 +35,7 @@ const _table = <(String, ReadCause?, UnreadableReason?)>[
   ('decode_failed', ReadCause.decoderUnavailable, UnreadableReason.decoderBusy),
   ('decode_stalled', null, UnreadableReason.tooSlow),
   ('timeout', null, UnreadableReason.tooSlow),
+  ('engine_missing', null, UnreadableReason.appFault),
   ('convert_failed', null, UnreadableReason.appFault),
   ('converter_unknown', null, UnreadableReason.appFault),
   ('model_unknown', null, UnreadableReason.appFault),

@@ -250,7 +250,8 @@ UnreadableReason? unreadableReasonFor(ClipReadFailure failure) => switch ((
   ('decode_stalled' || 'timeout', _) => UnreadableReason.tooSlow,
   ('no_frames', _) => UnreadableReason.noFrames,
   (
-    'convert_failed' ||
+    'engine_missing' ||
+        'convert_failed' ||
         'converter_unknown' ||
         'model_unknown' ||
         'model_missing' ||

@@ -163,6 +163,13 @@ _State _refused(
   ],
 );
 
+const _dependsEn =
+    'The leg moves very fast here. A mark one frame off can change the kicking '
+    'knee by 10° to 40°.';
+const _dependsVi =
+    'Lúc này chân vung rất nhanh. Chỉ cần đánh dấu lệch một khung hình, góc gối '
+    'chân đá có thể đổi từ 10° đến 40°.';
+
 final _states = <_State>[
   (
     name: 'a kick',
@@ -186,14 +193,16 @@ final _states = <_State>[
     en: [
       _supportedEn,
       'Kicking leg: right',
-      'You chose left as your dominant foot. In this video the right leg '
-          'kicked.',
+      'You chose left as your dominant foot. In this video ARTY sees the right '
+          'leg kicking.',
+      _dependsEn,
     ],
     vi: [
       _supportedVi,
       'Chân đá: phải',
-      'Bạn đã chọn chân thuận là chân trái. Trong video này, chân đá là chân '
-          'phải.',
+      'Bạn đã chọn chân thuận là chân trái. Trong video này, ARTY thấy chân đá '
+          'là chân phải.',
+      _dependsVi,
     ],
   ),
   (

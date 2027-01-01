@@ -73,6 +73,7 @@ class PersonSelectionTexts {
     required this.kickingLegUnknown,
     required this.contactSupported,
     required this.otherFootThanNamed,
+    required this.kneeDependsOnMark,
     required this.anglesAtContact,
     required this.kneeName,
     required this.hipName,
@@ -194,6 +195,9 @@ class PersonSelectionTexts {
   /// Under the marked moment, when the movement supports it.
   final String contactSupported;
   final String Function(BodySide kicked) otherFootThanNamed;
+
+  /// How far the knee turns from one frame to the next at the kick.
+  final String kneeDependsOnMark;
   final String anglesAtContact;
   final String kneeName;
   final String hipName;

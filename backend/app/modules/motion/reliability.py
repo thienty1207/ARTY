@@ -29,6 +29,8 @@ RULES_VERSION = "arty.reliability/1"
 PROBES = 4
 # A fixed table of signs (no random generator at run time, so that any implementation reproduces the
 # probe). Consecutive frames walk through it, which keeps their nudges nearly independent.
+# Known limit (W43): the signs follow the number of the frame, so in a clip cut a little earlier or
+# later a value near the limit can be shown instead of refused. The number itself stays the same.
 _SIGNS = (
     "0111010000001100011001001000110000010011100101011"
     "001101111111100101001100010001101010111111110011"

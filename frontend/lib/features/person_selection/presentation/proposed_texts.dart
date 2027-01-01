@@ -244,9 +244,10 @@ PersonSelectionTexts proposedPersonSelectionTexts(Locale locale) {
     nextFrame: t('Forward one frame', 'Tiến một khung'),
     contactTitle: t('When the foot meets the ball', 'Lúc chân chạm bóng'),
     contactRelies: t(
-      'ARTY relies on this mark and cannot check it: a wrong moment gives wrong phases.',
-      'ARTY tin theo mốc này và không tự kiểm tra được: chọn sai lúc thì các giai đoạn '
-          'cũng sai.',
+      'ARTY relies on this mark. It only checks that the movement around it looks like a kick: a '
+          'wrong moment gives wrong angles and phases.',
+      'ARTY dựa vào mốc này. ARTY chỉ kiểm tra được chuyển động quanh đó có giống cú đá hay '
+          'không: chọn sai lúc thì góc và các giai đoạn cũng sai.',
     ),
     thisMoment: t('This moment', 'Đúng lúc này'),
     cantTell: t("I can't tell", 'Không thấy rõ'),
@@ -381,14 +382,21 @@ PersonSelectionTexts proposedPersonSelectionTexts(Locale locale) {
     kickingLegUnknown: t('Kicking leg: not known', 'Chân đá: chưa xác định'),
     otherFootThanNamed: (kicked) => switch (kicked) {
       BodySide.left => t(
-        'You chose right as your dominant foot. In this video the left leg kicked.',
-        'Bạn đã chọn chân thuận là chân phải. Trong video này, chân đá là chân trái.',
+        'You chose right as your dominant foot. In this video ARTY sees the left leg kicking.',
+        'Bạn đã chọn chân thuận là chân phải. Trong video này, ARTY thấy chân đá là chân trái.',
       ),
       BodySide.right => t(
-        'You chose left as your dominant foot. In this video the right leg kicked.',
-        'Bạn đã chọn chân thuận là chân trái. Trong video này, chân đá là chân phải.',
+        'You chose left as your dominant foot. In this video ARTY sees the right leg kicking.',
+        'Bạn đã chọn chân thuận là chân trái. Trong video này, ARTY thấy chân đá là chân phải.',
       ),
     },
+    // tests/evidence/SPEC-003/phases/prompt19-mark-error.json: 30 and 60 pictures a second.
+    kneeDependsOnMark: t(
+      'The leg moves very fast here. A mark one frame off can change the kicking knee by 10° to '
+          '40°.',
+      'Lúc này chân vung rất nhanh. Chỉ cần đánh dấu lệch một khung hình, góc gối chân đá có '
+          'thể đổi từ 10° đến 40°.',
+    ),
     anglesAtContact: t(
       'Angles at the frame you marked',
       'Góc tại khung hình bạn đánh dấu',

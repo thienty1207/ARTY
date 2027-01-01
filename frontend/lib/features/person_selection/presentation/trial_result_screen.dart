@@ -202,6 +202,7 @@ class _ClipCard extends StatelessWidget {
         _angle(context, texts.kneeName, clip.knee),
         _angle(context, texts.hipName, clip.hip),
         _angle(context, texts.trunkName, clip.trunk, lean: true),
+        if (clip.knee.degrees != null) note(texts.kneeDependsOnMark),
       ],
       _section(context, texts.phasesTitle),
       if (clip.markMayBeWrong) note(texts.markMayBeWrong),

@@ -1,0 +1,57 @@
+{
+ "schema": "arty.reliability_change/1",
+ "written": "2027-01-01, after the fault was measured and before the corrected rule was",
+ "finding": "W43: the nudge of the reliability gate takes its signs from the number of the frame in the clip. One picture more or less at the start gives every later frame other signs, so a value near the limit of 5 degrees is shown in one clip and refused in the other, although the value itself is the same",
+ "measured_before": "192 pairs of synthetic clips of 9 s, each pair apart by one or two pictures near the start: 794 of 5128 equal values (15.5 %) shown in one and refused in the other, in 112 pairs",
+ "change": "the four nudges become one pattern that repeats after four frames, each nudge starting one frame later. Together they then cover every start, and the largest shift no longer depends on the number of the frame. Same table of signs, same size of nudge, same limits, same number of nudges. The step in the table is 24 instead of 1, chosen because with it no measured joint keeps one sign through the four and no two joints of one angle move together; no result was looked at for that choice",
+ "version": "arty.reliability/2",
+ "accept_when": {
+  "unrelated_picture": "no value of a phase near the mark, or at the mark, that is equal in both clips is shown in only one of them in those pairs; what is left for the whole clip and the approach, which do contain the missing picture, is counted and explained",
+  "truth": "on the synthetic clips with known truth (tests.support.reliability_eval, min3): no shown value off by more than 10 degrees (0 now), 95 % of them within 1.5 degrees (1.43 now), at least 497 of 714 shown (552 now)",
+  "parity": "Python and Dart give the same verdicts on every shared case",
+  "otherwise": "the rule stays at version 1 and the fault is reported as open"
+ },
+ "result": {
+  "measured": "2027-01-01, one run",
+  "unrelated_picture": {
+   "rule_1": "794 of 5128 flips in 112 of 192 pairs",
+   "rule_2": "73 of 5128: 72 times the median of the left elbow over the whole clip, once over the approach, none near the mark",
+   "holds": true
+  },
+  "truth": {
+   "rule_1": {
+    "shown": 552,
+    "of": 714,
+    "shown_off_by_over_10_degrees": 0,
+    "p95_degrees": 1.429,
+    "refused_though_within_5": 133,
+    "reasons": {
+     "unstable_value": 89,
+     "unstable_phase": 64,
+     "unstable_landmarks": 12,
+     "too_few_frames": 1,
+     "insufficient_temporal_coverage": 3,
+     "multiple_people": 7
+    }
+   },
+   "rule_2": {
+    "shown": 433,
+    "of": 714,
+    "shown_off_by_over_10_degrees": 0,
+    "p95_degrees": 2.093,
+    "refused_though_within_5": 252,
+    "reasons": {
+     "unstable_value": 133,
+     "unstable_phase": 140,
+     "unstable_landmarks": 12,
+     "too_few_frames": 1,
+     "insufficient_temporal_coverage": 3,
+     "multiple_people": 7
+    }
+   },
+   "holds": false
+  },
+  "parity": "not run: the rule was not taken",
+  "decision": "not taken, the gate stays at arty.reliability/1. Covering every start is the stricter question: it refuses 119 more of 714 values, and 119 more that were right within 5 degrees. W43 stays open as a limit: for one and the same clip the answer is always the same, no shown number is changed by it, and only the choice between showing and refusing a value near the limit can differ between two cuts of one clip"
+ }
+}

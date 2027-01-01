@@ -5,6 +5,7 @@ import 'package:arty/features/person_selection/data/pose_session.dart';
 import 'package:arty/features/person_selection/data/session_frame_reader.dart';
 import 'package:arty/features/person_selection/domain/clip_timeline.dart';
 import 'package:arty/features/person_selection/domain/person_selection.dart';
+import 'package:arty/platform/pose_session_api.g.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,6 +62,21 @@ void main() {
     );
     await reader.open();
     expect((await reader.frameAt(0)).people, hasLength(1));
+  });
+
+  // W44. Nobody answers the channel where the build or the platform has no native engine, as on an
+  // iPhone today. That is ARTY's own gap, and another video would not help.
+  test('a platform without the engine is not blamed on the video', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final reader = SessionFrameReader(
+      PoseSessions(PoseSessionHostApi()),
+      'clip.mp4',
+    );
+    await expectLater(reader.open(), _fails('engine_missing'));
+    final reason = unreadableReasonFor(const ClipReadFailure('engine_missing'));
+    expect(reason, UnreadableReason.appFault);
+    expect(reason!.canReplace, isFalse);
+    await reader.close();
   });
 
   test('a picture of another time than the frame is a failure', () async {
