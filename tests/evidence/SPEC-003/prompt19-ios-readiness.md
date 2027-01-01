@@ -59,7 +59,11 @@ Dart chỉ biết mã lỗi, không biết nền tảng. Swift trả đúng các
 ## Dữ liệu riêng tư
 
 - Android đã bỏ phần gửi số liệu sử dụng của MediaPipe và không xin quyền mạng. iOS không có quyền mạng để bỏ: **phải đọc mã và bắt gói tin** để chứng minh `MediaPipeTasksVision` không gửi gì, trước khi dùng với video người thật.
-- Video nằm trong vùng riêng của app, không vào iCloud (`isExcludedFromBackup`).
+  Chưa chứng minh được thì không dùng với video người thật.
+- Chọn video bằng `PHPicker`: app chỉ nhận video người dùng chọn, không xin quyền xem cả thư viện.
+- Video nằm trong vùng riêng của app, không vào iCloud (`isExcludedFromBackup`), khóa cùng máy (`NSFileProtectionComplete`) và bị xóa khi kết thúc phiên.
+- Khai bản kê riêng tư (`PrivacyInfo.xcprivacy`) cho app và cho MediaPipe. Ba mục này là kiến thức chung, chưa tra lại tài liệu của Apple.
+- Máy Mac thuê: không đưa clip người thật hay khóa bí mật lên đó.
 - Không ghi đường dẫn, tên file hay khung hình vào nhật ký.
 
 ## So khớp trước khi tin

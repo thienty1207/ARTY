@@ -342,6 +342,19 @@ def test_a_version_2_document_that_contradicts_itself_is_refused(name: str) -> N
         PoseMotionResult.model_validate(document)
 
 
+@pytest.mark.parametrize("only_one_phase", [True, False])
+def test_phases_of_the_other_contract_are_refused(only_one_phase: bool) -> None:
+    """Version 3 of the phases checks the mark and version 2 of the document says so."""
+    old, new = json.loads(EXAMPLE.read_text(encoding="utf-8")), _document(synthetic.kick)
+    for document, version in ((old, 3), (new, 2)):
+        PoseMotionResult.model_validate(document)
+        phases = document["clips"][0]["motion"]["phases"]
+        for phase in phases[:1] if only_one_phase else phases:
+            phase["method_version"] = version
+        with pytest.raises(ValidationError, match="phase_inconsistent"):
+            PoseMotionResult.model_validate(document)
+
+
 @pytest.mark.parametrize("reason", [None, "other_leg_moves_faster"])
 def test_a_version_1_document_stays_readable(reason: str | None) -> None:
     document = json.loads(EXAMPLE.read_text(encoding="utf-8"))

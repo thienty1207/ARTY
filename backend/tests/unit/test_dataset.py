@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
-from app.modules.motion.domain import METRICS, PHASE_ORDER, ClipMotion
+from app.modules.motion.domain import METRICS, PHASE_METHOD_VERSION, PHASE_ORDER, ClipMotion
 from app.modules.pose.domain import PoseSequence
 from app.modules.pose.landmarks import INDEX, LANDMARK_COUNT
 from app.tools.annotation.labels import AFTER_LIMIT
@@ -209,7 +209,7 @@ def _clip(
 
     def phase(phase_id: str) -> dict[str, Any]:
         base = {"phase_id": phase_id, "clip_id": pose.clip_id, "method": "kick_leg_speed"}
-        base |= {"method_version": 0}
+        base |= {"method_version": PHASE_METHOD_VERSION}
         if phase_id not in spans:
             empty = dict.fromkeys(
                 ("start_pts_ms", "end_pts_ms", "start_event", "end_event", "coverage")

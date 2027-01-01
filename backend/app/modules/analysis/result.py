@@ -211,10 +211,14 @@ def _check_version_1(motion: ClipMotion) -> None:
         raise ValueError("side_inconsistent: in version 1 the answer is the side")
     if contact.motion_check is not None:
         raise ValueError("contact_inconsistent: version 1 does not check a mark")
+    if any(phase.method_version >= 3 for phase in motion.phases):
+        raise ValueError("phase_inconsistent: these phases rest on the check that version 2 has")
 
 
 def _check_version_2(motion: ClipMotion) -> None:
     side, contact = motion.kicking_side, motion.contact
+    if any(phase.method_version < 3 for phase in motion.phases):
+        raise ValueError("phase_inconsistent: these phases are of a method of version 1")
     if side.source == "user_dominant_foot":
         raise ValueError("side_inconsistent: in version 2 the dominant foot is not the side")
     swung = any(

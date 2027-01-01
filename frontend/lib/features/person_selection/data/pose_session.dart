@@ -69,7 +69,8 @@ class PoseSession {
 
   Future<void> _close() async {
     try {
-      await _api.close(id);
+      // Measured: 50 to 130 ms. Whoever waits for it has an answer to give (W48).
+      await _api.close(id).timeout(const Duration(seconds: 5));
     } on Object {
       // Nothing can be done for a session that fails to close.
     }

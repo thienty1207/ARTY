@@ -164,11 +164,11 @@ _State _refused(
 );
 
 const _dependsEn =
-    'The leg moves very fast here. A mark one frame off can change the kicking '
-    'knee by 10° to 40°.';
+    'The leg moves very fast here. A mark one frame off can change the angle of '
+    'the kicking knee by tens of degrees.';
 const _dependsVi =
     'Lúc này chân vung rất nhanh. Chỉ cần đánh dấu lệch một khung hình, góc gối '
-    'chân đá có thể đổi từ 10° đến 40°.';
+    'chân đá có thể đổi tới vài chục độ.';
 
 final _states = <_State>[
   (

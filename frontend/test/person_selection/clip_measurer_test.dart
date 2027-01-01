@@ -97,6 +97,21 @@ void main() {
     },
   );
 
+  // W48. The answer is there; a native side that hangs must not keep it.
+  test(
+    'a session that never says it is closed does not hold the answer',
+    () async {
+      final api = FakePoseApi.recorded('one_person_walks')
+        ..gates['close'] = Completer<void>();
+      final job = _measurer(api)
+          .measure(_request(_choices('one_person_walks')));
+      _expectThePythonSequence(
+        await job.outcome.timeout(const Duration(seconds: 20)),
+        'one_person_walks',
+      );
+    },
+  );
+
   test('the same in a background isolate', () async {
     final api = FakePoseApi.recorded('one_person_walks');
     final progress = <int>[];

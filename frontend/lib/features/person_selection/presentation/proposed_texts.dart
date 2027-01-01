@@ -392,10 +392,10 @@ PersonSelectionTexts proposedPersonSelectionTexts(Locale locale) {
     },
     // tests/evidence/SPEC-003/phases/prompt19-mark-error.json: 30 and 60 pictures a second.
     kneeDependsOnMark: t(
-      'The leg moves very fast here. A mark one frame off can change the kicking knee by 10° to '
-          '40°.',
+      'The leg moves very fast here. A mark one frame off can change the angle of the kicking '
+          'knee by tens of degrees.',
       'Lúc này chân vung rất nhanh. Chỉ cần đánh dấu lệch một khung hình, góc gối chân đá có '
-          'thể đổi từ 10° đến 40°.',
+          'thể đổi tới vài chục độ.',
     ),
     anglesAtContact: t(
       'Angles at the frame you marked',

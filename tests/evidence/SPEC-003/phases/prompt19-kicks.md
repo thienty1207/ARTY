@@ -81,6 +81,15 @@ Xóa mắt cá của **chân sút** rồi cắt phim ngay sau đó: gọi nhầm
 
 Còn lại: nếu mắt cá mất dấu dưới 0,2 giây rồi hiện lại, máy chỉ biết tốc độ **trung bình** lúc mất dấu. Một bước chạy của chân kia nhanh hơn 1,5 lần tốc độ đó vẫn có thể bị gọi nhầm; chưa gặp lần nào khi thử.
 
+## Hai giới hạn còn lại (QA tìm, trên hình dựng)
+
+- **W45, hiếm.** Chân kia bước nhanh gần bằng cú đá (vung khoảng 90° trong 0,1 giây) và mắt cá chân sút mất dấu dưới 0,1 giây ở sát cuối: ARTY có thể gọi tên chân bước. Với bước vung từ 70° trở xuống, QA không gặp lần nào trong khoảng 18.900 lượt thử. Đã thử hai cách sửa trong ngày 01/01/2027:
+  - đòi chân sút nhanh gấp đôi khi chân kia có hình mất dấu: vẫn gọi nhầm ở ca này;
+  - từ chối khi chân kia mất dấu lúc đang nhanh hơn đi bộ: vẫn gọi nhầm, mà còn từ chối khoảng 22 % cú đá có bước đà.
+
+  Từ chối mọi clip có mắt cá mất dấu một, hai hình thì hết lỗi, nhưng cú đá bình thường cũng bị từ chối. Nên giữ quy tắc cũ. Ca này nằm trong `test_motion_hidden_ankle_sweep` như một lỗi đã biết (`xfail` chặt: nếu có ngày tự hết, phép thử sẽ báo).
+- **W47.** Dấu đặt nhầm vào bước chạy đà, chân duỗi thẳng và vung 45°: bước đó vẫn được coi là cú đá. Đây là một phần của tỷ lệ nhầm 8,3 % và 9,7 % ở trên. Ba quy tắc được phép thử đã dùng hết, nên không chỉnh thêm.
+
 ## Hai chuyện khác nhau (W38)
 
 1. **Lỗi của phép đo.** Ở Prompt 18, hai mức so với bản 1 bị bỏ ra giữa chừng, nên báo cáo không cho thấy chúng. Đã sửa: mọi mức nằm trong một danh sách cố định, và chương trình chấm không cho kết quả đạt nếu thiếu mức nào.

@@ -67,7 +67,7 @@ Mẫu độc lập là **số người**, không phải số góc: các hình li
 | Hông, chạy | gần máy | 3,9° (4,8 %) | 3,5° (4,0 %) |
 | Hông, chạy | xa máy | 5,0° (8,6 %) | 5,8° (17,7 %) |
 
-Góc quay ở đây do ARTY tự nhận từ bề rộng của hông và vai so với thân (dưới 0,22 là ngang, 0,33–0,47 là chếch nhiều), không phải góc đặt máy. Nhìn từ trước hoặc sau chỉ có 1 người nên chưa kết luận được; P95 của gối ở đó vượt 100°.
+Góc quay ở đây do ARTY tự nhận từ bề rộng của hông và vai so với thân (dưới 0,22 là ngang, 0,33–0,47 là chếch nhiều), không phải góc đặt máy. Nhìn từ trước hoặc sau không đủ 5 người nên không có số.
 
 Lệch gần như luôn về một phía: gối trông thẳng hơn thật 6–10°, vì điểm gối nằm quá cao trên đùi.
 
