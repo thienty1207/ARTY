@@ -7,11 +7,12 @@ observations and series are unknown, with the reason; its frame coverage is unch
 import time
 from collections.abc import Callable
 
-from app.modules.motion.domain import ClipMotion, ContactMark, Side
+from app.modules.motion.domain import ClipMotion, Side
 from app.modules.motion.geometry import np, pixel_points
 from app.modules.motion.metrics import metric_arrays, metric_series, observations
 from app.modules.motion.phases import (
     PhaseConfig,
+    contact_check,
     input_problem,
     kicking_side,
     kinematics,
@@ -30,7 +31,9 @@ def analyze_clip(
     timings: dict[str, float] | None = None,
     should_cancel: Callable[[], bool] = lambda: False,
 ) -> ClipMotion:
-    """``timings`` receives the measured wall-clock milliseconds of each step."""
+    """The values at a mark are the angles of that frame, whether or not it is on a kick: whoever
+    uses numbers reads the result of ``reliability.gate``. ``dominant_foot`` is recorded, no more.
+    ``timings`` receives the measured wall-clock milliseconds of each step."""
 
     def step() -> None:
         if should_cancel():
@@ -62,9 +65,7 @@ def analyze_clip(
     return ClipMotion(
         clip_id=sequence.clip_id,
         kicking_side=side,
-        contact=ContactMark(
-            status="unknown" if contact_pts_ms is None else "user_marked", pts_ms=contact_pts_ms
-        ),
+        contact=contact_check(side, phases, contact_pts_ms),
         series=metric_series(arrays),
         observations=summaries,
         phases=phases,

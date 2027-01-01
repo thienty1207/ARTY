@@ -67,7 +67,7 @@ def test_without_a_mark_the_speed_says_unclear_or_nothing(
 ) -> None:
     motion = _analyze(synthetic.stepped(units, step_ms=step_ms), foot=foot)
     assert _reasons(motion) == {reason}
-    assert motion.kicking_side.reason == (reason if foot is None else None)
+    assert (motion.kicking_side.side, motion.kicking_side.reason) == (None, reason)
 
 
 @pytest.mark.parametrize("mark", [None, FASTEST_MS])
@@ -120,11 +120,19 @@ def test_a_mark_does_not_make_a_kick_of_a_walk() -> None:
 @pytest.mark.parametrize("foot", ["right", None])
 @pytest.mark.parametrize(
     ("mark", "opens"),
-    [(0, False), (374, False), (375, True), (1375, True), (1376, False), (1625, False)],
+    [
+        (0, False),
+        (374, False),
+        (375, True),
+        (1375, True),
+        (1376, True),
+        (1625, True),
+    ],
 )
-def test_a_mark_opens_only_within_half_a_second_of_the_fastest_ankle(
+def test_a_mark_opens_only_within_half_a_second_of_a_fast_ankle(
     mark: int, opens: bool, foot: Side | None
 ) -> None:
+    """The three fast steps are equally fast and end at 875, 1000 and 1125 ms."""
     motion = _analyze(synthetic.stepped(3), mark, foot)
     if not opens:
         assert _reasons(motion) == {UNCLEAR}
@@ -134,30 +142,30 @@ def test_a_mark_opens_only_within_half_a_second_of_the_fastest_ankle(
     assert _reasons(motion) == {CONFLICT}
 
 
+@pytest.mark.parametrize("foot", ["right", "left", None])
 @pytest.mark.parametrize(
-    ("right", "left", "foot", "mark", "reason"),
+    ("right", "left", "mark", "leg", "reason"),
     [
-        (3, 2, "left", FASTEST_MS, "other_leg_moves_faster"),  # 6 against 4: 1.5 times
-        (3, 2, "left", None, UNCLEAR),
-        (3, 2, "left", 374, UNCLEAR),
-        (4, 3, "left", FASTEST_MS, None),  # 8 against 6: the named leg is looked at
-        (4, 3, None, FASTEST_MS, "kicking_side_ambiguous"),
+        (3, 2, FASTEST_MS, "right", None),  # 6 against 4: exactly 1.5 times
+        (3, 2, None, None, UNCLEAR),
+        (3, 2, 374, None, UNCLEAR),
+        (4, 3, FASTEST_MS, None, "kicking_side_ambiguous"),  # 8 against 6
         (4, 3, None, None, UNCLEAR),
-        # 8 against 10: neither leg is clear, and with 8 "no kick motion" would be false (P17-18).
-        (4, 5, "right", None, UNCLEAR),
-        (4, 5, "right", FASTEST_MS, UNCLEAR),
-        (3, 5, "right", FASTEST_MS, "other_leg_moves_faster"),
-        (4, 5, None, FASTEST_MS, "kicking_side_ambiguous"),
+        (4, 5, FASTEST_MS, None, "kicking_side_ambiguous"),  # 8 against 10
+        (4, 5, None, None, "kicking_side_ambiguous"),
+        (3, 5, FASTEST_MS, "left", None),  # 6 against 10
     ],
 )
 def test_both_legs_move(
-    right: int, left: int, foot: Side | None, mark: int | None, reason: str | None
+    right: int, left: int, mark: int | None, leg: Side | None, reason: str | None, foot: Side | None
 ) -> None:
+    """The movement decides, whichever foot the user named (ADR-034)."""
     motion = _analyze(synthetic.stepped(right, left), mark, foot)
-    if reason is None:
-        assert _times(motion)["swing"] == (750, FASTEST_MS)
-    else:
+    assert (motion.kicking_side.side, motion.kicking_side.reason) == (leg, reason)
+    if leg is None:
         assert _reasons(motion) == {reason}
+    else:
+        assert _times(motion)["swing"] == (750, FASTEST_MS)
 
 
 # --- P17-12: from the front the foot goes back about as fast as it comes forward in the picture

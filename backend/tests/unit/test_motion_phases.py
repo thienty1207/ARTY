@@ -69,7 +69,7 @@ def test_a_synthetic_shot_gives_four_ordered_phases_at_any_frame_rate(fps: float
         synthetic.clip(synthetic.kick, fps=fps), dominant_foot="right", config=GUESS
     )
     assert motion.kicking_side.side == "right"
-    assert motion.kicking_side.source == "user_dominant_foot"
+    assert motion.kicking_side.source == "motion_inference"
     assert motion.kicking_side.image_side is None  # side view: the hips overlap
     assert motion.contact.status == "unknown"
     _expect_shot(motion)
@@ -212,10 +212,11 @@ def test_still_legs_without_a_dominant_foot_name_no_side() -> None:
     assert _reasons(motion) == {"no_kick_motion"}
 
 
-def test_the_other_leg_kicking_is_said_not_segmented() -> None:
+def test_the_leg_that_kicked_is_segmented_when_the_user_names_the_other_one() -> None:
     motion = analyze_clip(synthetic.clip(synthetic.kick), dominant_foot="left", config=GUESS)
-    assert motion.kicking_side.reason == "other_leg_moves_faster"
-    assert _reasons(motion) == {"other_leg_moves_faster"}
+    assert motion.kicking_side.dominant_foot == "left"
+    assert (motion.kicking_side.side, motion.kicking_side.reason) == ("right", None)
+    _expect_shot(motion)
 
 
 def test_several_people_give_no_phases() -> None:
@@ -230,8 +231,8 @@ def test_hidden_legs_give_no_phases() -> None:
         synthetic.kick,
         hidden=lambda i: () if i % 6 == 0 else ("right_ankle", "right_knee", "left_ankle"),
     )
-    motion = analyze_clip(seq, dominant_foot="right", config=GUESS)
-    assert _reasons(motion) == {"insufficient_coverage"}
+    motion = analyze_clip(seq, dominant_foot="right", contact_pts_ms=1600)
+    assert _reasons(motion) == {"leg_not_seen_near_mark"}
 
 
 def test_a_short_gap_keeps_the_phases_and_lowers_their_coverage() -> None:
@@ -407,11 +408,13 @@ def test_two_feet_that_go_along_are_not_a_kick(right: int, left: int, kick: bool
 
 
 @pytest.mark.parametrize("fps", [30, 60, 120])
-@pytest.mark.parametrize("mark", [None, 1300])
-def test_both_heels_up_is_not_a_kick(fps: int, mark: int | None) -> None:
+@pytest.mark.parametrize(
+    ("mark", "reason"), [(None, "contact_not_marked"), (1300, "kicking_side_ambiguous")]
+)
+def test_both_heels_up_is_not_a_kick(fps: int, mark: int | None, reason: str) -> None:
     pose = synthetic.clip(synthetic.heels_up, seconds=2.0, fps=fps)
     motion = analyze_clip(pose, dominant_foot="right", contact_pts_ms=mark)
-    assert _reasons(motion) == {"unclear_kick_motion"}
+    assert _reasons(motion) == {reason}
 
 
 def test_a_follow_through_without_a_mark_needs_a_backswing() -> None:

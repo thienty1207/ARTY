@@ -868,7 +868,7 @@ def _side(expected: Side | None, clip: ClipAnalysis) -> SideAnswer | None:
     found = clip.motion.kicking_side
     if expected is None:
         return None
-    if found.source == "user_dominant_foot":  # an input that comes back is not an answer
+    if found.source == "user_dominant_foot":  # version 1: an input that comes back is no answer
         return "given_by_user"
     if found.side is None:
         return "unknown"

@@ -100,12 +100,9 @@ def test_an_inferred_side_of_a_refused_input_names_the_input_problem() -> None:
     assert (side.side, side.source, side.reason) == (None, None, "multiple_people")
 
 
-def test_the_users_foot_is_kept_for_a_refused_input_but_not_segmented() -> None:
+def test_the_users_foot_is_recorded_for_a_refused_input_and_is_not_its_side() -> None:
     motion = _analyse(synthetic.clip(synthetic.kick, people=lambda _i: 2))
     side = motion.kicking_side
-    assert (side.side, side.source, side.reason) == (
-        "right",
-        "user_dominant_foot",
-        "multiple_people",
-    )
+    assert side.dominant_foot == "right"
+    assert (side.side, side.source, side.reason) == (None, None, "multiple_people")
     assert side.image_side is None

@@ -1,4 +1,4 @@
-"""``kick_leg_speed`` v2: experimental kick phases from kinematic events of one leg.
+"""``kick_leg_speed`` v3: experimental kick phases from kinematic events of one leg.
 
 This is a heuristic on 2D landmarks, not coach-validated. It does not detect the ball: contact
 is only what the user marks, otherwise unknown, and the swing/follow-through boundary is then the
@@ -15,16 +15,21 @@ ambiguous or covers too few frames, the phase is unknown with a reason. A contac
 before the top of the backswing, or after the foot has slowed down, contradicts the motion: the mark
 is kept, and the swing and follow-through are unknown, so the phases never overlap.
 
-Without a mark there are no phases: they are unknown, ``contact_not_marked``, or with a reason that
-says more. The clip alone does not say which movement is the kick. With ``guess_without_mark`` the
-rules look for it all the same. That is an experiment for tests and measurements; its known limits
-are below.
+Which leg kicked is read from the movement around the contact mark (version 3, ADR-034): see
+``_leg_at_mark``. The dominant foot is recorded and decides nothing; versions 0 to 2 measured the
+foot the user had named, also when the other one kicked (W36). Where the movement does not show one
+leg, there is no kicking leg and no phase. ``contact_check`` says whether the movement supports the
+mark (W37): it looked like a kick there, not that a ball was seen to be struck.
+
+Without a mark there is neither a leg nor a phase: ``contact_not_marked``. The clip alone does not
+say which movement is the kick. With ``guess_without_mark`` the rules look for it all the same, in
+the whole clip. That is an experiment for tests and measurements; its known limits are below.
 
 When the ankle moves faster than in walking but not as fast as a kick seen from the side, the clip
 alone does not say whether there is a kick: the reason is ``unclear_kick_motion``. A view from the
 front, a low frame rate or a hidden ankle can all cause it. The user's contact mark says that there
-is a kick, so with a mark near the leg's fastest moment its phases are looked for; every other rule
-stays as strict. (Version 0 called both ``no_kick_motion``, with a mark or without.)
+is a kick, so near a mark an ankle faster than in walking is enough; every other rule stays as
+strict. (Version 0 called both ``no_kick_motion``, with a mark or without.)
 
 The mark also says which movement is the kick. Its strike is the forward swing between the last knee
 bend before the mark and the mark; an earlier step is never taken instead, however fast or high.
@@ -44,10 +49,11 @@ Without a mark, a strike after which the knee bends again and the foot is as fas
 run-up step before the kick: the clip does not say which one is the kick, the reason is
 ``unclear_kick_motion``, and a mark settles it. The guess still takes a run-up step for the kick
 when the step is much faster than the strike, when the kick has a nearly straight knee, when the
-strike is hidden or dropped, and when the foot is as fast as in the strike before the knee is bent
-most. It can also start the swing at a deeper knee bend of the step before. A follow-through without
-a mark needs an observed backswing, and a strike in which the other foot goes along (a jump with
-both heels up) is ``unclear_kick_motion``.
+strike is hidden or dropped (unless both legs ran about as fast: then there is no leg), and when the
+foot is as fast as in the strike before the knee is bent most. It can also start the swing at a
+deeper knee bend of the step before. A follow-through without a mark needs an observed backswing,
+and a strike in which the other foot goes along (a jump with both heels up) is
+``unclear_kick_motion``.
 
 The top of the backswing must have been seen to be the top: when the knee angle is not known within
 ``max_top_gap_ms`` before it and after it, the leg may have gone further back out of sight, and the
@@ -64,11 +70,13 @@ One-frame jumps of a knee or ankle are removed first; the PoseSequence keeps the
 """
 
 from dataclasses import dataclass
+from itertools import pairwise
 from typing import Any
 
 from app.modules.motion.domain import (
     PHASE_METHOD,
     PHASE_METHOD_VERSION,
+    ContactMark,
     Coverage,
     KickingSide,
     PhaseId,
@@ -117,6 +125,14 @@ class PhaseConfig:
     spike_ratio: float = 0.35  # torso lengths a one-frame jump must exceed to be removed
     min_hip_separation: float = 0.15  # torso lengths between the hips to call an image side
     max_mark_offset_ms: int = 500  # a contact mark further from the fastest moment contradicts it
+    # A clip that starts later than this before the strike cannot show whether the other leg just
+    # took a step as fast. Set on the 5 adults to develop on: 300 refuses up to 10 % of their kicks.
+    min_lead_ms: int = 200
+    # Nearer to an edge of the clip than this, a step of the other leg may be cut off: then the leg
+    # must be edge_side_ratio times as fast, not side_ratio. Set on the same 5 adults.
+    edge_lead_ms: int = 300
+    edge_tail_ms: int = 150
+    edge_side_ratio: float = 2.0
     max_top_gap_ms: int = 100  # the knee is known this shortly before and after the top, or no top
     max_turn_ms: int = 100  # a foot that travels with a bent knee for longer: no time of the turn
     guess_without_mark: bool = False  # look for the kick in a clip without a contact mark
@@ -223,23 +239,81 @@ def _clip_peak(moves: Kinematics) -> float:
     return max(_peak(speed) for speed in moves.ankle_speed.values())
 
 
-def _may_be_kicking(
-    moves: Kinematics, side: Side, contact_pts_ms: int | None, config: PhaseConfig
-) -> bool:
-    """Fast enough for a kick; for a clip that is unclear, faster than walking near the mark."""
-    speed = moves.ankle_speed[side]
-    peak = _peak(speed)
-    if contact_pts_ms is None or _clip_peak(moves) >= config.min_peak_speed:
-        return peak >= config.min_peak_speed
-    if peak < config.max_walking_speed:
-        return False
-    peak_ms = moves.times[int(np.nanargmax(speed))]  # the first of equal maxima
-    return peak_ms is not None and abs(contact_pts_ms - peak_ms) <= config.max_mark_offset_ms
+def _other(side: Side) -> Side:
+    return "right" if side == "left" else "left"
 
 
 def _no_kick(moves: Kinematics, config: PhaseConfig) -> str:
     unclear = _clip_peak(moves) >= config.max_walking_speed
     return "unclear_kick_motion" if unclear else "no_kick_motion"
+
+
+def _seen(moves: Kinematics, side: Side, since: int, until: int, config: PhaseConfig) -> bool:
+    """Whether the speed of this ankle is known from ``since`` to ``until``, as far as the clip
+    goes, without a stretch longer than ``max_step_ms``."""
+    clip = [t for t in moves.times if t is not None]
+    speed = moves.ankle_speed[side]
+    known = [
+        t
+        for i in _window(moves.times, since, until)
+        if (t := moves.times[i]) is not None and np.isfinite(speed[i])
+    ]
+    edges = [max(since, clip[0]), *known, min(until, clip[-1])]
+    return all(after - before <= config.max_step_ms for before, after in pairwise(edges))
+
+
+def _leg_at_mark(
+    moves: Kinematics, mark_ms: int, config: PhaseConfig
+) -> tuple[Side, None] | tuple[None, str]:
+    """The leg that the movement around the mark shows to have kicked, or why none does.
+
+    The faster leg is the one with the fastest ankle within ``max_mark_offset_ms`` of the mark. The
+    other one is compared as far before and after that moment: a movement about as fast shortly
+    before or after is the beat of a run, not a run-up to a kick or a leg that stands. A leg that
+    was not seen is no evidence for the other one, and neither is a clip that shows less than
+    ``min_lead_ms`` before the strike. Near an edge of the clip, where a step may be cut off, the
+    leg must be ``edge_side_ratio`` times as fast.
+    """
+    times, reach = moves.times, config.max_mark_offset_ms
+    near = mark_ms - reach, mark_ms + reach
+    moments: list[tuple[float, int, Side]] = [
+        (float(speed[i]), i, side)
+        for side, speed in moves.ankle_speed.items()
+        for i in _window(times, *near)
+        if np.isfinite(speed[i])
+    ]
+    fastest, at, side = max(moments, key=lambda moment: moment[:2], default=(0.0, 0, None))
+    if side is None or fastest < config.max_walking_speed:
+        if not all(_seen(moves, leg, *near, config) for leg in moves.ankle_speed):
+            return None, "leg_not_seen_near_mark"
+        if _clip_peak(moves) >= config.min_peak_speed:
+            return None, "contact_mark_conflicts_with_motion"  # the kick is somewhere else
+        return None, _no_kick(moves, config)
+    strike_ms = times[at]
+    assert strike_ms is not None  # noqa: S101
+    clip = [t for t in times if t is not None]
+    lead_ms, tail_ms = strike_ms - clip[0], clip[-1] - strike_ms
+    around = strike_ms - reach, strike_ms + reach
+    other = _other(side)
+    if lead_ms < config.min_lead_ms or not all(
+        _seen(moves, other, *window, config) for window in (near, around)
+    ):
+        return None, "leg_not_seen_near_mark"
+    at_edge = lead_ms < config.edge_lead_ms or tail_ms < config.edge_tail_ms
+    ratio = config.edge_side_ratio if at_edge else config.side_ratio
+    if fastest < ratio * _peak(moves.ankle_speed[other][_window(times, *around)]):
+        return None, "kicking_side_ambiguous"
+    return side, None
+
+
+def _leg_of_clip(moves: Kinematics, config: PhaseConfig) -> tuple[Side, None] | tuple[None, str]:
+    """The guess without a mark: the leg whose ankle is clearly the fastest of the whole clip."""
+    left, right = _peak(moves.ankle_speed["left"]), _peak(moves.ankle_speed["right"])
+    if max(left, right) < config.min_peak_speed:
+        return None, _no_kick(moves, config)
+    if max(left, right) < config.side_ratio * min(left, right):
+        return None, "kicking_side_ambiguous"
+    return ("left" if left > right else "right"), None
 
 
 def kicking_side(
@@ -250,34 +324,22 @@ def kicking_side(
     refused: str | None = None,
     contact_pts_ms: int | None = None,
 ) -> KickingSide:
-    side: Side | None = dominant_foot
-    source: Any = "user_dominant_foot" if dominant_foot else None
-    reason: str | None = None
-    if refused is not None:  # nothing is inferred from a clip that cannot be read
-        return KickingSide(
-            dominant_foot=dominant_foot, side=side, source=source, image_side=None, reason=refused
-        )
-    if side is not None:
-        other: Side = "right" if side == "left" else "left"
-        mine, theirs = _peak(moves.ankle_speed[side]), _peak(moves.ankle_speed[other])
-        kicking = _may_be_kicking(moves, other, contact_pts_ms, config)
-        if kicking and theirs >= config.side_ratio * mine:
-            reason = "other_leg_moves_faster"
-    else:
-        left, right = _peak(moves.ankle_speed["left"]), _peak(moves.ankle_speed["right"])
-        fastest, slower = max(left, right), min(left, right)
-        faster: Side = "left" if left > right else "right"
-        if not _may_be_kicking(moves, faster, contact_pts_ms, config):
-            reason = _no_kick(moves, config)
-        elif fastest < config.side_ratio * slower:
-            reason = "kicking_side_ambiguous"
-        else:
-            side = faster
-            source = "motion_inference"
+    """The leg that kicked, from the movement alone. ``dominant_foot`` is recorded and decides
+    nothing: whoever is left-footed may have kicked with the right (W36, ADR-034)."""
+    side: Side | None = None
+    reason: str | None = refused
+    if reason is None and contact_pts_ms is None and not config.guess_without_mark:
+        reason = "contact_not_marked"
+    elif reason is None and moves.torso is None:
+        reason = "landmarks_unusable"
+    elif reason is None and contact_pts_ms is None:
+        side, reason = _leg_of_clip(moves, config)
+    elif reason is None and contact_pts_ms is not None:
+        side, reason = _leg_at_mark(moves, contact_pts_ms, config)
     return KickingSide(
         dominant_foot=dominant_foot,
         side=side,
-        source=source,
+        source=None if side is None else "motion_inference",
         image_side=None if side is None else _image_side(points, side, moves.torso, config),
         reason=reason,
     )
@@ -291,8 +353,7 @@ def _image_side(points: Any, side: Side, torso: float | None, config: PhaseConfi
     """
     if torso is None:
         return None
-    other = "right" if side == "left" else "left"
-    offset = points[:, INDEX[f"{side}_hip"], 0] - points[:, INDEX[f"{other}_hip"], 0]
+    offset = points[:, INDEX[f"{side}_hip"], 0] - points[:, INDEX[f"{_other(side)}_hip"], 0]
     offset = offset[np.isfinite(offset)]
     if not offset.size or abs(np.median(offset)) < config.min_hip_separation * torso:
         return None
@@ -624,7 +685,7 @@ def _legs_together(moves: Kinematics, side: Side, peak: int, config: PhaseConfig
         name: moves.points[:, INDEX[f"{name}_ankle"]] - moves.points[:, INDEX[f"{name}_hip"]]
         for name in moves.ankle_speed
     }
-    mine, theirs = feet[side], feet["right" if side == "left" else "left"]
+    mine, theirs = feet[side], feet[_other(side)]
     peak_ms = moves.times[peak]
     assert peak_ms is not None  # noqa: S101
     along = own = 0.0
@@ -696,7 +757,7 @@ def segment(
         return _all_unknown(clip, refused)
     if moves.torso is None:
         return _all_unknown(clip, "landmarks_unusable")
-    if side.side is None or side.reason is not None:
+    if side.side is None:
         return _all_unknown(clip, side.reason or "kicking_side_unknown")
     hip, knee, ankle = (
         moves.points[:, INDEX[f"{side.side}_{joint}"]] for joint in ("hip", "knee", "ankle")
@@ -706,8 +767,6 @@ def segment(
     if leg.sum() < config.min_leg_ratio * len(frames):
         return _all_unknown(clip, "insufficient_coverage")
     speed = moves.ankle_speed[side.side]
-    if not _may_be_kicking(moves, side.side, contact_pts_ms, config):
-        return _all_unknown(clip, _no_kick(moves, config))
     times = moves.times
     foot = (ankle - hip) / moves.torso
     peak, top, second = _strike(times, speed, knee_angles, foot[:, 1], config)
@@ -725,8 +784,6 @@ def segment(
     if contact_pts_ms is not None and marked is None:
         # No strike is near the mark: nothing says which movement is the kick.
         return _all_unknown(clip, "contact_mark_conflicts_with_motion")
-    if contact_pts_ms is None and not config.guess_without_mark:
-        return _all_unknown(clip, "contact_not_marked")
     peak_ms = times[peak]
     assert peak_ms is not None  # noqa: S101
 
@@ -846,3 +903,25 @@ def segment(
             )
         )
     return result
+
+
+def contact_check(
+    side: KickingSide, phases: list[PhaseInterval], contact_pts_ms: int | None
+) -> ContactMark:
+    """The mark, and whether the movement around it looks like a kick: its swing or its
+    follow-through was found. Otherwise the reason that says most."""
+    if contact_pts_ms is None:
+        return ContactMark(status="unknown", pts_ms=None)
+    swing, after = (
+        next(p for p in phases if p.phase_id == name) for name in ("swing", "follow_through")
+    )
+    if "observed" in (swing.status, after.status):
+        return ContactMark(status="user_marked", pts_ms=contact_pts_ms, motion_check="supported")
+    conflict = "contact_mark_conflicts_with_motion"
+    against = conflict if conflict in (swing.reason, after.reason) else None
+    return ContactMark(
+        status="user_marked",
+        pts_ms=contact_pts_ms,
+        motion_check="not_supported",
+        motion_reason=side.reason or against or after.reason or swing.reason,
+    )

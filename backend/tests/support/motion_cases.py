@@ -4,6 +4,7 @@
     python -m tests.support.motion_cases --add FILE.json.gz
     python -m tests.support.motion_cases --again FILE.json.gz
     python -m tests.support.motion_cases --medians OUT.json
+    python -m tests.support.motion_cases --example OUT.json
 
 Three kinds: ``geometry`` states the right answer itself (angles worked out by hand, missing or
 unusable points); ``python`` records what the Python reference gives on synthetic skeletons, for
@@ -14,7 +15,8 @@ licensed clips (numbers only). The Python tests recompute every case too.
 tests/contract/motion_median_cases.v1.json). ``--add`` appends the cases that the file does not have
 yet. ``--again`` records every answer anew, for a new version of a method, with the licensed poses
 of the file itself. Each case names the versions it was recorded with; the whole file was last
-recorded with version 2 of the phases (P18-B3c).
+recorded with version 3 of the phases (ADR-034). ``--example`` writes the synthetic session
+tests/contract/pose_motion.v2.example.json.
 
 Without a mark the engine gives no phases. The cases run with ``guess_without_mark``, so that both
 engines are still compared on the rules behind it; one with ``"guess_without_mark": false`` runs as
@@ -25,13 +27,14 @@ import argparse
 import gzip
 import json
 import math
+import re
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from app.modules.analysis.result import PoseMotionResult
+from app.modules.analysis.result import ClipAnalysis, PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import PHASE_METHOD, PHASE_METHOD_VERSION, Side
 from app.modules.motion.metrics import METHOD_VERSIONS
@@ -396,7 +399,7 @@ def _as_in_the_app_specs() -> list[dict[str, Any]]:
         ("app_kick_without_a_mark", shot, "right", None, True, False),
         ("app_kick_without_a_mark_or_a_foot", shot, None, None, False, False),
         ("app_kick_with_a_mark", shot, "right", 1600, True, False),
-        # These say more than that the mark is missing.
+        # Also where the movement would say more: without a mark nobody asks which leg kicked.
         ("app_walking_without_a_mark", _pose(walking, _times(30)), "right", None, False, False),
         ("app_two_kicks_without_a_mark", _pose(two_kicks, _times(15, 4.2)), "right", None, False,
          False),
@@ -411,11 +414,83 @@ def _as_in_the_app_specs() -> list[dict[str, Any]]:
         ("mark_on_a_run_up_step", quick, "right", 846, False, False),
         ("mark_on_the_kick_after_it", quick, "right", 1352, False, False),
         ("bend_starts_out_of_sight", late, "right", 1600, False, False),
+        *_kicking_leg_specs(),
     ]  # fmt: skip
     return [
         {"name": name, "pose": pose, "foot": foot, "contact": mark, "reliability": judged,
          **({} if guess else {"guess_without_mark": False})}
         for name, pose, foot, mark, judged, guess in specs
+    ]  # fmt: skip
+
+
+def standing_leg_swings_early(t: float) -> Body:
+    """The left leg swings fast at 0.25 to 0.55 s; the right-footed shot starts at 1 s."""
+    if t >= 1.0:
+        return kick(t - 1.0)
+    up = smooth(t, 0.35, 0.45) - smooth(t, 0.45, 0.55)
+    bend = smooth(t, 0.25, 0.35) - smooth(t, 0.45, 0.55)
+    return side_view(200, (0.0, 175.0), (130 * up, 176 - 130 * bend))
+
+
+def kick_after_a_step_of_the_other_leg(gap_ms: int) -> Callable[[float], Body]:
+    """The shot, whose foot is fastest at about 1600 ms. The left thigh swings forward by 55 degrees
+    in 200 ms, fastest ``gap_ms`` before that: 0.96 rad x pi / 0.4 s x 210/150 torso lengths, about
+    10.6 torso lengths a second. That is more than the shot's (about 13) over ``side_ratio``."""
+    middle = 1.6 - gap_ms / 1000
+
+    def body(t: float) -> Body:
+        shot = kick(t)
+        swing = 55 * smooth(t, middle - 0.1, middle + 0.1)
+        rest = smooth(t, middle - 0.35, middle - 0.1) + smooth(t, middle + 0.1, middle + 0.35)
+        step = side_view(shot["left_hip"][0] + 4, (0.0, 176.0), (swing - 27.5 * rest, 170.0))
+        return shot | {name: step[name] for name in ("left_knee", "left_ankle")}
+
+    return body
+
+
+def running_in_place(hz: float) -> Callable[[float], Body]:
+    """Both legs do the same, half a stride apart."""
+
+    def leg(phase: float) -> tuple[float, float]:
+        return 40 * math.sin(phase), 175 - 60 * max(0.0, math.cos(phase))
+
+    def body(t: float) -> Body:
+        phase = 2 * math.pi * hz * t
+        return side_view(400, leg(phase), leg(phase + math.pi))
+
+    return body
+
+
+def _kicking_leg_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bool, bool]]:
+    """ADR-034: the movement around the mark says which leg kicked and whether there was a kick."""
+    shot, left = _pose(kick, _times(30)), _pose(mirrored(kick), _times(30))
+    early = _pose(standing_leg_swings_early, _times(15, 3.6))
+    after_a_step = _pose(kick_after_a_step_of_the_other_leg(250), _times(30))
+    run = _pose(running_in_place(1.6), _times(30, 2.0))
+
+    def without(joint: str, first: int, last: int) -> PoseSequence:
+        return _pose(kick, _times(30), hidden=dict.fromkeys(range(first, last + 1), (joint,)))
+
+    return [
+        ("foot_left_kick_right", shot, "left", 1600, True, False),
+        ("foot_right_kick_left", left, "right", 1600, True, False),
+        ("foot_left_kick_left", left, "left", 1600, False, False),
+        ("mark_167_ms_before_the_strike", shot, None, 1433, True, False),
+        ("mark_167_ms_after_the_strike", shot, None, 1767, True, False),
+        ("mark_off_the_kick", shot, "right", 0, True, False),
+        ("mark_on_a_walk", _pose(walking, _times(30)), "right", 1600, True, False),
+        ("standing_leg_swings_early", early, "left", 2600, False, False),
+        ("step_of_the_standing_leg_just_before", after_a_step, None, 1600, False, False),
+        ("running_in_place", run, "right", 1000, False, False),
+        ("running_in_place_at_the_start", run, None, 0, False, False),
+        ("running_in_place_at_the_end", run, None, run.duration_ms, False, False),
+        # Frames 33 ms apart: 5 hidden ones leave 200 ms without a speed or more.
+        ("standing_leg_hidden_near_the_mark", without("left_ankle", 44, 52), None, 1600, True,
+         False),
+        ("standing_leg_hidden_for_one_frame", without("left_ankle", 48, 48), None, 1600, False,
+         False),
+        ("kicking_leg_hidden_near_the_mark", without("right_ankle", 34, 64), "right", 1600, False,
+         False),
     ]  # fmt: skip
 
 
@@ -788,6 +863,29 @@ def build(licensed: dict[str, PoseSequence]) -> dict[str, Any]:
     }
 
 
+def example() -> PoseMotionResult:
+    """A session as the app makes it: a kick with a mark on it, and a reference clip in which nobody
+    moves, with a mark that the movement does not support."""
+    kicks = stepped(5).model_copy(
+        update={"clip_id": "c1f1f4a0-0000-4000-8000-000000000001", "role": "personal"}
+    )
+    still = _pose(
+        standing, [0, 40, 80], role="reference", clip_id="c1f1f4a0-0000-4000-8000-000000000002"
+    )
+    return PoseMotionResult(
+        session_id="0b0a7a2e-6f0e-4c2f-9d0e-5d7d1d6a1c11",
+        skill="shooting_basic",
+        clips=[
+            ClipAnalysis(
+                pose=kicks, motion=analyze_clip(kicks, dominant_foot="left", contact_pts_ms=875)
+            ),
+            ClipAnalysis(
+                pose=still, motion=analyze_clip(still, dominant_foot=None, contact_pts_ms=40)
+            ),
+        ],
+    )
+
+
 def read(path: Path) -> dict[str, Any]:
     return json.loads(gzip.decompress(path.read_bytes()))
 
@@ -812,11 +910,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("out", type=Path)
     parser.add_argument("--licensed", action="append", default=[], metavar="NAME=FILE")
     parser.add_argument("--medians", action="store_true")
+    parser.add_argument("--example", action="store_true")
     parser.add_argument("--add", action="store_true")
     parser.add_argument("--again", action="store_true")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     if args.medians:
         text = json.dumps(median_document(), separators=(",", ":")) + "\n"
+        args.out.write_text(text, encoding="utf-8", newline="\n")
+        return 0
+    if args.example:
+        text = json.dumps(example().model_dump(mode="json"), indent=1)
+        numbers = re.compile(r"\[[^][{}\"]*\]")  # one landmark or series a line
+        text = numbers.sub(lambda found: " ".join(found[0].split()), text) + "\n"
         args.out.write_text(text, encoding="utf-8", newline="\n")
         return 0
     if args.add:

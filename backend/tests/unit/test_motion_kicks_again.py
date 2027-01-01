@@ -158,21 +158,17 @@ def test_a_hidden_top_of_the_backswing_is_not_taken_from_the_edge_of_the_gap(mar
     _of_the_kick(kick, result)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="C: guessing without a mark, a hidden strike makes the run-up step the whole kick",
-)
+# C was that the guess took the run-up step for the whole kick. Without the user's foot (ADR-034)
+# the two legs of the run are about as fast as each other, and the guess names neither.
+
+
 def test_a_hidden_strike_without_a_mark_does_not_make_a_running_step_the_kick() -> None:
     pose = _pose(HIDDEN_WITHOUT_A_MARK, hidden_ms=(-150, 150))
-    _of_the_kick(HIDDEN_WITHOUT_A_MARK, analyze_clip(pose, dominant_foot="right", config=GUESS))
+    result = analyze_clip(pose, dominant_foot="right", config=GUESS)
+    _of_the_kick(HIDDEN_WITHOUT_A_MARK, result)
+    assert {p.reason for p in result.phases} == {"kicking_side_ambiguous"}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="C: the same, when the frames of the strike are dropped as upside_down by the extractor",
-)
 def test_a_strike_with_the_trunk_past_level_does_not_make_a_running_step_the_kick() -> None:
     kick = HIDDEN_WITHOUT_A_MARK
     low, high = kick.contact_ms / 1000 - 0.15, kick.contact_ms / 1000 + 0.15
@@ -203,7 +199,9 @@ def test_a_strike_with_the_trunk_past_level_does_not_make_a_running_step_the_kic
     dropped = [f for f in pose.frames if "upside_down" in (f.unusable or {})]
     if not dropped:
         raise RuntimeError("the fixture no longer leans past level")
-    _of_the_kick(kick, analyze_clip(pose, dominant_foot="right", config=GUESS))
+    result = analyze_clip(pose, dominant_foot="right", config=GUESS)
+    _of_the_kick(kick, result)
+    assert {p.reason for p in result.phases} == {"kicking_side_ambiguous"}
 
 
 # The kick is faster than the step before it in both clips below, so neither is the step "much

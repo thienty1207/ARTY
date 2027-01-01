@@ -1,9 +1,11 @@
-"""``arty.reliability`` v0: experimental rules for which summary values the evidence supports.
+"""``arty.reliability`` v1: experimental rules for which summary values the evidence supports.
 
 Not coach validated and not part of the analysis pipeline. :func:`assess` judges the measured
 observations of an analysed clip from its PoseSequence and ClipMotion; :func:`gate` returns a copy
 in which the ones judged unreliable are unknown, with the reason, their coverage and method kept.
-The ``arty.pose_motion`` v1 contract is unchanged (reason codes are free text there) and the rules
+Version 1 also refuses the values at a contact mark that the movement does not support (W37,
+ADR-034), and at one that nobody checked (a v1 document). Everything that shows, compares or judges
+numbers reads the gated result. Reason codes are free text in ``arty.pose_motion``, and the rules
 carry their own version.
 
 The signals say that the evidence for a value is thin or unsteady, never that a kept value is right:
@@ -22,7 +24,7 @@ from app.modules.motion.metrics import metric_arrays, observations
 from app.modules.motion.phases import PhaseConfig, input_problem, kicking_side, kinematics, segment
 from app.modules.pose.domain import PoseSequence
 
-RULES_VERSION = "arty.reliability/0"
+RULES_VERSION = "arty.reliability/1"
 """Changes whenever a rule or a default below changes."""
 PROBES = 4
 # A fixed table of signs (no random generator at run time, so that any implementation reproduces the
@@ -188,6 +190,8 @@ def assess(
         summary = observation.statistic == "median"  # a value at a mark is one frame by design
         short = observation.phase_id is not None or not summary
         reasons: list[str] = []
+        if observation.statistic == "at_mark" and motion.contact.motion_check != "supported":
+            reasons.append(motion.contact.motion_reason or "contact_not_checked")
         # The engine already refuses a clip with more than a tenth of its frames crowded; in a short
         # window a second person can swap the body being measured.
         if short and any(sequence.frames[i].status == "multiple_people" for i in scope):

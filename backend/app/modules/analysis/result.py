@@ -1,4 +1,8 @@
-"""The ``arty.pose_motion`` v1 result document. It carries no file path, name or other location.
+"""The ``arty.pose_motion`` result document. It carries no file path, name or other location.
+
+Version 2 is written. Its kicking leg comes from the movement alone, and each contact mark says
+whether the movement supports it (ADR-034). Version 1 stays readable by its own rules: there the
+dominant foot was the kicking leg, and nobody checked a mark.
 
 A document whose parts belong to different clips, or whose motion says more than its pose can
 support, is refused with a code (contracts README of SPEC-003).
@@ -6,9 +10,14 @@ support, is refused with a code (contracts README of SPEC-003).
 
 import math
 from statistics import median
-from typing import Literal, Self
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import model_validator
+from pydantic import (
+    BeforeValidator,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 from app.modules.analysis.manifest_input import OPAQUE_ID
 from app.modules.motion.domain import (
@@ -22,7 +31,7 @@ from app.modules.motion.domain import (
     lowest_visibility,
     median_direction,
 )
-from app.modules.pose.domain import Contract, PoseSequence, SchemaVersion
+from app.modules.pose.domain import Contract, PoseSequence
 from app.modules.pose.landmarks import INDEX
 
 RESULT_CONTRACT = "arty.pose_motion"
@@ -188,13 +197,59 @@ def _check_summary(where: str, o: MetricObservation, values: list[float | None])
             raise ValueError(f"value_mismatch: {where} is not the value of its series")
 
 
+def _plain_int(value: object) -> object:
+    """A version is not read from true or 2.0, which are equal to a whole number."""
+    if type(value) is not int:
+        raise ValueError("invalid_number: expected an integer")
+    return value
+
+
+def _check_version_1(motion: ClipMotion) -> None:
+    """The dominant foot, when it is known, is the leg; only without it does the motion decide."""
+    side, contact = motion.kicking_side, motion.contact
+    if side.dominant_foot is not None and side.source != "user_dominant_foot":
+        raise ValueError("side_inconsistent: in version 1 the answer is the side")
+    if contact.motion_check is not None:
+        raise ValueError("contact_inconsistent: version 1 does not check a mark")
+
+
+def _check_version_2(motion: ClipMotion) -> None:
+    side, contact = motion.kicking_side, motion.contact
+    if side.source == "user_dominant_foot":
+        raise ValueError("side_inconsistent: in version 2 the dominant foot is not the side")
+    swung = any(
+        phase.status == "observed" and phase.phase_id in ("swing", "follow_through")
+        for phase in motion.phases
+    )
+    expected = None if contact.pts_ms is None else "supported" if swung else "not_supported"
+    if contact.motion_check != expected:
+        raise ValueError("contact_inconsistent: the check of the mark and the phases disagree")
+
+
 class PoseMotionResult(Contract):
     contract: Literal["arty.pose_motion"] = "arty.pose_motion"
-    schema_version: SchemaVersion = 1
+    schema_version: Annotated[Literal[1, 2], BeforeValidator(_plain_int)] = 2
     session_id: str | None
     skill: Literal["shooting_basic"] = "shooting_basic"
     clips: list[ClipAnalysis]
     """One clip of any role, or a session: the personal clip, then the reference."""
+
+    @model_validator(mode="after")
+    def _says_what_its_version_can_say(self) -> Self:
+        for clip in self.clips:
+            (_check_version_1 if self.schema_version == 1 else _check_version_2)(clip.motion)
+        return self
+
+    # No return annotation: pydantic would take it for the schema of the document.
+    @model_serializer(mode="wrap")
+    def _written_as_its_version(self, handler: SerializerFunctionWrapHandler):  # type: ignore[no-untyped-def]
+        """A version 1 document has no fields of version 2, also when it is written again."""
+        document: dict[str, Any] = handler(self)
+        if self.schema_version == 1:
+            for clip in document.get("clips", []):
+                for name in ("motion_check", "motion_reason"):
+                    clip["motion"]["contact"].pop(name, None)
+        return document
 
     @model_validator(mode="after")
     def _is_one_clip_or_a_session(self) -> Self:

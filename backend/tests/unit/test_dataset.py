@@ -1315,6 +1315,12 @@ def test_the_kicking_side_is_an_answer_only_when_the_motion_gave_it() -> None:
         assert sum(sides.values()) == 2
     echo = _human(item, _clip(foot="right"))
     assert echo["status"] == "NOT EVALUATED"  # the user's own answer came back
+    # Since version 2 of the document the foot is recorded and the motion still gives the leg.
+    found = _clip(side="left")
+    side = found.motion.kicking_side.model_copy(update={"dominant_foot": "right"})
+    motion = found.motion.model_copy(update={"kicking_side": side})
+    named = _human(item, found.model_copy(update={"motion": motion}))["all"]["kicking_side"]
+    assert (named["wrong"], named["given_by_user"]) == (1, 0)
 
 
 def test_a_contact_mark_of_the_user_is_an_input_and_not_a_prediction() -> None:

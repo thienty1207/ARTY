@@ -1,4 +1,4 @@
-"""MetricObservation and PhaseInterval v1. Missing evidence is ``null`` with a reason, never 0.
+"""MetricObservation and PhaseInterval. Missing evidence is ``null`` with a reason, never 0.
 
 Angles are 2D angles in the image plane of one camera. They are not anatomical joint angles, not
 forces, speeds or distances, and nothing here is a score or a judgement of technique.
@@ -150,12 +150,14 @@ def lowest_visibility(pose: PoseSequence, metric_id: str, frames: Iterable[int])
 
 
 PHASE_METHOD = "kick_leg_speed"
-PHASE_METHOD_VERSION = 2
-PHASE_METHODS: frozenset[tuple[str, int]] = frozenset((PHASE_METHOD, v) for v in (0, 1, 2))
+PHASE_METHOD_VERSION = 3
+PHASE_METHODS: frozenset[tuple[str, int]] = frozenset((PHASE_METHOD, v) for v in (0, 1, 2, 3))
 """(method, version) of the phases, the experimental heuristic of phases.py. Version 0 gave
 ``no_kick_motion`` for an unclear motion too, with a contact mark or without (P17-01). Versions 0
 and 1 took the last frame within 5 degrees of the deepest knee bend for the top of the backswing,
-version 2 takes the deepest one, so their swings begin at different frames (P18-B3c)."""
+version 2 takes the deepest one, so their swings begin at different frames (P18-B3c). Versions
+0 to 2 took the dominant foot for the kicking leg when it was known; version 3 reads the leg from
+the movement around the mark and has none without that evidence (ADR-034)."""
 
 
 def _check_metric(
@@ -212,6 +214,10 @@ class MetricSeries(Contract):
 
 
 class MetricObservation(Contract):
+    """One value of one metric in one scope. ``at_mark`` is the angle of the frame that the user
+    chose and does not say that a ball was struck there: readers use the gated result
+    (reliability.py), which refuses it when ``ContactMark.motion_check`` is not ``supported``."""
+
     metric_id: str
     clip_id: str
     phase_id: PhaseId | None
@@ -296,22 +302,36 @@ class PhaseInterval(Contract):
 
 
 class ContactMark(Contract):
+    """The frame that the user chose as the contact, kept as given. The document holds the angles of
+    that frame whatever the check says: readers use the gated result (reliability.py)."""
+
     status: Literal["user_marked", "unknown"]
     pts_ms: Int | None
+    motion_check: Literal["supported", "not_supported"] | None = None
+    """Whether the movement around the mark looks like a kick, not whether a ball was seen to be
+    struck. Null without a mark, and in version 1 documents, where nobody checked."""
+    motion_reason: str | None = None
 
     @model_validator(mode="after")
     def _a_mark_has_a_time(self) -> Self:
         if (self.status == "user_marked") != (self.pts_ms is not None):
             raise ValueError("contact_inconsistent: a mark, and only a mark, has a time")
+        if self.motion_check is not None and self.pts_ms is None:
+            raise ValueError("contact_inconsistent: there is no mark to check")
+        if (self.motion_check == "not_supported") != bool(self.motion_reason):
+            raise ValueError("contact_inconsistent: a refused mark, and only that, has a reason")
         return self
 
 
 class KickingSide(Contract):
     dominant_foot: Side | None
-    """The owner's answer for this clip; a reference clip never inherits the user's foot."""
+    """The owner's answer for this clip, recorded as given; a reference clip never inherits the
+    user's foot. Since version 2 of the document it does not decide ``side``."""
     side: Side | None
-    """The leg whose motion is segmented (anatomical, as the model names it)."""
+    """The leg whose motion is segmented (anatomical, as the model names it): since version 2 of the
+    document, the one that the movement shows to have kicked."""
     source: Literal["user_dominant_foot", "motion_inference"] | None
+    """``user_dominant_foot`` is of version 1 documents only."""
     image_side: Side | None
     """Side of the picture on which the kicking leg's hip appears; null when the hips overlap."""
     mirrored: Literal["not_detectable"] = "not_detectable"
@@ -319,13 +339,14 @@ class KickingSide(Contract):
 
     @model_validator(mode="after")
     def _the_side_has_its_source(self) -> Self:
-        """The answer when there is one, else the motion, else no side and the reason."""
-        if self.dominant_foot is not None:
-            fits = self.side == self.dominant_foot and self.source == "user_dominant_foot"
-        elif self.side is not None:
-            fits = self.source == "motion_inference" and self.reason is None
-        else:
+        """The motion, the answer (version 1), or no side and the reason. Which of them a version
+        of the document allows is checked where the version is known (``PoseMotionResult``)."""
+        if self.side is None:
             fits = self.source is None and self.image_side is None and bool(self.reason)
+        elif self.source == "user_dominant_foot":
+            fits = self.side == self.dominant_foot
+        else:
+            fits = self.source == "motion_inference" and self.reason is None
         if not fits:
             raise ValueError("side_inconsistent: the side, its source and the reason disagree")
         return self

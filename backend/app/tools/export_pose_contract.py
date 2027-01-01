@@ -1,6 +1,9 @@
-"""Write the JSON Schema of the ``arty.pose_motion`` v1 result document.
+"""Write the JSON Schema of the ``arty.pose_motion`` result document, version 2.
 
-    python -m app.tools.export_pose_contract ../tests/contract/pose_motion.v1.schema.json
+    python -m app.tools.export_pose_contract ../tests/contract/pose_motion.v2.schema.json
+
+The schema also describes what the reader accepts of version 1. That version has its own file,
+``pose_motion.v1.schema.json``, which stays as it was and is not written any more.
 
 Standard library and pydantic only, so it runs without the ``worker`` extra.
 """
