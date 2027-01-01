@@ -322,27 +322,62 @@ String _noKick(Kinematics moves, PhaseConfig config) =>
     ? 'unclear_kick_motion'
     : 'no_kick_motion';
 
-/// Whether the speed of this ankle is known from [since] to [until], as far as the clip goes,
-/// without a stretch longer than [PhaseConfig.maxStepMs].
-bool _seen(
+/// How fast this ankle at least was from [since] to [until], as far as the clip goes, or null when
+/// a strike may have happened there out of sight (W40).
+///
+/// While the ankle is lost it has no speed, and neither has the picture in which it comes back. What
+/// it travelled meanwhile says how fast it must have been on average, when it comes back within
+/// [PhaseConfig.maxStepMs]. When it comes back later or never, a foot can have struck and returned:
+/// then less than [PhaseConfig.burstGapMs] of the time asked about may be out of sight. Between two
+/// pictures with none in between it is [PhaseConfig.maxStepMs]. An ankle in no picture is not known
+/// at all (W41).
+double? _leastTopSpeed(
   Kinematics moves,
   Side side,
   int since,
   int until,
   PhaseConfig config,
 ) {
-  final clip = moves.times.nonNulls;
-  final speed = moves.ankleSpeed[side]!;
-  final edges = [
-    math.max(since, clip.first),
-    for (final i in _window(moves.times, since, until))
-      if (speed[i].isFinite) moves.times[i]!,
-    math.min(until, clip.last),
+  final torso = moves.torso;
+  final times = moves.times;
+  final ankle = landmarkIndex['${side.name}_ankle']!;
+  final hip = landmarkIndex['${side.name}_hip']!;
+  (double, double) placeAt(int i) => (
+    moves.points.x(i, ankle) - moves.points.x(i, hip),
+    moves.points.y(i, ankle) - moves.points.y(i, hip),
+  );
+  final timed = [
+    for (final (i, t) in times.indexed)
+      if (t != null) (i, t),
   ];
-  for (var k = 1; k < edges.length; k++) {
-    if (edges[k] - edges[k - 1] > config.maxStepMs) return false;
+  final seen = [
+    for (final (k, (i, t)) in timed.indexed)
+      if (placeAt(i) case (final x, final y) when x.isFinite && y.isFinite)
+        (order: k, ms: t, x: x, y: y),
+  ];
+  if (torso == null || seen.isEmpty) return null;
+  final before = seen.first.ms - math.max(since, timed.first.$2);
+  final after = math.min(until, timed.last.$2) - seen.last.ms;
+  if (math.max(before, after) >= config.burstGapMs) return null;
+  final speed = moves.ankleSpeed[side]!;
+  var top = peakOf([for (final i in _window(times, since, until)) speed[i]]);
+  for (var n = 1; n < seen.length; n++) {
+    final left = seen[n - 1], back = seen[n];
+    if (back.ms <= since || left.ms >= until) continue;
+    final ms = back.ms - left.ms;
+    final lost = back.order > left.order + 1, long = ms > config.maxStepMs;
+    final unseen = math.min(back.ms, until) - math.max(left.ms, since);
+    if (long &&
+        (unseen > config.maxStepMs || (lost && unseen >= config.burstGapMs))) {
+      return null;
+    }
+    if (lost || long) {
+      final dx = back.x - left.x, dy = back.y - left.y;
+      final way = math.sqrt(dx * dx + dy * dy) / torso;
+      top = math.max(top, way / math.min(ms, config.maxStepMs) * 1000);
+    }
   }
-  return true;
+  return top;
 }
 
 /// The leg that the movement around the mark shows to have kicked, or why none does.
@@ -350,15 +385,16 @@ bool _seen(
 /// The faster leg is the one with the fastest ankle within [PhaseConfig.maxMarkOffsetMs] of the
 /// mark. The other one is compared as far before and after that moment: a movement about as fast
 /// shortly before or after is the beat of a run, not a run-up to a kick or a leg that stands. A leg
-/// that was not seen is no evidence for the other one, and neither is a clip that shows less than
-/// [PhaseConfig.minLeadMs] before the strike. Near an edge of the clip, where a step may be cut off,
-/// the leg must be [PhaseConfig.edgeSideRatio] times as fast.
+/// that was out of sight when it could have struck is no evidence for the other one (see
+/// [_leastTopSpeed]), and neither is a clip that shows less than [PhaseConfig.minLeadMs] before the
+/// strike. Near an edge of the clip, where a step may be cut off, the leg must be
+/// [PhaseConfig.edgeSideRatio] times as fast.
 (Side?, String?) _legAtMark(Kinematics moves, int markMs, PhaseConfig config) {
   final times = moves.times;
   final reach = config.maxMarkOffsetMs;
   final near = (markMs - reach, markMs + reach);
-  bool seen(Side leg, (int, int) window) =>
-      _seen(moves, leg, window.$1, window.$2, config);
+  double? leastTopSpeed(Side leg, (int, int) window) =>
+      _leastTopSpeed(moves, leg, window.$1, window.$2, config);
 
   // The fastest moment; of equal speeds the last frame, and on the same frame the left leg.
   (double, int, Side)? strike;
@@ -374,8 +410,11 @@ bool _seen(
     }
   }
   if (strike == null || strike.$1 < config.maxWalkingSpeed) {
-    if (!Side.values.every((leg) => seen(leg, near))) {
-      return (null, 'leg_not_seen_near_mark');
+    for (final leg in Side.values) {
+      final known = leastTopSpeed(leg, near);
+      if (known == null || known >= config.maxWalkingSpeed) {
+        return (null, 'leg_not_seen_near_mark');
+      }
     }
     if (_clipPeak(moves) >= config.minPeakSpeed) {
       return (null, _markConflict); // the kick is somewhere else
@@ -388,15 +427,14 @@ bool _seen(
   final tailMs = times.nonNulls.last - strikeMs;
   final around = (strikeMs - reach, strikeMs + reach);
   final other = side.other;
-  if (leadMs < config.minLeadMs || !seen(other, near) || !seen(other, around)) {
+  final theirs = leastTopSpeed(other, around);
+  if (leadMs < config.minLeadMs ||
+      leastTopSpeed(other, near) == null ||
+      theirs == null) {
     return (null, 'leg_not_seen_near_mark');
   }
   final atEdge = leadMs < config.edgeLeadMs || tailMs < config.edgeTailMs;
   final ratio = atEdge ? config.edgeSideRatio : config.sideRatio;
-  final otherSpeed = moves.ankleSpeed[other]!;
-  final theirs = peakOf([
-    for (final i in _window(times, around.$1, around.$2)) otherSpeed[i],
-  ]);
   if (fastest < ratio * theirs) return (null, 'kicking_side_ambiguous');
   return (side, null);
 }

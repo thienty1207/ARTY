@@ -248,18 +248,40 @@ def _no_kick(moves: Kinematics, config: PhaseConfig) -> str:
     return "unclear_kick_motion" if unclear else "no_kick_motion"
 
 
-def _seen(moves: Kinematics, side: Side, since: int, until: int, config: PhaseConfig) -> bool:
-    """Whether the speed of this ankle is known from ``since`` to ``until``, as far as the clip
-    goes, without a stretch longer than ``max_step_ms``."""
-    clip = [t for t in moves.times if t is not None]
-    speed = moves.ankle_speed[side]
-    known = [
-        t
-        for i in _window(moves.times, since, until)
-        if (t := moves.times[i]) is not None and np.isfinite(speed[i])
-    ]
-    edges = [max(since, clip[0]), *known, min(until, clip[-1])]
-    return all(after - before <= config.max_step_ms for before, after in pairwise(edges))
+def _least_top_speed(
+    moves: Kinematics, side: Side, since: int, until: int, config: PhaseConfig
+) -> float | None:
+    """How fast this ankle at least was from ``since`` to ``until``, as far as the clip goes, or
+    None when a strike may have happened there out of sight (W40).
+
+    While the ankle is lost it has no speed, and neither has the picture in which it comes back.
+    What it travelled meanwhile says how fast it must have been on average, when it comes back
+    within ``max_step_ms``. When it comes back later or never, a foot can have struck and returned:
+    then less than ``burst_gap_ms`` of the time asked about may be out of sight. Between two
+    pictures with none in between it is ``max_step_ms``. An ankle in no picture is not known (W41).
+    """
+    times = moves.times
+    path = moves.points[:, INDEX[f"{side}_ankle"]] - moves.points[:, INDEX[f"{side}_hip"]]
+    timed = [(i, t) for i, t in enumerate(times) if t is not None]
+    seen = [(k, i, t) for k, (i, t) in enumerate(timed) if np.isfinite(path[i]).all()]
+    if moves.torso is None or not seen:
+        return None
+    before = seen[0][2] - max(since, timed[0][1])
+    after = min(until, timed[-1][1]) - seen[-1][2]
+    if max(before, after) >= config.burst_gap_ms:
+        return None
+    top = _peak(moves.ankle_speed[side][_window(times, since, until)])
+    for (k, i, left), (m, j, back) in pairwise(seen):
+        if back <= since or left >= until:
+            continue
+        lost, long = m > k + 1, back - left > config.max_step_ms
+        unseen = min(back, until) - max(left, since)
+        if long and (unseen > config.max_step_ms or (lost and unseen >= config.burst_gap_ms)):
+            return None
+        if lost or long:
+            way = float(np.linalg.norm(path[j] - path[i])) / moves.torso
+            top = max(top, way / min(back - left, config.max_step_ms) * 1000)
+    return top
 
 
 def _leg_at_mark(
@@ -270,9 +292,10 @@ def _leg_at_mark(
     The faster leg is the one with the fastest ankle within ``max_mark_offset_ms`` of the mark. The
     other one is compared as far before and after that moment: a movement about as fast shortly
     before or after is the beat of a run, not a run-up to a kick or a leg that stands. A leg that
-    was not seen is no evidence for the other one, and neither is a clip that shows less than
-    ``min_lead_ms`` before the strike. Near an edge of the clip, where a step may be cut off, the
-    leg must be ``edge_side_ratio`` times as fast.
+    was out of sight when it could have struck is no evidence for the other one (see
+    ``_least_top_speed``), and neither is a clip that shows less than ``min_lead_ms`` before the
+    strike. Near an edge of the clip, where a step may be cut off, the leg must be
+    ``edge_side_ratio`` times as fast.
     """
     times, reach = moves.times, config.max_mark_offset_ms
     near = mark_ms - reach, mark_ms + reach
@@ -284,7 +307,8 @@ def _leg_at_mark(
     ]
     fastest, at, side = max(moments, key=lambda moment: moment[:2], default=(0.0, 0, None))
     if side is None or fastest < config.max_walking_speed:
-        if not all(_seen(moves, leg, *near, config) for leg in moves.ankle_speed):
+        known = [_least_top_speed(moves, leg, *near, config) for leg in moves.ankle_speed]
+        if any(speed is None or speed >= config.max_walking_speed for speed in known):
             return None, "leg_not_seen_near_mark"
         if _clip_peak(moves) >= config.min_peak_speed:
             return None, "contact_mark_conflicts_with_motion"  # the kick is somewhere else
@@ -295,13 +319,14 @@ def _leg_at_mark(
     lead_ms, tail_ms = strike_ms - clip[0], clip[-1] - strike_ms
     around = strike_ms - reach, strike_ms + reach
     other = _other(side)
-    if lead_ms < config.min_lead_ms or not all(
-        _seen(moves, other, *window, config) for window in (near, around)
-    ):
+    near_mark, theirs = (
+        _least_top_speed(moves, other, *window, config) for window in (near, around)
+    )
+    if lead_ms < config.min_lead_ms or near_mark is None or theirs is None:
         return None, "leg_not_seen_near_mark"
     at_edge = lead_ms < config.edge_lead_ms or tail_ms < config.edge_tail_ms
     ratio = config.edge_side_ratio if at_edge else config.side_ratio
-    if fastest < ratio * _peak(moves.ankle_speed[other][_window(times, *around)]):
+    if fastest < ratio * theirs:
         return None, "kicking_side_ambiguous"
     return side, None
 

@@ -416,6 +416,7 @@ def _as_in_the_app_specs() -> list[dict[str, Any]]:
         ("bend_starts_out_of_sight", late, "right", 1600, False, False),
         *_kicking_leg_specs(),
         *_edge_specs(),
+        *_lost_ankle_specs(),
     ]  # fmt: skip
     return [
         {"name": name, "pose": pose, "foot": foot, "contact": mark, "reliability": judged,
@@ -499,6 +500,63 @@ def _edge_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bool
         for name, (lead, tail) in cuts.items()
         for percent, swing in ((55, 39), (40, 28))
     ]
+
+
+def _lost_ankle_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bool, bool]]:
+    """W40, W41: an ankle lost from sight when it could have struck is no evidence for the other
+    leg. The step is the left leg's, every kick the right leg's."""
+
+    def cut(
+        motion: Callable[[float], Body], start_s: float, times: list[int], joint: str, *lost: int
+    ) -> PoseSequence:
+        hidden = {i % len(times): (joint,) for i in lost}
+        return _pose(lambda t: motion(start_s + t), times, hidden=hidden)
+
+    def swing(t: float) -> Body:
+        return side_view(200, (70 * smooth(t, 0.35, 0.5), 176.0), (0.0, 176.0))
+
+    near_step, far_step = (kick_after_a_step_of_the_other_leg(gap, 70) for gap in (150, 400))
+    at_50 = [20 * i for i in range(51)]  # 1 s, and the strike is at 600 ms
+    poses = {
+        "kicking_ankle_lost_until_the_end": (
+            cut(near_step, 1.15, _times(30, 0.57), "right_ankle", *range(-5, 0)),
+            350,
+        ),
+        "kicking_ankle_lost_while_it_strikes": (
+            cut(far_step, 0.9, _times(30, 1.3), "right_ankle", 20, 21, 22),
+            300,
+        ),
+        "standing_ankle_lost_for_the_last_80_ms": (
+            cut(kick, 1.0, at_50, "left_ankle", *range(-4, 0)),
+            600,
+        ),
+        "standing_ankle_lost_for_the_last_100_ms": (
+            cut(kick, 1.0, at_50, "left_ankle", *range(-5, 0)),
+            600,
+        ),
+        "standing_ankle_lost_for_the_first_100_ms": (
+            cut(kick, 1.2, at_50, "left_ankle", *range(5)),
+            400,
+        ),
+        "ankle_in_no_picture_of_a_very_short_clip": (
+            cut(running_in_place(1.3), 1.4, _times(25, 0.24), "left_ankle", *range(6)),
+            200,
+        ),
+        "swing_out_of_sight": (
+            cut(swing, 0.0, _times(30, 1.0), "right_ankle", 11, 12, 13, 14),
+            433,
+        ),
+        # The step is fastest at 300 ms, so 800 ms is the end of what is compared.
+        "strike_where_the_clip_has_no_picture": (
+            cut(far_step, 0.9, [t for t in _times(30, 1.3) if not 633 < t < 1000], ""),
+            300,
+        ),
+        "standing_ankle_back_after_300_ms": (
+            cut(kick, 1.0, [20 * i for i in range(71)], "left_ankle", *range(48, 62)),
+            600,
+        ),
+    }
+    return [(name, pose, None, mark, False, False) for name, (pose, mark) in poses.items()]
 
 
 def _kicking_leg_specs() -> list[tuple[str, PoseSequence, Side | None, int | None, bool, bool]]:

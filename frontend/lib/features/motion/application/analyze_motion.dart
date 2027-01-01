@@ -189,6 +189,9 @@ void _checkSaid(ClipMotion motion) {
       ? side.source == null && side.imageSide == null && given(side.reason)
       : side.source == motionInference && side.reason == null;
   if (!sideFits) throw MotionInputException('side_inconsistent');
+  if (side.side == null && motion.phases.any((p) => p.observed)) {
+    throw MotionInputException('phase_inconsistent'); // phases of no leg (W42)
+  }
   final contact = motion.contact;
   final swung = motion.phases.any(
     (p) =>
