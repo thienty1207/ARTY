@@ -5,6 +5,9 @@ import json
 from collections.abc import Callable, Sequence
 
 import pytest
+
+pytest.importorskip("numpy")
+
 from app.modules.analysis.result import PoseMotionResult
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import ClipMotion, Side

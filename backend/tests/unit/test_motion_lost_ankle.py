@@ -8,6 +8,9 @@ from collections.abc import Sequence
 from typing import Any
 
 import pytest
+
+pytest.importorskip("numpy")
+
 from app.modules.motion.analyze import analyze_clip
 from app.modules.motion.domain import KickingSide
 from app.modules.pose.domain import PoseSequence
