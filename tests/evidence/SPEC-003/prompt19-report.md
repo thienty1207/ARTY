@@ -149,7 +149,7 @@ Mã cuối của app và engine: `a7ed09e`. Commit `e1a4328` sửa hai file test
 | Harness Python, Node | 304 · 70 | 303 · 70 |
 | Bản web phát hành, ba APK | đạt; APK phát hành không có phần đo, không có quyền mạng | đạt |
 | Tính nhất quán tài liệu | 22/22 | 22/22 |
-| CI GitHub | xem [dòng bàn giao](../../../docs/STATUS.md#claude-prompt19-20270102) | đạt |
+| CI GitHub, `81014ed` | [3/3 job đạt](https://github.com/thienty1207/ARTY/actions/runs/53226613846) | đạt |
 
 Không bộ nào giảm số test. **Lỗi đã biết từ 5 xuống 4:** hai lỗi cũ ở cách đoán khi không có mốc (nhóm C) nay đạt, vì ARTY không còn theo chân đã khai; thêm một lỗi mới là W45. Ba lỗi còn lại có từ trước: hai ở cách đoán khi không có mốc (mặc định tắt), một ở góc gập gối nông quay từ 60°. Cả bốn là `xfail` chặt: tự hết lỗi thì test sẽ báo.
 
