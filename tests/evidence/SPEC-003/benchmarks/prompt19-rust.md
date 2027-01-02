@@ -16,6 +16,8 @@ Clip 60 giây, 30 hình/giây: 122,6 giây, tức 67,0 ms cho mỗi khung.
 | Theo người | 2,3 | 3,4 % | ARTY (Dart) | có |
 | Tính góc, giai đoạn, độ tin cậy | 0,2 | 0,3 % | ARTY (Dart), chạy một lần ở cuối | có |
 
+Trong app, máy ảo còn tốn thời gian vẽ màn hình bằng Flutter (C++). Phần đó cũng không đổi khi dùng Rust, nên tính theo bước đo ở trên là đã có lợi cho Rust.
+
 ## Nhanh hơn được bao nhiêu (định luật Amdahl)
 
 | Phần thay bằng Rust | nhanh gấp 2 | gấp 5 | gấp 10 | nhanh vô hạn | Clip 60 s khi vô hạn |

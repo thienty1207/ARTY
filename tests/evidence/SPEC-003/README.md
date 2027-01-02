@@ -1,6 +1,8 @@
 # SPEC-003 · Pose Motion
 
-Đợt mới nhất: [báo cáo Prompt 18](prompt18-report.md) (từ 31/12/2026). Prompt 17 (30–31/12/2026): [báo cáo](prompt17-report.md), [chọn người thực hiện, phiên bản 3](subject/prompt17-selection.md), [số liệu MediaPipe gửi đi](privacy/prompt17-usage-reports.json), [màn hình đề xuất](ui/prompt17-person-screens.md).
+Đợt mới nhất: [báo cáo Prompt 19](prompt19-report.md) (01–02/01/2027), kèm [cú sút](phases/prompt19-kicks.md), [độ chính xác](accuracy/prompt19-accuracy.md), [tốc độ](benchmarks/prompt19-speed.md), [Rust](benchmarks/prompt19-rust.md), [iOS](prompt19-ios-readiness.md), [giao diện](ui/prompt19-person-screens.md).
+
+Trước đó: [báo cáo Prompt 18](prompt18-report.md) (31/12/2026). Prompt 17 (30–31/12/2026): [báo cáo](prompt17-report.md), [chọn người thực hiện, phiên bản 3](subject/prompt17-selection.md), [số liệu MediaPipe gửi đi](privacy/prompt17-usage-reports.json), [màn hình đề xuất](ui/prompt17-person-screens.md).
 
 Trước đó (Prompt 16, chia ba phiên, từ 28/12/2026): [báo cáo Prompt 16](prompt16-report.md), [phạm vi đã duyệt](prompt16-scope.md), [phép đo bảo vệ dữ liệu](privacy/prompt16-privacy.md), [hợp đồng nhãn người thực hiện](subject/prompt16-performer-contract.md), [số nền đếm lại](subject/prompt16-baseline.md), [phép chấm phiên bản 2](subject/prompt16c-evaluation.md) và [thử nghiệm chọn người](subject/prompt16c-selection.md). Đợt trước (Prompt 15, chia ba phiên, 27/12/2026): [báo cáo Prompt 15](prompt15-report.md) và [phạm vi đã duyệt](prompt15-scope.md). Đợt trước (Prompt 14, 25–26/12/2026): [báo cáo Prompt 14](prompt14-report.md). Đợt trước (Prompt 13, 24–25/12/2026): [báo cáo Prompt 13](prompt13-report.md). Đợt trước (Prompt 12, 23–24/12/2026): [báo cáo Prompt 12](prompt12-report.md) và [đính chính](prompt12-report.md#prompt13-errata). Owner đã chọn phương án C của ADR-010. Nội dung bên dưới là báo cáo Prompt 11, giữ nguyên làm lịch sử.
 
