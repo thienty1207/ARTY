@@ -7,6 +7,7 @@ The synthetic shot at 30 fps, marked at 1600 ms, has the kicking knee at 145 deg
 
 import json
 import math
+import os
 from collections.abc import Callable
 from pathlib import Path
 from random import Random
@@ -29,7 +30,13 @@ from tests.support.motion_cases import _mirrored
 Motion = Callable[[float], synthetic.Body]
 FEET = [None, "right", "left"]
 LEGS = {"right": synthetic.kick, "left": _mirrored(synthetic.kick)}
-EXAMPLE = Path(__file__).parents[3] / "tests" / "contract" / "pose_motion.v1.example.json"
+CONTRACT_DIR = Path(
+    os.environ.get(
+        "ARTY_OPENAPI_CONTRACT",
+        str(Path(__file__).resolve().parents[3] / "tests" / "contract" / "openapi.json"),
+    )
+).parent
+EXAMPLE = CONTRACT_DIR / "pose_motion.v1.example.json"
 
 
 def _jump(right: float, left: float) -> Motion:

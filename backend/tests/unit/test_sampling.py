@@ -3,6 +3,7 @@ from the mark the model does not look at. The expected pictures are worked out b
 words."""
 
 import json
+import os
 from collections.abc import Sequence
 from itertools import pairwise
 from pathlib import Path
@@ -133,8 +134,9 @@ def test_a_picture_without_a_usable_time_is_handed_on_and_hides_nothing() -> Non
 
 
 def test_the_numbers_are_those_of_the_criteria() -> None:
-    root = Path(__file__).resolve().parents[3]
-    criteria = root / "tests/evidence/SPEC-003/benchmarks/prompt19-speed-criteria.json"
+    here = Path(__file__).resolve().parents[3] / "tests/evidence/SPEC-003"
+    evidence = Path(os.environ.get("ARTY_EVIDENCE", here))
+    criteria = evidence / "benchmarks/prompt19-speed-criteria.json"
     rule = json.loads(criteria.read_text(encoding="utf-8"))["after_the_first_three"]["S4"]
     assert f"more than {sampling.BEFORE_MS} ms before or {sampling.AFTER_MS} ms after" in rule
     assert f"at most {sampling.GAP_MS} ms after the last one" in rule
