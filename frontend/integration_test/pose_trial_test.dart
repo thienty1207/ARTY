@@ -289,16 +289,27 @@ void main() {
   ) async {
     final [own, idol] = (input.config['pair'] as List).cast<String>();
     final (api, _) = await toTrial(tester, own: own, idol: idol);
+    // From the tap itself: the steps of [answerBoth] wait a little after each one.
+    final waited = Stopwatch();
+    final listening = containerOf(tester)
+        .listen(analysisTrialProvider, (_, now) {
+          if (now.isRunning) waited.start();
+        });
     await answerBoth(tester);
-    final waited = Stopwatch()..start();
+    listening.close();
+    final drawn = await drawAsAsked(
+      tester,
+      () => trialOutcomeOf(trialOf(tester)) is! TrialMeasuring,
+      'the measuring of two videos',
+    );
+    while (!shows(find.byType(TrialResultScreen)) &&
+        tester.binding.hasScheduledFrame) {
+      await tester.pump();
+    }
+    waited.stop();
     final outcome = await waitForOutcome(tester);
     expect(outcome, isA<TrialFinished>(), reason: textsOnScreen());
-    await pumpUntil(
-      tester,
-      () => shows(find.byType(TrialResultScreen)),
-      'the result screen',
-    );
-    waited.stop();
+    expect(shows(find.byType(TrialResultScreen)), isTrue);
     _expectFrames(outcome as TrialFinished, own, idol);
     await expectNoSessionLeft(tester, api);
     return {
@@ -306,6 +317,7 @@ void main() {
       'personal': own,
       'reference': idol,
       'answer_to_result_ms': waited.elapsedMilliseconds,
+      'frames_drawn_while_measuring': drawn,
     };
   });
 

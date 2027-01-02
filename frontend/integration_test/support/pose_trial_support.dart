@@ -153,6 +153,28 @@ Future<void> pumpUntil(
   await tester.pump(const Duration(milliseconds: 300));
 }
 
+/// Waits as the app runs: a frame is drawn when the app asks for one, and only then. [pumpUntil]
+/// draws ten a second whatever the app does, and none of those the app asks for, which changes how
+/// long a measuring takes where the processor draws. Gives the number of frames drawn.
+Future<int> drawAsAsked(
+  WidgetTester tester,
+  bool Function() done,
+  String what,
+) async {
+  final end = DateTime.now().add(measureLimit);
+  var drawn = 0;
+  while (!done()) {
+    if (DateTime.now().isAfter(end)) throw TestFailure('Too long: $what');
+    if (tester.binding.hasScheduledFrame) {
+      await tester.pump();
+      drawn++;
+    } else {
+      await Future<void>.delayed(const Duration(milliseconds: 4));
+    }
+  }
+  return drawn;
+}
+
 bool shows(Finder finder) => finder.evaluate().isNotEmpty;
 
 /// Not `pumpAndSettle`: a screen that measures never settles.

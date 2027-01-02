@@ -1,0 +1,67 @@
+{
+ "schema": "arty.two_videos/1",
+ "what": "from the tap on the last answer to the result screen, real app, profile build, emulator; before and after S5 in turn (before, after, after, before, before, after)",
+ "device": {"model": "sdk_gphone64_x86_64", "android_sdk": 37, "abi": "x86_64", "cores": 6, "ram_kb": 4005308, "emulator": true},
+ "criterion": "prompt19-speed-criteria.json, the_screen",
+ "S5": "met: taken into the app",
+ "summary": [
+  {"pair": "2 x 5 s", "runs_each": 3, "before_ms": {"median": 29824, "from": 29537, "to": 30590}, "after_ms": {"median": 26124, "from": 24656, "to": 26440}, "shorter_by_percent": 12.4, "slowest_after_faster_than_fastest_before": true, "criterion": "met"},
+  {"pair": "2 x 10 s", "runs_each": 3, "before_ms": {"median": 64474, "from": 58786, "to": 67733}, "after_ms": {"median": 51031, "from": 50685, "to": 54971}, "shorter_by_percent": 20.9, "slowest_after_faster_than_fastest_before": true, "criterion": "met"},
+  {"pair": "2 x 30 s", "runs_each": 3, "before_ms": {"median": 218751, "from": 193523, "to": 220508}, "after_ms": {"median": 158068, "from": 155757, "to": 171366}, "shorter_by_percent": 27.7, "slowest_after_faster_than_fastest_before": true, "criterion": "met"},
+  {"pair": "2 x 60 s", "runs_each": 1, "before_ms": {"median": 456528, "from": 456528, "to": 456528}, "after_ms": {"median": 348041, "from": 348041, "to": 348041}, "shorter_by_percent": 23.8, "slowest_after_faster_than_fastest_before": true, "criterion": "one run each, not judged"}
+ ],
+ "runs": [
+  {"pair": "2 x 5 s", "screen": "before", "answer_to_result_ms": 29537, "frames_drawn": 440},
+  {"pair": "2 x 5 s", "screen": "after", "answer_to_result_ms": 24656, "frames_drawn": 196},
+  {"pair": "2 x 5 s", "screen": "after", "answer_to_result_ms": 26124, "frames_drawn": 232},
+  {"pair": "2 x 5 s", "screen": "before", "answer_to_result_ms": 29824, "frames_drawn": 441},
+  {"pair": "2 x 5 s", "screen": "before", "answer_to_result_ms": 30590, "frames_drawn": 443},
+  {"pair": "2 x 5 s", "screen": "after", "answer_to_result_ms": 26440, "frames_drawn": 221},
+  {"pair": "2 x 10 s", "screen": "before", "answer_to_result_ms": 58786, "frames_drawn": 759},
+  {"pair": "2 x 10 s", "screen": "after", "answer_to_result_ms": 51031, "frames_drawn": 347},
+  {"pair": "2 x 10 s", "screen": "after", "answer_to_result_ms": 50685, "frames_drawn": 327},
+  {"pair": "2 x 10 s", "screen": "before", "answer_to_result_ms": 64474, "frames_drawn": 785},
+  {"pair": "2 x 10 s", "screen": "before", "answer_to_result_ms": 67733, "frames_drawn": 804},
+  {"pair": "2 x 10 s", "screen": "after", "answer_to_result_ms": 54971, "frames_drawn": 365},
+  {"pair": "2 x 30 s", "screen": "before", "answer_to_result_ms": 193523, "frames_drawn": 2079},
+  {"pair": "2 x 30 s", "screen": "after", "answer_to_result_ms": 155757, "frames_drawn": 762},
+  {"pair": "2 x 30 s", "screen": "after", "answer_to_result_ms": 158068, "frames_drawn": 746},
+  {"pair": "2 x 30 s", "screen": "before", "answer_to_result_ms": 218751, "frames_drawn": 2102},
+  {"pair": "2 x 30 s", "screen": "before", "answer_to_result_ms": 220508, "frames_drawn": 2087},
+  {"pair": "2 x 30 s", "screen": "after", "answer_to_result_ms": 171366, "frames_drawn": 821},
+  {"pair": "2 x 60 s", "screen": "before", "answer_to_result_ms": 456528, "frames_drawn": 4025},
+  {"pair": "2 x 60 s", "screen": "after", "answer_to_result_ms": 348041, "frames_drawn": 1516}
+ ],
+ "discarded": {
+  "why": "the test drew ten frames a second of its own and none the app asked for, so it could not see what S5 changes; the clock also started about 0.6 s after the tap. The test was repaired and the same criterion applied again",
+  "comparison_stopped_after_its_first_30_s_runs": [
+   {"pair": "2 x 5 s", "screen": "before", "answer_to_result_ms": 25298},
+   {"pair": "2 x 5 s", "screen": "after", "answer_to_result_ms": 25378},
+   {"pair": "2 x 5 s", "screen": "after", "answer_to_result_ms": 25050},
+   {"pair": "2 x 5 s", "screen": "before", "answer_to_result_ms": 26399},
+   {"pair": "2 x 5 s", "screen": "before", "answer_to_result_ms": 27042},
+   {"pair": "2 x 5 s", "screen": "after", "answer_to_result_ms": 26744},
+   {"pair": "2 x 10 s", "screen": "before", "answer_to_result_ms": 51883},
+   {"pair": "2 x 10 s", "screen": "after", "answer_to_result_ms": 50930},
+   {"pair": "2 x 10 s", "screen": "after", "answer_to_result_ms": 51132},
+   {"pair": "2 x 10 s", "screen": "before", "answer_to_result_ms": 55186},
+   {"pair": "2 x 10 s", "screen": "before", "answer_to_result_ms": 57065},
+   {"pair": "2 x 10 s", "screen": "after", "answer_to_result_ms": 55115},
+   {"pair": "2 x 30 s", "screen": "before", "answer_to_result_ms": 168034},
+   {"pair": "2 x 30 s", "screen": "after", "answer_to_result_ms": 162432}
+  ],
+  "first_timings_of_the_code_before_S5": [
+   {"pair": "5 s + 5 s", "screen": "before", "answer_to_result_ms": 28883},
+   {"pair": "10 s + 10 s", "screen": "before", "answer_to_result_ms": 58163},
+   {"pair": "30 s + 30 s", "screen": "before", "answer_to_result_ms": 155595},
+   {"pair": "10 s + 30 s", "screen": "before", "answer_to_result_ms": 106529},
+   {"pair": "60 s + 60 s", "screen": "before", "answer_to_result_ms": 318033},
+   {"pair": "5 s + 5 s", "screen": "before", "answer_to_result_ms": 31416},
+   {"pair": "10 s + 10 s", "screen": "before", "answer_to_result_ms": 59201},
+   {"pair": "30 s + 30 s", "screen": "before", "answer_to_result_ms": 171313},
+   {"pair": "5 s + 5 s", "screen": "before", "answer_to_result_ms": 33717},
+   {"pair": "10 s + 10 s", "screen": "before", "answer_to_result_ms": 62379},
+   {"pair": "30 s + 30 s", "screen": "before", "answer_to_result_ms": 182642}
+  ]
+ }
+}

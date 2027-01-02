@@ -105,6 +105,30 @@ class _CountedMeasurer implements ClipMeasurer {
   }
 }
 
+/// Says that it followed one frame of [frames] every [every], and is then cancelled.
+class _TellingMeasurer implements ClipMeasurer {
+  const _TellingMeasurer(this.frames, this.every);
+
+  final int frames;
+  final Duration every;
+
+  @override
+  MeasuringJob measure(
+    MeasureRequest request, {
+    void Function(int done, int total)? onProgress,
+  }) {
+    final job = MeasuringJob();
+    unawaited(() async {
+      for (var done = 1; done <= frames; done++) {
+        onProgress!(done, frames);
+        await Future<void>.delayed(every);
+      }
+      job.finish(const ClipCancelled());
+    }());
+    return job;
+  }
+}
+
 (ProviderContainer, AnalysisTrialController) _trial(
   FakePoseApi api, {
   MotionAnalyser? analyser,
@@ -139,6 +163,37 @@ List<String> _sessionCalls(FakePoseApi api) => [
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'the screen hears of the first frame, of the last, and seldom between',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          clipMeasurerProvider.overrideWithValue(
+            const _TellingMeasurer(60, Duration(milliseconds: 10)),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final told = <int>[];
+      container.listen(analysisTrialProvider, (_, now) {
+        final done = now.clip(_personal)?.progress?.$1;
+        if (done != null && (told.isEmpty || told.last != done)) told.add(done);
+      });
+      final trial = container.read(analysisTrialProvider.notifier)
+        ..setClip(_personal, clipId: 'one', media: _media('one.mp4'))
+        ..choose(_personal, _anyone);
+      final clock = Stopwatch()..start();
+      await trial.measure();
+      expect((told.first, told.last), (1, 60));
+      expect(told, [...told]..sort());
+      // Four a second, the first and the last.
+      expect(
+        told.length,
+        lessThanOrEqualTo(clock.elapsed.inMilliseconds ~/ 250 + 2),
+      );
+    },
+  );
 
   test(
     'both clips are measured one after the other, each on its own',

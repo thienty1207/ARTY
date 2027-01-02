@@ -59,6 +59,7 @@
    "faster": "two videos from the last answer to the result in the real app, profile build, three runs each of 2 x 5 s, 2 x 10 s and 2 x 30 s: the median at least 3 % shorter in each, and the slowest run with it faster than the fastest without",
    "same": "the eight flow cases pass, and the progress still moves, reaches the last frame and never goes back",
    "otherwise": "it is taken out"
-  }
+  },
+  "answer": "met in all three lengths (prompt19-two-videos.json). The first comparison used a test that did not draw the frames of the app and is not counted; the criterion is unchanged"
  }
 }

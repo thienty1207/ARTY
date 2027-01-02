@@ -23,6 +23,10 @@ final analysisTrialProvider =
       AnalysisTrialController.new,
     );
 
+/// How often the screen learns how far the measuring is. Drawing it for every frame made the
+/// measuring a fifth longer on the emulator, which draws with the same processor.
+const _tellEvery = Duration(milliseconds: 250);
+
 class AnalysisTrialController extends Notifier<AnalysisTrialState> {
   ClipMeasurer? _measurer;
 
@@ -193,6 +197,7 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
     if (outcome == null || outcome is ClipFailed || outcome is ClipCancelled) {
       _update(role, phase: TrialPhase.measuring, clearFollowing: true);
       if (!_isCurrent(run, role)) return;
+      final sinceTold = Stopwatch();
       final job = measurer.measure(
         MeasureRequest(
           path: clip.media.path,
@@ -202,7 +207,14 @@ class AnalysisTrialController extends Notifier<AnalysisTrialState> {
           shown: clip.shown,
         ),
         onProgress: (done, total) {
-          if (_isCurrent(run, role)) _update(role, progress: (done, total));
+          if (!_isCurrent(run, role)) return;
+          // Each change draws the measuring screen, which takes time from the measuring itself.
+          final wait = sinceTold.isRunning && sinceTold.elapsed < _tellEvery;
+          if (wait && done < total) return;
+          sinceTold
+            ..reset()
+            ..start();
+          _update(role, progress: (done, total));
         },
       );
       outcome = await _until(job.outcome, stop: job.cancel);
